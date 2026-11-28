@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.asfakul.yumeiro.online.OnlineCast
@@ -70,5 +72,36 @@ class GroupYWatchPageDeviceTest {
         assertFalse("no trailers", has("online_watch_trailers"))
         assertFalse("no actor names", textShown("Yu Actor One"))
         Log.i("YuGroupY", "GY_RESULT_E PASS")
+    }
+
+    /**
+     * R28 item 2: no duplicate actions on the watch page. Next episode is on the control bar (not again as an
+     * action), the source is chosen in the source box (no "Source 1/2" action), one "Find subtitles" entry, and
+     * Download (also on the details page) sits under More. Log GY_RESULT_F PASS. Shot gy_f_actions.
+     */
+    @Test fun f_watchPageActionsAreNotDuplicated() {
+        val links = listOf(
+            dev.asfakul.yumeiro.online.OnlineLink("Yu Server A", "YuDemo", "https://yu.test/a.m3u8", null, 1080, true, false, emptyMap()),
+            dev.asfakul.yumeiro.online.OnlineLink("Yu Server B", "YuDemo", "https://yu.test/b.m3u8", null, 720, true, false, emptyMap()),
+        )
+        OnlineSession.setStateForTest(OnlineSession.State(api = "YuDemo", detail = detail, version = "", episodes = eps, index = 0,
+            phase = OnlineSession.Phase.PLAYING, links = links, linksDone = true))
+        compose.setContent { FirstRun.AppBackground { Box(Modifier.fillMaxSize()) { OnlineWatchPanel(player = null, onOpenItem = {}) } } }
+        val end = SystemClock.uptimeMillis() + 8_000
+        while (SystemClock.uptimeMillis() < end && !has("online_watch_panel")) { compose.waitForIdle(); SystemClock.sleep(100) }
+        compose.waitForIdle()
+        FirstRun.shot("gy_f_actions")
+        val next = has("online_watch_next"); val src = has("online_watch_sources"); val subs = has("online_watch_subtitles")
+        val more = has("online_watch_more"); val box = has("watch_server_box")
+        val subLabel = textShown("Find subtitles")
+        var download = false
+        if (more) { compose.onNodeWithTag("online_watch_more", true).performClick(); compose.waitForIdle(); download = has("online_watch_download"); FirstRun.shot("gy_f_more") }
+        android.util.Log.i("YuGroupY", "GY_CASE_F next=$next sources=$src subtitles=$subs label=$subLabel more=$more download=$download serverBox=$box")
+        assertFalse("Next episode is on the control bar, not again as an action", next)
+        assertFalse("the source box chooses the source; no Source x/y action", src)
+        assertTrue("one subtitle finder, clearly named", subs && subLabel)
+        assertTrue("the source box is still there", box)
+        assertTrue("Download is under More", more && download)
+        android.util.Log.i("YuGroupY", "GY_RESULT_F PASS")
     }
 }
