@@ -230,10 +230,10 @@ class GroupR28RedditDeviceTest {
         assertTrue("$case: the player opened the $uriPart (${s.uri})", s.uri.contains(uriPart))
         assertTrue("$case: no error (${s.error})", s.error == null)
         assertTrue("$case: playback advances ($p0 -> $p1)", p1 - p0 >= 2_000)
-        androidx.test.espresso.Espresso.pressBackUnconditionally()
-        rule.waitForIdle()
+        // Close the player the way its close button does (on TV Back may only hide the controls first).
+        rule.runOnUiThread { androidx.lifecycle.ViewModelProvider(rule.activity)[dev.asfakul.yumeiro.ui.viewmodel.MainViewModel::class.java].closeVideoPlayer() }
         inst.runOnMainSync { PlaybackSession.releaseNow() }
-        if (runCatching { rule.waitUntil(5_000) { has("reddit_screen") && has("reddit_list") }; true }.isFailure) androidx.test.espresso.Espresso.pressBackUnconditionally()
+        wait("player closed", 15_000) { !has("video_player_root") }
         wait("back on the subreddit") { has("reddit_screen") }
     }
 

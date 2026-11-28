@@ -116,7 +116,11 @@ fun RedditScreen(onBack: () -> Unit) {
     fun load(reset: Boolean) {
         if (loading && !reset) return
         val gen = if (reset) ++generation else generation
-        if (reset) { posts.clear(); after = null; end = false; error = null; note = null; revealed.clear() }
+        if (reset) {
+            posts.clear(); after = null; end = false; error = null; note = null; revealed.clear()
+            // A refresh or another subreddit starts at its first post, not where the old list was scrolled to.
+            scope.launch { runCatching { list.scrollToItem(0) } }
+        }
         loading = true
         val cursor = after
         val seen = posts.map { it.id }.toSet()

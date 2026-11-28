@@ -48,6 +48,10 @@ internal fun Modifier.settingFocus(title: String): Modifier {
     LaunchedEffect(f) {
         f.found.value = true
         runCatching { requester.bringIntoView() }
+        // The page may still be sliding in or laying out its list (run 46192182028: the row was composed but left
+        // below the fold on api36). Ask again once the page has settled.
+        kotlinx.coroutines.delay(if (reduced) 120 else 420)
+        runCatching { requester.bringIntoView() }
         SettingFocusProbe.lastShown = title
         if (reduced) {
             glow.snapTo(0.8f); kotlinx.coroutines.delay(1_200); glow.snapTo(0f)
