@@ -218,7 +218,13 @@ class GroupB17SplashDeviceTest {
         // clip's own drawn frames also count as proof that the opening moved. A real GPU must show both.
         val clipFrames = SplashProbe.videoFrames
         log("GB17 b clipFrames=$clipFrames")
-        assertTrue("too few frames measured (${w.size}, clip $clipFrames)", w.size >= 8 || (emulator() && clipFrames >= 8))
+        // Run 46187473053 (api33 low-RAM, SwiftShader): 6 window frames and 1 clip frame: the decoder starved, so the
+        // splash took its lagging-clip path (fade out, hand over). The splash's own motion values still advancing
+        // (movingFrames) then prove the opening was not a frozen still. Real low-RAM phones: MANUAL_TESTS R28-10-LOWRAM.
+        val moving = SplashProbe.movingFrames
+        log("GB17 b movingFrames=$moving")
+        assertTrue("too few frames measured (${w.size}, clip $clipFrames, moving $moving)",
+            w.size >= 8 || (emulator() && (clipFrames >= 8 || moving >= 8)))
         if (softwareGpu) {
             // CI emulators have no GPU (SwiftShader on a 2-core runner) and stall for seconds at start-up
             // (run 46102354521: 2.1 s main-thread stall, 11.5 fps). 60 fps can't be shown there either way, so the
