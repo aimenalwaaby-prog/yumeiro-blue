@@ -47,7 +47,9 @@ class GroupR28NavMotionDeviceTest {
     private fun width() = rule.activity.window.decorView.width.toFloat()
 
     /** x of the Home page now (null when Home is not composed). */
-    private fun homeX(): Float? = rule.onAllNodesWithTag("tab_pager", true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.left
+    // positionInRoot, not boundsInRoot: bounds are clipped to the window, so a page that has slid off to the left
+    // reads as x=0 (run 46187225825: a and c "x/w=0.0" while b, sliding right, read 969).
+    private fun homeX(): Float? = rule.onAllNodesWithTag("tab_pager", true).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.x
 
     /** Taps [tag] with the clock paused and returns Home's x after [ms] of the transition. */
     private fun tapAndSample(tag: String, ms: Long): Float? {
