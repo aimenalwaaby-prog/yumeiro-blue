@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sources
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
@@ -104,11 +105,11 @@ internal fun ScriptReposTab() {
         if (state.repos.isNotEmpty() && available.isNotEmpty()) Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 2.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("script_filters")) {
                 androidx.compose.material3.OutlinedTextField(q, { q = it }, singleLine = true,
-                    placeholder = { Text("Search providers", fontSize = 13.sp) },
+                    placeholder = { Text(stringResource(R.string.search_providers), fontSize = 13.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, null, tint = TextSecondary) },
                     modifier = Modifier.fillMaxWidth().testTag("script_search"))
                 if (types.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    item { dev.asfakul.yumeiro.ui.screens.online.OnlineChip("All types", typeF == null, { typeF = null }) }
+                    item { dev.asfakul.yumeiro.ui.screens.online.OnlineChip(tr(R.string.all_types, "All types"), typeF == null, { typeF = null }) }
                     items(types) { t -> dev.asfakul.yumeiro.ui.screens.online.OnlineChip(t, typeF == t, { typeF = if (typeF == t) null else t }, Modifier.testTag("script_type_" + t.lowercase())) }
                 }
                 if (cats.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -120,10 +121,10 @@ internal fun ScriptReposTab() {
         LazyColumn(Modifier.fillMaxSize().testTag("hub_scripts"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("hub_scripts"),
             contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item("repos") {
-                RepoHeader("Vega manifest.json links you trust", "hub_scripts", "Add a script repository", "About script repositories",
-                    "Vega provider repositories run in a sandboxed JavaScript engine: no access to your files, your apps or your home network, " +
+                RepoHeader("Vega manifest.json links you trust", "hub_scripts", tr(R.string.add_a_script_repository, "Add a script repository"), tr(R.string.about_script_repositories, "About script repositories"),
+                    tr(R.string.vega_provider_repositories_run_in_a, "Vega provider repositories run in a sandboxed JavaScript engine: no access to your files, your apps or your home network, ") +
                         "and each call is time-limited. Nuvio and SkyStream repositories are recognised but can't run in this version. " +
-                        "Streams that need DRM keys from a provider are not played.") { add = true }
+                        tr(R.string.streams_that_need_drm_keys_from, "Streams that need DRM keys from a provider are not played.")) { add = true }
             }
             if (state.repos.isEmpty()) item("norepo") {
                 Text(stringResource(R.string.no_repositories_yet), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(vertical = 4.dp))
@@ -135,7 +136,7 @@ internal fun ScriptReposTab() {
             }
             item("inst") { SectionTitle("Installed", "${state.installed.size} sources") }
             items(state.installed, key = { "i" + it.key }) { p ->
-                HubCard(p.name, "v${p.version}", badge = p.ecosystem.label, warning = problems[p.key]?.let { "Not loaded: $it" },
+                HubCard(p.name, "v${p.version}", badge = p.ecosystem.label, warning = problems[p.key]?.let { tr(R.string.not_loaded_2, "Not loaded: %1\$s", it) },
                     modifier = Modifier.testTag("script_installed")) {
                     IconButton(onClick = {
                         scope.launch { withContext(Dispatchers.IO) { EcosystemRegistry.uninstall(context, p.key) }; OnlineRepository.clearCaches() }
@@ -163,7 +164,7 @@ internal fun ScriptReposTab() {
             }
         }
     }
-    if (add) UrlDialog("Add script repository", "manifest.json link", "Vega provider repositories (manifest.json). Only add repositories you trust.", { add = false }) { url ->
+    if (add) UrlDialog(tr(R.string.add_script_repository, "Add script repository"), "manifest.json link", "Vega provider repositories (manifest.json). Only add repositories you trust.", { add = false }) { url ->
         add = false
         addRepo(url)
     }

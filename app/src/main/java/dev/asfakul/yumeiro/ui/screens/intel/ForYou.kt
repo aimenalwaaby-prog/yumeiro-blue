@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.intel
 
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -97,12 +98,12 @@ import kotlinx.coroutines.withContext
 
 /** The shelf heading per category ("For you · Anime"). */
 private fun MediaCategory.shelfTitle(): String = when (this) {
-    MediaCategory.ANIME -> "Anime for you"
-    MediaCategory.MOVIE -> "Movies for you"
-    MediaCategory.SERIES -> "Series for you"
-    MediaCategory.MANGA -> "Manga for you"
-    MediaCategory.NOVEL -> "Novels for you"
-    else -> "For you"
+    MediaCategory.ANIME -> tr(R.string.anime_for_you, "Anime for you")
+    MediaCategory.MOVIE -> tr(R.string.movies_for_you, "Movies for you")
+    MediaCategory.SERIES -> tr(R.string.series_for_you, "Series for you")
+    MediaCategory.MANGA -> tr(R.string.manga_for_you, "Manga for you")
+    MediaCategory.NOVEL -> tr(R.string.novels_for_you, "Novels for you")
+    else -> tr(R.string.for_you_2, "For you")
 }
 
 private fun MediaCategory.one(): String = when (this) {
@@ -146,7 +147,7 @@ fun ForYouShelf(category: MediaCategory, onOpen: (Discovery.Rec) -> Unit, modifi
         YuSection(
             "推薦", "For you", category.shelfTitle(),
             modifier = Modifier.padding(horizontal = gutter),
-            action = if (ask != null) "Ask AI" else null, onAction = ask?.let { { it(category) } }, actionTag = "for_you_ask",
+            action = if (ask != null) tr(R.string.ask_ai, "Ask AI") else null, onAction = ask?.let { { it(category) } }, actionTag = "for_you_ask",
         )
         shelf.crossFrom?.let { from ->
             Text(stringResource(R.string.fy_from_your_taste, from.label.lowercase()), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = gutter).padding(bottom = 8.dp).testTag("for_you_cross"))
@@ -162,7 +163,7 @@ fun ForYouShelf(category: MediaCategory, onOpen: (Discovery.Rec) -> Unit, modifi
             why = null
             val index = shelf.recs.indexOfFirst { it.key == r.key }
             val before = Discovery.dismiss(context, r)
-            AppMessages.show(context, "You won't see ${r.title} again", actionLabel = "Undo", action = { Discovery.undoDismiss(context, r, before, index) })
+            AppMessages.show(context, "You won't see ${r.title} again", actionLabel = tr(R.string.hx_undo, "Undo"), action = { Discovery.undoDismiss(context, r, before, index) })
         })
     }
 }
@@ -176,7 +177,7 @@ private fun RecCard(r: Discovery.Rec, onClick: () -> Unit, onMore: () -> Unit, w
         Modifier.width(width).yuEntrance("rec_" + r.key).yuPressScale(source).clip14()
             .then(if (focused) Modifier.border(2.dp, Color.White, yuRound(14)) else Modifier)
             .onPreviewKeyEvent { e -> if (e.key == Key.Menu && e.type == KeyEventType.KeyUp) { onMore(); true } else e.key == Key.Menu }
-            .combinedClickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = onMore, onLongClickLabel = "Why this pick")
+            .combinedClickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = onMore, onLongClickLabel = tr(R.string.why_this_pick, "Why this pick"))
             .testTag("for_you_card").padding(bottom = 8.dp),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip14()) {
@@ -229,7 +230,7 @@ internal fun WhySheet(r: Discovery.Rec, onDismiss: () -> Unit, onOpen: () -> Uni
         )
         Spacer(Modifier.height(12.dp))
         SheetAction(Icons.Default.PlayArrow, "Open", "why_open", first, onOpen)
-        if (onNotInterested != null) SheetAction(Icons.Default.Block, "Not interested", "why_not_interested", null, onNotInterested)
+        if (onNotInterested != null) SheetAction(Icons.Default.Block, tr(R.string.as_not_interested, "Not interested"), "why_not_interested", null, onNotInterested)
     }
     if (LocalTvMode.current) {
         val first = remember { FocusRequester() }
@@ -283,7 +284,7 @@ fun CompletionPrompt(modifier: Modifier = Modifier) {
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.fy_finished_how, e.title), color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             IconButton(onClick = { entry = null; scope.launch(Dispatchers.IO) { TasteSignals.prompted(context, ref) } }, modifier = Modifier.testTag("completion_skip")) {
-                Icon(Icons.Default.Close, "Skip", tint = TextSecondary)
+                Icon(Icons.Default.Close, stringResource(R.string.an_skip), tint = TextSecondary)
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -311,11 +312,11 @@ fun SimilarByStory(ref: TasteSignals.Ref?, modifier: Modifier = Modifier, gutter
     if (recs.isEmpty()) return
     var why by remember { mutableStateOf<Discovery.Rec?>(null) }
     Column(modifier.fillMaxWidth().testTag("similar_by_story")) {
-        YuSection("似", "Similar by story", "Alike in characters and story", modifier = Modifier.padding(horizontal = gutter), top = 16.dp)
+        YuSection("似", tr(R.string.similar_by_story, "Similar by story"), tr(R.string.alike_in_characters_and_story, "Alike in characters and story"), modifier = Modifier.padding(horizontal = gutter), top = 16.dp)
         LazyRow(contentPadding = PaddingValues(horizontal = gutter), horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             itemsIndexed(recs, key = { _, r -> r.key }) { _, r -> RecCard(r, onClick = { Discovery.opened(context, r); onOpen(r) }, onMore = { why = r }, similar = true) }
         }
-        Text(if (LocalTvMode.current) "Press Menu on a title to see what it shares." else "Hold a title to see what it shares.", color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(horizontal = gutter).padding(top = 2.dp))
+        Text(if (LocalTvMode.current) tr(R.string.press_menu_on_a_title_to, "Press Menu on a title to see what it shares.") else tr(R.string.hold_a_title_to_see_what, "Hold a title to see what it shares."), color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(horizontal = gutter).padding(top = 2.dp))
     }
     why?.let { r -> WhySheet(r, onDismiss = { why = null }, onOpen = { why = null; Discovery.opened(context, r); onOpen(r) }, onNotInterested = null, similarTo = ref.title) }
 }
@@ -355,8 +356,8 @@ fun ForYouMix(onOpen: (Discovery.Rec) -> Unit, modifier: Modifier = Modifier, gu
     var why by remember { mutableStateOf<Discovery.Rec?>(null) }
     Column(modifier.fillMaxWidth().testTag("for_you_home")) {
         val ask = LocalAssistantOpener.current
-        YuSection("推薦", "For you", "Picked from your taste", modifier = Modifier.padding(horizontal = gutter),
-            action = if (ask != null) "Ask AI" else null, onAction = ask?.let { { it(null) } }, actionTag = "for_you_ask")
+        YuSection("推薦", tr(R.string.for_you_2, "For you"), tr(R.string.picked_from_your_taste, "Picked from your taste"), modifier = Modifier.padding(horizontal = gutter),
+            action = if (ask != null) tr(R.string.ask_ai, "Ask AI") else null, onAction = ask?.let { { it(null) } }, actionTag = "for_you_ask")
         LazyRow(contentPadding = PaddingValues(horizontal = gutter), horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             itemsIndexed(mixed, key = { _, r -> r.category.code + r.key }) { _, r ->
                 RecCard(r, onClick = { Discovery.opened(context, r); onOpen(r) }, onMore = { why = r }, category = r.category)
@@ -368,7 +369,7 @@ fun ForYouMix(onOpen: (Discovery.Rec) -> Unit, modifier: Modifier = Modifier, gu
             why = null
             val index = state[r.category]?.recs?.indexOfFirst { it.key == r.key } ?: 0
             val before = Discovery.dismiss(context, r)
-            AppMessages.show(context, "You won't see ${r.title} again", actionLabel = "Undo", action = { Discovery.undoDismiss(context, r, before, index) })
+            AppMessages.show(context, "You won't see ${r.title} again", actionLabel = tr(R.string.hx_undo, "Undo"), action = { Discovery.undoDismiss(context, r, before, index) })
         })
     }
 }

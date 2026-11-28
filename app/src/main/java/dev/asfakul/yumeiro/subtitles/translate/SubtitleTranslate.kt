@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.subtitles.translate
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -60,7 +62,7 @@ object SubtitleTranslate {
     }
 
     enum class Engine(val code: String, val label: String) {
-        DEVICE("device", "On this phone"), AI("ai", "Yumeiro AI");
+        DEVICE("device", tr(R.string.on_this_phone, "On this phone")), AI("ai", tr(R.string.yumeiro_ai, "Yumeiro AI"));
         companion object { fun of(c: String?) = entries.firstOrNull { it.code == c } }
     }
 
@@ -180,16 +182,16 @@ The show is: ${title.take(120)}.""" + personal
     /** Starts (or restarts with new settings) the translation of the playing episode; [positionMs] picks the first batch. */
     fun start(c: Context, positionMs: Long, s: Settings = settings(c)) {
         val app = c.applicationContext
-        val state = OnlineSession.state.value ?: run { _status.value = Status.Failed("Nothing is playing"); return }
+        val state = OnlineSession.state.value ?: run { _status.value = Status.Failed(tr(R.string.nothing_is_playing, "Nothing is playing")); return }
         val key = keyOf(state) ?: return
         val engine = engineFor(app, s) ?: run {
-            _status.value = Status.Failed(if (MangaTranslate.allowedOn(app)) "Translation needs a language pack or Yumeiro AI" else "On TV, subtitles are translated by Yumeiro AI. Add a free key in Settings → Yumeiro AI")
+            _status.value = Status.Failed(if (MangaTranslate.allowedOn(app)) tr(R.string.translation_needs_a_language_pack_or, "Translation needs a language pack or Yumeiro AI") else tr(R.string.on_tv_subtitles_are_translated_by, "On TV, subtitles are translated by Yumeiro AI. Add a free key in Settings → Yumeiro AI"))
             return
         }
         job?.cancel()
         jobKey = key
         // Right away, so a Ready / Failed from the last run is never read as this run's result.
-        _status.value = Status.Finding("Finding an English subtitle")
+        _status.value = Status.Finding(tr(R.string.finding_an_english_subtitle, "Finding an English subtitle"))
         SubtitleTemp.keepOnly(app, key)
         job = scope.launch {
             try {
@@ -205,15 +207,15 @@ The show is: ${title.take(120)}.""" + personal
     }
 
     private fun friendly(e: Throwable): String = when (e) {
-        is AiError -> e.message ?: "The AI couldn't translate this"
-        is java.io.IOException -> "Couldn't download the subtitle. Check the connection"
-        is IllegalStateException -> e.message ?: "Couldn't translate the subtitles"
-        else -> "Couldn't translate the subtitles"
+        is AiError -> e.message ?: tr(R.string.the_ai_couldnt_translate_this, "The AI couldn't translate this")
+        is java.io.IOException -> tr(R.string.couldnt_download_the_subtitle_check_the, "Couldn't download the subtitle. Check the connection")
+        is IllegalStateException -> e.message ?: tr(R.string.couldnt_translate_the_subtitles, "Couldn't translate the subtitles")
+        else -> tr(R.string.couldnt_translate_the_subtitles, "Couldn't translate the subtitles")
     }
 
     private suspend fun run(app: Context, state: OnlineSession.State, key: String, positionMs: Long, s: Settings, engine: Engine) {
         val dir = SubtitleTemp.dir(app, key, state.api, state.episode?.data ?: state.detail.playData)
-        _status.value = Status.Finding("Finding an English subtitle")
+        _status.value = Status.Finding(tr(R.string.finding_an_english_subtitle, "Finding an English subtitle"))
         val (text, sourceLabel) = source(app, state, dir)
         val cues = SubCues.parse(text)
         if (cues.isEmpty()) throw IllegalStateException("The English subtitle has no lines Yumeiro can read")
@@ -277,7 +279,7 @@ The show is: ${title.take(120)}.""" + personal
     private suspend fun source(app: Context, state: OnlineSession.State, dir: File): Pair<String, String> = withContext(Dispatchers.IO) {
         val saved = File(dir, "source.txt")
         val savedFrom = File(dir, "source.from")
-        if (saved.isFile && saved.length() > 0) return@withContext saved.readText() to savedFrom.takeIf { it.isFile }?.readText().orEmpty().ifBlank { "English subtitle" }
+        if (saved.isFile && saved.length() > 0) return@withContext saved.readText() to savedFrom.takeIf { it.isFile }?.readText().orEmpty().ifBlank { tr(R.string.english_subtitle, "English subtitle") }
         val client = NetworkClient.get(app)
         val own = englishTrack(state.subtitles)
         val (bytes, from) = if (own != null) {

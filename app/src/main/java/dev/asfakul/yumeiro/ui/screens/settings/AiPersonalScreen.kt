@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -70,48 +73,48 @@ fun AiPersonalScreen(onBack: () -> Unit) {
     var saved by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().testTag("ai_personal")) {
-        SubPageHeader(title = "Personalization", onBack = onBack, subtitle = "Yumeiro AI · this profile")
+        SubPageHeader(title = tr(R.string.personalization, "Personalization"), onBack = onBack, subtitle = tr(R.string.yumeiro_ai_this_profile, "Yumeiro AI · this profile"))
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Tell Yumeiro AI how to talk to you and what you like. This is added after Yumeiro's own rules: it changes tone, language, wording and taste, never safety, privacy or how answers are checked.",
+            Text(stringResource(R.string.tell_yumeiro_ai_how_to_talk),
                 color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp)
 
             GroupLabel("Instructions")
             OutlinedTextField(instructions, { instructions = it.take(AiPersonal.INSTRUCTIONS_MAX); saved = false }, minLines = 4, maxLines = 10,
-                placeholder = { Text("For example: Answer in Banglish. I like slow-burn romance and dislike gore. Keep answers short.") },
+                placeholder = { Text(stringResource(R.string.for_example_answer_in_banglish_i)) },
                 supportingText = { Text("${instructions.length} / ${AiPersonal.INSTRUCTIONS_MAX}", color = TextTertiary) },
                 modifier = Modifier.fillMaxWidth().testTag("ai_instructions"))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = { AiPersonal.setInstructions(context, instructions); instructions = AiPersonal.get(context).instructions; saved = true },
                     enabled = instructions != p.instructions, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
-                    modifier = Modifier.testTag("ai_instructions_save")) { Text("Save") }
-                if (saved) Text("Saved", color = SpotifyGreen, fontSize = 13.sp, modifier = Modifier.testTag("ai_instructions_saved"))
+                    modifier = Modifier.testTag("ai_instructions_save")) { Text(stringResource(R.string.save)) }
+                if (saved) Text(stringResource(R.string.saved), color = SpotifyGreen, fontSize = 13.sp, modifier = Modifier.testTag("ai_instructions_saved"))
             }
 
-            GroupLabel("Use them for")
+            GroupLabel(tr(R.string.use_them_for, "Use them for"))
             SettingsCard {
                 SettingsToggleRow("Chat", "Conversations with Yumeiro AI", p.forChat, { AiPersonal.setUse(context, chat = it) }, "ai_personal_chat")
                 SettingsToggleRow("Recommendations", "Researched picks (/recom and \"suggest …\")", p.forRecommendations, { AiPersonal.setUse(context, recs = it) }, "ai_personal_recs")
-                SettingsToggleRow("Subtitle translation", "Style and glossary for AI-translated subtitles", p.forSubtitles, { AiPersonal.setUse(context, subs = it) }, "ai_personal_subs")
+                SettingsToggleRow(tr(R.string.subtitle_translation, "Subtitle translation"), tr(R.string.style_and_glossary_for_ai_translated, "Style and glossary for AI-translated subtitles"), p.forSubtitles, { AiPersonal.setUse(context, subs = it) }, "ai_personal_subs")
             }
 
-            GroupLabel("Translation style")
+            GroupLabel(tr(R.string.translation_style, "Translation style"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AiPersonal.Style.entries.forEach { s -> FilterPill(s.label, p.style == s, onClick = { AiPersonal.setStyle(context, s) }, testTag = "ai_style_${s.code}") }
             }
             Text(p.style.hint, color = TextTertiary, fontSize = 12.sp)
             SettingsCard {
-                SettingsToggleRow("Keep honorifics", "Leave -san, -kun, senpai, oppa and similar as they are", p.keepHonorifics, { AiPersonal.setKeepHonorifics(context, it) }, "ai_honorifics")
+                SettingsToggleRow(tr(R.string.keep_honorifics, "Keep honorifics"), tr(R.string.leave_san_kun_senpai_oppa_and, "Leave -san, -kun, senpai, oppa and similar as they are"), p.keepHonorifics, { AiPersonal.setKeepHonorifics(context, it) }, "ai_honorifics")
             }
 
             GroupLabel("Glossary")
-            Text("Words that must always be translated your way, in subtitles and chat. In the chat you can also type /glossary add word = translation.",
+            Text(stringResource(R.string.words_that_must_always_be_translated),
                 color = TextTertiary, fontSize = 12.sp, lineHeight = 16.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(source, { source = it }, singleLine = true, label = { Text("Word") }, modifier = Modifier.weight(1f).testTag("ai_term_source"))
-                OutlinedTextField(target, { target = it }, singleLine = true, label = { Text("Translation") }, modifier = Modifier.weight(1f).testTag("ai_term_target"))
+                OutlinedTextField(source, { source = it }, singleLine = true, label = { Text(stringResource(R.string.word)) }, modifier = Modifier.weight(1f).testTag("ai_term_source"))
+                OutlinedTextField(target, { target = it }, singleLine = true, label = { Text(stringResource(R.string.translation)) }, modifier = Modifier.weight(1f).testTag("ai_term_target"))
             }
             OutlinedButton(onClick = { if (AiPersonal.addTerm(context, source, target)) { source = ""; target = "" } },
-                enabled = source.isNotBlank() && target.isNotBlank(), modifier = Modifier.testTag("ai_term_add")) { Text("Add to glossary") }
+                enabled = source.isNotBlank() && target.isNotBlank(), modifier = Modifier.testTag("ai_term_add")) { Text(stringResource(R.string.add_to_glossary)) }
             if (p.glossary.isNotEmpty()) GlassGroup(Modifier.testTag("ai_glossary")) {
                 p.glossary.forEach { t ->
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 14.dp, end = 4.dp).testTag("ai_term_${t.source}"), verticalAlignment = Alignment.CenterVertically) {
@@ -119,25 +122,25 @@ fun AiPersonalScreen(onBack: () -> Unit) {
                         Text("→", color = TextTertiary)
                         Spacer(Modifier.width(8.dp))
                         Text(t.target, color = TextSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { AiPersonal.removeTerm(context, t.source) }) { Icon(Icons.Filled.Close, "Remove ${t.source}", tint = TextTertiary) }
+                        IconButton(onClick = { AiPersonal.removeTerm(context, t.source) }) { Icon(Icons.Filled.Close, stringResource(R.string.remove_3, t.source), tint = TextTertiary) }
                     }
                 }
             }
 
             GroupLabel("Remembered")
-            if (p.memory.isEmpty()) Text("Nothing yet. In the chat, type /remember and a note, for example: /remember I watch with Bangla subtitles.",
+            if (p.memory.isEmpty()) Text(stringResource(R.string.nothing_yet_in_the_chat_type),
                 color = TextTertiary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.testTag("ai_memory_empty"))
             else GlassGroup(Modifier.testTag("ai_memory")) {
                 p.memory.forEachIndexed { i, n ->
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 14.dp, end = 4.dp).testTag("ai_memory_$i"), verticalAlignment = Alignment.CenterVertically) {
                         Text(n, color = TextPrimary, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { AiPersonal.forget(context, n) }) { Icon(Icons.Filled.Close, "Forget", tint = TextTertiary) }
+                        IconButton(onClick = { AiPersonal.forget(context, n) }) { Icon(Icons.Filled.Close, stringResource(R.string.forget), tint = TextTertiary) }
                     }
                 }
             }
 
             if (!p.empty) TextButton(onClick = { AiPersonal.clear(context); instructions = "" }, modifier = Modifier.testTag("ai_personal_clear")) {
-                Text("Reset personalization", color = WarnTone)
+                Text(stringResource(R.string.reset_personalization), color = WarnTone)
             }
         }
     }

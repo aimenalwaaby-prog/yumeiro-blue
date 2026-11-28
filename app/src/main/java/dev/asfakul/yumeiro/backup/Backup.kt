@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.backup
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
@@ -48,11 +50,11 @@ object Backup {
     /** What a backup can carry; each can be ticked on or off when making or restoring one. */
     enum class Section(val label: String, val hint: String) {
         SETTINGS("Settings", "Player, appearance, network, notifications and every other switch"),
-        LIBRARY("Library and history", "Continue watching, My List, playlists and favourites, play counts, manga progress, saved lyrics"),
+        LIBRARY(tr(R.string.library_and_history, "Library and history"), tr(R.string.continue_watching_my_list_playlists_and, "Continue watching, My List, playlists and favourites, play counts, manga progress, saved lyrics")),
         SOURCES("Sources", "Extension list, repositories, playlists, home servers, Stremio add-ons"),
-        EXTENSION_FILES("Extension files", "The extensions themselves, so they work offline right after restoring"),
-        APPEARANCE("Background photo", "Your own photo behind the app"),
-        SECRETS("Keys and sign-ins", "API keys (Yumeiro AI, subtitles), tracker and Last.fm sign-ins, your YouTube sign-in. Only in a backup locked with a password"),
+        EXTENSION_FILES(tr(R.string.extension_files, "Extension files"), tr(R.string.the_extensions_themselves_so_they_work, "The extensions themselves, so they work offline right after restoring")),
+        APPEARANCE(tr(R.string.background_photo, "Background photo"), tr(R.string.your_own_photo_behind_the_app, "Your own photo behind the app")),
+        SECRETS(tr(R.string.keys_and_sign_ins, "Keys and sign-ins"), tr(R.string.api_keys_yumeiro_ai_subtitles_tracker, "API keys (Yumeiro AI, subtitles), tracker and Last.fm sign-ins, your YouTube sign-in. Only in a backup locked with a password")),
     }
 
     /** Shared preferences that must stay on this device. */
