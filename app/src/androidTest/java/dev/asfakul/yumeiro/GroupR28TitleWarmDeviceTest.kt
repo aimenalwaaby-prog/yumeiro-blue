@@ -33,6 +33,7 @@ import dev.asfakul.yumeiro.online.anticipation.Anticipator
 import dev.asfakul.yumeiro.player.PlaybackDiagnostics
 import dev.asfakul.yumeiro.sources.SourceHub
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -131,18 +132,30 @@ class GroupR28TitleWarmDeviceTest {
         assertTrue("sources for episode 1 were found while the title page was open (before Play)", ready)
         val before = linkCalls()
         PlaybackDiagnostics.reset("")
+        // Times are taken from the session itself (a watcher off the main thread): when Play started this episode
+        // and when a link was handed to the player. The tap helper's own waits (prompts, scrolling) are not counted.
+        var playAt = 0L; var linkAt = 0L
         val t0 = System.currentTimeMillis()
+        log("WARM state before Play: ${OnlineSession.state.value?.title}")
+        val watch = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            OnlineSession.state.collect { st ->
+                val now = System.currentTimeMillis()
+                if (st != null && playAt == 0L) playAt = now
+                if (st?.link != null && linkAt == 0L) linkAt = now
+            }
+        }
         FirstRun.tapVisible(rule, "online_detail_play")
         // What item 12 changes is the wait for the extension: the time from the tap until a link is handed to the
         // player. Cold, that is the extension's 5 s. The first frame after it also includes creating the first
         // player of the process (CI run 46184811981: ~5 s on a software-GPU emulator, a YuStall in
         // YumeiroRenderersFactory), so it is logged, not judged.
-        val linkAt = runCatching { rule.waitUntil(15_000) { OnlineSession.state.value?.link != null }; System.currentTimeMillis() }.getOrNull()
+        runCatching { rule.waitUntil(15_000) { OnlineSession.state.value?.link != null } }
         rule.waitUntil(60_000) { PlaybackDiagnostics.state.value.firstFrame || OnlineSession.state.value?.phase == OnlineSession.Phase.FAILED }
         val ms = System.currentTimeMillis() - t0
-        val linkMs = (linkAt ?: Long.MAX_VALUE) - t0
+        watch.cancel()
+        val linkMs = if (playAt == 0L || linkAt == 0L) Long.MAX_VALUE else linkAt - playAt
         FirstRun.shot("warm_playing")
-        log("WARM play linkMs=$linkMs firstFrameMs=$ms calls before=$before after=${linkCalls()} url=${OnlineSession.state.value?.link?.url}")
+        log("WARM play linkMs=$linkMs tapToPlay=${if (playAt > 0) playAt - t0 else -1} firstFrameMs=$ms calls before=$before after=${linkCalls()} url=${OnlineSession.state.value?.link?.url}")
         assertTrue("episode 1 played", PlaybackDiagnostics.state.value.firstFrame)
         assertEquals("Play used the prepared links (no second request to the slow extension)", before, linkCalls())
         assertTrue("Play did not wait for the slow extension (link after $linkMs ms)", linkMs < 1_500)
