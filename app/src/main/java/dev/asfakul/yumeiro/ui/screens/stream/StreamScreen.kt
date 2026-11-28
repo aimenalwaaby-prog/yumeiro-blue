@@ -13,6 +13,7 @@ import android.net.Uri
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -148,6 +149,7 @@ fun StreamScreen(
     onOpenMarket: () -> Unit = {},
     onOpenWebsites: () -> Unit = {},
     onOpenTelegram: () -> Unit = {},
+    onOpenReddit: () -> Unit = {},
     onOpenSports: () -> Unit = {},
 ) {
     androidx.compose.runtime.SideEffect { dev.asfakul.yumeiro.diagnostics.DrawCounter.hit("live") } // FREEZE-4
@@ -658,6 +660,7 @@ fun StreamScreen(
         LiveTool("market_entry", "Market", "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, liveHue("market"), onOpenMarket),
         LiveTool("stream_websites", "Websites", "Saved sites", Icons.Default.Language, liveHue("websites"), onOpenWebsites),
         LiveTool("stream_telegram", "Telegram", "Public channels", Icons.AutoMirrored.Filled.Send, liveHue("telegram"), onOpenTelegram),
+        LiveTool("stream_reddit", "Reddit", tr(R.string.reddit_tool, "Subreddit feeds"), Icons.Default.Forum, liveHue("reddit"), onOpenReddit),
         LiveTool("live_tool_sports", stringResource(R.string.sports_title), stringResource(R.string.sports_tool_status), Icons.Default.SportsSoccer, liveHue("sports"), onOpenSports),
         LiveTool("live_tool_add_url", tr(R.string.add_url, "Add URL"), tr(R.string.remote_list, "Remote list"), Icons.Default.AddLink, liveHue("addurl")) { addingRemote = true },
         LiveTool("live_tool_new", tr(R.string.new_list, "New list"), tr(R.string.your_own, "Your own"), Icons.AutoMirrored.Filled.PlaylistAdd, liveHue("newlist")) { creatingLocal = true },

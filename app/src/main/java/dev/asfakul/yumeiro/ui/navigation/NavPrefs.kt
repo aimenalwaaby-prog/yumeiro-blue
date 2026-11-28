@@ -9,6 +9,8 @@ import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import android.content.Context
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -97,6 +99,8 @@ object NavPrefs {
         SEARCH("search", "Search", "Search every extension at once", nav("search", "Search", Icons.Filled.Search, Icons.Outlined.Search)),
         WEBSITES("websites", "Websites", "Play videos from sites you saved", nav("websites", "Sites", Icons.Filled.Language, Icons.Outlined.Language)),
         TELEGRAM("telegram", "Telegram", "Videos from public Telegram channels", nav("telegram", "Telegram", Icons.AutoMirrored.Filled.Send, Icons.AutoMirrored.Outlined.Send)),
+        // R28 item 23: public subreddit feeds (clips play with their sound).
+        REDDIT("reddit", "Reddit", "Public subreddit feeds", nav("reddit", "Reddit", Icons.Filled.Forum, Icons.Outlined.Forum)),
         // B15: live scores and fixtures (Live TV → Tools → Sports), pinnable like the other tools.
         SPORTS("sports", "Sports", "Live scores and fixtures", nav("sports", "Sports", Icons.Filled.SportsSoccer, Icons.Outlined.SportsSoccer)),
         YUMIX("yumix", "Yumix", "Anime, movies and shows from your extensions", nav("yumix", "Yumix", dev.asfakul.yumeiro.ui.components.YumixLogo.Filled, dev.asfakul.yumeiro.ui.components.YumixLogo.Icon)),

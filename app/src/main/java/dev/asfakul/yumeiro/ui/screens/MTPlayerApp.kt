@@ -736,6 +736,7 @@ fun MTPlayerApp(
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.SEARCH -> navigateSub(Screen.OnlineSearch.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.WEBSITES -> navigateSub(Screen.WebSites.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.TELEGRAM -> navigateSub(Screen.Telegram.route)
+            dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.REDDIT -> navigateSub(Screen.Reddit.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.SPORTS -> navigateSub(Screen.Sports.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.YUMIX -> openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.YTMUSIC -> openMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE)
@@ -1079,6 +1080,7 @@ fun MTPlayerApp(
                                     onOpenMarket = { navigateSub(Screen.Market.route) },
                                     onOpenWebsites = { navigateSub(Screen.WebSites.route) },
                                     onOpenTelegram = { navigateSub(Screen.Telegram.route) },
+                                    onOpenReddit = { navigateSub(Screen.Reddit.route) },
                                     onOpenSports = { navigateSub(Screen.Sports.route) },
                                 )
                             } else if (vs == dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE) {
@@ -1444,6 +1446,9 @@ fun MTPlayerApp(
                     }
                     page(subPad, Screen.Telegram.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.sites.WebSitesScreen(onBack = popSub, only = dev.asfakul.yumeiro.online.web.SavedSites.Kind.TELEGRAM) }
+                    }
+                    page(subPad, Screen.Reddit.route) {
+                        OpaquePage { dev.asfakul.yumeiro.ui.screens.sites.RedditScreen(onBack = popSub) }
                     }
                     page(subPad, Screen.MangaTitle.route, arguments = listOf("p", "u", "t", "i").map { a -> navArgument(a) { type = NavType.StringType; defaultValue = "" } }) { entry ->
                         val a = entry.arguments

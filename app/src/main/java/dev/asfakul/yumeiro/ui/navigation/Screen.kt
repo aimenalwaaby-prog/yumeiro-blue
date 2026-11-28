@@ -20,6 +20,8 @@ sealed class Screen(val route: String) {
     data object WebSites : Screen("websites")
     /** F-02 split: saved public Telegram channels on their own page. */
     data object Telegram : Screen("telegram")
+    /** R28 item 23: public subreddit feeds. */
+    data object Reddit : Screen("reddit")
     /** B15: Live TV → Tools → Sports (live scores and fixtures). */
     data object Sports : Screen("stream/sports")
     data object Library : Screen("library")
