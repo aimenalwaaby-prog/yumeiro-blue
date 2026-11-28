@@ -289,6 +289,10 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                 val target = resumeIndex ?: if (ordered.isNotEmpty()) 0 else null
                 val targetEp = target?.let { ordered.getOrNull(it) }
                 val canPlay = (d.playData != null || targetEp != null) && d.unsupportedReason == null
+                // R28-12: sources for the Play button's episode are found while the page is read, so Play is instant.
+                if (canPlay && targetEp != null) LaunchedEffect(d.api, d.url, version, targetEp.data) {
+                    dev.asfakul.yumeiro.online.anticipation.Anticipator.warmForDetail(ctx, d, version, targetEp)
+                }
                 if (canPlay) {
                     val resumeText = resume?.takeIf { it.positionMs > 15_000 }?.let { r -> " · " + formatClock(r.positionMs) + " left of " + formatClock(r.durationMs) }
                     Button(

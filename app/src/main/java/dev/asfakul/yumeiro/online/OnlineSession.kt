@@ -258,6 +258,7 @@ object OnlineSession {
             adult = AdultContent.isAdult(detail.api, detail.type), // NBUG-11 (ADR-023)
         )
         if (startPrepared(app, s, resumeMs)) return
+        s.episode?.let { e -> dev.asfakul.yumeiro.online.anticipation.Anticipator.cancelWarm(s.api, s.detail.url, s.version, e.data) }
         resolve(app, resumeMs)
     }
 

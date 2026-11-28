@@ -44,6 +44,7 @@ object Anticipator {
     private const val TAG = "Anticipation"
     /** Prepared sets kept at most (the window is 3; one more for the episode just taken back by Previous). */
     private const val MAX_PREPARED = 4
+    private const val WARM_MS = 45_000L
     /** Links of this many playable sources are enough for one prepared episode. */
     private const val ENOUGH = 3
     /** Only this many top links are probed (one light request each). */
@@ -200,6 +201,54 @@ object Anticipator {
         prepared[episodeKey(api, url, version, data)]?.let { AnticipationPolicy.fresh(it.at, now) } == true
 
     fun clear() { prepared.clear(); tries.clear() }
+
+    // region R28 item 12: background source finder for the title page
+    @Volatile private var warmJob: Job? = null
+    @Volatile private var warmKey: String? = null
+    /** For tests and the log: what the title page asked to prepare, and the last outcome. */
+    @Volatile internal var lastWarm: String? = null
+
+    /**
+     * R28-12: the title page opened; the episode its Play button plays is prepared now (same pipeline and limits as
+     * the next-episode preparation: its own extension first, then other installed ones), so Play starts at once from
+     * [take]. One title at a time (opening another cancels it), background lane, 45 s cap, nothing while another
+     * video plays, offline, hot, short of memory or with "Prepare upcoming episodes" off.
+     */
+    fun warmForDetail(context: Context, detail: OnlineDetail, version: String, episode: OnlineEpisode) {
+        val c = context.applicationContext
+        start(c)
+        val key = episodeKey(detail.api, detail.url, version, episode.data)
+        if (isReady(detail.api, detail.url, version, episode.data)) { lastWarm = "ready $key"; return }
+        if (warmKey == key && warmJob?.isActive == true) return
+        warmJob?.cancel()
+        val sig = signals(c).copy(playbackSteady = true)
+        val why = AnticipationPolicy.why(sig)
+        if (why != AnticipationPolicy.Why.OK) { lastWarm = "skipped $why"; return }
+        if (OnlineSession.state.value?.phase == OnlineSession.Phase.PLAYING) { lastWarm = "skipped playing"; return }
+        warmKey = key
+        lastWarm = "finding $key"
+        warmJob = scope.launch(PriorityGate.Lane(PriorityGate.BACKGROUND)) {
+            val t = Target(detail.api, detail, version, episode)
+            val data = withContext(Dispatchers.IO) { PrepStore.get(c) }
+            val o = runCatching {
+                withTimeoutOrNull(WARM_MS) {
+                    prepare(t, sourcesForTest ?: LiveSources(c), data.matchesFor(t.series), { api, url -> runCatching { PrepStore.update(c) { it.match(t.series, api, url, System.currentTimeMillis()) } } })
+                }
+            }.getOrElse { if (it is CancellationException) throw it; Outcome.Failed(it.message ?: it.javaClass.simpleName) }
+            if (o is Outcome.Ready) {
+                prepared[key] = o.prepared
+                while (prepared.size > MAX_PREPARED) prepared.entries.minByOrNull { it.value.at }?.let { prepared.remove(it.key) } ?: break
+            }
+            lastWarm = "${if (o is Outcome.Ready) "ready" else "not ready"} $key"
+            Log.i(TAG, "title page: ${detail.name} ${episode.label} → ${o?.let { it::class.simpleName } ?: "timeout"}${(o as? Outcome.Ready)?.prepared?.links?.size?.let { " ($it links)" }.orEmpty()}")
+        }
+    }
+
+    /** Play was pressed before the page's search finished: the session's own resolve takes over (no double work). */
+    fun cancelWarm(api: String, url: String, version: String, data: String) {
+        if (warmKey == episodeKey(api, url, version, data)) { warmJob?.cancel(); warmKey = null }
+    }
+    // endregion
 
     @Volatile private var progressVideo: String? = null
     @Volatile private var progressPos = 0L
