@@ -168,6 +168,10 @@ android {
     // Yumeiro Cloud (server/): host of the tiny wake-up server. Blank turns the feature off.
     buildConfigField("String", "CLOUD_HOST", "\"${(providers.gradleProperty("cloudHost").orNull ?: System.getenv("YUMEIRO_CLOUD_HOST") ?: "api.yumeiro.click").let(::buildConfigSafe)}\"")
 
+    // R28 item 8: second hub host, asked only when the main one fails (an older Worker that lacks /discover,
+    // /providers or a shelf answers 404/400). Blank turns it off.
+    buildConfigField("String", "CLOUD_HUB_FALLBACK", "\"${(providers.gradleProperty("cloudHubFallback").orNull ?: System.getenv("YUMEIRO_CLOUD_HUB_FALLBACK") ?: "yumeiro-cloud-beta.yumeiro.workers.dev").let(::buildConfigSafe)}\"")
+
     // Push (FCM). Per-build-type app id/key are set in buildTypes below.
     buildConfigField("String", "FCM_PROJECT_ID", "\"$fcmProjectId\"")
     buildConfigField("String", "FCM_SENDER_ID", "\"$fcmSenderId\"")
