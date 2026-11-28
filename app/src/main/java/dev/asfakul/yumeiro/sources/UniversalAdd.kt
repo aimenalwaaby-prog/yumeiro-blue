@@ -66,6 +66,8 @@ object UniversalAdd {
         SKY_PLUGIN(tr(R.string.skystream_plugin_sky, "SkyStream plugin (.sky)")),
         NUVIO_REPO(tr(R.string.nuvio_scrapers_repository, "Nuvio scrapers repository")),
         VEGA_REPO(tr(R.string.vega_providers_repository, "Vega providers repository")),
+        /** R28 item 19. */
+        ZANGETSU_REPO("Zangetsu providers repository"),
         ;
 
         /** F-05: formats Yumeiro recognises but can't run in this version (Nuvio runs once `scripts_nuvio` is on, ADR-057). */
@@ -160,6 +162,8 @@ object UniversalAdd {
                 o.optJSONArray("repos") != null && o.has("id") && !o.has("resources") -> Kind.SKYSTREAM_REPO
                 o.has("pluginLists") -> Kind.CS_REPO
                 o.optJSONArray("scrapers") != null -> Kind.NUVIO_REPO
+                // R28 item 19: Zangetsu's index.json (sources with a .js file each).
+                o.optJSONArray("sources")?.optJSONObject(0)?.let { it.has("file") && it.has("id") } == true -> Kind.ZANGETSU_REPO
                 o.has("resources") && (o.has("catalogs") || o.has("types")) && o.has("id") -> Kind.STREMIO
                 o.optJSONObject("meta")?.let { it.has("signingKeyFingerprint") || it.has("name") } == true || o.has("index_v2") -> Kind.TACHI_REPO
                 o.has("ProductName") || (o.has("ServerName") && o.has("Version") && o.has("Id")) ->
@@ -299,6 +303,8 @@ object UniversalAdd {
             .let { Outcome(kind, "${it.name} added (${it.plugins.size} scrapers). Install them in Sources → Script repos; their streams join a title's sources") }
         Kind.SKYSTREAM_REPO -> if (kind.notYet) error(notYetMessage(kind)) else dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
             .let { Outcome(kind, "${it.name} added (${it.plugins.size} plugins). Install them in Sources → Script repos") }
+        Kind.ZANGETSU_REPO -> dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
+            .let { Outcome(kind, "${it.name} added (${it.plugins.size} sources). Install them in Sources → Script repos") }
         Kind.SKY_PLUGIN -> error(notYetMessage(kind))
         Kind.JELLYFIN, Kind.EMBY, Kind.PLEX -> {
             val base = url.substringBefore("/System/Info/Public").substringBefore("/identity").removeSuffix("/manifest.json")

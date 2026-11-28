@@ -31,6 +31,8 @@ object SourceHub {
         SMB("SMB share"), WEBDAV("WebDAV"), YUMEIRO("Yumeiro"),
         // ADR-047: script ecosystems run through sources/ecosystem (one registry, one adapter each).
         VEGA("Vega"), NUVIO("Nuvio"), SKYSTREAM("SkyStream"),
+        // R28 item 19: Zangetsu provider repositories (index.json + one .js per source).
+        ZANGETSU("Zangetsu"),
     }
 
     data class State(

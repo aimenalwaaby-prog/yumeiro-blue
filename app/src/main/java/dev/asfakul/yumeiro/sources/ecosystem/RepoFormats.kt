@@ -62,7 +62,7 @@ object RepoFormats {
     internal val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /** Order matters only where shapes overlap: SkyStream before CloudStream (both use `pluginLists`). */
-    val parsers: List<ManifestParser> = listOf(SkyStreamRepoParser, CloudStreamRepoParser, NuvioManifestParser, VegaManifestParser)
+    val parsers: List<ManifestParser> = listOf(SkyStreamRepoParser, CloudStreamRepoParser, NuvioManifestParser, VegaManifestParser, ZangetsuManifestParser)
 
     /** The parser for [text], or null when no format matches (not JSON, or another kind of file). */
     fun parse(text: String, sourceUrl: String): ParsedRepo? {
@@ -138,6 +138,36 @@ object NuvioManifestParser : ManifestParser {
             )
         }
         ParsedRepo(SourceHub.Ecosystem.NUVIO, format, name, plugins)
+    }
+}
+
+/**
+ * R28 item 19: a Zangetsu provider repository: `index.json` = `{name, description, sources:[{id, name, version, type,
+ * lang, file, logo?, nsfw?}]}` with `file` relative to the manifest (format from the public zangetsu-providers README).
+ */
+object ZangetsuManifestParser : ManifestParser {
+    override val format = "zangetsu-index"
+    const val FILE = "source.js"
+    private fun isSource(o: JsonObject) = o.containsKey("id") && o.containsKey("file")
+    override fun accepts(root: JsonElement): Boolean = with(RepoFormats) {
+        root is JsonObject && root["sources"] is JsonArray && !root.containsKey("scrapers") &&
+            root["sources"]!!.objects().let { l -> l.isNotEmpty() && l.any(::isSource) }
+    }
+
+    override fun parse(root: JsonElement, sourceUrl: String): ParsedRepo = with(RepoFormats) {
+        val o = root as JsonObject
+        val plugins = o["sources"]!!.objects().filter(::isSource).map { s ->
+            val id = safeId(s.s("id")!!)
+            PluginEntry(
+                id = id, name = s.s("name") ?: id, version = s.s("version") ?: "0",
+                files = mapOf(FILE to resolve(sourceUrl, s.s("file")!!)),
+                types = listOfNotNull(s.s("type")),
+                lang = s.s("lang"), icon = s.s("logo")?.let { resolve(sourceUrl, it) },
+                // Adult sources aren't offered from a shared repository (same rule as the other script ecosystems).
+                disabled = s.b("nsfw") == true,
+            )
+        }
+        ParsedRepo(SourceHub.Ecosystem.ZANGETSU, format, o.s("name") ?: "Zangetsu providers", plugins)
     }
 }
 
