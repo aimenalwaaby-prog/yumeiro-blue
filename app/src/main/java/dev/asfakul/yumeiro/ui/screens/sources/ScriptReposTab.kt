@@ -8,6 +8,7 @@ package dev.asfakul.yumeiro.ui.screens.sources
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -83,8 +84,39 @@ internal fun ScriptReposTab() {
     }
     val installed = state.installed.associateBy { it.repoUrl to it.id }
 
+    val rows = remember(available) {
+        available.map { (r, e) ->
+            dev.asfakul.yumeiro.online.RepoBrowse.Provider(r.url + "|" + e.id, e.name, r.ecosystem.label,
+                e.types.map(dev.asfakul.yumeiro.online.RepoBrowse::categoryOf).distinct(), r.name, e.lang)
+        }
+    }
+    val shown = remember(available, rows, q, typeF, catF) {
+        val keep = dev.asfakul.yumeiro.online.RepoBrowse.providers(rows, q, typeF, catF).map { it.id }.toHashSet()
+        available.filter { (r, e) -> (r.url + "|" + e.id) in keep }
+    }
+    val types = remember(rows) { dev.asfakul.yumeiro.online.RepoBrowse.types(rows.map { it.type }) }
+    val cats = remember(rows) { dev.asfakul.yumeiro.online.RepoBrowse.types(rows.flatMap { it.categories }) }
+
     Column(Modifier.fillMaxSize()) {
         if (loading) LinearProgressIndicator(color = SpotifyGreen, trackColor = GlassFill, modifier = Modifier.fillMaxWidth())
+        // R28 item 18 (TV runs 46179771875 / 46179774290): the search field sat inside the list; typing in it on a TV
+        // re-laid the list without end. It now stays above the list, so it is always at hand while scrolling too.
+        if (state.repos.isNotEmpty() && available.isNotEmpty()) Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("script_filters")) {
+                androidx.compose.material3.OutlinedTextField(q, { q = it }, singleLine = true,
+                    placeholder = { Text("Search providers", fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = TextSecondary) },
+                    modifier = Modifier.fillMaxWidth().testTag("script_search"))
+                if (types.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item { dev.asfakul.yumeiro.ui.screens.online.OnlineChip("All types", typeF == null, { typeF = null }) }
+                    items(types) { t -> dev.asfakul.yumeiro.ui.screens.online.OnlineChip(t, typeF == t, { typeF = if (typeF == t) null else t }, Modifier.testTag("script_type_" + t.lowercase())) }
+                }
+                if (cats.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item { dev.asfakul.yumeiro.ui.screens.online.OnlineChip("All", catF == null, { catF = null }) }
+                    items(cats) { c -> dev.asfakul.yumeiro.ui.screens.online.OnlineChip(c, catF == c, { catF = if (catF == c) null else c }, Modifier.testTag("script_cat_" + c.lowercase())) }
+                }
+            }
+        }
         LazyColumn(Modifier.fillMaxSize().testTag("hub_scripts"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("hub_scripts"),
             contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item("repos") {
@@ -111,31 +143,7 @@ internal fun ScriptReposTab() {
                 }
             }
             if (state.repos.isNotEmpty()) {
-                val rows = available.map { (r, e) ->
-                    dev.asfakul.yumeiro.online.RepoBrowse.Provider(r.url + "|" + e.id, e.name, r.ecosystem.label,
-                        e.types.map(dev.asfakul.yumeiro.online.RepoBrowse::categoryOf).distinct(), r.name, e.lang)
-                }
-                val keep = dev.asfakul.yumeiro.online.RepoBrowse.providers(rows, q, typeF, catF).map { it.id }.toHashSet()
-                val shown = available.filter { (r, e) -> (r.url + "|" + e.id) in keep }
-                val types = dev.asfakul.yumeiro.online.RepoBrowse.types(rows.map { it.type })
-                val cats = dev.asfakul.yumeiro.online.RepoBrowse.types(rows.flatMap { it.categories })
                 item("avail") { SectionTitle("Available", if (shown.size == available.size) "${available.size} providers" else "${shown.size} of ${available.size}", "Refresh" to { scope.launch { refresh() } }) }
-                if (available.isNotEmpty()) item("avail_filters") {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("script_filters")) {
-                        androidx.compose.material3.OutlinedTextField(q, { q = it }, singleLine = true,
-                            placeholder = { Text("Search providers", fontSize = 13.sp) },
-                            leadingIcon = { Icon(Icons.Default.Search, null, tint = TextSecondary) },
-                            modifier = Modifier.fillMaxWidth().testTag("script_search"))
-                        if (types.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            item { dev.asfakul.yumeiro.ui.screens.online.OnlineChip("All types", typeF == null, { typeF = null }) }
-                            items(types) { t -> dev.asfakul.yumeiro.ui.screens.online.OnlineChip(t, typeF == t, { typeF = if (typeF == t) null else t }, Modifier.testTag("script_type_" + t.lowercase())) }
-                        }
-                        if (cats.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            item { dev.asfakul.yumeiro.ui.screens.online.OnlineChip("All", catF == null, { catF = null }) }
-                            items(cats) { c -> dev.asfakul.yumeiro.ui.screens.online.OnlineChip(c, catF == c, { catF = if (catF == c) null else c }, Modifier.testTag("script_cat_" + c.lowercase())) }
-                        }
-                    }
-                }
                 items(shown.take(400), key = { (r, e) -> "a" + r.url + "|" + e.id }) { (r, e) ->
                     val have = installed[r.url to e.id]
                     val upd = have != null && have.version != e.version
