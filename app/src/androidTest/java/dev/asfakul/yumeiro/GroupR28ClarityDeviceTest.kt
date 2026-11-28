@@ -42,6 +42,10 @@ import java.util.concurrent.atomic.AtomicReference
  */
 @RunWith(AndroidJUnit4::class)
 class GroupR28ClarityDeviceTest {
+    companion object {
+        // Run 46179015971: the notification permission dialog sat over the picture. Granted before the activity starts.
+        @JvmStatic @org.junit.BeforeClass fun grantFirst() = FirstRun.grant()
+    }
     @get:Rule val hang = HangDumpRule()
     @get:Rule val scenario = ActivityScenarioRule(MainActivity::class.java)
     private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
@@ -80,39 +84,45 @@ class GroupR28ClarityDeviceTest {
         return bmp
     }
 
-    /** Mean absolute channel difference (0..255) over a grid of samples, plus the largest one. */
-    private fun diff(a: Bitmap, b: Bitmap): Pair<Double, Int> {
-        var sum = 0L; var n = 0; var max = 0
-        val stepX = (a.width / 48).coerceAtLeast(1); val stepY = (a.height / 48).coerceAtLeast(1)
-        var y = 0
-        while (y < a.height) {
-            var x = 0
-            while (x < a.width) {
-                val p = a.getPixel(x, y); val q = b.getPixel(x, y)
-                for (sh in intArrayOf(16, 8, 0)) {
-                    val d = kotlin.math.abs(((p shr sh) and 255) - ((q shr sh) and 255))
-                    sum += d; n++; if (d > max) max = d
-                }
-                x += stepX
-            }
-            y += stepY
-        }
-        return (sum.toDouble() / n.coerceAtLeast(1)) to max
+    /** Picture statistics of the video area (the 16:9 band in the middle of the full-screen SurfaceView). */
+    data class Stats(val l: Double, val sd: Double, val chroma: Double, val r: Double, val g: Double, val b: Double, val edge: Double) {
+        override fun toString() = "L=%.1f sd=%.1f chroma=%.1f rgb=%.0f/%.0f/%.0f edge=%.2f".format(l, sd, chroma, r, g, b, edge)
     }
 
-    /** Applies [profile] the way the sheet does (save + live + rebuild with the grade pass), redraws the paused frame. */
-    private fun show(profile: PictureLook.Profile, p: ExoPlayer, at: Long): Bitmap {
+    private fun stats(bmp: Bitmap): Stats {
+        val h = (bmp.width * 9 / 16).coerceAtMost(bmp.height)
+        val top = (bmp.height - h) / 2 + h / 10; val bottom = top + h * 8 / 10
+        val left = bmp.width / 10; val right = bmp.width * 9 / 10
+        var n = 0; var sl = 0.0; var sl2 = 0.0; var sc = 0.0; var sr = 0.0; var sg = 0.0; var sb = 0.0; var se = 0.0; var ne = 0
+        var y = top
+        while (y < bottom) {
+            var x = left
+            var prev = -1.0
+            while (x < right) {
+                val c = bmp.getPixel(x, y)
+                val r = (c shr 16 and 255).toDouble(); val g = (c shr 8 and 255).toDouble(); val b = (c and 255).toDouble()
+                val l = 0.299 * r + 0.587 * g + 0.114 * b
+                n++; sl += l; sl2 += l * l; sc += maxOf(r, g, b) - minOf(r, g, b); sr += r; sg += g; sb += b
+                if (prev >= 0) { se += kotlin.math.abs(l - prev); ne++ }
+                prev = l
+                x += 2
+            }
+            y += 24
+        }
+        val m = sl / n
+        return Stats(m, kotlin.math.sqrt((sl2 / n - m * m).coerceAtLeast(0.0)), sc / n, sr / n, sg / n, sb / n, se / ne.coerceAtLeast(1))
+    }
+
+    /** Applies [profile] the way the sheet does (save + live + effect list with the grade pass) while the clip plays. */
+    private fun show(profile: PictureLook.Profile, p: ExoPlayer): Stats {
         PictureLook.save(ctx, profile, false, null)
         PictureLook.live.grade = PictureLook.resolve(profile)
         PictureLook.live.tuning = profile.tuning.clamped()
-        main {
-            dev.asfakul.yumeiro.ui.screens.video.applyEngineLevel(p, null, upscale = false, previewing = true)
-            p.seekTo(at)
-        }
-        val until = SystemClock.uptimeMillis() + 10_000
-        while (SystemClock.uptimeMillis() < until && main { p.playbackState } != Player.STATE_READY) SystemClock.sleep(50)
-        SystemClock.sleep(900)
-        return capture()
+        main { dev.asfakul.yumeiro.ui.screens.video.applyEngineLevel(p, null, upscale = false, previewing = true) }
+        SystemClock.sleep(1_500)
+        // Two captures half a second apart, averaged: the clip moves, the grade doesn't.
+        val a = stats(capture()); SystemClock.sleep(500); val b = stats(capture())
+        return Stats((a.l + b.l) / 2, (a.sd + b.sd) / 2, (a.chroma + b.chroma) / 2, (a.r + b.r) / 2, (a.g + b.g) / 2, (a.b + b.b) / 2, (a.edge + b.edge) / 2)
     }
 
     @Test fun everyPictureControlChangesWhatIsOnScreen() {
@@ -134,47 +144,40 @@ class GroupR28ClarityDeviceTest {
         }
         assertTrue("first frame", first.await(60, TimeUnit.SECONDS))
         SystemClock.sleep(1200)
-        val at = main { p.playWhenReady = false; p.currentPosition }
+        main { p.repeatMode = Player.REPEAT_MODE_ALL }
         PictureLook.setTitle(PictureLook.titleKey("Clarity test · S1E1"))
 
-        val neutral = show(PictureLook.Profile(), p, at)
+        val neutral = show(PictureLook.Profile(), p)
         assertTrue("the grade pass is in the chain while previewing", PictureChain.lastHadGrade)
         FirstRun.shot("gr28clar_neutral")
-        val again = show(PictureLook.Profile(), p, at)
-        val noise = diff(neutral, again).first
-        log("neutral vs neutral: mean=${"%.2f".format(noise)}")
-
+        log("GR28_CLARITY neutral: $neutral")
         val c = PictureLook.Controls()
-        val cases = linkedMapOf(
-            "Brightness +0.2" to c.copy(brightness = 0.2f),
-            "Brightness -0.2" to c.copy(brightness = -0.2f),
-            "Saturation 1.8" to c.copy(saturation = 1.8f),
-            "Saturation 0.2" to c.copy(saturation = 0.2f),
-            "Contrast 1.4" to c.copy(contrast = 1.4f),
-            "Contrast 0.6" to c.copy(contrast = 0.6f),
-            "Gamma 1.6" to c.copy(gamma = 1.6f),
-            "Gamma 0.6" to c.copy(gamma = 0.6f),
-            "Hue 90" to c.copy(hue = 90f),
-            "Sharpness 1.0" to c.copy(sharpness = 1f),
-            "Filter mono" to c.copy(filter = PictureLook.VideoFilter.MONO),
-            "Filter sepia" to c.copy(filter = PictureLook.VideoFilter.SEPIA),
-            "Filter vintage" to c.copy(filter = PictureLook.VideoFilter.VINTAGE),
+        // name -> (controls/tuning, check against neutral)
+        val cases = linkedMapOf<String, Pair<PictureLook.Profile, (Stats) -> Double>>(
+            "Brightness +0.2" to (PictureLook.Profile(controls = c.copy(brightness = 0.2f)) to { s: Stats -> s.l - neutral.l }),
+            "Brightness -0.2" to (PictureLook.Profile(controls = c.copy(brightness = -0.2f)) to { s: Stats -> neutral.l - s.l }),
+            "Saturation 1.8" to (PictureLook.Profile(controls = c.copy(saturation = 1.8f)) to { s: Stats -> s.chroma - neutral.chroma }),
+            "Saturation 0.2" to (PictureLook.Profile(controls = c.copy(saturation = 0.2f)) to { s: Stats -> neutral.chroma - s.chroma }),
+            "Contrast 1.4" to (PictureLook.Profile(controls = c.copy(contrast = 1.4f)) to { s: Stats -> s.sd - neutral.sd }),
+            "Contrast 0.6" to (PictureLook.Profile(controls = c.copy(contrast = 0.6f)) to { s: Stats -> neutral.sd - s.sd }),
+            "Gamma 1.6" to (PictureLook.Profile(controls = c.copy(gamma = 1.6f)) to { s: Stats -> kotlin.math.abs(s.l - neutral.l) }),
+            "Gamma 0.6" to (PictureLook.Profile(controls = c.copy(gamma = 0.6f)) to { s: Stats -> kotlin.math.abs(s.l - neutral.l) }),
+            "Hue 90" to (PictureLook.Profile(controls = c.copy(hue = 90f)) to { s: Stats -> (kotlin.math.abs(s.r - neutral.r) + kotlin.math.abs(s.g - neutral.g) + kotlin.math.abs(s.b - neutral.b)) / 2 }),
+            "Sharpness 1.0" to (PictureLook.Profile(controls = c.copy(sharpness = 1f)) to { s: Stats -> (s.edge - neutral.edge) / neutral.edge.coerceAtLeast(0.1) * 50 }),
+            "Filter mono" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.MONO)) to { s: Stats -> neutral.chroma - s.chroma }),
+            "Filter sepia" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.SEPIA)) to { s: Stats -> (kotlin.math.abs(s.r - neutral.r) + kotlin.math.abs(s.g - neutral.g) + kotlin.math.abs(s.b - neutral.b)) / 2 }),
+            "Filter vintage" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.VINTAGE)) to { s: Stats -> (kotlin.math.abs(s.r - neutral.r) + kotlin.math.abs(s.g - neutral.g) + kotlin.math.abs(s.b - neutral.b)) / 2 }),
+            "Grain 1.0" to (PictureLook.Profile(tuning = PictureLook.Tuning(grain = 1f)) to { s: Stats -> (s.edge - neutral.edge) / neutral.edge.coerceAtLeast(0.1) * 50 }),
         )
         val weak = mutableListOf<String>()
-        cases.forEach { (name, controls) ->
-            val shot = show(PictureLook.Profile(controls = controls), p, at)
+        cases.forEach { (name, case) ->
+            val st = show(case.first, p)
             FirstRun.shot("gr28clar_" + name.lowercase().replace(Regex("[^a-z0-9]+"), "_"))
-            val (mean, max) = diff(neutral, shot)
-            log("GR28_CLARITY $name: mean=${"%.2f".format(mean)} max=$max")
-            // Sharpness only touches edges, so its mean is small by design; its largest change must still be visible.
-            val visible = if (name.startsWith("Sharpness")) max >= 12 else mean >= noise + 3.0
-            if (!visible) weak += "$name (mean ${"%.2f".format(mean)}, max $max)"
+            val effect = case.second(st)
+            log("GR28_CLARITY $name: effect=${"%.1f".format(effect)} $st")
+            // At least 6 levels (of 255) in the expected direction, or a 12 % change of edge energy.
+            if (effect < 6.0) weak += "$name (effect ${"%.1f".format(effect)})"
         }
-        // Grain is in the Filter section (Anime4K) but goes through the same grade pass.
-        val grain = show(PictureLook.Profile(tuning = PictureLook.Tuning(grain = 1f)), p, at)
-        val g = diff(neutral, grain)
-        log("GR28_CLARITY Grain 1.0: mean=${"%.2f".format(g.first)} max=${g.second}")
-        if (g.second < 8) weak += "Grain (max ${g.second})"
         assertTrue("controls with no visible effect on playback: $weak", weak.isEmpty())
         log("GR28_CLARITY_RESULT PASS")
     }
