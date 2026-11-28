@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Psychology
 import dev.asfakul.yumeiro.ui.theme.legibleOnTheme
 import dev.asfakul.yumeiro.ui.theme.pageBackground
@@ -126,6 +127,8 @@ fun SettingsScreen(
     onClearWatchHistory: () -> Unit = {},
     onClearListeningHistory: () -> Unit = {},
     onOpenPage: (String) -> Unit = {},
+    /** R28 item 28: straight back to Home (TV has no dock on sub-pages, so the header carries it). */
+    onHome: (() -> Unit)? = null,
 ) {
     // A category requested from elsewhere (setup guide → Network / Notifications) opens directly.
     var openName by rememberSaveable { mutableStateOf<String?>(SettingsLaunch.take()) }
@@ -155,7 +158,7 @@ fun SettingsScreen(
             // (only dimmed to 55 %, not hidden) showed under it. Each page now draws its own opaque background,
             // like every NavHost destination (OpaquePage).
             Box(Modifier.fillMaxSize().pageBackground().testTag(if (page == null) "settings_layer_home" else "settings_layer_page")) {
-                if (page == null) SettingsHome(onBack = onBackClick, onOpen = ::go)
+                if (page == null) SettingsHome(onBack = onBackClick, onOpen = ::go, onHome = onHome)
                 else CategoryPage(
                     page, onBack = { openName = null },
                     onRescanClick = onRescanClick, onNavigateToEqualizer = onNavigateToEqualizer,
@@ -254,7 +257,7 @@ private fun rememberStatuses(): Map<Category, Status> {
 // region home
 
 @Composable
-private fun SettingsHome(onBack: () -> Unit, onOpen: (Category) -> Unit) {
+private fun SettingsHome(onBack: () -> Unit, onOpen: (Category) -> Unit, onHome: (() -> Unit)? = null) {
     BackHandler(onBack = onBack)
     var query by rememberSaveable { mutableStateOf("") }
     // GROUP C catch-all: search is a header icon; the field slides in under the header only when asked for.
@@ -267,6 +270,9 @@ private fun SettingsHome(onBack: () -> Unit, onOpen: (Category) -> Unit) {
             dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
                 if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
             }, "settings_search_open", "Search settings")
+            if (onHome != null && dev.asfakul.yumeiro.ui.tv.LocalTvMode.current) IconButton(onClick = onHome, modifier = Modifier.testTag("settings_home_button")) {
+                Icon(Icons.Default.Home, "Home", tint = TextPrimary)
+            }
             IconButton(onClick = { onOpen(Category.GUIDE) }, modifier = Modifier.testTag("open_user_guide")) {
                 Icon(Icons.AutoMirrored.Filled.MenuBook, stringResource(R.string.user_guide), tint = BrandGold)
             }

@@ -1331,7 +1331,7 @@ fun MTPlayerApp(
                     }
                     page(subPad, Screen.ExtensionMarket.route) {
                         OpaquePage {
-                        ExtensionMarketScreen(onBack = popSub, onOpenExtensions = { navigateSub(Screen.Extensions.route) })
+                        ExtensionMarketScreen(onBack = popSub, onOpenExtensions = { navigateSub(Screen.Extensions.route) }, onOpenScriptRepos = { navigateSub(Screen.SourcesHub.route(5)) })
                         }
                     }
 
@@ -1534,6 +1534,7 @@ fun MTPlayerApp(
                         OpaquePage {
                         SettingsScreen(
                             onBackClick = popSub,
+                            onHome = { navigateTop(Screen.Home.route) },
                             onRescanClick = viewModel::scanMedia,
                             onNavigateToEqualizer = { navigateSub(Screen.Equalizer.route) },
                             onClearWatchHistory = viewModel::clearWatchHistory,

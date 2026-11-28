@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
@@ -67,6 +68,10 @@ internal fun ScriptReposTab() {
     var loading by remember { mutableStateOf(false) }
     var add by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf<EcosystemRegistry.Repo?>(null) }
+    // R28 item 18: search and filters (provider type, category) over the providers the repositories offer.
+    var q by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var typeF by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    var catF by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     suspend fun refresh() { loading = true; available = runCatching { EcosystemRegistry.available(context) }.getOrDefault(available); loading = false }
     LaunchedEffect(state.repos.size) { if (state.repos.isNotEmpty()) refresh() }
     fun addRepo(url: String): kotlinx.coroutines.Job = scope.launch {
@@ -106,8 +111,32 @@ internal fun ScriptReposTab() {
                 }
             }
             if (state.repos.isNotEmpty()) {
-                item("avail") { SectionTitle("Available", "${available.size} providers", "Refresh" to { scope.launch { refresh() } }) }
-                items(available.take(400), key = { (r, e) -> "a" + r.url + "|" + e.id }) { (r, e) ->
+                val rows = available.map { (r, e) ->
+                    dev.asfakul.yumeiro.online.RepoBrowse.Provider(r.url + "|" + e.id, e.name, r.ecosystem.label,
+                        e.types.map(dev.asfakul.yumeiro.online.RepoBrowse::categoryOf).distinct(), r.name, e.lang)
+                }
+                val keep = dev.asfakul.yumeiro.online.RepoBrowse.providers(rows, q, typeF, catF).map { it.id }.toHashSet()
+                val shown = available.filter { (r, e) -> (r.url + "|" + e.id) in keep }
+                val types = dev.asfakul.yumeiro.online.RepoBrowse.types(rows.map { it.type })
+                val cats = dev.asfakul.yumeiro.online.RepoBrowse.types(rows.flatMap { it.categories })
+                item("avail") { SectionTitle("Available", if (shown.size == available.size) "${available.size} providers" else "${shown.size} of ${available.size}", "Refresh" to { scope.launch { refresh() } }) }
+                if (available.isNotEmpty()) item("avail_filters") {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("script_filters")) {
+                        androidx.compose.material3.OutlinedTextField(q, { q = it }, singleLine = true,
+                            placeholder = { Text("Search providers", fontSize = 13.sp) },
+                            leadingIcon = { Icon(Icons.Default.Search, null, tint = TextSecondary) },
+                            modifier = Modifier.fillMaxWidth().testTag("script_search"))
+                        if (types.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            item { dev.asfakul.yumeiro.ui.screens.online.OnlineChip("All types", typeF == null, { typeF = null }) }
+                            items(types) { t -> dev.asfakul.yumeiro.ui.screens.online.OnlineChip(t, typeF == t, { typeF = if (typeF == t) null else t }, Modifier.testTag("script_type_" + t.lowercase())) }
+                        }
+                        if (cats.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            item { dev.asfakul.yumeiro.ui.screens.online.OnlineChip("All", catF == null, { catF = null }) }
+                            items(cats) { c -> dev.asfakul.yumeiro.ui.screens.online.OnlineChip(c, catF == c, { catF = if (catF == c) null else c }, Modifier.testTag("script_cat_" + c.lowercase())) }
+                        }
+                    }
+                }
+                items(shown.take(400), key = { (r, e) -> "a" + r.url + "|" + e.id }) { (r, e) ->
                     val have = installed[r.url to e.id]
                     val upd = have != null && have.version != e.version
                     HubCard(e.name, "${r.ecosystem.label} · v${e.version}" + (e.types.firstOrNull()?.let { " · $it" } ?: ""),

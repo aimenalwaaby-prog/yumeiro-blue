@@ -33,6 +33,8 @@ class GroupR28UiDeviceTest {
         assertTrue("$what (after ${ms}ms) · ${FirstRun.onScreen(rule)}", ok)
     }
     private fun tap(tag: String) = FirstRun.tapVisible(rule, tag)
+    /** Home from Settings: the dock's Home on phones; on TV the rail hides on sub-pages, so the header's Home. */
+    private fun homeFromSettings() = if (has("settings_home_button")) tap("settings_home_button") else tap("nav_tab_home")
 
     private fun openSettings() {
         tap("topbar_settings_action")
@@ -46,15 +48,15 @@ class GroupR28UiDeviceTest {
         openSettings()
         FirstRun.shot("gr28ui_settings_dock")
         // The Home button is lit (Settings came from Home); before R28 a tap on it was ignored.
-        tap("nav_tab_home")
+        homeFromSettings()
         wait("back on Home from Settings") { !has("settings_screen_root") && has("home_screen_root") }
         log("GR28_UI home from settings ok")
 
         tap("nav_tab_library")
         wait("Library") { !has("home_screen_root") || has("library_shortcuts") }
         openSettings()
-        tap("nav_tab_library")
-        wait("back on Library from Settings") { !has("settings_screen_root") }
+        if (has("settings_home_button")) { tap("settings_home_button") } else tap("nav_tab_library")
+        wait("back from Settings") { !has("settings_screen_root") }
         tap("nav_tab_home")
         wait("Home again") { has("home_screen_root") && !has("settings_screen_root") }
         log("GR28_UI_RESULT_A PASS")

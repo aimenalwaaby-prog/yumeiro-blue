@@ -97,7 +97,7 @@ private enum class MarketSort(val label: String) { TOP("Top"), UPDATED("Recently
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
+fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOpenScriptRepos: () -> Unit = onOpenExtensions) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val engine by ExtensionManager.state.collectAsState()
@@ -121,6 +121,11 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
     var showLanguages by remember { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var showFilters by remember { mutableStateOf(false) }
+    // R28 item 18: the Repos tab gets its own search and type / origin filters.
+    var repoSearch by rememberSaveable { mutableStateOf("") }
+    var repoType by rememberSaveable { mutableStateOf<String?>(null) }
+    var repoOrigin by rememberSaveable { mutableStateOf<String?>(null) }
+    val scripts by dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.state.collectAsState()
 
     suspend fun load(force: Boolean) {
         refreshing = true
@@ -197,6 +202,8 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
         ) {
             if (tab != MarketTab.REPOS) {
                 dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), { if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true }, "market_search_toggle", "Search the market")
+            } else {
+                dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || repoSearch.isNotEmpty(), { if (searchOpen || repoSearch.isNotEmpty()) { searchOpen = false; repoSearch = "" } else searchOpen = true }, "market_repo_search_toggle", "Search repositories")
             }
             if (tab == MarketTab.DISCOVER) dev.asfakul.yumeiro.ui.components.FilterIconButton(activeFilters, { showFilters = true }, "market_filter")
             IconButton(onClick = { showRepoDialog = true }, modifier = Modifier.testTag("market_add_repo")) { Icon(Icons.Default.Add, stringResource(R.string.add_repository), tint = TextPrimary) }
@@ -204,6 +211,10 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
         dev.asfakul.yumeiro.ui.components.HeaderSearchField(
             open = tab != MarketTab.REPOS && (searchOpen || query.isNotEmpty()), query = query, onQuery = { query = it },
             placeholder = "Name, site, author or repository", tag = "market_search",
+        )
+        dev.asfakul.yumeiro.ui.components.HeaderSearchField(
+            open = tab == MarketTab.REPOS && (searchOpen || repoSearch.isNotEmpty()), query = repoSearch, onQuery = { repoSearch = it },
+            placeholder = "Repository name, link or GitHub", tag = "market_repo_search",
         )
         // B2: the tab switch and the applied-filter chips slide away on scroll down, back on scroll up.
         dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(showKey = tab, header = {
@@ -261,8 +272,36 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
                     item("repo_note") {
                         Text(stringResource(R.string.found_automatically_from_cloudstreams_community), color = TextTertiary, fontSize = 11.sp, lineHeight = 15.sp)
                     }
-                    items(repos, key = { "r_" + it.url }) { r ->
-                        RepoCard(r) { repoFilter = r.url; category = "All"; language = null; tab = MarketTab.DISCOVER }
+                    // CloudStream repositories from the market plus the script repositories (Vega, Nuvio, SkyStream) the user
+                    // added, each with the type detected from its manifest.
+                    val rows = repos.map { dev.asfakul.yumeiro.online.RepoBrowse.Row(it.url, it.name, "CloudStream", it.origin, it.description, it.github, it.count, it.stars ?: 0) } +
+                        scripts.repos.map { dev.asfakul.yumeiro.online.RepoBrowse.Row(it.url, it.name, it.ecosystem.label, "user") }
+                    val types = dev.asfakul.yumeiro.online.RepoBrowse.types(rows.map { it.type })
+                    val originsHere = rows.map { it.origin }.distinct()
+                    val shown = dev.asfakul.yumeiro.online.RepoBrowse.repos(rows, repoSearch, repoType, repoOrigin)
+                    if (types.size > 1 || originsHere.size > 1) item("repo_filters") {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("market_repo_filters")) {
+                            if (types.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                item { OnlineChip("All types", repoType == null, { repoType = null }, Modifier.testTag("market_repo_type_all")) }
+                                items(types) { t -> OnlineChip(t, repoType == t, { repoType = if (repoType == t) null else t }, Modifier.testTag("market_repo_type_" + t.lowercase())) }
+                            }
+                            if (originsHere.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                item { OnlineChip("Anyone", repoOrigin == null, { repoOrigin = null }, Modifier.testTag("market_repo_origin_all")) }
+                                items(originsHere) { o ->
+                                    val label = if (o == "user") "Added by you" else dev.asfakul.yumeiro.online.MarketFacets.originLabel(o)
+                                    OnlineChip(label, repoOrigin == o, { repoOrigin = if (repoOrigin == o) null else o }, Modifier.testTag("market_repo_origin_$o"))
+                                }
+                            }
+                        }
+                    }
+                    if (shown.isEmpty()) item("repo_none") {
+                        Text(if (repoSearch.isNotBlank()) "No repository matches \"$repoSearch\"." else "No repository of this kind yet.",
+                            color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(vertical = 12.dp).testTag("market_repo_none"))
+                    }
+                    items(shown, key = { "r_" + it.type + it.url }) { row ->
+                        val r = repos.firstOrNull { it.url == row.url && row.type == "CloudStream" }
+                        if (r != null) RepoCard(r) { repoFilter = r.url; category = "All"; language = null; tab = MarketTab.DISCOVER }
+                        else ScriptRepoCard(row) { onOpenScriptRepos() }
                     }
                 }
             }
@@ -406,6 +445,23 @@ private fun RepoCard(r: ExtensionSources.RepoListing, onOpen: () -> Unit) {
             r.stars?.takeIf { it > 0 }?.let {
                 Icon(Icons.Default.Star, null, tint = dev.asfakul.yumeiro.ui.theme.StarTone, modifier = Modifier.size(14.dp))
                 Text(" $it", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+/** A script repository (Vega, Nuvio, SkyStream) in the Repos list; its providers are managed in Sources. */
+@Composable
+private fun ScriptRepoCard(r: dev.asfakul.yumeiro.online.RepoBrowse.Row, onOpen: () -> Unit) {
+    Surface(shape = yuRound(18), color = GlassFill, modifier = Modifier.fillMaxWidth().clip(yuRound(18)).clickable(onClick = onOpen).testTag("market_script_repo")) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(r.name, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Spacer(Modifier.width(6.dp))
+                    Pill(r.type, SpotifyGreen)
+                }
+                Text(r.url, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
