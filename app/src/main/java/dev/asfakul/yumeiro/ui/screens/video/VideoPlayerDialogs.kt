@@ -48,6 +48,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -427,6 +428,8 @@ fun SubtitleOptionsDialog(
     subtitleDelayMs: Long,
     onPickExternalFile: () -> Unit,
     onSearchOnline: () -> Unit = {},
+    /** R28 item 6: opens the subtitle translation for this video (null: not offered). */
+    onTranslate: (() -> Unit)? = null,
     onSelectInternalTrack: (groupIndex: Int, trackIndex: Int) -> Unit,
     onDisableSubtitles: () -> Unit,
     onAdjustDelay: (Long) -> Unit,
@@ -504,6 +507,20 @@ fun SubtitleOptionsDialog(
                         Icon(imageVector = Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(text = stringResource(R.string.search_subtitles_online), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    if (onTranslate != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = onTranslate,
+                            shape = yuRound(10),
+                            border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.6f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = SpotifyGreen),
+                            modifier = Modifier.fillMaxWidth().testTag("translate_subtitle_btn"),
+                        ) {
+                            Icon(imageVector = Icons.Default.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(text = stringResource(R.string.st_title), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
                     }
 
                     if (externalSubtitleName != null) {

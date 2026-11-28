@@ -913,6 +913,12 @@ private fun VideoPlayerModalContent(
         exoPlayer.playWhenReady = curPlaying
     }
 
+    // R28 item 6: a translation made for this video only goes in while it is still the one playing.
+    androidx.compose.runtime.DisposableEffect(video.id) {
+        dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.playerVideo = video.id
+        onDispose { if (dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.playerVideo == video.id) dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.playerVideo = null }
+    }
+
     // B20 S6: a translated track made for this episode goes in at the same position and is turned on.
     LaunchedEffect(video.id) {
         if (!video.id.startsWith("online:")) return@LaunchedEffect
@@ -2598,6 +2604,10 @@ private fun VideoPlayerModalContent(
                     chrome.showSubtitleDialog = false
                     chrome.showOnlineSubtitleDialog = true
                 },
+                onTranslate = {
+                    chrome.showSubtitleDialog = false
+                    chrome.showTranslateDialog = true
+                },
                 onSelectInternalTrack = { groupIndex, trackIndex ->
                     isSubtitlesDisabled = false
                     val tracks = exoPlayer.currentTracks
@@ -2651,6 +2661,36 @@ private fun VideoPlayerModalContent(
                     showToast("Subtitle loaded: ${sub.label}")
                 },
                 onDismiss = { chrome.showOnlineSubtitleDialog = false }
+            )
+        }
+
+        if (chrome.showTranslateDialog) {
+            // R28 item 6: any video can be translated, not only online episodes. Online ones keep their session
+            // (its tracks and episode); everything else is searched by its file / post name, and a subtitle the
+            // person loaded (file or "Search online") is the English source when it is English.
+            val deliverSub = androidx.compose.runtime.rememberUpdatedState { sub: dev.asfakul.yumeiro.online.OnlineSubtitle ->
+                if (externalSubs.none { it.uri.toString() == sub.url }) {
+                    addExternalSubtitle(Uri.parse(sub.url), dev.asfakul.yumeiro.online.OnlinePlayback.subtitleMime(sub.url),
+                        dev.asfakul.yumeiro.online.OnlinePlayback.languageTag(sub.language) ?: "und", sub.language)
+                }
+            }
+            dev.asfakul.yumeiro.ui.screens.online.TranslateSubtitlesDialog(
+                positionMs = { exoPlayer.currentPosition },
+                subject = {
+                    if (video.id.startsWith("online:")) dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.subjectOf(dev.asfakul.yumeiro.online.OnlineSession.state.value)
+                    else {
+                        val id = video.id
+                        val loaded = externalSubs.map { c ->
+                            val en = c.language == "en" || c.language == "eng" || c.language?.startsWith("en-") == true
+                            dev.asfakul.yumeiro.online.OnlineSubtitle(if (en) "English" else c.label?.toString() ?: c.language ?: "", c.uri.toString(), emptyMap(),
+                                auto = c.label?.toString()?.contains("(translated)") == true || c.label?.toString()?.contains("romanised") == true)
+                        }
+                        dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.subjectForVideo(id, video.title, loaded,
+                            deliver = { deliverSub.value(it) },
+                            isCurrent = { dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.playerVideo == id })
+                    }
+                },
+                onDismiss = { chrome.showTranslateDialog = false },
             )
         }
 
@@ -2808,6 +2848,8 @@ internal class PlayerChromeState {
     var showVideoInfoDialog by mutableStateOf(false)
     var showSubtitleStyleDialog by mutableStateOf(false)
     var showOnlineSubtitleDialog by mutableStateOf(false)
+    /** R28 item 6: the subtitle translation card for this video. */
+    var showTranslateDialog by mutableStateOf(false)
     var showQualityDialog by mutableStateOf(false)
     var showSleepSheet by mutableStateOf(false)
     var showEnhanceSheet by mutableStateOf(false)

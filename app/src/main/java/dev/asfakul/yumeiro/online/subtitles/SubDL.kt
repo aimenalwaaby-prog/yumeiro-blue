@@ -31,7 +31,10 @@ object SubDL {
     /** B19: where the user gets the free key (checked 2026-11-28: subdl.com/panel/api is the API page). */
     const val KEY_PAGE = "https://subdl.com/panel/api"
     const val REGISTER_PAGE = "https://subdl.com/panel/register"
-    private const val DL = "https://dl.subdl.com"
+    private const val DL_DEFAULT = "https://dl.subdl.com"
+    /** R28 item 6 device test: the ZIP host (a local server). */
+    @Volatile internal var dlForTest: String? = null
+    private val DL: String get() = dlForTest ?: DL_DEFAULT
     private const val MAX_ZIP = 12L * 1024 * 1024
 
     fun available(): Boolean = OnlineSettings.subdlKey.value.isNotBlank()

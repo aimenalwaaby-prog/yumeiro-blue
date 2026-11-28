@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import androidx.compose.foundation.verticalScroll
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -903,7 +904,7 @@ private fun SubtitlesPanel(state: OnlineSession.State, positionMs: () -> Long, o
  * choice, and progress. Work runs in [dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate] (it outlives the panel).
  */
 @Composable
-private fun TranslateSubtitlesCard(positionMs: () -> Long) {
+internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Subject?)? = null) {
     val ink = LocalPanelInk.current
     val context = LocalContext.current
     val tl = dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate
@@ -981,12 +982,32 @@ private fun TranslateSubtitlesCard(positionMs: () -> Long) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (busy) androidx.compose.material3.OutlinedButton(onClick = { tl.cancel() }, modifier = Modifier.testTag("subtitle_translate_stop")) { Text(stringResource(R.string.stop), color = ink) }
             else androidx.compose.material3.Button(
-                onClick = { tl.start(context, positionMs(), settings) }, enabled = engine != null,
+                onClick = { tl.start(context, positionMs(), settings, subject?.invoke()) }, enabled = engine != null,
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = Color.Black),
                 modifier = Modifier.testTag("subtitle_translate_start"),
             ) { Text(if (status is dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Status.Ready) "Make another" else "Translate") }
         }
     }
+}
+
+/**
+ * R28 item 6: the same translation card in the regular player (Telegram posts, links, files, network shares), on its
+ * own sheet-like dialog. [subject] is read when Translate is pressed, so subtitles loaded a moment ago count.
+ */
+@Composable
+internal fun TranslateSubtitlesDialog(positionMs: () -> Long, subject: () -> dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Subject?, onDismiss: () -> Unit) {
+    dev.asfakul.yumeiro.ui.components.TsukiDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.st_title), color = dev.asfakul.yumeiro.ui.theme.TextPrimary, fontWeight = FontWeight.Bold) },
+        text = {
+            androidx.compose.runtime.CompositionLocalProvider(LocalPanelInk provides dev.asfakul.yumeiro.ui.theme.TextPrimary) {
+                Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).testTag("player_translate_dialog")) {
+                    TranslateSubtitlesCard(positionMs, subject)
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("player_translate_close")) { Text(stringResource(R.string.close), color = SpotifyGreen) } },
+    )
 }
 
 /** R28 item 25: a labelled dropdown row for the player panels (works with touch and the TV D-pad). */

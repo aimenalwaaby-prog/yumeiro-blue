@@ -68,6 +68,87 @@ object SubtitleTranslate {
 
     data class Settings(val target: String, val mode: Mode, val engine: Engine?)
 
+    /**
+     * R28 item 6: what is being translated. An online episode (built from the session) or any other video the player
+     * shows (Telegram posts, links, files, network shares): the same finder, the same engines, the same per-episode
+     * cache. [tracks] are the subtitles that video already has (the source's, or ones the person loaded); [deliver]
+     * puts the finished track into that player; [isCurrent] says the same video is still playing.
+     */
+    class Subject(
+        val key: String,
+        val folderApi: String,
+        val folderData: String?,
+        val title: String,
+        val imdbId: String? = null,
+        val tmdbId: Int? = null,
+        val year: Int? = null,
+        val season: Int? = null,
+        val episode: Int? = null,
+        val tracks: List<OnlineSubtitle> = emptyList(),
+        val linkName: String? = null,
+        val deliver: (OnlineSubtitle) -> Unit,
+        val isCurrent: () -> Boolean,
+    )
+
+    /** The online episode that is playing, as a [Subject] (null when nothing is). */
+    fun subjectOf(state: OnlineSession.State?): Subject? {
+        val st = state ?: return null
+        val key = keyOf(st) ?: return null
+        return Subject(
+            key = key, folderApi = st.api, folderData = st.episode?.data ?: st.detail.playData,
+            title = dev.asfakul.yumeiro.online.anime.AnimeIds.cleanTitle(st.detail.name), imdbId = st.detail.imdbId,
+            tmdbId = st.detail.tmdbId, year = st.detail.year, season = st.episode?.season, episode = st.episode?.episode,
+            tracks = st.subtitles, linkName = st.link?.name,
+            deliver = { OnlineSession.offerSubtitle(it) },
+            isCurrent = { keyOf(OnlineSession.state.value) == key },
+        )
+    }
+
+    /**
+     * R28 item 6: a video outside the online sessions. The title is the file / post name; "S01E02" or "1x02" in it
+     * picks the episode, the rest (cleaned of release words) is what the subtitle sites are asked for.
+     */
+    fun subjectForVideo(id: String, rawTitle: String, tracks: List<OnlineSubtitle>, deliver: (OnlineSubtitle) -> Unit, isCurrent: () -> Boolean): Subject {
+        val t = parseVideoTitle(rawTitle)
+        return Subject(
+            key = SubtitleTemp.keyFor("player", id, null), folderApi = "player", folderData = id,
+            title = t.name, year = t.year, season = t.season, episode = t.episode, tracks = tracks, linkName = rawTitle,
+            deliver = deliver, isCurrent = isCurrent,
+        )
+    }
+
+    /** What a file or post name says: the title to search for, and the season / episode / year in it. */
+    internal data class VideoTitle(val name: String, val season: Int?, val episode: Int?, val year: Int?)
+
+    /**
+     * "Solo.Leveling.S01E03.1080p.WEB-DL.mkv" → Solo Leveling, 1, 3. Telegram captions too:
+     * "🎬 Demon Slayer — Episode 5 [1080p] #anime @channel" → Demon Slayer, episode 5. Pure, for the unit tests.
+     */
+    internal fun parseVideoTitle(raw: String): VideoTitle {
+        var t = raw.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty()
+        t = t.replace(RX_TAGS, " ")
+        t = dev.asfakul.yumeiro.subtitles.cleanQuery(t)
+        t = t.replace(RX_SYMBOLS, " ").replace(RX_SPACES, " ").trim()
+        var (name, season, episode) = dev.asfakul.yumeiro.subtitles.SubtitleSitesProvider.splitEpisode(t)
+        if (episode == null) RX_EPISODE.find(name)?.let { m ->
+            episode = m.groupValues[1].toIntOrNull()
+            name = name.substring(0, m.range.first)
+        }
+        val year = RX_YEAR.find(name)?.value?.toIntOrNull()
+        if (year != null) name = name.replace(RX_YEAR, " ")
+        name = name.replace(RX_SPACES, " ").trim().trim('-', ':', '|', '·').trim()
+        return VideoTitle(name.ifBlank { t.ifBlank { raw.trim() } }, season, episode, year)
+    }
+
+    private val RX_YEAR = Regex("""\b(19[3-9]\d|20[0-4]\d)\b""")
+    private val RX_SPACES = Regex("""\s+""")
+    private val RX_TAGS = Regex("""[#@][\p{L}\p{N}_]+""")
+    private val RX_SYMBOLS = Regex("""[^\p{L}\p{N}\s'&:!?,-]""")
+    private val RX_EPISODE = Regex("""(?i)\b(?:episode|ep|e)[ .#-]*(\d{1,4})\b""")
+
+    /** The id of the video the player shows (set by the player while it is open): a finished track only goes in there. */
+    @Volatile var playerVideo: String? = null
+
     sealed interface Status {
         data object Idle : Status
         data class Finding(val what: String) : Status
@@ -180,10 +261,11 @@ The show is: ${title.take(120)}.""" + personal
     fun cancel() { job?.cancel(); job = null; jobKey = null; _status.value = Status.Idle }
 
     /** Starts (or restarts with new settings) the translation of the playing episode; [positionMs] picks the first batch. */
-    fun start(c: Context, positionMs: Long, s: Settings = settings(c)) {
+    fun start(c: Context, positionMs: Long, s: Settings = settings(c), subject: Subject? = null) {
         val app = c.applicationContext
-        val state = OnlineSession.state.value ?: run { _status.value = Status.Failed(tr(R.string.nothing_is_playing, "Nothing is playing")); return }
-        val key = keyOf(state) ?: return
+        val target = subject ?: subjectOf(OnlineSession.state.value)
+            ?: run { _status.value = Status.Failed(tr(R.string.nothing_is_playing, "Nothing is playing")); return }
+        val key = target.key
         val engine = engineFor(app, s) ?: run {
             _status.value = Status.Failed(if (MangaTranslate.allowedOn(app)) tr(R.string.translation_needs_a_language_pack_or, "Translation needs a language pack or Yumeiro AI") else tr(R.string.on_tv_subtitles_are_translated_by, "On TV, subtitles are translated by Yumeiro AI. Add a free key in Settings → Yumeiro AI"))
             return
@@ -196,7 +278,7 @@ The show is: ${title.take(120)}.""" + personal
         job = scope.launch {
             try {
                 save(app, s) // B20 S8: preferences off the main thread
-                run(app, state, key, positionMs, s, engine)
+                run(app, target, key, positionMs, s, engine)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -213,8 +295,8 @@ The show is: ${title.take(120)}.""" + personal
         else -> tr(R.string.couldnt_translate_the_subtitles, "Couldn't translate the subtitles")
     }
 
-    private suspend fun run(app: Context, state: OnlineSession.State, key: String, positionMs: Long, s: Settings, engine: Engine) {
-        val dir = SubtitleTemp.dir(app, key, state.api, state.episode?.data ?: state.detail.playData)
+    private suspend fun run(app: Context, state: Subject, key: String, positionMs: Long, s: Settings, engine: Engine) {
+        val dir = SubtitleTemp.dir(app, key, state.folderApi, state.folderData)
         _status.value = Status.Finding(tr(R.string.finding_an_english_subtitle, "Finding an English subtitle"))
         val (text, sourceLabel) = source(app, state, dir)
         val cues = SubCues.parse(text)
@@ -233,7 +315,7 @@ The show is: ${title.take(120)}.""" + personal
             val src = todo.map { units[it].text }
             val out = when (engine) {
                 Engine.DEVICE -> MangaTranslate.texts(app, src, "en", s.target, wifiOnly = false)
-                Engine.AI -> ai(app, src, s.target, state.detail.name)
+                Engine.AI -> ai(app, src, s.target, state.title)
             }
             todo.forEachIndexed { i, u -> out.getOrNull(i)?.takeIf { it.isNotBlank() }?.let { done[u] = it } ?: failures++ }
             store.writeText(JSONObject().apply { done.forEach { (k, v) -> put(k.toString(), v) } }.toString())
@@ -254,8 +336,8 @@ The show is: ${title.take(120)}.""" + personal
         val file = File(dir, "translated.${s.target}.${mode.code}.vtt")
         file.writeText(SubCues.toVtt(outCues), Charsets.UTF_8)
         // Still the same episode? Then the track goes in and is turned on.
-        if (keyOf(OnlineSession.state.value) != key) { _status.value = Status.Idle; return }
-        withContext(Dispatchers.Main) { OnlineSession.offerSubtitle(OnlineSubtitle(label, Uri.fromFile(file).toString(), emptyMap(), auto = true)) }
+        if (!state.isCurrent()) { _status.value = Status.Idle; return }
+        withContext(Dispatchers.Main) { state.deliver(OnlineSubtitle(label, Uri.fromFile(file).toString(), emptyMap(), auto = true)) }
         _status.value = Status.Ready(label, sourceLabel, engine)
     }
 
@@ -276,24 +358,23 @@ The show is: ${title.take(120)}.""" + personal
     }
 
     /** The English source text and where it came from; kept in the episode folder for the next time. */
-    private suspend fun source(app: Context, state: OnlineSession.State, dir: File): Pair<String, String> = withContext(Dispatchers.IO) {
+    private suspend fun source(app: Context, state: Subject, dir: File): Pair<String, String> = withContext(Dispatchers.IO) {
         val saved = File(dir, "source.txt")
         val savedFrom = File(dir, "source.from")
         if (saved.isFile && saved.length() > 0) return@withContext saved.readText() to savedFrom.takeIf { it.isFile }?.readText().orEmpty().ifBlank { tr(R.string.english_subtitle, "English subtitle") }
         val client = NetworkClient.get(app)
-        val own = englishTrack(state.subtitles)
+        val own = englishTrack(state.tracks)
         val (bytes, from) = if (own != null) {
             read(app, own.url, own.headers) to "${own.language} · from the source"
         } else {
             if (SubtitleHub.configured().isEmpty()) throw IllegalStateException("This source has no English subtitle. Link a free SubDL or SubSource key in Settings → Subtitles & intros to find one")
             _status.value = Status.Finding("Searching ${SubtitleHub.configured().joinToString(", ")}")
-            val ep = state.episode
-            val outcome = SubtitleHub.search(client, dev.asfakul.yumeiro.online.anime.AnimeIds.cleanTitle(state.detail.name), state.detail.imdbId, ep?.season, ep?.episode, "en",
-                tmdbId = state.detail.tmdbId, year = state.detail.year)
-            val hit = outcome.hits.filter { it.language == "en" || it.language.startsWith("en") }.maxByOrNull { score(it, state.link?.name) }
+            val outcome = SubtitleHub.search(client, state.title, state.imdbId, state.season, state.episode, "en",
+                tmdbId = state.tmdbId, year = state.year)
+            val hit = outcome.hits.filter { it.language == "en" || it.language.startsWith("en") }.maxByOrNull { score(it, state.linkName) }
                 ?: throw IllegalStateException("No English subtitle found for this episode")
             _status.value = Status.Finding("Downloading from ${hit.provider}")
-            val url = SubtitleHub.resolve(app, client, hit, ep?.season, ep?.episode)
+            val url = SubtitleHub.resolve(app, client, hit, state.season, state.episode)
             read(app, url, emptyMap()) to "English · ${hit.provider}"
         }
         val text = SubtitleCharset.decode(bytes, "en")
@@ -309,6 +390,11 @@ The show is: ${title.take(120)}.""" + personal
             if (!f.canonicalPath.startsWith(app.cacheDir.canonicalPath)) throw IllegalStateException("Bad subtitle file")
             if (f.length() > MAX_SOURCE) throw IllegalStateException("The subtitle file is too large")
             return f.readBytes()
+        }
+        if (uri.scheme == "content") {
+            // R28 item 6: a subtitle file the person picked for this video (Storage Access Framework).
+            return app.contentResolver.openInputStream(uri)?.use { SubtitleNet.readCapped(it, MAX_SOURCE) }
+                ?: throw IllegalStateException("This subtitle can't be read")
         }
         if (uri.scheme != "https" && uri.scheme != "http") throw IllegalStateException("This subtitle can't be read")
         val req = Request.Builder().url(url).apply { headers.forEach { (k, v) -> runCatching { header(k, v) } } }.build()
