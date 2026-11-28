@@ -16,9 +16,12 @@ import android.os.SystemClock
  *
  * Armed per (from, to) route pair, so the next transition with another pair (a Back, a card tap) keeps the normal
  * push / pop. Expires after [WINDOW_MS] so an arm whose navigation never ran cannot leak into a later one.
+ * The window is wall time from the tap; a low-RAM phone can spend well over a second composing a page it opens for
+ * the first time before the transition asks for its direction (run 46189157979, api33-lowram: 900 ms was too short and
+ * the first shortcut drifted like a sub-page), so it is generous: the (from, to) match is what keeps it precise.
  */
 object BarMotion {
-    const val WINDOW_MS = 900L
+    const val WINDOW_MS = 4_000L
 
     private data class Arm(val from: String, val to: String, val dir: Int, val at: Long)
     @Volatile private var arm: Arm? = null
