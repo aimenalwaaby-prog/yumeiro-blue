@@ -118,8 +118,6 @@ fun RedditScreen(onBack: () -> Unit) {
         val gen = if (reset) ++generation else generation
         if (reset) {
             posts.clear(); after = null; end = false; error = null; note = null; revealed.clear()
-            // A refresh or another subreddit starts at its first post, not where the old list was scrolled to.
-            scope.launch { runCatching { list.scrollToItem(0) } }
         }
         loading = true
         val cursor = after
@@ -133,6 +131,10 @@ fun RedditScreen(onBack: () -> Unit) {
             r.onSuccess { pg ->
                 val shown = if (settings.mediaOnly) pg.posts.filter { it.media is Media.Clip || it.media is Media.Image || it.media is Media.Gallery } else pg.posts
                 posts.addAll(shown)
+                // A refresh or another subreddit starts at its first post. Done after the posts are in: the list keeps
+                // the first visible item by key, so a jump made while it held only the loading row was undone
+                // (runs 46192182028, 46193498663: refreshed list stayed at the bottom).
+                if (reset) runCatching { list.scrollToItem(0) }
                 after = pg.after
                 end = pg.after == null
                 if (pg.posts.isEmpty() && posts.isEmpty()) note = tr(R.string.reddit_empty, "No posts here to show.")
