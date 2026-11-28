@@ -66,13 +66,17 @@ class GroupR28ClarityDeviceTest {
         PictureLook.resetAll(ctx); PictureLook.resetForTests(); VideoPrefs.setAnime4k(ctx, a4kWas)
     }
 
+    /**
+     * The whole composed screen from SurfaceFlinger (what the user sees). PixelCopy of the SurfaceView gave the
+     * same bitmap for every grade on all four emulators (runs 46177153240 / 46176666046: mean 0, max 0), so
+     * the frame is read the way the screen shows it. The mean luma is logged so a blank capture is visible.
+     */
     private fun capture(): Bitmap {
-        val sv = surface!!
-        val bmp = Bitmap.createBitmap(sv.width.coerceAtLeast(1), sv.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-        val done = CountDownLatch(1); val result = AtomicInteger(-1)
-        main { PixelCopy.request(sv, bmp, { r -> result.set(r); done.countDown() }, Handler(copyThread.looper)) }
-        assertTrue("PixelCopy finished", done.await(10, TimeUnit.SECONDS))
-        assertTrue("PixelCopy ok (${result.get()})", result.get() == PixelCopy.SUCCESS)
+        val shot = inst.uiAutomation.takeScreenshot() ?: error("screenshot failed")
+        val bmp = shot.copy(Bitmap.Config.ARGB_8888, false)
+        var luma = 0L; var n = 0
+        var y = 0; while (y < bmp.height) { var x = 0; while (x < bmp.width) { val c = bmp.getPixel(x, y); luma += ((c shr 16 and 255) * 3 + (c shr 8 and 255) * 6 + (c and 255)) / 10; n++; x += bmp.width / 32 }; y += bmp.height / 32 }
+        log("capture ${bmp.width}x${bmp.height} meanLuma=${luma / n.coerceAtLeast(1)}")
         return bmp
     }
 
@@ -135,6 +139,7 @@ class GroupR28ClarityDeviceTest {
 
         val neutral = show(PictureLook.Profile(), p, at)
         assertTrue("the grade pass is in the chain while previewing", PictureChain.lastHadGrade)
+        FirstRun.shot("gr28clar_neutral")
         val again = show(PictureLook.Profile(), p, at)
         val noise = diff(neutral, again).first
         log("neutral vs neutral: mean=${"%.2f".format(noise)}")
@@ -158,6 +163,7 @@ class GroupR28ClarityDeviceTest {
         val weak = mutableListOf<String>()
         cases.forEach { (name, controls) ->
             val shot = show(PictureLook.Profile(controls = controls), p, at)
+            FirstRun.shot("gr28clar_" + name.lowercase().replace(Regex("[^a-z0-9]+"), "_"))
             val (mean, max) = diff(neutral, shot)
             log("GR28_CLARITY $name: mean=${"%.2f".format(mean)} max=$max")
             // Sharpness only touches edges, so its mean is small by design; its largest change must still be visible.
