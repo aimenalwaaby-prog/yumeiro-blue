@@ -83,10 +83,13 @@ object PictureLook {
     /** Pure → unit-tested. Preset first, then the user's controls; grain comes from the filter section. */
     fun resolve(p: Profile, heat: HeatGuard.Level = HeatGuard.Level.COOL): Grade {
         val b = p.look.base; val c = p.controls.clamped()
+        // R28-27: the sheet's "Depth" is the sharpness control; it also lifts mid-tone contrast and colour a little
+        // so it reads as depth, not only as sharper edges (which a soft or small video barely shows).
+        val depth = c.sharpness
         return b.copy(
             brightness = (b.brightness + c.brightness).coerceIn(-0.5f, 0.5f),
-            contrast = (b.contrast * c.contrast).coerceIn(0.4f, 1.8f),
-            saturation = (b.saturation * c.saturation).coerceIn(0f, 2.5f),
+            contrast = (b.contrast * c.contrast * (1f + 0.12f * depth)).coerceIn(0.4f, 1.8f),
+            saturation = (b.saturation * c.saturation * (1f + 0.10f * depth)).coerceIn(0f, 2.5f),
             gamma = (b.gamma * c.gamma).coerceIn(0.4f, 2.5f),
             hue = wrapHue(b.hue + c.hue),
             // A hot phone keeps its colour but drops the extra samples.

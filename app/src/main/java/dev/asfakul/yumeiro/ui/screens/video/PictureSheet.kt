@@ -155,26 +155,15 @@ internal fun PictureControls(d: PictureDraft, onPreview: () -> Unit) {
         val next = d.profile.copy(controls = n)
         if (save) { d.commit(next); onPreview() } else d.preview(next)
     }
-    ValueSlider("Brightness", "pic_brightness", c.brightness, -0.5f..0.5f, 0f, Kind.SIGNED, 0.02f, help = null,
-        onChange = { v, s -> set(c.copy(brightness = v), s) })
-    ValueSlider("Saturation", "pic_saturation", c.saturation, 0f..2f, 1f, Kind.FACTOR, 0.05f, help = null,
-        onChange = { v, s -> set(c.copy(saturation = v), s) })
-    ValueSlider("Contrast", "pic_contrast", c.contrast, 0.5f..1.5f, 1f, Kind.FACTOR, 0.02f, help = null,
-        onChange = { v, s -> set(c.copy(contrast = v), s) })
-    ValueSlider("Gamma", "pic_gamma", c.gamma, 0.5f..2f, 1f, Kind.FACTOR, 0.05f, help = null,
-        onChange = { v, s -> set(c.copy(gamma = v), s) })
-    ValueSlider("Hue", "pic_hue", c.hue, -180f..180f, 0f, Kind.DEGREES, 5f, help = null,
-        onChange = { v, s -> set(c.copy(hue = v), s) })
-    ValueSlider("Sharpness", "pic_sharpness", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f, help = null,
+    // R28-27 (owner): video clarity is two controls only, Depth and Contrast. Depth is local detail (the sharpening
+    // pass plus a little mid-tone contrast and colour, see PictureLook.resolve); both are measured on real playback
+    // by GroupR28ClarityDeviceTest. Older saved brightness / hue / filter values still apply until "Reset all".
+    ValueSlider("Depth", "pic_depth", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f,
+        help = "Brings out detail and texture: edges get crisper and mid-tones gain a little contrast and colour. 0 is the video as sent.",
         onChange = { v, s -> set(c.copy(sharpness = v), s) })
-    Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.video_filter), color = p.textPrimary, modifier = Modifier.weight(1f))
-        Text(c.filter.label, color = p.textSecondary, style = MaterialTheme.typography.labelMedium)
-        ResetDot(enabled = c.filter != PictureLook.VideoFilter.NONE, tag = "pic_filter_reset") { set(c.copy(filter = PictureLook.VideoFilter.NONE), true) }
-    }
-    FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        PictureLook.VideoFilter.entries.forEach { f -> Pill(f.label, "pic_filter_${f.name}", f == c.filter) { set(c.copy(filter = f), true) } }
-    }
+    ValueSlider("Contrast", "pic_contrast", c.contrast, 0.5f..1.5f, 1f, Kind.FACTOR, 0.02f,
+        help = "Distance between dark and bright parts of the picture. Above 1 is punchier, below 1 is softer.",
+        onChange = { v, s -> set(c.copy(contrast = v), s) })
 }
 
 @Composable
