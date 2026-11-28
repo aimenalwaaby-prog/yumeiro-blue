@@ -115,9 +115,13 @@ class GroupR28ScrollDeviceTest {
         FirstRun.shot("gr28scroll_${name}_playing")
         log("GR28_SCROLL $name played=$played")
         // Close the player the way a user does: Back (full screen → watch page → closed).
-        repeat(3) {
-            if (!has("video_player_root")) return@repeat
-            FirstRun.shell("input keyevent 4"); SystemClock.sleep(900); rule.waitForIdle()
+        // Run 46179971982: a fixed 900 ms between presses counted a closing player as still open, and the third Back
+        // left the app. Each Back now waits for the player to go before the next one.
+        for (i in 0 until 3) {
+            if (!has("video_player_root")) break
+            FirstRun.shell("input keyevent 4")
+            runCatching { rule.waitUntil(4_000) { !has("video_player_root") } }
+            rule.waitForIdle()
         }
         if (has("video_player_root")) { log("GR28_SCROLL $name Back left the player open; closing it"); rule.runOnUiThread { PlaybackSession.releaseNow() } }
         rule.waitForIdle()
