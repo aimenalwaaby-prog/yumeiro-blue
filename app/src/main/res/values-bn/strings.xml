@@ -3686,4 +3686,10 @@
     <string name="api_keys_yumeiro_ai_subtitles_tracker">API কী (Yumeiro AI, সাবটাইটেল), ট্র্যাকার আর Last.fm সাইন-ইন, আপনার YouTube সাইন-ইন। শুধু পাসওয়ার্ড দিয়ে লক করা ব্যাকআপে</string>
     <string name="use_at_least_characters">অন্তত %1$sটি অক্ষর ব্যবহার করুন</string>
     <string name="the_two_passwords_dont_match">দুটি পাসওয়ার্ড মিলছে না</string>
+    <string name="ext_suggest_body">%1$s দিয়ে পাওয়া গেছে এবং চলছে — এই এক্সটেনশনটি আপনার নেই। পরে আবার ব্যবহার করতে ইনস্টল করুন।</string>
+    <string name="ext_suggest_install">ইনস্টল করুন</string>
+    <string name="ext_suggest_installing">ইনস্টল করা হচ্ছে…</string>
+    <string name="ext_suggest_later">এখন না</string>
+    <string name="ext_suggest_installed">%1$s ইনস্টল করা হয়েছে</string>
+    <string name="ext_suggest_failed">এক্সটেনশনটি ইনস্টল করা যায়নি</string>
 </resources>

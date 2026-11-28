@@ -98,12 +98,22 @@ def skel(s: str) -> str:
     return re.sub(r"(.)\1+", r"\1", re.sub(r"[aeiou\W\d_]", "", s))
 
 
+def same_onset(en: str, bn_latin: str) -> bool:
+    a, b = en[:1].lower(), bn_latin[:1].lower()
+    kinds = ({"a", "u", "o"}, {"i", "e", "y"})
+    ka = next((k for k in kinds if a in k), None)
+    kb = next((k for k in kinds if b in k), None)
+    return ka is None or kb is None or ka is kb
+
+
 def loose(s: str) -> str:
     s = s.lower()
     for a, b in (("ya", "a"), ("bh", "b"), ("v", "b"), ("ph", "f"), ("th", "t"), ("dh", "d"), ("y", "i"), ("w", "o")):
         s = s.replace(a, b)
     return re.sub(r"[^a-z]", "", s)
 
+
+VOCAB = set()  # every English word of values/strings.xml, lower case (filled in main)
 
 BN_RUN = re.compile(r"[\u0980-\u09FF]+")
 
@@ -122,6 +132,13 @@ def banglish(bn: str, en: str) -> str:
             low = e.lower()
             if low.endswith("ies") and len(e) > 4: cands.append(e[:-3] + "y")
             elif low.endswith("s") and not low.endswith("ss") and len(e) > 4: cands.append(e[:-1])
+            # Bangla says "install kora hochchhe" for "Installing", "install kora hoyechhe" for "Installed".
+            # Bangla says "install kora hochchhe" for "Installing", "update hoyechhe" for "Updated": the base word,
+            # when the English strings use it on its own somewhere ("Paste", "Scale", "Install"; never "Everyth").
+            stem = e[:-3] if low.endswith("ing") and len(e) > 6 else e[:-2] if low.endswith("ed") and len(e) > 5 else None
+            if stem:
+                base = next((x for x in (stem + "e", stem) if x.lower() in VOCAB), None)
+                if base: cands.append(base)
         for e in cands:
             se = skel(e)
             if len(se) < 2:
@@ -130,6 +147,9 @@ def banglish(bn: str, en: str) -> str:
                 stem = t[:cut]
                 st = skel(stem)
                 if not st or st[0] != se[0]:
+                    continue
+                # A word that starts with a vowel keeps its kind: ইনস্টল is "install", আনইনস্টল is "uninstall".
+                if not same_onset(loose(e), stem):
                     continue
                 r = difflib.SequenceMatcher(None, se, st).ratio()
                 # Short words need the whole spelling to agree too (দিন is not "Don", সেটি is not "Stop").
@@ -165,6 +185,7 @@ def esc(v: str) -> str:
 def build() -> dict:
     en_root = ET.parse(RES / "values/strings.xml").getroot()
     en = {e.get("name"): (e.text or "") for e in en_root.iter("string")}
+    VOCAB.update(w.lower() for t in en.values() for w in re.findall(r"[A-Za-z]+", t))
     bn_root = ET.parse(RES / "values-bn/strings.xml").getroot()
     files = {}
     root = ET.Element("resources")

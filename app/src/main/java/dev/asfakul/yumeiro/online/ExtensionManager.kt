@@ -781,6 +781,58 @@ object ExtensionManager {
         }
     }
 
+    /**
+     * R28 item 3: an extension from the market loaded for one search only, never installed. Its providers are not in
+     * [providers] (that list is built from installed, enabled entries), so nothing else in the app sees it; [release]
+     * unloads it and deletes its file. [report] is the same safety check an install runs.
+     */
+    class Probe internal constructor(val remote: RemoteExtension, val report: ExtensionScanner.Report, val apis: List<MainAPI>, internal val plugin: BasePlugin, internal val file: File)
+
+    private val probes = java.util.concurrent.ConcurrentHashMap<String, Probe>()
+
+    /** Downloads [remote] into the cache and loads it without installing it. Null when it is unsafe, too new, or can't load. */
+    suspend fun probe(context: Context, remote: RemoteExtension): Probe? = withContext(Dispatchers.IO) {
+        probes[remote.key]?.let { return@withContext it }
+        if (remote.apiVersion > OnlineRuntime.API_VERSION) return@withContext null
+        val bytes = runCatching { downloadFirst(listOfNotNull(remote.url, remote.sourceUrl).distinct()) }.getOrNull() ?: return@withContext null
+        if (bytes.size < 64 || readManifest(bytes) == null) return@withContext null
+        val report = ExtensionScanner.scan(bytes)
+        // Only a file the scanner calls safe (or worth-knowing) is run; a possibly harmful one is never loaded.
+        if (!report.readable || report.level == ExtensionScanner.Level.DANGER) { Log.w(TAG, "probe ${remote.name}: not run (${report.summary})"); return@withContext null }
+        val dir = File(context.cacheDir, "ext-probe").apply { mkdirs() }
+        val file = File(dir, "${remote.internalName.replace(RX_EXTENSIONMANAGER_1, "_")}-${sha256(bytes).take(12)}.cs3")
+        runCatching { if (!file.exists()) { file.writeBytes(bytes) }; file.setReadOnly() }
+        try {
+            val loader = loaderFactory(file, context.classLoader)
+            val manifest = JSONObject(loader.getResourceAsStream("manifest.json")?.use { it.readBytes().decodeToString() } ?: return@withContext null)
+            val instance = loader.loadClass(manifest.optString("pluginClassName")).getDeclaredConstructor().newInstance() as BasePlugin
+            instance.filename = file.absolutePath
+            PluginManagerHook.currentlyLoading(file.absolutePath)
+            try { if (instance is Plugin) instance.load(com.lagradost.cloudstream3.CommonActivity.activity ?: context) else instance.load() }
+            finally { PluginManagerHook.currentlyLoading(null) }
+            val mine = APIHolder.allProviders.toList().filter { it.sourcePlugin == file.absolutePath }
+            mine.forEach { api -> runCatching { api.init() } }
+            if (mine.isEmpty()) { removeRegistrations(file.absolutePath); deleteFile(file); return@withContext null }
+            Log.i(TAG, "probe ${remote.name}: loaded ${mine.map { it.name }} (${report.level})")
+            Probe(remote, report, mine, instance, file).also { probes[remote.key] = it }
+        } catch (t: Throwable) {
+            Log.w(TAG, "probe ${remote.name}: ${t.javaClass.simpleName}")
+            removeRegistrations(file.absolutePath); deleteFile(file); null
+        }
+    }
+
+    /** Unloads a [probe] and deletes its file (a playing link it gave keeps working: links are plain URLs). */
+    fun release(probe: Probe) {
+        if (probes.remove(probe.remote.key) == null) return
+        runCatching { probe.plugin.beforeUnload() }
+        removeRegistrations(probe.file.absolutePath)
+        keepClassesOnN(probe.plugin)
+        deleteFile(probe.file)
+        Log.i(TAG, "probe ${probe.remote.name}: released")
+    }
+
+    fun releaseProbes(keep: String? = null) { probes.values.filter { it.remote.key != keep }.forEach { release(it) } }
+
     private fun providersOf(filename: String?): List<String> =
         APIHolder.allProviders.toList().filter { it.sourcePlugin == filename }.map { it.name }
 

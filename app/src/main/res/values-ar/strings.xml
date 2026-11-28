@@ -3686,4 +3686,10 @@
     <string name="api_keys_yumeiro_ai_subtitles_tracker">مفاتيح API (Yumeiro AI، الترجمات)، وتسجيلات دخول المتتبّعات وLast.fm، وتسجيل دخول YouTube. فقط في نسخة مقفلة بكلمة مرور</string>
     <string name="use_at_least_characters">استخدم %1$s أحرف على الأقل</string>
     <string name="the_two_passwords_dont_match">كلمتا المرور غير متطابقتين</string>
+    <string name="ext_suggest_body">عُثر عليه ويُشغَّل عبر %1$s، وهي إضافة غير مثبّتة لديك. ثبّتها لتستخدمها لاحقًا.</string>
+    <string name="ext_suggest_install">تثبيت</string>
+    <string name="ext_suggest_installing">جارٍ التثبيت…</string>
+    <string name="ext_suggest_later">ليس الآن</string>
+    <string name="ext_suggest_installed">تم تثبيت %1$s</string>
+    <string name="ext_suggest_failed">تعذّر تثبيت الإضافة</string>
 </resources>

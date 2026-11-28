@@ -3685,4 +3685,11 @@
     <string name="api_keys_yumeiro_ai_subtitles_tracker">API keys (Yumeiro AI, subtitles), tracker and Last.fm sign-ins, your YouTube sign-in. Only in a backup locked with a password</string>
     <string name="use_at_least_characters">Use at least %1$s characters</string>
     <string name="the_two_passwords_dont_match">The two passwords don\'t match</string>
+    <!-- R28 item 3: an uninstalled extension found the episode -->
+    <string name="ext_suggest_body">Found and playing through %1$s, an extension you don\'t have. Install it to use it again later.</string>
+    <string name="ext_suggest_install">Install</string>
+    <string name="ext_suggest_installing">Installing…</string>
+    <string name="ext_suggest_later">Not now</string>
+    <string name="ext_suggest_installed">%1$s installed</string>
+    <string name="ext_suggest_failed">Could not install the extension</string>
 </resources>

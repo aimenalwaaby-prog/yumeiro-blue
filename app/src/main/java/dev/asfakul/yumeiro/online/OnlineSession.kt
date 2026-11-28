@@ -82,6 +82,8 @@ object OnlineSession {
         val awaitPos: Long = 0L,
         /** B23: this episode's own extension has no source, but [Offer.via] was prepared; the player asks first (ADR-B23-5). */
         val offer: Offer? = null,
+        /** R28 item 3: an extension that isn't installed found this episode; the player offers to install it. */
+        val suggest: MarketProbe.Suggestion? = null,
     ) {
         /** Sources the lists show right now (the playing one always included). */
         val shownLinks: Int get() = maxOf(visible, linkIndex + 1).coerceAtMost(links.size)
@@ -319,18 +321,18 @@ object OnlineSession {
             AudioLanguages.init(context)
             OtherSources.init(context)
             ServerMemory.ensureLoaded(context)
+            // R28 item 3: a title whose own extension is gone (removed, turned off) is still looked for everywhere else.
             val provider = ExtensionManager.provider(start.api)
-            if (provider == null) {
-                _state.update { it?.copy(phase = Phase.FAILED, message = "The extension “${start.api}” isn't installed or is turned off.") }
-                return@launch
-            }
+            val missingOwn = if (provider == null) "The extension “${start.api}” isn't installed or is turned off." else null
+            ExtensionManager.releaseProbes(keep = start.suggest?.remote?.key)
+            val probeApis = java.util.concurrent.ConcurrentHashMap<String, ExtensionManager.Probe>()
             dev.asfakul.yumeiro.player.StartTimeline.mark("provider")
             var started = false
             val begun = System.currentTimeMillis()
             var firstAt = 0L
             var firstOwnAt = 0L
-            var ownDone = false
-            var ownError: String? = null
+            var ownDone = provider == null
+            var ownError: String? = missingOwn
             val links = LinkedHashMap<String, OnlineLink>()
             val subs = LinkedHashMap<String, OnlineSubtitle>()
             val matched = LinkedHashSet<String>()
@@ -338,7 +340,7 @@ object OnlineSession {
             // B17: other extensions join at once (PARALLEL), or once the own one is slow, empty or refused (WHEN_NEEDED).
             val mode = OtherSources.mode.value
             val need = CompletableDeferred<Boolean>()
-            if (mode == OtherSources.Mode.PARALLEL || start.refreshed) need.complete(true)
+            if (mode == OtherSources.Mode.PARALLEL || start.refreshed || provider == null) need.complete(true)
             val others = if (mode == OtherSources.Mode.OFF) emptyList() else OtherSources.candidates(
                 start.api, OtherSources.seriesOf(start.detail.type) ?: (start.episode != null).takeIf { it },
                 AdultContent.isAdult(start.detail.api, start.detail.type),
@@ -398,11 +400,15 @@ object OnlineSession {
                 }
             }
             // F-05-N (ADR-057): stream-only add-ons (Nuvio scrapers) join with their own links when on.
-            val ownFlow = StreamAddons.withAddons(context, start.detail, start.episode, OnlineRepository.links(provider, data))
+            val ownFlow = if (provider == null) kotlinx.coroutines.flow.emptyFlow() else StreamAddons.withAddons(context, start.detail, start.episode, OnlineRepository.links(provider, data))
                 .map { OtherSources.Hit.Event("", it) as OtherSources.Hit }
             val sweep = OtherSources.sweep(start.detail, start.version, start.episode, others, need)
+            // R28 item 3: still no picture after MarketProbe.AFTER_MS → extensions that aren't installed are asked too.
+            val market = MarketProbe.sweep(context, start.detail, start.version, start.episode, AdultContent.isAdult(start.detail.api, start.detail.type), begun,
+                anyPlayable = { started || links.values.any { !it.audioOnly } },
+                loaded = { p -> p.apis.forEach { a -> probeApis[a.name] = p } })
             val ok = withTimeoutOrNull(FIRST_LINK_TIMEOUT_MS + 60_000L) {
-                merge(ownFlow, sweep).transformWhile { ev ->
+                merge(ownFlow, sweep, market).transformWhile { ev ->
                     emit(ev)
                     // Round 2 (heat): once a video plays and enough backups are in, stop asking the
                     // extensions for more mirrors (each one is more network, parsing and battery).
@@ -416,6 +422,7 @@ object OnlineSession {
                             if (links.isEmpty()) { firstAt = now; dev.asfakul.yumeiro.player.StartTimeline.mark("first link", ev.link.name) }
                             if (via == null && firstOwnAt == 0L) firstOwnAt = now
                             links.putIfAbsent(ev.link.url, if (via == null) ev.link else ev.link.copy(via = via))
+                            if (via != null && !ev.link.audioOnly) probeApis[via]?.let { p -> offerInstall(data, p, via) }
                             if (started) publish(false) else startIfReady(false)
                         }
                         is LinkEvent.Subtitle -> { subs.putIfAbsent(ev.subtitle.url, ev.subtitle); if (started) publish(false) }
@@ -432,11 +439,46 @@ object OnlineSession {
             }
             ticker.cancel()
             need.complete(false)
+            // Probes that found nothing are unloaded now; the one offered for install stays until the session ends.
+            ExtensionManager.releaseProbes(keep = _state.value?.suggest?.remote?.key)
             if (ok == true && _state.value?.let { it.data == data && !it.linksDone } == true) publish(true, ownError)
             if (ok == null) publish(true, tr(R.string.the_source_took_too_long_to, "The source took too long to answer."))
             startIfReady(true)
             if (!started) _state.update { it?.copy(phase = Phase.FAILED, message = it.message ?: tr(R.string.no_playable_sources_were_found, "No playable sources were found.")) }
         }
+    }
+
+    private val declinedInstall = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /** R28 item 3: the first picture from an uninstalled extension → the player offers it ([State.suggest]). */
+    private fun offerInstall(data: String, p: ExtensionManager.Probe, via: String) {
+        if (p.remote.key in declinedInstall) return
+        _state.update { cur ->
+            if (cur == null || cur.data != data || cur.suggest != null) cur
+            else cur.copy(suggest = MarketProbe.Suggestion(p.remote, p.report.level, p.report.summary, via))
+        }
+    }
+
+    /** "Install" on the offer: the extension is installed (asking first only when its check flagged something). */
+    fun installSuggested(context: Context, onDone: (Result<InstalledExtension>) -> Unit = {}) {
+        val s = _state.value?.suggest ?: return
+        val app = context.applicationContext
+        scope.launch {
+            val r = runCatching { ExtensionManager.install(app, s.remote, ExtensionReview.Mode.IF_RISKY) }
+            if (r.isSuccess) {
+                ExtensionManager.releaseProbes()
+                OnlineRepository.clearCaches()
+                _state.update { it?.copy(suggest = null) }
+            }
+            onDone(r)
+        }
+    }
+
+    /** "Not now": the offer goes and isn't shown again for this extension until the app restarts. */
+    fun dismissSuggested() {
+        val s = _state.value?.suggest ?: return
+        declinedInstall += s.remote.key
+        _state.update { it?.copy(suggest = null) }
     }
 
     /**
@@ -736,6 +778,7 @@ object OnlineSession {
         ended?.let { e -> dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.keyOf(e)?.let { k -> appContext?.let { dev.asfakul.yumeiro.subtitles.translate.SubtitleTemp.onPlayerClosed(it, k) } } }
         dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.cancel()
         _state.value = null
+        ExtensionManager.releaseProbes()
     }
 
     /** Cancels resolving but keeps the session if something is already playing. */

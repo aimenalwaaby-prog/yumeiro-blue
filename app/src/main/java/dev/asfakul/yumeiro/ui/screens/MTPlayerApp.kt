@@ -1957,6 +1957,8 @@ fun MTPlayerApp(
 
         // Styled in-app messages (falls back to system toasts when no host is attached).
         dev.asfakul.yumeiro.ui.screens.online.ExtensionReviewHost()
+        // R28 item 3: install the extension that just found the episode.
+        dev.asfakul.yumeiro.ui.screens.online.ExtensionSuggestHost()
         dev.asfakul.yumeiro.ui.screens.downloads.DownloadPromptHost()
         // G15-3 (TV-A11Y-1): 150 dp clears the phone's nav bar + mini player. The TV layout has neither
         // (the rail is on the left), so the pill floated at 72 % of a 540 dp screen, over the Home cards
