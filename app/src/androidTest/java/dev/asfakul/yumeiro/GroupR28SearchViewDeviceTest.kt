@@ -9,6 +9,7 @@ import android.content.Context
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
@@ -98,8 +99,10 @@ class GroupR28SearchViewDeviceTest {
         rule.waitForIdle()
         // Individual (default): a row per extension.
         // TV run 46179771875: only the first row was composed on the 1080p TV list; the second is scrolled to.
-        val individual = waitTag("online_search_group_$A", 60_000) &&
-            (waitTag("online_search_group_$B", 5_000) || run { FirstRun.scrollTo(rule, "online_search_group_$B"); waitTag("online_search_group_$B", 20_000) })
+        // TV run 46181088658: "Best match" put Beta first and Alpha below the fold, so neither row is assumed first.
+        runCatching { rule.waitUntil(60_000) { has("online_search_group_$A") || has("online_search_group_$B") } }
+        fun row(x: String) = waitTag("online_search_group_$x", 5_000) || run { FirstRun.scrollTo(rule, "online_search_group_$x"); waitTag("online_search_group_$x", 20_000) }
+        val individual = row(A) && row(B)
         val chips = has("online_search_mode_grouped") && has("online_search_mode_mixed")
         val chipText = texts("online_search_mode_grouped") + texts("online_search_mode_mixed")
         FirstRun.shot("gr28search_individual")
@@ -124,6 +127,8 @@ class GroupR28SearchViewDeviceTest {
         // line's centre fell outside the poster node's bounds, so the bounds match found nothing).
         val count = rule.onAllNodesWithTag("online_search_combined_count", true)
         assertTrue("the 3-source card is there", count.fetchSemanticsNodes().isNotEmpty())
+        // Low-RAM run 46181093487: the card sat below the small screen's fold, so the tap landed outside the window.
+        runCatching { count.onFirst().performScrollTo() }; rule.waitForIdle()
         count.onFirst().performClick(); rule.waitForIdle()
         val sheet = waitTag("online_search_combined_sheet", 10_000)
         val picks = listOf(A, B, C).map { has("online_search_combined_pick_$it") }

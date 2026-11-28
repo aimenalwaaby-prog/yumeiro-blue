@@ -117,13 +117,14 @@ class GroupR28ScrollDeviceTest {
         // Close the player the way a user does: Back (full screen → watch page → closed).
         // Run 46179971982: a fixed 900 ms between presses counted a closing player as still open, and the third Back
         // left the app. Each Back now waits for the player to go before the next one.
-        for (i in 0 until 3) {
-            if (!has("video_player_root")) break
+        // Run 46181173901: one Back docks the player as the floating mini window (still tagged video_player_root), so
+        // a second Back was a page Back and moved Videos → Home. One Back, then the mini window's close (X).
+        if (has("video_player_root")) {
             FirstRun.shell("input keyevent 4")
             runCatching { rule.waitUntil(4_000) { !has("video_player_root") } }
             rule.waitForIdle()
         }
-        if (has("video_player_root")) { log("GR28_SCROLL $name Back left the player open; closing it"); rule.runOnUiThread { PlaybackSession.releaseNow() } }
+        if (has("video_player_root")) { log("GR28_SCROLL $name player docked; closing it"); rule.runOnUiThread { PlaybackSession.releaseNow() } }
         rule.waitForIdle()
     }
 
