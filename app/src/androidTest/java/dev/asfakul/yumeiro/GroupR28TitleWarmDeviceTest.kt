@@ -133,18 +133,20 @@ class GroupR28TitleWarmDeviceTest {
         PlaybackDiagnostics.reset("")
         val t0 = System.currentTimeMillis()
         FirstRun.tapVisible(rule, "online_detail_play")
+        // What item 12 changes is the wait for the extension: the time from the tap until a link is handed to the
+        // player. Cold, that is the extension's 5 s. The first frame after it also includes creating the first
+        // player of the process (CI run 46184811981: ~5 s on a software-GPU emulator, a YuStall in
+        // YumeiroRenderersFactory), so it is logged, not judged.
+        val linkAt = runCatching { rule.waitUntil(15_000) { OnlineSession.state.value?.link != null }; System.currentTimeMillis() }.getOrNull()
         rule.waitUntil(60_000) { PlaybackDiagnostics.state.value.firstFrame || OnlineSession.state.value?.phase == OnlineSession.Phase.FAILED }
         val ms = System.currentTimeMillis() - t0
+        val linkMs = (linkAt ?: Long.MAX_VALUE) - t0
         FirstRun.shot("warm_playing")
-        log("WARM play ms=$ms calls before=$before after=${linkCalls()} url=${OnlineSession.state.value?.link?.url}")
+        log("WARM play linkMs=$linkMs firstFrameMs=$ms calls before=$before after=${linkCalls()} url=${OnlineSession.state.value?.link?.url}")
         assertTrue("episode 1 played", PlaybackDiagnostics.state.value.firstFrame)
         assertEquals("Play used the prepared links (no second request to the slow extension)", before, linkCalls())
-        // The extension answers after 5 s, so a cold Play is 5 s + player start. Low-RAM phones start the player
-        // slower (run 46182734937: 5.5 s with zero extra requests), so they get the player-start allowance.
-        val lowRam = (ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice
-        val bound = if (lowRam) 8_000 else 5_000
-        assertTrue("Play did not wait for the slow extension (took $ms ms, bound $bound, lowRam=$lowRam)", ms < bound)
-        log("WARM_RESULT PASS ms=$ms")
+        assertTrue("Play did not wait for the slow extension (link after $linkMs ms)", linkMs < 1_500)
+        log("WARM_RESULT PASS linkMs=$linkMs firstFrameMs=$ms")
     }
     private companion object { const val BRIDGE = "yu-r28-title-warm" }
 }
