@@ -189,6 +189,9 @@ fun MTPlayerApp(
     }
     val navigateTop: (String) -> Unit = remember(navController, tabPager, tabFade, tabShift, tabJumpHold) {
         { route ->
+            // r28 item 9: coming back to Home from a page, Home itself slides in; the pager is set to the tab while it
+            // is still off screen instead of also sliding / fading (two motions at once read as a stutter).
+            val fromPage = navController.currentDestination?.route != Screen.Home.route
             runCatching {
                 if (navController.currentDestination?.route != Screen.Home.route &&
                     !navController.popBackStack(Screen.Home.route, inclusive = false)
@@ -199,7 +202,11 @@ fun MTPlayerApp(
             val page = pageItemsNow.indexOfFirst { it.route == route }
             android.util.Log.i("YuGateTab", "navigateTop $route → page $page (now ${tabPager.currentPage})")
             if (page >= 0 && page != tabPager.currentPage) tabJump.value?.cancel()
-            if (page >= 0 && page != tabPager.currentPage) tabJump.value = tabScope.launch {
+            if (fromPage && page >= 0 && page != tabPager.currentPage) {
+                tabFade.let { f -> tabScope.launch { f.snapTo(1f); tabShift.snapTo(0f) } }
+                tabJump.value = null
+                tabPager.requestScrollToPage(page)
+            } else if (page >= 0 && page != tabPager.currentPage) tabJump.value = tabScope.launch {
                 // Neighbouring tab: the pager slides. Far tab (Home → Videos / Library, Spaces and
                 // dock shortcuts): this used to be scrollToPage, an instant cut with no motion at all,
                 // which is why Yumix, YouTube, Live TV and Library felt like "click and load" when
@@ -692,9 +699,29 @@ fun MTPlayerApp(
                 }
             }
     }
+    val barLayoutRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val onBarNavigate: (String) -> Unit = { route ->
+        // r28 item 9: which side the tapped item sits on, from the item lit now (before barIntent changes).
+        val barDir = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.direction(
+            barItems.map { it.route }, barActive.ifEmpty { null }, route, barLayoutRtl,
+        )
+        val fromDest = navController.currentDestination?.route
+        // A tab (or a shortcut that opens a tab) from a NavHost page: Home comes back sliding from the item's side.
+        if (fromDest != Screen.Home.route) dev.asfakul.yumeiro.ui.navigation.BarMotion.arm(fromDest, Screen.Home.route, barDir)
+        // A shortcut page from the bar replaces the bar page shown now (Home, then at most one bar page), like a
+        // tab, and slides in from its side. Tapping the page already shown keeps the old behaviour (scroll-to-top etc.).
+        val barSub: (String) -> Unit = { sub ->
+            if (dev.asfakul.yumeiro.ui.navigation.BarMotion.key(fromDest) == dev.asfakul.yumeiro.ui.navigation.BarMotion.key(sub) || barDir == 0) navigateSub(sub)
+            else {
+                dev.asfakul.yumeiro.ui.navigation.BarMotion.arm(fromDest, sub, barDir)
+                runCatching {
+                    navController.navigate(sub) { popUpTo(Screen.Home.route) { inclusive = false }; launchSingleTop = true }
+                }.onFailure { navigateSub(sub) }
+            }
+        }
         barIntent = route
         val shortcut = dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.of(route.removePrefix(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX))
+        val navigateSub = barSub
         when (if (route.startsWith(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX)) shortcut else null) {
             null -> navigateTop(route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.MANGA -> navigateSub(Screen.Manga.route)
@@ -1147,10 +1174,23 @@ fun MTPlayerApp(
                     // tabs happens inside the pager, so it never runs these.
                     // Round 8: shared push / pop motion (PageMotion). 360 ms emphasized push (B3) with the page
                     // underneath drifting a little (no dim layer since B3); Back is the same motion reversed (OWN-14).
-                    enterTransition = { dev.asfakul.yumeiro.ui.components.PageMotion.push(reducedMotionOn) },
-                    exitTransition = { dev.asfakul.yumeiro.ui.components.PageMotion.pushExit(reducedMotionOn) },
-                    popEnterTransition = { dev.asfakul.yumeiro.ui.components.PageMotion.popEnter(reducedMotionOn) },
-                    popExitTransition = { dev.asfakul.yumeiro.ui.components.PageMotion.popExit(reducedMotionOn) },
+                    // r28 item 9: a bar tap (BarMotion armed for exactly this from → to pair) slides like a tab instead.
+                    enterTransition = {
+                        val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
+                        if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralIn(d) else dev.asfakul.yumeiro.ui.components.PageMotion.push(reducedMotionOn)
+                    },
+                    exitTransition = {
+                        val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
+                        if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralOut(d) else dev.asfakul.yumeiro.ui.components.PageMotion.pushExit(reducedMotionOn)
+                    },
+                    popEnterTransition = {
+                        val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
+                        if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralIn(d) else dev.asfakul.yumeiro.ui.components.PageMotion.popEnter(reducedMotionOn)
+                    },
+                    popExitTransition = {
+                        val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
+                        if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralOut(d) else dev.asfakul.yumeiro.ui.components.PageMotion.popExit(reducedMotionOn)
+                    },
                     // R19 NAV-1: the system Back gesture runs these, not popEnter / popExit (library default: scale-down).
                     predictivePopEnterTransition = { _ -> dev.asfakul.yumeiro.ui.components.PageMotion.predictivePopEnter(reducedMotionOn) },
                     predictivePopExitTransition = { _ -> dev.asfakul.yumeiro.ui.components.PageMotion.predictivePopExit(reducedMotionOn) },
