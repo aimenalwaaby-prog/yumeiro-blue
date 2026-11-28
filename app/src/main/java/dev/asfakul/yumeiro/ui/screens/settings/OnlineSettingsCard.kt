@@ -122,8 +122,8 @@ fun OnlineSettingsCard(part: OnlinePart) {
                 }
             }
             OnlinePart.SKIP -> {
-                SettingsToggleRow("Skip intro & outro", "Community times: AniSkip for anime, IntroDB for shows and movies", skip, { OnlineSettings.setSkipIntro(context, it) }, "setting_skip_intro")
-                if (skip) SettingsToggleRow("Skip automatically", "Jump past intros and outros without asking", auto, { OnlineSettings.setAutoSkip(context, it) }, "setting_auto_skip")
+                SettingsToggleRow("Skip intros & outros", "Community times: AniSkip for anime, IntroDB for shows and movies. Off: intros play and no button shows", skip, { OnlineSettings.setSkipIntro(context, it) }, "setting_skip_intro")
+                if (skip) SettingsToggleRow("Skip automatically", if (auto) "Jumps past them by itself (same as Skip intros in the player)" else "Shows a Skip button instead", auto, { OnlineSettings.setAutoSkip(context, it) }, "setting_auto_skip")
             }
             OnlinePart.SUBTITLES -> {
                 ValueRow("Subtitle search language", lang.uppercase()) { edit = "lang" }

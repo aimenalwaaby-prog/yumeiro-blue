@@ -549,7 +549,10 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
     val hasThumbs = remember(state.episodes, stills) { state.episodes.count { dev.asfakul.yumeiro.online.EpisodeStills.imageFor(d, it, stills) != null } > state.episodes.size / 2 }
     val listState = rememberLazyListState()
 
-    val autoSkip by dev.asfakul.yumeiro.online.OnlineSettings.autoSkip.collectAsState()
+    val autoSkipOn by dev.asfakul.yumeiro.online.OnlineSettings.autoSkip.collectAsState()
+    val skipTimes by dev.asfakul.yumeiro.online.OnlineSettings.skipIntro.collectAsState()
+    // R28 item 1: the switch reads on only when intros really are skipped (times loaded and skipped by themselves).
+    val autoSkip = autoSkipOn && skipTimes
     // Long series get the numbered episode board; short ones (or ones with stills) keep the list.
     val useGrid = state.episodes.size > 24 && !hasThumbs
     Box(modifier.fillMaxSize()) {
