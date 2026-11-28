@@ -171,8 +171,8 @@ import kotlinx.coroutines.launch
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
 // ---- Rhythm (8dp grid) ---------------------------------------------------------------------
-private val Gutter = 16.dp
-private val RowGap = 12.dp
+private val Gutter = dev.asfakul.yumeiro.ui.components.YuSpacing.Gutter
+private val RowGap = dev.asfakul.yumeiro.ui.components.YuSpacing.CardGap
 
 /** The last thing you watched (device video, Yumix title or YouTube), shown next to "last played". */
 @Immutable

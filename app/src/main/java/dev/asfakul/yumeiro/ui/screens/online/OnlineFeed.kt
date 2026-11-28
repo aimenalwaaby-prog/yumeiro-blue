@@ -154,7 +154,7 @@ fun mixGroups(channels: List<Pair<String, List<OnlineRow>>>, maxGroups: Int, row
 @Composable
 internal fun ChannelSectionHeader(name: String, titles: Int, onOpen: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 10.dp, top = 22.dp, bottom = 0.dp)
+        Modifier.fillMaxWidth().padding(start = dev.asfakul.yumeiro.ui.components.YuSpacing.Gutter, end = 8.dp, top = dev.asfakul.yumeiro.ui.components.YuSpacing.SectionTop - 4.dp, bottom = 0.dp)
             .clip(yuRound(14)).clickable(onClickLabel = "Open $name", onClick = onOpen)
             .padding(vertical = 4.dp).testTag("online_group_header"),
         verticalAlignment = Alignment.CenterVertically,
@@ -320,7 +320,7 @@ internal fun ChannelHeader(name: String, rows: Int, titles: Int, onChange: (() -
 /** Small section label used between feed blocks ("Mixed for you"). */
 @Composable
 internal fun FeedLabel(title: String, subtitle: String? = null) {
-    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = dev.asfakul.yumeiro.ui.components.YuSpacing.Gutter).padding(top = 14.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(width = 4.dp, height = 18.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(SpotifyGreen, AccentSecondary))))
         Spacer(Modifier.width(10.dp))
         Text(title, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.Bold, fontSize = 16.sp)

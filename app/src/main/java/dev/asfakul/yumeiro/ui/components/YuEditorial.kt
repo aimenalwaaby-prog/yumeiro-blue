@@ -84,10 +84,10 @@ fun YuSection(
     onAction: (() -> Unit)? = null,
     actionTag: String? = null,
     trailing: (@Composable () -> Unit)? = null,
-    top: androidx.compose.ui.unit.Dp = 28.dp,
+    top: androidx.compose.ui.unit.Dp = YuSpacing.SectionTop,
 ) {
     val p = LocalMtPalette.current
-    Row(modifier.fillMaxWidth().padding(top = top, bottom = 12.dp), verticalAlignment = Alignment.Bottom) {
+    Row(modifier.fillMaxWidth().padding(top = top, bottom = YuSpacing.HeaderToContent), verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f).semantics { heading() }) {
             Text(kanaOverline(kana, label), style = OverlineStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.size(4.dp))
@@ -169,4 +169,15 @@ fun GlassPill(
             Icon(Icons.Default.KeyboardArrowDown, null, tint = if (selected) fg else p.accent, modifier = Modifier.size(18.dp).rotate(turn))
         }
     }
+}
+
+/**
+ * R28 item 21: one spacing rhythm for Home and Yumix (8dp grid). Every feed and section uses the same side gutter, the
+ * same gap above a section and between its header and content, so the two screens line up.
+ */
+object YuSpacing {
+    val Gutter = 16.dp
+    val CardGap = 12.dp
+    val SectionTop = 24.dp
+    val HeaderToContent = 10.dp
 }
