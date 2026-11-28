@@ -332,6 +332,31 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                     )
                 }
             }
+            // R28 item 7: Share, Copy link and Download sit right under the title, not after the source box.
+            item(key = "actions") {
+                WatchActionsRow {
+                    WatchAction(Icons.Default.Share, "Share", "stream_watch_share") {
+                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$title\n$currentUrl")
+                        runCatching { context.startActivity(Intent.createChooser(send, "Share stream").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                    WatchAction(Icons.Default.ContentCopy, "Copy link", "stream_watch_copy") {
+                        context.getSystemService(android.content.ClipboardManager::class.java)
+                            ?.setPrimaryClip(android.content.ClipData.newPlainText("Stream link", currentUrl))
+                        dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "Link copied")
+                    }
+                    // BUG-7 7a: links and website videos can be saved from the player, as on the Play link page.
+                    if (base != null && dev.asfakul.yumeiro.stream.StreamDownload.canSave(base)) {
+                        WatchAction(Icons.Default.Download, "Download", "stream_watch_download") {
+                            // OL-4: the same Offline / Permanent popup as every other download.
+                            dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, base, base.pageUrl ?: currentUrl)
+                        }
+                    }
+                    WatchAction(Icons.AutoMirrored.Filled.OpenInNew, "Other player", "stream_watch_external") {
+                        val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(currentUrl), "video/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        runCatching { context.startActivity(Intent.createChooser(i, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                }
+            }
             if (base != null) item(key = "servers") {
                 val current = modes[currentUrl]
                 val rows = buildList {
@@ -356,30 +381,6 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                     },
                     rows = rows,
                 )
-            }
-            item(key = "actions") {
-                WatchActionsRow {
-                    WatchAction(Icons.Default.Share, "Share", "stream_watch_share") {
-                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$title\n$currentUrl")
-                        runCatching { context.startActivity(Intent.createChooser(send, "Share stream").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    }
-                    WatchAction(Icons.Default.ContentCopy, "Copy link", "stream_watch_copy") {
-                        context.getSystemService(android.content.ClipboardManager::class.java)
-                            ?.setPrimaryClip(android.content.ClipData.newPlainText("Stream link", currentUrl))
-                        dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "Link copied")
-                    }
-                    // BUG-7 7a: links and website videos can be saved from the player, as on the Play link page.
-                    if (base != null && dev.asfakul.yumeiro.stream.StreamDownload.canSave(base)) {
-                        WatchAction(Icons.Default.Download, "Download", "stream_watch_download") {
-                            // OL-4: the same Offline / Permanent popup as every other download.
-                            dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, base, base.pageUrl ?: currentUrl)
-                        }
-                    }
-                    WatchAction(Icons.AutoMirrored.Filled.OpenInNew, "Other player", "stream_watch_external") {
-                        val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(currentUrl), "video/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        runCatching { context.startActivity(Intent.createChooser(i, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    }
-                }
             }
             if (channels.isNotEmpty()) {
                 item(key = "label") {
