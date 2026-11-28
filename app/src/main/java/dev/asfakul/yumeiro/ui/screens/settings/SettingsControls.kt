@@ -77,7 +77,7 @@ internal fun SettingsActionRow(
     status: String? = null, ok: Boolean? = null, danger: Boolean = false, onClick: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(yuRound(12)).clickable(onClick = onClick).padding(vertical = 8.dp).testTag(testTag),
+        Modifier.fillMaxWidth().settingFocus(title).heightIn(min = 56.dp).clip(yuRound(12)).clickable(onClick = onClick).padding(vertical = 8.dp).testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

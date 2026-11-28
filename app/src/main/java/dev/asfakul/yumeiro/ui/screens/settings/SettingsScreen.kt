@@ -82,6 +82,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -137,6 +142,8 @@ fun SettingsScreen(
     LaunchedEffect(launchRequest) { launchRequest?.let { openName = it; SettingsLaunch.consume(it) } }
     var showGuide by rememberSaveable { mutableStateOf(false) }
     val open = SettingsCatalog.fromName(openName)
+    // R28 item 17: the setting a search result named; its page scrolls to that row and lights it up.
+    var focusName by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun go(c: Category) {
         when (val r = c.route) {
@@ -159,9 +166,10 @@ fun SettingsScreen(
             // (only dimmed to 55 %, not hidden) showed under it. Each page now draws its own opaque background,
             // like every NavHost destination (OpaquePage).
             Box(Modifier.fillMaxSize().pageBackground().testTag(if (page == null) "settings_layer_home" else "settings_layer_page")) {
-                if (page == null) SettingsHome(onBack = onBackClick, onOpen = ::go, onHome = onHome)
+                if (page == null) SettingsHome(onBack = onBackClick, onOpen = { focusName = null; go(it) }, onHome = onHome,
+                    onOpenSetting = { c, name -> focusName = name; go(c) })
                 else CategoryPage(
-                    page, onBack = { openName = null },
+                    page, onBack = { openName = null; focusName = null }, focus = focusName,
                     onRescanClick = onRescanClick, onNavigateToEqualizer = onNavigateToEqualizer,
                     onClearWatchHistory = onClearWatchHistory, onClearListeningHistory = onClearListeningHistory,
                     onOpenPage = onOpenPage, onOpenCategory = ::go,
@@ -258,13 +266,18 @@ private fun rememberStatuses(): Map<Category, Status> {
 // region home
 
 @Composable
-private fun SettingsHome(onBack: () -> Unit, onOpen: (Category) -> Unit, onHome: (() -> Unit)? = null) {
+private fun SettingsHome(
+    onBack: () -> Unit, onOpen: (Category) -> Unit, onHome: (() -> Unit)? = null,
+    onOpenSetting: (Category, String) -> Unit = { c, _ -> onOpen(c) },
+) {
     BackHandler(onBack = onBack)
     var query by rememberSaveable { mutableStateOf("") }
     // GROUP C catch-all: search is a header icon; the field slides in under the header only when asked for.
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     val statuses = rememberStatuses()
-    val results = remember(query) { SettingsCatalog.search(query) }
+    val results = remember(query) { SettingsCatalog.searchSettings(query) }
+    val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("settings_home")
+    val groups = remember { SettingsCatalog.byGroup().map { it.first } }
 
     Column(Modifier.fillMaxSize()) {
         SubPageHeader(title = "Settings", onBack = onBack, subtitle = "Yumeiro ${BuildConfig.VERSION_NAME}", handleBack = false, modifier = Modifier.testTag("settings_back_button")) {
@@ -279,8 +292,10 @@ private fun SettingsHome(onBack: () -> Unit, onOpen: (Category) -> Unit, onHome:
             }
         }
         dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, tr(R.string.search_settings, "Search settings"), "settings_search")
+        // R28 item 17: a group bar under the header jumps straight to a group and shows which one you are in.
+        if (query.isBlank()) SettingsGroupBar(groups, listState)
         LazyColumn(
-            Modifier.fillMaxSize().testTag("settings_home"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("settings_home"),
+            Modifier.fillMaxSize().testTag("settings_home"), state = listState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -289,7 +304,7 @@ private fun SettingsHome(onBack: () -> Unit, onOpen: (Category) -> Unit, onHome:
             if (query.isNotBlank()) {
                 item("results") {
                     if (results.isEmpty()) Text(stringResource(R.string.no_settings_match_try_a_shorter, query), color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("settings_no_results"))
-                    else GlassGroup(Modifier.testTag("settings_results")) { CategoryList(results, statuses, onOpen) }
+                    else GlassGroup(Modifier.testTag("settings_results")) { ResultList(results, statuses, onOpen, onOpenSetting) }
                 }
                 return@LazyColumn
             }
@@ -336,6 +351,87 @@ private fun SettingsHero() {
     }
 }
 
+/**
+ * R28 item 17: search results. A setting hit reads as the setting ("Subtitle style") with its page under it
+ * ("Subtitles & intros · Video") and opens that page at the row; a page hit opens the page.
+ */
+@Composable
+private fun ResultList(hits: List<SettingsCatalog.Hit>, statuses: Map<Category, Status>, onOpen: (Category) -> Unit, onOpenSetting: (Category, String) -> Unit) {
+    hits.forEachIndexed { i, h ->
+        if (i > 0) RowDivider()
+        val c = h.category
+        val look = c.look()
+        if (h.setting == null) {
+            val st = statuses[c]
+            CategoryRow(look.icon, look.tint.legibleOnTheme(), c.title, c.summary, "settings_cat_${c.name.lowercase()}", st?.text, st?.ok) { onOpen(c) }
+        } else CategoryRow(
+            look.icon, look.tint.legibleOnTheme(), h.setting, "${c.title} · ${c.group.label}",
+            "settings_hit_${c.name.lowercase()}_$i",
+        ) { if (c.route == null) onOpenSetting(c, h.setting) else onOpen(c) }
+    }
+}
+
+/**
+ * R28 item 17: one chip per group. Tapping scrolls the home list to that group; the chip of the group at the top
+ * of the list is filled (active state), so the bar doubles as "where am I". D-pad reachable on TV (each chip is a
+ * focusable button with a 48 dp target).
+ */
+@Composable
+private fun SettingsGroupBar(groups: List<SettingsCatalog.Group>, listState: androidx.compose.foundation.lazy.LazyListState) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    val active by remember(listState) {
+        androidx.compose.runtime.derivedStateOf {
+            val info = listState.layoutInfo
+            val firstKey = info.visibleItemsInfo.firstOrNull { it.offset + it.size / 3 >= 0 }?.key as? String
+            val atEnd = info.visibleItemsInfo.lastOrNull()?.index == info.totalItemsCount - 1 && listState.firstVisibleItemIndex > 0
+            when {
+                atEnd -> groups.lastOrNull()
+                firstKey?.startsWith("g_") == true -> groups.firstOrNull { "g_${it.name}" == firstKey }
+                firstKey == "support" -> SettingsCatalog.Group.DOWNLOADS
+                else -> groups.firstOrNull { g -> info.visibleItemsInfo.any { it.key == "g_${g.name}" } }
+            }
+        }
+    }
+    val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+    androidx.compose.foundation.lazy.LazyRow(
+        Modifier.fillMaxWidth().testTag("settings_group_bar"),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(groups.size, key = { groups[it].name }) { i ->
+            val g = groups[i]
+            val on = g == active
+            val bg by androidx.compose.animation.animateColorAsState(if (on) p.accent else GlassFill, androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "groupChip")
+            Box(
+                Modifier.heightIn(min = 48.dp).padding(vertical = 6.dp).clip(yuRound(18))
+                    .drawBehind { drawRect(bg) }
+                    .border(1.dp, if (on) Color.Transparent else BrandGold.copy(alpha = 0.22f), yuRound(18))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) {
+                        scope.launch {
+                            val idx = listState.layoutInfo.totalItemsCount.let { _ -> groupIndex(g) }
+                            if (reduced) listState.scrollToItem(idx) else listState.animateScrollToItem(idx)
+                        }
+                    }
+                    .semantics { selected = on }
+                    .padding(horizontal = 14.dp, vertical = 8.dp).testTag("settings_jump_${g.name.lowercase()}"),
+                contentAlignment = Alignment.Center,
+            ) { Text(g.label, color = if (on) OnAccent else TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+        }
+    }
+}
+
+/** Index of a group's item in the home list: hero, health, then one item per group with "support" after Downloads. */
+private fun groupIndex(g: SettingsCatalog.Group): Int {
+    val groups = SettingsCatalog.byGroup().map { it.first }
+    var idx = 2
+    for (x in groups) {
+        if (x == g) return idx
+        idx += 1 + if (x == SettingsCatalog.Group.DOWNLOADS) 1 else 0
+    }
+    return 0
+}
+
 @Composable
 private fun CategoryList(cats: List<Category>, statuses: Map<Category, Status>, onOpen: (Category) -> Unit) {
     cats.forEachIndexed { i, c ->
@@ -380,13 +476,29 @@ private fun CategoryPage(
     onRescanClick: () -> Unit, onNavigateToEqualizer: () -> Unit,
     onClearWatchHistory: () -> Unit, onClearListeningHistory: () -> Unit,
     onOpenPage: (String) -> Unit, onOpenCategory: (Category) -> Unit,
+    focus: String? = null,
 ) {
     val look = c.look()
     val context = LocalContext.current
+    val pageList = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("settings_" + c.name)
+    val settingFocus = remember(c, focus) { focus?.let { SettingFocus(it) } }
+    // R28 item 17: a search hit names a row that may sit below the fold (not composed yet). Start at the top and
+    // step down a screen at a time until the row reports itself; it then brings itself fully into view.
+    if (settingFocus != null) LaunchedEffect(settingFocus) {
+        pageList.scrollToItem(0)
+        repeat(16) {
+            kotlinx.coroutines.delay(140)
+            if (settingFocus.found.value || !pageList.canScrollForward) return@LaunchedEffect
+            pageList.animateScrollBy(pageList.layoutInfo.viewportSize.height * 0.7f)
+        }
+        // Drawn by a custom control we can't mark: land on the top of the page rather than its end.
+        if (!settingFocus.found.value) pageList.scrollToItem(0)
+    }
+    androidx.compose.runtime.CompositionLocalProvider(LocalSettingFocus provides settingFocus) {
     Column(Modifier.fillMaxSize().testTag("settings_page_${c.name.lowercase()}")) {
         SubPageHeader(title = c.title, onBack = onBack, subtitle = c.group.label)
         LazyColumn(
-            Modifier.fillMaxSize(), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("settings_" + c.name),
+            Modifier.fillMaxSize(), state = pageList,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -483,6 +595,7 @@ private fun CategoryPage(
             }
         }
     }
+    }
 }
 
 // endregion
@@ -499,7 +612,7 @@ fun SettingsToggleRow(
     enabled: Boolean = true,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(yuRound(12))
+        modifier = Modifier.fillMaxWidth().settingFocus(title).heightIn(min = 56.dp).clip(yuRound(12))
             .clickable(enabled = enabled) { onCheckedChange(!checked) }.padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,

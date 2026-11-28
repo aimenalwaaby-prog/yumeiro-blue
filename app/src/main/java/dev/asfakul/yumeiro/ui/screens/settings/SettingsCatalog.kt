@@ -72,7 +72,7 @@ object SettingsCatalog {
                 "Default player", "Torrent streaming", "TorrServer", "Prepare upcoming episodes", "Ask before playing from another source")),
         SUBTITLES(Group.VIDEO, tr(R.string.subtitles_intros, "Subtitles & intros"), tr(R.string.captions_subtitle_style_and_search_skip, "Captions, subtitle style and search, skip intro and outro"),
             listOf("cc", "captions", "subs", "opensubtitles", "subdl", "subsource", "language", "aniskip", "introdb", "intro", "outro", "opening", "ending"),
-            settings = listOf("Captions on by default", "Subtitle style", "Subtitle search language", "Skip intro & outro", "Skip automatically")),
+            settings = listOf("Captions on by default", "Subtitle style", "Subtitle search language", "Skip intros & outros", "Skip automatically")),
 
         MUSIC(Group.MUSIC, tr(R.string.music_sound, "Music & sound"), tr(R.string.hi_res_lossless_or_data_saver, "Hi-Res, lossless or data saver for Wi-Fi and mobile, equalizer, lyrics, Last.fm"),
             listOf("audio", "sound", "eq", "bass", "3d", "virtualizer", "quality", "flac", "lossless", "hi-res", "hires", "dolby", "atmos",
@@ -102,7 +102,7 @@ object SettingsCatalog {
             settings = listOf("Scrobble what I play", "Last.fm", "Tracking V2")),
         AI(Group.SOURCES, tr(R.string.yumeiro_ai, "Yumeiro AI"), "Optional: your own free Gemini, OpenRouter, Groq or Cloudflare key for the Assistant and subtitle translation",
             listOf("ai", "assistant", "gemini", "openrouter", "groq", "cloudflare", "ollama", "llm", "chatgpt", "api key", "translate", "recommend"), route = "ai",
-            settings = listOf("Assistant", "Subtitle translation", "Search the web")),
+            settings = listOf("Assistant", "Subtitle translation", "Search the web", "Chat", "Recommendations", "Keep honorifics")),
         YOUTUBE(Group.SOURCES, tr(R.string.youtube_account, "YouTube account"), tr(R.string.optional_sign_in_for_blocked_or, "Optional sign-in for blocked or age-restricted videos"),
             listOf("google", "login", "sign in", "bot", "age", "cookies", "cookie", "paste", "token", "youtube music"), route = "youtube"),
         TOGETHER(Group.SOURCES, tr(R.string.watch_together, "Watch together"), tr(R.string.sync_playback_with_people_on_the, "Sync playback with people on the same Wi-Fi"),
@@ -164,4 +164,30 @@ object SettingsCatalog {
     }
 
     fun fromName(name: String?): Category? = Category.entries.firstOrNull { it.name == name }
+
+    /** R28 item 17: one search result: a page, or one setting on a page ([setting] is its row title). */
+    data class Hit(val category: Category, val setting: String? = null)
+
+    /**
+     * R28 item 17: results name the setting itself ("Subtitle style · Subtitles & intros"), and opening one shows
+     * that row on its page. Settings whose own name holds every word come first (whole-name matches, then
+     * name-starts, then contains), then the pages from [search] that no setting hit already covers. At most 24.
+     */
+    fun searchSettings(query: String): List<Hit> {
+        val words = query.trim().lowercase().split(RX_SETTINGSCATALOG_1).filter { it.isNotBlank() }
+        if (words.isEmpty()) return emptyList()
+        val q = words.joinToString(" ")
+        val leaves = Category.entries.flatMap { c -> c.settings.map { c to it } }
+            .filter { (_, name) -> val n = name.lowercase(); words.all { n.contains(it) } }
+            .sortedWith(compareBy<Pair<Category, String>> { (_, name) ->
+                val n = name.lowercase()
+                when { n == q -> 0; n.startsWith(q) -> 1; else -> 2 }
+            }.thenBy { it.second.length })
+            .map { (c, name) -> Hit(c, name) }
+        val pages = search(query).filter { c -> leaves.none { it.category == c } || c.title.lowercase().contains(q) }.map { Hit(it) }
+        return (leaves + pages).distinct().take(24)
+    }
+
+    /** R28 item 17: where each group starts on the Settings home (for the group bar). */
+    fun groupOf(c: Category): Group = c.group
 }
