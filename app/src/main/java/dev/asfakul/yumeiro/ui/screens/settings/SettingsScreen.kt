@@ -394,8 +394,17 @@ private fun SettingsGroupBar(groups: List<SettingsCatalog.Group>, listState: and
         }
     }
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+    // R28 item 17: the chip of the group in view stays in sight; on a phone the later chips start off-screen.
+    val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+    androidx.compose.runtime.LaunchedEffect(active) {
+        val i = groups.indexOf(active ?: return@LaunchedEffect)
+        val seen = rowState.layoutInfo.visibleItemsInfo
+        val fully = seen.any { it.index == i && it.offset >= 0 && it.offset + it.size <= rowState.layoutInfo.viewportEndOffset }
+        if (i >= 0 && !fully) { if (reduced) rowState.scrollToItem(i) else rowState.animateScrollToItem(i) }
+    }
     androidx.compose.foundation.lazy.LazyRow(
         Modifier.fillMaxWidth().testTag("settings_group_bar"),
+        state = rowState,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
