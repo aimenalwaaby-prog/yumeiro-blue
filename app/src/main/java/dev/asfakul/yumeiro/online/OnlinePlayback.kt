@@ -84,6 +84,10 @@ object OnlinePlayback {
         if (l.isEmpty()) return null
         if (RX_ONLINEPLAYBACK_1.matches(l)) return l.replace('_', '-')
         val word = l.substringBefore(' ').substringBefore('(').substringBefore('-').trim()
+        // Names Yumeiro itself writes ("Bengali (translated)") first: newer ICU calls bn "Bangla", so the
+        // locale lookup alone missed it and the track went in as "und" (R28 item 20).
+        dev.asfakul.yumeiro.sources.manga.MangaTlPlan.TARGETS.entries.firstOrNull { it.value.lowercase(Locale.ROOT) == word }?.let { return it.key }
+        if (word == "bangla" || word == "banglish") return "bn"
         return Locale.getAvailableLocales().firstOrNull { loc ->
             val name = loc.getDisplayLanguage(Locale.ENGLISH).lowercase(Locale.ROOT)
             name.isNotEmpty() && (name == word || name == l)

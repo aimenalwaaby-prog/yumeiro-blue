@@ -346,6 +346,8 @@ private fun VideoPlayerModalContent(
     var subtitleReloadJob by remember(video.id) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     remember(video.id) { dev.asfakul.yumeiro.stream.SubtitleTiming.offsetUs = 0L; 0 }
     var externalSubtitleName by remember(video.id) { mutableStateOf<String?>(null) }
+    // R28 item 20: the side-loaded track to select explicitly once the reloaded item exposes it.
+    var pendingTextLabel by remember(video.id) { mutableStateOf<String?>(null) }
     var subtitleDelayMs by remember(video.id) { mutableLongStateOf(0L) }
 
     // HUD States
@@ -895,11 +897,16 @@ private fun VideoPlayerModalContent(
         externalSubs = externalSubs + config
         val curPos = exoPlayer.currentPosition
         val curPlaying = exoPlayer.playWhenReady
+        // R28 item 20: an earlier explicit pick (the source's English, chosen by pickBestTextTrack) is an override
+        // that survives the reload and beat the new track, so the translation "never turned on". Drop it, and
+        // select the new track by its label as soon as the reloaded item lists it.
         exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-            .setPreferredTextLanguage(language)
+            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+            .setPreferredTextLanguage(language.takeIf { it != "und" })
             .build()
         isSubtitlesDisabled = false
+        pendingTextLabel = label
         StreamMediaFactory.setMedia(exoPlayer, video.uri, externalSubs, video.title, curPos)
         exoPlayer.prepare()
         exoPlayer.playWhenReady = curPlaying
@@ -1332,6 +1339,19 @@ private fun VideoPlayerModalContent(
 
             override fun onTracksChanged(tracks: Tracks) {
                 updateTracksList(tracks)
+                pendingTextLabel?.let { want ->
+                    val gi = tracks.groups.indexOfFirst { g -> g.type == C.TRACK_TYPE_TEXT && (0 until g.length).any { g.getTrackFormat(it).label == want } }
+                    if (gi >= 0) {
+                        pendingTextLabel = null
+                        val g = tracks.groups[gi]
+                        val ti = (0 until g.length).first { g.getTrackFormat(it).label == want }
+                        if (!g.isTrackSelected(ti)) exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters.buildUpon()
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                            .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, ti))
+                            .build()
+                        autoPickedText = true
+                    }
+                }
                 dev.asfakul.yumeiro.player.PlaybackDiagnostics.update { dev.asfakul.yumeiro.player.PlaybackFacts.fromTracks(it, tracks) }
                 // Captions on by default: make sure one is actually shown.
                 if (!isSubtitlesDisabled && !autoPickedText && tracks.groups.any { it.type == C.TRACK_TYPE_TEXT }) {
