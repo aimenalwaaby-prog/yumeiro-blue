@@ -57,6 +57,7 @@ class GroupR28SourceSwitchDeviceTest {
     private val tag = System.nanoTime().toString().takeLast(6)
     private var archive: RemoteExtension? = null
     private var hadArchive = false
+    private var hubWasOn = true
 
     /** The own extension: has the film, and its links never come. */
     class Stuck(override var name: String, private val film: String) : MainAPI() {
@@ -87,7 +88,8 @@ class GroupR28SourceSwitchDeviceTest {
         runBlocking { installed.forEach { ExtensionManager.uninstall(ctx, it.key) } }
         OnlineRepository.clearCaches()
         OtherSources.init(ctx); OtherSources.setMode(ctx, OtherSources.Mode.PARALLEL)
-        log("hook=${setProbeList(listOf(archive!!))} hadArchive=$hadArchive")
+        hubWasOn = dev.asfakul.yumeiro.sources.hub.YumeiroHub.enabled.value
+        log("hook=${setProbeList(listOf(archive!!))} hadArchive=$hadArchive hubOn=$hubWasOn")
     }
 
     @After fun tearDown() {
@@ -97,6 +99,7 @@ class GroupR28SourceSwitchDeviceTest {
         }
         setProbeList(null)
         SourceHub.remove(BRIDGE)
+        if (dev.asfakul.yumeiro.sources.hub.YumeiroHub.enabled.value != hubWasOn) dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, hubWasOn)
         OtherSources.setMode(ctx, OtherSources.defaultMode(DeviceClass.lowEnd))
         // Leave Internet Archive as it was before the test (it is a Yumix default on a fresh install).
         runBlocking {
@@ -108,7 +111,8 @@ class GroupR28SourceSwitchDeviceTest {
 
     private fun has(t: String) = rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().isNotEmpty()
 
-    @Test fun stuckSourceSwitchesToAnUninstalledExtensionAndOffersIt() {
+    /** Plays the film from the stuck own extension; returns how long until a picture (or a failure). */
+    private fun playStuck(): Long {
         FirstRun.toTabs(rule)
         val own = Stuck("YuSwitch Own $tag", film)
         SourceHub.publishVideo(BRIDGE, SourceHub.Ecosystem.CLOUDSTREAM, listOf(own))
@@ -117,6 +121,32 @@ class GroupR28SourceSwitchDeviceTest {
         val detail = runBlocking { OnlineRepository.load(own, "${own.mainUrl}/film", force = true) }
         val t0 = System.currentTimeMillis()
         rule.runOnUiThread { OnlineSession.play(ctx, detail) }
+        runCatching {
+            rule.waitUntil(150_000) {
+                val s = OnlineSession.state.value
+                (PlaybackDiagnostics.state.value.firstFrame && s?.phase == OnlineSession.Phase.PLAYING) || s?.phase == OnlineSession.Phase.FAILED
+            }
+        }
+        return System.currentTimeMillis() - t0
+    }
+
+    /** Yumeiro's own (reserved) sources rescue a stuck extension first, when they are on; nothing is offered then. */
+    @Test fun a_reservedSourcesRescueAStuckExtension() {
+        if (!dev.asfakul.yumeiro.sources.hub.YumeiroHub.enabled.value) dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, true)
+        val ms = playStuck()
+        val s = OnlineSession.state.value
+        log("RESERVED phase=${s?.phase} via=${s?.link?.via} firstFrame=${PlaybackDiagnostics.state.value.firstFrame} ms=$ms")
+        FirstRun.shot("r28_switch_reserved")
+        assertTrue("the film plays although its own extension never answered (phase=${s?.phase}, message=${s?.message})",
+            PlaybackDiagnostics.state.value.firstFrame && s?.phase == OnlineSession.Phase.PLAYING)
+        assertTrue("via another source, not the stuck one (via=${s?.link?.via})", s?.link?.via != null && s.link?.via?.startsWith("YuSwitch") != true)
+        log("RESERVED_RESULT PASS ms=$ms via=${s?.link?.via}")
+    }
+
+    /** With Yumeiro's own sources off and nothing else installed that has it: an uninstalled extension is probed. */
+    @Test fun b_stuckSourceSwitchesToAnUninstalledExtensionAndOffersIt() {
+        dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, false)
+        val t0 = System.currentTimeMillis() - playStuck()
         // Never waits forever: either a picture from somewhere else, or a clear failure.
         runCatching {
             rule.waitUntil(150_000) {
