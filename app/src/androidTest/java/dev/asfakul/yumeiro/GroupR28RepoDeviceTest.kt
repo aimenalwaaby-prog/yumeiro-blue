@@ -9,6 +9,7 @@ import android.content.Context
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -48,6 +49,10 @@ class GroupR28RepoDeviceTest {
         assertTrue("$what (after ${ms}ms) · ${FirstRun.onScreen(rule)}", ok)
     }
     private fun tap(tag: String) = FirstRun.tapVisible(rule, tag)
+    /** TV / short screens compose only the first rows of the list, so the section's own count is read too. */
+    private fun shown(n: Int) = count("script_available") >= 1 && runCatching {
+        rule.onAllNodesWithText(if (n == 3) "3 providers" else "$n of 3", substring = false, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    }.getOrDefault(false)
 
     @Before fun setUp() {
         server = MockWebServer()
@@ -101,14 +106,14 @@ class GroupR28RepoDeviceTest {
 
         // The script repository opens Script repos, where its providers can be searched and filtered.
         tap("market_script_repo")
-        wait("Script repos providers", 60_000) { count("script_available") == 3 }
+        wait("Script repos providers", 60_000) { shown(3) }
         wait("category chips") { count("script_cat_anime") > 0 && count("script_cat_series") > 0 }
         tap("script_cat_series")
-        wait("only the series provider") { count("script_available") == 1 }
+        wait("only the series provider") { shown(1) }
         tap("script_cat_series")
-        wait("all providers again") { count("script_available") == 3 }
+        wait("all providers again") { shown(3) }
         rule.onNodeWithTag("script_search", true).performTextInput("movie hall")
-        wait("search finds one provider") { count("script_available") == 1 }
+        wait("search finds one provider") { shown(1) }
         FirstRun.shot("gr28repo_script_search")
         log("GR28_REPO_RESULT PASS")
     }
