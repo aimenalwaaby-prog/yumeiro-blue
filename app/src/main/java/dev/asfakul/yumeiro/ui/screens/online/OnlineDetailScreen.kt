@@ -316,7 +316,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                 val tasteRef = remember(d) { dev.asfakul.yumeiro.intel.TasteRefs.online(d) }
                 if (tasteRef != null && d.kind != OnlineKind.LIVE) {
                     Spacer(Modifier.height(12.dp))
-                    dev.asfakul.yumeiro.ui.screens.intel.TasteFeedbackRow(tasteRef)
+                    dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef)
                 }
                 if (d.unsupportedReason == null && (d.playData != null || ordered.isNotEmpty()) && d.kind != OnlineKind.LIVE) {
                     Spacer(Modifier.height(8.dp))

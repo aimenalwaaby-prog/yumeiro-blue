@@ -1694,6 +1694,9 @@ fun MTPlayerApp(
             )
         }
 
+        // R28 item 13: "How was it?" once, as a modal, after a title is finished and the player is closed.
+        dev.asfakul.yumeiro.ui.screens.intel.FinishedRatingHost(playerOpen = activePlayingVideo != null)
+
         // Full-screen Video Player Modal
         // Media opened from the Stream tab or from other apps ("Open with" / "Share")
         val incoming by IncomingMedia.pending.collectAsStateWithLifecycle()

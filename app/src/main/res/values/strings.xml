@@ -1100,6 +1100,7 @@
     <string name="as_open">Open</string>
     <string name="as_not_interested">Not interested</string>
     <string name="tf_how_was_it">How was it?</string>
+    <string name="tf_you_finished">You finished %1$s</string>
     <string name="ai_intro">Nothing in Yumeiro needs AI. For You, Similar by story and the reasons for each pick come from AniList and TMDB data. With your own key, Yumeiro can also answer questions in the Assistant and translate subtitles with AI. The key is kept on this device for this profile only, sealed by Android\'s Keystore.</string>
     <string name="ai_get_free_key">Get a free key from %1$s</string>
     <string name="ai_save_address">Save address</string>

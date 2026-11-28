@@ -143,6 +143,15 @@ object TasteSignals {
     /** Bumps on every change (Discovery and the title page buttons listen). */
     val version: StateFlow<Int> = _version.asStateFlow()
 
+    /**
+     * R28 item 13: the key of a title the user just finished watching (completed for the first time, never rated,
+     * never asked). The app shows "How was it?" as a modal once the player is closed; [clearFinished] after.
+     */
+    private val _finished = MutableStateFlow<String?>(null)
+    val finished: StateFlow<String?> = _finished.asStateFlow()
+    fun clearFinished() { _finished.value = null }
+    internal fun finishedForTest(key: String?) { _finished.value = key }
+
     private val lock = Any()
     private var map = LinkedHashMap<String, Entry>()
     private var loadedFor: String? = null
@@ -243,7 +252,10 @@ object TasteSignals {
         val frac = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
         val engaged = positionMs >= 120_000 || (frac >= 0.05f && positionMs >= 60_000)
         val done = durationMs > 0 && frac >= 0.9f
-        return progress(c, ref, part, frac, engaged, done, partIndex, totalParts)
+        val before = if (done) synchronized(lock) { ensure(c); map[ref.key]?.completions ?: 0 } else -1
+        val after = progress(c, ref, part, frac, engaged, done, partIndex, totalParts)
+        if (before == 0 && after != null && after.completions > 0 && after.feedback == null && after.promptedAt == 0L) _finished.value = after.key
+        return after
     }
 
     /**
