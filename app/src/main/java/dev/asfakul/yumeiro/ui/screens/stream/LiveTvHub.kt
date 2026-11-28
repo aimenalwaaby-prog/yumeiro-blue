@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -183,18 +184,17 @@ internal fun LiveToolsGrid(tools: List<LiveTool>, columns: Int = 4) {
         tools.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 row.forEach { t ->
+                    val source = remember(t.tag) { androidx.compose.foundation.interaction.MutableInteractionSource() }
                     Column(
                         Modifier.weight(1f).clip(yuRound(16))
-                            .clickable(role = Role.Button, onClickLabel = t.title, onClick = t.onClick)
+                            .clickable(interactionSource = source, indication = androidx.compose.material3.ripple(), role = Role.Button, onClickLabel = t.title, onClick = t.onClick)
                             .semantics(mergeDescendants = true) { contentDescription = "${t.title}, ${t.status}" }
                             .padding(vertical = 4.dp).testTag(t.tag),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Box(
-                            Modifier.size(50.dp).clip(yuRound(17)).background(Brush.linearGradient(listOf(t.hue, t.hue.copy(alpha = 0.72f)))),
-                            contentAlignment = Alignment.Center,
-                        ) { Icon(t.icon, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
-                        Spacer(Modifier.height(6.dp))
+                        // R28 item 30: same seal as Home › Spaces.
+                        dev.asfakul.yumeiro.ui.components.SpaceSeal(t.icon, t.hue, source, size = 54.dp)
+                        Spacer(Modifier.height(7.dp))
                         Text(t.title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                         Text(t.status, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     }

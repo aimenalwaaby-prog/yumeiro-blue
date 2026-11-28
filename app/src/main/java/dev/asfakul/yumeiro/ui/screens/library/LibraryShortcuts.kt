@@ -89,9 +89,6 @@ internal fun LibraryShortcutGrid(shortcuts: List<LibraryShortcut>, modifier: Mod
 @Composable
 private fun ShortcutTile(s: LibraryShortcut, modifier: Modifier) {
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.88f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "sc_scale")
-    val shape = yuRound(17)
     Column(
         modifier.clip(yuRound(16))
             .clickable(interactionSource = source, indication = null, enabled = s.enabled && !s.busy, role = Role.Button, onClickLabel = s.label, onClick = s.onClick)
@@ -99,23 +96,11 @@ private fun ShortcutTile(s: LibraryShortcut, modifier: Modifier) {
             .testTag(s.testTag),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.size(52.dp)
-                .graphicsLayer { scaleX = scale; scaleY = scale }
-                .shadow(10.dp, shape, ambientColor = s.to, spotColor = s.to)
-                .clip(shape)
-                .background(Brush.linearGradient(listOf(s.from, s.to)))
-                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.05f))), shape),
-            contentAlignment = Alignment.Center,
-        ) {
-            // Soft top sheen: reads as a glossy, tappable object rather than a flat swatch.
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.26f), 0.5f to Color.White.copy(alpha = 0f))))
-            if (s.busy) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.5.dp)
-            else Icon(s.icon, null, tint = Color.White, modifier = Modifier.size(25.dp))
-        }
+        // R28 item 30: the Home › Spaces seal, so Library's buttons look like the rest of the app.
+        dev.asfakul.yumeiro.ui.components.SpaceSeal(s.icon, androidx.compose.ui.graphics.lerp(s.from, s.to, 0.5f), source, size = 54.dp, busy = s.busy)
         Spacer(Modifier.height(7.dp))
         Text(
-            if (s.busy) "Scanning…" else s.label, color = TextPrimary, fontSize = 11.5.sp, lineHeight = 14.sp,
+            if (s.busy) "Scanning…" else s.label, color = TextPrimary, fontSize = 12.sp, lineHeight = 15.sp,
             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
         )

@@ -262,7 +262,12 @@ internal fun PosterCard(item: OnlineItem, onClick: () -> Unit, width: Dp = 116.d
         val sub = posterSubline(item, showSource)
         // Group W (B12): the line is always laid out (blank when there is nothing to say), so a card without one is
         // not 13 dp shorter than its neighbours and the skeleton below matches every card exactly.
-        Text(sub.ifEmpty { " " }, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (sub.isNotEmpty()) Modifier.testTag("online_poster_sub") else Modifier)
+        if (showSource && item.api.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
+            // R28 item 22: where the title is from, with that source's logo (same line height as before).
+            ExtensionLogo(item.api, 12.dp)
+            Spacer(Modifier.width(4.dp))
+            Text(sub.ifEmpty { " " }, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("online_poster_sub"))
+        } else Text(sub.ifEmpty { " " }, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (sub.isNotEmpty()) Modifier.testTag("online_poster_sub") else Modifier)
     }
 }
 

@@ -100,6 +100,11 @@ fun MTBottomBar(
     joinedWithMiniPlayer: Boolean = false,
     /** What the bar shows (main tabs, then pinned shortcuts). */
     items: List<dev.asfakul.yumeiro.ui.navigation.BottomNavItem> = bottomNavItems,
+    /**
+     * R28 item 28: true under a sub-page (Settings, Extensions…). The tab it was opened from still looks
+     * selected there, and a tap on it must go back to that tab instead of being ignored.
+     */
+    onSubPage: Boolean = false,
 ) {
     val palette = LocalMtPalette.current
     val reduced = reducedMotion()
@@ -182,7 +187,7 @@ fun MTBottomBar(
                                 indication = androidx.compose.material3.ripple(bounded = true, color = activeTint),
                                 role = Role.Tab,
                                 onClickLabel = item.label,
-                            ) { if (!isSelected) { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick); onNavigateToRoute(item.route) } }
+                            ) { if (!isSelected || onSubPage) { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick); onNavigateToRoute(item.route) } }
                             .then(if (tabFocused) Modifier.border(2.dp, activeTint, yuRound(16)) else Modifier)
                             .semantics { selected = isSelected; contentDescription = item.label }
                             .testTag(item.testTag)

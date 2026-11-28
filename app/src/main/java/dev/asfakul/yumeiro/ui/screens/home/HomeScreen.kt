@@ -1005,13 +1005,6 @@ private fun Modifier.spacesRowFocus(): Modifier = this
 private fun FeatureTile(f: Feature, modifier: Modifier) {
     val p = LocalMtPalette.current
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
-    val scale by androidx.compose.animation.core.animateFloatAsState(
-        if (pressed && !reduced) 0.92f else 1f,
-        androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 600f), label = "seal",
-    )
-    val seal = yuRound(20)
     Column(
         modifier
             .clip(yuRound(18))
@@ -1021,28 +1014,8 @@ private fun FeatureTile(f: Feature, modifier: Modifier) {
             .testTag(f.tag),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier
-                .size(58.dp)
-                .graphicsLayer { scaleX = scale; scaleY = scale }
-                .shadow(if (p.isDark) 10.dp else 6.dp, seal, ambientColor = f.hue, spotColor = f.hue)
-                .clip(seal)
-                .background(Brush.linearGradient(listOf(lerp(f.hue, Color.White, 0.18f), f.hue, lerp(f.hue, Color.Black, 0.28f)))),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                f.kanji, color = Color.White.copy(alpha = 0.20f), fontSize = 34.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black,
-                modifier = Modifier.align(Alignment.BottomEnd).offset(x = 6.dp, y = 8.dp).clearAndSetSemantics { },
-            )
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.22f), 0.45f to Color.Transparent)))
-            Icon(f.icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
-            f.badge?.let {
-                Text(
-                    it, color = f.hue, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(5.dp).clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 5.dp),
-                )
-            }
-        }
+        // R28 item 30: the shared seal (also Library shortcuts and Live TV › Tools).
+        dev.asfakul.yumeiro.ui.components.SpaceSeal(f.icon, f.hue, interaction, kanji = f.kanji, badge = f.badge)
         Spacer(Modifier.height(8.dp))
         Text(f.title, color = p.textPrimary, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         Text(f.status, color = p.textTertiary, fontSize = 10.sp, lineHeight = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
@@ -1297,9 +1270,8 @@ private fun HintRow(icon: ImageVector, title: String, text: String, action: Stri
 private fun RandomGroupHeader(api: String, onSeeAll: (() -> Unit)?) {
     val p = LocalMtPalette.current
     Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp).testTag("home_random_group"), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(26.dp).clip(yuRound(8)).background(p.accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-            Text(api.take(1).uppercase(), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.Black)
-        }
+        // R28 item 22: the extension's logo, else the provider's, else its first letter.
+        dev.asfakul.yumeiro.ui.screens.online.ExtensionLogo(api, 26.dp)
         Spacer(Modifier.width(10.dp))
         Text(api, style = MaterialTheme.typography.titleSmall, color = p.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (onSeeAll != null) Text(

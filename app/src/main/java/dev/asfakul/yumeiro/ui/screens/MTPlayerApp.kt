@@ -759,6 +759,9 @@ fun MTPlayerApp(
                             items = barItems,
                             onNavigateToRoute = onBarNavigate,
                             joinedWithMiniPlayer = dockJoined,
+                            // R28 item 28: Home (or the tab a sub-page came from) takes you back there.
+                            // A pinned shortcut lit for this very sub-page stays a no-op.
+                            onSubPage = isSubpage && !barActive.startsWith(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX),
                         )
                     }
                     }

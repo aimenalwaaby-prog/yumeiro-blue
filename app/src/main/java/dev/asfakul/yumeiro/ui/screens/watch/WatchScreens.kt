@@ -391,7 +391,17 @@ fun WatchTitle(title: String, overline: String? = null, meta: String? = null) {
             Text(overline.uppercase(), color = SpotifyGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, maxLines = 1)
             Spacer(Modifier.height(4.dp))
         }
-        Text(title, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 24.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("watch_title"))
+        // R28 item 29: one line with an ellipsis, so the actions and sources below never move with the title's
+        // length; a tap shows the whole title (and folds it again). The full text stays in the semantics for TalkBack.
+        var expanded by remember(title) { mutableStateOf(false) }
+        Text(
+            title, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 24.sp,
+            maxLines = if (expanded) 6 else 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth()
+                .clickable(onClickLabel = if (expanded) "Show less" else "Show the whole title") { expanded = !expanded }
+                .animateContentSize(dev.asfakul.yumeiro.ui.components.YuMotion.move(dev.asfakul.yumeiro.ui.components.reducedMotion()))
+                .testTag("watch_title"),
+        )
         if (!meta.isNullOrBlank()) {
             Spacer(Modifier.height(4.dp))
             Text(meta, color = TextTertiary, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
