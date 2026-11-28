@@ -592,15 +592,26 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
             dev.asfakul.yumeiro.ui.screens.watch.PlaybackFactsRow(sourceAudio = srcAudio, failed = state.phase == OnlineSession.Phase.FAILED)
         }
         item(key = "actions") {
+            // R28 item 2: the watch page had Next episode (already on the control bar above, with Auto), Source x/y
+            // (the source box right below), Subtitles (a second subtitle entry next to the player's own CC), Cast
+            // and Download (Download is also on the details page). Now one clear subtitle finder plus a More menu.
+            val castOk by androidx.compose.runtime.remember { dev.asfakul.yumeiro.cast.CastSupport.ready(context) }.collectAsState()
+            val canCast = castOk && state.link != null && player != null
+            val canDownload = state.link != null && d.kind != dev.asfakul.yumeiro.online.OnlineKind.LIVE
+            var more by remember { mutableStateOf(false) }
             dev.asfakul.yumeiro.ui.screens.watch.WatchActionsRow {
-                if (state.hasNext) dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.SkipNext, "Next episode", "online_watch_next", highlighted = true) { OnlineSession.next(context) }
-                dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.HighQuality, if (state.links.isNotEmpty()) "Source ${state.linkIndex + 1}/${state.links.size}" else "Sources", "online_watch_sources") { sheet = Sheet.SOURCES }
-                dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.ClosedCaption, "Subtitles", "online_watch_subtitles") { sheet = Sheet.SUBTITLES }
-                val castOk by androidx.compose.runtime.remember { dev.asfakul.yumeiro.cast.CastSupport.ready(context) }.collectAsState()
-                if (castOk && state.link != null && player != null) dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.Cast, "Cast", "online_watch_cast") { castCurrent(context, state, player) }
-                if (state.link != null && d.kind != dev.asfakul.yumeiro.online.OnlineKind.LIVE) {
-                    dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.Download, "Download", "online_watch_download") {
-                        askDownloadCurrent(context, state)
+                dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.ClosedCaption, "Find subtitles", "online_watch_subtitles") { sheet = Sheet.SUBTITLES }
+                if (canCast || canDownload) Box {
+                    dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.MoreVert, "More", "online_watch_more") { more = true }
+                    androidx.compose.material3.DropdownMenu(expanded = more, onDismissRequest = { more = false }, modifier = Modifier.testTag("online_watch_more_menu")) {
+                        if (canCast) androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Cast") }, leadingIcon = { Icon(Icons.Default.Cast, null) },
+                            onClick = { more = false; player?.let { castCurrent(context, state, it) } }, modifier = Modifier.testTag("online_watch_cast"),
+                        )
+                        if (canDownload) androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Download") }, leadingIcon = { Icon(Icons.Default.Download, null) },
+                            onClick = { more = false; askDownloadCurrent(context, state) }, modifier = Modifier.testTag("online_watch_download"),
+                        )
                     }
                 }
             }
