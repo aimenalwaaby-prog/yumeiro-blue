@@ -41,7 +41,12 @@ data class PluginEntry(
     val lang: String? = null,
     val icon: String? = null,
     val disabled: Boolean = false,
-)
+    /** R28 item 19: SHA-256 (hex) the repository publishes for the single code file; checked at install. */
+    val sha256: String? = null,
+) {
+    /** 18+ only: offered (and run) only while 18+ content is on for this profile. */
+    val adult: Boolean get() = types.any { it.equals("nsfw", true) }
+}
 
 data class ParsedRepo(
     val ecosystem: SourceHub.Ecosystem,
@@ -62,7 +67,7 @@ object RepoFormats {
     internal val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /** Order matters only where shapes overlap: SkyStream before CloudStream (both use `pluginLists`). */
-    val parsers: List<ManifestParser> = listOf(SkyStreamRepoParser, CloudStreamRepoParser, NuvioManifestParser, VegaManifestParser, ZangetsuManifestParser)
+    val parsers: List<ManifestParser> = listOf(SkyStreamRepoParser, CloudStreamRepoParser, NuvioManifestParser, VegaManifestParser, ZangetsuManifestParser, HikariRepoParser)
 
     /** The parser for [text], or null when no format matches (not JSON, or another kind of file). */
     fun parse(text: String, sourceUrl: String): ParsedRepo? {
@@ -161,13 +166,62 @@ object ZangetsuManifestParser : ManifestParser {
             PluginEntry(
                 id = id, name = s.s("name") ?: id, version = s.s("version") ?: "0",
                 files = mapOf(FILE to resolve(sourceUrl, s.s("file")!!)),
-                types = listOfNotNull(s.s("type")),
+                // 18+ sources wait for the profile's 18+ switch, like Mihon / Aniyomi NSFW extensions.
+                types = listOfNotNull(s.s("type")) + (if (s.b("nsfw") == true) listOf("nsfw") else emptyList()),
                 lang = s.s("lang"), icon = s.s("logo")?.let { resolve(sourceUrl, it) },
-                // Adult sources aren't offered from a shared repository (same rule as the other script ecosystems).
-                disabled = s.b("nsfw") == true,
             )
         }
         ParsedRepo(SourceHub.Ecosystem.ZANGETSU, format, o.s("name") ?: "Zangetsu providers", plugins)
+    }
+}
+
+/**
+ * R28 item 19: a Hikari extension repository: `repo.json` = `{name, description, plugins:[{name, description,
+ * url, version, fileHash: "sha256-<hex>", tvTypes}]}`. `.hiki` files run through [HikariAdapter]. `.cs3` entries
+ * are CloudStream plugins: they are listed as not offered here, because Yumeiro already runs them from
+ * their own CloudStream repositories; the two bundle files that pack many `.cs3` are skipped for the same reason.
+ */
+object HikariRepoParser : ManifestParser {
+    override val format = "hikari-repo"
+    const val FILE = "plugin.hiki"
+    private fun urlOf(o: JsonObject) = with(RepoFormats) { o.s("url") }
+    private fun isHiki(o: JsonObject) = urlOf(o)?.substringBefore('?')?.let { it.endsWith(".hiki", true) || it.endsWith(".cs3", true) } == true
+    override fun accepts(root: JsonElement): Boolean = with(RepoFormats) {
+        root is JsonObject && root["plugins"] is JsonArray && root["plugins"]!!.objects().let { l -> l.isNotEmpty() && l.any(::isHiki) }
+    }
+
+    /**
+     * Hikari repositories don't mark 18+ extensions. These are the ones in the public repository that serve
+     * 18+ content (from their own descriptions and home rows), plus a name check for new ones.
+     */
+    val ADULT_IDS = setOf(
+        "51cg", "91dju", "91kanpian", "91sanji", "91she", "91tanhua", "archivebate", "chaturbate", "czsav", "fanhaowu",
+        "fkbae", "funlove", "haijiao", "hailuan", "haosetv", "hanime1", "hanimetv", "hstream", "iwara", "javopen", "krx18",
+        "leakporner", "lexotic", "livecamrips", "missav", "mrds", "oppai", "pimpbunny", "porn4fans", "pornbimbo",
+        "pornhoarder", "ppjav", "sehu", "showcamrips", "tubes", "watchhentai", "xfree", "2dhive",
+    )
+    private val ADULT_NAME = Regex("""(?i)(porn|hentai|\bjav\b|xxx|nsfw|18\+|\bsex|onlyfans|erotic|\bmilf|nude)""")
+    val BUNDLES = setOf("cncverse", "phisher")
+
+    fun adult(id: String, name: String): Boolean = id.lowercase() in ADULT_IDS || ADULT_NAME.containsMatchIn(name) || ADULT_NAME.containsMatchIn(id)
+
+    override fun parse(root: JsonElement, sourceUrl: String): ParsedRepo = with(RepoFormats) {
+        val o = root as JsonObject
+        val plugins = o["plugins"]!!.objects().filter(::isHiki).map { p ->
+            val url = resolve(sourceUrl, urlOf(p)!!)
+            val file = url.substringBefore('?').substringAfterLast('/')
+            val id = safeId(file.substringBeforeLast('.'))
+            val name = p.s("name") ?: id
+            val kinds = p.strings("tvTypes")
+            PluginEntry(
+                id = id, name = name, version = p.s("version") ?: "0",
+                files = mapOf(FILE to url),
+                types = kinds + (if (adult(id, name)) listOf("nsfw") else emptyList()),
+                disabled = !file.endsWith(".hiki", true) || id.lowercase() in BUNDLES,
+                sha256 = p.s("fileHash")?.removePrefix("sha256-")?.lowercase()?.takeIf { it.length == 64 && it.all { c -> c in "0123456789abcdef" } },
+            )
+        }
+        ParsedRepo(SourceHub.Ecosystem.HIKARI, format, o.s("name") ?: "Hikari extensions", plugins)
     }
 }
 

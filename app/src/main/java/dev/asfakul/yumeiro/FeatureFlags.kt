@@ -209,6 +209,8 @@ object FeatureFlags {
         SCRIPTS_SKYSTREAM("scripts_skystream", true),
         /** R28 item 19: Zangetsu provider repositories (index.json, one .js per source) run as normal sources. */
         SCRIPTS_ZANGETSU("scripts_zangetsu", true),
+        /** R28 item 19: Hikari `.hiki` extensions from a user-added repository run as normal sources. */
+        SCRIPTS_HIKARI("scripts_hikari", true),
         /** F-05-N-ERR: a script error is reported as "Error: message" (then the stack), not a bare stack line. */
         SCRIPT_ERROR_MESSAGE("f05_script_error_message", true),
         /** NBUG10-IME: an extension's own window (e.g. a Cloudflare check) that opens while the user types is held behind a card instead of taking the keyboard. */

@@ -33,7 +33,7 @@ class R28ZangetsuTest {
         assertEquals("https://raw.githubusercontent.com/Spyou/zangetsu-providers/main/logos/h.png", h.icon)
         assertEquals(listOf("anime"), h.types)
         assertEquals("ids can't climb out of the plugin folder", "_evil", r.plugins[1].id)
-        assertTrue("adult sources aren't offered", r.plugins[2].disabled)
+        assertTrue("adult sources wait for the 18+ switch", r.plugins[2].adult && !r.plugins[2].disabled)
     }
 
     @Test fun nuvioAndSkyStillParseAsBefore() {

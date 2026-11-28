@@ -65,10 +65,10 @@ object EcosystemRegistry {
     const val MAX_TOTAL_BYTES = 50L * 1024 * 1024
 
     /** Ecosystems that can run in this version (Vega ADR-047, Nuvio ADR-057, SkyStream ADR-058 behind scripts_skystream). */
-    val adapters: Map<SourceHub.Ecosystem, RuntimeAdapter> = listOf<RuntimeAdapter>(VegaAdapter, NuvioAdapter, SkyStreamAdapter, ZangetsuAdapter).associateBy { it.ecosystem }
+    val adapters: Map<SourceHub.Ecosystem, RuntimeAdapter> = listOf<RuntimeAdapter>(VegaAdapter, NuvioAdapter, SkyStreamAdapter, ZangetsuAdapter, HikariAdapter).associateBy { it.ecosystem }
 
     /** Script ecosystems the registry knows the format of. */
-    val known = setOf(SourceHub.Ecosystem.VEGA, SourceHub.Ecosystem.NUVIO, SourceHub.Ecosystem.SKYSTREAM, SourceHub.Ecosystem.ZANGETSU)
+    val known = setOf(SourceHub.Ecosystem.VEGA, SourceHub.Ecosystem.NUVIO, SourceHub.Ecosystem.SKYSTREAM, SourceHub.Ecosystem.ZANGETSU, SourceHub.Ecosystem.HIKARI)
 
     data class Repo(val url: String, val ecosystem: SourceHub.Ecosystem, val name: String, val addedAt: Long) {
         val key: String get() = sha256(url).take(12)
@@ -246,7 +246,7 @@ object EcosystemRegistry {
         ensureLoaded(context)
         _state.value.repos.filter { adapters.containsKey(it.ecosystem) }.flatMap { r ->
             runCatching { inspect(context, r.url) }.onFailure { Log.w(TAG, "repo ${r.name}: ${it.message}") }
-                .getOrNull()?.plugins.orEmpty().filter { !it.disabled }.map { r to it }
+                .getOrNull()?.plugins.orEmpty().filter { !it.disabled && (!it.adult || adultOn()) }.map { r to it }
         }
     }
 
@@ -272,6 +272,8 @@ object EcosystemRegistry {
                     total += bytes.size
                     require(used + total <= MAX_TOTAL_BYTES) { "Script sources are using all their space (50 MB). Remove some first." }
                     File(staging, safe).writeBytes(bytes)
+                    // R28 item 19: a repository that publishes the file's hash gets it checked.
+                    entry.sha256?.let { want -> require(entry.files.size != 1 || sha256(bytes) == want) { "$fileName doesn't match the hash its repository lists" } }
                     hashes[safe] = sha256(bytes)
                 }
                 val missing = adapter.required(entry) - hashes.keys
@@ -325,7 +327,7 @@ object EcosystemRegistry {
             val adapter = adapters[eco]
             val apis = if (adapter == null || !FeatureFlags.on(c, adapter.flag)) emptyList() else {
                 val taken = HashSet<String>()
-                _state.value.installed.filter { it.ecosystem == eco }.mapNotNull { p ->
+                _state.value.installed.filter { it.ecosystem == eco && (adultOn() || !isAdult(it)) }.mapNotNull { p ->
                     runCatching {
                         check(intact(c, p)) { "code changed on disk" }
                         if (eco == SourceHub.Ecosystem.NUVIO) NuvioAdapter.problemOf(p)?.let { problems[p.key] = it }
@@ -337,6 +339,13 @@ object EcosystemRegistry {
         }
         _problems.value = problems
     }
+
+    /** The profile's 18+ switch (18+ sources are neither offered nor published while it is off). */
+    /** An installed plugin its repository marked 18+ (the manifest types are kept in extra at install). */
+    fun isAdult(p: Installed): Boolean = (p.extra["types"] as? kotlinx.serialization.json.JsonArray)
+        ?.any { (it as? kotlinx.serialization.json.JsonPrimitive)?.content.equals("nsfw", true) } == true
+
+    private fun adultOn(): Boolean = runCatching { dev.asfakul.yumeiro.online.OnlineSettings.adult.value }.getOrDefault(false)
 
     fun bridgeKey(eco: SourceHub.Ecosystem) = "eco:" + eco.name.lowercase()
 

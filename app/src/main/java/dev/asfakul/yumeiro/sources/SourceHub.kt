@@ -33,6 +33,8 @@ object SourceHub {
         VEGA("Vega"), NUVIO("Nuvio"), SKYSTREAM("SkyStream"),
         // R28 item 19: Zangetsu provider repositories (index.json + one .js per source).
         ZANGETSU("Zangetsu"),
+        // R28 item 19: Hikari extension repositories (.hiki files on the com.hikari.ext interface).
+        HIKARI("Hikari"),
     }
 
     data class State(

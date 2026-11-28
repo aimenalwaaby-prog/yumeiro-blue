@@ -67,7 +67,7 @@ object ZangetsuAdapter : RuntimeAdapter {
         val file = File(dir, ZangetsuManifestParser.FILE)
         require(file.isFile && file.length() > 0) { "This source has no code" }
         val kinds = (plugin.extra["types"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
-        return ZangetsuProvider(context.applicationContext, plugin, file, displayName, typeOf(kinds.firstOrNull()))
+        return ZangetsuProvider(context.applicationContext, plugin, file, displayName, typeOf(kinds.firstOrNull()), kinds.any { it.equals("nsfw", true) })
     }
 
     // region mapping (pure, unit-tested)
@@ -160,12 +160,14 @@ internal class ZangetsuProvider(
     private val file: File,
     displayName: String,
     private val kind: TvType,
+    adult: Boolean = false,
 ) : MainAPI() {
     override var name = displayName
     override var lang = plugin.lang ?: "all"
     override var mainUrl = "https://${plugin.id}.zangetsu.invalid"
     override val hasMainPage = true
-    override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries, TvType.Anime)
+    // An 18+ source says so the way CloudStream ones do, so Yumeiro's 18+ rules (feeds, history) apply.
+    override val supportedTypes = if (adult) setOf(TvType.NSFW) else setOf(TvType.Movie, TvType.TvSeries, TvType.Anime)
     override val mainPage: List<MainPageData> = listOf(MainPageData("Home", ""))
 
     init { sourcePlugin = "yumeiro-bridge:zangetsu:" + plugin.key }
