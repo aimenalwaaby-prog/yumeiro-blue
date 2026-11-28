@@ -39,7 +39,8 @@ class GroupSLocalizationTest {
             .map { (p.getElementsByTagName("item").item(it) as Element).getAttribute("quantity") }.toSet()
     }
 
-    private val translated = AppLanguage.SHIPPED.map { it.tag }.filter { it != "en" }
+    // Resource folder of each language: "bn" → values-bn, "bn-Latn" → values-b+bn+Latn (BCP-47 qualifier).
+    private val translated = AppLanguage.SHIPPED.map { it.tag }.filter { it != "en" }.map { if ('-' in it) "b+" + it.replace('-', '+') else it }
 
     @Test fun f2_noResourceNameIsAJavaKeyword() {
         // aapt2 fails the whole build on these ("new is not a valid resource name"); keep the guard cheap and local.
@@ -60,6 +61,8 @@ class GroupSLocalizationTest {
         assertEquals("", AppLanguage.normalize("xx-YY"))
         assertTrue(AppLanguage.SHIPPED.single { it.tag == "ar" }.rtl)
         assertTrue(AppLanguage.SHIPPED.single { it.tag == "en" }.complete)
+        assertEquals("bn-Latn", AppLanguage.normalize("bn-Latn")) // R28-24: Banglish
+        assertEquals("bn-Latn", AppLanguage.normalize("bn_latn"))
     }
 
     @Test fun f2_everyLanguageHasEveryStringWithTheSamePlaceholders() {
@@ -80,7 +83,7 @@ class GroupSLocalizationTest {
     }
 
     @Test fun f2_pluralsHaveTheFormsEachGrammarNeeds() {
-        val need = mapOf("en" to setOf("one", "other"), "bn" to setOf("one", "other"),
+        val need = mapOf("en" to setOf("one", "other"), "bn" to setOf("one", "other"), "b+bn+Latn" to setOf("one", "other"),
             "ar" to setOf("zero", "one", "two", "few", "many", "other"))
         val en = plurals("values")
         assertTrue("English plurals found", en.isNotEmpty())

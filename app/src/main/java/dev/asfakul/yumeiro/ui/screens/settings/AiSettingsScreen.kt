@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -128,15 +129,15 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
             busy = null
         }
     }
-    fun loadModels() = run("Loading models…") {
+    fun loadModels() = run(tr(R.string.loading_models, "Loading models…")) {
         val list = AiSettings.models(context)
         models = list
         val chat = AiCatalog.rank(cfg.preset, list)
         if (cfg.model.isBlank()) chat.firstOrNull()?.let { AiSettings.setModel(context, it.id) }
-        val who = if (cfg.hasKey) "The key works" else "The server answered"
-        if (chat.isEmpty()) "$who, but it can't use any chat model." else "$who: ${chat.size} chat models."
+        val who = if (cfg.hasKey) tr(R.string.the_key_works, "The key works") else tr(R.string.the_server_answered, "The server answered")
+        if (chat.isEmpty()) tr(R.string.but_it_cant_use_any_chat, "%1\$s, but it can't use any chat model.", who) else "$who: ${chat.size} chat models."
     }
-    fun autoSetup() = run("Checking the key…") {
+    fun autoSetup() = run(tr(R.string.checking_the_key, "Checking the key…")) {
         val r = AiSettings.autoSetup(context) { step -> busy = step }
         models = r.models
         if (r.model == null && r.tried > 0) throw AiError.Failed(r.message)
@@ -146,7 +147,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
     LaunchedEffect(cfg.preset, cfg.hasKey, cfg.extra) { if (cfg.preset != null && (cfg.hasKey || cfg.preset == AiPreset.CUSTOM && cfg.extra.isNotBlank()) && models == null) loadModels() }
 
     Column(Modifier.fillMaxSize().testTag("ai_settings")) {
-        SubPageHeader(title = "Yumeiro AI", onBack = onBack, subtitle = "Optional · your own key") {
+        SubPageHeader(title = tr(R.string.yumeiro_ai, "Yumeiro AI"), onBack = onBack, subtitle = tr(R.string.optional_your_own_key, "Optional · your own key")) {
             GuideHelpButton(SetupGuides.aiKeys, tag = "ai_help")
         }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -164,7 +165,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                 }
                 if (p == AiPreset.CLOUDFLARE || p == AiPreset.CUSTOM) {
                     OutlinedTextField(extraField, { extraField = it }, singleLine = true,
-                        label = { Text(if (p == AiPreset.CLOUDFLARE) "Account ID" else "Server address (…/v1)") },
+                        label = { Text(if (p == AiPreset.CLOUDFLARE) tr(R.string.account_id, "Account ID") else tr(R.string.server_address_v1, "Server address (…/v1)")) },
                         keyboardOptions = KeyboardOptions(keyboardType = if (p == AiPreset.CUSTOM) KeyboardType.Uri else KeyboardType.Ascii),
                         modifier = Modifier.fillMaxWidth().testTag("ai_extra"))
                     if (extraField.trim() != cfg.extra) OutlinedButton(onClick = { AiSettings.setExtra(context, extraField) }, modifier = Modifier.testTag("ai_extra_save")) { Text(stringResource(R.string.ai_save_address)) }
@@ -186,7 +187,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                         }
                     }
                 } else {
-                    OutlinedTextField(keyField, { keyField = it.trim(); message = null }, singleLine = true, label = { Text(if (p == AiPreset.CUSTOM) "Key (if the server needs one)" else "API key") },
+                    OutlinedTextField(keyField, { keyField = it.trim(); message = null }, singleLine = true, label = { Text(if (p == AiPreset.CUSTOM) tr(R.string.key_if_the_server_needs_one, "Key (if the server needs one)") else tr(R.string.subdl_api_key_label, "API key")) },
                         visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().testTag("ai_key_field"))
                     val mismatch = remember(keyField, p) { if (keyField.length >= 8) AiKeys.mismatch(keyField, p) else null }
                     val other = remember(keyField, p) { (AiKeys.guess(keyField) as? AiKeys.Guess.Provider)?.preset?.takeIf { it != p && p != AiPreset.CUSTOM } }
@@ -194,13 +195,13 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                         Column(Modifier.fillMaxWidth().clip(yuRound(14)).background(WarnTone.copy(alpha = 0.12f)).padding(12.dp).testTag("ai_key_mismatch")) {
                             Text(mismatch.orEmpty(), color = TextPrimary, fontSize = 13.sp, lineHeight = 18.sp)
                             if (other != null) TextButton(onClick = { AiSettings.setProvider(context, other); message = null }, modifier = Modifier.testTag("ai_key_switch")) {
-                                Text("Switch to ${other.label}", color = SpotifyGreen)
+                                Text(stringResource(R.string.switch_to, other.label), color = SpotifyGreen)
                             }
                         }
                     }
                     Button(onClick = { AiSettings.setKey(context, keyField); keyField = ""; hint = AiSettings.keyHint(context); autoSetup() },
                         enabled = keyField.isNotBlank() && busy == null && AiKeys.guess(keyField) != AiKeys.Guess.GoogleToken,
-                        colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), modifier = Modifier.testTag("ai_key_save")) { Text("Save and set up") }
+                        colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), modifier = Modifier.testTag("ai_key_save")) { Text(stringResource(R.string.save_and_set_up)) }
                 }
 
                 busy?.let { step ->
@@ -226,7 +227,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (list == null) OutlinedButton(onClick = { loadModels() }, enabled = busy == null, modifier = Modifier.testTag("ai_models_load")) { Text(stringResource(R.string.ai_load_models)) }
                         else OutlinedButton(onClick = { autoSetup() }, enabled = busy == null, modifier = Modifier.testTag("ai_auto")) {
-                            Icon(Icons.Filled.AutoAwesome, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Pick for me")
+                            Icon(Icons.Filled.AutoAwesome, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.pick_for_me))
                         }
                         if (cfg.model.isNotBlank()) OutlinedButton(onClick = {
                             run("Testing ${current?.name ?: cfg.model}…") {
@@ -238,24 +239,24 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                     }
                 }
 
-                GroupLabel("Use it for")
+                GroupLabel(tr(R.string.use_it_for, "Use it for"))
                 SettingsCard {
                     SettingsToggleRow("Assistant", "Chat about what to watch or read next, from your taste", cfg.forAssistant, { AiSettings.setForAssistant(context, it) }, "ai_use_assistant")
-                    SettingsToggleRow("Subtitle translation", "Translate subtitles with AI (otherwise the on-device translator is used)", cfg.forSubtitles, { AiSettings.setForSubtitles(context, it) }, "ai_use_subtitles")
-                    if (p.webSearch) SettingsToggleRow("Search the web", "Let ${p.label} check Google for reviews and release facts (sources are shown)", cfg.webSearch, { AiSettings.setWebSearch(context, it) }, "ai_use_web")
+                    SettingsToggleRow(tr(R.string.subtitle_translation, "Subtitle translation"), tr(R.string.translate_subtitles_with_ai_otherwise_the, "Translate subtitles with AI (otherwise the on-device translator is used)"), cfg.forSubtitles, { AiSettings.setForSubtitles(context, it) }, "ai_use_subtitles")
+                    if (p.webSearch) SettingsToggleRow(tr(R.string.search_the_web, "Search the web"), "Let ${p.label} check Google for reviews and release facts (sources are shown)", cfg.webSearch, { AiSettings.setWebSearch(context, it) }, "ai_use_web")
                 }
             }
 
             GroupLabel("Personalization")
             GlassGroup {
                 val summary = when {
-                    personal.empty -> "Your instructions, translation style and glossary"
+                    personal.empty -> tr(R.string.your_instructions_translation_style_and_glossary, "Your instructions, translation style and glossary")
                     else -> listOfNotNull(
-                        "Instructions set".takeIf { personal.instructions.isNotBlank() },
+                        tr(R.string.instructions_set, "Instructions set").takeIf { personal.instructions.isNotBlank() },
                         "${personal.glossary.size} glossary terms".takeIf { personal.glossary.isNotEmpty() },
                         "${personal.memory.size} notes".takeIf { personal.memory.isNotEmpty() },
                         personal.style.label.takeIf { personal.style != AiPersonal.Style.NATURAL },
-                    ).joinToString(" · ").ifBlank { "Custom translation style" }
+                    ).joinToString(" · ").ifBlank { tr(R.string.custom_translation_style, "Custom translation style") }
                 }
                 CategoryRow(Icons.Filled.Tune, SpotifyGreen, "Personalization", summary, "ai_personal_open", onClick = onPersonal)
             }
@@ -264,7 +265,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                 Text(stringResource(R.string.ai_remove_profile), color = WarnTone)
             }
 
-            GroupLabel("What needs AI")
+            GroupLabel(tr(R.string.what_needs_ai, "What needs AI"))
             Text(stringResource(R.string.ai_what_needs), color = TextTertiary, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.testTag("ai_what_needs"))
         }
     }
@@ -288,10 +289,10 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
 private fun StatusCard(cfg: AiSettings.Config, models: List<AiModel>?, status: Map<String, AiModelStatus>) {
     val name = models?.firstOrNull { it.id == cfg.model }?.name ?: cfg.model
     val (ok, title, line) = when {
-        cfg.preset == null -> Triple(null, "Not set up", "Choose a provider and paste a key. Everything else in Yumeiro works without AI.")
-        !cfg.hasKey && cfg.preset != AiPreset.CUSTOM -> Triple(null, "Add a key", "${cfg.preset.label} is chosen; paste its key below.")
-        cfg.model.isBlank() -> Triple(null, "Choose a model", "The key is saved. Pick a model or let Yumeiro pick one.")
-        status[cfg.model]?.ok == false -> Triple(false, "Model didn't answer", "${cfg.preset.label} · $name: ${status[cfg.model]?.reason}")
+        cfg.preset == null -> Triple(null, tr(R.string.not_set_up, "Not set up"), tr(R.string.choose_a_provider_and_paste_a, "Choose a provider and paste a key. Everything else in Yumeiro works without AI."))
+        !cfg.hasKey && cfg.preset != AiPreset.CUSTOM -> Triple(null, tr(R.string.add_a_key, "Add a key"), "${cfg.preset.label} is chosen; paste its key below.")
+        cfg.model.isBlank() -> Triple(null, tr(R.string.choose_a_model, "Choose a model"), tr(R.string.the_key_is_saved_pick_a, "The key is saved. Pick a model or let Yumeiro pick one."))
+        status[cfg.model]?.ok == false -> Triple(false, tr(R.string.model_didnt_answer, "Model didn't answer"), "${cfg.preset.label} · $name: ${status[cfg.model]?.reason}")
         else -> Triple(true, "Ready", "${cfg.preset.label} · $name")
     }
     GlassGroup(Modifier.testTag("ai_status")) {
@@ -326,7 +327,7 @@ private fun PickRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label
 @Composable
 private fun ProviderDialog(current: AiPreset?, onDismiss: () -> Unit, onPick: (AiPreset) -> Unit) {
     TsukiDialog(onDismissRequest = onDismiss, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-        title = { Text("Choose a provider") },
+        title = { Text(stringResource(R.string.choose_a_provider)) },
         text = {
             LazyColumn(Modifier.heightIn(max = 460.dp).testTag("ai_provider_list")) {
                 AiPreset.entries.groupBy { it.group }.forEach { (group, presets) ->
@@ -338,8 +339,8 @@ private fun ProviderDialog(current: AiPreset?, onDismiss: () -> Unit, onPick: (A
                                 Text(p.label, color = TextPrimary, fontSize = 15.sp, fontWeight = if (p == current) FontWeight.SemiBold else FontWeight.Normal)
                                 Text(p.note, color = TextTertiary, fontSize = 11.5.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             }
-                            if (p.webSearch) { Spacer(Modifier.width(6.dp)); StatusChip("Web search", null) }
-                            if (p == current) { Spacer(Modifier.width(6.dp)); Icon(Icons.Filled.Check, "Selected", tint = SpotifyGreen) }
+                            if (p.webSearch) { Spacer(Modifier.width(6.dp)); StatusChip(tr(R.string.web_search, "Web search"), null) }
+                            if (p == current) { Spacer(Modifier.width(6.dp)); Icon(Icons.Filled.Check, stringResource(R.string.selected), tint = SpotifyGreen) }
                         }
                     }
                 }
@@ -352,11 +353,11 @@ private fun ModelPickerDialog(preset: AiPreset?, models: List<AiModel>, status: 
     var query by remember { mutableStateOf("") }
     val groups = remember(models, status, query) { AiCatalog.groups(preset, models, status, query) }
     TsukiDialog(onDismissRequest = onDismiss, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-        title = { Text("Choose a model") },
+        title = { Text(stringResource(R.string.choose_a_model)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Filled.Search, null) },
-                    placeholder = { Text("Search ${models.size} models") }, modifier = Modifier.fillMaxWidth().testTag("ai_model_filter"))
+                    placeholder = { Text(stringResource(R.string.search_models, models.size)) }, modifier = Modifier.fillMaxWidth().testTag("ai_model_filter"))
                 if (groups.isEmpty()) Text("No model matches \"$query\".", color = TextTertiary, fontSize = 13.sp, modifier = Modifier.testTag("ai_model_none"))
                 LazyColumn(Modifier.heightIn(max = 420.dp).testTag("ai_model_list")) {
                     groups.forEach { g ->
@@ -367,7 +368,7 @@ private fun ModelPickerDialog(preset: AiPreset?, models: List<AiModel>, status: 
                             val st = status[m.id]
                             val line = when {
                                 !g.selectable -> "Can't chat (${if (m.id.contains("embed", true)) "embeddings" else "not a text model"})"
-                                st?.ok == true -> "Works on this key"
+                                st?.ok == true -> tr(R.string.works_on_this_key, "Works on this key")
                                 st?.ok == false -> st.reason
                                 m.contextTokens > 0 -> "${m.contextTokens / 1000}K context"
                                 else -> m.id.takeIf { it != m.name }.orEmpty()
@@ -379,7 +380,7 @@ private fun ModelPickerDialog(preset: AiPreset?, models: List<AiModel>, status: 
                                         fontWeight = if (m.id == selected) FontWeight.SemiBold else FontWeight.Normal)
                                     if (line.isNotBlank()) Text(line, color = if (st?.ok == false) WarnTone else TextTertiary, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
-                                if (m.id == selected) Icon(Icons.Filled.Check, "Selected", tint = SpotifyGreen)
+                                if (m.id == selected) Icon(Icons.Filled.Check, stringResource(R.string.selected), tint = SpotifyGreen)
                             }
                         }
                     }

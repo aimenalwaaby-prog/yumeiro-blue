@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.intel
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.util.Log
 import dev.asfakul.yumeiro.data.SafeJsonFile
@@ -44,10 +46,10 @@ object TasteSignals {
     private const val FADE_FLOOR = 0.25
 
     enum class Feedback(val code: String, val label: String, val factor: Double) {
-        LOVED("loved", "Loved it", 2.0),
-        LIKED("liked", "Liked it", 1.3),
-        OKAY("okay", "It was okay", 0.6),
-        NOT_FOR_ME("no", "Not for me", -1.0);
+        LOVED("loved", tr(R.string.loved_it, "Loved it"), 2.0),
+        LIKED("liked", tr(R.string.liked_it, "Liked it"), 1.3),
+        OKAY("okay", tr(R.string.it_was_okay, "It was okay"), 0.6),
+        NOT_FOR_ME("no", tr(R.string.not_for_me, "Not for me"), -1.0);
         companion object { fun of(c: String?): Feedback? = entries.firstOrNull { it.code == c } }
     }
 

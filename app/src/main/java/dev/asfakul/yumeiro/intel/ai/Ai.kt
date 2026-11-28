@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.intel.ai
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
@@ -71,29 +73,29 @@ interface AiProvider {
  */
 enum class AiPreset(
     val code: String, val label: String, val base: String, val keyUrl: String, val note: String,
-    val webSearch: Boolean = false, val free: Boolean = true, val group: String = "Free tier",
+    val webSearch: Boolean = false, val free: Boolean = true, val group: String = tr(R.string.free_tier, "Free tier"),
 ) {
-    GEMINI("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta", "https://aistudio.google.com/apikey",
-        "Free tier: Google may use free-tier prompts to improve its products.", webSearch = true),
+    GEMINI("gemini", tr(R.string.google_gemini, "Google Gemini"), "https://generativelanguage.googleapis.com/v1beta", "https://aistudio.google.com/apikey",
+        tr(R.string.free_tier_google_may_use_free, "Free tier: Google may use free-tier prompts to improve its products."), webSearch = true),
     GROQ("groq", "Groq", "https://api.groq.com/openai/v1", "https://console.groq.com/keys",
-        "Free tier with per-minute limits. Very fast."),
+        tr(R.string.free_tier_with_per_minute_limits, "Free tier with per-minute limits. Very fast.")),
     OPENROUTER("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "https://openrouter.ai/keys",
-        "Free models end in \":free\"; their providers may log prompts."),
+        tr(R.string.free_models_end_in_free_their, "Free models end in \":free\"; their providers may log prompts.")),
     CEREBRAS("cerebras", "Cerebras", "https://api.cerebras.ai/v1", "https://cloud.cerebras.ai/",
-        "Free tier with daily limits."),
-    MISTRAL("mistral", "Mistral AI", "https://api.mistral.ai/v1", "https://console.mistral.ai/api-keys",
-        "Free \"Experiment\" plan after phone verification; prompts may be used for training on it."),
-    CLOUDFLARE("cloudflare", "Cloudflare Workers AI", "https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1", "https://dash.cloudflare.com/profile/api-tokens",
-        "Free daily allowance. Needs your account ID and an API token with Workers AI access."),
-    OPENAI("openai", "OpenAI (GPT)", "https://api.openai.com/v1", "https://platform.openai.com/api-keys",
+        tr(R.string.free_tier_with_daily_limits, "Free tier with daily limits.")),
+    MISTRAL("mistral", tr(R.string.mistral_ai, "Mistral AI"), "https://api.mistral.ai/v1", "https://console.mistral.ai/api-keys",
+        tr(R.string.free_experiment_plan_after_phone_verification, "Free \"Experiment\" plan after phone verification; prompts may be used for training on it.")),
+    CLOUDFLARE("cloudflare", tr(R.string.cloudflare_workers_ai, "Cloudflare Workers AI"), "https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1", "https://dash.cloudflare.com/profile/api-tokens",
+        tr(R.string.free_daily_allowance_needs_your_account, "Free daily allowance. Needs your account ID and an API token with Workers AI access.")),
+    OPENAI("openai", tr(R.string.openai_gpt, "OpenAI (GPT)"), "https://api.openai.com/v1", "https://platform.openai.com/api-keys",
         "Paid: needs credit on your OpenAI account.", free = false, group = "Paid"),
     XAI("xai", "xAI (Grok)", "https://api.x.ai/v1", "https://console.x.ai/",
         "Paid: needs credit on your xAI account.", free = false, group = "Paid"),
-    ANTHROPIC("anthropic", "Anthropic (Claude)", "https://api.anthropic.com/v1", "https://console.anthropic.com/settings/keys",
+    ANTHROPIC("anthropic", tr(R.string.anthropic_claude, "Anthropic (Claude)"), "https://api.anthropic.com/v1", "https://console.anthropic.com/settings/keys",
         "Paid: needs credit on your Anthropic account.", free = false, group = "Paid"),
     DEEPSEEK("deepseek", "DeepSeek", "https://api.deepseek.com/v1", "https://platform.deepseek.com/api_keys",
         "Paid, low cost: needs a small top-up.", free = false, group = "Paid"),
-    CUSTOM("custom", "Custom (OpenAI-compatible)", "", "",
+    CUSTOM("custom", tr(R.string.custom_openai_compatible, "Custom (OpenAI-compatible)"), "", "",
         "Any OpenAI-compatible server, such as Ollama on your network (http://<computer>:11434/v1).", group = "Your own server");
 
     companion object { fun of(code: String?): AiPreset? = entries.firstOrNull { it.code == code } }
@@ -128,7 +130,7 @@ internal object AiHttp {
         .build()
 
     fun url(base: String, path: String): HttpUrl =
-        (base.trimEnd('/') + path).toHttpUrlOrNull()?.takeIf { hostAllowed(it) } ?: throw AiError.Failed("That server address isn't valid (use https, or http only on your own network).")
+        (base.trimEnd('/') + path).toHttpUrlOrNull()?.takeIf { hostAllowed(it) } ?: throw AiError.Failed(tr(R.string.that_server_address_isnt_valid_use, "That server address isn't valid (use https, or http only on your own network)."))
 
     suspend fun call(base: HttpUrl, header: String, value: String, url: HttpUrl, body: JSONObject?, model: String? = null, extra: Map<String, String> = emptyMap()): JSONObject = withContext(Dispatchers.IO) {
         val b = Request.Builder().url(url).header("Accept", "application/json")
@@ -152,8 +154,8 @@ internal object AiHttp {
             code == 413 || lower.contains("context length") || lower.contains("context_length") || lower.contains("maximum context") || lower.contains("too many tokens") || lower.contains("too long") -> AiError.TooLong()
             code == 429 || lower.contains("quota") || lower.contains("rate limit") -> AiError.LimitReached()
             code == 404 && model != null -> AiError.ModelGone(model)
-            code >= 500 -> AiError.Failed("The AI provider had a problem ($code). Try again in a moment.")
-            else -> AiError.Failed(msg.take(160).replace(SECRET_IN_TEXT, "$1=…").ifBlank { "The AI provider refused the request ($code)." })
+            code >= 500 -> AiError.Failed(tr(R.string.the_ai_provider_had_a_problem, "The AI provider had a problem (%1\$s). Try again in a moment.", code))
+            else -> AiError.Failed(msg.take(160).replace(SECRET_IN_TEXT, "$1=…").ifBlank { tr(R.string.the_ai_provider_refused_the_request, "The AI provider refused the request (%1\$s).", code) })
         }
     }
 
@@ -231,7 +233,7 @@ class GeminiProvider(private val base: String = AiPreset.GEMINI.base) : AiProvid
             val c = o.optJSONArray("candidates")?.optJSONObject(0)
             if (c == null) {
                 val blocked = o.optJSONObject("promptFeedback")?.optString("blockReason").orEmpty()
-                throw AiError.Failed(if (blocked.isNotBlank()) "The provider declined to answer this ($blocked)." else "The provider sent no answer.")
+                throw AiError.Failed(if (blocked.isNotBlank()) tr(R.string.the_provider_declined_to_answer_this, "The provider declined to answer this (%1\$s).", blocked) else tr(R.string.the_provider_sent_no_answer, "The provider sent no answer."))
             }
             val parts = c.optJSONObject("content")?.optJSONArray("parts")
             val text = parts?.let { p -> (0 until p.length()).mapNotNull { p.optJSONObject(it) }.filter { !it.optBoolean("thought") }.joinToString("") { it.optString("text") } }.orEmpty()

@@ -52,6 +52,17 @@ class GroupSLanguageDeviceTest {
     // pauses the app and the recreate below needs it resumed. Granted up front like the other MainActivity tests.
     // (run 45940770266: READ_MEDIA_AUDIO was still asked, so the shared list FirstRun.grant() is used.)
     @Before fun grant() = FirstRun.grant()
+
+    // F19: a language change restarts the app. Here the restart is stood in for (it would end the test process): the
+    // hook does what the new process does first, start making text in the saved language.
+    private val restarts = java.util.concurrent.atomic.AtomicInteger()
+    @Before fun standInForRestart() {
+        dev.asfakul.yumeiro.backup.Restart.testHook = { c ->
+            restarts.incrementAndGet()
+            dev.asfakul.yumeiro.l10n.Tr.markProcess(dev.asfakul.yumeiro.l10n.AppLanguage.saved(c))
+        }
+    }
+    @org.junit.After fun clearRestartHook() { dev.asfakul.yumeiro.backup.Restart.testHook = null }
     private fun savedTag() = ctx.getSharedPreferences("mt_language", Context.MODE_PRIVATE).getString("tag", null)
 
     private fun pick(optionTag: String, wantSaved: String) {
@@ -74,6 +85,7 @@ class GroupSLanguageDeviceTest {
         while (savedTag() != wantSaved && System.currentTimeMillis() - t0 < 5_000) Thread.sleep(50)
         log("GROUPS pick $optionTag saved=${savedTag()}")
         assertEquals("F2: the pick is kept", wantSaved, savedTag())
+        log("GROUPS pick $optionTag restarts=${restarts.get()}")
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
     }
 
@@ -128,6 +140,30 @@ class GroupSLanguageDeviceTest {
         assertEquals("F2: Arabic text", "إغلاق", s.close)
         assertTrue("F2: Arabic lays out right-to-left", s.rtl)
         assertEquals("F2: Arabic dual plural", "مصدران", s.plural2)
+    }
+
+    // r28 item 24: Banglish (Bangla written in Latin letters) is a third pick next to Bangla and English, and its
+    // text reads like typed Banglish: Bangla grammar, English loanwords kept ("source", not "উৎস" spelled out).
+    @Test fun b2_banglish() {
+        pick("language_bn-Latn", "bn-Latn")
+        val s = inApp()
+        var category = ""
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            sc.onActivity { a ->
+                val id = a.resources.getIdentifier("search_all_sources", "string", a.packageName)
+                category = if (id == 0) "<no string>" else a.getString(id)
+            }
+        }
+        val latin = s.close.all { it.code < 0x0980 || it.code > 0x09FF }
+        val ok = s.lang == "bn" && s.close == "Bondh korun" && latin && !s.rtl && s.plural2.endsWith("ti source")
+        log("GROUPS b2 lang=${s.lang} close=${s.close} plural2=${s.plural2} search=$category")
+        log("GROUPS_RESULT b2 ${if (ok) "PASS" else "FAIL"}")
+        assertEquals("r28-24: Banglish uses the Bangla locale", "bn", s.lang)
+        assertEquals("r28-24: Banglish text", "Bondh korun", s.close)
+        assertTrue("r28-24: Banglish is Latin letters only (${s.close})", latin)
+        assertTrue("r28-24: Banglish plural keeps the English word (${s.plural2})", s.plural2.endsWith("ti source"))
+        assertEquals("r28-24: Banglish keeps loanwords", "Sob source khujun", category)
+        assertTrue("r28-24: Banglish is left-to-right", !s.rtl)
     }
 
     @Test fun c_backToDeviceLanguage() {

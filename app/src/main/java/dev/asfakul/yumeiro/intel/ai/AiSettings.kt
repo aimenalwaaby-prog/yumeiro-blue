@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.intel.ai
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import dev.asfakul.yumeiro.online.OnlineSettings
 import dev.asfakul.yumeiro.profiles.Profiles
@@ -190,11 +192,11 @@ object AiSettings {
      * [onStep] says what is happening in plain words. Throws [AiError] when the key or the provider fails outright.
      */
     suspend fun autoSetup(c: Context, tries: Int = 4, onStep: (String) -> Unit = {}): AutoResult {
-        onStep("Checking the key…")
+        onStep(tr(R.string.checking_the_key, "Checking the key…"))
         val list = models(c)
         val cfg = get(c)
         val chat = AiCatalog.rank(cfg.preset, list)
-        if (chat.isEmpty()) return AutoResult(null, 0, list, if (list.isEmpty()) "The key works, but it can't use any model." else "The key works, but none of its models can chat.")
+        if (chat.isEmpty()) return AutoResult(null, 0, list, if (list.isEmpty()) tr(R.string.the_key_works_but_it_cant, "The key works, but it can't use any model.") else tr(R.string.the_key_works_but_none_of, "The key works, but none of its models can chat."))
         val order = (listOfNotNull(chat.firstOrNull { it.id == cfg.model }) + chat).distinctBy { it.id }.take(tries)
         order.forEachIndexed { i, m ->
             onStep("Trying ${m.name} (${i + 1} of ${order.size})…")

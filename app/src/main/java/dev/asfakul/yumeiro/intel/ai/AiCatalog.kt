@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.intel.ai
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import org.json.JSONObject
 
 /**
@@ -60,7 +62,7 @@ object AiKeys {
 
     /** A plain-words warning when [key] clearly belongs to another provider than [chosen], else null. */
     fun mismatch(key: String, chosen: AiPreset?): String? = when (val g = guess(key)) {
-        is Guess.GoogleToken -> "This looks like a Google Cloud sign-in token, not a Gemini API key. Gemini keys from Google AI Studio start with \"AIza\"."
+        is Guess.GoogleToken -> tr(R.string.this_looks_like_a_google_cloud, "This looks like a Google Cloud sign-in token, not a Gemini API key. Gemini keys from Google AI Studio start with \"AIza\".")
         is Guess.Provider -> if (chosen != null && chosen != AiPreset.CUSTOM && chosen != g.preset) "This looks like a ${g.preset.label} key, not a ${chosen.label} key." else null
         else -> null
     }
@@ -130,18 +132,18 @@ object AiCatalog {
         val unsupported = take(shown.filter { kindOf(it) == AiModelKind.UNSUPPORTED }.sortedBy { it.name.lowercase() })
         return listOf(
             Group("Working on this key", working), Group("Recommended", recommended), Group("Free", free),
-            Group("Other chat models", other), Group("Didn't answer", broken), Group("Not for chat", unsupported, selectable = false),
+            Group(tr(R.string.other_chat_models, "Other chat models"), other), Group(tr(R.string.didnt_answer, "Didn't answer"), broken), Group(tr(R.string.not_for_chat, "Not for chat"), unsupported, selectable = false),
         ).filter { it.models.isNotEmpty() }
     }
 
     /** Plain words for a failed probe. */
     fun reason(e: Throwable): String = when (e) {
-        is AiError.LimitReached -> "Free limit used up for now"
-        is AiError.ModelGone -> "Not available on this key"
-        is AiError.KeyRejected -> "Key rejected"
-        is AiError.Offline -> "Couldn't reach the provider"
-        is AiError -> e.message.orEmpty().take(80).ifBlank { "Didn't answer" }
-        else -> "Didn't answer"
+        is AiError.LimitReached -> tr(R.string.free_limit_used_up_for_now, "Free limit used up for now")
+        is AiError.ModelGone -> tr(R.string.not_available_on_this_key, "Not available on this key")
+        is AiError.KeyRejected -> tr(R.string.key_rejected, "Key rejected")
+        is AiError.Offline -> tr(R.string.couldnt_reach_the_provider, "Couldn't reach the provider")
+        is AiError -> e.message.orEmpty().take(80).ifBlank { tr(R.string.didnt_answer, "Didn't answer") }
+        else -> tr(R.string.didnt_answer, "Didn't answer")
     }
 
     // region status JSON (stored per profile and provider)

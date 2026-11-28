@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.intel
 
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -185,11 +186,11 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
 
     Column(Modifier.fillMaxSize().imePadding().testTag("assistant")) {
         SubPageHeader(
-            title = "Yumeiro AI", onBack = onBack,
+            title = tr(R.string.yumeiro_ai, "Yumeiro AI"), onBack = onBack,
             subtitle = listOf(profileName.ifBlank { null }, cfg.preset?.takeIf { cfg.ready }?.label?.substringBefore(" (")).filterNotNull().joinToString(" · ").ifBlank { "Assistant" },
             actions = {
-                IconButton(onClick = { historyOpen = true }, modifier = Modifier.testTag("assistant_history")) { Icon(Icons.Default.History, "Past chats", tint = TextPrimary) }
-                IconButton(onClick = { job?.cancel(); chatId = null; turns = emptyList() }, modifier = Modifier.testTag("assistant_new")) { Icon(Icons.Default.AddComment, "New chat", tint = TextPrimary) }
+                IconButton(onClick = { historyOpen = true }, modifier = Modifier.testTag("assistant_history")) { Icon(Icons.Default.History, stringResource(R.string.as_past_chats), tint = TextPrimary) }
+                IconButton(onClick = { job?.cancel(); chatId = null; turns = emptyList() }, modifier = Modifier.testTag("assistant_new")) { Icon(Icons.Default.AddComment, stringResource(R.string.new_chat), tint = TextPrimary) }
             },
         )
         if (!cfg.ready || !cfg.forAssistant) {
@@ -199,7 +200,7 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (turns.isEmpty()) item("intro") {
                 Column(Modifier.fillMaxWidth().padding(top = 12.dp).testTag("assistant_intro"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (profileName.isBlank()) "What are you in the mood for?" else "Hi $profileName, what are you in the mood for?",
+                    Text(if (profileName.isBlank()) tr(R.string.what_are_you_in_the_mood, "What are you in the mood for?") else tr(R.string.hi_what_are_you_in_the, "Hi %1\$s, what are you in the mood for?", profileName),
                         color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp, modifier = Modifier.testTag("assistant_greeting"))
                     Text(stringResource(R.string.as_intro), color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp)
                     Spacer(Modifier.height(4.dp))
@@ -211,7 +212,7 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
                             Text(p, color = TextPrimary, fontSize = 14.sp, lineHeight = 19.sp)
                         }
                     }
-                    Text("Tip: type / for commands such as /recom, /translate and /glossary.", color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp).testTag("assistant_tip"))
+                    Text(stringResource(R.string.tip_type_for_commands_such_as), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp).testTag("assistant_tip"))
                 }
             }
             itemsIndexed(turns, key = { i, t -> "$i-${t.at}" }) { i, t ->
@@ -249,7 +250,7 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
                             Text(ch.title, color = TextPrimary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(listOfNotNull(ch.category?.label, android.text.format.DateUtils.getRelativeTimeSpanString(ch.at).toString()).joinToString(" · "), color = TextTertiary, fontSize = 11.sp)
                         }
-                        IconButton(onClick = { AssistantChats.delete(context, ch.id); if (chatId == ch.id) { chatId = null; turns = emptyList() } }) { Icon(Icons.Default.Delete, "Delete chat", tint = TextTertiary) }
+                        IconButton(onClick = { AssistantChats.delete(context, ch.id); if (chatId == ch.id) { chatId = null; turns = emptyList() } }) { Icon(Icons.Default.Delete, stringResource(R.string.delete_chat), tint = TextTertiary) }
                     }
                 }
             }
@@ -263,10 +264,10 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
 @Composable
 private fun SetupCard(keySet: Boolean, onOpenSettings: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(16.dp).clip(yuRound(16)).background(GlassFill).padding(18.dp).testTag("assistant_setup"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(if (keySet) "The assistant is turned off" else "Add your own AI key", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-        Text(if (keySet) "Turn on \"Assistant\" in Settings → Yumeiro AI to chat here." else
-            "The assistant uses your own key: free ones from Google Gemini, Groq, OpenRouter, Cerebras, Mistral or Cloudflare, paid ones from OpenAI, xAI, Anthropic or DeepSeek, or your own server. " +
-                "For You and Similar by story work without it.", color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp)
+        Text(if (keySet) tr(R.string.the_assistant_is_turned_off, "The assistant is turned off") else tr(R.string.add_your_own_ai_key, "Add your own AI key"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        Text(if (keySet) tr(R.string.turn_on_assistant_in_settings_yumeiro, "Turn on \"Assistant\" in Settings → Yumeiro AI to chat here.") else
+            tr(R.string.the_assistant_uses_your_own_key, "The assistant uses your own key: free ones from Google Gemini, Groq, OpenRouter, Cerebras, Mistral or Cloudflare, paid ones from OpenAI, xAI, Anthropic or DeepSeek, or your own server. ") +
+                tr(R.string.for_you_and_similar_by_story, "For You and Similar by story work without it."), color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp)
         Button(onClick = onOpenSettings, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), modifier = Modifier.testTag("assistant_setup_open")) {
             Text(stringResource(R.string.as_open_ai_settings))
         }
@@ -301,7 +302,7 @@ private fun Composer(input: String, onInput: (String) -> Unit, cat: MediaCategor
         Row(Modifier.fillMaxWidth().clip(yuRound(26)).background(GlassFill).padding(start = 6.dp, end = 4.dp, top = 4.dp, bottom = 4.dp).testTag("assistant_composer"),
             verticalAlignment = Alignment.CenterVertically) {
             Box {
-                Row(Modifier.heightIn(min = 40.dp).clip(yuRound(20)).background(SpotifyGreen.copy(alpha = 0.14f)).clickable(onClickLabel = "Choose what to ask about") { menu = true }
+                Row(Modifier.heightIn(min = 40.dp).clip(yuRound(20)).background(SpotifyGreen.copy(alpha = 0.14f)).clickable(onClickLabel = tr(R.string.choose_what_to_ask_about, "Choose what to ask about")) { menu = true }
                     .padding(horizontal = 10.dp).testTag("assistant_cat"), verticalAlignment = Alignment.CenterVertically) {
                     Text(cat?.label ?: "Everything", color = SpotifyGreen, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     Icon(Icons.Default.ArrowDropDown, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp))
@@ -309,20 +310,20 @@ private fun Composer(input: String, onInput: (String) -> Unit, cat: MediaCategor
                 androidx.compose.material3.DropdownMenu(menu, { menu = false }, modifier = Modifier.testTag("assistant_cat_menu")) {
                     CHAT_CATEGORIES.forEach { c ->
                         androidx.compose.material3.DropdownMenuItem(text = { Text(c?.label ?: "Everything", fontWeight = if (c == cat) FontWeight.SemiBold else FontWeight.Normal) },
-                            onClick = { onCategory(c); menu = false }, trailingIcon = { if (c == cat) Icon(Icons.Default.Check, "Selected", tint = SpotifyGreen) },
+                            onClick = { onCategory(c); menu = false }, trailingIcon = { if (c == cat) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = SpotifyGreen) },
                             modifier = Modifier.testTag("assistant_cat_${c?.code ?: "all"}"))
                     }
                 }
             }
             androidx.compose.material3.TextField(input, onInput, Modifier.weight(1f).testTag("assistant_input"), maxLines = 5,
-                placeholder = { Text(if (cat == null) "Ask anything, or type /" else "Ask about ${cat.label.lowercase()}, or type /", color = TextTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                placeholder = { Text(if (cat == null) tr(R.string.ask_anything_or_type, "Ask anything, or type /") else "Ask about ${cat.label.lowercase()}, or type /", color = TextTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 colors = androidx.compose.material3.TextFieldDefaults.colors(focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
                     focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { onSend() }))
             if (busy) TextButton(onClick = onStop, modifier = Modifier.testTag("assistant_stop")) { Text(stringResource(R.string.stop)) }
             else IconButton(onClick = onSend, enabled = input.isNotBlank(), modifier = Modifier.testTag("assistant_send")) {
                 Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (input.isNotBlank()) SpotifyGreen else GlassFill), contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Filled.Send, "Send", tint = if (input.isNotBlank()) OnAccent else TextTertiary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), tint = if (input.isNotBlank()) OnAccent else TextTertiary, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -345,10 +346,10 @@ private fun AnswerBlock(t: AssistantChats.Turn, last: Boolean, onOpen: (Discover
         if (a.clarify.isNotBlank()) Text(a.clarify, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("assistant_clarify"))
         a.research?.let { r ->
             Text(listOf(
-                if (r.anilist) "AniList checked" else "AniList not reached",
-                if (r.tmdb) "TMDB checked" else null,
-                if (r.web) "Google searched" else "No web search",
-                "Reddit and X aren't accessible",
+                if (r.anilist) tr(R.string.anilist_checked, "AniList checked") else tr(R.string.anilist_not_reached, "AniList not reached"),
+                if (r.tmdb) tr(R.string.tmdb_checked, "TMDB checked") else null,
+                if (r.web) tr(R.string.google_searched, "Google searched") else tr(R.string.no_web_search, "No web search"),
+                tr(R.string.reddit_and_x_arent_accessible, "Reddit and X aren't accessible"),
             ).filterNotNull().joinToString(" · "), color = TextTertiary, fontSize = 11.sp, modifier = Modifier.testTag("assistant_research"))
         }
         a.sections.forEach { s ->
@@ -371,8 +372,8 @@ private fun AnswerBlock(t: AssistantChats.Turn, last: Boolean, onOpen: (Discover
         if (a.kind != "local") Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
             val clip = androidx.compose.ui.platform.LocalClipboardManager.current
             IconButton(onClick = { clip.setText(androidx.compose.ui.text.AnnotatedString(a.reply + a.picks.joinToString("") { "\n• ${it.title}" + (it.year?.let { y -> " ($y)" } ?: "") })); AppMessages.show(context, "Copied") },
-                modifier = Modifier.testTag("assistant_copy")) { Icon(Icons.Default.ContentCopy, "Copy answer", tint = TextTertiary, modifier = Modifier.size(18.dp)) }
-            if (last) IconButton(onClick = onRetry, modifier = Modifier.testTag("assistant_regen")) { Icon(Icons.Default.Refresh, "Ask again", tint = TextTertiary, modifier = Modifier.size(18.dp)) }
+                modifier = Modifier.testTag("assistant_copy")) { Icon(Icons.Default.ContentCopy, stringResource(R.string.copy_answer), tint = TextTertiary, modifier = Modifier.size(18.dp)) }
+            if (last) IconButton(onClick = onRetry, modifier = Modifier.testTag("assistant_regen")) { Icon(Icons.Default.Refresh, stringResource(R.string.ask_again), tint = TextTertiary, modifier = Modifier.size(18.dp)) }
             if (a.model.isNotBlank()) Text(a.model, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (a.sources.isNotEmpty()) {
@@ -398,7 +399,7 @@ private fun PickCard(p: Assistant.Pick, onOpen: (Discovery.Rec) -> Unit, onNotIn
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(p.title, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (p.verified) Icon(Icons.Default.Verified, "Checked", tint = SpotifyGreen, modifier = Modifier.padding(start = 4.dp).size(14.dp))
+                if (p.verified) Icon(Icons.Default.Verified, stringResource(R.string.checked), tint = SpotifyGreen, modifier = Modifier.padding(start = 4.dp).size(14.dp))
             }
             Text(listOfNotNull(p.year?.toString(), p.category?.label, p.tags.take(3).joinToString(", ").ifBlank { null }).joinToString(" · "), color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!p.verified) Text(stringResource(R.string.as_not_confirmed), color = WarnTone, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)

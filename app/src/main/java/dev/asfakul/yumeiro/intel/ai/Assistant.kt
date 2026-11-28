@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.intel.ai
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.util.Log
 import dev.asfakul.yumeiro.intel.Aspect
@@ -185,7 +187,7 @@ object Assistant {
         val seedNames = ArrayList<String>()
         var tags: List<String> = emptyList()
         if (cat in ANI) {
-            onStep("Looking it up on AniList…")
+            onStep(tr(R.string.looking_it_up_on_anilist, "Looking it up on AniList…"))
             val (vocab, genres) = aniVocabulary(c)
             if (vocab.isNotEmpty()) aniOk = true
             for (s in seeds) {
@@ -213,7 +215,7 @@ object Assistant {
             }
         }
         if (cat in FILM && HubDiscover.available()) {
-            onStep("Looking it up on TMDB…")
+            onStep(tr(R.string.looking_it_up_on_tmdb, "Looking it up on TMDB…"))
             val kind = if (cat == MediaCategory.MOVIE) "movie" else "tv"
             val fc: MediaCategory = cat!!
             for (s in seeds) {
@@ -235,7 +237,7 @@ object Assistant {
         for (s in shelves) Discovery.shelf(c, s)?.let { shelf ->
             if (s in ANI) aniOk = true else tmdbOk = true
             shelf.recs.take(if (cat == null) 4 else 10).forEach { r ->
-                add(r, emptyList(), "A For You pick, shares " + r.reasons.take(3).joinToString(", ") { it.name }.ifBlank { "this profile's taste" } + (if (r.gem) " (hidden gem)" else ""), "Yumeiro For You")
+                add(r, emptyList(), tr(R.string.a_for_you_pick_shares, "A For You pick, shares ") + r.reasons.take(3).joinToString(", ") { it.name }.ifBlank { "this profile's taste" } + (if (r.gem) " (hidden gem)" else ""), tr(R.string.yumeiro_for_you, "Yumeiro For You"))
             }
         }
         val list = out.values.take(EVIDENCE_MAX)
@@ -333,9 +335,9 @@ object Assistant {
                 if (mine != null && (mine.dismissedAt > 0 || mine.feedback == TasteSignals.Feedback.NOT_FOR_ME)) return@mapNotNull null
                 if (mine != null && mine.completed && !rewatch) return@mapNotNull null
                 val note = when {
-                    mine?.completed == true -> "You finished this"
-                    mine?.started == true -> "You've started this"
-                    rec == null -> "Yumeiro couldn't confirm this title, so its details come from the AI alone"
+                    mine?.completed == true -> tr(R.string.you_finished_this, "You finished this")
+                    mine?.started == true -> tr(R.string.youve_started_this, "You've started this")
+                    rec == null -> tr(R.string.yumeiro_couldnt_confirm_this_title_so, "Yumeiro couldn't confirm this title, so its details come from the AI alone")
                     else -> null
                 }
                 p.copy(title = rec?.title ?: p.title, year = rec?.year ?: p.year, category = rec?.category ?: p.category, verified = rec != null, rec = rec, note = note)
@@ -375,7 +377,7 @@ object Assistant {
         if (!cfg.ready || !cfg.forAssistant) throw AiError.NotSetUp()
         val mentioned = categoriesIn(q)
         val cat = mentioned.firstOrNull() ?: screenCategory
-        onStep("Reading this profile's taste…")
+        onStep(tr(R.string.reading_this_profiles_taste, "Reading this profile's taste…"))
         val entries = withContext(Dispatchers.IO) { TasteSignals.entries(c) }
         val (evidence, research0) = research(c, q, cat, entries, onStep)
         val web = cfg.webSearch && cfg.preset?.webSearch == true
@@ -403,10 +405,10 @@ object Assistant {
             AiSettings.chat(c, AiRequest("", system, earlier + AiMessage(true, message), json = true, webSearch = web, maxTokens = 4096, temperature = 0.6))
         } catch (e: AiError.TooLong) {
             if (earlier.isEmpty()) throw e
-            onStep("Shortening the chat and asking again…")
+            onStep(tr(R.string.shortening_the_chat_and_asking_again, "Shortening the chat and asking again…"))
             AiSettings.chat(c, AiRequest("", system, listOf(AiMessage(true, message)), json = true, webSearch = web, maxTokens = 4096, temperature = 0.6))
         }
-        onStep("Checking every title…")
+        onStep(tr(R.string.checking_every_title, "Checking every title…"))
         val parsed = parse(reply.text, cat)
         val checked = verify(c, parsed, evidence, entries, wantsRewatch(q))
         return checked.copy(sources = reply.sources, research = research.copy(web = web && reply.searched), model = reply.model)

@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.intel.ai
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.util.Log
 import dev.asfakul.yumeiro.data.SafeJsonFile
@@ -38,7 +40,7 @@ object AiPersonal {
 
     enum class Style(val code: String, val label: String, val hint: String) {
         NATURAL("natural", "Natural", "Sounds like real speech in the target language; meaning over word order."),
-        FAITHFUL("faithful", "Close to the original", "Keeps the original wording and order where the language allows."),
+        FAITHFUL("faithful", tr(R.string.close_to_the_original, "Close to the original"), tr(R.string.keeps_the_original_wording_and_order, "Keeps the original wording and order where the language allows.")),
         CASUAL("casual", "Casual", "Everyday, relaxed wording; slang where the original uses it."),
         FORMAL("formal", "Formal", "Polite, standard wording.");
 

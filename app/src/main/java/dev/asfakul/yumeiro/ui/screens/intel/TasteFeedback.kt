@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.intel
 
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.horizontalScroll
@@ -85,7 +86,7 @@ fun TasteFeedbackRow(ref: TasteSignals.Ref?, modifier: Modifier = Modifier) {
             }
         }
         Text(
-            if (incognito) "Incognito is on: ratings aren't saved." else "Only this profile's picks use it.",
+            if (incognito) tr(R.string.incognito_is_on_ratings_arent_saved, "Incognito is on: ratings aren't saved.") else tr(R.string.fy_profile_only, "Only this profile's picks use it."),
             color = TextTertiary, fontSize = 11.sp, modifier = Modifier.testTag("taste_feedback_note"),
         )
     }
@@ -145,7 +146,7 @@ fun TasteFeedbackSheet(ref: TasteSignals.Ref, title: String?, onDismiss: () -> U
                 }
             }
             Text(
-                if (incognito) "Incognito is on: ratings aren't saved." else "Only this profile's picks use it.",
+                if (incognito) tr(R.string.incognito_is_on_ratings_arent_saved, "Incognito is on: ratings aren't saved.") else tr(R.string.fy_profile_only, "Only this profile's picks use it."),
                 color = TextTertiary, fontSize = 11.sp, modifier = Modifier.testTag("taste_feedback_note"),
             )
         }

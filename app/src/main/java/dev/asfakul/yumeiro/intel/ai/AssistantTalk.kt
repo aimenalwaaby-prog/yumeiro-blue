@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.intel.ai
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import dev.asfakul.yumeiro.intel.MediaCategory
 import kotlinx.coroutines.Dispatchers
@@ -32,13 +34,13 @@ object AssistantTalk {
 
     /** The commands the composer suggests after "/". */
     val COMMANDS = listOf(
-        Command("recom", "what you want", "Recommendations with Yumeiro's research, e.g. /recom yandere female lead manhwa"),
-        Command("translate", "text", "Translate a line, using your glossary and style"),
-        Command("glossary", "add word = translation", "Add, list or remove glossary terms (/glossary remove word)"),
-        Command("remember", "a note", "Remember something about you for later chats"),
-        Command("forget", "word", "Forget remembered notes (all of them when empty)"),
-        Command("instructions", "", "Show your AI instructions"),
-        Command("help", "", "What Yumeiro AI can do"),
+        Command("recom", "what you want", tr(R.string.recommendations_with_yumeiros_research_e_g, "Recommendations with Yumeiro's research, e.g. /recom yandere female lead manhwa")),
+        Command("translate", "text", tr(R.string.translate_a_line_using_your_glossary, "Translate a line, using your glossary and style")),
+        Command("glossary", "add word = translation", tr(R.string.add_list_or_remove_glossary_terms, "Add, list or remove glossary terms (/glossary remove word)")),
+        Command("remember", "a note", tr(R.string.remember_something_about_you_for_later, "Remember something about you for later chats")),
+        Command("forget", "word", tr(R.string.forget_remembered_notes_all_of_them, "Forget remembered notes (all of them when empty)")),
+        Command("instructions", "", tr(R.string.show_your_ai_instructions, "Show your AI instructions")),
+        Command("help", "", tr(R.string.what_yumeiro_ai_can_do, "What Yumeiro AI can do")),
     )
     private val ALIASES = mapOf("rec" to "recom", "recommend" to "recom", "suggest" to "recom", "tr" to "translate", "g" to "glossary", "mem" to "remember")
 
@@ -134,11 +136,11 @@ object AssistantTalk {
         if (cmd != null) local(c, cmd)?.let { return it }
         val q = cmd?.args ?: text
         if (cmd?.command == "recom") {
-            if (q.isBlank()) return localAnswer("Tell me what you're in the mood for after /recom, for example: /recom yandere female lead manhwa")
+            if (q.isBlank()) return localAnswer(tr(R.string.tell_me_what_youre_in_the, "Tell me what you're in the mood for after /recom, for example: /recom yandere female lead manhwa"))
             return Assistant.ask(c, q, category, history, recent, onStep)
         }
         if (cmd?.command == "translate") {
-            if (q.isBlank()) return localAnswer("Add the text after /translate, for example: /translate 仲間を守る")
+            if (q.isBlank()) return localAnswer(tr(R.string.add_the_text_after_translate_for, "Add the text after /translate, for example: /translate 仲間を守る"))
             return chat(c, "Translate this. If no target language is named, use the language I write to you in (English when unsure). Reply with the translation, then one short line on any word choice worth knowing.\n\n$q", category, history, onStep, translate = true)
         }
         val cfg = AiSettings.get(c)
@@ -153,20 +155,20 @@ object AssistantTalk {
         val p = AiPersonal.get(c)
         return when (cmd.command) {
             "help" -> localAnswer(buildString {
-                append("Ask in your own words: what to watch, read or listen to next, why a title fits, or to explain or translate something.\n\nCommands:\n")
+                append(tr(R.string.ask_in_your_own_words_what, "Ask in your own words: what to watch, read or listen to next, why a title fits, or to explain or translate something.\n\nCommands:\n"))
                 COMMANDS.forEach { append("/").append(it.name).append(if (it.args.isNotBlank()) " ${it.args}" else "").append(" — ").append(it.description).append('\n') }
-                append("\nYour instructions, style and glossary are in Settings → Yumeiro AI → Personalization.")
+                append(tr(R.string.your_instructions_style_and_glossary_are, "\nYour instructions, style and glossary are in Settings → Yumeiro AI → Personalization."))
             })
             "instructions" -> localAnswer(
-                if (p.instructions.isBlank()) "You haven't written any instructions yet. Add them in Settings → Yumeiro AI → Personalization (for example: \"Answer in Banglish\")."
+                if (p.instructions.isBlank()) tr(R.string.you_havent_written_any_instructions_yet, "You haven't written any instructions yet. Add them in Settings → Yumeiro AI → Personalization (for example: \"Answer in Banglish\").")
                 else "Your instructions:\n\n${p.instructions}\n\nChange them in Settings → Yumeiro AI → Personalization.",
             )
             "remember" -> localAnswer(
                 when {
-                    cmd.args.isBlank() -> if (p.memory.isEmpty()) "Nothing remembered yet. Try: /remember I watch with Bangla subtitles" else "I remember:\n" + p.memory.joinToString("\n") { "• $it" }
-                    dev.asfakul.yumeiro.security.Privacy.incognito.value -> "Incognito is on, so I won't remember that."
-                    AiPersonal.remember(c, cmd.args) -> "Got it. I'll keep that in mind in later chats. (/forget removes it.)"
-                    else -> "That note is too short to remember."
+                    cmd.args.isBlank() -> if (p.memory.isEmpty()) tr(R.string.nothing_remembered_yet_try_remember_i, "Nothing remembered yet. Try: /remember I watch with Bangla subtitles") else tr(R.string.i_remember, "I remember:\n") + p.memory.joinToString("\n") { "• $it" }
+                    dev.asfakul.yumeiro.security.Privacy.incognito.value -> tr(R.string.incognito_is_on_so_i_wont, "Incognito is on, so I won't remember that.")
+                    AiPersonal.remember(c, cmd.args) -> tr(R.string.got_it_ill_keep_that_in, "Got it. I'll keep that in mind in later chats. (/forget removes it.)")
+                    else -> tr(R.string.that_note_is_too_short_to, "That note is too short to remember.")
                 },
             )
             "forget" -> AiPersonal.forget(c, cmd.args).let { n -> localAnswer(if (n == 0) "There was nothing like that to forget." else "Forgot $n note${if (n == 1) "" else "s"}.") }
@@ -185,13 +187,13 @@ object AssistantTalk {
                 localAnswer(if (g.isEmpty()) "Your glossary is empty. Add a term: /glossary add nakama = friend" else "Your glossary (${g.size}):\n" + g.joinToString("\n") { "• ${it.source} → ${it.target}" })
             }
             lower.startsWith("remove ") || lower.startsWith("delete ") -> a.substringAfter(' ').trim().let { w ->
-                localAnswer(if (AiPersonal.removeTerm(c, w)) "Removed \"$w\" from your glossary." else "\"$w\" isn't in your glossary.")
+                localAnswer(if (AiPersonal.removeTerm(c, w)) tr(R.string.removed_from_your_glossary, "Removed \"%1\$s\" from your glossary.", w) else "\"$w\" isn't in your glossary.")
             }
             else -> {
                 val body = if (lower.startsWith("add ")) a.drop(4).trim() else a
                 val m = TERM.find(body) ?: return localAnswer("Write it as: /glossary add word = translation")
                 val (s, t) = m.destructured
-                localAnswer(if (AiPersonal.addTerm(c, s, t)) "Added: ${s.trim()} → ${t.trim()}. Subtitle translation and chat will use it." else "That term couldn't be added.")
+                localAnswer(if (AiPersonal.addTerm(c, s, t)) "Added: ${s.trim()} → ${t.trim()}. Subtitle translation and chat will use it." else tr(R.string.that_term_couldnt_be_added, "That term couldn't be added."))
             }
         }
     }
@@ -212,7 +214,7 @@ object AssistantTalk {
         val request = AiRequest("", system, earlier + AiMessage(true, q.take(4_000)), json = true, maxTokens = 2048, temperature = if (translate) 0.2 else 0.7)
         val reply = try { AiSettings.chat(c, request) } catch (e: AiError.TooLong) {
             if (earlier.isEmpty()) throw e
-            onStep("Shortening the chat and asking again…")
+            onStep(tr(R.string.shortening_the_chat_and_asking_again, "Shortening the chat and asking again…"))
             AiSettings.chat(c, request.copy(messages = listOf(AiMessage(true, q.take(4_000)))))
         }
         val (text, follow, term) = parseChat(reply.text)
