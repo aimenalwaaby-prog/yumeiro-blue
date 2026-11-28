@@ -93,8 +93,8 @@ class OnlineSwitchesEffectDeviceTest {
     @After fun tearDown() {
         field.set(NetworkClient, original)
         LrcLib.setEnabled(ctx, lyricsWas)
-        OnlineSettings.setSkipIntro(ctx, skipWas)
         OnlineSettings.setAutoSkip(ctx, autoWas)
+        OnlineSettings.setSkipIntro(ctx, skipWas)
     }
 
     private fun lyricsFor(case: String) = runBlocking {
@@ -175,5 +175,34 @@ class OnlineSwitchesEffectDeviceTest {
         assertTrue("auto skip off: no seek by itself ($seeksOff)", seeksOff.isEmpty())
         assertTrue("auto skip on: the player is moved past the intro", moved && seeks.first() == 95_000L)
         log("OFX_RESULT PASS c")
+    }
+
+    /**
+     * R28 item 1: a fresh install (no saved choice) skips intros by itself, and the player's "Skip intros" switch turned
+     * on also turns on loading the times. Before: Settings showed "Skip intro & outro" on, auto skip was off, intros played.
+     */
+    @Test fun d_freshInstallSkipsIntrosByThemselves() {
+        ctx.getSharedPreferences("online_settings", android.content.Context.MODE_PRIVATE).edit().remove("auto_skip").remove("skip_intro").commit()
+        OnlineSettings::class.java.getDeclaredField("ready").apply { isAccessible = true }.setBoolean(OnlineSettings, false)
+        OnlineSettings.init(ctx)
+        log("OFX_CASE d defaults: skipIntro=${OnlineSettings.skipIntro.value} autoSkip=${OnlineSettings.autoSkip.value}")
+        assertTrue("fresh install: skip times load", OnlineSettings.skipIntro.value)
+        assertTrue("fresh install: intros are skipped by themselves", OnlineSettings.autoSkip.value)
+
+        OnlineSettings.setSkipIntro(ctx, false)
+        OnlineSettings.setAutoSkip(ctx, true)
+        assertTrue("the player's Skip intros switch also loads the times", OnlineSettings.skipIntro.value)
+
+        val mal = 700_000 + (run % 90_000).toInt()
+        assertTrue("intro segment loads with the defaults", skipsFor(mal, 4)?.isNotEmpty() == true)
+        val seeks = Collections.synchronizedList(ArrayList<Long>())
+        var pos = 20_000L
+        val handle = PlayerHandle(positionMs = { pos }, durationMs = { 1_440_000L }, seekTo = { seeks += it; pos = it })
+        compose.mainClock.autoAdvance = false
+        compose.setContent { Box(Modifier.fillMaxSize()) { SkipButton(handle) } }
+        compose.mainClock.advanceTimeBy(2_000)
+        log("OFX_CASE d seeks=${seeks.toList()}")
+        assertTrue("defaults: the player is moved past the intro without a tap (${seeks.toList()})", seeks.firstOrNull() == 95_000L)
+        log("OFX_RESULT PASS d")
     }
 }
