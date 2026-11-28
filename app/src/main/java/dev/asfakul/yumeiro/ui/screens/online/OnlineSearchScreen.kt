@@ -11,6 +11,9 @@ import dev.asfakul.yumeiro.ui.components.Suggestion.Kind as SuggestionKind
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -428,12 +431,16 @@ private fun SearchResultsBody(
         shown.isEmpty() && filter != null -> StateMessage(Icons.Default.SearchOff, "No results for “$submitted”",
             dev.asfakul.yumeiro.online.SearchAdapters.emptyReason(way, filter!!, submitted), testTag = "online_search_empty")
         shown.isEmpty() -> StateMessage(Icons.Default.SearchOff, "No results for “$submitted”", "Try another spelling or a shorter title.", testTag = "online_search_empty")
-        filter == null && names.size > 1 && SearchView.grouped -> {
+        filter == null && names.size > 1 -> {
+            // R28 item 4: Individual (one row per extension) or Combined (one card per title, every extension that
+            // has it inside). The bar stays put; the body cross-fades so switching never jumps or reloads.
             SearchViewBar()
-            GroupedResults(results, all, onFilter, onRetry, onOpenTitle)
+            androidx.compose.animation.Crossfade(SearchView.grouped, animationSpec = androidx.compose.animation.core.tween(180), label = "search_view") { grouped ->
+                if (grouped) GroupedResults(results, all, onFilter, onRetry, onOpenTitle)
+                else CombinedResults(all, searching, onOpenTitle)
+            }
         }
         else -> {
-            if (filter == null && names.size > 1) SearchViewBar()
             if (searching > 0) Text("Still searching $searching source${if (searching == 1) "" else "s"}…", color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
             LazyVerticalGrid(
                 columns = GridCells.Fixed(gridColumns()),
@@ -443,7 +450,63 @@ private fun SearchResultsBody(
                 modifier = Modifier.fillMaxSize().testTag("online_search_results"),
             ) {
                 items(shown, key = { it.key }) { item ->
-                    PosterCard(item, onClick = { OnlineRepository.previews[item.key] = item; onOpenTitle(item) }, modifier = Modifier.fillMaxWidth(), showSource = filter == null && names.size > 1)
+                    PosterCard(item, onClick = { OnlineRepository.previews[item.key] = item; onOpenTitle(item) }, modifier = Modifier.fillMaxWidth(), showSource = false)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * R28 item 4: Combined view. Results of every extension merged and de-duplicated ([dev.asfakul.yumeiro.online.TitleDedupe.combine]),
+ * still in match order. A card found by several extensions says how many; tapping it asks which one to open.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun CombinedResults(all: List<OnlineItem>, searching: Int, onOpenTitle: (OnlineItem) -> Unit) {
+    val combined by androidx.compose.runtime.produceState(emptyList<dev.asfakul.yumeiro.online.TitleDedupe.Combined>(), all) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { dev.asfakul.yumeiro.online.TitleDedupe.combine(all) }
+    }
+    var picking by remember { mutableStateOf<dev.asfakul.yumeiro.online.TitleDedupe.Combined?>(null) }
+    fun open(item: OnlineItem) { OnlineRepository.previews[item.key] = item; onOpenTitle(item) }
+    Column(Modifier.fillMaxSize()) {
+        if (searching > 0) Text("Still searching $searching source${if (searching == 1) "" else "s"}…", color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(gridColumns()),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.fillMaxSize().testTag("online_search_combined"),
+        ) {
+            items(combined, key = { it.key }) { c ->
+                Column(Modifier.testTag("online_search_combined_card")) {
+                    PosterCard(c.lead, onClick = { if (c.also.isEmpty()) open(c.lead) else picking = c }, modifier = Modifier.fillMaxWidth(), showSource = c.also.isEmpty())
+                    if (c.also.isNotEmpty()) Text(
+                        "${c.all.size} sources", color = SpotifyGreen, fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1,
+                        modifier = Modifier.padding(top = 2.dp).testTag("online_search_combined_count"),
+                    )
+                }
+            }
+        }
+    }
+    picking?.let { c ->
+        val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { picking = null }, containerColor = p.surfaceContainerHigh,
+            dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), modifier = Modifier.testTag("online_search_combined_sheet")) {
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(c.lead.name, style = dev.asfakul.yumeiro.ui.theme.SectionTitleStyle, color = p.textPrimary, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text("Found on ${c.all.size} extensions. Pick one to open.", color = p.textTertiary, fontSize = 12.sp)
+                c.all.forEach { item ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(yuRound(12)).clickable { picking = null; open(item) }.padding(vertical = 12.dp, horizontal = 4.dp).testTag("online_search_combined_pick_${item.api}"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(item.api, color = p.textPrimary, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
+                            val facts = listOfNotNull(item.name.takeIf { it != c.lead.name }, item.type, item.quality).joinToString(" · ")
+                            if (facts.isNotBlank()) Text(facts, color = p.textTertiary, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         }
@@ -476,8 +539,8 @@ internal object SearchView {
 private fun SearchViewBar() {
     val c = androidx.compose.ui.platform.LocalContext.current
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("online_search_view")) {
-        item { OnlineChip("Grouped", SearchView.grouped, { SearchView.grouped = true; SearchView.save(c) }, Modifier.testTag("online_search_mode_grouped")) }
-        item { OnlineChip("Mixed", !SearchView.grouped, { SearchView.grouped = false; SearchView.save(c) }, Modifier.testTag("online_search_mode_mixed")) }
+        item { OnlineChip("Individual", SearchView.grouped, { SearchView.grouped = true; SearchView.save(c) }, Modifier.testTag("online_search_mode_grouped")) }
+        item { OnlineChip("Combined", !SearchView.grouped, { SearchView.grouped = false; SearchView.save(c) }, Modifier.testTag("online_search_mode_mixed")) }
         if (SearchView.grouped) items(dev.asfakul.yumeiro.online.SearchGroups.Sort.entries, key = { it.name }) { s ->
             OnlineChip(s.label, SearchView.sort == s, { SearchView.sort = s; SearchView.save(c) }, Modifier.testTag("online_search_sort_${s.name.lowercase()}"))
         }

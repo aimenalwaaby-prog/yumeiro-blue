@@ -59,4 +59,29 @@ class TitleDedupeTest {
         val c = listOf(item("Dune Part Two [1080p]", "B"), item("Dune: Part Two", "A"), item("Arcane", "B"))
         assertEquals(listOf("Dune: Part Two", "Arcane"), TitleDedupe.exploreCandidates(c, above, emptyList()) { it }.map { it.name })
     }
+
+    /** R28 item 4: Combined search view, one card per title with every extension that has it. */
+    @Test fun combineFoldsTheSameTitleAcrossExtensions() {
+        val ranked = listOf(
+            item("Solo Leveling", "A", "Anime"), item("Solo Leveling [Hindi Dub] 1080p", "B", "Anime"),
+            item("Solo Leveling Season 2", "A", "Anime"), item("SOLO LEVELING", "C"),
+            item("Solo Leveling (2024)", "D", "Anime"), item("Solo Leveling (2018)", "E", "Anime"),
+        )
+        val out = TitleDedupe.combine(ranked)
+        assertEquals("Solo Leveling", out[0].lead.name)
+        assertEquals(listOf("B", "C", "D"), out[0].also.map { it.api })
+        assertEquals("a second result of the same extension is a different title", "Solo Leveling Season 2", out[1].lead.name)
+        // The 2018 copy clashes with the 2024 one already in the first card: its own card.
+        assertEquals(listOf("Solo Leveling (2018)"), out.drop(2).map { it.lead.name })
+        assertEquals(ranked.size, out.sumOf { it.all.size })
+    }
+
+    @Test fun combineKeepsRankOrderAndUniqueKeys() {
+        val ranked = listOf(item("Dune", "A", "Movie"), item("Dune", "A", "TV Series").copy(url = "https://a/tv"), item("Dune", "B", "Movie"), item("Arrival", "B"))
+        val out = TitleDedupe.combine(ranked)
+        assertEquals(listOf("A", "A", "B"), out.map { it.lead.api })
+        assertEquals(listOf("B"), out[0].also.map { it.api })
+        assertTrue(out[1].also.isEmpty())
+        assertEquals(out.size, out.map { it.key }.toSet().size)
+    }
 }
