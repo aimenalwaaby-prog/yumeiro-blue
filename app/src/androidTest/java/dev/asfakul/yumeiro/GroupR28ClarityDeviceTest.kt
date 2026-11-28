@@ -118,8 +118,11 @@ class GroupR28ClarityDeviceTest {
         PictureLook.save(ctx, profile, false, null)
         PictureLook.live.grade = PictureLook.resolve(profile)
         PictureLook.live.tuning = profile.tuning.clamped()
-        main { dev.asfakul.yumeiro.ui.screens.video.applyEngineLevel(p, null, upscale = false, previewing = true) }
+        // A 30 s clip of mid-saturation colours (the old 12 s colour-bar clip was already at full saturation, and
+        // it ended at 0:11 and froze the picture, so every later control measured the same still frame).
+        main { p.seekTo(1_000); dev.asfakul.yumeiro.ui.screens.video.applyEngineLevel(p, null, upscale = false, previewing = true) }
         SystemClock.sleep(1_500)
+        log("GR28_CLARITY state=${main { p.playbackState }} pos=${main { p.currentPosition }}")
         // Two captures half a second apart, averaged: the clip moves, the grade doesn't.
         val a = stats(capture()); SystemClock.sleep(500); val b = stats(capture())
         return Stats((a.l + b.l) / 2, (a.sd + b.sd) / 2, (a.chroma + b.chroma) / 2, (a.r + b.r) / 2, (a.g + b.g) / 2, (a.b + b.b) / 2, (a.edge + b.edge) / 2)
@@ -127,7 +130,7 @@ class GroupR28ClarityDeviceTest {
 
     @Test fun everyPictureControlChangesWhatIsOnScreen() {
         val f = File(ctx.cacheDir, "clarity_clip.mp4")
-        inst.context.assets.open("yumeiro_test_clip.mp4").use { i -> f.outputStream().use { i.copyTo(it) } }
+        inst.context.assets.open("clarity_mid_clip.mp4").use { i -> f.outputStream().use { i.copyTo(it) } }
         val uri = android.net.Uri.fromFile(f).toString()
         val first = CountDownLatch(1)
         val p = main {
@@ -163,7 +166,7 @@ class GroupR28ClarityDeviceTest {
             "Gamma 1.6" to (PictureLook.Profile(controls = c.copy(gamma = 1.6f)) to { s: Stats -> kotlin.math.abs(s.l - neutral.l) }),
             "Gamma 0.6" to (PictureLook.Profile(controls = c.copy(gamma = 0.6f)) to { s: Stats -> kotlin.math.abs(s.l - neutral.l) }),
             "Hue 90" to (PictureLook.Profile(controls = c.copy(hue = 90f)) to { s: Stats -> (kotlin.math.abs(s.r - neutral.r) + kotlin.math.abs(s.g - neutral.g) + kotlin.math.abs(s.b - neutral.b)) / 2 }),
-            "Sharpness 1.0" to (PictureLook.Profile(controls = c.copy(sharpness = 1f)) to { s: Stats -> (s.edge - neutral.edge) / neutral.edge.coerceAtLeast(0.1) * 50 }),
+            "Depth 1.0" to (PictureLook.Profile(controls = c.copy(sharpness = 1f)) to { s: Stats -> (s.edge - neutral.edge) / neutral.edge.coerceAtLeast(0.1) * 50 }),
             "Filter mono" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.MONO)) to { s: Stats -> neutral.chroma - s.chroma }),
             "Filter sepia" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.SEPIA)) to { s: Stats -> (kotlin.math.abs(s.r - neutral.r) + kotlin.math.abs(s.g - neutral.g) + kotlin.math.abs(s.b - neutral.b)) / 2 }),
             "Filter vintage" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.VINTAGE)) to { s: Stats -> (kotlin.math.abs(s.r - neutral.r) + kotlin.math.abs(s.g - neutral.g) + kotlin.math.abs(s.b - neutral.b)) / 2 }),
