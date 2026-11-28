@@ -36,7 +36,8 @@ import org.junit.runners.MethodSorters
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class GroupR28NavMotionDeviceTest {
-    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 0) val animations = AnimationsOnRule()
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
     private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
     private fun log(s: String) = Log.i("YuR28Nav", s)
 
@@ -55,6 +56,7 @@ class GroupR28NavMotionDeviceTest {
         rule.onNodeWithTag(tag, true).performClick()
         rule.mainClock.advanceTimeByFrame() // the frame that starts the transition
         rule.mainClock.advanceTimeBy(ms)
+        rule.waitForIdle()
         val x = homeX()
         rule.mainClock.autoAdvance = true
         return x

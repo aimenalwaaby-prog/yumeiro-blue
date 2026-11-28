@@ -702,16 +702,18 @@ fun MTPlayerApp(
     val barLayoutRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val onBarNavigate: (String) -> Unit = { route ->
         // r28 item 9: which side the tapped item sits on, from the item lit now (before barIntent changes).
-        val barDir = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.direction(
+        val barSide = dev.asfakul.yumeiro.ui.navigation.BarMotion.direction(
             barItems.map { it.route }, barActive.ifEmpty { null }, route, barLayoutRtl,
         )
+        // Reduced motion changes how it moves (no slide), never where it goes (still replaces, like a tab).
+        val barDir = if (reducedMotionOn) 0 else barSide
         val fromDest = navController.currentDestination?.route
         // A tab (or a shortcut that opens a tab) from a NavHost page: Home comes back sliding from the item's side.
         if (fromDest != Screen.Home.route) dev.asfakul.yumeiro.ui.navigation.BarMotion.arm(fromDest, Screen.Home.route, barDir)
         // A shortcut page from the bar replaces the bar page shown now (Home, then at most one bar page), like a
         // tab, and slides in from its side. Tapping the page already shown keeps the old behaviour (scroll-to-top etc.).
         val barSub: (String) -> Unit = { sub ->
-            if (dev.asfakul.yumeiro.ui.navigation.BarMotion.key(fromDest) == dev.asfakul.yumeiro.ui.navigation.BarMotion.key(sub) || barDir == 0) navigateSub(sub)
+            if (dev.asfakul.yumeiro.ui.navigation.BarMotion.key(fromDest) == dev.asfakul.yumeiro.ui.navigation.BarMotion.key(sub) || barSide == 0) navigateSub(sub)
             else {
                 dev.asfakul.yumeiro.ui.navigation.BarMotion.arm(fromDest, sub, barDir)
                 runCatching {
