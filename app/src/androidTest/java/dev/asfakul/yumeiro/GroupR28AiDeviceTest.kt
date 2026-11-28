@@ -211,7 +211,7 @@ class GroupR28AiDeviceTest {
         val a = runBlocking { AssistantTalk.respond(ctx, "Why is Future Diary so tense?", null, emptyList(), emptyList()) }
         assertEquals("chat", a.kind)
         val system = systemOf(chatCalls().last())
-        val rules = system.indexOf("## Answer format"); val fence = system.indexOf("USER PREFERENCES"); val mine = system.indexOf("Answer in Banglish")
+        val rules = system.indexOf("## Answer format"); val fence = system.indexOf("USER PREFERENCES (written"); val mine = system.indexOf("Answer in Banglish")
         log("R28AI personal idx rules=$rules fence=$fence mine=$mine")
         assertTrue("preferences come after the developer rules", rules in 0 until fence && fence < mine)
         assertEquals("one closing fence only", 1, Regex(">>>").findAll(system).count())
@@ -275,7 +275,7 @@ class GroupR28AiDeviceTest {
         AiSettings.setForSubtitles(ctx, true)
         val req = SubtitleTranslate.aiRequest(listOf("We are nakama."), "bn", "Show", AiPersonal.block(AiPersonal.get(ctx), AiPersonal.Purpose.TRANSLATE, "We are nakama."))
         assertTrue(req.system.contains("\"nakama\" → \"friend\""))
-        assertFalse(req.system.contains("senpai"))
+        assertFalse("a term absent from the batch is not sent", req.system.contains("\"senpai\" → "))
         log("R28AI_RESULT_D PASS")
     }
 }

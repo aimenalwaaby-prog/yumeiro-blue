@@ -164,7 +164,9 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
             .map { t -> AiMessage(t.user, if (t.user) t.text else (t.answer?.let { a -> a.reply + a.picks.joinToString("") { "\n- ${it.title}" } } ?: t.text)) }
         val asked = turns + AssistantChats.Turn(true, q, at = System.currentTimeMillis())
         turns = asked
-        job = scope.launch {
+        // LAZY + start(): a local answer (a /command) can finish without suspending; assigning the job after an
+        // eager launch then left a completed job in [job], so the composer stayed on "Stop" and could not send again.
+        val j = scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             val turn = try {
                 val a = AssistantTalk.respond(context, q, cat, history, AssistantChats.recentlySuggested(context)) { s -> step = s }
                 AssistantChats.Turn(false, a.reply, a, System.currentTimeMillis())
@@ -176,6 +178,8 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
             turns = asked + turn
             AssistantChats.put(context, AssistantChats.Chat(id, asked.first { it.user }.text.take(60), cat, turns, System.currentTimeMillis()))
         }
+        job = j
+        j.start()
     }
     fun retryLast() { turns.lastOrNull { it.user }?.text?.let { q -> turns = turns.dropLastWhile { !it.user }.dropLast(1); send(q) } }
 
