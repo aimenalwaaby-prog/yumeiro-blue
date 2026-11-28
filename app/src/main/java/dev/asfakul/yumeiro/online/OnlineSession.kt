@@ -316,6 +316,7 @@ object OnlineSession {
         job = scope.launch(gather) {
             AudioLanguages.init(context)
             OtherSources.init(context)
+            ServerMemory.ensureLoaded(context)
             val provider = ExtensionManager.provider(start.api)
             if (provider == null) {
                 _state.update { it?.copy(phase = Phase.FAILED, message = "The extension “${start.api}” isn't installed or is turned off.") }
@@ -354,7 +355,7 @@ object OnlineSession {
                 val h = dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height
                 // B17: the title's own extension stays first (Hikari learned that a same-named video from elsewhere must never jump ahead).
                 val (own, other) = links.values.partition { it.via == null }
-                val sorted = OnlineRepository.sortLinks(own, audio, v, h) + OnlineRepository.sortLinks(other, audio, v, h)
+                val sorted = OnlineRepository.sortLinks(own, audio, v, h, start.api) + OnlineRepository.sortLinks(other, audio, v, h)
                 val subList = subs.values.toList()
                 _state.update { cur ->
                     if (cur == null || cur.data != data) return@update cur
@@ -558,6 +559,13 @@ object OnlineSession {
      * The current link failed: tries the next one automatically. Returns false when there's
      * nothing left to try (the player then shows its error).
      */
+    /** R28-26: the current link drew its first frame; its server is remembered as working for this extension. */
+    fun firstFrame(context: Context) {
+        val s = _state.value ?: return
+        val l = s.link ?: return
+        if (l.via == null && s.phase == Phase.PLAYING) runCatching { ServerMemory.played(context.applicationContext, s.api, l) }
+    }
+
     fun failover(context: Context, positionMs: Long, fromVideoId: String? = null): Boolean {
         val s = _state.value ?: return false
         // Single owner: only the player that is playing the current link may fail it over. A late
@@ -566,6 +574,7 @@ object OnlineSession {
         if (fromVideoId != null && s.videoId != null && fromVideoId != s.videoId) return true
         if (s.phase == Phase.RESOLVING) return true
         val app = context.applicationContext
+        s.link?.takeIf { it.via == null && it.url !in s.failed }?.let { runCatching { ServerMemory.failed(app, s.api, it) } } // R28-26
         val failed = s.failed + (s.link?.url ?: "")
         val next = s.links.indices.firstOrNull { it != s.linkIndex && s.links[it].url !in failed }
         if (next != null) {

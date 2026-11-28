@@ -1319,6 +1319,7 @@ private fun VideoPlayerModalContent(
                 dev.asfakul.yumeiro.player.StartTimeline.mark("first frame")
                 // H-3: a frame after a recovered error (Auto switched decoder, a retry worked) means that error is over.
                 dev.asfakul.yumeiro.player.PlaybackDiagnostics.update { it.copy(firstFrame = true, error = null) }
+                if (isNetworkStream) dev.asfakul.yumeiro.online.OnlineSession.firstFrame(context) // R28-26
             }
 
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
