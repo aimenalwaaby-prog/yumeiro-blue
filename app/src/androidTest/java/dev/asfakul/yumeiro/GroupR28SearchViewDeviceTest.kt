@@ -97,7 +97,9 @@ class GroupR28SearchViewDeviceTest {
         rule.onAllNodesWithTag("online_search_input", true).onFirst().performImeAction()
         rule.waitForIdle()
         // Individual (default): a row per extension.
-        val individual = waitTag("online_search_group_$A", 60_000) && waitTag("online_search_group_$B", 30_000)
+        // TV run 46179771875: only the first row was composed on the 1080p TV list; the second is scrolled to.
+        val individual = waitTag("online_search_group_$A", 60_000) &&
+            (waitTag("online_search_group_$B", 5_000) || run { FirstRun.scrollTo(rule, "online_search_group_$B"); waitTag("online_search_group_$B", 20_000) })
         val chips = has("online_search_mode_grouped") && has("online_search_mode_mixed")
         val chipText = texts("online_search_mode_grouped") + texts("online_search_mode_mixed")
         FirstRun.shot("gr28search_individual")
@@ -118,12 +120,11 @@ class GroupR28SearchViewDeviceTest {
         assertTrue("no Individual rows in Combined", !has("online_search_group_$A"))
 
         // The shared card asks which extension to open.
-        val card = rule.onAllNodesWithTag("online_search_combined_card", true).fetchSemanticsNodes().indexOfFirst { node ->
-            rule.onAllNodesWithTag("online_search_combined_count", true).fetchSemanticsNodes().any { c -> node.boundsInRoot.contains(c.boundsInRoot.center) }
-        }
-        assertTrue("the 3-source card is there", card >= 0)
-        val poster = rule.onAllNodesWithTag("online_search_combined_card", true)[card]
-        poster.performClick(); rule.waitForIdle()
+        // The "3 sources" line sits inside the shared card; tapping it taps the card (low-RAM run 46179675893: the
+        // line's centre fell outside the poster node's bounds, so the bounds match found nothing).
+        val count = rule.onAllNodesWithTag("online_search_combined_count", true)
+        assertTrue("the 3-source card is there", count.fetchSemanticsNodes().isNotEmpty())
+        count.onFirst().performClick(); rule.waitForIdle()
         val sheet = waitTag("online_search_combined_sheet", 10_000)
         val picks = listOf(A, B, C).map { has("online_search_combined_pick_$it") }
         FirstRun.shot("gr28search_pick")

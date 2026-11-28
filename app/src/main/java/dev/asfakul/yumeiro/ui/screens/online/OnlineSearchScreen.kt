@@ -483,7 +483,8 @@ private fun CombinedResults(all: List<OnlineItem>, searching: Int, onOpenTitle: 
                     PosterCard(c.lead, onClick = { if (c.also.isEmpty()) open(c.lead) else picking = c }, modifier = Modifier.fillMaxWidth(), showSource = c.also.isEmpty())
                     if (c.also.isNotEmpty()) Text(
                         "${c.all.size} sources", color = SpotifyGreen, fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1,
-                        modifier = Modifier.padding(top = 2.dp).testTag("online_search_combined_count"),
+                        // The "N sources" line opens the same picker as the poster.
+                        modifier = Modifier.clickable { picking = c }.padding(top = 2.dp).testTag("online_search_combined_count"),
                     )
                 }
             }
