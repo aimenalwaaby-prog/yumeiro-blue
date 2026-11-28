@@ -157,15 +157,27 @@ object TgAccounts {
 
     /** Plays [video] through the local server; returns the URL to hand to the player. */
     fun streamUrl(session: TgSession, video: TgVideo): String = synchronized(published) {
+        // R28-05: the same video asked again (Play after the page prepared it, a retry, the player's own reopen)
+        // reuses its link. Before, each call made a new source and dropping the 4th-oldest one sent
+        // cancelDownloadFile for a file the player was still reading: the stream stopped for good.
+        val key = PlayKey(session.client.id, video.fileId)
+        published.firstOrNull { it.key == key && it.src.alive }?.let { e -> published.remove(e); published.addLast(e); return e.url }
         val src = TdFileSource(session.client, video.fileId, video.size, video.mimeType)
         val url = server.publish(src)
-        published.addLast(url to src)
+        published.addLast(Published(key, url, src))
         // Keep the last few (player + its next item); older ones stop downloading and disappear.
-        while (published.size > 3) { val (u, s) = published.removeFirst(); server.unpublish(u); s.close() }
+        while (published.size > 3) {
+            val old = published.removeFirst()
+            server.unpublish(old.url)
+            // A download link for the same file keeps TDLib fetching it; only cancel when nothing else uses it.
+            if (downloads.keys.none { it == "${old.key.client}:${old.key.fileId}" }) old.src.close() else old.src.closeQuietly()
+        }
         url
     }
 
-    private val published = ArrayDeque<Pair<String, TdFileSource>>()
+    private data class PlayKey(val client: Int, val fileId: Int)
+    private class Published(val key: PlayKey, val url: String, val src: TdFileSource)
+    private val published = ArrayDeque<Published>()
     private val downloads = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /**

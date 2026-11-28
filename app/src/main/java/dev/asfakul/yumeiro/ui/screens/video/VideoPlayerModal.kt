@@ -1239,6 +1239,62 @@ private fun VideoPlayerModalContent(
         exoPlayer.pause()
         closeNow()
     }
+
+    // R28-05: a single network link (Telegram with an account, a shared link) has no other source to fail over to.
+    // Before, it waited forever on "Reading video details…" while VLC played the same link. Now the player type
+    // rotates: reopen, software decoder (Auto), then another installed player, then a clear error.
+    if (onFatalError == null && isNetworkStream) LaunchedEffect(video.id) {
+        val done = mutableListOf<dev.asfakul.yumeiro.player.StartRotation.Step>()
+        while (true) {
+            val watch = dev.asfakul.yumeiro.player.StartWatch()
+            var started = false
+            while (true) {
+                delay(1_000L)
+                val v = watch.tick(
+                    firstFrame = dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value.firstFrame,
+                    failed = playerError != null,
+                    counting = exoPlayer.playWhenReady && !resolving,
+                    bufferedMs = exoPlayer.totalBufferedDuration,
+                )
+                if (v == dev.asfakul.yumeiro.player.StartWatch.Verdict.STARTED) { started = true; break }
+                if (v == dev.asfakul.yumeiro.player.StartWatch.Verdict.GIVE_UP) break
+            }
+            if (started) return@LaunchedEffect
+            val step = dev.asfakul.yumeiro.player.StartRotation.next(
+                done,
+                autoDecoder = dev.asfakul.yumeiro.player.VideoPrefs.decoder.value == dev.asfakul.yumeiro.player.VideoPrefs.Decoder.AUTO,
+                softwareAlready = dev.asfakul.yumeiro.stream.DecoderAuto.softwareFirst,
+                externalPlayerInstalled = dev.asfakul.yumeiro.player.ExternalPlayers.installed(context).isNotEmpty(),
+            )
+            done += step
+            android.util.Log.i("VideoPlayer", "R28-05 no picture in ${watch.waitedMs} ms → $step")
+            val pos = exoPlayer.currentPosition.coerceAtLeast(video.playbackPositionMs)
+            when (step) {
+                dev.asfakul.yumeiro.player.StartRotation.Step.REOPEN -> {
+                    showToast("Still loading — reopening the video")
+                    startResolved(StreamRepository.requestFor(video.uri) ?: originalRequest, pos)
+                }
+                dev.asfakul.yumeiro.player.StartRotation.Step.SOFTWARE_DECODER -> {
+                    dev.asfakul.yumeiro.stream.DecoderAuto.switchToSoftware()
+                    showToast(dev.asfakul.yumeiro.player.PlaybackRecovery.AUTO_SOFTWARE)
+                    if (pos > 0L) exoPlayer.seekTo(pos)
+                    exoPlayer.prepare(); exoPlayer.playWhenReady = true
+                }
+                dev.asfakul.yumeiro.player.StartRotation.Step.OTHER_PLAYER -> {
+                    showErrorCard(
+                        "This video is slow to start here",
+                        "Yumeiro's player got no picture. Another player on this phone may open it.",
+                        canRetry = true, action = "Play in another app" to { handOffExternal() },
+                    )
+                    return@LaunchedEffect
+                }
+                dev.asfakul.yumeiro.player.StartRotation.Step.GIVE_UP -> {
+                    showErrorCard("Couldn't start this video", "No picture arrived. Check your connection and retry.", canRetry = true)
+                    return@LaunchedEffect
+                }
+            }
+        }
+    }
     if (askPlayer) dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = { askPlayer = false; exoPlayer.play() },
         title = { Text(stringResource(R.string.play_with)) },
