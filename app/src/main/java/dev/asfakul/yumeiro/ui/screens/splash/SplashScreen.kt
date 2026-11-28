@@ -298,6 +298,10 @@ fun SplashScreen(
         leaving.runOnFrames(SplashTiming.LEAVE_MS)
         // The clip ends on an empty sky; wait for its last frame so the hand-over never cuts the leave short.
         if (playing && !video.failed) kotlinx.coroutines.withTimeoutOrNull(SplashLook.VIDEO_SLACK_MS) { video.done.await() }
+        // A slow decoder (low-RAM phones) can still be showing the mark here: the clip's surface fades out itself, so
+        // the logo is gone before Home takes over (B17), whatever frame the clip reached.
+        if (!video.done.isCompleted) video.fadeOut(SplashTiming.SKIP_LEAVE_MS)
+        video.hide()
         withFrameNanos { }
         finish.value()
     }
@@ -436,6 +440,22 @@ internal class SplashVideo {
     }
 
     fun stop() { runCatching { player?.pause() }; texture?.alpha = 0f; done.complete(Unit) }
+
+    /** The clip's surface goes from its alpha to clear over [ms] of frame time (the clip keeps decoding). */
+    suspend fun fadeOut(ms: Int) {
+        val tv = texture ?: return
+        val from = tv.alpha
+        val start = withFrameNanos { it }
+        while (true) {
+            val t = withFrameNanos { it }
+            val f = ((t - start) / 1_000_000.0 / ms).coerceIn(0.0, 1.0).toFloat()
+            tv.alpha = from * (1f - f)
+            if (f >= 1f) break
+        }
+    }
+
+    /** Nothing of the clip stays on screen after this (its last frame included), until the view is gone. */
+    fun hide() { texture?.alpha = 0f }
 
     fun release() {
         if (released) return
