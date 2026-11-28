@@ -45,6 +45,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.HighQuality
@@ -896,13 +898,18 @@ private fun TranslateSubtitlesCard(positionMs: () -> Long) {
     val engine = tl.engineFor(context, settings)
     val latin = dev.asfakul.yumeiro.subtitles.translate.Romanize.supports(settings.target)
     val busy = status is dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Status.Finding || status is dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Status.Translating
-    @Composable
-    fun Chip(label: String, on: Boolean, tag: String, click: () -> Unit) {
-        Text(
-            label, color = if (on) Color.Black else ink, fontSize = 12.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-            modifier = Modifier.clip(yuRound(16)).background(if (on) SpotifyGreen else ink.copy(alpha = 0.08f))
-                .clickable(enabled = !busy) { click() }.padding(horizontal = 12.dp, vertical = 7.dp).testTag(tag),
-        )
+    val aiCfg by dev.asfakul.yumeiro.intel.ai.AiSettings.config.collectAsState()
+    val personal by dev.asfakul.yumeiro.intel.ai.AiPersonal.prefs.collectAsState()
+    LaunchedEffect(Unit) { dev.asfakul.yumeiro.intel.ai.AiPersonal.get(context); dev.asfakul.yumeiro.intel.ai.AiSettings.get(context) }
+    // R28 item 25: the models this key can use, best first; unavailable ones (last probe failed) are left out.
+    val models = remember(aiCfg.preset, aiCfg.model, engine) {
+        if (engine != dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.AI) emptyList()
+        else {
+            val st = dev.asfakul.yumeiro.intel.ai.AiSettings.status.value
+            dev.asfakul.yumeiro.intel.ai.AiCatalog.rank(aiCfg.preset, dev.asfakul.yumeiro.intel.ai.AiSettings.cachedModels(context))
+                .filter { dev.asfakul.yumeiro.intel.ai.AiCatalog.kindOf(it) == dev.asfakul.yumeiro.intel.ai.AiModelKind.CHAT && st[it.id]?.ok != false }
+                .take(30)
+        }
     }
     Column(
         Modifier.fillMaxWidth().clip(yuRound(14)).background(ink.copy(alpha = 0.06f)).padding(12.dp).testTag("subtitle_translate_card"),
@@ -917,14 +924,26 @@ private fun TranslateSubtitlesCard(positionMs: () -> Long) {
             },
             color = ink.copy(alpha = 0.6f), fontSize = 11.sp,
         )
-        Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            tl.TARGETS.forEach { (code, name) -> Chip(name, settings.target == code, "subtitle_translate_lang_$code") { settings = settings.copy(target = code) } }
+        // R28 item 25: one labelled dropdown per choice instead of rows of chips.
+        PanelDropdown("Language", tl.TARGETS[settings.target] ?: settings.target, tl.TARGETS.toList(), settings.target,
+            "subtitle_translate_lang", enabled = !busy) { settings = settings.copy(target = it) }
+        if (latin) PanelDropdown("Style", settings.mode.label,
+            dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Mode.entries.map { it.code to it.label }, settings.mode.code,
+            "subtitle_translate_mode", enabled = !busy) { c -> settings = settings.copy(mode = dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Mode.of(c)) }
+        if (engines.size > 1) PanelDropdown("Engine", engine?.label ?: "", engines.map { it.code to it.label }, engine?.code,
+            "subtitle_translate_engine", enabled = !busy) { c -> settings = settings.copy(engine = dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.of(c)) }
+        if (models.size > 1) PanelDropdown("AI model", models.firstOrNull { it.id == aiCfg.model }?.name ?: aiCfg.model,
+            models.map { it.id to it.name }, aiCfg.model, "subtitle_translate_model", enabled = !busy) { id ->
+            dev.asfakul.yumeiro.intel.ai.AiSettings.setModel(context, id)
         }
-        if (latin) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Mode.entries.forEach { m -> Chip(m.label, settings.mode == m, "subtitle_translate_mode_${m.code}") { settings = settings.copy(mode = m) } }
-        }
-        if (engines.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            engines.forEach { e -> Chip(e.label, engine == e, "subtitle_translate_engine_${e.code}") { settings = settings.copy(engine = e) } }
+        if (engine == dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.AI) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(yuRound(10))
+                .clickable(enabled = !busy, role = androidx.compose.ui.semantics.Role.Switch) { dev.asfakul.yumeiro.intel.ai.AiPersonal.setKeepHonorifics(context, !personal.keepHonorifics) }
+                .padding(horizontal = 4.dp).testTag("subtitle_translate_honorifics"), verticalAlignment = Alignment.CenterVertically) {
+                Text("Keep honorifics (-san, senpai…)", color = ink, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                androidx.compose.material3.Switch(personal.keepHonorifics, null, enabled = !busy,
+                    colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = SpotifyGreen))
+            }
         }
         when (val st = status) {
             is dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Status.Finding -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -951,6 +970,36 @@ private fun TranslateSubtitlesCard(positionMs: () -> Long) {
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = Color.Black),
                 modifier = Modifier.testTag("subtitle_translate_start"),
             ) { Text(if (status is dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Status.Ready) "Make another" else "Translate") }
+        }
+    }
+}
+
+/** R28 item 25: a labelled dropdown row for the player panels (works with touch and the TV D-pad). */
+@Composable
+private fun PanelDropdown(label: String, value: String, options: List<Pair<String, String>>, selected: String?, tag: String, enabled: Boolean = true, onPick: (String) -> Unit) {
+    val ink = LocalPanelInk.current
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(10)).background(ink.copy(alpha = 0.08f))
+                .clickable(enabled = enabled, onClickLabel = "Choose $label") { open = true }
+                .padding(horizontal = 12.dp, vertical = 6.dp).testTag(tag),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, color = ink.copy(alpha = 0.65f), fontSize = 12.sp, modifier = Modifier.width(88.dp), maxLines = 1)
+            Text(value, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Icon(Icons.Default.ArrowDropDown, null, tint = ink.copy(alpha = 0.7f))
+        }
+        androidx.compose.material3.DropdownMenu(open, { open = false }, modifier = Modifier.heightIn(max = 320.dp).testTag("${tag}_menu")) {
+            options.forEach { (code, name) ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(name, fontWeight = if (code == selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1) },
+                    onClick = { open = false; onPick(code) },
+                    trailingIcon = { if (code == selected) Icon(Icons.Default.Check, "Selected", tint = SpotifyGreen) },
+                    modifier = Modifier.testTag("${tag}_$code"),
+                )
+            }
         }
     }
 }

@@ -8,6 +8,10 @@ package dev.asfakul.yumeiro
 import android.content.Context
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -159,6 +163,13 @@ class GroupR28SubTlDeviceTest {
         throw AssertionError("$what: playback did not keep going · $last · ${PlaybackDiagnostics.state.value}")
     }
 
+    private fun uiHas(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
+    private fun uiTap(tag: String) {
+        val n = rule.onAllNodesWithTag(tag, true).onFirst()
+        runCatching { n.performScrollTo() }
+        n.performClick(); rule.waitForIdle()
+    }
+
     private fun translate(target: String): SubtitleTranslate.Status {
         rule.runOnUiThread { SubtitleTranslate.start(ctx, player()?.currentPosition ?: 0L, SubtitleTranslate.Settings(target, SubtitleTranslate.Mode.NATIVE, SubtitleTranslate.Engine.AI)) }
         runCatching { rule.waitUntil(90_000) { SubtitleTranslate.status.value.let { it is SubtitleTranslate.Status.Ready || it is SubtitleTranslate.Status.Failed } } }
@@ -190,7 +201,23 @@ class GroupR28SubTlDeviceTest {
         rule.runOnUiThread { player()?.repeatMode = Player.REPEAT_MODE_ONE; player()?.playWhenReady = true }
         keepsPlaying("before translation")
 
-        val bn = translate("bn")
+        // R28 item 25: the redesigned card — language picked from its dropdown, started from the card itself.
+        val bn = if (uiHas("online_watch_subtitles")) {
+            uiTap("online_watch_subtitles")
+            rule.waitUntil(15_000) { uiHas("subtitle_translate_lang") }
+            FirstRun.shot("gr28_sub_translate_card")
+            uiTap("subtitle_translate_lang")
+            rule.waitUntil(10_000) { uiHas("subtitle_translate_lang_bn") }
+            FirstRun.shot("gr28_sub_translate_lang_menu")
+            uiTap("subtitle_translate_lang_bn")
+            rule.waitUntil(10_000) { !uiHas("subtitle_translate_lang_menu") }
+            uiTap("subtitle_translate_start")
+            runCatching { rule.waitUntil(90_000) { SubtitleTranslate.status.value.let { it is SubtitleTranslate.Status.Ready || it is SubtitleTranslate.Status.Failed } } }
+            FirstRun.shot("gr28_sub_translate_ready")
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            rule.waitForIdle()
+            SubtitleTranslate.status.value
+        } else translate("bn")
         log("GR28_SUB bn: $bn")
         assertTrue("Bengali translation finished: $bn", bn is SubtitleTranslate.Status.Ready)
         waitText("the Bengali track is on") { it?.contains("translated") == true }
