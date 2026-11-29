@@ -780,6 +780,16 @@ private fun MangaReaderChapter(
         onDispose { ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
     }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(100); runCatching { surface.requestFocus() } }
+    // R29 item 3: the menu shows for a moment when the chapter opens, then gets out of the way, so the first tap
+    // on a side turns the page instead of only closing the menu. The page takes the remote's focus again once it
+    // is on screen (the request above can come before the window has focus, and then a TV remote did nothing).
+    val hasPages = (pages?.size ?: 0) > 0
+    LaunchedEffect(hasPages) {
+        if (!hasPages) return@LaunchedEffect
+        runCatching { if (!surfaceFocused) surface.requestFocus() }
+        kotlinx.coroutines.delay(2_500)
+        if (chrome && !settingsOpen) { chrome = false; runCatching { surface.requestFocus() } }
+    }
 
     Box(
         Modifier.fillMaxSize().background(Color(rs.background.argb)).testTag("manga_reader")

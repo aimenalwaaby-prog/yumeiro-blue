@@ -184,6 +184,8 @@ class GroupR29ReaderDeviceTest {
 
     @Test fun c_tapZonesAndPageSlider() {
         mangaPrefs(vertical = false, paged = "ltr"); openManga("c")
+        // The menu shows when the chapter opens and hides by itself; then a side tap turns the page.
+        compose.waitUntil(8_000) { !shown("reader_back") }
         compose.onNodeWithTag("manga_reader", true).performTouchInput { click(Offset(width * 0.92f, height * 0.5f)) }
         compose.waitForIdle()
         val tapped = waitPage("Page 2"); log("R_C after right tap=${pageOnScreen()}")
@@ -260,6 +262,8 @@ exports.default = new Yu();
 """.trimIndent()
 
     private fun startNovel() = runBlocking {
+        // Chapters fetched ahead stay in memory for the whole process; each test starts without them.
+        dev.asfakul.yumeiro.sources.novel.NovelChapterCache.clear()
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
@@ -338,17 +342,22 @@ exports.default = new Yu();
         startNovel(); openNovel()
         val y0 = firstParaY() ?: error("first paragraph not shown")
         compose.onNodeWithTag("novel_more", true).performClick(); compose.waitForIdle()
-        compose.onNodeWithTag("novel_menu_autoscroll", true).performClick(); compose.waitForIdle()
-        compose.waitUntil(5_000) { shown("novel_auto_bar") }
-        SystemClock.sleep(3_000); compose.waitForIdle()
+        // Auto-scroll asks for every frame, so Compose is never idle while it runs: the test drives the clock
+        // by hand (3 s of frames) instead of waiting for an idle that cannot come.
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("novel_menu_autoscroll", true).performClick()
+        repeat(10) { compose.mainClock.advanceTimeByFrame() }
+        assertTrue("the auto-scroll bar did not show", shown("novel_auto_bar"))
+        compose.mainClock.advanceTimeBy(3_000)
         val y1 = firstParaY() ?: Float.NEGATIVE_INFINITY
         log("R_G y0=$y0 after 3 s=$y1")
         assertTrue("auto-scroll did not move the text ($y0 → $y1)", y1 < y0 - 30f)
-        repeat(3) { compose.onNodeWithTag("novel_as_faster", true).performClick() }; compose.waitForIdle()
+        repeat(3) { compose.onNodeWithTag("novel_as_faster", true).performClick(); repeat(3) { compose.mainClock.advanceTimeByFrame() } }
         val speed = compose.onNodeWithTag("novel_as_speed", true).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
         log("R_G speed label=$speed pref=${ctx.getSharedPreferences("novel_reader", 0).getInt("auto_speed", 0)}")
         assertEquals(6, ctx.getSharedPreferences("novel_reader", 0).getInt("auto_speed", 0))
-        compose.onNodeWithTag("novel_as_stop", true).performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("novel_as_stop", true).performClick(); repeat(10) { compose.mainClock.advanceTimeByFrame() }
+        compose.mainClock.autoAdvance = true; compose.waitForIdle()
         SystemClock.sleep(500)
         val s1 = topParaLabel(); val a = firstParaY(); SystemClock.sleep(1_500); compose.waitForIdle(); val b = firstParaY()
         FirstRun.shot("r29r_g")
