@@ -143,9 +143,15 @@ fun RedditScreen(onBack: () -> Unit) {
                 RedditFeed.page(context, sub, sort, settings.range, cursor, seen, settings.showPinned, adult)
             }
             if (gen != generation) return@launch // a newer refresh / another subreddit took over
+            // A next page that no longer follows the list (it moved on meanwhile) is dropped, and nothing already listed
+            // is added again: the list keys rows by post id, and a repeated id crashed the feed on TV
+            // (run 46259959031, tv-api34: "Key \"b1\" was already used" after a refresh).
+            if (!reset && cursor != after) return@launch
             loading = false
             r.onSuccess { pg ->
-                val shown = if (settings.mediaOnly) pg.posts.filter { it.media is Media.Clip || it.media is Media.Image || it.media is Media.Gallery } else pg.posts
+                val have = posts.mapTo(HashSet()) { it.id }
+                val shown = (if (settings.mediaOnly) pg.posts.filter { it.media is Media.Clip || it.media is Media.Image || it.media is Media.Gallery } else pg.posts)
+                    .filter { have.add(it.id) }
                 posts.addAll(shown)
                 // A refresh or another subreddit starts at its first post. Done after the posts are in: the list keeps
                 // the first visible item by key, so a jump made while it held only the loading row was undone
