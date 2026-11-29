@@ -1274,7 +1274,6 @@
     <string name="the_server_sent_unreadable_data">Server pora jay na emon deta pathiyechhe</string>
     <string name="this_extension_doesnt_support_that">Ei extension eti somorthon kore na</string>
     <string name="the_site_sent_a_broken_link">Saitti ei source-er jony bhanga lingk pathiyechhe — ony source cheshta korun</string>
-    <string name="extension_code_on_the_app_kept">%1$s-e extension-er kode somosya (ap chalu chhil)</string>
     <string name="theres_nothing_to_play_for_this">Ei taitele chalanor moto kichhu nei.</string>
     <string name="no_playable_sources_were_found">Chalano jay emon kono sources paoya jayni.</string>
     <string name="the_source_took_too_long_to">Source sara dite onek somoy niyechhe.</string>
@@ -1520,7 +1519,6 @@
     <string name="that_picture_is_over_60_mb">Chhobiti 60 MB-er beshi. Chhot ekti bechhe nin.</string>
     <string name="this_pictures_format_isnt_supported_here">Ei chhobir format ekhane somorthit noy. JPEG ba PNG cheshta korun.</string>
     <string name="that_picture_is_too_small_use">Chhobiti khub chhot. Ontot 64 × 64 px-er chhobi byobhar korun.</string>
-    <string name="profile_picture_import_bytes">Profile chhobi ana (%1$s, %2$s bait)</string>
     <string name="yumeiro_couldnt_read_that_picture_if">Yumeiro chhobiti porte pareni. Eti shudhu cloud thakle age phone download korun.</string>
     <string name="that_picture_is_too_large_to">Chhobiti ei phone kholar jony khub bor. Chhot ekti bechhe nin.</string>
     <string name="that_picture_couldnt_be_opened_the">Chhobiti khola jayni: failti nosht ba osompurn. Ony ekti kopi cheshta korun.</string>
@@ -3032,7 +3030,6 @@
     <string name="a_picture_of_yours_softly_blurred">Apnar ekti chhobi, halka jhapsa kora</string>
     <string name="this_pictures_format_isnt_supported_here_2">Ei chhobir format ekhane somorthit noy</string>
     <string name="try_a_jpeg_or_png">. JPEG ba PNG cheshta korun.</string>
-    <string name="backdrop_photo_import_bytes">Potbhumir chhobi ana (%1$s, %2$s bait)</string>
     <string name="tsuki_gold">Tsuki sonali</string>
     <string name="ao_blue">Ao nil</string>
     <string name="sakura_pink">Sakura golapi</string>
@@ -4406,4 +4403,7 @@
     <string name="video_audio">Video + odio</string>
     <string name="rising_artists">Uthti shilpi</string>
     <string name="smaller_channels">Chhot channel</string>
+    <string name="your_topic">Apnar bishoy</string>
+    <string name="open_named">%1$s khulun</string>
+    <string name="in_named_room">\"%1$s\"-e achhen</string>
     </resources>

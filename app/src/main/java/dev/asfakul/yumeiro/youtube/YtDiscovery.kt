@@ -95,7 +95,7 @@ object YtDiscovery {
         (input.topics.firstOrNull() ?: input.searches.firstOrNull() ?: rotate(if (m) MUSIC_POOL else VIDEO_POOL, input.rotation).firstOrNull())
             ?.let { add(YtFeed(YtFeed.Kind.RISING, it, it.replaceFirstChar { c -> c.titlecase(Locale.ROOT) }, if (m) tr(R.string.rising_artists, "Rising artists") else tr(R.string.smaller_channels, "Smaller channels"), m)) }
         // 3. Your topics, in your order.
-        input.topics.forEach { add(YtFeed(YtFeed.Kind.QUERY, it, it, "Your topic", m)) }
+        input.topics.forEach { add(YtFeed(YtFeed.Kind.QUERY, it, it, tr(R.string.your_topic, "Your topic"), m)) }
         // 4. Your newest searches (skipping ones that are already a topic).
         input.searches.take(4).forEach { if (out.size < input.maxFeeds) add(YtFeed(YtFeed.Kind.QUERY, it, it, tr(R.string.from_your_searches, "From your searches"), m)) }
         // 5. Live chart.

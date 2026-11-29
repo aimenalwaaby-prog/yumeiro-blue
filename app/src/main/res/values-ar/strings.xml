@@ -1274,7 +1274,6 @@
     <string name="the_server_sent_unreadable_data">أرسل الخادم بيانات غير قابلة للقراءة</string>
     <string name="this_extension_doesnt_support_that">هذه الإضافة لا تدعم ذلك</string>
     <string name="the_site_sent_a_broken_link">أرسل الموقع رابطًا معطوبًا لهذا المصدر — جرّب مصدرًا آخر</string>
-    <string name="extension_code_on_the_app_kept">شيفرة الإضافة في %1$s (استمر التطبيق في العمل)</string>
     <string name="theres_nothing_to_play_for_this">لا يوجد ما يُشغَّل لهذا العنوان.</string>
     <string name="no_playable_sources_were_found">لم يُعثر على مصادر قابلة للتشغيل.</string>
     <string name="the_source_took_too_long_to">استغرق المصدر وقتًا طويلًا للرد.</string>
@@ -1520,7 +1519,6 @@
     <string name="that_picture_is_over_60_mb">حجم هذه الصورة أكبر من 60 ميغابايت. اختر صورة أصغر.</string>
     <string name="this_pictures_format_isnt_supported_here">صيغة هذه الصورة غير مدعومة هنا. جرّب JPEG أو PNG.</string>
     <string name="that_picture_is_too_small_use">هذه الصورة صغيرة جدًا. استخدم صورة بحجم 64 × 64 بكسل على الأقل.</string>
-    <string name="profile_picture_import_bytes">استيراد صورة الملف الشخصي (%1$s، %2$s بايت)</string>
     <string name="yumeiro_couldnt_read_that_picture_if">تعذّر على Yumeiro قراءة تلك الصورة. إن كانت في السحابة فقط، فنزّلها إلى الهاتف أولًا.</string>
     <string name="that_picture_is_too_large_to">تلك الصورة أكبر من أن تُفتح على هذا الهاتف. اختر صورة أصغر.</string>
     <string name="that_picture_couldnt_be_opened_the">تعذّر فتح تلك الصورة: الملف تالف أو غير مكتمل. جرّب نسخة أخرى.</string>
@@ -3032,7 +3030,6 @@
     <string name="a_picture_of_yours_softly_blurred">صورة لك، مموّهة بلطف</string>
     <string name="this_pictures_format_isnt_supported_here_2">تنسيق هذه الصورة غير مدعوم هنا</string>
     <string name="try_a_jpeg_or_png">. جرّب JPEG أو PNG.</string>
-    <string name="backdrop_photo_import_bytes">استيراد صورة الخلفية (%1$s، %2$s بايت)</string>
     <string name="tsuki_gold">ذهبي Tsuki</string>
     <string name="ao_blue">أزرق Ao</string>
     <string name="sakura_pink">وردي Sakura</string>
@@ -4406,4 +4403,7 @@
     <string name="video_audio">فيديو + صوت</string>
     <string name="rising_artists">فنانون صاعدون</string>
     <string name="smaller_channels">قنوات أصغر</string>
+    <string name="your_topic">موضوعك</string>
+    <string name="open_named">افتح %1$s</string>
+    <string name="in_named_room">في \"%1$s\"</string>
 </resources>

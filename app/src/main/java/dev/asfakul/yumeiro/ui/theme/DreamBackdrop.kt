@@ -125,7 +125,7 @@ object BackdropSettings {
             if (!tmp.renameTo(photoFile(context))) { tmp.copyTo(photoFile(context), overwrite = true); tmp.delete() }
             null
         }.getOrElse { e ->
-            dev.asfakul.yumeiro.diagnostics.CrashLog.nonFatal(tr(R.string.backdrop_photo_import_bytes, "Backdrop photo import (%1\$s, %2\$s bytes)", type, size), e)
+            dev.asfakul.yumeiro.diagnostics.CrashLog.nonFatal("Backdrop photo import ($type, $size bytes)", e)
             when (e) {
                 is java.io.FileNotFoundException, is SecurityException -> tr(R.string.yumeiro_couldnt_read_that_picture_if, "Yumeiro couldn't read that picture. If it's only in the cloud, download it to the phone first.")
                 is OutOfMemoryError -> tr(R.string.that_picture_is_too_large_to, "That picture is too large to open on this phone. Pick a smaller one.")

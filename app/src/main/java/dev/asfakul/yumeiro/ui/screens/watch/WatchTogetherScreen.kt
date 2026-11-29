@@ -94,7 +94,7 @@ fun WatchTogetherScreen(onBack: () -> Unit) {
                 WatchTogether.Role.GUEST -> item("guest") {
                     Surface(shape = yuRound(18), color = GlassFill, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp)) {
-                            Text(if (status.connected) "In \"${status.roomName}\"" else tr(R.string.connecting_to, "Connecting to \"%1\$s\"…", status.roomName), color = TextPrimary, fontWeight = FontWeight.Bold)
+                            Text(if (status.connected) tr(R.string.in_named_room, "In \"%1\$s\"", status.roomName) else tr(R.string.connecting_to, "Connecting to \"%1\$s\"…", status.roomName), color = TextPrimary, fontWeight = FontWeight.Bold)
                             Text(status.state.title.ifBlank { tr(R.string.waiting_for_the_host_to_play, "Waiting for the host to play something") }, color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
                             status.message?.let { Text(it, color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp)) }
                             Text(stringResource(R.string.you_need_the_same_source_installed), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))

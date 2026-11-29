@@ -254,7 +254,7 @@ private fun NovelError(pluginId: String, title: String, error: String, testTag: 
     val p = NovelSources.plugin(pluginId)
     if (p != null && dev.asfakul.yumeiro.sources.novel.NovelSiteCheck.isSiteCheck(error)) {
         StateMessage(Icons.Default.ErrorOutline, title, dev.asfakul.yumeiro.sources.novel.NovelSiteCheck.message(p.name),
-            primary = "Open ${p.name}" to {
+            primary = tr(R.string.open_named, "Open %1\$s", p.name) to {
                 dev.asfakul.yumeiro.online.web.BrowserCheck.openSite(p.site.trimEnd('/') + "/") { ok -> if (ok) onRetry() }
             },
             secondary = tr(R.string.try_again, "Try again") to onRetry, suggestions = false, testTag = "${testTag}_check")

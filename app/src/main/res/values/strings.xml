@@ -1274,7 +1274,6 @@
     <string name="the_server_sent_unreadable_data">The server sent unreadable data</string>
     <string name="this_extension_doesnt_support_that">This extension doesn\'t support that</string>
     <string name="the_site_sent_a_broken_link">The site sent a broken link for this source — try another source</string>
-    <string name="extension_code_on_the_app_kept">Extension code on %1$s (the app kept running)</string>
     <string name="theres_nothing_to_play_for_this">There\'s nothing to play for this title.</string>
     <string name="no_playable_sources_were_found">No playable sources were found.</string>
     <string name="the_source_took_too_long_to">The source took too long to answer.</string>
@@ -1520,7 +1519,6 @@
     <string name="that_picture_is_over_60_mb">That picture is over 60 MB. Pick a smaller one.</string>
     <string name="this_pictures_format_isnt_supported_here">This picture\'s format isn\'t supported here. Try a JPEG or PNG.</string>
     <string name="that_picture_is_too_small_use">That picture is too small. Use one at least 64 × 64 px.</string>
-    <string name="profile_picture_import_bytes">Profile picture import (%1$s, %2$s bytes)</string>
     <string name="yumeiro_couldnt_read_that_picture_if">Yumeiro couldn\'t read that picture. If it\'s only in the cloud, download it to the phone first.</string>
     <string name="that_picture_is_too_large_to">That picture is too large to open on this phone. Pick a smaller one.</string>
     <string name="that_picture_couldnt_be_opened_the">That picture couldn\'t be opened: the file is damaged or incomplete. Try another copy.</string>
@@ -3032,7 +3030,6 @@
     <string name="a_picture_of_yours_softly_blurred">A picture of yours, softly blurred</string>
     <string name="this_pictures_format_isnt_supported_here_2">This picture\'s format isn\'t supported here</string>
     <string name="try_a_jpeg_or_png">. Try a JPEG or PNG.</string>
-    <string name="backdrop_photo_import_bytes">Backdrop photo import (%1$s, %2$s bytes)</string>
     <string name="tsuki_gold">Tsuki gold</string>
     <string name="ao_blue">Ao blue</string>
     <string name="sakura_pink">Sakura pink</string>
@@ -4405,4 +4402,7 @@
     <string name="video_audio">Video + audio</string>
     <string name="rising_artists">Rising artists</string>
     <string name="smaller_channels">Smaller channels</string>
+    <string name="your_topic">Your topic</string>
+    <string name="open_named">Open %1$s</string>
+    <string name="in_named_room">In \"%1$s\"</string>
 </resources>

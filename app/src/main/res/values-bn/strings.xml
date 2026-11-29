@@ -1274,7 +1274,6 @@
     <string name="the_server_sent_unreadable_data">সার্ভার পড়া যায় না এমন ডেটা পাঠিয়েছে</string>
     <string name="this_extension_doesnt_support_that">এই এক্সটেনশন এটি সমর্থন করে না</string>
     <string name="the_site_sent_a_broken_link">সাইটটি এই সোর্সের জন্য ভাঙা লিংক পাঠিয়েছে — অন্য সোর্স চেষ্টা করুন</string>
-    <string name="extension_code_on_the_app_kept">%1$s-এ এক্সটেনশনের কোডে সমস্যা (অ্যাপ চালু ছিল)</string>
     <string name="theres_nothing_to_play_for_this">এই টাইটেলে চালানোর মতো কিছু নেই।</string>
     <string name="no_playable_sources_were_found">চালানো যায় এমন কোনো সোর্স পাওয়া যায়নি।</string>
     <string name="the_source_took_too_long_to">সোর্স সাড়া দিতে অনেক সময় নিয়েছে।</string>
@@ -1520,7 +1519,6 @@
     <string name="that_picture_is_over_60_mb">ছবিটি 60 MB-এর বেশি। ছোট একটি বেছে নিন।</string>
     <string name="this_pictures_format_isnt_supported_here">এই ছবির ফরম্যাট এখানে সমর্থিত নয়। JPEG বা PNG চেষ্টা করুন।</string>
     <string name="that_picture_is_too_small_use">ছবিটি খুব ছোট। অন্তত 64 × 64 px-এর ছবি ব্যবহার করুন।</string>
-    <string name="profile_picture_import_bytes">প্রোফাইল ছবি আনা (%1$s, %2$s বাইট)</string>
     <string name="yumeiro_couldnt_read_that_picture_if">Yumeiro ছবিটি পড়তে পারেনি। এটি শুধু ক্লাউডে থাকলে আগে ফোনে ডাউনলোড করুন।</string>
     <string name="that_picture_is_too_large_to">ছবিটি এই ফোনে খোলার জন্য খুব বড়। ছোট একটি বেছে নিন।</string>
     <string name="that_picture_couldnt_be_opened_the">ছবিটি খোলা যায়নি: ফাইলটি নষ্ট বা অসম্পূর্ণ। অন্য একটি কপি চেষ্টা করুন।</string>
@@ -3032,7 +3030,6 @@
     <string name="a_picture_of_yours_softly_blurred">আপনার একটি ছবি, হালকা ঝাপসা করা</string>
     <string name="this_pictures_format_isnt_supported_here_2">এই ছবির ফরম্যাট এখানে সমর্থিত নয়</string>
     <string name="try_a_jpeg_or_png">। JPEG বা PNG চেষ্টা করুন।</string>
-    <string name="backdrop_photo_import_bytes">পটভূমির ছবি আনা (%1$s, %2$s বাইট)</string>
     <string name="tsuki_gold">ৎসুকি সোনালি</string>
     <string name="ao_blue">আও নীল</string>
     <string name="sakura_pink">সাকুরা গোলাপি</string>
@@ -4406,4 +4403,7 @@
     <string name="video_audio">ভিডিও + অডিও</string>
     <string name="rising_artists">উঠতি শিল্পী</string>
     <string name="smaller_channels">ছোট চ্যানেল</string>
+    <string name="your_topic">আপনার বিষয়</string>
+    <string name="open_named">%1$s খুলুন</string>
+    <string name="in_named_room">\"%1$s\"-এ আছেন</string>
 </resources>

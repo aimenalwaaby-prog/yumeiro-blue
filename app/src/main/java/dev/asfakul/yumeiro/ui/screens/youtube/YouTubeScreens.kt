@@ -327,7 +327,7 @@ private fun YtBrowse(
         val local = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { dev.asfakul.yumeiro.ui.components.SearchSuggest.rank(
             query,
             dev.asfakul.yumeiro.ui.components.RecentSearches.asSuggestions(context, recentScope) +
-                topicsNow.map { dev.asfakul.yumeiro.ui.components.Suggestion(it, SuggestionKind.RECENT, "Your topic") } +
+                topicsNow.map { dev.asfakul.yumeiro.ui.components.Suggestion(it, SuggestionKind.RECENT, tr(R.string.your_topic, "Your topic")) } +
                 mineNow.take(80).map { dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.YOUTUBE, if (music) tr(R.string.listened, "Listened") else tr(R.string.watched, "Watched")) },
             limit = 3,
         ) }
@@ -438,9 +438,9 @@ private fun YtBrowse(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.testTag("youtube_chips"),
         ) {
-            item("c_for_you") { YtChip("For you", chip == FOR_YOU, modifier = Modifier.testTag("youtube_chip_for_you")) { chip = FOR_YOU } }
+            item("c_for_you") { YtChip(tr(R.string.for_you_2, "For you"), chip == FOR_YOU, modifier = Modifier.testTag("youtube_chip_for_you")) { chip = FOR_YOU } }
             itemsIndexed(feeds, key = { _, f -> "c_${f.id}" }) { _, f ->
-                val topic = f.overline == "Your topic"
+                val topic = f.overline == tr(R.string.your_topic, "Your topic")
                 YtChip(
                     f.title.take(28), chip == f.id,
                     onLongClick = if (topic) ({ unpin(f.title) }) else null,
