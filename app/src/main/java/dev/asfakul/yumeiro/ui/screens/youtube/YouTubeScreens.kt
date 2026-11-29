@@ -444,6 +444,7 @@ private fun YtBrowse(
                 YtChip(
                     f.title.take(28), chip == f.id,
                     onLongClick = if (topic) ({ unpin(f.title) }) else null,
+                    modifier = Modifier.testTag("youtube_chip_" + f.kind.name.lowercase()),
                 ) { chip = f.id; openFeed(f) }
             }
             item("c_add") { YtChip("Topic", false, leading = Icons.Default.Add, modifier = Modifier.testTag("youtube_add_topic")) { addingTopic = true } }
