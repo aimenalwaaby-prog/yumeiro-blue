@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- F2: counted text. Every language gives its own forms (Arabic has six, Bangla two). -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <plurals name="vault_sources">
         <item quantity="one">%d source</item>
         <item quantity="other">%d sources</item>

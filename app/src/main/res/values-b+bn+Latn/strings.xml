@@ -84,7 +84,7 @@
     <string name="view">Dekhun</string>
     <string name="yumix_mix">Yumix yumix</string>
     <string name="change_extension">Extension bodlan</string>
-    <string name="if_you_like">"apnar bhalo lagle "</string>
+    <string name="if_you_like">"Apnar bhalo lagle "</string>
     <string name="nothing_similar_listed_yet_pick_another">Er moto ekhono kichhu nei. Ony ekti taitel bechhe nin.</string>
     <string name="yumeiro_cloud_didnt_answer">Yumeiro Cloud sara deyni.</string>
     <string name="nothing_listed_here_yet">Ekhane ekhono kichhu nei.</string>
@@ -301,7 +301,7 @@
     <string name="online_subtitles">Online subtitle</string>
     <string name="movie_or_episode_name">Sinema ba episode-er nam</string>
     <string name="no_subtitles_found_try_a_shorter">Kono subtitle paoya jayni. Chhot taitel ba ony bhasha diye cheshta korun.</string>
-    <string name="exact_match">"hubhu mil · "</string>
+    <string name="exact_match">"Hubhu mil · "</string>
     <string name="dynamic_range_compressor">Dynamic renj compressor</string>
     <string name="loud_protect_your_hearing">Jore: apnar shrobonoshokti roksha korun</string>
     <string name="resumed_at">%1$s theke abar shuru</string>
@@ -1308,8 +1308,8 @@
     <string name="the_telegram_engine_download_was_damaged">Telegram injiner download nosht hoyechhil, tai muchhe fela hoyechhe. Abar cheshta korun.</string>
     <string name="the_telegram_engine_cant_run_on">Ei device Telegram injin cholte pare na.</string>
     <string name="couldnt_download_the_telegram_engine_check">Telegram injin download kora jayni. Songjog dekhe abar cheshta korun.</string>
-    <string name="this_opens_a_telegram_bots_mini">"eti Telegram aper motoi Yumeiro-r bhetre ekti Telegram bot-er mini ap khole. "</string>
-    <string name="the_bot_is_run_by_a">"bot-ti tritiy poksh chalay, Yumeiro ba DiskWala noy. Telegram eke apnar Telegram nam, "</string>
+    <string name="this_opens_a_telegram_bots_mini">"Eti Telegram aper motoi Yumeiro-r bhetre ekti Telegram bot-er mini ap khole. "</string>
+    <string name="the_bot_is_run_by_a">"Bot-ti tritiy poksh chalay, Yumeiro ba DiskWala noy. Telegram eke apnar Telegram nam, "</string>
     <string name="that_phone_number_isnt_valid_include">Fon number-ti sothik noy. Desher kodosoh likhun, jemon +880…</string>
     <string name="type_the_code_telegram_sent_you">Telegram je kod pathiyechhe ta likhun.</string>
     <string name="type_your_telegram_password_two_step">Apnar Telegram password likhun (tu-step verification).</string>
@@ -1337,7 +1337,7 @@
     <string name="waiting_for_the_sites_timer">Saiter timer jony opeksha</string>
     <string name="opening_the_real_link">Asol lingk khola hochchhe</string>
     <string name="tap_on_the_page_to_continue">Chaliye jete peje “%1$s” tap korun</string>
-    <string name="opening_the_real_link_step">"asol lingk khola hochchhe · dhap "</string>
+    <string name="opening_the_real_link_step">"Asol lingk khola hochchhe · dhap "</string>
     <string name="verified_yumeiro_reuses_this_pass_until">Jachai hoyechhe. Sait abar na chaoya poryont Yumeiro ei onumti byobhar korbe.</string>
     <string name="waiting_for_you_to_tap_the">Apni saiter jachaiye tap korar opekshay.</string>
     <string name="you_closed_the_check_it_wont">Apni jachai bondh korechhen. %1$s eti nije theke khulbe na.</string>
@@ -1348,7 +1348,7 @@
     <string name="s_firewall_refused_this_source_so">%1$s-er firewall ei source protyakhyan korechhe, tai Yumeiro eti bad diyechhe. VPN ba custom DNS bondh korle kaj hote pare.</string>
     <string name="type_channel_or_a_t_me">\@channel ba ekti t.me lingk likhun. Website jog hoy website peje.</string>
     <string name="thats_a_telegram_channel_add_it">Eti ekti Telegram channel. Telegram peje jog korun.</string>
-    <string name="thats_a_private_chat_or_invite">"eti ekti byoktigot chat ba amontron lingk. Shudhu sodosyorai eti dekhte paren, tai eti shudhu apnar nijer "</string>
+    <string name="thats_a_private_chat_or_invite">"Eti ekti byoktigot chat ba amontron lingk. Shudhu sodosyorai eti dekhte paren, tai eti shudhu apnar nijer "</string>
     <string name="that_doesnt_look_like_a_web">Eti oyeb thikanar moto dekhachchhe na</string>
     <string name="a_website_copy_needs_a_web">Website-er kopir jony ekti oyeb thikana lagbe</string>
     <string name="this_page_makes_the_file_itself">Ei pej nijei failti toiri kore, tai ekhane songrokshon kora jabe na. Songrokshon korte pejti apnar braujare khulun.</string>
@@ -1404,7 +1404,7 @@
     <string name="skystream_plugin_sky">SkyStream plugin (.sky)</string>
     <string name="nuvio_scrapers_repository">Nuvio scraper ripojitri</string>
     <string name="vega_providers_repository">Vega provider ripojitri</string>
-    <string name="couldnt_open_that_link">"lingkoti khola jayni: "</string>
+    <string name="couldnt_open_that_link">"Lingkoti khola jayni: "</string>
     <string name="yumeiro_couldnt_find_an_extension_repository">Oi lingke Yumeiro kono extension, ripojitri, ad-on ba server khuje payni</string>
     <string name="javascript_repository_added_sources">JavaScript ripojitri jog hoyechhe (%1$sti sources)</string>
     <string name="this_source_took_too_long_and">Ei source onek somoy nichchhil, tai thamano hoyechhe</string>
@@ -1725,7 +1725,7 @@
     <string name="install_or_turn_on_an_extension">Age ekti extension install ba chalu korun.</string>
     <string name="couldnt_search">%1$s khujote pareni</string>
     <string name="no_results_for">“%1$s”-er kono folafol nei</string>
-    <string name="couldnt_search_2">"khoja jayni: "</string>
+    <string name="couldnt_search_2">"Khoja jayni: "</string>
     <string name="nothing_came_back_from_this_extension">Ei extension theke kichhui aseni</string>
     <string name="no_extensions_yet">Ekhono kono extension nei</string>
     <string name="all_extensions_off">Sob extension bondh</string>
@@ -1875,12 +1875,12 @@
     <string name="saved_for_this_show_other_videos">Ei sho-er jony songrokshit; ony video-gulo mul settings rakhe</string>
     <string name="changes_apply_to_all_videos">Poriborton sob video-te projojy</string>
     <string name="picture_controls">Chhobir niyontron</string>
-    <string name="how_many_times_the_anime4k_pass">"protiti frame Anime4K kotbar cholbe. Beshi bar chalale rekha aro porishkar o tikshn hoy, kintu GPU-r shokti beshi lage "</string>
+    <string name="how_many_times_the_anime4k_pass">"Protiti frame Anime4K kotbar cholbe. Beshi bar chalale rekha aro porishkar o tikshn hoy, kintu GPU-r shokti beshi lage "</string>
     <string name="paused_while_the_device_is_hot">Device gorom thakay thamano achhe.</string>
     <string name="this_device_runs_now_to_keep">Playback mosrin rakhte ei device ekhon %1$s chalachchhe.</string>
     <string name="how_strong_an_edge_must_be">"Anime4K kono kinara chhoyar age seti kotta joralo hote hobe. Kom dile halka rekhao (ar beshi noyejo) tikshn hoy; beshi dile shudhu "</string>
-    <string name="how_far_a_sharpened_pixel_may">"tikshn kora pixel tar pashergulo chhariye kotdur jete pare. Kom dile abha chhara porishkar thake; beshi dile rekha aro dharalo hoy "</string>
-    <string name="adds_fine_film_grain_after_the">"filter pore sukshm film grain jog kore. Ektu grain ondhokar drishye banding lukay ebong beshi tikshn korake dekhay "</string>
+    <string name="how_far_a_sharpened_pixel_may">"Tikshn kora pixel tar pashergulo chhariye kotdur jete pare. Kom dile abha chhara porishkar thake; beshi dile rekha aro dharalo hoy "</string>
+    <string name="adds_fine_film_grain_after_the">"Filter pore sukshm film grain jog kore. Ektu grain ondhokar drishye banding lukay ebong beshi tikshn korake dekhay "</string>
     <string name="captions_on">Caption chalu</string>
     <string name="captions_off">Caption bondh</string>
     <string name="switch_between_1x_and_2x">1x o 2x-er modhye bodlan</string>
@@ -1999,7 +1999,7 @@
     <string name="selected_subtitle_track">Bachhai kora subtitle track</string>
     <string name="subtitles_turned_off">Subtitle bondh kora hoyechhe</string>
     <string name="system_dns">System DNS</string>
-    <string name="every_source_for_this_video_refused">"ei video-r sob source playback protyakhyan korechhe (%1$s). Yumeiro agei protiti lingk braujar, sait o player "</string>
+    <string name="every_source_for_this_video_refused">"Ei video-r sob source playback protyakhyan korechhe (%1$s). Yumeiro agei protiti lingk braujar, sait o player "</string>
     <string name="kept_until_you_delete_it_the">Apni na mochha poryont rakha thake. Timer eti kokhno chhoy na.</string>
     <string name="stays_until_you_delete_it_pick">Apni na mochha poryont thake. Nije theke porishkar korte ekti timer bechhe nin.</string>
     <string name="hide_details">Bistarit lukan</string>
@@ -2189,11 +2189,11 @@
     <string name="blocked_for_yumeiro_android_wont_ask">Yumeiro-r jony %1$s block kora. Android ar jijnes korbe na; Android setting onumti din</string>
     <string name="yumeiro_is_free_keeping_it_alive">Yumeiro fri. Kintu eke chalu rakha fri noy.</string>
     <string name="donating_is_never_required_yumeiro_stays">Onudan kokhnoi badhyotamulok noy. Apni din ba na din, Yumeiro sobar jony fri thakbe, bijnapon o tracking chhara.</string>
-    <string name="we_all_spend_a_little_on">"dinta ektu bhalo kore emon jinise amra sobai olp khoroch kori: ek kap kofi, ektu nashta, arekta subscription. "</string>
+    <string name="we_all_spend_a_little_on">"Dinta ektu bhalo kore emon jinise amra sobai olp khoroch kori: ek kap kofi, ektu nashta, arekta subscription. "</string>
     <string name="if_yumeiro_has_given_you_a">Yumeiro jodi apnake ekta bhalo sondhya, barbar shonar moto ekta gan ba aro ekta episode diye thake, tobe hoyto ek kap kofi taro prapy.</string>
-    <string name="your_support_keeps_the_community_alive">"apnar somorthon community-ke bachiye rakhe, amader developer-ke utsah dey ar notun fichar aste thake. "</string>
+    <string name="your_support_keeps_the_community_alive">"Apnar somorthon community-ke bachiye rakhe, amader developer-ke utsah dey ar notun fichar aste thake. "</string>
     <string name="cant_donate_a_star_on_github">Onudan dite parchhen na? GitHub-e ekta star dite kichhui lage na, kintu er muly onek. Ekhane thakar ar Yumeiro-ke bhalobasar jony dhonyobad.</string>
-    <string name="donating_is_never_required_and_yumeiro">"onudan kokhnoi badhyotamulok noy, ar Yumeiro sobosomoy bijnapon chhara fri thakbe. Tobe eti ekhono toiri hochchhe, "</string>
+    <string name="donating_is_never_required_and_yumeiro">"Onudan kokhnoi badhyotamulok noy, ar Yumeiro sobosomoy bijnapon chhara fri thakbe. Tobe eti ekhono toiri hochchhe, "</string>
     <string name="a_star_costs_nothing_helps_more">Ekta star kichhui lage na, ete aro manush Yumeiro khuje pay ar amader developer jante paren rat jaga sarthok.</string>
     <string name="add_yumix_sources">Yumix sources jog korun</string>
     <string name="install_extensions_for_anime_movies_and">Anime, sinema o sho-er extension install korun. Egulo Video → Yumix-e dekha jabe.</string>
@@ -2272,7 +2272,7 @@
     <string name="from_my_telegram_org">My.telegram.org theke</string>
     <string name="telegram_asks_every_app_for_its">"Telegram protiti aper kachhe nijosb ki chay. Ek minute apnarta nin: my.telegram.org-e sain in korun, khulun "</string>
     <string name="api_development_tools_create_an_app">\"API development tools\", ekti ap toiri korun (jekono nam), taropor App api_id o App api_hash ekhane kopi korun.</string>
-    <string name="the_hash_is_kept_encrypted_on">"hash-ti ei phone encrypted kore rakha hoy ebong Telegram chhara kothao jay na. Notun ki songrokshon korle "</string>
+    <string name="the_hash_is_kept_encrypted_on">"Hash-ti ei phone encrypted kore rakha hoy ebong Telegram chhara kothao jay na. Notun ki songrokshon korle "</string>
     <string name="no_video_posts_match_in">\@%2$s-e \"%1$s\"-er sathe kono video post meleni.</string>
     <string name="no_video_posts_in_the_latest">\@%1$s-er samprotik post kono video post nei.</string>
     <string name="try_older_posts">" purno post dekhe nin."</string>
@@ -2565,7 +2565,7 @@
     <string name="some_sources_block_whole_regions_dns">Kichhu sources puro onchol block kore; DNS ta thik korte pare na — VPN pare.</string>
     <string name="only_when_system_dns_fails">Shudhu system DNS byorth hole</string>
     <string name="check_that_the_selected_resolver_answers">Bachhai kora rijolbhar ei network sara dey kina dekhun.</string>
-    <string name="this_only_changes_name_lookups_it">"eti shudhu nam khoja bodlay — eti VPN noy ebong apnar IP thikana ba onchol bodlay na. "</string>
+    <string name="this_only_changes_name_lookups_it">"Eti shudhu nam khoja bodlay — eti VPN noy ebong apnar IP thikana ba onchol bodlay na. "</string>
     <string name="cloudflare_dns_1_1_1_1">"Cloudflare DNS (1.1.1.1) fri ebong Cloudflare WARP theke alada; kono account ba subscription lage na. "</string>
     <string name="for_the_whole_device_use_androids">Puro device-er jony Android-er Settings → Network → Private DNS byobhar korun.</string>
     <string name="ask_before_each_download">Protiti download-er age jijnes korun</string>
@@ -2765,7 +2765,7 @@
     <string name="backups_on_this_phone">Ei phone-r backup</string>
     <string name="tap_one_to_see_whats_inside">Bhetre ki achhe dekhte o firiye ante ektite tap korun</string>
     <string name="automatic_backups">Sboyongkriy backup</string>
-    <string name="last_one">"sorbosheshti: "</string>
+    <string name="last_one">"Sorbosheshti: "</string>
     <string name="back_up_automatically">Sboyongkriybhabe byakap nin</string>
     <string name="only_when_something_changed_while_the">Shudhu kichhu bodlale, fon olos thakar somoy</string>
     <string name="saved_pages_and_cache">Songrokshit pej o kyash</string>
@@ -2778,7 +2778,7 @@
     <string name="cookies_cleared">Kuki muchhe fela hoyechhe</string>
     <string name="erase_everything_2">Sobkichhu muchhe felun</string>
     <string name="like_a_fresh_install_backups_in">Notun kore install-er moto. Download › Yumeiro-te thaka backup theke jabe</string>
-    <string name="never_in_a_backup_downloaded_videos">"kokhno backup thake na: downloaded kora video, account-er sain-in (egulo ei phone aboddh) ebong ap lok. "</string>
+    <string name="never_in_a_backup_downloaded_videos">"Kokhno backup thake na: downloaded kora video, account-er sain-in (egulo ei phone aboddh) ebong ap lok. "</string>
     <string name="extensions_are_saved_as_a_list">Extension ekti talika hisebe songrokshit hoy ebong firiye anar por nij nij ripojitri theke abar download hoy.</string>
     <string name="saving_a_backup_first">Age ekti backup songrokshon hochchhe</string>
     <string name="download_them_again_recommended">Abar download korun (prostabit)</string>
@@ -2884,7 +2884,7 @@
     <string name="show_embedded_or_loaded_subtitles_automatically">Bhidior bhetrer ba lod kora subtitle nije theke dekhan (CC)</string>
     <string name="background_play">Background chalano</string>
     <string name="keep_videos_playing_with_the_screen">Screen bondh thakle ba ony ape thakleo video cholte thakbe, notification niyontronosoh. Bondh: ap chharle video theme jay</string>
-    <string name="volume_boost_up_to_200">Volume 200 % poryont baran</string>
+    <string name="volume_boost_up_to_200" formatted="false">Volume 200 % poryont baran</string>
     <string name="swipe_up_past_full_volume_to">Kom shobder video jore korte purn volume chhariye opre swipe korun. Protiti video-te eti reset hoy. Joralo shobd apnar shrobonoshokti o chhot speaker kshoti korte pare</string>
     <string name="hide_guide">Gaid lukan</string>
     <string name="show_guide">Gaid dekhan</string>
@@ -2916,7 +2916,7 @@
     <string name="web_pages_couldnt_be_set_to">Oyeb peje proxy set kora jayni; segulo sorasri jay.</string>
     <string name="setting_up_web_pages">Oyeb pej set ap hochchhe…</string>
     <string name="proxy_turned_off">Proxy bondh kora hoyechhe.</string>
-    <string name="not_covered_torrent_peers_and_dns">"er aotay nei: torrent piyar ebong DNS-over-TLS / sadharon DNS khoja (proxy chalu thakle saitgulo proxy khoje). "</string>
+    <string name="not_covered_torrent_peers_and_dns">"Er aotay nei: torrent piyar ebong DNS-over-TLS / sadharon DNS khoja (proxy chalu thakle saitgulo proxy khoje). "</string>
     <string name="your_proxy_sees_which_sites_you">Apni kon sait kholen apnar proxy ta dekhte pay; bishbost ekti byobhar korun.</string>
     <string name="opensubtitles_api_key">OpenSubtitles API ki</string>
     <string name="subdl_api_key">SubDL API ki</string>
@@ -2978,7 +2978,7 @@
     <string name="tv_layout_puts_a_rail_on">Tibhi leaute ba dike ekti rel thake ebong eti remote-er jony toiri. \"sboyongkriy\" tibhite etii bechhe ney</string>
     <string name="home_music_videos_and_library">Hom, miujik, Video o Library</string>
     <string name="mobile_data">Mobile deta</string>
-    <string name="your_own_files_and_home_servers">"apnar nijer fail o hom server thik jemon rakha temoni chole: lossless lossless thake, ar fon somorthon korle Atmos phone-r decoder jay. "</string>
+    <string name="your_own_files_and_home_servers">"Apnar nijer fail o hom server thik jemon rakha temoni chole: lossless lossless thake, ar fon somorthon korle Atmos phone-r decoder jay. "</string>
     <string name="youtube_music_streams_reach_about_256">YouTube Music-er stream pray 256 kbps AAC ba 160 kbps Opus poryont jay, tai sekhane uchu stor mane setir deoya sera man.</string>
     <string name="magnet_and_torrent_links_play_in">Magnet o .torrent lingk Yumeiro-te chole. Nicher TorrServer shudhu bikolp hisebe.</string>
     <string name="play_magnet_and_torrent_links_in">Magnet o .torrent lingk Yumeiro-te chalan, TorrServer lage na.</string>
@@ -3171,13 +3171,13 @@
     <string name="chrome_android">Chrome (Android)</string>
     <string name="chrome_desktop">Chrome (Desktop)</string>
     <string name="safari_iphone">Safari (iPhone)</string>
-    <string name="this_is_a_short_link_open">"eti ekti chhot lingk. Pej braujare khulun: Yumeiro er modhy diye jay "</string>
+    <string name="this_is_a_short_link_open">"Eti ekti chhot lingk. Pej braujare khulun: Yumeiro er modhy diye jay "</string>
     <string name="this_is_a_short_link">Eti ekti chhot lingk</string>
     <string name="the_site_asks_for_a_check">Sait ekti jachai chaichhe</string>
     <string name="open_the_links_page_to_finish">Shesh korte lingker pej khulun</string>
     <string name="terabox_only_gives_the_full_video">"TeraBox shudhu sain-in kora account-ke puro video dey; na thakle 30 second-er preview chole, "</string>
-    <string name="youre_signed_in_to_terabox_but">"apni TeraBox-e sain in korechhen, tobuo eti ei failer shudhu 30 second-er preview dichchhe, "</string>
-    <string name="terabox_wants_you_to_confirm_youre">"ei failti dekhanor age TeraBox nishchit hote chay je apni ekojon manush. "</string>
+    <string name="youre_signed_in_to_terabox_but">"Apni TeraBox-e sain in korechhen, tobuo eti ei failer shudhu 30 second-er preview dichchhe, "</string>
+    <string name="terabox_wants_you_to_confirm_youre">"Ei failti dekhanor age TeraBox nishchit hote chay je apni ekojon manush. "</string>
     <string name="do_teraboxs_check_on_this_page">Ei peje TeraBox-er jachai somponn korun, taropor fire giye lingkoti abar chalan.</string>
     <string name="not_a_terabox_share_link">Eti TeraBox share lingk noy</string>
     <string name="terabox_page_didnt_load">TeraBox pej lod hoyni</string>
@@ -3196,10 +3196,10 @@
     <string name="audio_file_stream">Odio fail / stream</string>
     <string name="web_page">Oyeb pej</string>
     <string name="aac_adts">AAC (ADTS)</string>
-    <string name="this_site_checks_visitors_before_it">"ei sait pej dekhanor age dorshonarthider jachai kore. Pej braujare khulun: "</string>
+    <string name="this_site_checks_visitors_before_it">"Ei sait pej dekhanor age dorshonarthider jachai kore. Pej braujare khulun: "</string>
     <string name="torrent_cant_play">Torrent chalano jachchhe na</string>
     <string name="the_torrent_didnt_start">Torrent shuru hoyni.</string>
-    <string name="torrents_play_in_yumeiro_once_you">"built-in Torrent injin chalu korlei Yumeiro-te Torrent cholbe, ekhan theke: "</string>
+    <string name="torrents_play_in_yumeiro_once_you">"Built-in Torrent injin chalu korlei Yumeiro-te Torrent cholbe, ekhan theke: "</string>
     <string name="settings_video_quality_playback_torrent_streamin">"Settings › Video-r man o playback › Torrent streaming (Torrent share korar mane ki, ta age bujhiye dey). Sekhane ekti TorrServer thikanao jog korte paren, "</string>
     <string name="telegram_post_cant_play">Telegram post chalano jachchhe na</string>
     <string name="sign_in_to_telegram_to_play">Eti chalate Telegram-e sain in korun</string>
@@ -3269,7 +3269,7 @@
     <string name="no_peers_found_for_this_torrent">Ei torrent-er kono piyar paoya jayni. Hoyto ei muhurte kono seeder nei.</string>
     <string name="peers_were_found_but_didnt_send">Piyar paoya gechhe, kintu tara somoyomto torrent-er fail talika pathayni.</string>
     <string name="simkl_answered_http">Simkl HTTP %1$s uttor diyechhe</string>
-    <string name="your_chosen_folder">"apnar bachhai kora folder: "</string>
+    <string name="your_chosen_folder">"Apnar bachhai kora folder: "</string>
     <string name="phone_storage_download_yumeiro_backups">Phone-r storej › Download › Yumeiro › Backups</string>
     <string name="app_storage_removed_if_you_uninstall">Aper storej (uninstall korle muchhe jay). Download backup rakhte storejer onumti din</string>
     <string name="extensions_are_downloading_again_from_their">" Extension-gulo nij nij sources theke abar download hochchhe."</string>
@@ -3343,7 +3343,7 @@
     <string name="the_server_cant_jump_to_that">Server oi obosthane jete pare na. Shuru theke abar cheshta korun ba ony source cheshta korun.%1$s</string>
     <string name="the_player_stopped_unexpectedly_retry_if">Player hothat theme gechhe. Abar cheshta korun; barbar hole ony man ba source cheshta korun.%1$s</string>
     <string name="unsupported_video_format">Osomorthit video format</string>
-    <string name="this_devices_hardware_decoders_could_not">"ei device-er hardware decoder failti chalate pareni, othba media stream-ti nosht. "</string>
+    <string name="this_devices_hardware_decoders_could_not">"Ei device-er hardware decoder failti chalate pareni, othba media stream-ti nosht. "</string>
     <string name="try_another_quality_or_source">Ony man ba source cheshta korun.</string>
     <string name="the_server_asked_for_authorization_add">Server onumodon cheyechhe. Provider deoya Cookie ba Authorization header Stream → header o DRM-e jog korun.</string>
     <string name="access_refused_fetching_a_fresh_link">Probesh protyakhyat — notun lingk ana hochchhe</string>
@@ -3525,7 +3525,7 @@
     <string name="the_assistant_is_turned_off">Assistant bondh achhe</string>
     <string name="add_your_own_ai_key">Nijer AI ki jog korun</string>
     <string name="turn_on_assistant_in_settings_yumeiro">Ekhane chat korte Settings → Yumeiro AI-te \"Assistant\" chalu korun.</string>
-    <string name="the_assistant_uses_your_own_key">"assistant apnar nijer ki byobhar kore: Google Gemini, Groq, OpenRouter, Cerebras, Mistral ba Cloudflare-er fri ki, OpenAI, xAI, Anthropic ba DeepSeek-er peid ki, othba apnar nijer Cerebra. "</string>
+    <string name="the_assistant_uses_your_own_key">"Assistant apnar nijer ki byobhar kore: Google Gemini, Groq, OpenRouter, Cerebras, Mistral ba Cloudflare-er fri ki, OpenAI, xAI, Anthropic ba DeepSeek-er peid ki, othba apnar nijer Cerebra. "</string>
     <string name="for_you_and_similar_by_story">For You ar golpe mil eti chharai kaj kore.</string>
     <string name="choose_what_to_ask_about">Ki niye jijnes korben bechhe nin</string>
     <string name="ask_anything_or_type">Ja khushi jijnes korun, othba / likhun</string>
@@ -3605,9 +3605,9 @@
     <string name="password_again">Abar password</string>
     <string name="yumeiro_never_saves_this_password_without">Yumeiro ei password kokhno sebh kore na. Eti chhara keu (apnio na) ei backup khulte parbe na.</string>
     <string name="locking_and_backing_up">Lok kore byakap neoya hochchhe</string>
-    <string name="locked_backup_saved">"lok kora backup sebh hoyechhe · "</string>
+    <string name="locked_backup_saved">"Lok kora backup sebh hoyechhe · "</string>
     <string name="backup_saved">"Backup sebh hoyechhe · "</string>
-    <string name="never_in_a_backup_downloaded_videos_2">"backup kokhno thake na: downloaded kora video ar ap lok. Ki ar sain-in shudhu password diye lok kora backup jay. "</string>
+    <string name="never_in_a_backup_downloaded_videos_2">"Backup kokhno thake na: downloaded kora video ar ap lok. Ki ar sain-in shudhu password diye lok kora backup jay. "</string>
     <string name="unlocking_backup">Backup unlock hochchhe</string>
     <string name="subdl_didnt_accept_this_key_copy">SubDL ei ki grohon koreni. API pej theke abar kopi korun.</string>
     <string name="subdl_linked_as_its_subtitles_now">SubDL %1$s hisebe jukt hoyechhe. Er subtitle ekhon subtitle search dekhay</string>
@@ -3671,7 +3671,7 @@
     <string name="shortening_the_chat_and_asking_again">Chat chhot kore abar jijnes kora hochchhe…</string>
     <string name="looking_it_up_on_anilist">AniList-e khoja hochchhe…</string>
     <string name="looking_it_up_on_tmdb">TMDB-te khoja hochchhe…</string>
-    <string name="a_for_you_pick_shares">"ekti For You bachhai, mil achhe "</string>
+    <string name="a_for_you_pick_shares">"Ekti For You bachhai, mil achhe "</string>
     <string name="yumeiro_for_you">Yumeiro For You</string>
     <string name="you_finished_this">Apni eta shesh korechhen</string>
     <string name="youve_started_this">Apni eta shuru korechhen</string>
@@ -3747,14 +3747,14 @@
     <string name="l_add_to_glossary">\"%1$s → %2$s\" shobdokoshe jog korun</string>
     <string name="l_delete_one_download">1ti download muchhben?</string>
     <string name="l_delete_downloads">%1$d ti download muchhben?</string>
-    <string name="l_sources_prefix">Uts: </string>
-    <string name="l_now_prefix">Ekhon: </string>
+    <string name="l_sources_prefix">"Uts: "</string>
+    <string name="l_now_prefix">"Ekhon: "</string>
     <string name="l_searching_one_ext">1ti extension khoja hochchhe…</string>
     <string name="l_searching_exts">%1$d ti extension khoja hochchhe…</string>
     <string name="l_still_one_source">Ekhono 1ti utse khoja hochchhe…</string>
     <string name="l_still_sources">Ekhono %1$d ti utse khoja hochchhe…</string>
-    <string name="l_still_searching_prefix">Ekhono khoja hochchhe: </string>
-    <string name="l_nothing_found_prefix">Kichhu paoya jayni: </string>
+    <string name="l_still_searching_prefix">"Ekhono khoja hochchhe: "</string>
+    <string name="l_nothing_found_prefix">"Kichhu paoya jayni: "</string>
     <string name="l_remove_one_ext">1ti extension soraben?</string>
     <string name="l_remove_exts">%1$d ti extension soraben?</string>
     <string name="l_install_one_ext">1ti extension install korun</string>
@@ -3963,7 +3963,7 @@
     <string name="adding">Jog hochchhe…</string>
     <string name="unfavorite">Priy theke soran</string>
     <string name="favorite">Priy</string>
-    <string name="resume">"abar chalan "</string>
+    <string name="resume">"Abar chalan "</string>
     <string name="yes">Hya ★</string>
     <string name="reading_2">Pora hochchhe…</string>
     <string name="refine">Aro nirdisht korun</string>
@@ -4001,7 +4001,7 @@
     <string name="failed">Byorth · %1$s</string>
     <string name="loading_2">Lod hochchhe…</string>
     <string name="not_signed_in">Sain in kora nei</string>
-    <string name="since">"theke "</string>
+    <string name="since">"Theke "</string>
     <string name="copied">Kopi hoyechhe</string>
     <string name="incognito">Incognito</string>
     <string name="on_history_is_paused">Chalu — itihas birtite</string>
@@ -4018,7 +4018,7 @@
     <string name="never">Kokhno na</string>
     <string name="a_backup_is_saved_first_then">Age ekti backup songrokshon hobe, taropor Yumeiro restart hobe</string>
     <string name="restoring">Punruddhar hochchhe</string>
-    <string name="made">"toiri "</string>
+    <string name="made">"Toiri "</string>
     <string name="automatic_backup">Sboyongkriy backup</string>
     <string name="saved_before_a_restore_or_reset">Punruddhar ba restore age songrokshit</string>
     <string name="locked">Lok kora</string>
@@ -4119,7 +4119,7 @@
     <string name="size">Akar</string>
     <string name="stretch">Tene bor kora</string>
     <string name="stretches_the_video_picture_to_touch">Video-r chhobi tene display-er sob prant chhuiye dey</string>
-    <string name="t_100_original">100% asol</string>
+    <string name="t_100_original" formatted="false">100% asol</string>
     <string name="mono">Mono</string>
     <string name="stereo">Stereo</string>
     <string name="stereo_2_0">Stereo (2.0)</string>
@@ -4226,7 +4226,7 @@
     <string name="waiting_for_to_hand_out_a">%1$s push thikana deoyar opekshay. Emon theke gele ekbar %2$s khulun</string>
     <string name="only_the_javascript_sources_in_a">Ripojitrir shudhu JavaScript source-gulo byobhar hoy; Dart sources bad jay.</string>
     <string name="only_add_repositories_from_people_you_2">Shudhu bishbost manusher ripojitri jog korun. Extension apnar phone kod chalay.</string>
-    <string name="episodes_are_marked_as_watched_after">Ekti episode-er pray 85% dekhar por seti dekha hoyechhe bole chihnit hoy.</string>
+    <string name="episodes_are_marked_as_watched_after" formatted="false">Ekti episode-er pray 85% dekhar por seti dekha hoyechhe bole chihnit hoy.</string>
     <string name="your_password_goes_to_kitsu_once_2">Apnar password ekbari Kitsu-te jay. Shudhu sain-in token encrypted kore rakha hoy.</string>
     <string name="pick_a_song">Ekti gan bachhun</string>
     <string name="music_bar">Miujik bar</string>

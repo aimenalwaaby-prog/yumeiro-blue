@@ -174,7 +174,7 @@ def banglish(bn: str, en: str) -> str:
 
     out = BN_RUN.sub(one, norm(bn)).replace("\u0964", ".").replace("\u0965", ".")
     # Sentences start with a capital letter, as typed ("Dekha chaliye jan. Abar try korun").
-    out = re.sub(r"(^|[.!?…]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)
+    out = re.sub(r"(^\"?|[.!?…]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)
     return out
 
 
@@ -195,6 +195,9 @@ def build() -> dict:
         name = e.get("name")
         s = ET.SubElement(root, "string", {"name": name})
         s.text = banglish(e.text or "", en.get(name, ""))
+        # Lint reads a bare "%" followed by a letter ("100% asol") as a broken format; plain text says so.
+        if "%" in s.text and not re.search(r"%\d+\$", s.text):
+            s.set("formatted", "false")
         s.tail = "\n    "
         count += 1
     files["strings.xml"] = root
