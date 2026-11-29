@@ -21,6 +21,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -164,11 +165,14 @@ def check(en, tr):
 
 # ---------- model ----------
 
+AUTH = ["header", "query", "bearer"]
+
+
 class Quota(Exception):
     pass
 
 
-state = {"model": 0, "save": lambda new: None}
+state = {"auth": 0, "model": 0, "save": lambda new: None}
 
 
 def ask(prompt, want_json=True, tries=6):
@@ -180,16 +184,29 @@ def ask(prompt, want_json=True, tries=6):
     delay = 8
     for attempt in range(tries):
         model = MODELS[state["model"]]
-        req = urllib.request.Request(
-            f"{API}/models/{model}:generateContent", data=json.dumps(body).encode(),
-            headers={"Content-Type": "application/json", "x-goog-api-key": key}, method="POST")
+        url = f"{API}/models/{model}:generateContent"
+        headers = {"Content-Type": "application/json"}
+        how = AUTH[state["auth"]]
+        if how == "header":
+            headers["x-goog-api-key"] = key
+        elif how == "query":
+            url += "?key=" + urllib.parse.quote(key, safe="")
+        else:
+            headers["Authorization"] = "Bearer " + key
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=300) as r:
                 data = json.loads(r.read())
+            if attempt == 0 and not state.get("said"):
+                state["said"] = True; log(f"  credential accepted as {how}, model {model}")
             text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
             return json.loads(text) if want_json else text
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:400]
+            if e.code in (400, 401, 403) and state["auth"] + 1 < len(AUTH) and ("API key" in msg or "UNAUTHENTICATED" in msg or "credential" in msg.lower()):
+                state["auth"] += 1
+                log(f"  credential not accepted as {how}, trying {AUTH[state['auth']]}")
+                continue
             if e.code == 429 and ("PerDay" in msg or "per day" in msg.lower()) and state["model"] + 1 < len(MODELS):
                 state["model"] += 1
                 log(f"  daily quota of {model} used up, switching to {MODELS[state['model']]}")
@@ -336,6 +353,8 @@ def translate_plurals(tag, name, en_pl, have):
 def key_shape():
     """Logs only whether the secret looks like a Gemini API key (never any of its characters)."""
     k = os.environ.get("GEMINI_API_KEY", "").strip()
+    kind = "AI Studio (AIza)" if k.startswith("AIza") else "auth key (AQ.)" if k.startswith("AQ.") else "OAuth token" if k.startswith("ya29.") else "other"
+    log(f"credential form: {kind}")
     log(f"key present: {bool(k)}, looks like an AI Studio key: {k.startswith('AIza') and len(k) == 39}, "
         f"has spaces or line breaks inside: {any(c.isspace() for c in k)}")
 
