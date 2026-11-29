@@ -649,6 +649,11 @@ fun PageStreamFinderDialog(
     }
 
     /** R28 item 45: where the page's tap shield sends new tabs and held windows, and the long-press menu. Main thread. */
+    /** B12: Stop redirects held the page's own jump to another site; the person can still go there. */
+    fun redirectHeld(target: String) = main.post {
+        barNote = BarNote(tr(R.string.redirect_stopped, "Redirect stopped"), tr(R.string.widget_open, "Open"), { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, target, emptyMap()) }; Unit })
+    }
+
     /** R28 item 45: an ad address by the built-in filter, a pop-under loader or a filter list. */
     fun isAdNow(u: String): Boolean = dev.asfakul.yumeiro.online.web.AdFilter.isAd(u) || dev.asfakul.yumeiro.online.web.BrowseShield.popunderLoader(u) ||
         (dev.asfakul.yumeiro.online.web.AdShield.hostOf(u)?.let { h -> dev.asfakul.yumeiro.addons.AdFilterLists.isBlocked(appContext, h) } ?: false)
@@ -717,11 +722,6 @@ fun PageStreamFinderDialog(
         dev.asfakul.yumeiro.online.web.BrowserFilters.setPage(wv, on)
         barNote = BarNote(if (on) tr(R.string.ad_filter_on_for_this_page, "Ad filter on for this page") else tr(R.string.ad_filter_off_for_this_page_2, "Ad filter off for this page. Pop-ups and ads can show"), null, null)
         wv.reload()
-    }
-
-    /** B12: Stop redirects held the page's own jump to another site; the person can still go there. */
-    fun redirectHeld(target: String) = main.post {
-        barNote = BarNote(tr(R.string.redirect_stopped, "Redirect stopped"), tr(R.string.widget_open, "Open"), { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, target, emptyMap()) }; Unit })
     }
 
     fun refresh() = main.post { found.clear(); found.addAll(synchronized(capture) { capture.all() }) }
