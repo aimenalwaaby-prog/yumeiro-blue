@@ -115,7 +115,9 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
     // every installed extension to load (engine.ready).
     val providers = remember(engine.generation, engine.usable, adultOn) {
         if (!engine.usable) emptyList()
-        else ExtensionManager.providers().filter { adultOn || !dev.asfakul.yumeiro.online.AdultContent.isAdultApi(it.name) }
+        // R28 item 39: stream-only scrapers are one source each in Yumix, but they look titles up the same way: one per family is asked.
+        else dev.asfakul.yumeiro.sources.lookup.StreamLookup.oneLookupPerFamily(
+            ExtensionManager.providers().filter { adultOn || !dev.asfakul.yumeiro.online.AdultContent.isAdultApi(it.name) })
     }
 
     // F-08: a search started from Upcoming arrives with its title already typed and submitted.

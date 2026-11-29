@@ -4499,4 +4499,5 @@
     <string name="remove_the_old_beta_app">Purono Beta ap soran</string>
     <string name="yumeiro_beta_is_now_part_of">Yumeiro Beta ekhon Yumeiro-ri ongsh</string>
     <string name="bring_your_profiles_history_and_settings">Settings → ap update theke purono Beta aper profile, itihas o settings niye asun.</string>
-    </resources>
+    <string name="popular_series">Jonopriy series</string>
+</resources>

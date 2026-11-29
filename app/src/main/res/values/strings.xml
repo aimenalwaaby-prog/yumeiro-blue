@@ -4498,4 +4498,5 @@
     <string name="bring_your_profiles_history_and_settings">Bring your profiles, history and settings over from the old Beta app in Settings → App updates.</string>
     <string name="t_100_original">100% Original</string>
     <string name="episodes_are_marked_as_watched_after">Episodes are marked as watched after about 85% of an episode.</string>
+    <string name="popular_series">Popular series</string>
 </resources>

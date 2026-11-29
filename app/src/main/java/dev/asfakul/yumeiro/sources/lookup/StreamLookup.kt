@@ -80,6 +80,43 @@ object StreamLookup {
     fun plan(nuvioScrapers: Int, nuvioOn: Boolean, streamOnlyStremio: Int, stremioOn: Boolean, on: Boolean): Plan =
         Plan(nuvio = on && nuvioOn && nuvioScrapers > 0, stremio = on && stremioOn && streamOnlyStremio > 0)
 
+    /**
+     * R28 item 39: one entry per installed stream-only source. Before, the whole ecosystem was one "Nuvio" (or
+     * "Stremio streams") search-only source with no home page, so the scrapers someone installed from Sources ›
+     * Script sources never showed in Yumix › "Show videos from" (the owner's report). Now every scraper / add-on is
+     * its own source there, named as it is in its repository, browsing a key-free catalog (Cinemeta's popular films
+     * and series, what Nuvio and Stremio themselves browse) and playing through the stream add-ons. [kinds] are the
+     * Cinemeta types it can play ("movie", "series"). Pure → unit-tested.
+     */
+    data class Entry(val key: String, val name: String, val family: String, val kinds: List<String>)
+
+    fun entries(plan: Plan, nuvio: List<Pair<String, Pair<String, List<String>>>>, stremio: List<Pair<String, Pair<String, List<String>>>>): List<Entry> {
+        fun kindsOf(types: List<String>): List<String> {
+            val t = types.map { it.lowercase() }
+            if (t.isEmpty()) return listOf("movie", "series")
+            return buildList {
+                if ("movie" in t || "film" in t) add("movie")
+                if (t.any { it == "tv" || it == "series" || it == "show" || it == "anime" }) add("series")
+            }.ifEmpty { listOf("movie", "series") }
+        }
+        val out = ArrayList<Entry>()
+        if (plan.nuvio) nuvio.distinctBy { it.first }.forEach { (id, v) -> out += Entry("nuvio:$id", v.first.ifBlank { id }, "nuvio", kindsOf(v.second)) }
+        if (plan.stremio) stremio.distinctBy { it.first }.forEach { (id, v) -> out += Entry("stremio:$id", v.first.ifBlank { id }, "stremio", kindsOf(v.second)) }
+        return out
+    }
+
+    /** The lookup family of a published lookup source ("nuvio", "stremio"), or null for any other source. */
+    fun familyOf(api: MainAPI): String? = api.sourcePlugin?.takeIf { it.startsWith(PLUGIN_PREFIX) }?.removePrefix(PLUGIN_PREFIX)?.substringBefore(':')
+
+    /**
+     * "All" search asks one lookup source per family: the per-scraper entries look titles up the same way, so asking
+     * each would list every film once per scraper. A single picked scraper is still searched on its own.
+     */
+    fun <T : MainAPI> oneLookupPerFamily(providers: List<T>): List<T> {
+        val seen = HashSet<String>()
+        return providers.filter { p -> val f = familyOf(p); f == null || seen.add(f) }
+    }
+
     fun start(context: Context) {
         if (started) return
         started = true
@@ -90,21 +127,41 @@ object StreamLookup {
         // on the low-RAM emulator in device run 46076378672).
         scope.launch(Dispatchers.Main) {
             combine(EcosystemRegistry.state, StremioAddons.addons) { reg, addons ->
-                plan(
-                    nuvioScrapers = reg.installed.count { it.ecosystem == SourceHub.Ecosystem.NUVIO },
+                val scrapers = reg.installed.filter { it.ecosystem == SourceHub.Ecosystem.NUVIO }
+                val streamOnly = StremioStreams.streamOnly(addons)
+                val p = plan(
+                    nuvioScrapers = scrapers.size,
                     nuvioOn = FeatureFlags.on(app, FeatureFlags.Flag.SCRIPTS_NUVIO),
-                    streamOnlyStremio = StremioStreams.streamOnly(addons).size,
+                    streamOnlyStremio = streamOnly.size,
                     stremioOn = FeatureFlags.on(app, FeatureFlags.Flag.F05_STREMIO_STREAMS),
                     on = FeatureFlags.on(app, FeatureFlags.Flag.SEARCH_LOOKUP) && FeatureFlags.on(app, FeatureFlags.Flag.STREAM_ADDONS),
                 )
-            }.distinctUntilChanged().flowOn(Dispatchers.IO).collect { p ->
-                Log.i(TAG, "lookup sources: nuvio=${p.nuvio} stremio=${p.stremio}")
-                if (p.nuvio) SourceHub.publishVideo("lookup-nuvio", SourceHub.Ecosystem.NUVIO, listOf(StreamLookupProvider(NUVIO_NAME, "nuvio")))
-                else SourceHub.remove("lookup-nuvio")
-                if (p.stremio) SourceHub.publishVideo("lookup-stremio", SourceHub.Ecosystem.STREMIO, listOf(StreamLookupProvider(STREMIO_NAME, "stremio")))
-                else SourceHub.remove("lookup-stremio")
+                entries(
+                    p,
+                    scrapers.map { it.key to (it.name to dev.asfakul.yumeiro.sources.ecosystem.NuvioAdapter.types(it)) },
+                    streamOnly.map { it.id to (it.name to it.types) },
+                )
+            }.distinctUntilChanged().flowOn(Dispatchers.IO).collect { list ->
+                Log.i(TAG, "lookup sources: ${list.joinToString { it.key }}")
+                val taken = HashSet<String>()
+                fun named(e: Entry) = SourceHub.uniqueName(e.name, null, taken).also { taken += it }
+                val nuvio = list.filter { it.family == "nuvio" }.map { StreamLookupProvider(named(it), it.key, kinds = it.kinds) }
+                val stremio = list.filter { it.family == "stremio" }.map { StreamLookupProvider(named(it), it.key, kinds = it.kinds) }
+                if (nuvio.isNotEmpty()) SourceHub.publishVideo("lookup-nuvio", SourceHub.Ecosystem.NUVIO, nuvio) else SourceHub.remove("lookup-nuvio")
+                if (stremio.isNotEmpty()) SourceHub.publishVideo("lookup-stremio", SourceHub.Ecosystem.STREMIO, stremio) else SourceHub.remove("lookup-stremio")
             }
         }
+    }
+
+    /** Cinemeta catalog pages, shared by every lookup source (ten scrapers browse the same list once). */
+    private val pageCache = android.util.LruCache<String, Pair<Long, List<Hit>>>(16)
+
+    suspend fun catalogPage(kind: String, page: Int, fetch: suspend (String) -> String? = ::httpGet): List<Hit> {
+        val url = "$CINEMETA_BASE/catalog/$kind/top" + (if (page > 1) "/skip=${(page - 1) * 50}" else "") + ".json"
+        pageCache.get(url)?.takeIf { System.currentTimeMillis() - it.first < 30 * 60_000L }?.let { return it.second }
+        val hits = cinemetaHits(withTimeoutOrNull(12_000) { fetch(url) }, kind)
+        if (hits.isNotEmpty()) pageCache.put(url, System.currentTimeMillis() to hits)
+        return hits
     }
 
     // region Cinemeta (key-free fallback and id bridge). Pure parsers → unit-tested.
@@ -188,16 +245,29 @@ class StreamLookupProvider(
     key: String,
     private val catalog: MainAPI = YumeiroCatalogProvider(),
     private val fetch: suspend (String) -> String? = { StreamLookup.httpGet(it) },
+    /** R28 item 39: Cinemeta types its home page lists ("movie", "series"); empty = search only, no home page. */
+    private val kinds: List<String> = emptyList(),
 ) : MainAPI() {
     override var name = displayName
     override var mainUrl = "https://yumeiro.click"
     override var lang = "all"
-    override val hasMainPage = false
+    override val hasMainPage = kinds.isNotEmpty()
+    override val mainPage: List<com.lagradost.cloudstream3.MainPageData> = kinds.map { k ->
+        com.lagradost.cloudstream3.MainPageData(if (k == "series") tr(R.string.popular_series, "Popular series") else tr(R.string.popular_movies, "Popular movies"), k)
+    }
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries, TvType.Anime, TvType.AsianDrama, TvType.Documentary)
 
     init { sourcePlugin = StreamLookup.PLUGIN_PREFIX + key }
 
-    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse? = null
+    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse? {
+        val kind = request.data.takeIf { it in kinds } ?: return null
+        val hits = StreamLookup.catalogPage(kind, page, fetch)
+        val items = hits.map { h ->
+            if (h.kind == "series") newTvSeriesSearchResponse(h.name, "cinemeta:series:${h.imdb}", TvType.TvSeries) { posterUrl = h.poster; year = h.year }
+            else newMovieSearchResponse(h.name, "cinemeta:movie:${h.imdb}", TvType.Movie) { posterUrl = h.poster; year = h.year }
+        }
+        return com.lagradost.cloudstream3.newHomePageResponse(request.name, items, hasNext = items.isNotEmpty() && page < 10)
+    }
 
     override suspend fun search(query: String, page: Int): SearchResponseList {
         val q = query.trim().take(80)
