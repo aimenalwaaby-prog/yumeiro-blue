@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -65,7 +66,8 @@ class GroupSLanguageDeviceTest {
     @org.junit.After fun clearRestartHook() { dev.asfakul.yumeiro.backup.Restart.testHook = null }
     private fun savedTag() = ctx.getSharedPreferences("mt_language", Context.MODE_PRIVATE).getString("tag", null)
 
-    private fun pick(optionTag: String, wantSaved: String) {
+    /** Opens the picker, types [search] (R28-24: the list is long, so the test finds a language like a person). */
+    private fun pick(optionTag: String, wantSaved: String, search: String? = if (optionTag == "language_device") null else wantSaved) {
         rule.setContent {
             CompositionLocalProvider(LocalTvMode provides Edition.isTv) {
                 MTPlayerTheme { FirstRun.AppBackground { Column(Modifier.verticalScroll(rememberScrollState())) { AppearanceSettingsCard() } } }
@@ -77,6 +79,11 @@ class GroupSLanguageDeviceTest {
         log("GROUPS pick $optionTag row=$found")
         assertTrue("F2: Settings › Appearance has no Language row", found)
         rule.onNodeWithTag("settings_language", true).performScrollTo().performClick()
+        if (search != null) {
+            rule.waitUntil(5_000) { rule.onAllNodesWithTag("language_search", true).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("language_search", true).performTextInput(search)
+            rule.waitForIdle()
+        }
         rule.waitUntil(5_000) { rule.onAllNodesWithTag(optionTag, true).fetchSemanticsNodes().isNotEmpty() }
         FirstRun.shot("groups_f2_dialog_${optionTag.removePrefix("language_")}")
         rule.onNodeWithTag(optionTag, true).performClick()
@@ -89,7 +96,7 @@ class GroupSLanguageDeviceTest {
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
     }
 
-    private class Seen(val lang: String, val close: String, val rtl: Boolean, val plural2: String)
+    private class Seen(val lang: String, val close: String, val rtl: Boolean, val plural2: String, val country: String = "", val favorites: String = "")
 
     private fun inApp(): Seen {
         var seen: Seen? = null
@@ -98,11 +105,14 @@ class GroupSLanguageDeviceTest {
                 sc.onActivity { a ->
                     val id = a.resources.getIdentifier("close", "string", a.packageName)
                     val pl = a.resources.getIdentifier("vault_sources", "plurals", a.packageName)
+                    val fav = a.resources.getIdentifier("favorites", "string", a.packageName)
                     seen = Seen(
                         a.resources.configuration.locales[0].language,
                         if (id == 0) "<no string resource>" else a.getString(id),
                         a.window.decorView.layoutDirection == View.LAYOUT_DIRECTION_RTL,
                         if (pl == 0) "<no plural>" else a.resources.getQuantityString(pl, 2, 2),
+                        a.resources.configuration.locales[0].country,
+                        if (fav == 0) "<no string>" else a.getString(fav),
                     )
                 }
             }
@@ -164,6 +174,55 @@ class GroupSLanguageDeviceTest {
         assertTrue("r28-24: Banglish plural keeps the English word (${s.plural2})", s.plural2.endsWith("ti source"))
         assertEquals("r28-24: Banglish keeps loanwords", "Sob source khujun", category)
         assertTrue("r28-24: Banglish is left-to-right", !s.rtl)
+    }
+
+    /**
+     * R28-24: a regional variant is picked on its own (search by its English region name), keeps its region in the
+     * app's locale (dates and numbers follow it), and shows its family's text where it words nothing differently.
+     * The search narrows the list: other languages are gone while it is typed.
+     */
+    @Test fun b3_regionalVariantFoundBySearch() {
+        pick("language_ar-EG", "ar-EG", search = "Egypt")
+        val s = inApp()
+        val ok = s.lang == "ar" && s.country == "EG" && s.close == "إغلاق" && s.rtl
+        log("GROUPS b3 lang=${s.lang} country=${s.country} close=${s.close} rtl=${s.rtl}")
+        log("GROUPS_RESULT b3 ${if (ok) "PASS" else "FAIL"}")
+        assertEquals("r28-24: Egyptian Arabic uses the Arabic locale", "ar", s.lang)
+        assertEquals("r28-24: the region is kept", "EG", s.country)
+        assertEquals("r28-24: falls back to Modern Standard Arabic text", "إغلاق", s.close)
+        assertTrue("r28-24: right-to-left", s.rtl)
+    }
+
+    @Test fun b4_searchNarrowsTheList() {
+        rule.setContent {
+            CompositionLocalProvider(LocalTvMode provides Edition.isTv) {
+                MTPlayerTheme { FirstRun.AppBackground { Column(Modifier.verticalScroll(rememberScrollState())) { AppearanceSettingsCard() } } }
+            }
+        }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("settings_language", true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("settings_language", true).performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("language_search", true).fetchSemanticsNodes().isNotEmpty() }
+        val before = rule.onAllNodesWithTag("language_en", true).fetchSemanticsNodes().size
+        rule.onNodeWithTag("language_search", true).performTextInput("Banglish")
+        rule.waitForIdle()
+        val en = rule.onAllNodesWithTag("language_en", true).fetchSemanticsNodes().size
+        val bl = rule.onAllNodesWithTag("language_bn-Latn", true).fetchSemanticsNodes().size
+        FirstRun.shot("groups_r28_24_search")
+        log("GROUPS b4 en before=$before after=$en banglish=$bl")
+        log("GROUPS_RESULT b4 ${if (before == 1 && en == 0 && bl == 1) "PASS" else "FAIL"}")
+        assertEquals("r28-24: English is listed before searching", 1, before)
+        assertEquals("r28-24: English is filtered out by the search", 0, en)
+        assertEquals("r28-24: the match is listed", 1, bl)
+    }
+
+    /** R28-24: English variants differ only in spelling (generated by rules): UK "Favourites", US "Favorites". */
+    @Test fun b5_britishSpelling() {
+        pick("language_en-GB", "en-GB", search = "UK")
+        val s = inApp()
+        log("GROUPS b5 lang=${s.lang} country=${s.country} favorites=${s.favorites}")
+        log("GROUPS_RESULT b5 ${if (s.lang == "en" && s.country == "GB" && s.favorites == "Favourites") "PASS" else "FAIL"}")
+        assertEquals("r28-24: British English", "GB", s.country)
+        assertEquals("r28-24: British spelling", "Favourites", s.favorites)
     }
 
     @Test fun c_backToDeviceLanguage() {
