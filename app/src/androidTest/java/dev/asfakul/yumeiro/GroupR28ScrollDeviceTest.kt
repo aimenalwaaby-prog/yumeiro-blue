@@ -147,7 +147,8 @@ class GroupR28ScrollDeviceTest {
     private fun check(listTag: String, name: String): String? {
         assertTrue("$listTag is there · ${FirstRun.onScreen(rule).take(300)}", waitTag(listTag, 60_000))
         SystemClock.sleep(2_500); rule.waitForIdle()
-        val count = rule.onAllNodesWithTag(listTag, true).fetchSemanticsNodes().first().config.getOrNull(SemanticsProperties.CollectionInfo)?.rowCount ?: -1
+        val listNode = rule.onAllNodesWithTag(listTag, true).fetchSemanticsNodes().first()
+        val count = rule.runOnUiThread { listNode.config.getOrNull(SemanticsProperties.CollectionInfo)?.rowCount ?: -1 }
         val target = if (count > 0) (count - 1).coerceAtMost(6) else 6
         runCatching { rule.onAllNodesWithTag(listTag, true).onFirst().performScrollToIndex(target) }
         SystemClock.sleep(800); rule.waitForIdle()
@@ -185,16 +186,17 @@ class GroupR28ScrollDeviceTest {
         val inList = androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(listTag))
         val heads = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading) and inList, true).fetchSemanticsNodes() +
             rule.onAllNodes(androidx.compose.ui.test.hasTestTag("online_group_header") and inList, true).fetchSemanticsNodes()
-        return heads.filter { it.boundsInRoot.width > 1f && it.boundsInRoot.top >= list.boundsInRoot.top && it.boundsInRoot.bottom <= list.boundsInRoot.bottom }
+        return rule.runOnUiThread { heads.filter { it.boundsInRoot.width > 1f && it.boundsInRoot.top >= list.boundsInRoot.top && it.boundsInRoot.bottom <= list.boundsInRoot.bottom }
             .map { n ->
                 val text = (listOf(n) + n.children).flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }.joinToString(" ").take(28)
                 text.ifBlank { n.config.getOrNull(SemanticsProperties.TestTag) ?: "?" } to (n.boundsInRoot.left - list.boundsInRoot.left) / d
-            }
+            } }
     }
 
     /** [edges] while the list is scrolled through its first rows, so every section on the way is measured once. */
     private fun allEdges(listTag: String): List<Pair<String, Float>> {
-        val rows = rule.onAllNodesWithTag(listTag, true).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.CollectionInfo)?.rowCount ?: 1
+        val ln = rule.onAllNodesWithTag(listTag, true).fetchSemanticsNodes().firstOrNull()
+        val rows = rule.runOnUiThread { ln?.config?.getOrNull(SemanticsProperties.CollectionInfo)?.rowCount ?: 1 }
         val seen = LinkedHashMap<String, Float>()
         for (i in listOf(0, 3, 6, 9, 12).map { it.coerceAtMost((rows - 1).coerceAtLeast(0)) }.distinct()) {
             runCatching { rule.onAllNodesWithTag(listTag, true).onFirst().performScrollToIndex(i) }

@@ -177,7 +177,10 @@ class GroupR28RedditDeviceTest {
     }
 
     private fun count(): Int {
-        val d = rule.onAllNodesWithTag("reddit_list", true).fetchSemanticsNodes().first().config.getOrNull(SemanticsProperties.StateDescription).orEmpty()
+        // Read on the UI thread: a merged config read on the test thread computes semantics there, and Compose then
+        // failed with "Detected multithreaded access to SnapshotStateObserver" (run 46229307906, api33 and api36).
+        val n = rule.onAllNodesWithTag("reddit_list", true).fetchSemanticsNodes().first()
+        val d = rule.runOnUiThread { n.config.getOrNull(SemanticsProperties.StateDescription).orEmpty() }
         return Regex("\\d+").find(d)?.value?.toInt() ?: -1
     }
 

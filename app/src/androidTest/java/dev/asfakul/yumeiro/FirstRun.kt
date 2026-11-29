@@ -396,7 +396,8 @@ object FirstRun {
             n.config.getOrElseNullable(SemanticsProperties.Text) { null }?.firstOrNull()?.text?.take(30)?.let { if (texts.size < 15) texts += it }
             n.children.forEach { walk(it) }
         }
-        roots.forEach { walk(it) }
+        // Semantics are read on the UI thread; reading them here made Compose throw "Detected multithreaded access".
+        rule.runOnUiThread { roots.forEach { walk(it) } }
         "roots=${roots.size} · tags=${tags.take(400)} · text=$texts"
     }.getOrElse { "(could not read: ${it.javaClass.simpleName}: ${it.message?.take(80)})" + " · resumed: " +
         runCatching { shell("dumpsys activity activities").lineSequence().filter { "ResumedActivity" in it }.joinToString(" | ").take(300) }.getOrDefault("?") }

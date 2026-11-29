@@ -9,6 +9,7 @@ import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -290,7 +291,10 @@ private fun Composer(input: String, onInput: (String) -> Unit, cat: MediaCategor
     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
         androidx.compose.animation.AnimatedVisibility(commands.isNotEmpty(), enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)),
             exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(140))) {
-            Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(yuRound(16)).background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.surfaceContainer).padding(vertical = 4.dp).testTag("assistant_commands")) {
+            // Capped and scrollable: with the keyboard up the full list was taller than the room left and pushed the page
+            // header off the top (seen on api36 in GroupR28AiDeviceTest).
+            Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).heightIn(max = 232.dp).clip(yuRound(16)).background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.surfaceContainer)
+                .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(vertical = 4.dp).testTag("assistant_commands")) {
                 commands.forEach { c ->
                     Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onInput("/${c.name} ") }.padding(horizontal = 14.dp, vertical = 8.dp).testTag("assistant_cmd_${c.name}")) {
                         Text("/${c.name}" + (if (c.args.isNotBlank()) " ${c.args}" else ""), color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
