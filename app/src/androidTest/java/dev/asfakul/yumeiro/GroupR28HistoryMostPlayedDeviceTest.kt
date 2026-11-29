@@ -98,6 +98,12 @@ class GroupR28HistoryMostPlayedDeviceTest {
             OnlineHistory.entries.value.none { it.api == api } && PlayCounts.entries.value.none { it.kind != PlayCounts.Kind.DEVICE && (it.api == api || it.id == ytId) }
         }
 
+        // Back to the tabs the way a user does: Back out of Privacy and Settings (TV hides its rail on Settings pages,
+        // run 46257661944 tv-api34: the tab bar never showed while Privacy was open).
+        for (i in 0 until 4) {
+            if (FirstRun.hasNav(rule, "nav_tab_home") && !has("settings_screen_root")) break
+            androidx.test.espresso.Espresso.pressBackUnconditionally(); rule.waitForIdle(); Thread.sleep(500)
+        }
         home()
         rule.waitForIdle()
         Thread.sleep(1_000); rule.waitForIdle()
