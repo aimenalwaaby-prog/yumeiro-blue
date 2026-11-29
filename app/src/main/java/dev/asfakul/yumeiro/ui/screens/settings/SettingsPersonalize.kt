@@ -250,7 +250,7 @@ private fun TierRow(t: AudioQuality.Tier, selected: Boolean, onClick: () -> Unit
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(t.label, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                if (t.lossless) { Spacer(Modifier.width(6.dp)); StatusChip("Lossless", true) }
+                if (t.lossless) { Spacer(Modifier.width(6.dp)); StatusChip(tr(R.string.lossless, "Lossless"), true) }
             }
             Text(t.spec, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(t.detail, color = TextTertiary, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)

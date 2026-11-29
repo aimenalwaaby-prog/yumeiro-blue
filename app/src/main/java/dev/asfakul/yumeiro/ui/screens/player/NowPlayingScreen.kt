@@ -563,7 +563,7 @@ private fun LyricsPanel(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        (if (lyrics.isSynced) "Synced \u00B7 " else "") + lyrics.source.label,
+                        (if (lyrics.isSynced) tr(R.string.lyrics_synced_prefix, "Synced · ") else "") + lyrics.source.label,
                         style = MaterialTheme.typography.bodySmall, color = TextSecondary,
                         modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
@@ -736,7 +736,7 @@ private fun SongInfoPanel(track: AudioTrack, codec: dev.asfakul.yumeiro.player.A
         // H-8: always shown (it used to vanish when the library row had 0).
         add(tr(R.string.file_size, "File size") to if (waiting && sizeBytes == null) "\u2026" else dev.asfakul.yumeiro.player.SongFacts.sizeLabel(sizeBytes, track.uri, ::formatFileSize))
         if (track.playCount > 0) add(tr(R.string.plays_2, "Plays") to track.playCount.toString())
-        add("Folder" to track.folderName)
+        add(tr(R.string.folder, "Folder") to track.folderName)
         d?.path?.let { add(tr(R.string.path, "Path") to it) }
     }
     LazyColumn(
@@ -754,7 +754,7 @@ private fun SongInfoPanel(track: AudioTrack, codec: dev.asfakul.yumeiro.player.A
         items(rows, key = { it.first }) { (label, value) ->
             Row(Modifier.fillMaxWidth().testTag("song_info_${label.lowercase().replace(' ', '_')}")) {
                 Text(label, style = MaterialTheme.typography.bodyMedium, color = TextSecondary, modifier = Modifier.width(104.dp))
-                Text(value.ifBlank { "Unknown" }, style = MaterialTheme.typography.bodyMedium, color = TextPrimary, modifier = Modifier.weight(1f))
+                Text(value.ifBlank { tr(R.string.unknown, "Unknown") }, style = MaterialTheme.typography.bodyMedium, color = TextPrimary, modifier = Modifier.weight(1f))
             }
         }
         if (d == null) item(key = "loading") {

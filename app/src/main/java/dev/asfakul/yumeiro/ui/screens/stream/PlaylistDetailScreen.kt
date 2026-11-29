@@ -344,7 +344,7 @@ fun PlaylistDetailScreen(
                                 }
                                 if (groupSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(onDismiss = { groupSheet = false }, onReset = { group = null }, resultCount = null, tag = "channel_group_sheet") {
                                     dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.group, "Group")) {
-                                        dev.asfakul.yumeiro.ui.components.FilterPill("All", group == null, { group = null }, testTag = "channel_group_all")
+                                        dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.all, "All"), group == null, { group = null }, testTag = "channel_group_all")
                                         groups.forEach { g -> dev.asfakul.yumeiro.ui.components.FilterPill(g, group == g, { group = if (group == g) null else g }, testTag = "channel_group_$g") }
                                     }
                                 }

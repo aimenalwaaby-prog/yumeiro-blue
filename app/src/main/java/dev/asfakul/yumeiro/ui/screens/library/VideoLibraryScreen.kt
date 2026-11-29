@@ -131,7 +131,7 @@ fun VideoLibraryContent(
         onDismiss = { statusSheet = false }, onReset = if (status != null) ({ status = null }) else null, resultCount = shown.size, tag = "library_mylist_sheet",
     ) {
         dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.bs9_status, "Status"), "library_mylist_status") {
-            dev.asfakul.yumeiro.ui.components.FilterPill("All", status == null, { status = null })
+            dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.all, "All"), status == null, { status = null })
             if (bookmarks.any { it.favorite }) dev.asfakul.yumeiro.ui.components.FilterPill("Favorites", status == "FAV", { status = if (status == "FAV") null else "FAV" })
             OnlineBookmarks.Status.picks.filter { s -> bookmarks.any { it.status == s } }.forEach { s ->
                 dev.asfakul.yumeiro.ui.components.FilterPill(s.label, status == s.name, { status = if (status == s.name) null else s.name })

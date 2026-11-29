@@ -301,7 +301,7 @@ fun StreamScreen(
         val u = dev.asfakul.yumeiro.stream.LinkHosts.magnetFromHash(url) ?: url.trim()
         error = null
         if (!RX_STREAMSCREEN_1.matches(u) && !dev.asfakul.yumeiro.stream.LinkHosts.isTorrent(u)) {
-            error = "Enter a valid http(s)://, rtsp:// or magnet: link"
+            error = tr(R.string.enter_a_valid_http_s_rtsp, "Enter a valid http(s)://, rtsp:// or magnet: link")
             return
         }
         handoff = null
@@ -875,7 +875,7 @@ fun StreamScreen(
                     if (playlists.isEmpty()) {
                         LiveHeaderButton(tr(R.string.market, "Market"), Icons.Default.Storefront, "live_none_market", onClick = onOpenMarket)
                         LiveHeaderButton(tr(R.string.add_url, "Add URL"), Icons.Default.AddLink, "live_none_add", onClick = { addingRemote = true })
-                    } else LiveHeaderButton("Playlists", Icons.AutoMirrored.Filled.PlaylistPlay, "live_none_playlists", onClick = { pane = "playlists" })
+                    } else LiveHeaderButton(tr(R.string.playlists, "Playlists"), Icons.AutoMirrored.Filled.PlaylistPlay, "live_none_playlists", onClick = { pane = "playlists" })
                 }
             }
         }

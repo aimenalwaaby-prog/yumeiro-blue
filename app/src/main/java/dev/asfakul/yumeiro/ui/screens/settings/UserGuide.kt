@@ -288,9 +288,9 @@ private fun GestureDiagram() {
     val p = LocalMtPalette.current
     Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(yuRound(12)).background(Color.Black)) {
         Row(Modifier.fillMaxSize()) {
-            Zone("Brightness\nswipe up/down", Icons.Default.BrightnessMedium, p.accent.copy(alpha = 0.18f))
+            Zone(tr(R.string.guide_zone_brightness, "Brightness\nswipe up/down"), Icons.Default.BrightnessMedium, p.accent.copy(alpha = 0.18f))
             Zone(tr(R.string.swipe_down_to_shrink, "Swipe down\nto shrink"), Icons.Default.KeyboardArrowDown, Color.White.copy(alpha = 0.06f))
-            Zone("Volume\nswipe up/down", Icons.AutoMirrored.Filled.VolumeUp, p.accent.copy(alpha = 0.18f))
+            Zone(tr(R.string.guide_zone_volume, "Volume\nswipe up/down"), Icons.AutoMirrored.Filled.VolumeUp, p.accent.copy(alpha = 0.18f))
         }
         Text(
             stringResource(R.string.drag_sideways_to_seek_double_tap),
@@ -452,12 +452,12 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         "stream", Icons.Default.LiveTv, tr(R.string.live_tv_links_iptv, "Live TV: links & IPTV"),
         tr(R.string.paste_any_video_link_or_iptv, "Paste any video link or IPTV playlist. Yumeiro inspects it and plays it in a watch page with the channel list below."),
         listOf(
-            "Open Videos → Live TV, paste a link (or open an .m3u file / pick one in the playlist market) and tap Play.",
+            tr(R.string.open_videos_live_tv_paste_a, "Open Videos → Live TV, paste a link (or open an .m3u file / pick one in the playlist market) and tap Play."),
             tr(R.string.yumeiro_checks_the_link_if_the, "Yumeiro checks the link. If the server refuses it, it retries automatically like a browser, like the site's own player and like VLC."),
             tr(R.string.while_watching_switch_channels_from_the, "While watching, switch channels from the list under the player or use Previous / Next channel."),
         ),
         tip = tr(R.string.still_access_denied_refresh_the_playlist, "Still \"Access denied\"? Refresh the playlist (tokens expire) or add the site's Referer / Cookie under Headers & DRM."),
-    ) { Flow("Paste link" to Icons.Default.Link, "Check & fix headers" to Icons.Default.AutoAwesome, "Watch page" to Icons.Default.LiveTv) },
+    ) { Flow(tr(R.string.paste_link, "Paste link") to Icons.Default.Link, tr(R.string.check_fix_headers, "Check & fix headers") to Icons.Default.AutoAwesome, tr(R.string.watch_page, "Watch page") to Icons.Default.LiveTv) },
     GuideChapter(
         "youtube", Icons.Default.SmartDisplay, tr(R.string.youtube_youtube_music, "YouTube & YouTube Music"),
         tr(R.string.no_account_needed_search_trending_live, "No account needed. Search, trending, live and music with background play."),

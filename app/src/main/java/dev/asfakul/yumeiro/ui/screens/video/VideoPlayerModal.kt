@@ -1227,7 +1227,7 @@ private fun VideoPlayerModalContent(
         val req = runCatching { dev.asfakul.yumeiro.stream.StreamRepository.requestFor(cfg.uri.toString()) }.getOrNull()
         val headers = buildMap { req?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }; req?.requestHeaders()?.let { putAll(it) } }
         val subs = (req?.subtitles?.map { dev.asfakul.yumeiro.player.ExternalPlayers.Sub(it.url, it.label) }.orEmpty() +
-            cfg.subtitleConfigurations.map { dev.asfakul.yumeiro.player.ExternalPlayers.Sub(it.uri.toString(), it.label ?: it.language ?: "Subtitle") })
+            cfg.subtitleConfigurations.map { dev.asfakul.yumeiro.player.ExternalPlayers.Sub(it.uri.toString(), it.label ?: it.language ?: tr(R.string.subtitle, "Subtitle")) })
             .distinctBy { it.url }.filter { it.url.startsWith("http") || it.url.startsWith("content:") }
         val selectedLang = exoPlayer.currentTracks.groups.firstOrNull { it.type == androidx.media3.common.C.TRACK_TYPE_TEXT && it.isSelected }?.mediaTrackGroup?.getFormat(0)?.label
         val selected = subs.indexOfFirst { it.name == selectedLang }.takeIf { it >= 0 }
@@ -2468,7 +2468,7 @@ private fun VideoPlayerModalContent(
                 // An unplayable track (F4) gives way to another stream of the same height.
                 options = (qualityList.filterNot { q -> !q.playable && extras.any { it.label == q.label } } + extras).sortedByDescending { it.height },
                 selected = selectedQuality,
-                autoLabel = "Auto",
+                autoLabel = tr(R.string.auto, "Auto"),
                 onSelect = { option ->
                     option?.alt?.let { alt -> if (!alt.current) switchToAlt(alt, exoPlayer.currentPosition); return@QualityDialog }
                     if (option != null && !option.playable) return@QualityDialog

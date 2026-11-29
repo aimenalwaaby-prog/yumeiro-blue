@@ -488,7 +488,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
             // GROUP C: + opens the add sheet, ? explains the page (no link box or paragraph in the page).
             dev.asfakul.yumeiro.ui.components.AddIconButton(tr(R.string.add_a_novel_repository, "Add a novel repository"), "novel_repo_plus", { addOpen = true })
             dev.asfakul.yumeiro.ui.components.HelpIconButton(tr(R.string.about_novel_sources, "About novel sources"),
-                "Novel sources come from an LNReader plugin list (plugins.min.json). Add a list with +, then install the sources you want. Sources are made by others; Yumeiro only runs them.",
+                tr(R.string.novel_sources_come_from_an_lnreader, "Novel sources come from an LNReader plugin list (plugins.min.json). Add a list with +, then install the sources you want. Sources are made by others; Yumeiro only runs them."),
                 "novel_sources_help")
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

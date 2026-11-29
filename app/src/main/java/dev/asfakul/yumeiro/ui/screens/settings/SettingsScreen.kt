@@ -254,7 +254,7 @@ private fun rememberStatuses(): Map<Category, Status> {
             put(Category.NETWORK, Status(if (dns.usesAlternative) dns.provider.label else if (dns.auto) "Auto" else tr(R.string.system, "System"), if (dns.auto || dns.usesAlternative) true else null))
             if (linked > 0) put(Category.TRACKING, Status("$linked linked", true))
             dev.asfakul.yumeiro.intel.ai.AiSettings.get(context).takeIf { it.ready }?.preset?.let { put(Category.AI, Status(it.label.substringBefore(" ("), true)) }
-            if (yt.signedIn) put(Category.YOUTUBE, Status("Signed in", true))
+            if (yt.signedIn) put(Category.YOUTUBE, Status(tr(R.string.signed_in, "Signed in"), true))
             listOfNotNull(if (lock) tr(R.string.locked, "Locked") else null, if (incognito) tr(R.string.incognito, "Incognito") else null).takeIf { it.isNotEmpty() }
                 ?.let { put(Category.PRIVACY, Status(it.joinToString(" · "), true)) }
         }

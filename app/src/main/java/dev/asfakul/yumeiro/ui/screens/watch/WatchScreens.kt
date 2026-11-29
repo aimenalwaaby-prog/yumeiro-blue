@@ -520,7 +520,7 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
             WatchActionsRow {
                 val likes = info?.likes?.takeIf { it >= 0 }
                 if (likes != null) WatchAction(Icons.Default.ThumbUp, formatYtViews(likes).removeSuffix(" views"), "yt_watch_likes") {}
-                if (!item.live) WatchAction(Icons.Default.Download, "Download", "yt_watch_download") { ytDownload = true }
+                if (!item.live) WatchAction(Icons.Default.Download, tr(R.string.download, "Download"), "yt_watch_download") { ytDownload = true }
                 WatchAction(Icons.Default.Share, tr(R.string.share, "Share"), "yt_watch_share") {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${item.title}\n${item.url}")
                     runCatching { context.startActivity(Intent.createChooser(send, tr(R.string.share_video, "Share video")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

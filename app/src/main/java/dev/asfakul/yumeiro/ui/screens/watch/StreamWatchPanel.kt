@@ -138,7 +138,7 @@ object StreamWatch {
 
     /** Header profiles the user can pick by hand ("servers" for one link). Null step = Auto. */
     val MODES: List<Pair<String, AccessLadder.Step?>> = listOf(
-        "Auto" to null,
+        tr(R.string.auto, "Auto") to null,
         tr(R.string.browser, "Browser") to AccessLadder.Step.BROWSER,
         tr(R.string.web_player, "Web player") to AccessLadder.Step.SELF_BROWSER,
         "VLC" to AccessLadder.Step.VLC_UA,

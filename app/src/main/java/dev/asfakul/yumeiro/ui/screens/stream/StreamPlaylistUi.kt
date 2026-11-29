@@ -307,7 +307,7 @@ internal fun PlaylistEditDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    if (remote && !isHttpUrl(url)) { error = "Enter a valid http(s):// link"; return@TextButton }
+                    if (remote && !isHttpUrl(url)) { error = tr(R.string.enter_a_valid_http_s_link, "Enter a valid http(s):// link"); return@TextButton }
                     run { onSave(name.trim(), if (remote) url.trim() else null); onDismiss() }
                 },
                 enabled = !busy, modifier = Modifier.testTag("playlist_save"),

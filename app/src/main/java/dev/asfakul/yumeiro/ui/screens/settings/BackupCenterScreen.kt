@@ -278,7 +278,7 @@ fun BackupScreen(onBack: () -> Unit) {
             var keep by remember { mutableIntStateOf(DataCache.Settings.keepDays) }
             var maxMb by remember { mutableIntStateOf((DataCache.Settings.maxBytes / (1024 * 1024)).toInt()) }
             var cookieDays by remember { mutableIntStateOf(DataCache.Settings.cookieDays) }
-            Block(tr(R.string.saved_pages_and_cache, "Saved pages and cache"), "Using ${formatFileSize(cacheBytes).let { if (it == "Unknown") "0 MB" else it }}. Home rows, details and searches open instantly instead of loading every time") {
+            Block(tr(R.string.saved_pages_and_cache, "Saved pages and cache"), "Using ${if (cacheBytes <= 0) "0 MB" else formatFileSize(cacheBytes)}. Home rows, details and searches open instantly instead of loading every time") {
                 SettingsToggleRow(tr(R.string.save_loaded_pages_on_the_phone, "Save loaded pages on the phone"), tr(R.string.opens_yumix_pages_instantly_refreshes_them, "Opens Yumix pages instantly, refreshes them when they're old"), cacheOn, {
                     cacheOn = it; DataCache.Settings.set(enabled = it)
                 }, "cache_enabled")
@@ -299,7 +299,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     work(tr(R.string.clearing_cache, "Clearing cache")) {
                         val freed = ResetCenter.clearCache(context)
                         dev.asfakul.yumeiro.online.OnlineRepository.clearCaches()
-                        AppMessages.success(context, "Cache cleared · ${formatFileSize(freed).let { if (it == "Unknown") "0 MB" else it }} freed")
+                        AppMessages.success(context, "Cache cleared · ${if (freed <= 0) "0 MB" else formatFileSize(freed)} freed")
                     }
                 }
                 SettingsActionRow(ResetCenter.Scope.COOKIES.label, ResetCenter.Scope.COOKIES.hint, "reset_cookies") {
@@ -560,7 +560,7 @@ private fun BackupRow(item: BackupStore.Item, index: Int, onRestore: () -> Unit,
                 color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
             )
             Text(
-                listOf(whenText(item.modified), formatFileSize(item.size).takeIf { it != "Unknown" }).filterNotNull().joinToString(" · "),
+                listOf(whenText(item.modified), item.size.takeIf { it > 0 }?.let { formatFileSize(it) }).filterNotNull().joinToString(" · "),
                 color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }

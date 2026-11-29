@@ -105,7 +105,7 @@ fun SleepTimerSheet(
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state is SleepTimer.State.Countdown) Chip("+5 min", "sleep_extend") { onExtend(5) }
-                    Chip("Turn off", "sleep_cancel", danger = true) { onCancel(); onDismiss() }
+                    Chip(tr(R.string.turn_off, "Turn off"), "sleep_cancel", danger = true) { onCancel(); onDismiss() }
                 }
             }
         }

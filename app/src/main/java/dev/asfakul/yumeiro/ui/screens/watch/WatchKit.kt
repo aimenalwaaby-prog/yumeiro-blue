@@ -204,7 +204,7 @@ object AudioSplit {
                 kind == Kind.DUB && a?.language != null -> "${label(version, kind)} · ${AL.displayName(a.language)}"
                 // A version called "Sub" whose links say nothing: don't promise subtitles only.
                 onlyVersion && kind == Kind.SUB && explicit(version) == Kind.SUB && texts.none { AL.classify(it).kind != null } -> tr(R.string.sub_dub, "Sub & Dub")
-                else -> label(version.ifBlank { "Sources" }, kind)
+                else -> label(version.ifBlank { tr(R.string.as_sources, "Sources") }, kind)
             }
             return listOf(Group(kind, a?.language, key, base, texts.indices.toList()))
         }

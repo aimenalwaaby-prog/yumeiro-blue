@@ -76,7 +76,7 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  * (0 Aniyomi … 5 Script repos) open that page with the overview underneath.
  */
 enum class SourcePage(val tag: String, val title: String) {
-    HOME("home", "Sources"),
+    HOME("home", tr(R.string.as_sources, "Sources")),
     ANIYOMI("aniyomi", tr(R.string.aniyomi, "Aniyomi")),
     MIHON("mihon", tr(R.string.mihon, "Mihon")),
     STREMIO("stremio", tr(R.string.stremio, "Stremio")),

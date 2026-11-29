@@ -276,9 +276,9 @@ private fun ForgotPinDialog(activity: Activity, profile: Profiles.Profile, allow
         text = {
             Text(
                 if (device) tr(R.string.use_this_phones_screen_lock_to, "Use this phone's screen lock to remove %1\$s's PIN. Nothing else changes.", profile.name)
-                else if (!allowDevice && profile.id == Profiles.DEFAULT) "Without the security answers, the PIN can only be removed together with ${profile.name}'s history, lists, YouTube history and private downloads. Extensions and settings stay."
+                else if (!allowDevice && profile.id == Profiles.DEFAULT) tr(R.string.pin_remove_main_no_answers, "Without the security answers, the PIN can only be removed together with %1\$s's history, lists, YouTube history and private downloads. Extensions and settings stay.", profile.name)
                 else if (!allowDevice) tr(R.string.without_the_security_answers_the_pin, "Without the security answers, the PIN can only be removed by deleting %1\$s with its history, lists and private downloads.", profile.name)
-                else if (profile.id == Profiles.DEFAULT) "This phone has no screen lock, so the PIN can only be removed together with ${profile.name}'s history, lists, YouTube history and private downloads. Extensions and settings stay."
+                else if (profile.id == Profiles.DEFAULT) tr(R.string.pin_remove_main_no_lock, "This phone has no screen lock, so the PIN can only be removed together with %1\$s's history, lists, YouTube history and private downloads. Extensions and settings stay.", profile.name)
                 else tr(R.string.this_phone_has_no_screen_lock, "This phone has no screen lock, so the PIN can only be removed by deleting %1\$s with its history, lists and private downloads.", profile.name),
             )
         },

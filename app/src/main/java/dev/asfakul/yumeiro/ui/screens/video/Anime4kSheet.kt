@@ -96,7 +96,7 @@ fun Anime4kSheet(
                 Switch(checked = on, onCheckedChange = { VideoPrefs.setAnime4k(context, it); onChanged(it) }, modifier = Modifier.testTag("a4k_switch"))
             }
             Text(
-                "Active: " + Anime4kV2.label(engine, on, preset, style, tier) + (if (on && params != null) " · ${Anime4kV2.taps(params)} samples per pixel" else ""),
+                tr(R.string.active, "Active: ") + Anime4kV2.label(engine, on, preset, style, tier) + (if (on && params != null) tr(R.string.a4k_samples_per_pixel, " · %1\$s samples per pixel", Anime4kV2.taps(params)) else ""),
                 color = p.textSecondary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("a4k_active"),
             )
             if (on) Anime4kFilters(picture, tier, onRebuild = { onChanged(true) }, onPreview = onPreview)

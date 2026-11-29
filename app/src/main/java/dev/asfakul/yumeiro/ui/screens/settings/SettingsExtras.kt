@@ -162,7 +162,7 @@ fun AppearanceSettingsCard() {
         SettingsDivider()
         SettingsToggleRow(
             title = tr(R.string.pure_black_amoled, "Pure black (AMOLED)"),
-            subtitle = "Use true black backgrounds in dark themes",
+            subtitle = tr(R.string.use_true_black_backgrounds_in_dark, "Use true black backgrounds in dark themes"),
             checked = amoled,
             onCheckedChange = { ThemeSettings.setAmoled(context, it) },
             testTag = "toggle_amoled",
@@ -359,7 +359,7 @@ fun DeveloperCard() {
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            "Engine: AndroidX Media3 (ExoPlayer) · Jetpack Compose\nPrivacy: no ads, no tracking, no analytics",
+            tr(R.string.about_engine_privacy, "Engine: AndroidX Media3 (ExoPlayer) · Jetpack Compose\nPrivacy: no ads, no tracking, no analytics"),
             color = TextTertiary, fontSize = 11.sp, lineHeight = 16.sp,
         )
         Spacer(Modifier.height(10.dp))

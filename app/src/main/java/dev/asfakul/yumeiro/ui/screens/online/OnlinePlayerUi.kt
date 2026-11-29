@@ -619,7 +619,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
             }
         }
         item(key = "servers") {
-            val versions = d.versions.filter { it.isNotBlank() }.ifEmpty { listOf(state.version.ifBlank { "Sources" }) }
+            val versions = d.versions.filter { it.isNotBlank() }.ifEmpty { listOf(state.version.ifBlank { tr(R.string.as_sources, "Sources") }) }
             fun iconFor(v: String) = when {
                 v.contains("dub", true) -> Icons.Default.Mic
                 v.contains("sub", true) -> Icons.Default.ClosedCaption

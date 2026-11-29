@@ -122,7 +122,7 @@ private fun LiveChip(label: String, selected: Boolean, tag: String, onClick: () 
 internal fun LivePinnedBar(pins: List<StreamPlaylist>, selected: String?, onPick: (String?) -> Unit) {
     if (pins.isEmpty()) return
     LazyRow(Modifier.fillMaxWidth().testTag("live_pinned_bar"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item("all") { LiveChip("All", selected == null, "live_pinned_all") { onPick(null) } }
+        item("all") { LiveChip(tr(R.string.all, "All"), selected == null, "live_pinned_all") { onPick(null) } }
         items(pins, key = { it.id }) { p -> LiveChip(p.name, selected == p.id, "live_pinned_${p.id}") { onPick(if (selected == p.id) null else p.id) } }
     }
 }

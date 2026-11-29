@@ -260,7 +260,7 @@ fun TelegramChatsPage(
             Column(Modifier.fillMaxWidth().testTag("tg_me"), horizontalAlignment = Alignment.CenterHorizontally) {
                 TelegramAvatar(me?.second, me?.first?.name.orEmpty().ifBlank { "Me" }, size = 72.dp)
                 Spacer(Modifier.size(12.dp))
-                Text(me?.first?.name?.ifBlank { null } ?: "Signed in", color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(me?.first?.name?.ifBlank { null } ?: tr(R.string.signed_in, "Signed in"), color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 me?.first?.username?.takeIf { it.isNotBlank() }?.let { Text("@$it", color = p.textSecondary, fontSize = 13.sp, maxLines = 1) }
                 Spacer(Modifier.size(4.dp))
                 Text(stringResource(R.string.your_login_stays_on_this_phone), color = p.textSecondary, fontSize = 12.sp)

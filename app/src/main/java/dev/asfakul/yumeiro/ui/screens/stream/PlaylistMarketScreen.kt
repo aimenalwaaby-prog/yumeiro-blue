@@ -183,7 +183,7 @@ fun PlaylistMarketScreen(
         onDismiss = { filterSheet = false }, onReset = if (filter != null) ({ filter = null }) else null, resultCount = visible.size, tag = "market_filter_sheet",
     ) {
         dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.show, "Show"), "market_filter_show") {
-            dev.asfakul.yumeiro.ui.components.FilterPill("All", filter == null, { filter = null })
+            dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.all, "All"), filter == null, { filter = null })
             if (installedBy.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.installed_2, "Installed (%1\$s)", installedBy.size), filter == FILTER_INSTALLED, { filter = FILTER_INSTALLED })
             if (updates.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.updates_2, "Updates (%1\$s)", updates.size), filter == FILTER_UPDATES, { filter = FILTER_UPDATES })
         }

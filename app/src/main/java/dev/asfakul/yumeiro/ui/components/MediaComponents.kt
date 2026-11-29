@@ -134,7 +134,7 @@ fun formatDuration(ms: Long): String {
 
 fun formatFileSize(bytes: Long): String {
     // Round 12: 0 means "not known" (streams, some content providers), never a real empty file.
-    if (bytes <= 0) return "Unknown"
+    if (bytes <= 0) return tr(R.string.unknown, "Unknown")
     val mb = bytes / (1024.0 * 1024.0)
     return if (mb >= 1024) {
         String.format(Locale.US, "%.1f GB", mb / 1024.0)
@@ -925,7 +925,7 @@ fun VideoDetailsDialog(
                 DetailItem(label = tr(R.string.duration, "Duration"), value = formatDuration(video.durationMs))
                 DetailItem(label = tr(R.string.resolution, "Resolution"), value = "${video.resolution} (${if (video.width > 0 && video.height > 0) "${video.width}x${video.height}" else "Auto"})")
                 DetailItem(label = tr(R.string.file_size, "File size"), value = formatFileSize(video.sizeBytes))
-                DetailItem(label = "Folder", value = video.folderName)
+                DetailItem(label = tr(R.string.folder, "Folder"), value = video.folderName)
                 if (video.folderPath.isNotBlank()) {
                     DetailItem(label = tr(R.string.location, "Location"), value = video.folderPath)
                 }
@@ -1571,7 +1571,7 @@ fun SongDetailsDialog(
                 DetailItem(label = tr(R.string.album, "Album"), value = track.album)
                 DetailItem(label = tr(R.string.duration, "Duration"), value = durationMs?.let(::formatDuration) ?: if (reading && durationMs == null) tr(R.string.reading_2, "Reading…") else "Unknown")
                 DetailItem(label = tr(R.string.file_size, "File size"), value = if (reading && sizeBytes == null) tr(R.string.reading_2, "Reading…") else dev.asfakul.yumeiro.player.SongFacts.sizeLabel(sizeBytes, track.uri, ::formatFileSize))
-                DetailItem(label = "Folder", value = track.folderName)
+                DetailItem(label = tr(R.string.folder, "Folder"), value = track.folderName)
                 if (track.folderPath.isNotBlank()) {
                     DetailItem(label = tr(R.string.path, "Path"), value = track.folderPath)
                 }

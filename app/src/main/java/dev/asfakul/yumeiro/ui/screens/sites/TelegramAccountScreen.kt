@@ -239,11 +239,11 @@ private fun CodeStep(s: TgSession, st: TgAuthState.WaitCode) {
     var code by rememberSaveable(st.phone) { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val where = when (st.kind) {
-        "Telegram app" -> "in your Telegram app"
-        "SMS" -> "by SMS"
-        "call" -> "by a phone call"
-        "Fragment" -> "on fragment.com"
-        else -> "to you"
+        "Telegram app" -> tr(R.string.in_your_telegram_app, "in your Telegram app")
+        "SMS" -> tr(R.string.by_sms, "by SMS")
+        "call" -> tr(R.string.by_a_phone_call, "by a phone call")
+        "Fragment" -> tr(R.string.on_fragment_com, "on fragment.com")
+        else -> tr(R.string.to_you, "to you")
     }
     Text(stringResource(R.string.code_sent_to, where, st.phone), color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.testTag("tg_code_where"))
     OutlinedTextField(

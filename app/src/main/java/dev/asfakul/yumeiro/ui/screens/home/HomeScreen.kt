@@ -803,7 +803,7 @@ fun HomeScreen(
                                 repeat(randomColumns) { SkeletonBlock(null, 150.dp, Modifier.weight(1f), yuRound(14)) }
                             }
                             random.finished -> EndNote(tr(R.string.thats_everything_your_extensions_have_for, "That's everything your extensions have for now. Shuffle for a new mix."))
-                            else -> MoreButton("Load more") { scope.launch { random.more(channels, feed.providers) } }
+                            else -> MoreButton(tr(R.string.load_more, "Load more")) { scope.launch { random.more(channels, feed.providers) } }
                         }
                     }
                 } else {
@@ -1142,7 +1142,7 @@ private fun MoodSection(
                 val r = kotlinx.coroutines.withTimeoutOrNull(20_000) {
                     runCatching {
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            YouTube.feed(context, dev.asfakul.yumeiro.youtube.YtFeed(dev.asfakul.yumeiro.youtube.YtFeed.Kind.QUERY, mood.musicQuery, mood.title, "Mood", true)).items
+                            YouTube.feed(context, dev.asfakul.yumeiro.youtube.YtFeed(dev.asfakul.yumeiro.youtube.YtFeed.Kind.QUERY, mood.musicQuery, mood.title, tr(R.string.mood, "Mood"), true)).items
                         }
                     }.getOrNull()
                 }
@@ -1153,7 +1153,7 @@ private fun MoodSection(
                 val r = kotlinx.coroutines.withTimeoutOrNull(20_000) {
                     runCatching {
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            YouTube.feed(context, dev.asfakul.yumeiro.youtube.YtFeed(dev.asfakul.yumeiro.youtube.YtFeed.Kind.QUERY, mood.videoQuery, mood.title, "Mood", false)).items
+                            YouTube.feed(context, dev.asfakul.yumeiro.youtube.YtFeed(dev.asfakul.yumeiro.youtube.YtFeed.Kind.QUERY, mood.videoQuery, mood.title, tr(R.string.mood, "Mood"), false)).items
                         }
                     }.getOrNull()
                 }

@@ -90,7 +90,7 @@ object SetupGuides {
         steps = listOf(
             SetupGuide.Step(tr(R.string.open_discover_below_repositories_are_ranked, "Open Discover below. Repositories are ranked by GitHub stars, recent updates and size; sort them or search by name, language (en, ja…) or a source you know.")),
             SetupGuide.Step(tr(R.string.tap_add_on_one_you_trust, "Tap Add on one you trust. That's it; no links to copy.")),
-            SetupGuide.Step("Have a link instead? Tap Add next to Your repositories and paste it: index.min.json, a GitHub repo page, a raw.githubusercontent.com link, or an aniyomi:// \"Add repo\" button (long-press it and copy)."),
+            SetupGuide.Step(tr(R.string.guide_aniyomi_link, "Have a link instead? Tap Add next to Your repositories and paste it: index.min.json, a GitHub repo page, a raw.githubusercontent.com link, or an aniyomi:// \"Add repo\" button (long-press it and copy).")),
             SetupGuide.Step(tr(R.string.under_available_tap_the_download_icon, "Under Available, tap the download icon next to the extensions you want. Filter by name or language code (en, ja, es…).")),
             SetupGuide.Step(tr(R.string.tap_trust_on_each_new_extension, "Tap Trust on each new extension. Yumeiro checks its signing key, and the code doesn't run until you trust it.")),
             SetupGuide.Step(tr(R.string.open_videos_online_the_new_sources, "Open Videos → Online. The new sources appear there and in search.")),
@@ -108,7 +108,7 @@ object SetupGuides {
         intro = tr(R.string.manga_extensions_use_the_mihon_tachiyomi, "Manga extensions use the Mihon / Tachiyomi format and come from community repositories. Yumeiro doesn't ship any; Discover lists the ones found on GitHub."),
         steps = listOf(
             SetupGuide.Step(tr(R.string.open_discover_below_sort_or_search, "Open Discover below, sort or search, and tap Add on a repository you trust.")),
-            SetupGuide.Step("Or tap Add next to Your repositories and paste a link: repo.json, index.min.json, index.pb, a GitHub repo page, a raw link, or a tachiyomi:// / mihon:// \"Add repo\" button (long-press it and copy)."),
+            SetupGuide.Step(tr(R.string.guide_mihon_link, "Or tap Add next to Your repositories and paste a link: repo.json, index.min.json, index.pb, a GitHub repo page, a raw link, or a tachiyomi:// / mihon:// \"Add repo\" button (long-press it and copy).")),
             SetupGuide.Step(tr(R.string.install_extensions_from_available_extensions_sig, "Install extensions from Available. Extensions signed with the key the repository publishes (Keiyoushi does) are trusted right away; others need a Trust tap.")),
             SetupGuide.Step(tr(R.string.open_the_manga_section_to_browse, "Open the Manga section to browse and read.")),
         ),
@@ -126,7 +126,7 @@ object SetupGuides {
             SetupGuide.Step(tr(R.string.start_with_cinemeta_stremios_official_catalog, "Start with Cinemeta, Stremio's official catalog of movies and series: tap Add on its card below.")),
             SetupGuide.Step(tr(R.string.open_discover_stremios_featured_add_ons, "Open Discover: Stremio's featured add-ons and the community catalog, each one checked. Filter by Movie, Series, Anime or TV and tap Add.")),
             SetupGuide.Step(tr(R.string.want_one_that_isnt_listed_find, "Want one that isn't listed? Find it in the community catalog or on its own website."), link = "https://stremio-addons.net", linkLabel = tr(R.string.add_on_catalog, "Add-on catalog")),
-            SetupGuide.Step("On the add-on's page, long-press Install (or Copy link) and copy it. https:// and stremio:// links both work."),
+            SetupGuide.Step(tr(R.string.on_the_add_ons_page_long, "On the add-on's page, long-press Install (or Copy link) and copy it. https:// and stremio:// links both work.")),
             SetupGuide.Step(tr(R.string.some_add_ons_need_setup_first, "Some add-ons need setup first. Open their Configure page in your browser, choose options, then copy the final install link.")),
             SetupGuide.Step(tr(R.string.tap_add_here_and_paste_the, "Tap Add here and paste the link. Catalogs show in Videos → Online, and streams show when you open a title.")),
         ),
@@ -142,7 +142,7 @@ object SetupGuides {
         intro = tr(R.string.javascript_sources_use_the_mangayomi_format, "JavaScript sources use the Mangayomi format and run in a locked-down engine with no access to your files or other apps."),
         steps = listOf(
             SetupGuide.Step(tr(R.string.open_discover_below_and_tap_add, "Open Discover below and tap Add on a Mangayomi repository you trust. Manga and anime indexes are listed separately.")),
-            SetupGuide.Step("Or tap Add next to Your repositories and paste a link (usually ending in index.json). A mangayomi:// \"Add repo\" link works too."),
+            SetupGuide.Step(tr(R.string.guide_mangayomi_link, "Or tap Add next to Your repositories and paste a link (usually ending in index.json). A mangayomi:// \"Add repo\" link works too.")),
             SetupGuide.Step(tr(R.string.install_sources_from_available_manga_sources, "Install sources from Available. Manga sources show in Manga, and anime or video sources in Videos → Online.")),
         ),
         tips = listOf(tr(R.string.only_the_javascript_sources_in_a, "Only the JavaScript sources in a repository are used; Dart ones are skipped.")),
@@ -153,11 +153,11 @@ object SetupGuides {
         title = tr(R.string.how_to_connect_your_home_server, "How to connect your home server"),
         intro = tr(R.string.play_your_own_movies_shows_and, "Play your own movies, shows and music straight from your server. Nothing goes through a Yumeiro server."),
         steps = listOf(
-            SetupGuide.Step("Find your server's address in its dashboard. Jellyfin and Emby usually use port 8096, e.g. http://192.168.1.10:8096. Plex uses 32400."),
+            SetupGuide.Step(tr(R.string.find_your_servers_address_in_its, "Find your server's address in its dashboard. Jellyfin and Emby usually use port 8096, e.g. http://192.168.1.10:8096. Plex uses 32400.")),
             SetupGuide.Step(tr(R.string.connect_your_phone_to_the_same, "Connect your phone to the same Wi-Fi, or use the server's remote address if you've set one up.")),
             SetupGuide.Step(tr(R.string.tap_the_button_for_your_server, "Tap the button for your server type and enter the address. Jellyfin, Emby, WebDAV and SMB ask for your user name and password. Plex opens a Plex sign-in instead.")),
             SetupGuide.Step(tr(R.string.for_dlna_upnp_just_tap_dlna, "For DLNA / UPnP, just tap DLNA. Yumeiro finds servers on your Wi-Fi by itself.")),
-            SetupGuide.Step("WebDAV takes a full link (https://host/path). SMB takes smb://host/share, plus your Windows or NAS account."),
+            SetupGuide.Step(tr(R.string.webdav_takes_a_full_link_https, "WebDAV takes a full link (https://host/path). SMB takes smb://host/share, plus your Windows or NAS account.")),
         ),
         tips = listOf(
             tr(R.string.cant_connect_open_the_address_in, "Can't connect? Open the address in your phone's browser first. If that fails too, it's a network or firewall issue on the server."),
@@ -170,7 +170,7 @@ object SetupGuides {
         title = tr(R.string.how_to_get_cloudstream_extensions, "How to get CloudStream extensions"),
         intro = tr(R.string.cloudstream_extensions_cs3_come_from_community, "CloudStream extensions (.cs3) come from community repositories. Yumeiro doesn't ship or recommend any."),
         steps = listOf(
-            SetupGuide.Step("Find a repository link on the extension project's GitHub page or website. It usually ends in repo.json or plugins.json, or is a short code."),
+            SetupGuide.Step(tr(R.string.find_a_repository_link_on_the, "Find a repository link on the extension project's GitHub page or website. It usually ends in repo.json or plugins.json, or is a short code.")),
             SetupGuide.Step(tr(R.string.tap_add_repository_and_paste_it, "Tap ⋮ → Add repository and paste it, or browse the Extension market.")),
             SetupGuide.Step(tr(R.string.install_the_extensions_you_want_their, "Install the extensions you want. Their titles show in Videos → Online.")),
             SetupGuide.Step(tr(R.string.got_a_cs3_file_use_install, "Got a .cs3 file? Use ⋮ → Install from file instead.")),
@@ -189,7 +189,7 @@ object SetupGuides {
         steps = listOf(
             SetupGuide.Step(tr(R.string.create_a_free_anilist_account_or, "Create a free AniList account, or skip this if you already have one."), link = "https://anilist.co/signup", linkLabel = tr(R.string.sign_up, "Sign up")),
             SetupGuide.Step(tr(R.string.open_anilists_developer_settings_and_tap, "Open AniList's developer settings and tap Create New Client."), link = "https://anilist.co/settings/developer", linkLabel = tr(R.string.developer_settings, "Developer settings")),
-            SetupGuide.Step("Name: Yumeiro (or anything). Redirect URL: paste this exact value.", copy = AniList.REDIRECT),
+            SetupGuide.Step(tr(R.string.name_yumeiro_or_anything_redirect_url, "Name: Yumeiro (or anything). Redirect URL: paste this exact value."), copy = AniList.REDIRECT),
             SetupGuide.Step(tr(R.string.save_then_copy_the_client_id, "Save, then copy the Client ID (a number).")),
             SetupGuide.Step(tr(R.string.back_here_tap_set_up_on, "Back here, tap Set up on AniList and paste the ID.")),
             SetupGuide.Step(tr(R.string.tap_sign_in_then_approve_youll, "Tap Sign in, then Approve. You'll come back to Yumeiro signed in.")),
@@ -199,8 +199,8 @@ object SetupGuides {
 
     val myAnimeList = SetupGuide(
         id = "mal",
-        title = "Set up MyAnimeList",
-        intro = "MyAnimeList is free. You create your own free API client once, so there's no shared key to break.",
+        title = tr(R.string.set_up_myanimelist, "Set up MyAnimeList"),
+        intro = tr(R.string.myanimelist_is_free_you_create_your, "MyAnimeList is free. You create your own free API client once, so there's no shared key to break."),
         steps = listOf(
             SetupGuide.Step("Create a free MyAnimeList account, or skip this if you already have one.", link = "https://myanimelist.net/register.php", linkLabel = tr(R.string.sign_up, "Sign up")),
             SetupGuide.Step("Open MyAnimeList's API settings and tap Create ID.", link = "https://myanimelist.net/apiconfig", linkLabel = tr(R.string.api_settings, "API settings")),
@@ -208,9 +208,9 @@ object SetupGuides {
             SetupGuide.Step(tr(R.string.app_redirect_url_paste_this_exact, "App Redirect URL: paste this exact value."), copy = MyAnimeList.REDIRECT),
             SetupGuide.Step(tr(R.string.homepage_url_any_link_like_the, "Homepage URL: any link, like the Yumeiro project page. Fill in the name and description, accept the terms and submit."), copy = DeveloperInfo.SOURCE),
             SetupGuide.Step(tr(R.string.open_the_new_app_edit_and, "Open the new app (Edit) and copy its Client ID.")),
-            SetupGuide.Step("Back here, tap Set up on MyAnimeList, paste the ID, then tap Sign in and Allow."),
+            SetupGuide.Step(tr(R.string.back_here_tap_set_up_on_2, "Back here, tap Set up on MyAnimeList, paste the ID, then tap Sign in and Allow.")),
         ),
-        tips = listOf("If sign-in says the redirect doesn't match, check the redirect URL in your MyAnimeList app for typos."),
+        tips = listOf(tr(R.string.if_sign_in_says_the_redirect, "If sign-in says the redirect doesn't match, check the redirect URL in your MyAnimeList app for typos.")),
     )
 
     val kitsu = SetupGuide(
@@ -253,7 +253,7 @@ object SetupGuides {
         steps = listOf(
             SetupGuide.Step(tr(R.string.create_a_free_trakt_account_or, "Create a free Trakt account, or skip this if you already have one."), link = "https://trakt.tv/join", linkLabel = tr(R.string.sign_up, "Sign up")),
             SetupGuide.Step(tr(R.string.if_the_trakt_card_says_ready, "If the Trakt card says Ready, skip to the last step. Otherwise open Trakt's developer page and create a new app."), link = "https://developer.trakt.tv/apps/new", linkLabel = tr(R.string.new_app, "New app")),
-            SetupGuide.Step("Name: Yumeiro. Redirect URI: paste this value. Trakt requires one, but signing in with a code never opens it. Leave the other fields empty.", copy = TRAKT_REDIRECT),
+            SetupGuide.Step(tr(R.string.name_yumeiro_redirect_uri_paste_this, "Name: Yumeiro. Redirect URI: paste this value. Trakt requires one, but signing in with a code never opens it. Leave the other fields empty."), copy = TRAKT_REDIRECT),
             SetupGuide.Step(tr(R.string.copy_the_client_id_then_tap_2, "Copy the Client ID, then tap Set up on the Trakt card here and paste it. New Trakt apps have no client secret; paste one only if your older app shows it.")),
             SetupGuide.Step("Tap Sign in. Yumeiro shows a short code and opens trakt.tv/activate. Type the code there and approve.", link = "https://trakt.tv/activate", linkLabel = "trakt.tv/activate"),
         ),
@@ -267,15 +267,15 @@ object SetupGuides {
 
     val simkl = SetupGuide(
         id = "simkl",
-        title = "Simkl: anime, shows and movies in one list",
+        title = tr(R.string.simkl_anime_shows_and_movies_in, "Simkl: anime, shows and movies in one list"),
         intro = tr(R.string.simkl_tracks_anime_tv_and_movies, "Simkl tracks anime, TV and movies together and syncs with many other apps. Yumeiro has a built-in Simkl app, so you only sign in."),
         steps = listOf(
             SetupGuide.Step(tr(R.string.create_a_free_simkl_account_or, "Create a free Simkl account, or skip this if you already have one."), link = "https://simkl.com/", linkLabel = tr(R.string.open_simkl, "Open Simkl")),
-            SetupGuide.Step("Tap Sign in. Yumeiro shows a short code and opens simkl.com/pin. Type the code there and approve."),
-            SetupGuide.Step("Done. Finished episodes and movies are marked watched on Simkl, matched by MyAnimeList, AniList, IMDb or TMDB id."),
+            SetupGuide.Step(tr(R.string.tap_sign_in_yumeiro_shows_a, "Tap Sign in. Yumeiro shows a short code and opens simkl.com/pin. Type the code there and approve.")),
+            SetupGuide.Step(tr(R.string.done_finished_episodes_and_movies_are, "Done. Finished episodes and movies are marked watched on Simkl, matched by MyAnimeList, AniList, IMDb or TMDB id.")),
         ),
         tips = listOf(
-            "Using your own Simkl app is optional: create one at simkl.com/settings/developer (redirect URI urn:ietf:wg:oauth:2.0:oob), then tap Change key and paste its Client ID.",
+            tr(R.string.using_your_own_simkl_app_is, "Using your own Simkl app is optional: create one at simkl.com/settings/developer (redirect URI urn:ietf:wg:oauth:2.0:oob), then tap Change key and paste its Client ID."),
             tr(R.string.simkl_sign_ins_last_7_days, "Simkl sign-ins last 7 days and Yumeiro renews them on its own."),
         ),
     )
@@ -326,7 +326,7 @@ object SetupGuides {
             SetupGuide.Step("Sign in to YouTube in that window. A spare Google account is safest.", link = "https://www.youtube.com/", linkLabel = "youtube.com"),
             SetupGuide.Step("In the same tab, open youtube.com/robots.txt. This page is quiet, so the cookie won't change while you copy it.", link = "https://www.youtube.com/robots.txt", linkLabel = "robots.txt", copy = "https://www.youtube.com/robots.txt"),
             SetupGuide.Step(tr(R.string.press_f12_to_open_developer_tools, "Press F12 to open Developer tools, choose the Network tab and reload the page (F5).")),
-            SetupGuide.Step("Click the robots.txt request. Under Request Headers find \"cookie\", right-click its value and copy it. It is long and starts with something like VISITOR_INFO1_LIVE= or SID=."),
+            SetupGuide.Step(tr(R.string.guide_yt_cookie_copy, "Click the robots.txt request. Under Request Headers find \"cookie\", right-click its value and copy it. It is long and starts with something like VISITOR_INFO1_LIVE= or SID=.")),
             SetupGuide.Step(tr(R.string.easier_option_install_the_open_source, "Easier option: install the open-source extension Get cookies.txt LOCALLY (Chrome or Firefox), allow it in private windows, and export youtube.com as cookies.txt. Yumeiro reads that file's text too."), link = "https://github.com/kairi003/Get-cookies.txt-LOCALLY", linkLabel = tr(R.string.get_cookies_txt_locally, "Get cookies.txt LOCALLY")),
             SetupGuide.Step(tr(R.string.close_the_private_window_without_signing, "Close the private window without signing out. Signing out would cancel the cookie.")),
             SetupGuide.Step(tr(R.string.send_the_text_to_your_phone, "Send the text to your phone in a way only you can see (for example a note to yourself), paste it here and tap Check and save. Then delete the note.")),

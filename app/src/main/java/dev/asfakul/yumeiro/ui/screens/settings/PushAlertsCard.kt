@@ -95,7 +95,7 @@ fun PushAlertsCard() {
             val (status, ok) = when {
                 st.error != null -> st.error!! to false
                 !st.hasEndpoint -> tr(R.string.waiting_for_to_hand_out_a, "Waiting for %1\$s to hand out a push address. Open %2\$s once if this stays", app, app) to null
-                st.schedule == PushWake.Schedule.NO -> "Connected through ${st.endpointHost}, but this server can't schedule wake-ups. Use ntfy (ntfy.sh or your own server)" to false
+                st.schedule == PushWake.Schedule.NO -> tr(R.string.push_no_schedule, "Connected through %1\$s, but this server can't schedule wake-ups. Use ntfy (ntfy.sh or your own server)", st.endpointHost) to false
                 else -> buildString {
                     append(tr(R.string.connected_via, "Connected via %1\$s", app))
                     st.endpointHost?.let { append(" · $it") }
