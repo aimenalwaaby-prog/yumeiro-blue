@@ -93,7 +93,7 @@ internal fun PrivateVault(days: Int, onBack: () -> Unit, onPlayVideo: (VideoItem
         }
     }
     Column(Modifier.fillMaxSize().testTag("downloads_vault")) {
-        SubPageHeader("Private", onBack, subtitle = "${items.size} hidden · only on this phone, only for ${Profiles.current(context).name}")
+        SubPageHeader(tr(R.string.label_private, "Private"), onBack, subtitle = "${items.size} hidden · only on this phone, only for ${Profiles.current(context).name}")
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (items.isEmpty()) item("empty") {
                 Text(stringResource(R.string.nothing_here_yet_in_downloads_tap),

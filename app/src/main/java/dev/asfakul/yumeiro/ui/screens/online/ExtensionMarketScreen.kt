@@ -364,16 +364,16 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
         dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.sort_by, "Sort by")) {
             MarketSort.entries.forEach { s2 -> OnlineChip(s2.label, s2 == sort, { sort = s2 }, Modifier.testTag("market_sort_${s2.name.lowercase()}")) }
         }
-        dev.asfakul.yumeiro.ui.components.FilterGroup("Category") {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.category, "Category")) {
             categories.forEach { c -> OnlineChip(c, c == category, { category = c }, Modifier.testTag("market_cat_$c")) }
         }
-        if (languages.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup("Language") {
+        if (languages.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.l10n_language, "Language")) {
             OnlineChip("Any", language == null, { language = null }, Modifier.testTag("market_language"))
             languages.take(if (showLanguages) 60 else 11).forEach { l -> OnlineChip(languageName(l), l == language, { language = l }, Modifier.testTag("market_lang_$l")) }
             if (!showLanguages && languages.size > 11) OnlineChip("+${languages.size - 11} more", false, { showLanguages = true }, Modifier.testTag("market_lang_more"))
         }
         // MKT-FILTER-1 (owner list 9): Source and Repository come from the loaded listing, with counts.
-        if (origins.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup("Source") {
+        if (origins.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.source, "Source")) {
             OnlineChip("Any", originFilter == null, { originFilter = null }, Modifier.testTag("market_source_any"))
             origins.forEach { o ->
                 OnlineChip("${o.label} · ${o.count}", o.key == originFilter, {
@@ -383,7 +383,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
                 }, Modifier.testTag("market_source_${o.key}"))
             }
         }
-        if (repoFacets.size > 1 || repoFilter != null) dev.asfakul.yumeiro.ui.components.FilterGroup("Repository") {
+        if (repoFacets.size > 1 || repoFilter != null) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.repository, "Repository")) {
             val many = repoFacets.size > REPO_CHIPS
             val shown = if (repoQuery.isNotBlank()) dev.asfakul.yumeiro.online.MarketFacets.search(repoFacets, repoQuery) else if (showRepos || !many) repoFacets else repoFacets.take(REPO_CHIPS)
             OnlineChip("Any", repoFilter == null, { repoFilter = null }, Modifier.testTag("market_repo_any"))
@@ -410,7 +410,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
     }
     if (showRepoDialog) InputDialog(
         title = tr(R.string.add_repository, "Add repository"), label = tr(R.string.repository_link, "Repository link"), hint = "https://…/repo.json or a GitHub repo",
-        confirm = "Add", onDismiss = { showRepoDialog = false },
+        confirm = tr(R.string.add, "Add"), onDismiss = { showRepoDialog = false },
     ) { text, done ->
         scope.launch {
             // OWN-4: a Vega, SkyStream, Stremio, Aniyomi/Mihon or single-extension link works here too.

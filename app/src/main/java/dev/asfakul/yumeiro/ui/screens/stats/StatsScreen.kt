@@ -130,7 +130,7 @@ fun StatsScreen(onBack: () -> Unit) {
         }
         if (milestones.isNotEmpty()) item("milestones") {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("stats_milestones")) {
-                SectionTitle("Milestones")
+                SectionTitle(tr(R.string.milestones, "Milestones"))
                 milestones.forEach { m ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(10.dp).clip(yuRound(3)).background(SpotifyGreen))

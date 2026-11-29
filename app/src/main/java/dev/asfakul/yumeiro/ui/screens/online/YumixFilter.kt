@@ -196,7 +196,7 @@ internal fun SourceFilterSheet(
                 }
                 // YF-2: with up to [pinMax] pins the favourites get their own heading (and how many are left),
                 // the rest follow under "Others", so it is clear what a pin does.
-                if (sectioned) item("h_pinned") { SectionHead("Pinned", "${pins.size} of $pinMax", "${t.tag}-head-pinned") }
+                if (sectioned) item("h_pinned") { SectionHead(tr(R.string.reddit_pinned, "Pinned"), "${pins.size} of $pinMax", "${t.tag}-head-pinned") }
                 val row: @Composable (String) -> Unit = { n ->
                     val sub = when (val st = status(n)) {
                         SourceStatus.Loading -> "Loading…"
@@ -212,7 +212,7 @@ internal fun SourceFilterSheet(
                 }
                 if (sectioned) {
                     items(shown.take(pinnedShown), key = { it }) { n -> row(n) }
-                    if (pinnedShown < shown.size) item("h_others") { SectionHead("Others", null, "${t.tag}-head-others") }
+                    if (pinnedShown < shown.size) item("h_others") { SectionHead(tr(R.string.others, "Others"), null, "${t.tag}-head-others") }
                     items(shown.drop(pinnedShown), key = { it }) { n -> row(n) }
                 } else items(shown, key = { it }) { n -> row(n) }
             }

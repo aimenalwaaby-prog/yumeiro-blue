@@ -214,7 +214,7 @@ internal fun SourcesHome(lastOpened: SourcePage?, onOpenCloudStream: (() -> Unit
 
     LazyColumn(Modifier.fillMaxSize().testTag("src_home"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("src_home"),
         contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item("h_ext") { SectionTitle("Extensions") }
+        item("h_ext") { SectionTitle(tr(R.string.extensions, "Extensions")) }
         if (onOpenCloudStream != null) item("cloudstream") {
             SourcePageRow("src_page_cloudstream", Icons.Filled.Movie, "CloudStream", "Movies, series, anime and live TV", "Extensions and repositories", onOpen = onOpenCloudStream)
         }

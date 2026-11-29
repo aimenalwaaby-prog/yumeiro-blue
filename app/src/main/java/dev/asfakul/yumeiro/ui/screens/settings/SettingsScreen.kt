@@ -526,21 +526,21 @@ private fun CategoryPage(
                         GroupLabel(tr(R.string.whos_watching_2, "Who's watching"))
                         SettingsCard { dev.asfakul.yumeiro.ui.screens.profiles.ProfilesSettings(context as? android.app.Activity) }
                     }
-                    item("adult") { GroupLabel("18+ content (this profile)"); OnlineSettingsCard(OnlinePart.ADULT) }
+                    item("adult") { GroupLabel(tr(R.string.t_18_content_this_profile, "18+ content (this profile)")); OnlineSettingsCard(OnlinePart.ADULT) }
                 }
                 Category.VIDEO_QUALITY -> {
                     item("q") { QualityAndAudioCard() }
                     item("torrent") { GroupLabel(tr(R.string.torrent_streaming, "Torrent streaming")); TorrServerCard() }
                 }
                 Category.SUBTITLES -> {
-                    item("cc") { GroupLabel("Captions"); SubtitleDisplayCard() }
+                    item("cc") { GroupLabel(tr(R.string.captions, "Captions")); SubtitleDisplayCard() }
                     item("search") { GroupLabel(tr(R.string.subtitle_search, "Subtitle search")); OnlineSettingsCard(OnlinePart.SUBTITLES) }
                     item("skip") { GroupLabel(tr(R.string.intros_and_outros, "Intros and outros")); OnlineSettingsCard(OnlinePart.SKIP) }
                 }
                 Category.MUSIC -> {
-                    item("q") { GroupLabel("Quality"); AudioQualityCard() }
+                    item("q") { GroupLabel(tr(R.string.quality, "Quality")); AudioQualityCard() }
                     item("c") {
-                        GroupLabel("Sound")
+                        GroupLabel(tr(R.string.sound, "Sound"))
                         SettingsCard {
                         SettingsActionRow(tr(R.string.equalizer_sound_effects, "Equalizer & sound effects"), "5 bands, presets, bass boost and 3D virtualizer", "setting_equalizer_selector") { onNavigateToEqualizer() }
                         Text(stringResource(R.string.songs_already_play_back_to_back),
@@ -582,18 +582,18 @@ private fun CategoryPage(
                 Category.BACKGROUND -> item("c") { BackgroundActivityCard() }
                 Category.NETWORK -> {
                     item("c") { NetworkSettingsCard() }
-                    if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.APP_PROXY)) item("proxy") { GroupLabel("Proxy"); ProxySettingsCard() }
+                    if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.APP_PROXY)) item("proxy") { GroupLabel(tr(R.string.proxy, "Proxy")); ProxySettingsCard() }
                 }
                 Category.PRIVACY -> {
                     item("lock") { PrivacyLockSections() }
-                    item("perm") { GroupLabel("Permissions"); PermissionsCard(onMediaGranted = onRescanClick) }
+                    item("perm") { GroupLabel(tr(R.string.permissions, "Permissions")); PermissionsCard(onMediaGranted = onRescanClick) }
                     item("data") { GroupLabel(tr(R.string.clear_data, "Clear data")); PrivacyDataCard(onClearWatchHistory = onClearWatchHistory, onClearListeningHistory = onClearListeningHistory) }
                 }
                 Category.UPDATES -> item("c") { UpdateSettingsCard() }
                 Category.CRASHES -> item("c") { CrashReportsCard() }
                 Category.ABOUT -> {
                     item("dev") { DeveloperCard() }
-                    item("social") { GroupLabel("Community"); SocialMediaCard() }
+                    item("social") { GroupLabel(tr(R.string.community, "Community")); SocialMediaCard() }
                     item("support") { GroupLabel(tr(R.string.support_yumeiro, "Support Yumeiro")); dev.asfakul.yumeiro.ui.screens.extras.SupportYumeiroCard(full = true) }
                     item("guide") { UserGuideEntryCard(onOpen = { onOpenCategory(Category.GUIDE) }) }
                 }

@@ -181,12 +181,12 @@ fun PlaylistMarketScreen(
     if (filterSheet && catalog != null) dev.asfakul.yumeiro.ui.components.FilterSheet(
         onDismiss = { filterSheet = false }, onReset = if (filter != null) ({ filter = null }) else null, resultCount = visible.size, tag = "market_filter_sheet",
     ) {
-        dev.asfakul.yumeiro.ui.components.FilterGroup("Show", "market_filter_show") {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.show, "Show"), "market_filter_show") {
             dev.asfakul.yumeiro.ui.components.FilterPill("All", filter == null, { filter = null })
             if (installedBy.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterPill("Installed (${installedBy.size})", filter == FILTER_INSTALLED, { filter = FILTER_INSTALLED })
             if (updates.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterPill("Updates (${updates.size})", filter == FILTER_UPDATES, { filter = FILTER_UPDATES })
         }
-        if (catalog.categories.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup("Category", "market_filter_category") {
+        if (catalog.categories.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.category, "Category"), "market_filter_category") {
             catalog.categories.forEach { c -> dev.asfakul.yumeiro.ui.components.FilterPill(c, filter == c, { filter = if (filter == c) null else c }) }
         }
     }
@@ -282,12 +282,12 @@ fun PlaylistMarketScreen(
             text = {
                 Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     e.description?.let { Text(it, color = TextSecondary, fontSize = 13.sp) }
-                    DetailLine("Category", e.category + (e.country?.let { " · $it" } ?: ""))
-                    DetailLine("Streams", "${e.channels} in ${e.groups} groups")
-                    e.health?.let { DetailLine("Responding", "${e.alive} of ${e.sampled} sampled streams") }
-                    e.repo?.let { DetailLine("Repository", it + (e.stars?.let { s -> " · ★ $s" } ?: "")) }
-                    if (e.updated > 0) DetailLine("Changed", relativeTime(e.updated))
-                    if (e.topGroups.isNotEmpty()) DetailLine("Groups", e.topGroups.joinToString(", "))
+                    DetailLine(tr(R.string.category, "Category"), e.category + (e.country?.let { " · $it" } ?: ""))
+                    DetailLine(tr(R.string.streams, "Streams"), "${e.channels} in ${e.groups} groups")
+                    e.health?.let { DetailLine(tr(R.string.responding, "Responding"), "${e.alive} of ${e.sampled} sampled streams") }
+                    e.repo?.let { DetailLine(tr(R.string.repository, "Repository"), it + (e.stars?.let { s -> " · ★ $s" } ?: "")) }
+                    if (e.updated > 0) DetailLine(tr(R.string.changed, "Changed"), relativeTime(e.updated))
+                    if (e.topGroups.isNotEmpty()) DetailLine(tr(R.string.groups, "Groups"), e.topGroups.joinToString(", "))
                     if (!e.ok) Text(stringResource(R.string.the_source_could_not_be_reached), color = dev.asfakul.yumeiro.ui.theme.WarnTone, fontSize = 12.sp)
                     e.repo?.let { r ->
                         TextButton(onClick = {

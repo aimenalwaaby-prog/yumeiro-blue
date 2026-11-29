@@ -101,7 +101,7 @@ fun Anime4kSheet(
             )
             if (on) Anime4kFilters(picture, tier, onRebuild = { onChanged(true) }, onPreview = onPreview)
             if (!on) return@Column
-            Section("Engine")
+            Section(tr(R.string.engine, "Engine"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Anime4kV2.Engine.entries.forEach { e -> Pill(e.label, "a4k_engine_${e.name}", e == engine) { Anime4kV2.setEngine(context, e); onChanged(true) } }
             }
@@ -112,13 +112,13 @@ fun Anime4kSheet(
                 }
                 return@Column
             }
-            Section("Preset")
+            Section(tr(R.string.preset, "Preset"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Anime4kV2.Preset.entries.forEach { x -> Pill(x.label, "a4k_preset_${x.name}", x == preset) { Anime4kV2.setPreset(context, x); onChanged(true) } }
             }
             Text(preset.detail, color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             if (preset != Anime4kV2.Preset.CUSTOM) {
-                Section("Style")
+                Section(tr(R.string.style, "Style"))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Anime4kV2.Style.entries.forEach { x -> Pill(x.label, "a4k_style_${x.name}", x == style) { Anime4kV2.setStyle(context, x); onChanged(true) } }
                 }

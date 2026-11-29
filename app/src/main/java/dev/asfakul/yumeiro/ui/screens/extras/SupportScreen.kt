@@ -80,7 +80,7 @@ object SupportInfo {
         Group("PayPal", Icons.Default.Payments, listOf(
             Entry("PayPal", "asfakulsiam0@gmail.com", "Send as Friends & Family if you can"),
         )),
-        Group("Crypto", Icons.Default.CurrencyBitcoin, listOf(
+        Group(tr(R.string.crypto, "Crypto"), Icons.Default.CurrencyBitcoin, listOf(
             Entry(tr(R.string.btc_bnb_usdt, "BTC · BNB · USDT"), "0x17a2dd19ce38b5bbb22e25c526a1c89522fdda88", tr(R.string.bnb_smart_chain_bep_20_only, "BNB Smart Chain (BEP-20) only")),
             Entry(tr(R.string.trx_usdt, "TRX · USDT"), "TSfzZBBu4LAeZBZYSjjowTyAZ88jiM5gEr", tr(R.string.tron_trc_20_only, "TRON (TRC-20) only")),
         ), warning = tr(R.string.pick_the_matching_network_when_you, "Pick the matching network when you send. Coins sent on another network (for example BTC on the Bitcoin network) can't be recovered.")),

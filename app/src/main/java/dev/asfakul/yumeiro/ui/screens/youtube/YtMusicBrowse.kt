@@ -546,7 +546,7 @@ private fun YmRow(item: YmItem, compact: Boolean = false, index: Int? = null, ar
         is YmItem.Song -> if (compact) QuickPickRow(item, art, pad, onSong) else Row(
             // No download icon on song rows (it cluttered search results): long-press downloads.
             Modifier.fillMaxWidth().combinedClickable(
-                onClickLabel = "Play", onLongClickLabel = "Download song",
+                onClickLabel = tr(R.string.play, "Play"), onLongClickLabel = tr(R.string.download_song, "Download song"),
                 onLongClick = { dev.asfakul.yumeiro.online.download.SongDownloads.ask((if (item.thumbnail == null && art != null) item.copy(thumbnail = art) else item).toYt()) },
                 onClick = { onSong(item) },
             ).padding(horizontal = 16.dp, vertical = pad).testTag("youtube_song"),
@@ -609,7 +609,7 @@ internal fun QuickPickRow(item: YmItem.Song, art: String?, pad: Dp, onSong: (YmI
         Modifier.fillMaxWidth().feedCard("ytmusic", item.videoId).clip(yuRound(12))
             .background(if (isCurrent) accent.copy(alpha = 0.10f) else Color.Transparent)
             .combinedClickable(
-                onClickLabel = "Play", onLongClickLabel = "Download song",
+                onClickLabel = tr(R.string.play, "Play"), onLongClickLabel = tr(R.string.download_song, "Download song"),
                 onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); download() },
                 onClick = { onSong(item) },
             )

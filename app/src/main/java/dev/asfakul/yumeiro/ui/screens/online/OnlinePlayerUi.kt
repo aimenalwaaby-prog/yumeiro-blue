@@ -162,9 +162,9 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
             val other = if (state.detail.versions.size > 1) state.detail.versions.firstOrNull { it != state.version } else null
             val actions = buildList {
                 if (state.episodes.size > 1) add(PlayerAction(PlayerActions.EPISODES, Icons.AutoMirrored.Filled.List, state.episode?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString("").ifBlank { "Episodes" } } ?: "Episodes", "online_player_episodes") { panel = Panel.EPISODES })
-                if (state.hasNext) add(PlayerAction(PlayerActions.NEXT, Icons.Default.SkipNext, "Next", "online_player_next") { OnlineSession.next(context) })
+                if (state.hasNext) add(PlayerAction(PlayerActions.NEXT, Icons.Default.SkipNext, tr(R.string.next, "Next"), "online_player_next") { OnlineSession.next(context) })
                 if (state.links.isNotEmpty()) add(PlayerAction(PlayerActions.SOURCES, Icons.Default.HighQuality, "Source ${state.linkIndex + 1}/${state.links.size}", "online_player_sources") { panel = Panel.SOURCES })
-                add(PlayerAction(PlayerActions.SUBTITLES, Icons.Default.ClosedCaption, "Subtitles", "online_player_subtitles") { panel = Panel.SUBTITLES })
+                add(PlayerAction(PlayerActions.SUBTITLES, Icons.Default.ClosedCaption, tr(R.string.subtitles, "Subtitles"), "online_player_subtitles") { panel = Panel.SUBTITLES })
                 if (other != null) add(PlayerAction(PlayerActions.VERSION, Icons.Default.Translate, "${state.version.ifBlank { "Default" }} → ${other.ifBlank { "Default" }}", "online_player_version") { OnlineSession.switchVersion(context, other) })
                 if (castOk && state.link != null) add(PlayerAction(PlayerActions.CAST, Icons.Default.Cast, "Cast", "online_player_cast") { castCurrent(context, state, player) })
                 if (state.link != null && state.detail.kind != dev.asfakul.yumeiro.online.OnlineKind.LIVE) add(PlayerAction(PlayerActions.DOWNLOAD, Icons.Default.Download, "Download", "online_player_download") { askDownloadCurrent(context, state) })
@@ -236,7 +236,7 @@ internal object PlayerActions {
 private fun PlayerMoreChip(actions: List<PlayerAction>) {
     var open by remember { mutableStateOf(false) }
     Box {
-        PlayerChip(Icons.Default.MoreVert, "More", "online_player_more") { open = true }
+        PlayerChip(Icons.Default.MoreVert, tr(R.string.more, "More"), "online_player_more") { open = true }
         androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.testTag("online_player_more_menu")) {
             actions.forEach { a ->
                 androidx.compose.material3.DropdownMenuItem(
@@ -604,7 +604,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
             dev.asfakul.yumeiro.ui.screens.watch.WatchActionsRow {
                 dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.ClosedCaption, tr(R.string.find_subtitles, "Find subtitles"), "online_watch_subtitles") { sheet = Sheet.SUBTITLES }
                 if (canCast || canDownload) Box {
-                    dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.MoreVert, "More", "online_watch_more") { more = true }
+                    dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.MoreVert, tr(R.string.more, "More"), "online_watch_more") { more = true }
                     androidx.compose.material3.DropdownMenu(expanded = more, onDismissRequest = { more = false }, modifier = Modifier.testTag("online_watch_more_menu")) {
                         if (canCast) androidx.compose.material3.DropdownMenuItem(
                             text = { Text(stringResource(R.string.cast)) }, leadingIcon = { Icon(Icons.Default.Cast, null) },
@@ -941,12 +941,12 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
             color = ink.copy(alpha = 0.6f), fontSize = 11.sp,
         )
         // R28 item 25: one labelled dropdown per choice instead of rows of chips.
-        PanelDropdown("Language", tl.TARGETS[settings.target] ?: settings.target, tl.TARGETS.toList(), settings.target,
+        PanelDropdown(tr(R.string.l10n_language, "Language"), tl.TARGETS[settings.target] ?: settings.target, tl.TARGETS.toList(), settings.target,
             "subtitle_translate_lang", enabled = !busy) { settings = settings.copy(target = it) }
-        if (latin) PanelDropdown("Style", settings.mode.label,
+        if (latin) PanelDropdown(tr(R.string.style, "Style"), settings.mode.label,
             dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Mode.entries.map { it.code to it.label }, settings.mode.code,
             "subtitle_translate_mode", enabled = !busy) { c -> settings = settings.copy(mode = dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Mode.of(c)) }
-        if (engines.size > 1) PanelDropdown("Engine", engine?.label ?: "", engines.map { it.code to it.label }, engine?.code,
+        if (engines.size > 1) PanelDropdown(tr(R.string.engine, "Engine"), engine?.label ?: "", engines.map { it.code to it.label }, engine?.code,
             "subtitle_translate_engine", enabled = !busy) { c -> settings = settings.copy(engine = dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.of(c)) }
         if (models.size > 1) PanelDropdown(tr(R.string.ai_model, "AI model"), models.firstOrNull { it.id == aiCfg.model }?.name ?: aiCfg.model,
             models.map { it.id to it.name }, aiCfg.model, "subtitle_translate_model", enabled = !busy) { id ->
@@ -1018,7 +1018,7 @@ private fun PanelDropdown(label: String, value: String, options: List<Pair<Strin
     Box {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(10)).background(ink.copy(alpha = 0.08f))
-                .clickable(enabled = enabled, onClickLabel = "Choose $label") { open = true }
+                .clickable(enabled = enabled, onClickLabel = tr(R.string.choose, "Choose %1\$s", label)) { open = true }
                 .padding(horizontal = 12.dp, vertical = 6.dp).testTag(tag),
             verticalAlignment = Alignment.CenterVertically,
         ) {

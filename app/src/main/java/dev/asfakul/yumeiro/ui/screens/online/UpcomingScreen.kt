@@ -185,10 +185,10 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
         val close = { sheet = null }
         when (sheet) {
             "category" -> dev.asfakul.yumeiro.ui.components.FilterSheet(onDismiss = close, onReset = { genre = null }, resultCount = shown.size, tag = "upcoming_category_sheet") {
-                dev.asfakul.yumeiro.ui.components.FilterGroup("Type") {
+                dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.type, "Type")) {
                     Upcoming.Kind.entries.forEach { k -> OnlineChip(k.label, k == kind, { kindName = k.name }, Modifier.testTag("upcoming_kind_${k.name.lowercase()}")) }
                 }
-                if (options.genres.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup("Genre", tag = "upcoming_genres") {
+                if (options.genres.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.genre, "Genre"), tag = "upcoming_genres") {
                     OnlineChip("All genres", v.genre == null, { genre = null }, Modifier.testTag("upcoming_genre_all"))
                     options.genres.forEach { g -> OnlineChip(g, g.equals(genre, ignoreCase = true), { genre = g }, Modifier.testTag("upcoming_genre_${g.lowercase()}")) }
                 } else Text(stringResource(R.string.this_calendar_has_no_genres_country), color = TextSecondary, fontSize = 13.sp, modifier = Modifier.testTag("upcoming_genre_none"))
@@ -197,7 +197,7 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
                 if (scheduleOn) {
                     var cq by rememberSaveable { mutableStateOf("") }
                     val more = remember(cq, scheduleCountries) { UpcomingCountries.search(cq, scheduleCountries) }
-                    dev.asfakul.yumeiro.ui.components.FilterGroup("Schedule", tag = "upcoming_countries") {
+                    dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.schedule, "Schedule"), tag = "upcoming_countries") {
                         OnlineChip("All countries", source == null, { country = null }, Modifier.testTag("upcoming_country_all"))
                         (if (cq.isBlank()) scheduleCountries else more).forEach { c ->
                             OnlineChip(UpcomingCountries.label(c), c == source, { country = c }, Modifier.testTag("upcoming_country_${c.lowercase()}"))
@@ -216,7 +216,7 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
                 }
             }
             "date" -> dev.asfakul.yumeiro.ui.components.FilterSheet(onDismiss = close, onReset = { dayText = null }, resultCount = shown.size, tag = "upcoming_date_sheet") {
-                if (options.days.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup("Day") {
+                if (options.days.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.day, "Day")) {
                     val perDay = list.orEmpty().groupingBy { it.day }.eachCount()
                     OnlineChip("Any day", v.day == null, { dayText = null }, Modifier.testTag("upcoming_day_all"))
                     options.days.forEach { d -> OnlineChip("${Upcoming.dayLabel(d, today)} · ${perDay[d] ?: 0}", d.toString() == dayText, { dayText = d.toString() }, Modifier.testTag("upcoming_day_$d")) }

@@ -88,7 +88,7 @@ fun UniversalAddDialog(onDismiss: () -> Unit, onServer: (UniversalAdd.Outcome) -
     InputDialog(
         title = tr(R.string.add_anything, "Add anything"), label = tr(R.string.link_or_short_code, "Link or short code"),
         hint = ".cs3, repo.json, plugins.json, index.min.json, manifest.json, stremio://, aniyomi://, a GitHub repo or a server",
-        confirm = "Add", onDismiss = onDismiss,
+        confirm = tr(R.string.add, "Add"), onDismiss = onDismiss,
     ) { text, done ->
         scope.launch {
             val err = runUniversalAdd(context, UniversalAddInbox.Item.Link(text)) { onServer(it) }

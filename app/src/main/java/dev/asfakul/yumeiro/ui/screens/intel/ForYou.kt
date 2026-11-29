@@ -229,7 +229,7 @@ internal fun WhySheet(r: Discovery.Rec, onDismiss: () -> Unit, onOpen: () -> Uni
             color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp).testTag("why_source"),
         )
         Spacer(Modifier.height(12.dp))
-        SheetAction(Icons.Default.PlayArrow, "Open", "why_open", first, onOpen)
+        SheetAction(Icons.Default.PlayArrow, tr(R.string.widget_open, "Open"), "why_open", first, onOpen)
         if (onNotInterested != null) SheetAction(Icons.Default.Block, tr(R.string.as_not_interested, "Not interested"), "why_not_interested", null, onNotInterested)
     }
     if (LocalTvMode.current) {

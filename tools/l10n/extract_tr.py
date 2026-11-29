@@ -33,7 +33,13 @@ REPORT = sys.argv[sys.argv.index("--report") + 1] if "--report" in sys.argv else
 SKIP_DIRS = ("/widget",)
 SKIP_FILES = {"l10n/AppLanguage.kt", "l10n/Tr.kt",
               # Genre names are also the match keys for providers' genre text; display labels are translated in GenreLabels.
-              "sources/hub/GenreCatalog.kt"}
+              "sources/hub/GenreCatalog.kt",
+              # R28-24: instructions to the AI model and transliterator ids are protocol text, not UI text.
+              "intel/ai/AiPersonal.kt", "intel/ai/AiSettings.kt", "intel/ai/Assistant.kt", "intel/ai/AssistantTalk.kt",
+              "intel/ai/AiCatalog.kt", "intel/ai/Ai.kt", "subtitles/translate/Romanize.kt",
+              # Key-derivation labels, and adapter names matched against repository data.
+              "backup/BackupCrypt.kt", "sources/UniversalAdd.kt", "sources/ecosystem/HikariAdapter.kt",
+              "sources/ecosystem/RepoFormats.kt", "sources/ecosystem/ZangetsuAdapter.kt"}
 
 EXISTING = re.compile(r'<string name="([a-z0-9_]+)"(?: formatted="false")?>(.*?)</string>', re.S)
 JAVA_KEYWORDS = set("abstract assert boolean break byte case catch char class const continue default do double else enum "
@@ -60,10 +66,20 @@ UI_ARG = re.compile(
     r'\b(label|title|text|subtitle|description|hint|placeholder|message|summary|caption|headline|body|action|'
     r'actionLabel|confirmText|dismissText|confirmLabel|dismissLabel|contentDescription|cd|heading|note|tip|'
     r'emptyText|emptyTitle|emptyMessage|buttonText|button|primaryLabel|secondaryLabel|tooltip|status|detail|'
-    r'chip|badge|overline|eyebrow|prompt|question|answer|reason|explanation|warning)\s*=\s*$')
+    r'chip|badge|overline|eyebrow|prompt|question|answer|reason|explanation|warning|'
+    # R28-24: Yumeiro's own component parameters that are only ever shown.
+    r'primary|secondary|onClickLabel|onLongClickLabel|confirm|dismiss|cta|emptyLabel|actionText)\s*=\s*$')
 UI_CALL = re.compile(r'\b(Text|SectionHeader|Chip|SettingsRow|ToggleRow|ActionRow|Toast\.makeText|showSnackbar|'
                      r'setContentTitle|setContentText|setTicker|setSubText|bigText|addAction|LiveTool|Button|Header|'
-                     r'Pill|Badge|Hint|Tip|Row|Item|Card|Tile|Option|Entry|Choice)\w*\(\s*([^()"]*,\s*)?$')
+                     r'Pill|Badge|Hint|Tip|Row|Item|Card|Tile|Option|Entry|Choice|'
+                     # R28-24: Yumeiro's display components (the text argument is only ever shown).
+                     r'GroupLabel|StateMessage|WatchAction|RoundAction|RailTool|SheetAction|PickRow|SectionHead|SectionTitle|'
+                     r'InfoLine|DetailItem|DetailLine|OfflineChip|YumeIconButton|TourText|PlayerChip|PlayerAction|LibraryHero|'
+                     r'SubPageHeader|YuLoader|FilterGroup|FilterPill|HubEmpty|Step|Flow|LibraryShortcut|Section|ValueSlider|'
+                     r'SettingsToggleRow|SettingsActionRow|Suggestion|DrcSlider|TrackChips|Group|Line|OnlineChip|PanelDropdown|'
+                     r'ModeOption|TrackShelf|BarNote|ValueRow|LibrarySectionHeader|LibraryTile|HeaderSearchField|BrowseHeader|'
+                     r'VerticalLevelBar|showToast|toastError|showErrorCard|ControlToggle|StepButton|MiniAction|ActionChip|'
+                     r'SettingsCard|SettingsSection|SettingsGroup|SettingsLink|NavRow|Labeled|Field|Banner|Notice|Empty)\w*\(\s*([^()"]*,\s*)?$')
 
 TEMPLATE = re.compile(r'(?<!\\)\$(?:\{([^{}"]*)\}|([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*))')
 CODEY = re.compile(r'(://|\b(?:AND|OR|NOT) \w+:|\w:\(|=;|;\s*[A-Z][\w-]*=|\\r|\r|[A-Za-z]/[A-Za-z]|^[A-Z][\w-]+: |\w/\d|\(\w+;|\bHTTP/|\\u|<[a-zA-Z/!]|[{}]|=\s|^\s*[a-z0-9_.\-]+\s*$|\.kt\b|\.json\b|\.m3u8?\b|\.mp4\b|%[0-9.]*[dfx]|'

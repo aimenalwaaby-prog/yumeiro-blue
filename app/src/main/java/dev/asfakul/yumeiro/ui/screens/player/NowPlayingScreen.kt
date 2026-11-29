@@ -404,13 +404,13 @@ fun NowPlayingScreen(
                     .background(GlassFill).padding(horizontal = 4.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                RailTool(Icons.Default.Lyrics, "Lyrics", selected = panel == PANEL_LYRICS,
+                RailTool(Icons.Default.Lyrics, tr(R.string.lyrics, "Lyrics"), selected = panel == PANEL_LYRICS,
                     onClick = { panel = if (panel == PANEL_LYRICS) PANEL_ART else PANEL_LYRICS },
                     modifier = Modifier.weight(1f).testTag("now_playing_lyrics_button"), description = "Toggle lyrics")
                 RailTool(Icons.AutoMirrored.Filled.QueueMusic, tr(R.string.up_next, "Up next"), selected = panel == PANEL_QUEUE,
                     onClick = { panel = if (panel == PANEL_QUEUE) PANEL_ART else PANEL_QUEUE },
                     modifier = Modifier.weight(1f).testTag("now_playing_queue_toggle_button"), description = "Toggle queue")
-                RailTool(androidx.compose.material.icons.Icons.Outlined.Album, "Info", selected = panel == PANEL_INFO,
+                RailTool(androidx.compose.material.icons.Icons.Outlined.Album, tr(R.string.info, "Info"), selected = panel == PANEL_INFO,
                     onClick = { panel = if (panel == PANEL_INFO) PANEL_ART else PANEL_INFO },
                     modifier = Modifier.weight(1f).testTag("now_playing_info_button"), description = "Toggle Song Info")
                 if (sleepTimer != null) {

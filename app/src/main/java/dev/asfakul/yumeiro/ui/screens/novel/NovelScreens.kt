@@ -178,7 +178,7 @@ fun NovelHomeScreen(onBack: () -> Unit, onOpenNovel: (NovelItem) -> Unit, onOpen
         }
         dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it.take(80) }, tr(R.string.search_all_novel_sources, "Search all novel sources"), "novel_search")
         if (sourceSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(onDismiss = { sourceSheet = false }, onReset = null, resultCount = null, tag = "novel_source_sheet") {
-            dev.asfakul.yumeiro.ui.components.FilterGroup("Source") {
+            dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.source, "Source")) {
                 FilterPill(stringResource(R.string.nx_all_sources), choice == NovelFeedMerge.ALL, { choose(NovelFeedMerge.ALL) }, testTag = "novel_source_all")
                 state.installed.forEach { p ->
                     FilterPill(p.name, p.id == choice, { choose(p.id) }, testTag = "novel_source_${p.id}")
@@ -546,7 +546,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
     }
     val allForLang = available.orEmpty()
     if (langSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(onDismiss = { langSheet = false }, onReset = { lang = null }, resultCount = null, tag = "novel_lang_sheet") {
-        dev.asfakul.yumeiro.ui.components.FilterGroup("Language") {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.l10n_language, "Language")) {
             FilterPill("All", lang == null, { lang = null }, testTag = "novel_lang_all")
             allForLang.groupingBy { it.language }.eachCount().entries.sortedByDescending { it.value }.map { it.key }.forEach { l ->
                 FilterPill(l, lang == l, { lang = if (lang == l) null else l }, testTag = "novel_lang_$l")
@@ -843,13 +843,13 @@ internal object NovelBanner {
             val it = NovelItem(reading.pluginId, reading.name, reading.path, reading.cover)
             out += Slide(it, dev.asfakul.yumeiro.ui.screens.home.HeroSlide(
                 key = "read:" + reading.key, name = reading.name, poster = reading.cover, headers = dev.asfakul.yumeiro.sources.novel.NovelImageHeaders.of(reading.pluginId), badge = "Continue reading",
-                fresh = false, line = reading.chapterName, meta = NovelSources.plugin(reading.pluginId)?.name.orEmpty(), cta = "Continue",
+                fresh = false, line = reading.chapterName, meta = NovelSources.plugin(reading.pluginId)?.name.orEmpty(), cta = tr(R.string.label_continue, "Continue"),
             ))
         }
         items.asSequence().filter { !it.cover.isNullOrBlank() && (reading == null || it.path != reading.path) }.take(PICKS).forEach {
             out += Slide(it, dev.asfakul.yumeiro.ui.screens.home.HeroSlide(
                 key = "pick:" + it.path, name = it.name, poster = it.cover, headers = dev.asfakul.yumeiro.sources.novel.NovelImageHeaders.of(it.pluginId), badge = if (latest) "Latest" else "Popular",
-                fresh = latest, line = null, meta = source, cta = "Read",
+                fresh = latest, line = null, meta = source, cta = tr(R.string.read, "Read"),
             ))
         }
         return out

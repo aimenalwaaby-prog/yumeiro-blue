@@ -170,7 +170,7 @@ fun NotificationSettingsCard() {
             SettingsToggleRow(tr(R.string.service_alerts, "Service alerts"), tr(R.string.planned_maintenance_outages_and_messages_for, "Planned maintenance, outages and messages for this device. Rare, but worth knowing"), service,
                 { ns.set(context, Key.SERVICE, it) }, "toggle_notify_service")
             SettingsDivider()
-            SettingsToggleRow("Suggestions", "An occasional evening idea, like a movie or some music (at most every 3 days)", nudge,
+            SettingsToggleRow(tr(R.string.suggestions, "Suggestions"), tr(R.string.an_occasional_evening_idea_like_a, "An occasional evening idea, like a movie or some music (at most every 3 days)"), nudge,
                 { ns.setNudges(context, it) }, "toggle_notify_nudges")
             SettingsDivider()
             SettingsToggleRow(tr(R.string.yumeiro_chime, "Yumeiro chime"), tr(R.string.play_yumeiros_own_sound_off_makes, "Play Yumeiro's own sound. Off makes notifications silent"), sound,
@@ -261,7 +261,7 @@ fun PermissionsCard(onMediaGranted: () -> Unit) {
         else PermissionCenter.explainDenied(context, PermissionCenter.mediaPermissions().first(), tr(R.string.music_videos_access, "Music & videos access"))
     }
     SettingsCard {
-        SettingsActionRow("Notifications", "New episodes, extensions and app updates", "perm_notifications",
+        SettingsActionRow(tr(R.string.notifications, "Notifications"), tr(R.string.new_episodes_extensions_and_app_updates, "New episodes, extensions and app updates"), "perm_notifications",
             status = if (notif) "Allowed" else "Not allowed", ok = notif) {
             if (notif) PermissionCenter.openNotificationSettings(context)
             else if (Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -387,7 +387,7 @@ fun SocialMediaCard() {
             SocialLinkRow(dev.asfakul.yumeiro.notify.SocialLinks.yumeiro, "social_")
         }
         SettingsDivider()
-        SettingsActionRow("Website", "Downloads, news and guides · yumeiro.click", "social_website") {
+        SettingsActionRow(tr(R.string.website, "Website"), tr(R.string.downloads_news_and_guides_yumeiro_click, "Downloads, news and guides · yumeiro.click"), "social_website") {
             Links.open(context, Reminders.WEBSITE_URL)
         }
         SettingsDivider()

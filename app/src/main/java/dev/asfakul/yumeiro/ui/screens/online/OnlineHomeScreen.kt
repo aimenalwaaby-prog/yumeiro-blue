@@ -899,9 +899,9 @@ fun VideoSourceSwitch(
     ModeSwitcher(
         options = VideoSource.entries.map { v ->
             when (v) {
-                VideoSource.ONLINE -> ModeOption(v.tag, "Yumix", if (extensionCount == 0) "Add sources" else "$extensionCount sources", dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "video_source_" + v.tag)
+                VideoSource.ONLINE -> ModeOption(v.tag, tr(R.string.yumix, "Yumix"), if (extensionCount == 0) tr(R.string.add_sources, "Add sources") else "$extensionCount sources", dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "video_source_" + v.tag)
                 VideoSource.YOUTUBE -> ModeOption(v.tag, "YouTube", "No login", Icons.Default.SmartDisplay, "video_source_" + v.tag)
-                VideoSource.DEVICE -> ModeOption(v.tag, "Device", "$deviceCount files", Icons.Default.VideoLibrary, "video_source_" + v.tag)
+                VideoSource.DEVICE -> ModeOption(v.tag, tr(R.string.device, "Device"), "$deviceCount files", Icons.Default.VideoLibrary, "video_source_" + v.tag)
                 VideoSource.LIVE -> ModeOption(v.tag, tr(R.string.live_tv, "Live TV"), tr(R.string.iptv_m3u, "IPTV · M3U"), Icons.Default.LiveTv, "video_source_" + v.tag)
             }
         },

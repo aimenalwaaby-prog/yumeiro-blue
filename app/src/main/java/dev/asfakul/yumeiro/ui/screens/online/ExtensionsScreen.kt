@@ -383,7 +383,7 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
     if (showFilters) dev.asfakul.yumeiro.ui.components.FilterSheet(
         onDismiss = { showFilters = false }, onReset = if (status != "all") ({ status = "all" }) else null, resultCount = null, tag = "extensions_filter_sheet",
     ) {
-        dev.asfakul.yumeiro.ui.components.FilterGroup("Show") {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.show, "Show")) {
             listOf("all" to "All", "on" to "On", "off" to "Off", "problems" to "Needs attention", "updates" to "Has update").forEach { (k, l) ->
                 OnlineChip(l, status == k, { status = k }, Modifier.testTag("extensions_status_$k"))
             }
@@ -393,7 +393,7 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
         onServer = { AppMessages.show(context, it.message); onOpenSources() })
     if (showRepoDialog) InputDialog(
         title = tr(R.string.add_repository, "Add repository"), label = tr(R.string.repository_link, "Repository link"), hint = "https://…/repo.json or a GitHub repo",
-        confirm = "Add", onDismiss = { showRepoDialog = false },
+        confirm = tr(R.string.add, "Add"), onDismiss = { showRepoDialog = false },
     ) { text, done ->
         scope.launch {
             // OWN-4: a Vega, SkyStream, Stremio, Aniyomi/Mihon or single-extension link works here too.
@@ -408,7 +408,7 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
     }
     if (showLinkDialog) InputDialog(
         title = tr(R.string.install_from_link, "Install from link"), label = tr(R.string.extension_link, "Extension link"), hint = "https://…/Extension.cs3 (any format is detected)",
-        confirm = "Install", onDismiss = { showLinkDialog = false },
+        confirm = tr(R.string.install, "Install"), onDismiss = { showLinkDialog = false },
     ) { text, done ->
         scope.launch {
             dev.asfakul.yumeiro.sources.UniversalAdd.add(context, text)
@@ -510,7 +510,7 @@ private fun InstalledCard(
     }
     editUrl?.let { api ->
         InputDialog(
-            title = "Website address", label = api.name, hint = ProviderOverrides.mainUrl(api.name) ?: api.mainUrl, confirm = "Save",
+            title = tr(R.string.website_address, "Website address"), label = api.name, hint = ProviderOverrides.mainUrl(api.name) ?: api.mainUrl, confirm = tr(R.string.save, "Save"),
             onDismiss = { editUrl = null },
         ) { text, done ->
             if (text.isNotBlank() && ProviderOverrides.normalize(text) == null) done(tr(R.string.that_isnt_a_web_address, "That isn't a web address"))
@@ -532,7 +532,7 @@ private fun InstalledCard(
         shape = yuRound(20), color = if (isSelected) SpotifyGreen.copy(alpha = 0.16f) else GlassFill,
         modifier = Modifier.fillMaxWidth().testTag("extension_${ext.internalName}")
             .semantics { if (selecting) selected = isSelected }
-            .combinedClickable(onClick = { if (selecting) onSelect() }, onLongClick = onLongPress, onLongClickLabel = "Select"),
+            .combinedClickable(onClick = { if (selecting) onSelect() }, onLongClick = onLongPress, onLongClickLabel = tr(R.string.hx_select, "Select")),
     ) {
         Column(Modifier.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

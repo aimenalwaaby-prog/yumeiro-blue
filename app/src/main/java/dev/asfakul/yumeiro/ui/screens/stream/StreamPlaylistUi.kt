@@ -322,11 +322,11 @@ private fun AnalysisSummary(a: PlaylistAnalysis) {
     Surface(shape = yuRound(14), color = GlassFill) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             fun kb(b: Int) = if (b > 1_048_576) "%.1f MB".format(b / 1_048_576f) else "${b / 1024} KB"
-            Line("Result", if (a.isHls) "Single HLS stream (not a channel list)" else "${a.channels} streams in ${a.groups.size}${if (a.groups.size >= 12) "+" else ""} groups")
+            Line(tr(R.string.result, "Result"), if (a.isHls) tr(R.string.single_hls_stream_not_a_channel, "Single HLS stream (not a channel list)") else "${a.channels} streams in ${a.groups.size}${if (a.groups.size >= 12) "+" else ""} groups")
             Line("HTTP", "${a.status} · ${a.contentType ?: "unknown type"} · ${kb(a.bytes)}")
-            Line("Redirects", if (a.redirects.isEmpty()) "none (direct)" else "${a.redirects.size} → ${a.finalUrl}")
-            if (a.drmChannels > 0 || a.headerChannels > 0) Line("Extras", "${a.drmChannels} DRM · ${a.headerChannels} with custom headers")
-            a.lastUpdatedNote?.let { Line("Source", it) }
+            Line(tr(R.string.redirects, "Redirects"), if (a.redirects.isEmpty()) "none (direct)" else "${a.redirects.size} → ${a.finalUrl}")
+            if (a.drmChannels > 0 || a.headerChannels > 0) Line(tr(R.string.extras, "Extras"), "${a.drmChannels} DRM · ${a.headerChannels} with custom headers")
+            a.lastUpdatedNote?.let { Line(tr(R.string.source, "Source"), it) }
             a.epgUrl?.let { Line("EPG", it) }
             if (a.groups.isNotEmpty()) Line(tr(R.string.top_groups, "Top groups"), a.groups.take(6).joinToString(", ") { "${it.first} (${it.second})" })
         }

@@ -114,7 +114,7 @@ fun QualityAndAudioCard() {
     val a4kStyle by dev.asfakul.yumeiro.player.Anime4kV2.style.collectAsState()
     val player by VideoPrefs.defaultPlayer.collectAsState()
     val resume by VideoPrefs.resume.collectAsState()
-    GroupLabel("Playback")
+    GroupLabel(tr(R.string.playback, "Playback"))
     SettingsCard {
         ChoiceRow(tr(R.string.default_quality, "Default quality"), "qa_quality", VideoPrefs.Quality.entries, quality, { it.label },
             { if (it == VideoPrefs.Quality.AUTO) tr(R.string.best_for_your_connection, "Best for your connection") else tr(R.string.never_starts_above_this, "Never starts above this") }) { VideoPrefs.setQuality(context, it) }
@@ -142,7 +142,7 @@ fun QualityAndAudioCard() {
                 { dev.asfakul.yumeiro.online.anticipation.AnticipationPrefs.setAskBeforeAlternative(context, it) }, "qa_ask_alternative")
         }
     }
-    GroupLabel("Picture")
+    GroupLabel(tr(R.string.picture, "Picture"))
     SettingsCard {
         ChoiceRow(tr(R.string.video_decoder, "Video decoder"), "qa_decoder", VideoPrefs.Decoder.entries, decoder, { it.label }, { it.detail }) { VideoPrefs.setDecoder(context, it) }
         SettingsDivider()
@@ -163,7 +163,7 @@ fun QualityAndAudioCard() {
         }
         Text(stringResource(R.string.decoder_renderer_and_classic_anime4k_changes), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
     }
-    GroupLabel("Player")
+    GroupLabel(tr(R.string.player, "Player"))
     SettingsCard {
         ChoiceRow(tr(R.string.default_player, "Default player"), "qa_player", VideoPrefs.DefaultPlayer.entries, player, { it.label }, { it.detail }) { VideoPrefs.setDefaultPlayer(context, it) }
         SettingsDivider()

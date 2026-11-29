@@ -174,7 +174,7 @@ fun RedditScreen(onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(p.background).testTag("reddit_screen")) {
         SubPageHeader(
-            title = "Reddit",
+            title = tr(R.string.reddit, "Reddit"),
             subtitle = "r/$sub · " + sortLabel(sort),
             onBack = onBack,
         ) {

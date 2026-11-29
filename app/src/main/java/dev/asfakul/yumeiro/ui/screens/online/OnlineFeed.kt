@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.feed.feedCard
@@ -155,7 +156,7 @@ fun mixGroups(channels: List<Pair<String, List<OnlineRow>>>, maxGroups: Int, row
 internal fun ChannelSectionHeader(name: String, titles: Int, onOpen: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(start = dev.asfakul.yumeiro.ui.components.YuSpacing.Gutter, end = 8.dp, top = dev.asfakul.yumeiro.ui.components.YuSpacing.SectionTop - 4.dp, bottom = 0.dp)
-            .clip(yuRound(14)).clickable(onClickLabel = "Open $name", onClick = onOpen)
+            .clip(yuRound(14)).clickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", name), onClick = onOpen)
             .padding(vertical = 4.dp).testTag("online_group_header"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

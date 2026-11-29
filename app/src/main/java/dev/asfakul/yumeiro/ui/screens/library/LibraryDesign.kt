@@ -319,8 +319,8 @@ internal fun VideoLibraryHero(historyCount: Int, savedCount: Int, downloadCount:
                 }
             })
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LibraryTile("History", "Everything you watched", Icons.Default.History, Modifier.weight(1f), "lib_tile_history", onHistory)
-            LibraryTile("Downloads", "Offline & permanent", Icons.Default.CloudDownload, Modifier.weight(1f), "lib_tile_downloads", onDownloads)
+            LibraryTile(tr(R.string.history, "History"), tr(R.string.everything_you_watched, "Everything you watched"), Icons.Default.History, Modifier.weight(1f), "lib_tile_history", onHistory)
+            LibraryTile(tr(R.string.downloads, "Downloads"), tr(R.string.offline_permanent, "Offline & permanent"), Icons.Default.CloudDownload, Modifier.weight(1f), "lib_tile_downloads", onDownloads)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LibraryTile(tr(R.string.watch_together, "Watch together"), tr(R.string.same_wi_fi_room, "Same Wi-Fi room"), Icons.Default.Groups, Modifier.weight(1f), "lib_tile_together", onTogether)

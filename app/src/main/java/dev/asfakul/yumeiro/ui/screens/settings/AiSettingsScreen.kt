@@ -154,7 +154,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
             StatusCard(cfg, models, status)
             Text(stringResource(R.string.ai_intro), color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp)
 
-            GroupLabel("Provider")
+            GroupLabel(tr(R.string.provider, "Provider"))
             GlassGroup {
                 PickRow(Icons.Filled.Hub, "Provider", cfg.preset?.label ?: "Choose a provider", cfg.preset?.let { if (it.free) "Free" else if (it == AiPreset.CUSTOM) null else "Paid" }, "ai_provider") { providerOpen = true }
             }
@@ -171,7 +171,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                     if (extraField.trim() != cfg.extra) OutlinedButton(onClick = { AiSettings.setExtra(context, extraField) }, modifier = Modifier.testTag("ai_extra_save")) { Text(stringResource(R.string.ai_save_address)) }
                 }
 
-                GroupLabel("Key")
+                GroupLabel(tr(R.string.key, "Key"))
                 if (cfg.hasKey) {
                     GlassGroup {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
@@ -216,12 +216,12 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                 }
 
                 if (cfg.hasKey || p == AiPreset.CUSTOM) {
-                    GroupLabel("Model")
+                    GroupLabel(tr(R.string.model, "Model"))
                     val list = models
                     val current = list?.firstOrNull { it.id == cfg.model }
                     val st = status[cfg.model]
                     GlassGroup {
-                        PickRow(Icons.Filled.Psychology, "Model", current?.name ?: cfg.model.ifBlank { if (list == null) "Load the key's models first" else "Choose a model" },
+                        PickRow(Icons.Filled.Psychology, tr(R.string.model, "Model"), current?.name ?: cfg.model.ifBlank { if (list == null) tr(R.string.load_the_keys_models_first, "Load the key's models first") else tr(R.string.choose_a_model, "Choose a model") },
                             st?.let { if (it.ok) "Works" else "Didn't answer" }, "ai_model_row", statusOk = st?.ok) { if (list != null) pickerOpen = true else loadModels() }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -241,13 +241,13 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
 
                 GroupLabel(tr(R.string.use_it_for, "Use it for"))
                 SettingsCard {
-                    SettingsToggleRow("Assistant", "Chat about what to watch or read next, from your taste", cfg.forAssistant, { AiSettings.setForAssistant(context, it) }, "ai_use_assistant")
+                    SettingsToggleRow(tr(R.string.assistant, "Assistant"), tr(R.string.chat_about_what_to_watch_or, "Chat about what to watch or read next, from your taste"), cfg.forAssistant, { AiSettings.setForAssistant(context, it) }, "ai_use_assistant")
                     SettingsToggleRow(tr(R.string.subtitle_translation, "Subtitle translation"), tr(R.string.translate_subtitles_with_ai_otherwise_the, "Translate subtitles with AI (otherwise the on-device translator is used)"), cfg.forSubtitles, { AiSettings.setForSubtitles(context, it) }, "ai_use_subtitles")
                     if (p.webSearch) SettingsToggleRow(tr(R.string.search_the_web, "Search the web"), "Let ${p.label} check Google for reviews and release facts (sources are shown)", cfg.webSearch, { AiSettings.setWebSearch(context, it) }, "ai_use_web")
                 }
             }
 
-            GroupLabel("Personalization")
+            GroupLabel(tr(R.string.personalization, "Personalization"))
             GlassGroup {
                 val summary = when {
                     personal.empty -> tr(R.string.your_instructions_translation_style_and_glossary, "Your instructions, translation style and glossary")

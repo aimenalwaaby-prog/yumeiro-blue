@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
@@ -67,7 +68,7 @@ internal fun ExtensionBanner(
             .height(height)
             .clip(shape)
             .background(p.surfaceContainerHigh)
-            .clickable(role = Role.Button, onClickLabel = "Open $name", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = tr(R.string.dw_open, "Open %1\$s", name), onClick = onClick)
             .testTag("extension_banner_$name"),
     ) {
         if (cover?.posterUrl != null) {

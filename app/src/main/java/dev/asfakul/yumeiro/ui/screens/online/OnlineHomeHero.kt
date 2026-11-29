@@ -158,7 +158,7 @@ internal fun HeroCarousel(
                     .graphicsLayer { val sc = 0.92f + 0.08f * k; scaleX = sc; scaleY = sc; alpha = 0.55f + 0.45f * k }
                     .clip(yuRound(24))
                     .background(Color.Black)
-                    .clickable(onClickLabel = "Details") { onInfo(item) }
+                    .clickable(onClickLabel = tr(R.string.details, "Details")) { onInfo(item) }
                     .testTag("online_hero_card"),
             ) {
                 PosterImage(item.posterUrl, item.posterHeaders, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.25f; scaleY = 1.25f; translationX = offset * 60f })
@@ -232,7 +232,7 @@ private fun ResumeSlide(e: OnlineHistory.Entry, modifier: Modifier, offset: Floa
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
     Box(
         modifier.clip(yuRound(24)).background(Color.Black)
-            .clickable(onClickLabel = "Resume") { onResume() }
+            .clickable(onClickLabel = tr(R.string.widget_resume, "Resume")) { onResume() }
             .testTag("online_hero_resume"),
     ) {
         if (e.posterUrl.isNullOrBlank()) {

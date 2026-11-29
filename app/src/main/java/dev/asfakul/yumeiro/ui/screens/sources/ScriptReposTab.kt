@@ -134,7 +134,7 @@ internal fun ScriptReposTab() {
                     IconButton(onClick = { confirmRemove = r }) { Icon(Icons.Default.Delete, stringResource(R.string.remove_3, r.name), tint = TextSecondary) }
                 }
             }
-            item("inst") { SectionTitle("Installed", "${state.installed.size} sources") }
+            item("inst") { SectionTitle(tr(R.string.installed, "Installed"), "${state.installed.size} sources") }
             items(state.installed, key = { "i" + it.key }) { p ->
                 HubCard(p.name, "v${p.version}", badge = p.ecosystem.label, warning = problems[p.key]?.let { tr(R.string.not_loaded_2, "Not loaded: %1\$s", it) },
                     modifier = Modifier.testTag("script_installed")) {

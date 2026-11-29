@@ -377,7 +377,7 @@ fun AudioTrackDialog(
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)
                                 .clip(yuRound(14))
-                                .clickable(enabled = track.supported, onClickLabel = "Play $title") { pick() }
+                                .clickable(enabled = track.supported, onClickLabel = tr(R.string.play_3, "Play %1\$s", title)) { pick() }
                                 .testTag("audio_track_item_$index")
                         ) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

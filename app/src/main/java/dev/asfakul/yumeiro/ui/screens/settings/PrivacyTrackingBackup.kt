@@ -255,7 +255,7 @@ fun TrackingScreen(onBack: () -> Unit) {
                     color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
                 TrackingV2Card()
 
-                GroupLabel("Anime")
+                GroupLabel(tr(R.string.dw_kind_anime, "Anime"))
                 val aniId = AniList.clientId().isNotBlank()
                 TrackerCard(
                     name = "AniList", guide = SetupGuides.anilist, tint = AniListBlue, user = AniList.user(), configured = aniId, tag = "anilist",
@@ -310,7 +310,7 @@ fun TrackingScreen(onBack: () -> Unit) {
                     onSignOut = { Simkl.signOut(context); refresh++ },
                 )
 
-                GroupLabel("Subtitles")
+                GroupLabel(tr(R.string.subtitles, "Subtitles"))
                 TrackerCard(
                     name = "SubDL", guide = SetupGuides.subdl, tint = SubDlGreen,
                     user = dev.asfakul.yumeiro.online.subtitles.SubDL.account() ?: if (dev.asfakul.yumeiro.online.subtitles.SubDL.available()) "your API key" else null,
@@ -319,7 +319,7 @@ fun TrackingScreen(onBack: () -> Unit) {
                     onSignOut = { dev.asfakul.yumeiro.online.subtitles.SubDL.unlink(context); refresh++ },
                 )
 
-                GroupLabel("Music")
+                GroupLabel(tr(R.string.music, "Music"))
                 TrackerCard(
                     name = "Last.fm", guide = SetupGuides.lastfm, tint = LastFmRed, user = LastFm.user(), configured = LastFm.configured, tag = "lastfm",
                     onSetUp = null,

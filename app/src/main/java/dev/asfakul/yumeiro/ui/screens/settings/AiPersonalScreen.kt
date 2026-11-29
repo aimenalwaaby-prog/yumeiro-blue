@@ -78,7 +78,7 @@ fun AiPersonalScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.tell_yumeiro_ai_how_to_talk),
                 color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp)
 
-            GroupLabel("Instructions")
+            GroupLabel(tr(R.string.instructions, "Instructions"))
             OutlinedTextField(instructions, { instructions = it.take(AiPersonal.INSTRUCTIONS_MAX); saved = false }, minLines = 4, maxLines = 10,
                 placeholder = { Text(stringResource(R.string.for_example_answer_in_banglish_i)) },
                 supportingText = { Text("${instructions.length} / ${AiPersonal.INSTRUCTIONS_MAX}", color = TextTertiary) },
@@ -92,8 +92,8 @@ fun AiPersonalScreen(onBack: () -> Unit) {
 
             GroupLabel(tr(R.string.use_them_for, "Use them for"))
             SettingsCard {
-                SettingsToggleRow("Chat", "Conversations with Yumeiro AI", p.forChat, { AiPersonal.setUse(context, chat = it) }, "ai_personal_chat")
-                SettingsToggleRow("Recommendations", "Researched picks (/recom and \"suggest …\")", p.forRecommendations, { AiPersonal.setUse(context, recs = it) }, "ai_personal_recs")
+                SettingsToggleRow(tr(R.string.chat, "Chat"), tr(R.string.conversations_with_yumeiro_ai, "Conversations with Yumeiro AI"), p.forChat, { AiPersonal.setUse(context, chat = it) }, "ai_personal_chat")
+                SettingsToggleRow(tr(R.string.recommendations, "Recommendations"), tr(R.string.researched_picks_recom_and_suggest, "Researched picks (/recom and \"suggest …\")"), p.forRecommendations, { AiPersonal.setUse(context, recs = it) }, "ai_personal_recs")
                 SettingsToggleRow(tr(R.string.subtitle_translation, "Subtitle translation"), tr(R.string.style_and_glossary_for_ai_translated, "Style and glossary for AI-translated subtitles"), p.forSubtitles, { AiPersonal.setUse(context, subs = it) }, "ai_personal_subs")
             }
 
@@ -106,7 +106,7 @@ fun AiPersonalScreen(onBack: () -> Unit) {
                 SettingsToggleRow(tr(R.string.keep_honorifics, "Keep honorifics"), tr(R.string.leave_san_kun_senpai_oppa_and, "Leave -san, -kun, senpai, oppa and similar as they are"), p.keepHonorifics, { AiPersonal.setKeepHonorifics(context, it) }, "ai_honorifics")
             }
 
-            GroupLabel("Glossary")
+            GroupLabel(tr(R.string.glossary, "Glossary"))
             Text(stringResource(R.string.words_that_must_always_be_translated),
                 color = TextTertiary, fontSize = 12.sp, lineHeight = 16.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -127,7 +127,7 @@ fun AiPersonalScreen(onBack: () -> Unit) {
                 }
             }
 
-            GroupLabel("Remembered")
+            GroupLabel(tr(R.string.remembered, "Remembered"))
             if (p.memory.isEmpty()) Text(stringResource(R.string.nothing_yet_in_the_chat_type),
                 color = TextTertiary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.testTag("ai_memory_empty"))
             else GlassGroup(Modifier.testTag("ai_memory")) {

@@ -115,7 +115,7 @@ fun BrightnessHUD(
         exit = fadeOut() + androidx.compose.animation.slideOutHorizontally { -it / 2 },
         modifier = modifier
     ) {
-        VerticalLevelBar(brightness, Icons.Default.BrightnessMedium, "Brightness", "brightness_hud")
+        VerticalLevelBar(brightness, Icons.Default.BrightnessMedium, tr(R.string.brightness, "Brightness"), "brightness_hud")
     }
 }
 
@@ -150,7 +150,7 @@ fun VolumeHUD(
                 )
                 VerticalLevelBar(boost, icon, tr(R.string.volume_boost, "Volume boost"), "volume_hud", number = dev.asfakul.yumeiro.player.VolumeBoost.percent(volumeLevel, maxVolume, boost), fill = Color(0xFFFF8A3D))
             }
-        } else VerticalLevelBar(ratio, icon, "Volume", "volume_hud")
+        } else VerticalLevelBar(ratio, icon, tr(R.string.volume, "Volume"), "volume_hud")
     }
 }
 

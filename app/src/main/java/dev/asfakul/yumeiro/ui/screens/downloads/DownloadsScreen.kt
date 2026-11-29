@@ -136,7 +136,7 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
     if (filterSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(
         onDismiss = { filterSheet = false }, onReset = if (filter != DownloadFilter.ALL) ({ filter = DownloadFilter.ALL }) else null, resultCount = null, tag = "downloads_filter_sheet",
     ) {
-        dev.asfakul.yumeiro.ui.components.FilterGroup("Show", "downloads_filter_group") {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.show, "Show"), "downloads_filter_group") {
             DownloadFilter.entries.forEach { f ->
                 val n = when (f) { DownloadFilter.ALL -> all.size; DownloadFilter.OFFLINE -> split.offlineCount; DownloadFilter.PERMANENT -> split.permanentCount; DownloadFilter.ACTIVE -> split.active.size }
                 dev.asfakul.yumeiro.ui.components.FilterPill("${f.label} $n", filter == f, { filter = f }, testTag = "downloads_filter_${f.name.lowercase()}")
@@ -207,13 +207,13 @@ fun LazyGridScope.downloadSections(
     }
     if (split.permanent.isNotEmpty() && (filter == DownloadFilter.ALL || filter == DownloadFilter.PERMANENT)) {
         item("dl_sec_perm", span = { GridItemSpan(maxLineSpan) }) {
-            SectionHead(Icons.Default.PushPin, "Permanent", "${split.permanentCount} · kept forever, never auto-deleted")
+            SectionHead(Icons.Default.PushPin, tr(R.string.permanent, "Permanent"), "${split.permanentCount} · kept forever, never auto-deleted")
         }
         folderItems("p", split.permanent.take(limitFolders), days, open, onPlayVideo)
     }
     if (split.offline.isNotEmpty() && (filter == DownloadFilter.ALL || filter == DownloadFilter.OFFLINE)) {
         item("dl_sec_off", span = { GridItemSpan(maxLineSpan) }) {
-            SectionHead(Icons.Default.Schedule, "Offline", "${split.offlineCount} · " +
+            SectionHead(Icons.Default.Schedule, tr(R.string.offline, "Offline"), "${split.offlineCount} · " +
                 if (days > 0) "auto-deletes ${DownloadSettings.autoDeleteLabel(days)} after finishing" else "auto-delete is off (set a timer in settings)")
         }
         folderItems("o", split.offline.take(limitFolders), days, open, onPlayVideo)

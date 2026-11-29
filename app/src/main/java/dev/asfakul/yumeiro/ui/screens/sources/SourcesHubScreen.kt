@@ -317,7 +317,7 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
                             SubPageLink("src_go_repos", "Repositories", "${repos.size} added · Discover more") { nav.open(HubPart.REPOS) }
                         }
                     }
-                    item("installed") { SectionTitle("Installed", "${installed.size} extension${if (installed.size == 1) "" else "s"}") }
+                    item("installed") { SectionTitle(tr(R.string.installed, "Installed"), "${installed.size} extension${if (installed.size == 1) "" else "s"}") }
                     if (installed.isEmpty()) item("noinst") {
                         HubEmpty("Nothing installed yet.", if (repos.isEmpty()) "Add a repository" to { nav.open(HubPart.REPOS) } else "Browse extensions" to { nav.open(HubPart.BROWSE) })
                     }
@@ -337,7 +337,7 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
                     if (repos.isEmpty()) item("nobrowse") { HubEmpty("Add a repository first; its extensions are listed here.", "Add a repository" to { nav.open(HubPart.REPOS) }) }
                     else {
                         item("available") {
-                            BrowseHeader("Available", "${shown.size} in your ${repos.size} repositor${if (repos.size == 1) "y" else "ies"}", searchOpen, query,
+                            BrowseHeader(tr(R.string.available, "Available"), "${shown.size} in your ${repos.size} repositor${if (repos.size == 1) "y" else "ies"}", searchOpen, query,
                                 onSearch = { searchOpen = it; if (!it) query = "" }, onQuery = { query = it }, placeholder = tr(R.string.name_or_language_en_ja, "Name or language (en, ja…)")) { scope.launch { refresh() } }
                         }
                         if (shown.isEmpty() && !loading) note("noavail", if (query.isBlank()) tr(R.string.your_repositories_list_nothing_for_this, "Your repositories list nothing for this app yet. Pull Refresh or add another repository.") else tr(R.string.nothing_matches_2, "Nothing matches \"%1\$s\".", query))
@@ -523,7 +523,7 @@ private fun JsTab(nav: SourcesPageNav) {
                             SubPageLink("src_go_repos", "Repositories", "${state.repos.size} added · Discover more") { nav.open(HubPart.REPOS) }
                         }
                     }
-                    item("inst") { SectionTitle("Installed", "${state.installed.size} sources") }
+                    item("inst") { SectionTitle(tr(R.string.installed, "Installed"), "${state.installed.size} sources") }
                     if (state.installed.isEmpty()) item("noinst") {
                         HubEmpty("Nothing installed yet.", if (state.repos.isEmpty()) "Add a repository" to { nav.open(HubPart.REPOS) } else "Browse sources" to { nav.open(HubPart.BROWSE) })
                     }
@@ -537,7 +537,7 @@ private fun JsTab(nav: SourcesPageNav) {
                     if (state.repos.isEmpty()) item("nobrowse") { HubEmpty("Add a repository first; its sources are listed here.", "Add a repository" to { nav.open(HubPart.REPOS) }) }
                     else {
                         item("avail") {
-                            BrowseHeader("Available", "${shown.size} JavaScript sources", searchOpen, query,
+                            BrowseHeader(tr(R.string.available, "Available"), "${shown.size} JavaScript sources", searchOpen, query,
                                 onSearch = { searchOpen = it; if (!it) query = "" }, onQuery = { query = it }, placeholder = tr(R.string.name_or_language, "Name or language")) { scope.launch { refresh() } }
                         }
                         if (shown.isEmpty() && !loading) note("noavail", if (query.isBlank()) tr(R.string.your_repositories_list_no_javascript_sources, "Your repositories list no JavaScript sources yet.") else tr(R.string.nothing_matches_2, "Nothing matches \"%1\$s\".", query))

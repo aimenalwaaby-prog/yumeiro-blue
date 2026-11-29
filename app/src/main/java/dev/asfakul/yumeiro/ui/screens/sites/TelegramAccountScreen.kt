@@ -444,7 +444,7 @@ private fun TgVideoTile(v: TgVideo, title: String, thumb: suspend () -> String?,
     Column(Modifier.fillMaxWidth().testTag("tg_video_${v.messageId}")) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(yuRound(14)).background(p.surfaceContainerHigh)
-                .clickable(onClickLabel = "Play $title", onClick = onPlay),
+                .clickable(onClickLabel = tr(R.string.play_3, "Play %1\$s", title), onClick = onPlay),
             contentAlignment = Alignment.Center,
         ) {
             if (v.audio) Icon(Icons.Default.MusicNote, null, tint = p.accentBright, modifier = Modifier.size(34.dp))

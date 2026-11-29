@@ -300,7 +300,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
     if (groupSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(
         onDismiss = { groupSheet = false }, onReset = if (group != null) ({ group = null }) else null, resultCount = list.size, tag = "stream_watch_filter_sheet",
     ) {
-        dev.asfakul.yumeiro.ui.components.FilterGroup("Group", "stream_watch_groups") {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.group, "Group"), "stream_watch_groups") {
             dev.asfakul.yumeiro.ui.components.FilterPill("All", group == null, { group = null })
             groups.take(80).forEach { g -> dev.asfakul.yumeiro.ui.components.FilterPill(g, group == g, { group = g }) }
         }
@@ -336,7 +336,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
             // R28 item 7: Share, Copy link and Download sit right under the title, not after the source box.
             item(key = "actions") {
                 WatchActionsRow {
-                    WatchAction(Icons.Default.Share, "Share", "stream_watch_share") {
+                    WatchAction(Icons.Default.Share, tr(R.string.share, "Share"), "stream_watch_share") {
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$title\n$currentUrl")
                         runCatching { context.startActivity(Intent.createChooser(send, tr(R.string.share_stream, "Share stream")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }

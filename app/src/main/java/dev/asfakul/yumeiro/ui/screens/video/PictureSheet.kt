@@ -131,7 +131,7 @@ internal fun PictureScope(d: PictureDraft, onRebuild: () -> Unit, onPreview: () 
 @Composable
 internal fun PicturePresets(d: PictureDraft, onPreview: () -> Unit) {
     val p = LocalMtPalette.current
-    Section("Preset")
+    Section(tr(R.string.preset, "Preset"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PictureLook.Look.entries.forEach { look ->
             Pill(look.label, "pic_look_${look.name}", look == d.profile.look) {
@@ -159,10 +159,10 @@ internal fun PictureControls(d: PictureDraft, onPreview: () -> Unit) {
     // R28-27 (owner): video clarity is two controls only, Depth and Contrast. Depth is local detail (the sharpening
     // pass plus a little mid-tone contrast and colour, see PictureLook.resolve); both are measured on real playback
     // by GroupR28ClarityDeviceTest. Older saved brightness / hue / filter values still apply until "Reset all".
-    ValueSlider("Depth", "pic_depth", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f,
+    ValueSlider(tr(R.string.depth, "Depth"), "pic_depth", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f,
         help = tr(R.string.brings_out_detail_and_texture_edges, "Brings out detail and texture: edges get crisper and mid-tones gain a little contrast and colour. 0 is the video as sent."),
         onChange = { v, s -> set(c.copy(sharpness = v), s) })
-    ValueSlider("Contrast", "pic_contrast", c.contrast, 0.5f..1.5f, 1f, Kind.FACTOR, 0.02f,
+    ValueSlider(tr(R.string.contrast, "Contrast"), "pic_contrast", c.contrast, 0.5f..1.5f, 1f, Kind.FACTOR, 0.02f,
         help = tr(R.string.distance_between_dark_and_bright_parts, "Distance between dark and bright parts of the picture. Above 1 is punchier, below 1 is softer."),
         onChange = { v, s -> set(c.copy(contrast = v), s) })
 }
@@ -171,10 +171,10 @@ internal fun PictureControls(d: PictureDraft, onPreview: () -> Unit) {
 internal fun Anime4kFilters(d: PictureDraft, tier: VideoPrefs.GpuTier, onRebuild: () -> Unit, onPreview: () -> Unit) {
     val p = LocalMtPalette.current
     val heat by HeatGuard.level.collectAsState()
-    Section("Filter")
+    Section(tr(R.string.filter, "Filter"))
     val t = d.profile.tuning
     val allowed = PictureLook.allowedIterations(t.iterations, tier, heat)
-    ValueSlider("Iterations", "a4k_iterations", t.iterations.toFloat(), 1f..PictureLook.MAX_ITERATIONS.toFloat(), 1f, null, 1f,
+    ValueSlider(tr(R.string.iterations, "Iterations"), "a4k_iterations", t.iterations.toFloat(), 1f..PictureLook.MAX_ITERATIONS.toFloat(), 1f, null, 1f,
         steps = PictureLook.MAX_ITERATIONS - 2,
         help = tr(R.string.how_many_times_the_anime4k_pass, "How many times the Anime4K pass runs on each frame. More passes give cleaner, sharper lines but use more GPU power ") +
             "and battery. Default 1. Weaker or hot devices run fewer passes automatically.",
@@ -186,15 +186,15 @@ internal fun Anime4kFilters(d: PictureDraft, tier: VideoPrefs.GpuTier, onRebuild
         Text(if (allowed == 0) tr(R.string.paused_while_the_device_is_hot, "Paused while the device is hot.") else tr(R.string.this_device_runs_now_to_keep, "This device runs %1\$s now to keep playback smooth.", allowed),
             color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("a4k_iterations_capped"))
     }
-    ValueSlider("Threshold", "a4k_threshold", t.threshold, 0f..1f, 0.2f, Kind.PERCENT, 0.05f,
+    ValueSlider(tr(R.string.threshold, "Threshold"), "a4k_threshold", t.threshold, 0f..1f, 0.2f, Kind.PERCENT, 0.05f,
         help = tr(R.string.how_strong_an_edge_must_be, "How strong an edge must be before Anime4K touches it. Lower sharpens fainter lines (and more noise); higher only ") +
             "sharpens clear outlines. Default 20%.",
         onChange = { v, s -> tune(d, t.copy(threshold = v), s, onPreview) })
-    ValueSlider("Range", "a4k_range", t.range, 0f..1f, 0.3f, Kind.PERCENT, 0.05f,
+    ValueSlider(tr(R.string.range, "Range"), "a4k_range", t.range, 0f..1f, 0.3f, Kind.PERCENT, 0.05f,
         help = tr(R.string.how_far_a_sharpened_pixel_may, "How far a sharpened pixel may move beyond its neighbours. Low keeps it clean with no halos; high gives crisper lines ") +
             "but can add a thin bright edge. Default 30%.",
         onChange = { v, s -> tune(d, t.copy(range = v), s, onPreview) })
-    ValueSlider("Grain", "a4k_grain", t.grain, 0f..1f, 0f, Kind.PERCENT, 0.05f,
+    ValueSlider(tr(R.string.grain, "Grain"), "a4k_grain", t.grain, 0f..1f, 0f, Kind.PERCENT, 0.05f,
         help = tr(R.string.adds_fine_film_grain_after_the, "Adds fine film grain after the filter. A little grain hides banding in dark scenes and makes heavy sharpening look ") +
             "more natural. Default 0% (off).",
         onChange = { v, s -> tune(d, t.copy(grain = v), s, onPreview) })

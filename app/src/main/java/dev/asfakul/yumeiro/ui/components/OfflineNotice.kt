@@ -92,8 +92,8 @@ fun OfflineNotice(what: String, modifier: Modifier = Modifier, tag: String = "of
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OfflineChip(Icons.Default.LibraryMusic, tr(R.string.device_music, "Device music"), "offline_exit_music", exits.deviceMusic)
             OfflineChip(Icons.Default.VideoLibrary, tr(R.string.device_videos, "Device videos"), "offline_exit_videos", exits.deviceVideos)
-            OfflineChip(Icons.Default.Download, "Downloads", "offline_exit_downloads", exits.downloads)
-            OfflineChip(Icons.Default.Bookmarks, "Library", "offline_exit_library", exits.library)
+            OfflineChip(Icons.Default.Download, tr(R.string.downloads, "Downloads"), "offline_exit_downloads", exits.downloads)
+            OfflineChip(Icons.Default.Bookmarks, tr(R.string.library, "Library"), "offline_exit_library", exits.library)
         }
     }
 }
