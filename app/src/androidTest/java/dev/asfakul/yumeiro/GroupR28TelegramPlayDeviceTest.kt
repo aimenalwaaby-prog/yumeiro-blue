@@ -105,6 +105,10 @@ internal class TdLikeFiles(private val data: ByteArray, private val target: File
     private var clientId = 0
     val requests = AtomicInteger()
     val moves = AtomicInteger()
+    /** R28 item 50: downloadFile asked for a place whose bytes were already on disk (wasted cursor move). */
+    val refetch = AtomicInteger()
+    /** R28 item 50: the file reference expired; downloadFile fails as TDLib's does until the post is read again. */
+    @Volatile var expired = false
     private val raf = RandomAccessFile(target, "rw").apply { setLength(data.size.toLong()) }
     private val worker = Thread({ loop() }, "td-like").apply { isDaemon = true; start() }
 
@@ -143,7 +147,7 @@ internal class TdLikeFiles(private val data: ByteArray, private val target: File
         return (n - (off - (off / PART) * PART)).coerceAtLeast(0)
     }
 
-    private fun fileObject(): JsonObject = synchronized(lock) {
+    fun fileObject(): JsonObject = synchronized(lock) {
         val done = have.all { it }
         buildJsonObject {
             put("@type", "file"); put("id", FILE_ID); put("size", data.size.toLong()); put("expected_size", data.size.toLong())
@@ -165,7 +169,12 @@ internal class TdLikeFiles(private val data: ByteArray, private val target: File
         when (o.type()) {
             "downloadFile" -> {
                 requests.incrementAndGet()
+                if (expired) {
+                    queue.put(buildJsonObject { put("@type", "error"); put("code", 400); put("message", "FILE_REFERENCE_EXPIRED"); extra?.let { put("@extra", it) }; put("@client_id", clientId) }.toString())
+                    return
+                }
                 val off = o.long("offset").coerceIn(0, data.size.toLong() - 1)
+                synchronized(lock) { if (have[(off / PART).toInt()]) refetch.incrementAndGet() }
                 synchronized(lock) {
                     if (off != offset || cursor < 0) { if (off != offset) moves.incrementAndGet(); offset = off; cursor = (off / PART).toInt() }
                     lock.notifyAll()
@@ -174,6 +183,11 @@ internal class TdLikeFiles(private val data: ByteArray, private val target: File
                 queue.put(answer.toString())
             }
             "cancelDownloadFile" -> synchronized(lock) { cursor = -1; lock.notifyAll() }
+            // TDLib: how many bytes are on disk from an offset on, wherever the download position is.
+            "getFileDownloadedPrefixSize" -> {
+                val n = synchronized(lock) { prefixFrom(o.long("offset").coerceIn(0, data.size.toLong())) }
+                queue.put(buildJsonObject { put("@type", "fileDownloadedPrefixSize"); put("size", n); extra?.let { put("@extra", it) }; put("@client_id", clientId) }.toString())
+            }
             else -> if (extra != null) queue.put(buildJsonObject { put("@type", "ok"); put("@extra", extra); put("@client_id", clientId) }.toString())
         }
     }
