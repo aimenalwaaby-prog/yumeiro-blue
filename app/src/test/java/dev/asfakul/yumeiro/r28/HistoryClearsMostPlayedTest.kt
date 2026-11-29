@@ -38,7 +38,7 @@ class HistoryClearsMostPlayedTest {
 
     private fun detail(name: String, api: String = "Demo") = OnlineDetail(
         api, "https://x/$name", name, OnlineKind.MOVIE, "Movie", null, null, emptyMap(), null, 2020,
-        emptyList(), null, null, null, null, emptyMap(), emptyMap(), emptyList(),
+        emptyList(), null, null, null, "https://x/$name", emptyMap(), emptyMap(), emptyList(),
     )
     private fun watch(d: OnlineDetail, adult: Boolean = false) {
         OnlineHistory.record(ctx, d, "", null, 300_000, 1_200_000)
