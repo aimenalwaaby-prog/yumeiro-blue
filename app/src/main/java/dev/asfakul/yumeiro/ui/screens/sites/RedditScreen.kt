@@ -80,6 +80,7 @@ import dev.asfakul.yumeiro.stream.IncomingMedia
 import dev.asfakul.yumeiro.ui.components.SubPageHeader
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.yuRound
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
@@ -138,7 +139,10 @@ fun RedditScreen(onBack: () -> Unit) {
         loading = true
         val cursor = after
         val seen = posts.map { it.id }.toSet()
-        scope.launch {
+        // Main.immediate: the list scroll and frame waits below lay the list out, which must stay on the UI thread. Under
+        // an unconfined effect dispatcher (Compose test rule) the continuation after the IO call ran on an IO worker
+        // ("Detected multithreaded access to SnapshotStateObserver", runs 46261204910 / 46261202221).
+        scope.launch(Dispatchers.Main.immediate) {
             val r = runCatching {
                 RedditFeed.page(context, sub, sort, settings.range, cursor, seen, settings.showPinned, adult)
             }
@@ -192,7 +196,7 @@ fun RedditScreen(onBack: () -> Unit) {
     fun play(post: RedditFeed.Post, clip: Media.Clip) {
         if (opening != null) return
         opening = post.id
-        scope.launch {
+        scope.launch(Dispatchers.Main.immediate) {
             val audio = if (settings.directFile || (clip.hls == null && clip.dash == null)) RedditFeed.audioFor(context, clip) else null
             val req = RedditFeed.requestFor(post, clip, settings.directFile, audio)
             opening = null

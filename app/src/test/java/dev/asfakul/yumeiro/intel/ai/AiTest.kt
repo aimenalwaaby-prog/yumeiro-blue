@@ -68,7 +68,9 @@ class AiTest {
         assertTrue(AiHttp.mapError(400, """{"error":{"message":"Quota exceeded for metric"}}""", "m") is AiError.LimitReached)
         val gone = AiHttp.mapError(404, "", "gemini-1.0-pro")
         assertTrue(gone is AiError.ModelGone && gone.message!!.contains("gemini-1.0-pro"))
-        assertTrue(AiHttp.mapError(503, "", "m").message!!.contains("503"))
+        // R28 item 41: 503/529 mean "this model is busy" so chat can rotate; other 5xx keep the code in the text.
+        assertTrue(AiHttp.mapError(503, "", "m") is AiError.Busy)
+        assertTrue(AiHttp.mapError(500, "", "m").message!!.contains("500"))
         val leak = AiHttp.mapError(400, """{"error":{"message":"bad url ?key=AIzaSECRET123&x=1"}}""", "m")
         assertFalse("a key in an error body is never shown", leak.message!!.contains("AIzaSECRET123"))
     }
