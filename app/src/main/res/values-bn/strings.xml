@@ -4546,4 +4546,13 @@
     <string name="ai_chat_model">মডেল: %1$s</string>
     <string name="ai_auto_switch_note">কোনো মডেল ব্যস্ত থাকলে বা ফ্রি ব্যবহার শেষ হলে, Yumeiro নিজে থেকেই আপনার কী-তে চলে এমন অন্য মডেলে বদলে নেয়।</string>
     <string name="ai_token_not_key">এটি দেখে Google সাইন-ইন টোকেন মনে হচ্ছে, Gemini API কী নয়। Google AI Studio-র Gemini কী \"AIza\" বা \"AQ.\" দিয়ে শুরু হয়।</string>
+    <string name="clarity">স্পষ্টতা</string>
+    <string name="light_and_colour">আলো ও রং</string>
+    <string name="saturation">স্যাচুরেশন</string>
+    <string name="gamma">গামা</string>
+    <string name="hue">হিউ</string>
+    <string name="pic_brightness_help">পুরো ছবিকে উজ্জ্বল বা গাঢ় করে। খুব অন্ধকার বা ফ্যাকাশে ভিডিওর জন্য ব্যবহার করুন।</string>
+    <string name="pic_saturation_help">রং কতটা গাঢ় হবে। 0 মানে সাদা-কালো, 1 মানে ভিডিও যেমন এসেছে।</string>
+    <string name="pic_gamma_help">সবচেয়ে উজ্জ্বল অংশ নষ্ট না করে ছায়া আর মাঝের টোন খোলে বা গভীর করে।</string>
+    <string name="pic_hue_help">প্রতিটি রংকে কালার হুইলে ঘুরিয়ে দেয়। অল্প বদলালে সবুজ বা গোলাপি আভা ঠিক হয়।</string>
 </resources>

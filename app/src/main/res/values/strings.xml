@@ -4545,4 +4545,13 @@
     <string name="ai_chat_model">Model: %1$s</string>
     <string name="ai_auto_switch_note">If a model is busy or out of free use, Yumeiro switches to another one that works on your key.</string>
     <string name="ai_token_not_key">This looks like a Google sign-in token, not a Gemini API key. Gemini keys from Google AI Studio start with \"AIza\" or \"AQ.\".</string>
+    <string name="clarity">Clarity</string>
+    <string name="light_and_colour">Light and colour</string>
+    <string name="saturation">Saturation</string>
+    <string name="gamma">Gamma</string>
+    <string name="hue">Hue</string>
+    <string name="pic_brightness_help">Lifts or lowers the whole picture. Use it for videos that are too dark or washed out.</string>
+    <string name="pic_saturation_help">How strong the colours are. 0 is black and white, 1 is the video as sent.</string>
+    <string name="pic_gamma_help">Opens up or deepens the shadows and mid-tones without clipping the brightest parts.</string>
+    <string name="pic_hue_help">Turns every colour around the colour wheel. Small steps fix a green or magenta cast.</string>
 </resources>

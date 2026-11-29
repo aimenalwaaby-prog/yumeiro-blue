@@ -8,7 +8,6 @@ package dev.asfakul.yumeiro
 import android.util.Log
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -72,9 +71,6 @@ class PictureSheetDeviceTest {
         assertEquals(PictureLook.resolve(PictureLook.Profile(PictureLook.Look.VIVID)), PictureLook.live.grade)
         assertTrue("paused frame redraw requested", previews >= 1)
 
-        // R28-27: the clarity controls are Depth and Contrast only.
-        rule.onAllNodesWithTag("pic_brightness", useUnmergedTree = true).assertCountEquals(0)
-        rule.onAllNodesWithTag("pic_filter_SEPIA", useUnmergedTree = true).assertCountEquals(0)
         // TV: D-pad right twice on Depth = +2 steps, label turns Custom (based on Vivid).
         tag("pic_depth").requestFocus()
         tag("pic_depth").performKeyInput { pressKey(Key.DirectionRight) }
@@ -92,6 +88,16 @@ class PictureSheetDeviceTest {
         tag("pic_contrast").performKeyInput { pressKey(Key.DirectionRight) }
         rule.waitForIdle()
         assertEquals(1.02f, PictureLook.global.value.controls.contrast, 1e-4f)
+        assertEquals(PictureLook.resolve(PictureLook.global.value), PictureLook.live.grade)
+        // R28-27: every other picture control is offered again and each one reaches what the player reads
+        // (GroupR28ClarityDeviceTest measures their effect on real frames).
+        fun step(t: String) { tag(t).requestFocus(); tag(t).performKeyInput { pressKey(Key.DirectionRight) }; rule.waitForIdle() }
+        step("pic_brightness"); assertEquals(0.02f, PictureLook.global.value.controls.brightness, 1e-4f)
+        step("pic_saturation"); assertEquals(1.05f, PictureLook.global.value.controls.saturation, 1e-4f)
+        step("pic_gamma"); assertEquals(1.05f, PictureLook.global.value.controls.gamma, 1e-4f)
+        step("pic_hue"); assertEquals(5f, PictureLook.global.value.controls.hue, 1e-4f)
+        tag("pic_filter_SEPIA").performClick(); rule.waitForIdle()
+        assertEquals(PictureLook.VideoFilter.SEPIA, PictureLook.global.value.controls.filter)
         assertEquals(PictureLook.resolve(PictureLook.global.value), PictureLook.live.grade)
 
         // "?" help opens and closes.

@@ -4546,4 +4546,13 @@
     <string name="ai_chat_model">النموذج: %1$s</string>
     <string name="ai_auto_switch_note">إذا كان النموذج مشغولًا أو نفد استخدامه المجاني، ينتقل Yumeiro إلى نموذج آخر يعمل بمفتاحك.</string>
     <string name="ai_token_not_key">يبدو هذا رمز تسجيل دخول من Google، وليس مفتاح Gemini API. مفاتيح Gemini من Google AI Studio تبدأ بـ \"AIza\" أو \"AQ.\".</string>
+    <string name="clarity">الوضوح</string>
+    <string name="light_and_colour">الإضاءة والألوان</string>
+    <string name="saturation">التشبع</string>
+    <string name="gamma">جاما</string>
+    <string name="hue">درجة اللون</string>
+    <string name="pic_brightness_help">يرفع إضاءة الصورة كلها أو يخفضها. استخدمه للفيديوهات المظلمة جدًا أو الباهتة.</string>
+    <string name="pic_saturation_help">مدى قوة الألوان. 0 أبيض وأسود، و1 الفيديو كما وصل.</string>
+    <string name="pic_gamma_help">يفتح الظلال والدرجات المتوسطة أو يعمّقها دون قصّ الأجزاء الأكثر سطوعًا.</string>
+    <string name="pic_hue_help">يدير كل الألوان حول عجلة الألوان. خطوات صغيرة تصلح مسحة خضراء أو أرجوانية.</string>
 </resources>

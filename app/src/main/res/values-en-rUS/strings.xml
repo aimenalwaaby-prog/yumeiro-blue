@@ -40,4 +40,7 @@
     <string name="look_neon_detail">Vivid colors with glowing highlights</string>
     <string name="look_vhs_detail">Tape look: color bleed, light noise and a drifting tracking line</string>
     <string name="look_pixel_detail">Big pixels and fewer colors, like an 8-bit game</string>
+    <string name="light_and_colour">Light and color</string>
+    <string name="pic_saturation_help">How strong the colors are. 0 is black and white, 1 is the video as sent.</string>
+    <string name="pic_hue_help">Turns every color around the color wheel. Small steps fix a green or magenta cast.</string>
 </resources>

@@ -156,15 +156,37 @@ internal fun PictureControls(d: PictureDraft, onPreview: () -> Unit) {
         val next = d.profile.copy(controls = n)
         if (save) { d.commit(next); onPreview() } else d.preview(next)
     }
-    // R28-27 (owner): video clarity is two controls only, Depth and Contrast. Depth is local detail (the sharpening
-    // pass plus a little mid-tone contrast and colour, see PictureLook.resolve); both are measured on real playback
-    // by GroupR28ClarityDeviceTest. Older saved brightness / hue / filter values still apply until "Reset all".
+    // R28-27: every control the grade pass supports is offered and each one is measured on real playback by
+    // GroupR28ClarityDeviceTest (a control that does not move the picture fails there). Clarity first (what the
+    // owner looks for), then light and colour, then the colour filters.
+    Text(tr(R.string.clarity, "Clarity"), color = p.textSecondary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
     ValueSlider(tr(R.string.depth, "Depth"), "pic_depth", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f,
         help = tr(R.string.brings_out_detail_and_texture_edges, "Brings out detail and texture: edges get crisper and mid-tones gain a little contrast and colour. 0 is the video as sent."),
         onChange = { v, s -> set(c.copy(sharpness = v), s) })
     ValueSlider(tr(R.string.contrast, "Contrast"), "pic_contrast", c.contrast, 0.5f..1.5f, 1f, Kind.FACTOR, 0.02f,
         help = tr(R.string.distance_between_dark_and_bright_parts, "Distance between dark and bright parts of the picture. Above 1 is punchier, below 1 is softer."),
         onChange = { v, s -> set(c.copy(contrast = v), s) })
+    Text(tr(R.string.light_and_colour, "Light and colour"), color = p.textSecondary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
+    ValueSlider(tr(R.string.brightness, "Brightness"), "pic_brightness", c.brightness, -0.5f..0.5f, 0f, Kind.SIGNED, 0.02f,
+        help = tr(R.string.pic_brightness_help, "Lifts or lowers the whole picture. Use it for videos that are too dark or washed out."),
+        onChange = { v, s -> set(c.copy(brightness = v), s) })
+    ValueSlider(tr(R.string.saturation, "Saturation"), "pic_saturation", c.saturation, 0f..2f, 1f, Kind.FACTOR, 0.05f,
+        help = tr(R.string.pic_saturation_help, "How strong the colours are. 0 is black and white, 1 is the video as sent."),
+        onChange = { v, s -> set(c.copy(saturation = v), s) })
+    ValueSlider(tr(R.string.gamma, "Gamma"), "pic_gamma", c.gamma, 0.5f..2f, 1f, Kind.FACTOR, 0.05f,
+        help = tr(R.string.pic_gamma_help, "Opens up or deepens the shadows and mid-tones without clipping the brightest parts."),
+        onChange = { v, s -> set(c.copy(gamma = v), s) })
+    ValueSlider(tr(R.string.hue, "Hue"), "pic_hue", c.hue, -180f..180f, 0f, Kind.DEGREES, 5f,
+        help = tr(R.string.pic_hue_help, "Turns every colour around the colour wheel. Small steps fix a green or magenta cast."),
+        onChange = { v, s -> set(c.copy(hue = v), s) })
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.video_filter), color = p.textPrimary, modifier = Modifier.weight(1f))
+        Text(c.filter.label, color = p.textSecondary, style = MaterialTheme.typography.labelMedium)
+        ResetDot(enabled = c.filter != PictureLook.VideoFilter.NONE, tag = "pic_filter_reset") { set(c.copy(filter = PictureLook.VideoFilter.NONE), true) }
+    }
+    FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PictureLook.VideoFilter.entries.forEach { f -> Pill(f.label, "pic_filter_${f.name}", f == c.filter) { set(c.copy(filter = f), true) } }
+    }
 }
 
 @Composable
