@@ -1116,6 +1116,8 @@
     <string name="st_ai">Ei episode-er ingreji subtitle byobhar kore. Apnar Yumeiro AI prodankari onubad kore; laingulo tar kachhe pathano hoy.</string>
     <string name="st_tv_needs_key">Tibhite subtitle onubad kore Yumeiro AI. Settings → Yumeiro AI-te ekti binamulyer ki jog korun.</string>
     <string name="st_progress">%2$d lainer modhye %1$d · %3$s. Dekhte thakun; shesh hole track-ti chalu hobe.</string>
+    <string name="st_downloading_pack">%1$s bhasha pack download hocche (ekbar-i, prai 30 MB)</string>
+    <string name="st_pack_failed">%1$s bhasha pack download kora jayni. Internet connection dekhun, othoba Settings-e ekta free Yumeiro AI key add korun</string>
     <string name="st_ready">%1$s chalu hoyechhe (%2$s theke). Multi ekhno Caption achhe.</string>
     <string name="restore_secrets_note">Ki o sain-in ei phone-r jony abar sil kora hoy. Backup-er por je sain-iner meyad shesh hoyechhe, sekhane abar sain in korte hobe.</string>
     <string name="restore_locked_title">Ei backup lok kora</string>

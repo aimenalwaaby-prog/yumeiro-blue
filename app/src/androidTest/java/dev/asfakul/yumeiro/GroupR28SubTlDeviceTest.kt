@@ -172,7 +172,7 @@ class GroupR28SubTlDeviceTest {
 
     private fun translate(target: String): SubtitleTranslate.Status {
         rule.runOnUiThread { SubtitleTranslate.start(ctx, player()?.currentPosition ?: 0L, SubtitleTranslate.Settings(target, SubtitleTranslate.Mode.NATIVE, SubtitleTranslate.Engine.AI)) }
-        runCatching { rule.waitUntil(90_000) { SubtitleTranslate.status.value.let { it is SubtitleTranslate.Status.Ready || it is SubtitleTranslate.Status.Failed } } }
+        runCatching { rule.waitUntil(150_000) { SubtitleTranslate.status.value.let { it is SubtitleTranslate.Status.Ready || it is SubtitleTranslate.Status.Failed } } }
         return SubtitleTranslate.status.value
     }
 
@@ -212,7 +212,7 @@ class GroupR28SubTlDeviceTest {
             uiTap("subtitle_translate_lang_bn")
             rule.waitUntil(10_000) { !uiHas("subtitle_translate_lang_menu") }
             uiTap("subtitle_translate_start")
-            runCatching { rule.waitUntil(90_000) { SubtitleTranslate.status.value.let { it is SubtitleTranslate.Status.Ready || it is SubtitleTranslate.Status.Failed } } }
+            runCatching { rule.waitUntil(150_000) { SubtitleTranslate.status.value.let { it is SubtitleTranslate.Status.Ready || it is SubtitleTranslate.Status.Failed } } }
             FirstRun.shot("gr28_sub_translate_ready")
             androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
             rule.waitForIdle()

@@ -238,7 +238,7 @@ class GroupR28OtherSubsDeviceTest {
         rule.waitUntil(10_000) { !has("subtitle_translate_lang_menu") }
         FirstRun.shot("${shot}_card")
         tap("subtitle_translate_start")
-        runCatching { rule.waitUntil(90_000) { SubtitleTranslate.status.value.let { it is SubtitleTranslate.Status.Ready || it is SubtitleTranslate.Status.Failed } } }
+        runCatching { rule.waitUntil(150_000) { SubtitleTranslate.status.value.let { it is SubtitleTranslate.Status.Ready || it is SubtitleTranslate.Status.Failed } } }
         FirstRun.shot("${shot}_done")
         val st = SubtitleTranslate.status.value
         if (has("player_translate_close")) tap("player_translate_close")

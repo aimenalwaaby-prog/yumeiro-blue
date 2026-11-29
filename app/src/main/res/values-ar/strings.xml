@@ -1116,6 +1116,8 @@
     <string name="st_ai">يستخدم الترجمة الإنجليزية لهذه الحلقة. يترجمها مزوّد Yumeiro AI الخاص بك؛ وتُرسل الأسطر إليه.</string>
     <string name="st_tv_needs_key">على التلفاز، يترجم Yumeiro AI الترجمات النصية. أضف مفتاحًا مجانيًا من الإعدادات ← Yumeiro AI.</string>
     <string name="st_progress">%1$d من %2$d سطر · %3$s. تابع المشاهدة؛ سيعمل المسار عند الانتهاء.</string>
+    <string name="st_downloading_pack">جارٍ تنزيل حزمة لغة %1$s (مرة واحدة، نحو 30 ميغابايت)</string>
+    <string name="st_pack_failed">تعذّر تنزيل حزمة لغة %1$s. تحقّق من الاتصال، أو أضف مفتاح Yumeiro AI مجانيًا في الإعدادات</string>
     <string name="st_ready">تم تشغيل %1$s (من %2$s). لا يزال الأصل في الترجمات.</string>
     <string name="restore_secrets_note">يُعاد ختم المفاتيح وعمليات تسجيل الدخول لهذا الهاتف. أي تسجيل دخول انتهت صلاحيته منذ النسخة الاحتياطية يحتاج إلى تسجيل الدخول مجددًا.</string>
     <string name="restore_locked_title">هذه النسخة الاحتياطية مقفلة</string>

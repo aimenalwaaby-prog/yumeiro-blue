@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
@@ -60,6 +61,9 @@ object SubtitleTranslate {
         NATIVE("native", "Translated"), LATIN("latin", "Romanised"), BOTH("both", "Both lines");
         companion object { fun of(c: String?) = entries.firstOrNull { it.code == c } ?: NATIVE }
     }
+
+    /** Longest wait for an on-device language pack before Yumeiro AI takes over (or a clear message). */
+    internal const val PACK_MS = 120_000L
 
     enum class Engine(val code: String, val label: String) {
         DEVICE("device", tr(R.string.on_this_phone, "On this phone")), AI("ai", tr(R.string.yumeiro_ai, "Yumeiro AI"));
@@ -295,19 +299,38 @@ The show is: ${title.take(120)}.""" + personal
         else -> tr(R.string.couldnt_translate_the_subtitles, "Couldn't translate the subtitles")
     }
 
-    private suspend fun run(app: Context, state: Subject, key: String, positionMs: Long, s: Settings, engine: Engine) {
+    private suspend fun run(app: Context, state: Subject, key: String, positionMs: Long, s: Settings, picked: Engine) {
+        var engine = picked
         val dir = SubtitleTemp.dir(app, key, state.folderApi, state.folderData)
         _status.value = Status.Finding(tr(R.string.finding_an_english_subtitle, "Finding an English subtitle"))
         val (text, sourceLabel) = source(app, state, dir)
         val cues = SubCues.parse(text)
         if (cues.isEmpty()) throw IllegalStateException("The English subtitle has no lines Yumeiro can read")
         val units = SubCues.units(cues)
-        val store = File(dir, "lines.${s.target}.${engine.code}.${sha(text)}.json")
+        var store = File(dir, "lines.${s.target}.${engine.code}.${sha(text)}.json")
         val done = HashMap<Int, String>()
         runCatching { JSONObject(store.readText()) }.getOrNull()?.let { o -> o.keys().forEach { k -> k.toIntOrNull()?.let { done[it] = o.optString(k) } } }
         val start = startUnit(cues, units, positionMs)
+        // R28 items 6/20 (device run 46194639209: "Translating 0 of 400" for minutes): the language pack download is a
+        // step of its own the person can see, with a limit. If it can't finish, Yumeiro AI takes over when it is set up.
+        if (engine == Engine.DEVICE && done.size < units.size) {
+            val pack = MangaTranslate.Settings(true, "en", s.target, false)
+            if (!MangaTranslate.ready(app, pack)) {
+                val name = MangaTlPlan.TARGETS[s.target] ?: s.target
+                _status.value = Status.Finding(tr(R.string.st_downloading_pack, "Downloading the %1\$s language pack (once, about 30 MB)", name))
+                val ok = withTimeoutOrNull(PACK_MS) { withContext(Dispatchers.IO) { MangaTranslate.prepare(app, pack) } }?.isSuccess == true
+                if (!ok) {
+                    Log.w(TAG, "language pack ${s.target} not ready after ${PACK_MS / 1000} s")
+                    engine = if (Engine.AI in engines(app)) Engine.AI
+                    else throw IllegalStateException(tr(R.string.st_pack_failed, "The %1\$s language pack couldn't be downloaded. Check the connection, or add a free Yumeiro AI key in Settings", name))
+                    // The AI's own saved lines (if any) from an earlier run of this episode.
+                    store = File(dir, "lines.${s.target}.${engine.code}.${sha(text)}.json")
+                    done.clear()
+                    runCatching { JSONObject(store.readText()) }.getOrNull()?.let { o -> o.keys().forEach { k -> k.toIntOrNull()?.let { done[it] = o.optString(k) } } }
+                }
+            }
+        }
         _status.value = Status.Translating(done.size, units.size, engine, sourceLabel)
-        if (engine == Engine.DEVICE) withContext(Dispatchers.IO) { MangaTranslate.prepare(app, MangaTranslate.Settings(true, "en", s.target, false)).getOrThrow() }
         var failures = 0
         for (range in order(units.size, start)) {
             val todo = range.filter { it !in done }

@@ -1116,6 +1116,8 @@
     <string name="st_ai">এই এপিসোডের ইংরেজি সাবটাইটেল ব্যবহার করে। আপনার Yumeiro AI প্রদানকারী অনুবাদ করে; লাইনগুলো তার কাছে পাঠানো হয়।</string>
     <string name="st_tv_needs_key">টিভিতে সাবটাইটেল অনুবাদ করে Yumeiro AI। সেটিংস → Yumeiro AI-তে একটি বিনামূল্যের কী যোগ করুন।</string>
     <string name="st_progress">%2$d লাইনের মধ্যে %1$d · %3$s। দেখতে থাকুন; শেষ হলে ট্র্যাকটি চালু হবে।</string>
+    <string name="st_downloading_pack">%1$s ভাষা প্যাক ডাউনলোড হচ্ছে (একবারই, প্রায় ৩০ MB)</string>
+    <string name="st_pack_failed">%1$s ভাষা প্যাক ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ দেখুন, অথবা সেটিংসে একটি ফ্রি Yumeiro AI কী যোগ করুন</string>
     <string name="st_ready">%1$s চালু হয়েছে (%2$s থেকে)। মূলটি এখনো ক্যাপশনে আছে।</string>
     <string name="restore_secrets_note">কী ও সাইন-ইন এই ফোনের জন্য আবার সিল করা হয়। ব্যাকআপের পর যে সাইন-ইনের মেয়াদ শেষ হয়েছে, সেখানে আবার সাইন ইন করতে হবে।</string>
     <string name="restore_locked_title">এই ব্যাকআপ লক করা</string>

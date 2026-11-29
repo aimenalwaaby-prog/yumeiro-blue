@@ -1116,6 +1116,8 @@
     <string name="st_ai">Uses this episode\'s English subtitles. Translated by your Yumeiro AI provider; the lines are sent to it.</string>
     <string name="st_tv_needs_key">On TV, subtitles are translated by Yumeiro AI. Add a free key in Settings → Yumeiro AI.</string>
     <string name="st_progress">%1$d of %2$d lines · %3$s. Keep watching; the track turns on when it\'s done.</string>
+    <string name="st_downloading_pack">Downloading the %1$s language pack (once, about 30 MB)</string>
+    <string name="st_pack_failed">The %1$s language pack couldn\'t be downloaded. Check the connection, or add a free Yumeiro AI key in Settings</string>
     <string name="st_ready">%1$s is on (from %2$s). The original is still in Captions.</string>
     <string name="restore_secrets_note">Keys and sign-ins are sealed again for this phone. A sign-in that has expired since the backup needs signing in again.</string>
     <string name="restore_locked_title">This backup is locked</string>
