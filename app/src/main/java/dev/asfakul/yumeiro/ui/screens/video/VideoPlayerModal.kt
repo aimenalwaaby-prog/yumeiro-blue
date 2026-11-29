@@ -38,6 +38,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -1890,7 +1891,7 @@ private fun VideoPlayerModalContent(
                 (android.view.LayoutInflater.from(ctx).inflate(layout, null) as PlayerView).apply {
                     player = exoPlayer
                     useController = false
-                    this.resizeMode = resizeMode
+                    this.resizeMode = dev.asfakul.yumeiro.player.VideoRotation.layoutMode(resizeMode, !surface)
                     layoutParams = FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT
@@ -1899,11 +1900,17 @@ private fun VideoPlayerModalContent(
                     val box = this
                     videoSurfaceView?.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> surfaceTransform.apply(v, box) }
                     addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> videoSurfaceView?.let { surfaceTransform.apply(it, box) } }
+                    surfaceTransform.player = exoPlayer
+                    surfaceTransform.watch(exoPlayer, box)
                 }
             },
             update = { playerView ->
                 if (playerView.player !== exoPlayer) playerView.player = exoPlayer
-                playerView.resizeMode = resizeMode
+                playerView.resizeMode = dev.asfakul.yumeiro.player.VideoRotation.layoutMode(resizeMode, playerView.videoSurfaceView !is android.view.SurfaceView)
+                surfaceTransform.stretch = resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FILL
+                // R28-46: 100% Original is drawn at the stream's own pixel size (see SurfaceTransform.native).
+                surfaceTransform.native = resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH
+                surfaceTransform.player = exoPlayer
                 // Zoom only applies to the full player; docked, floating and PiP always show 100 %.
                 val z = if (docked || hideChrome) dev.asfakul.yumeiro.player.VideoZoom.State() else videoZoom
                 // Pan limits use the picture's own size (letterboxed video is smaller than the screen).
@@ -1916,7 +1923,8 @@ private fun VideoPlayerModalContent(
                 dev.asfakul.yumeiro.player.SubtitleStyleSettings.applyTo(playerView, subtitleStyle, if (controlsUp) seekBarTopPx else null)
             },
             onRelease = { playerView -> playerView.player = null },
-            modifier = Modifier.fillMaxSize()
+            // R28-46: the surface may reach past its frame (Crop, Stretch, zoom); the player box clips it.
+            modifier = Modifier.fillMaxSize().clipToBounds()
         )
 
         // Gesture Overlay Layer (handles Taps, Double Taps, Horizontal Scrub, Vertical Brightness & Volume)

@@ -161,7 +161,7 @@ internal fun SearchFiltersSheet(current: SearchFilters, extensions: List<String>
                 Text(stringResource(R.string.filters), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 if (mangaOnly) Text(stringResource(R.string.sf_manga_note), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp).testTag("sf_manga_note"))
                 Group(stringResource(R.string.sf_sort), if (mangaOnly) null else if (d.sort == SearchFilters.Sort.POPULAR || d.sort == SearchFilters.Sort.TRENDING) stringResource(R.string.sf_sort_note) else null) {
-                    SearchFilters.Sort.entries.filter { !mangaOnly || it != SearchFilters.Sort.OLDEST }.forEach { s -> Chip(sortLabel(s), d.sort == s, "sf_sort_${s.name.lowercase()}") { d = d.copy(sort = s) } }
+                    SearchFilters.Sort.entries.filter { !mangaOnly || it != SearchFilters.Sort.OLDEST }.forEach { s -> Chip(sortLabel(s), d.sort == s, sortTag(s)) { d = d.copy(sort = s) } }
                 }
                 if (!mangaOnly) Group(stringResource(R.string.sf_kind), null) {
                     SearchFilters.Kind.entries.forEach { k -> Chip(kindLabel(k), d.kind == k, "sf_kind_${k.name.lowercase()}") { d = d.copy(kind = k) } }
@@ -221,6 +221,14 @@ internal fun SearchFiltersSheet(current: SearchFilters, extensions: List<String>
 }
 
 private fun <T> Set<T>.toggle(v: T): Set<T> = if (v in this) this - v else this + v
+
+/** Stable test tags for the sort chips (sf_sort_top, sf_sort_az, ...), not tied to the enum names. */
+internal fun sortTag(s: SearchFilters.Sort): String = "sf_sort_" + when (s) {
+    SearchFilters.Sort.TOP_RATED -> "top"
+    SearchFilters.Sort.A_Z -> "az"
+    SearchFilters.Sort.Z_A -> "za"
+    else -> s.name.lowercase()
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
