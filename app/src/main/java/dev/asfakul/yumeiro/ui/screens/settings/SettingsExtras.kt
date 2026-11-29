@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import android.content.Intent
 import android.net.Uri
@@ -396,7 +397,13 @@ private fun DevLink(vector: androidx.compose.ui.graphics.vector.ImageVector?, dr
     }
 }
 
-/** F2: Settings › Appearance › Language: follow the device or pick a shipped language (kept; Android 13+ syncs it). */
+/**
+ * F2 / R28-24: Settings › Appearance › Language. Follow the device, or pick a language and, where it has them, its
+ * regional variant (English US/UK/Australia/Canada, Bangla Bangladesh/West Bengal/Banglish, Arabic MSA/Egypt/Gulf/
+ * Maghreb, French France/Canada, Spanish Spain/Latin America, Portuguese Brazil/Portugal, Chinese Simplified/Taiwan/
+ * Hong Kong, Hindi/Hinglish, Urdu Pakistan/India/Roman Urdu). Independent of the device language, kept across
+ * restarts, synced with Android 13+'s per-app language page. Only languages translated in full are offered.
+ */
 @Composable
 internal fun LanguageRow() {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -408,21 +415,56 @@ internal fun LanguageRow() {
         title = androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_language),
         subtitle = now, testTag = "settings_language", onClick = { open = true },
     )
-    if (open) dev.asfakul.yumeiro.ui.components.TsukiDialog(
-        onDismissRequest = { open = false },
-        modifier = Modifier.testTag("language_dialog"),
-        title = { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_language)) },
-        text = {
-            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-                LanguageOption(device, null, saved.isEmpty(), "language_device") { open = false; dev.asfakul.yumeiro.l10n.AppLanguage.set(context, "") }
-                for (l in dev.asfakul.yumeiro.l10n.AppLanguage.SHIPPED) LanguageOption(
-                    l.native, if (l.complete) null else androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_preview, l.english),
-                    saved == l.tag, "language_${l.tag}",
-                ) { open = false; dev.asfakul.yumeiro.l10n.AppLanguage.set(context, l.tag) }
+    if (open) {
+        var query by remember { mutableStateOf("") }
+        val all = remember { dev.asfakul.yumeiro.l10n.AppLanguage.available() }
+        val shown = remember(query) {
+            val q = query.trim()
+            if (q.isEmpty()) all else all.filter {
+                it.native.contains(q, true) || it.english.contains(q, true) || it.tag.startsWith(q, true)
             }
-        },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)) } },
-    )
+        }
+        val pick: (String) -> Unit = { t -> open = false; dev.asfakul.yumeiro.l10n.AppLanguage.set(context, t) }
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
+            onDismissRequest = { open = false },
+            modifier = Modifier.testTag("language_dialog"),
+            title = { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_language)) },
+            text = {
+                Column {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = query, onValueChange = { query = it }, singleLine = true,
+                        placeholder = { Text(dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.l10n_search_languages, "Search languages")) },
+                        modifier = Modifier.fillMaxWidth().testTag("language_search"),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 420.dp).testTag("language_list")) {
+                        if (query.isBlank()) item(key = "device") {
+                            LanguageOption(device, null, saved.isEmpty(), "language_device") { pick("") }
+                        }
+                        val families = shown.groupBy { it.family }
+                        for ((family, members) in families) {
+                            // A language with variants gets its own heading (in its own script), then one row per variant.
+                            if (members.size > 1) item(key = "h_$family") {
+                                Text(
+                                    dev.asfakul.yumeiro.l10n.AppLanguage.SHIPPED.first { it.family == family }.native.substringBefore(" ("),
+                                    color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 2.dp).semantics { heading() },
+                                )
+                            }
+                            items(members.size, key = { members[it].tag }) { i ->
+                                val l = members[i]
+                                val pct = dev.asfakul.yumeiro.l10n.Coverage.percent(l.tag)
+                                val note = if (pct < 100) androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_preview, l.english)
+                                    else l.english.takeIf { it != l.native }
+                                LanguageOption(l.native, note, saved == l.tag, "language_${l.tag}") { pick(l.tag) }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)) } },
+        )
+    }
 }
 
 @Composable

@@ -834,6 +834,7 @@
     <string name="offline">Offline</string>
     <string name="l10n_language">Language</string>
     <string name="l10n_device_language">Device language</string>
+    <string name="l10n_search_languages">Search languages</string>
     <string name="l10n_preview">%1$s · preview, some text is still in English</string>
     <string name="search_link_play">Play this link</string>
     <string name="search_link_hint">Opens it in the player instead of searching your sources</string>
@@ -4093,7 +4094,7 @@
     <string name="equalizer_bass_boost_and_3d_presets">Equalizer, bass boost and 3D presets for every song.</string>
     <string name="send_as_friends_family_if_you">Send as Friends &amp; Family if you can</string>
     <string name="done_2">Done ✓</string>
-    <string name="this_source_doesnt_share_its">"This source doesn\'t share its "</string>
+    <string name="this_source_doesnt_share_its_x">This source doesn\'t share its %1$s.</string>
     <string name="listening">Listening</string>
     <string name="watching">Watching</string>
     <string name="rate">Rate</string>
@@ -4103,8 +4104,6 @@
     <string name="score">Score %1$s</string>
     <string name="page">Page</string>
     <string name="charts">Charts</string>
-    <string name="exception">Exception</string>
-    <string name="unable_to_load">Unable to load</string>
     <string name="listened">Listened</string>
     <string name="shorts">Shorts</string>
     <string name="multi">Multi</string>
@@ -4134,8 +4133,6 @@
     <string name="watching_now">Watching now</string>
     <string name="no_lock">No lock</string>
     <string name="saving">Saving…</string>
-    <string name="profilesession_decide">ProfileSession.decide</string>
-    <string name="profilesession_open">ProfileSession.open</string>
     <string name="search_2">Search %1$s</string>
     <string name="anime">" · Anime"</string>
     <string name="manga_2">" · Manga"</string>

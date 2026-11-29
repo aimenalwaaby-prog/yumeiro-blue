@@ -94,7 +94,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
-import dev.asfakul.yumeiro.ui.theme.Unbounded
+import dev.asfakul.yumeiro.ui.theme.DisplayFace
 import dev.asfakul.yumeiro.youtube.YtItem
 import dev.asfakul.yumeiro.youtube.YtWatch
 import dev.asfakul.yumeiro.youtube.formatYtDuration
@@ -651,7 +651,7 @@ fun PlaybackFactsRow(modifier: Modifier = Modifier, sourceAudio: String? = null,
                 Icon(androidx.compose.material.icons.Icons.Outlined.VisibilityOff, null, tint = TextTertiary, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    tr(R.string.this_source_doesnt_share_its, "This source doesn't share its ") + joinNatural(f.missing) + ".",
+                    tr(R.string.this_source_doesnt_share_its_x, "This source doesn't share its %1\$s.", joinNatural(f.missing)),
                     color = TextTertiary, fontSize = 11.sp, lineHeight = 14.sp,
                 )
             }

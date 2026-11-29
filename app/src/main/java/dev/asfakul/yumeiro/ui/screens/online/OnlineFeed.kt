@@ -69,7 +69,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
-import dev.asfakul.yumeiro.ui.theme.Unbounded
+import dev.asfakul.yumeiro.ui.theme.DisplayFace
 import dev.asfakul.yumeiro.ui.theme.artGradientFor
 import dev.asfakul.yumeiro.ui.theme.rememberGlassBorder
 import dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush

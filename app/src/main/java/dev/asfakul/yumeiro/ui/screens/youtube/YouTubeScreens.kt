@@ -89,7 +89,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
-import dev.asfakul.yumeiro.ui.theme.Unbounded
+import dev.asfakul.yumeiro.ui.theme.DisplayFace
 import dev.asfakul.yumeiro.ui.theme.rememberGlassBorder
 import dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush
 import dev.asfakul.yumeiro.youtube.YouTube
@@ -128,7 +128,7 @@ internal fun friendly(t: Throwable): String = when {
 
 /** Internal library or resource messages are never shown to people as-is. */
 internal fun readable(m: String): String {
-    val internal = listOf("resource", tr(R.string.exception, "Exception"), "null", "PublicSuffix", "java.", "kotlin.", tr(R.string.unable_to_load, "Unable to load"))
+    val internal = listOf("resource", "Exception", "null", "PublicSuffix", "java.", "kotlin.", "Unable to load")
     return if (m.isBlank() || internal.any { m.contains(it, ignoreCase = false) }) tr(R.string.youtube_didnt_answer_try_again_in, "YouTube didn't answer. Try again in a moment.") else m
 }
 
