@@ -39,7 +39,21 @@ import java.util.concurrent.atomic.AtomicInteger
  * Reflection only for the two hooks, so the same test compiles on the code before the change (and fails).
  */
 @RunWith(AndroidJUnit4::class)
-class GroupR28RedditDeviceTest {
+class GroupR28RedditDeviceTest : RedditDeviceBase() {
+    @Test fun a_strictFeedPagesOnScrollAndRefreshesWithoutRepeats() = strictFeed()
+}
+
+/**
+ * b) on its own class, so each case gets a fresh app process: as the second test in one process, a) failed inside
+ * the test harness's layout pass ("multithreaded access to SnapshotStateObserver" / "performMeasureAndLayout called
+ * during measure layout", runs 46254007219, 46256264809, 46257659459) while it always passed when first.
+ */
+@RunWith(AndroidJUnit4::class)
+class GroupR28RedditClipDeviceTest : RedditDeviceBase() {
+    @Test fun b_clipWithSeparateAudioPlaysWithSoundBothWays() = clipWithAudio()
+}
+
+abstract class RedditDeviceBase {
     @get:Rule(order = 0) val hang = HangDumpRule()
     /**
      * The Reddit shortcut is set before the activity starts and cleared after it has closed. Changing it while the
@@ -228,7 +242,7 @@ class GroupR28RedditDeviceTest {
         assertTrue("$phase: the end of the subreddit is shown", scrollTo("reddit_end"))
     }
 
-    @Test fun a_strictFeedPagesOnScrollAndRefreshesWithoutRepeats() {
+    protected fun strictFeed() {
         openReddit()
         // Page one only, unless the whole page fits on screen (a TV): its end is then in view and page two follows.
         assertTrue("page one only at first (count=${count()})", count() == own1.size || (dev.asfakul.yumeiro.Edition.isTv && count() == own1.size + own2.size))
@@ -270,7 +284,7 @@ class GroupR28RedditDeviceTest {
         wait("back on the subreddit") { has("reddit_screen") }
     }
 
-    @Test fun b_clipWithSeparateAudioPlaysWithSoundBothWays() {
+    protected fun clipWithAudio() {
         openReddit()
         playClip("hls", "HLSPlaylist.m3u8")
         tap("reddit_settings")
