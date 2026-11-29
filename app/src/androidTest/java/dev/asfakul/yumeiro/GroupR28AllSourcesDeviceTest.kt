@@ -1,0 +1,112 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro
+
+import android.content.Context
+import android.util.Log
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.asfakul.yumeiro.online.ExtensionManager
+import dev.asfakul.yumeiro.online.OnlineSettings
+import dev.asfakul.yumeiro.sources.SourceHub
+import dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry
+import kotlinx.coroutines.runBlocking
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * R28 item 39: a source installed from Sources › Script sources (here a Zangetsu provider repository served
+ * locally, installed through the same EcosystemRegistry.install the screen uses) is a Yumix source: it is in
+ * the feed's source list and in Yumix › "Show videos from", under its ecosystem chip, and it can be picked.
+ * Log tag YuR28All.
+ */
+@RunWith(AndroidJUnit4::class)
+class GroupR28AllSourcesDeviceTest {
+    @get:Rule(order = 0) val hang = HangDumpRule()
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+    private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+    private lateinit var server: MockWebServer
+    private lateinit var url: String
+    private fun log(m: String) = Log.i("YuR28All", m)
+    private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
+    private fun wait(what: String, ms: Long = 30_000, ok: () -> Boolean) {
+        val done = runCatching { rule.waitUntil(ms) { runCatching(ok).getOrDefault(false) }; true }.getOrDefault(false)
+        if (!done) FirstRun.shot("gr28all_fail_" + what.filter { it.isLetterOrDigit() }.take(30))
+        assertTrue("$what (after ${ms}ms) · ${FirstRun.onScreen(rule)}", done)
+    }
+
+    private val fixture = """
+        function getInfo() { return { id: __SOURCE_ID, name: 'Yu All Fixture' }; }
+        function getHome(opts) { return Promise.resolve([{ title: 'Fresh', items: [{ id: 'a', title: 'All Sources Show', url: 'show-a', type: 'anime' }] }]); }
+        function search(query, page, opts) { return page > 1 ? [] : [{ id: 'a', title: 'All Sources Show', url: 'show-a', type: 'anime' }]; }
+        function getDetail(url, opts) { return { id: 'a', title: 'All Sources Show', url: url, type: 'anime', episodes: [{ id: 'e1', number: 1, title: 'One', url: 'zz://1' }] }; }
+        function getVideoSources(u) { return [{ url: 'https://cdn.example/1.mp4', quality: '720p', container: 'mp4' }]; }
+    """.trimIndent()
+
+    @Before fun setUp() {
+        server = MockWebServer()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.url.encodedPath) {
+                "/all/index.json" -> MockResponse.Builder().code(200).setHeader("Content-Type", "application/json").body(
+                    """{"name":"All Sources Repo","description":"test","sources":[
+                        {"id":"yuall","name":"Yu All Fixture","version":"1.0.0","type":"anime","lang":"en","file":"providers/yuall.js"}]}""").build()
+                "/all/providers/yuall.js" -> MockResponse.Builder().code(200).body(fixture).build()
+                else -> MockResponse.Builder().code(404).body("not here").build()
+            }
+        }
+        server.start()
+        url = "http://${server.hostName}:${server.port}/all/index.json"
+        FirstRun.dismissPrompts(rule)
+    }
+
+    @After fun tearDown() {
+        runCatching { EcosystemRegistry.state.value.installed.filter { it.repoUrl == url }.forEach { EcosystemRegistry.uninstall(ctx, it.key) } }
+        runCatching { EcosystemRegistry.removeRepo(ctx, url) }
+        runCatching { server.close() }
+    }
+
+    @Test fun a_scriptSourceIsListedInShowVideosFrom() {
+        val name = runBlocking {
+            assertTrue("repo added", EcosystemRegistry.addRepo(ctx, url).isSuccess)
+            val (repo, entry) = EcosystemRegistry.available(ctx).first { it.first.url == url }
+            EcosystemRegistry.install(ctx, repo, entry).getOrThrow().name
+        }
+        val api = SourceHub.providers().firstOrNull { it.name.startsWith(name) }
+        log("installed $name → ${api?.name} eco=${api?.let { SourceHub.ecosystemOf(it) }} problems=${EcosystemRegistry.problems.value}")
+        assertTrue("the installed script source runs as a source", api != null)
+        wait("the script source in the Yumix source list", 60_000) {
+            ExtensionManager.feedProviders(OnlineSettings.adult.value, OnlineSettings.adultPrivate.value).any { it.name == api!!.name }
+        }
+        FirstRun.toTabs(rule)
+        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
+        wait("Yumix with its filter", 120_000) { has("online_filter") }
+        FirstRun.tapVisible(rule, "online_filter")
+        wait("the Show videos from sheet") { has("online_filter_sheet") }
+        val row = "online_filter_${api!!.name}"
+        if (!has(row) && has("online_filter-search-open")) {
+            rule.onAllNodesWithTag("online_filter-search-open", true)[0].performClick(); rule.waitForIdle()
+            rule.onAllNodesWithTag("online_filter_search", true)[0].performTextInput("Yu All"); rule.waitForIdle()
+        }
+        wait("${api.name} in Show videos from") { has(row) }
+        FirstRun.shot("gr28all_a_sheet")
+        rule.onAllNodesWithTag(row, true)[0].performClick(); rule.waitForIdle()
+        wait("Yumix narrowed to ${api.name}") { dev.asfakul.yumeiro.ui.screens.online.YumixPick.selected.value == api.name }
+        log("GR28_ALL_RESULT_a PASS ${api.name}")
+    }
+}
