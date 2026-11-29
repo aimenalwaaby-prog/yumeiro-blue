@@ -194,9 +194,15 @@ class GroupR28AspectDeviceTest {
         val box = Bitmap.createBitmap(full, x0, y0, cw, ch)
         val px = IntArray(cw * ch).also { box.getPixels(it, 0, cw, 0, 0, cw, ch) }
         // Bounding box of lit pixels (the picture), ignoring the outer 1 % (rounded corners, edge glow).
+        // A paused player keeps its controls on screen (title row at ~10 %, seek buttons at 40-60 %, seek bar at
+        // ~90 % of the height), and they are lit too: run 46292085034 measured Fit as 997 px wide when the
+        // screenshot shows an 811 px picture. So the width is read only on rows the controls never cover
+        // (22-36 % and 64-78 %) and the height only on the middle columns (46-54 %), between title and chip.
         var l = cw; var t = ch; var r = -1; var b = -1
         val mx = cw / 100; val my = ch / 100
-        for (y in my until ch - my) for (x in mx until cw - mx) if (lum(px[y * cw + x]) > 24) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y }
+        val rows = (ch * 22 / 100 until ch * 36 / 100) + (ch * 64 / 100 until ch * 78 / 100)
+        for (y in rows) for (x in mx until cw - mx) if (lum(px[y * cw + x]) > 24) { if (x < l) l = x; if (x > r) r = x }
+        for (y in my until ch - my) for (x in cw * 46 / 100 until cw * 54 / 100) if (lum(px[y * cw + x]) > 24) { if (y < t) t = y; if (y > b) b = y }
         fun strip(from: Int, to: Int): Double { var s = 0L; var n = 0; for (y in ch / 4 until ch * 3 / 4) for (x in from until to) { s += lum(px[y * cw + x]); n++ }; return if (n == 0) 0.0 else s.toDouble() / n }
         val bar = maxOf(2, cw / 40)
         val small = Bitmap.createScaledBitmap(box, 48, 27, true)

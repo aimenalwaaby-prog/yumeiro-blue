@@ -155,7 +155,8 @@ internal fun SearchFiltersSheet(current: SearchFilters, extensions: List<String>
             ?.let { (r, list) -> Discover.providerMemory[region] = list; Discover.providerRegion[region] = r; value = list }
         if (value == null) value = emptyList()
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("sf_sheet")) {
+    // R28-42: opened fully, so every group can be reached by scrolling (half-open, the lower chips sat below the screen edge).
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = sheetDragHandle(), modifier = Modifier.testTag("sf_sheet")) {
         Column(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 8.dp).testTag("sf_sheet_list")) {
                 Text(stringResource(R.string.filters), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)

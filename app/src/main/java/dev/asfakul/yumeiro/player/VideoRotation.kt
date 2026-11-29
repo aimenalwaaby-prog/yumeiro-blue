@@ -40,6 +40,10 @@ object VideoRotation {
     fun layoutMode(mode: Int, textureView: Boolean = true): Int = when {
         mode == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH -> androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
         mode == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL && textureView -> androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
+        // Crop on a TextureView is a view scale too, so the surface keeps one size in every mode. When Crop laid it
+        // out bigger, the GPU path kept drawing at the new size into the old buffer after the next change: Stretch
+        // and 100% Original showed the picture at 75 % in the bottom-left corner (run 46292085034, Anime4K on).
+        mode == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM && textureView -> androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
         else -> mode
     }
 
@@ -142,8 +146,11 @@ object VideoRotation {
                 sx = (if (turned) box.height else box.width).toFloat() / surface.width
                 sy = (if (turned) box.width else box.height).toFloat() / surface.height
             } else {
+                val w = surface.width.toFloat(); val h = surface.height.toFloat()
                 val s = (if (native && videoW > 0 && surface.width > 0) videoW.toFloat() / surface.width else null)
-                    ?: fitScale(d, surface.width.toFloat(), surface.height.toFloat(), box.width.toFloat(), box.height.toFloat(), cover)
+                    // Crop: the Fit-sized surface scaled until it covers the box (0° and 180°; quarter turns below).
+                    ?: (if (cover && !turned && w > 0f && h > 0f && box.width > 0 && box.height > 0) max(box.width / w, box.height / h) else null)
+                    ?: fitScale(d, w, h, box.width.toFloat(), box.height.toFloat(), cover)
                 sx = s; sy = s
             }
             val visualW = (if (turned) surface.height * sy else surface.width * sx)

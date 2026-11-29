@@ -13,7 +13,9 @@ class GroupR28AspectTest {
         assertEquals(AspectRatioFrameLayout.RESIZE_MODE_FIT, VideoRotation.layoutMode(AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH))
         assertEquals(AspectRatioFrameLayout.RESIZE_MODE_FIT, VideoRotation.layoutMode(AspectRatioFrameLayout.RESIZE_MODE_FILL, textureView = true))
         assertEquals(AspectRatioFrameLayout.RESIZE_MODE_FILL, VideoRotation.layoutMode(AspectRatioFrameLayout.RESIZE_MODE_FILL, textureView = false))
-        assertEquals(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, VideoRotation.layoutMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM))
+        // Crop on a TextureView is a view scale over the Fit-sized surface (one surface size in every mode)
+        assertEquals(AspectRatioFrameLayout.RESIZE_MODE_FIT, VideoRotation.layoutMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, textureView = true))
+        assertEquals(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, VideoRotation.layoutMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, textureView = false))
         assertEquals(AspectRatioFrameLayout.RESIZE_MODE_FIT, VideoRotation.layoutMode(AspectRatioFrameLayout.RESIZE_MODE_FIT))
     }
 

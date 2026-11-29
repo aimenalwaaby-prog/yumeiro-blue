@@ -260,7 +260,7 @@ private fun FilterSheet(current: DiscoverFilter, onDismiss: () -> Unit, onApply:
     val services by produceState(Discover.providerMemory[region], region) {
         if (value == null) HubDiscover.providersNear(region)?.let { (r, list) -> Discover.providerMemory[region] = list; Discover.providerRegion[region] = r; value = list }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("discover_sheet")) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = sheetDragHandle(), modifier = Modifier.testTag("discover_sheet")) {
       // Group W (B1): Reset / Show results stay pinned under the scrolling filters (they were at the very end of a
       // long list, out of reach on phones and several D-pad presses away on TV).
       Column(Modifier.fillMaxWidth()) {

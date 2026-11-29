@@ -45,6 +45,8 @@ object BrowseShield {
     interface Host {
         fun openTab(url: String, background: Boolean)
         fun held(url: String)
+        /** The page script stopped a tap hijack to [url] (the page stays). */
+        fun hijackHeld(url: String) = held(url)
     }
 
     const val TAP_MS = 1_500L
@@ -140,6 +142,11 @@ object BrowseShield {
                 val href = o.optString("u").takeIf { it.startsWith("http", true) }
                 when (o.optString("t")) {
                     "tap" -> taps[v] = Tap(now, href)
+                    // R28-45: the page script cancelled a hijack itself (Navigation API), so no tap/navigation race.
+                    "hijack" -> if (href != null) {
+                        android.util.Log.w("YuShield", "held a tap hijack to ${AdShield.hostOf(href)} (page)")
+                        hosts[v]?.hijackHeld(href)
+                    }
                     "press" -> if (href != null) presses[v] = href else presses.remove(v)
                     "blank" -> if (href != null) {
                         taps[v] = Tap(now, href)
@@ -193,9 +200,17 @@ var open=function(u){try{if(u==null||u==='')return null;var a=document.createEle
 try{Object.defineProperty(window,'open',{value:open,writable:false,configurable:false});}catch(e){window.open=open;}
 var linkOf=function(e){var n=e.target;while(n&&n!==document){if(n.tagName==='A'&&n.href)return n;n=n.parentNode;}return null;};
 add.call(window,'touchstart',function(e){var a=linkOf(e);post({t:'press',u:a?a.href:''});},{capture:true,passive:true});
-add.call(window,'click',function(e){if(!top)return;var a=linkOf(e);var href=a?a.href:'';
+var tapAt=0,tapHref='';
+add.call(window,'click',function(e){if(!top)return;var a=linkOf(e);var href=a?a.href:'';tapAt=Date.now();tapHref=href;
 if(a&&/^https?:/i.test(href)&&(a.target==='_blank'||a.target==='_new')&&!e.defaultPrevented&&e.button===0){e.preventDefault();e.stopImmediatePropagation();post({t:'blank',u:href});return;}
 post({t:'tap',u:href});},true);
+var hostOf=function(u){var a=document.createElement('a');a.href=u;return a.host;};
+try{if(top&&window.navigation)add.call(window.navigation,'navigate',function(e){try{
+if(e.userInitiated||e.navigationType==='reload'||e.navigationType==='traverse'||!e.cancelable)return;
+var d=(e.destination&&e.destination.url)||'';if(!/^https?:/i.test(d))return;var ds=site(hostOf(d));if(ds===site(here))return;
+if(!(foreignNow>0||Date.now()-tapAt<=1500))return;
+if(!(foreignNow>0)&&/^https?:/i.test(tapHref)&&site(hostOf(tapHref))===ds)return;
+e.preventDefault();post({t:'hijack',u:d});}catch(x){}});}catch(e){}
 var kill=function(){try{var els=document.querySelectorAll('body > div, body > a, body > iframe');for(var i=0;i<els.length;i++){var el=els[i];var cs=getComputedStyle(el);
 var z=parseInt(cs.zIndex||'0',10);var src=(el.src||el.href||'')+'';
 if(src.indexOf('challenges.cloudflare.com')>=0||src.indexOf('hcaptcha')>=0||src.indexOf('recaptcha')>=0)continue;

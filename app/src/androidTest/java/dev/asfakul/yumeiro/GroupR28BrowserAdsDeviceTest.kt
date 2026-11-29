@@ -127,7 +127,9 @@ class GroupR28BrowserAdsDeviceTest {
     /** Screen point at the centre of the page element [id]. */
     private fun point(w: WebView, id: String): Pair<Int, Int> {
         val r = js(w, "(function(){var r=document.getElementById('$id').getBoundingClientRect();return (r.left+r.width/2)+','+(r.top+Math.min(r.height/2,80));})()")
-        val (cx, cy) = r.split(',').map { it.toFloat() }
+        val parts = r.split(',').mapNotNull { it.toFloatOrNull() }
+        assertTrue("no element '$id' on ${runCatching { js(w, "location.href") }.getOrDefault("?")} (got '$r')", parts.size == 2)
+        val (cx, cy) = parts
         val loc = IntArray(2)
         var scale = 1f
         inst.runOnMainSync { w.getLocationOnScreen(loc); scale = w.resources.displayMetrics.density }
@@ -156,6 +158,8 @@ class GroupR28BrowserAdsDeviceTest {
         val popped = asked("127.0.0.1/popunder")
         val moved = asked("127.0.0.1/adland")
         check("hijack_held", !popped && !moved && title() == "Yu Cine", "popunder=$popped adland=$moved title=${title()} requests=$paths")
+        // A failed hold leaves the ad page in front: back to the site so the other checks still run (and report).
+        if (title() != "Yu Cine") { inst.runOnMainSync { w.loadUrl("$local/cine") }; waitFor(20_000) { title() == "Yu Cine" }; Thread.sleep(800) }
 
         // new_tab: the site's own target=_blank link opens a new Yumeiro tab; the page stays behind it.
         val before = WebsiteTab.tabs.value.size

@@ -475,16 +475,19 @@ private fun DetailHero(
                 Text(api, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
-        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 170.dp), verticalAlignment = Alignment.Bottom) {
+        // R28-47: the title is anchored to the poster's top and the logo sits on the backdrop above it, so what
+        // arrives with the details (logo, alternative titles, scores, next episode) never moves the title. Bottom
+        // alignment pushed it up by the logo's height when the page filled in (run 46292085034: 793 → 673 px).
+        if (logo != null) coil.compose.AsyncImage(
+            model = logo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.CenterStart,
+            modifier = Modifier.padding(start = 140.dp, end = 16.dp, top = 118.dp).fillMaxWidth().height(44.dp).testTag("online_detail_logo"),
+        )
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 170.dp), verticalAlignment = Alignment.Top) {
             Box(Modifier.width(110.dp).aspectRatio(2f / 3f).clip(yuRound(14)).testTag("online_detail_poster")) {
                 if (poster != null) PosterImage(poster, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(14)))
             }
             Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f).padding(bottom = 4.dp)) {
-                if (logo != null) coil.compose.AsyncImage(
-                    model = logo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.CenterStart,
-                    modifier = Modifier.fillMaxWidth().height(44.dp).padding(bottom = 4.dp).testTag("online_detail_logo"),
-                )
+            Column(Modifier.weight(1f).padding(top = 6.dp, bottom = 4.dp)) {
                 if (name.isNotEmpty()) Text(name, color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 25.sp, modifier = Modifier.testTag("online_detail_title"))
                 else SkeletonBlock(180.dp, 22.dp)
                 Spacer(Modifier.height(6.dp))

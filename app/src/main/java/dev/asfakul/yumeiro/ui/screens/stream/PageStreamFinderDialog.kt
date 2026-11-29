@@ -649,6 +649,9 @@ fun PageStreamFinderDialog(
     }
 
     /** R28 item 45: where the page's tap shield sends new tabs and held windows, and the long-press menu. Main thread. */
+    /** R28 item 45: an ad address by the built-in filter, a pop-under loader or a filter list. */
+    fun isAdNow(u: String): Boolean = dev.asfakul.yumeiro.online.web.AdFilter.isAd(u) || dev.asfakul.yumeiro.online.web.BrowseShield.popunderLoader(u) ||
+        (dev.asfakul.yumeiro.online.web.AdShield.hostOf(u)?.let { h -> dev.asfakul.yumeiro.addons.AdFilterLists.isBlocked(appContext, h) } ?: false)
     fun bindShield(v: WebView) {
         if (!browser) return
         dev.asfakul.yumeiro.online.web.BrowseShield.bind(v, object : dev.asfakul.yumeiro.online.web.BrowseShield.Host {
@@ -664,6 +667,7 @@ fun PageStreamFinderDialog(
                 }
             }
             override fun held(url: String) { popupHeld(url) }
+            override fun hijackHeld(url: String) { if (isAdNow(url)) popupHeld(null) else redirectHeld(url) }
         })
         v.setOnLongClickListener { view ->
             val w = view as? WebView ?: return@setOnLongClickListener false
@@ -682,8 +686,7 @@ fun PageStreamFinderDialog(
     }
 
     /** R28 item 45: an ad address by the built-in filter, a pop-under loader or a filter list. */
-    fun adTarget(u: String): Boolean = dev.asfakul.yumeiro.online.web.AdFilter.isAd(u) || dev.asfakul.yumeiro.online.web.BrowseShield.popunderLoader(u) ||
-        (dev.asfakul.yumeiro.online.web.AdShield.hostOf(u)?.let { h -> dev.asfakul.yumeiro.addons.AdFilterLists.isBlocked(appContext, h) } ?: false)
+    fun adTarget(u: String): Boolean = isAdNow(u)
     // TB-PREVIEW-1 (owner list 19): TeraBox captures that turned out to be the 30-second preview (never auto-played again),
     // and the TeraBox share this page belongs to (resolved through TeraBox's API once the user has signed in here).
     val rejected = remember(pageUrl) { HashSet<String>() }

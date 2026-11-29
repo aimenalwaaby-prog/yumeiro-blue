@@ -139,7 +139,9 @@ class GroupR28AddonsDeviceTest {
             check("auto_all_switch", has("addons_auto_all"))
             val row = "addons_item_novel_" + id.hashCode().toUInt().toString(16)
             val listed = until(20_000) { has(row) }
-            check("plugin_listed", listed && FirstRun.onScreen(rule).contains("1.0.1"), FirstRun.onScreen(rule).take(300))
+            // FirstRun.onScreen keeps only the first 15 texts, so the version is looked up by itself (run 46292085034).
+            val shows = until(10_000) { rule.onAllNodes(androidx.compose.ui.test.hasText("1.0.1", substring = true), true).fetchSemanticsNodes().isNotEmpty() }
+            check("plugin_listed", listed && shows, FirstRun.onScreen(rule).take(300))
             FirstRun.shot("gr28addons_page")
             if (listed) {
                 tap(row)
