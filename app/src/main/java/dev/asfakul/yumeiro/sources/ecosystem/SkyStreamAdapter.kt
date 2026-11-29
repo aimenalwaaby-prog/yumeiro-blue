@@ -201,7 +201,8 @@ internal class SkyStreamProvider(
     private val sky: File,
     displayName: String,
     private val manifest: JsonObject,
-) : MainAPI() {
+) : MainAPI(), EcosystemLogo {
+    override val logoUrl: String? get() = plugin.logoUrl()
     override var name = displayName
     override var lang = plugin.lang ?: "all"
     override var mainUrl = with(SkyStreamAdapter) { manifest.str("baseUrl") } ?: "https://${plugin.id}.skystream.invalid"

@@ -284,7 +284,10 @@ object EcosystemRegistry {
             val prepared = base.copy(hashes = hashes)
             val prepExtra = runCatching { adapter.prepare(context, prepared, dir) }.getOrDefault(JsonObject(emptyMap()))
             // F-05-N: the media types the manifest declares, for stream-only adapters that filter by them.
-            val extra = if (entry.types.isEmpty()) prepExtra else JsonObject(prepExtra + ("types" to JsonArray(entry.types.map(::JsonPrimitive))))
+            val typed = if (entry.types.isEmpty()) prepExtra else JsonObject(prepExtra + ("types" to JsonArray(entry.types.map(::JsonPrimitive))))
+            // R28 item 22: the logo the repository lists (Zangetsu "logo", SkyStream/Vega "icon"), for ExtensionLogo.
+            val extra = entry.icon?.trim()?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+                ?.let { JsonObject(typed + (LOGO_KEY to JsonPrimitive(it))) } ?: typed
             val done = prepared.copy(extra = extra)
             change(context) { s ->
                 otherState = otherState.copy(installed = otherState.installed.filterNot { it.key == done.key })
@@ -409,3 +412,11 @@ object EcosystemRegistry {
 
     // endregion
 }
+
+/** R28 item 22: key of the repository's logo address in [EcosystemRegistry.Installed.extra]. */
+internal const val LOGO_KEY = "logo"
+
+/** R28 item 22: a script source that knows its logo from its repository (the site's own favicon is the fallback). */
+interface EcosystemLogo { val logoUrl: String? }
+
+internal fun EcosystemRegistry.Installed.logoUrl(): String? = (extra[LOGO_KEY] as? JsonPrimitive)?.contentOrNull

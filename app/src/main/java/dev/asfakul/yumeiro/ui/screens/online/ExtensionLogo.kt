@@ -61,7 +61,8 @@ object ExtensionLogos {
         val k = Key(api, generation)
         cache[k]?.let { return it.ifEmpty { null } }
         val provider = runCatching { ExtensionManager.provider(api) }.getOrNull()
-        val icon = provider?.let { p -> runCatching { ExtensionManager.extensionOf(p)?.iconUrl }.getOrNull() }
+        val icon = (provider as? dev.asfakul.yumeiro.sources.ecosystem.EcosystemLogo)?.logoUrl
+            ?: provider?.let { p -> runCatching { ExtensionManager.extensionOf(p)?.iconUrl }.getOrNull() }
         val main = provider?.let { p -> runCatching { p.mainUrl }.getOrNull() }
         val url = pick(icon, main)
         if (cache.size > 400) cache.clear()

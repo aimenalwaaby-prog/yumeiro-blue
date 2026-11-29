@@ -162,7 +162,8 @@ internal class ZangetsuProvider(
     displayName: String,
     private val kind: TvType,
     adult: Boolean = false,
-) : MainAPI() {
+) : MainAPI(), EcosystemLogo {
+    override val logoUrl: String? get() = plugin.logoUrl()
     override var name = displayName
     override var lang = plugin.lang ?: "all"
     override var mainUrl = "https://${plugin.id}.zangetsu.invalid"

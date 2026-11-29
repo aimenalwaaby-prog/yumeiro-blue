@@ -359,10 +359,17 @@ object FirstRun {
     fun tapVisible(rule: AndroidComposeTestRule<*, *>, tagIn: String, timeoutMs: Long = 30_000) {
         val tag = navTag(rule, tagIn)
         fun visible(): Int {
-            val root = rule.onAllNodes(isRoot(), true).fetchSemanticsNodes().maxByOrNull { it.size.height } ?: return -1
-            return rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().indexOfFirst { n ->
-                val b = n.boundsInRoot
-                b.width > 1f && b.height > 1f && b.left >= -1f && b.top >= -1f && b.right <= root.size.width + 1f && b.bottom <= root.size.height + 1f
+            val roots = rule.onAllNodes(isRoot(), true).fetchSemanticsNodes()
+            val nodes = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes()
+            // Bounds are read on the UI thread: a bounds read can compute a node's semantics configuration, and doing
+            // that on the test thread made Compose throw "Detected multithreaded access to SnapshotStateObserver"
+            // (run 46233082492, api36, GroupR28RedditDeviceTest a_).
+            return rule.runOnUiThread {
+                val root = roots.maxByOrNull { it.size.height } ?: return@runOnUiThread -1
+                nodes.indexOfFirst { n ->
+                    val b = n.boundsInRoot
+                    b.width > 1f && b.height > 1f && b.left >= -1f && b.top >= -1f && b.right <= root.size.width + 1f && b.bottom <= root.size.height + 1f
+                }
             }
         }
         dismissPrompts(rule)
@@ -379,7 +386,7 @@ object FirstRun {
         var lastBounds: androidx.compose.ui.geometry.Rect? = null
         val settleUntil = android.os.SystemClock.uptimeMillis() + 3_000
         while (android.os.SystemClock.uptimeMillis() < settleUntil) {
-            val b = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().getOrNull(visible())?.boundsInRoot }.getOrNull()
+            val b = runCatching { val i = visible(); val n = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().getOrNull(i); n?.let { rule.runOnUiThread { it.boundsInRoot } } }.getOrNull()
             if (b != null && b == lastBounds) break
             lastBounds = b
             android.os.SystemClock.sleep(150)
