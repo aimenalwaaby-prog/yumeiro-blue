@@ -643,6 +643,11 @@ fun PageStreamFinderDialog(
         }
     }
 
+    /** ADCHAIN-2: a pop-up the filter held back; the person can still open it. */
+    fun popupHeld(target: String?) = main.post {
+        barNote = BarNote(tr(R.string.pop_up_blocked, "Pop-up blocked"), if (target != null) tr(R.string.widget_open, "Open") else null, target?.let { t -> { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, t, emptyMap()) }; Unit } })
+    }
+
     /** R28 item 45: where the page's tap shield sends new tabs and held windows, and the long-press menu. Main thread. */
     fun bindShield(v: WebView) {
         if (!browser) return
@@ -709,11 +714,6 @@ fun PageStreamFinderDialog(
         dev.asfakul.yumeiro.online.web.BrowserFilters.setPage(wv, on)
         barNote = BarNote(if (on) tr(R.string.ad_filter_on_for_this_page, "Ad filter on for this page") else tr(R.string.ad_filter_off_for_this_page_2, "Ad filter off for this page. Pop-ups and ads can show"), null, null)
         wv.reload()
-    }
-
-    /** ADCHAIN-2: a pop-up the filter held back; the person can still open it. */
-    fun popupHeld(target: String?) = main.post {
-        barNote = BarNote(tr(R.string.pop_up_blocked, "Pop-up blocked"), if (target != null) tr(R.string.widget_open, "Open") else null, target?.let { t -> { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, t, emptyMap()) }; Unit } })
     }
 
     /** B12: Stop redirects held the page's own jump to another site; the person can still go there. */
