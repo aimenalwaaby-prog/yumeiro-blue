@@ -101,11 +101,15 @@ class GroupR29SeekDeviceTest {
         val out = ArrayList<Pair<String, ByteArray>>()
         var p = 0
         while (p + 8 <= b.size) {
-            val size = ByteBuffer.wrap(b, p, 4).int
+            // 1 = 64-bit size after the type (the platform muxer writes mdat that way), 0 = to the end of the file.
+            var size = ByteBuffer.wrap(b, p, 4).int.toLong() and 0xffffffffL
             val type = String(b, p + 4, 4, Charsets.US_ASCII)
-            require(size >= 8 && p + size <= b.size) { "bad box $type at $p" }
-            out += type to b.copyOfRange(p, p + size)
-            p += size
+            if (size == 1L && p + 16 <= b.size) size = ByteBuffer.wrap(b, p + 8, 8).long
+            else if (size == 0L) size = (b.size - p).toLong()
+            require(size >= 8 && p + size <= b.size) { "bad box $type at $p (size $size of ${b.size})" }
+            val end = (p + size).toInt()
+            out += type to b.copyOfRange(p, end)
+            p = end
         }
         return out
     }
