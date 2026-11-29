@@ -80,6 +80,9 @@ internal fun UpcomingBanner(onOpenUpcoming: () -> Unit, onSearch: (String) -> Un
     val zone = remember { ZoneId.systemDefault() }
     val today = remember { LocalDate.now(zone) }
     var picks by remember { mutableStateOf<List<UpcomingSoon.Pick>?>(null) }
+    // R28 item 48: until the calendars have answered, the card's own shape is shown (header + carousel), not the
+    // old one-line "Upcoming" entry. That entry is only the answer when there really is nothing to show.
+    var done by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         picks = withContext(Dispatchers.IO) {
             val lists = Upcoming.Kind.entries.associateWith { k -> Upcoming.cached(context, k, today).orEmpty() }
@@ -96,9 +99,13 @@ internal fun UpcomingBanner(onOpenUpcoming: () -> Unit, onSearch: (String) -> Un
             }
             if (fresh.isNotEmpty()) picks = fresh
         }
+        done = true
     }
     val list = picks
-    if (list.isNullOrEmpty()) { UpcomingEntryCard(onOpenUpcoming); return }
+    if (list.isNullOrEmpty()) {
+        if (done) UpcomingEntryCard(onOpenUpcoming) else UpcomingCarouselSkeleton(header = true, tag = "upcoming_banner_loading")
+        return
+    }
     val p = LocalMtPalette.current
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("upcoming_banner")) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -154,6 +161,29 @@ internal fun UpcomingCarousel(list: List<UpcomingSoon.Pick>, today: LocalDate, t
                 val sub = listOfNotNull(Upcoming.timeLabel(e), e.episodeLabel).joinToString(" • ")
                 if (sub.isNotEmpty()) Text(sub, color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+        }
+    }
+}
+
+/**
+ * R28 item 48: the loading shape of [UpcomingCarousel]: the same height, side padding, spacing and extra-large
+ * shape, with one large, one medium and one small card as the multi-browse carousel lays them out.
+ */
+@Composable
+internal fun UpcomingCarouselSkeleton(header: Boolean, tag: String) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag(tag).semantics { contentDescription = dev.asfakul.yumeiro.l10n.tr(R.string.up_loading, "Loading upcoming titles") }) {
+        if (header) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 6.dp).height(42.dp), verticalAlignment = Alignment.CenterVertically) {
+            dev.asfakul.yumeiro.ui.components.SkeletonBlock(18.dp, 18.dp, shape = CircleShape)
+            Spacer(Modifier.width(8.dp))
+            dev.asfakul.yumeiro.ui.components.SkeletonBlock(110.dp, 16.dp)
+            Spacer(Modifier.weight(1f))
+            dev.asfakul.yumeiro.ui.components.SkeletonBlock(64.dp, 14.dp)
+        }
+        val shape = androidx.compose.material3.MaterialTheme.shapes.extraLarge
+        Row(Modifier.fillMaxWidth().height(CAROUSEL_HEIGHT).padding(horizontal = 16.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            dev.asfakul.yumeiro.ui.components.SkeletonBlock(CAROUSEL_ITEM_WIDTH, CAROUSEL_HEIGHT, Modifier.testTag(tag + "_card"), shape = shape)
+            dev.asfakul.yumeiro.ui.components.SkeletonBlock(120.dp, CAROUSEL_HEIGHT, Modifier.testTag(tag + "_card"), shape = shape)
+            dev.asfakul.yumeiro.ui.components.SkeletonBlock(56.dp, CAROUSEL_HEIGHT, Modifier.testTag(tag + "_card"), shape = shape)
         }
     }
 }

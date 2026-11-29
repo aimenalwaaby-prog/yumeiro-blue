@@ -35,9 +35,15 @@ object TvmazeSchedule {
 
     fun label(country: String): String = if (country == STREAMING) "Streaming" else country
 
-    fun url(country: String, day: LocalDate): String =
-        if (country == STREAMING) "https://api.tvmaze.com/schedule/web?country=&date=$day"
-        else "https://api.tvmaze.com/schedule?country=$country&date=$day"
+    fun url(country: String, day: LocalDate): String = when {
+        country == STREAMING -> "https://api.tvmaze.com/schedule/web?country=&date=$day"
+        // R28 item 48: web series of one country ("WEB_IN" = Indian streaming channels).
+        country.startsWith(STREAMING + "_") -> "https://api.tvmaze.com/schedule/web?country=${country.substringAfter('_')}&date=$day"
+        else -> "https://api.tvmaze.com/schedule?country=$country&date=$day"
+    }
+
+    /** R28 item 48: the schedule key of web series in [country] (null = every country). */
+    fun webKey(country: String?): String = if (country == null || country.length != 2) STREAMING else STREAMING + "_" + country.uppercase()
 
     /** One day's schedule → entries placed in [zone]. Malformed items are skipped. */
     fun parseDay(body: String, zone: ZoneId): List<Upcoming.Entry> {
@@ -57,7 +63,10 @@ object TvmazeSchedule {
             stamp != null -> OffsetDateTime.parse(stamp).toLocalDate() to null
             else -> return null
         }
+        val web = show["network"] !is JsonObject && show["webChannel"] is JsonObject
         val channel = (show["network"] as? JsonObject) ?: (show["webChannel"] as? JsonObject)
+        val channelName = channel?.get("name")?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }?.take(60)
+        val lang = UpcomingQuery.langCode(show["language"]?.jsonPrimitive?.contentOrNull)
         val country = ((channel?.get("country") as? JsonObject)?.get("code"))?.jsonPrimitive?.contentOrNull
         val genres = (show["genres"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }.orEmpty()
         val weight = show["weight"]?.jsonPrimitive?.intOrNull?.coerceIn(0, 100) ?: 0
@@ -74,6 +83,7 @@ object TvmazeSchedule {
             time = time,
             country = country,
             genres = genres.take(4),
+            lang = lang, network = channelName, web = web,
         )
     }
 

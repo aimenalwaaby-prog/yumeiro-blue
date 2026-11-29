@@ -4674,4 +4674,25 @@
     <string name="lm_strict">Strict shield on this site</string>
     <string name="lm_strict_off">Standard shield for this site</string>
     <string name="lm_strict_on">Strict shield on for this site</string>
+    <string name="up_another_language">Another language</string>
+    <string name="up_availability">Availability</string>
+    <string name="up_channel">Channel or platform</string>
+    <string name="up_coming_to_your_sources">Coming to your sources</string>
+    <string name="up_film_industry">Film and TV industry</string>
+    <string name="up_find_industry">Find an industry</string>
+    <string name="up_genres_all_must_match">Genres (all must match)</string>
+    <string name="up_n_on">%1$d on</string>
+    <string name="up_next_two_months">Next two months</string>
+    <string name="up_next_two_weeks">Next two weeks</string>
+    <string name="up_on_my_sources">On my sources</string>
+    <string name="up_on_n_sources">On %1$d of your sources</string>
+    <string name="up_original_language">Original language</string>
+    <string name="up_reading_sources">Reading what your sources list…</string>
+    <string name="up_release">Release</string>
+    <string name="up_remove_filter">Remove %1$s</string>
+    <string name="up_sources_known">%1$d of these titles are on your sources (%2$d titles read from %3$d saved pages).</string>
+    <string name="up_streaming_service">Streaming service (%1$s)</string>
+    <string name="up_time_window">Time window</string>
+    <string name="up_web_series_from">Web series from</string>
+    <string name="up_loading">Loading upcoming titles</string>
 </resources>

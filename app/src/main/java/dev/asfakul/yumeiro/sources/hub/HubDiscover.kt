@@ -45,6 +45,8 @@ object HubDiscover {
         val title: String, val kind: String, val id: Long, val poster: String?, val year: Int?, val date: LocalDate?,
         val rating: Double?, val votes: Int?, val genres: List<String>, val anime: Boolean,
         val backdrop: String? = null,
+        /** R28 item 48: original language (ISO 639-1) as the hub gives it. */
+        val lang: String? = null,
     ) {
         val url: String get() = "${YumeiroCatalog.PART}:$kind:$id"
     }
@@ -114,6 +116,7 @@ object HubDiscover {
                 genres = r.optJSONArray("genres").strings(),
                 anime = r.optBoolean("anime"),
                 backdrop = r.optString("backdrop").takeIf { it.startsWith("https://") },
+                lang = r.optString("lang").takeIf { LANG.matches(it) },
             )
         }
         return Page(out, o.optBoolean("hasNext"))
