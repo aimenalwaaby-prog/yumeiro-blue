@@ -104,7 +104,8 @@ class GroupR28StreamDetailsTest {
         assertEquals("Rich Show English · リッチ · RS", rows["Also known as"])
         assertEquals("Sub 3 · Dub 2", rows["Episodes"])
         assertEquals("Sub, Dub", rows["Audio"])
-        assertEquals("MyAnimeList, AniList", rows["Listed on"])
+        // the CloudStream library's addMalId also files the id under Simkl, which looks titles up by MAL id
+        assertEquals("MyAnimeList, AniList, Simkl", rows["Listed on"])
         assertEquals("R28 Rich", rows["Source"])
         assertNull("a past episode is not 'next'", DetailFacts.nextAiringText(OnlineNextAiring(1, null, 1_000L), 1_899_000_000_000L))
         val t = DetailFacts.nextAiringText(OnlineNextAiring(2, null, 1_700_000_000L), 1_700_000_000_000L - 3_600_000L * 5, Locale.UK, TimeZone.getTimeZone("UTC"))

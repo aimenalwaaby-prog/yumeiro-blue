@@ -43,4 +43,11 @@
     <string name="light_and_colour">Light and color</string>
     <string name="pic_saturation_help">How strong the colors are. 0 is black and white, 1 is the video as sent.</string>
     <string name="pic_hue_help">Turns every color around the color wheel. Small steps fix a green or magenta cast.</string>
+    <string name="sf_sort_note">Extensions don\'t report popularity or trends, so their results keep the match order. The catalog results are sorted for real.</string>
+    <string name="sf_status_cancelled">Canceled</string>
+    <string name="sf_services_hint">Catalog results only, in %1$s: extensions don\'t say where a title streams.</string>
+    <string name="sf_catalogue">From the catalogs</string>
+    <string name="sf_catalogue_loading">Asking the catalogs with your filters…</string>
+    <string name="sf_catalogue_hint">AniList and the Yumeiro catalog, asked with your filters. Tap a title to find it in your sources.</string>
+    <string name="sf_skip_tmdb_anime">Movies and series: these filters are anime-only, so the Yumeiro catalog sits out.</string>
 </resources>

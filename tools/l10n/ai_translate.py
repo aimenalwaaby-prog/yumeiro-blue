@@ -370,7 +370,9 @@ def translate_plurals(tag, name, en_pl, have):
     res = ask(p)
     out = dict(have)
     for k, v in (res.items() if isinstance(res, dict) else []):
-        if k in missing and isinstance(v, dict) and all(isinstance(v.get(q), str) and placeholders(v[q]) == ["%d"] for q in forms):
+        # each form keeps the English placeholders (%d, %1$d, or %1$s with %2$d); a fixed ["%d"] dropped six of nine
+        want = sorted(placeholders(src[k].get("other", ""))) if k in src else None
+        if k in missing and isinstance(v, dict) and all(isinstance(v.get(q), str) and sorted(placeholders(v[q])) == want for q in forms):
             out[k] = {q: encode(v[q]) for q in forms}
     return out
 
