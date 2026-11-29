@@ -402,7 +402,7 @@ private fun TourCard(
                 if (!last) TourText(tr(R.string.skip_tour, "Skip tour"), p.textTertiary, "tour_skip", onSkip)
                 else TourText(tr(R.string.open_quick_setup, "Open quick setup"), p.accent, "tour_open_setup", onOpenSetup)
                 Spacer(Modifier.weight(1f))
-                if (index > 0 && !last) TourText("Back", p.textSecondary, "tour_back", onBack)
+                if (index > 0 && !last) TourText(tr(R.string.l_back, "Back"), p.textSecondary, "tour_back", onBack)
                 Box(
                     Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50)).background(p.accent)
                         .clickable(role = Role.Button, onClick = if (last) onDone else onNext)

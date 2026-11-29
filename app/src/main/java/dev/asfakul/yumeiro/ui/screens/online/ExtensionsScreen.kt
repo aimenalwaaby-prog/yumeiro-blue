@@ -437,7 +437,7 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
     if (confirmBulkRemove) TsukiDialog(
         tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
         onDismissRequest = { confirmBulkRemove = false },
-        title = { Text("Remove ${selected.size} extension${if (selected.size == 1) "" else "s"}?") },
+        title = { Text(if (selected.size == 1) tr(R.string.l_remove_one_ext, "Remove 1 extension?") else tr(R.string.l_remove_exts, "Remove %1\$d extensions?", selected.size)) },
         text = { Text(stringResource(R.string.their_sources_disappear_from_online_you)) },
         confirmButton = {
             TextButton(onClick = { confirmBulkRemove = false; val keys = selected; scope.launch { bulkRemove(keys) } },

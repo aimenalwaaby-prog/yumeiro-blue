@@ -92,7 +92,7 @@ fun BackdropSettingsSection() {
 
     Text(stringResource(R.string.backdrop), color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
     Text(stringResource(R.string.the_picture_behind_every_page_each), color = p.textTertiary, fontSize = 12.5.sp, lineHeight = 17.sp)
-    Text("Your photo: " + BackdropSettings.ACCEPTED, color = p.textTertiary, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp).testTag("backdrop_accepted"))
+    Text(tr(R.string.l_your_photo, "Your photo: %1\$s", BackdropSettings.ACCEPTED), color = p.textTertiary, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp).testTag("backdrop_accepted"))
     Spacer(Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         BackdropStyle.entries.filter { it != BackdropStyle.CALM }.forEach { s ->

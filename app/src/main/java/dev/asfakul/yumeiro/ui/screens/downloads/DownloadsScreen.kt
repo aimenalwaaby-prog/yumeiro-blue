@@ -443,7 +443,7 @@ internal fun DownloadFolderRow(f: DownloadGroups.Folder, days: Int, expanded: Bo
     if (confirm) TsukiDialog(
         tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
         onDismissRequest = { confirm = false },
-        title = { Text("Delete ${list.size} download${if (list.size == 1) "" else "s"}?") },
+        title = { Text(if (list.size == 1) tr(R.string.l_delete_one_download, "Delete 1 download?") else tr(R.string.l_delete_downloads, "Delete %1\$d downloads?", list.size)) },
         text = { Text(stringResource(R.string.these_files_will_be_removed_from, f.name)) },
         confirmButton = { TextButton(onClick = { confirm = false; list.forEach { OnlineDownloads.delete(context, it.id) } }) { Text(stringResource(R.string.delete)) } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },

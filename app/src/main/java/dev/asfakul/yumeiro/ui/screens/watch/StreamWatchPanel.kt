@@ -311,7 +311,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                 WatchControlBar(
                     onPrevious = if (channels.size > 1) ({ StreamWatch.neighbour(channels, currentUrl, -1)?.let { StreamWatch.play(context, it) } }) else null,
                     onNext = if (channels.size > 1) ({ StreamWatch.neighbour(channels, currentUrl, 1)?.let { StreamWatch.play(context, it) } }) else null,
-                    autoNextLabel = "Auto-zap",
+                    autoNextLabel = tr(R.string.watch_auto_zap, "Auto-zap"),
                 )
             }
             item(key = "title") {

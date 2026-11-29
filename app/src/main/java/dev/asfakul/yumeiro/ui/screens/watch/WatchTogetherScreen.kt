@@ -80,7 +80,7 @@ fun WatchTogetherScreen(onBack: () -> Unit) {
                 WatchTogether.Role.HOST -> item("host") {
                     Surface(shape = yuRound(18), color = SpotifyGreen.copy(alpha = 0.12f), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp)) {
-                            Text("You're hosting \"${status.roomName}\"", color = TextPrimary, fontWeight = FontWeight.Bold)
+                            Text(tr(R.string.l_you_are_hosting, "You're hosting \"%1\$s\"", status.roomName), color = TextPrimary, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.room_code), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
                             Text(status.code, color = TextPrimary, fontSize = 34.sp, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.address_watching, status.address, status.guests), color = TextSecondary, fontSize = 13.sp)

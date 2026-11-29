@@ -758,7 +758,7 @@ private fun SongInfoPanel(track: AudioTrack, codec: dev.asfakul.yumeiro.player.A
             }
         }
         if (d == null) item(key = "loading") {
-            Text("Reading tags\u2026", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text(tr(R.string.l_reading_tags, "Reading tags…"), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
     }
 }

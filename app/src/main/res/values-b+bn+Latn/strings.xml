@@ -3731,4 +3731,34 @@
     <string name="reddit_open_on_reddit">Reddit-e khulun</string>
     <string name="reddit_tap_to_show">Spoiler · dekhte tap korun</string>
     <string name="reddit_tool">Subreddit fid</string>
-    </resources>
+        <string name="watch_dim">Alo komao</string>
+    <string name="watch_autoplay">Autoplay</string>
+    <string name="watch_auto_advance">Porerta nije cholbe</string>
+    <string name="watch_auto_zap">Auto-zap</string>
+    <string name="l_reading_tags">Tag pora hocche…</string>
+    <string name="l_your_photo">Apnar chobi: %1$s</string>
+    <string name="l_no_model_matches">\"%1$s\"-er sathe kono model meleni.</string>
+    <string name="l_no_channel_called">\"%1$s\" name kono channel nei</string>
+    <string name="l_no_country_called">\"%1$s\" name kono desh nei</string>
+    <string name="l_no_playlist_called">\"%1$s\" name kono playlist nei</string>
+    <string name="l_no_saved_channel">\"%1$s\"-er sathe kono save kora channel meleni</string>
+    <string name="l_back">Pichone</string>
+    <string name="l_show_more">Aro %1$d ta dekhun</string>
+    <string name="l_show_more_of">%2$d tar modhye aro %1$d ta dekhun</string>
+    <string name="l_you_are_hosting">Apni \"%1$s\" host korchen</string>
+    <string name="l_add_to_glossary">\"%1$s → %2$s\" glossary-te add korun</string>
+    <string name="l_delete_one_download">1 ta download muchben?</string>
+    <string name="l_delete_downloads">%1$d ta download muchben?</string>
+    <string name="l_sources_prefix">Source: </string>
+    <string name="l_now_prefix">Ekhon: </string>
+    <string name="l_searching_one_ext">1 ta extension-e khoja hocche…</string>
+    <string name="l_searching_exts">%1$d ta extension-e khoja hocche…</string>
+    <string name="l_still_one_source">Ekhono 1 ta source-e khoja hocche…</string>
+    <string name="l_still_sources">Ekhono %1$d ta source-e khoja hocche…</string>
+    <string name="l_still_searching_prefix">Ekhono khoja hocche: </string>
+    <string name="l_nothing_found_prefix">Kichu paoa jayni: </string>
+    <string name="l_remove_one_ext">1 ta extension sorraben?</string>
+    <string name="l_remove_exts">%1$d ta extension sorraben?</string>
+    <string name="l_install_one_ext">1 ta extension install korun</string>
+    <string name="l_install_exts">%1$d ta extension install korun</string>
+</resources>

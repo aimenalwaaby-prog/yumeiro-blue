@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
@@ -182,7 +183,7 @@ internal fun GetStarted(onOpenMarket: () -> Unit, onAddManually: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().height(50.dp).testTag("online_pick_install"),
             ) {
                 if (installing) CircularProgressIndicator(color = OnAccent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-                else Text("Install ${chosen.size} extension${if (chosen.size == 1) "" else "s"}", fontWeight = FontWeight.Bold)
+                else Text(if (chosen.size == 1) tr(R.string.l_install_one_ext, "Install 1 extension") else tr(R.string.l_install_exts, "Install %1\$d extensions", chosen.size), fontWeight = FontWeight.Bold)
             }
         }
     }

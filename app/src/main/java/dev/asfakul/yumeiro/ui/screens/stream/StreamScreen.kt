@@ -719,7 +719,7 @@ fun StreamScreen(
                 items(off, key = { "pl_${it.id}" }) { p -> cardFor(p)() }
                 if (q.isNotBlank() && on.isEmpty() && off.isEmpty()) item(key = "playlists_none") {
                     Column(Modifier.fillMaxWidth().padding(8.dp).testTag("playlists_no_match")) {
-                        Text("No playlist called \"${q.trim()}\"", color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        Text(tr(R.string.l_no_playlist_called, "No playlist called \"%1\$s\"", q.trim()), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                         TextButton(onClick = { playlistQuery = "" }) { Text(stringResource(R.string.clear_search), color = SpotifyGreen, fontWeight = FontWeight.SemiBold) }
                     }
                 }

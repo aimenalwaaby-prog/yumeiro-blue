@@ -273,7 +273,7 @@ fun TelegramHome(onBack: () -> Unit) {
                 )
             }
             if (sites.isNotEmpty() && shown.isEmpty()) item("no_match") {
-                Text("No saved channel matches \"$query\"", color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("site_no_match"))
+                Text(tr(R.string.l_no_saved_channel, "No saved channel matches \"%1\$s\"", query), color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("site_no_match"))
             }
             if (sites.isEmpty()) item("empty") {
                 TelegramEmpty(

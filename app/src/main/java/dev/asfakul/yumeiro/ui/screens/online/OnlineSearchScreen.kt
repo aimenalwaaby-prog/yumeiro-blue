@@ -424,7 +424,7 @@ private fun SearchResultsBody(
     when {
         shown.isEmpty() && (rankingBehind || searching > 0 && (filter == null || results[filter] is ProviderResult.Searching)) ->
             Column(Modifier.fillMaxWidth()) {
-                if (searching > 0) Text("Searching $searching extension${if (searching == 1) "" else "s"}…", color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+                if (searching > 0) Text(if (searching == 1) tr(R.string.l_searching_one_ext, "Searching 1 extension…") else tr(R.string.l_searching_exts, "Searching %1\$d extensions…", searching), color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
                 PosterGridSkeleton(rows = 3)
             }
         failed != null -> StateMessage(Icons.Default.SearchOff, tr(R.string.couldnt_search, "%1\$s couldn't search", filter), failed, tint = WarnColor,
@@ -442,7 +442,7 @@ private fun SearchResultsBody(
             }
         }
         else -> {
-            if (searching > 0) Text("Still searching $searching source${if (searching == 1) "" else "s"}…", color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+            if (searching > 0) Text(if (searching == 1) tr(R.string.l_still_one_source, "Still searching 1 source…") else tr(R.string.l_still_sources, "Still searching %1\$d sources…", searching), color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
             LazyVerticalGrid(
                 columns = GridCells.Fixed(gridColumns()),
                 contentPadding = PaddingValues(16.dp),
@@ -471,7 +471,7 @@ private fun CombinedResults(all: List<OnlineItem>, searching: Int, onOpenTitle: 
     var picking by remember { mutableStateOf<dev.asfakul.yumeiro.online.TitleDedupe.Combined?>(null) }
     fun open(item: OnlineItem) { OnlineRepository.previews[item.key] = item; onOpenTitle(item) }
     Column(Modifier.fillMaxSize()) {
-        if (searching > 0) Text("Still searching $searching source${if (searching == 1) "" else "s"}…", color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+        if (searching > 0) Text(if (searching == 1) tr(R.string.l_still_one_source, "Still searching 1 source…") else tr(R.string.l_still_sources, "Still searching %1\$d sources…", searching), color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
         LazyVerticalGrid(
             columns = GridCells.Fixed(gridColumns()),
             contentPadding = PaddingValues(16.dp),
@@ -582,10 +582,10 @@ private fun GroupedResults(
             }
         }
         if (plan.searching.isNotEmpty()) item("g_searching") {
-            Text("Still searching: " + plan.searching.joinToString(", "), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_search_group_searching"))
+            Text(tr(R.string.l_still_searching_prefix, "Still searching: ") + plan.searching.joinToString(", "), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_search_group_searching"))
         }
         if (plan.empty.isNotEmpty()) item("g_empty") {
-            Text("Nothing found in: " + plan.empty.joinToString(", "), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_search_group_none"))
+            Text(tr(R.string.l_nothing_found_prefix, "Nothing found in: ") + plan.empty.joinToString(", "), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_search_group_none"))
         }
         if (plan.failed.isNotEmpty()) item("g_failed") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("online_search_group_failed"), verticalAlignment = Alignment.CenterVertically) {

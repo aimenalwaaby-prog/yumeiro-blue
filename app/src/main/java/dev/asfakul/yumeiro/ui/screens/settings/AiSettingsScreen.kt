@@ -358,7 +358,7 @@ private fun ModelPickerDialog(preset: AiPreset?, models: List<AiModel>, status: 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Filled.Search, null) },
                     placeholder = { Text(stringResource(R.string.search_models, models.size)) }, modifier = Modifier.fillMaxWidth().testTag("ai_model_filter"))
-                if (groups.isEmpty()) Text("No model matches \"$query\".", color = TextTertiary, fontSize = 13.sp, modifier = Modifier.testTag("ai_model_none"))
+                if (groups.isEmpty()) Text(tr(R.string.l_no_model_matches, "No model matches \"%1\$s\".", query), color = TextTertiary, fontSize = 13.sp, modifier = Modifier.testTag("ai_model_none"))
                 LazyColumn(Modifier.heightIn(max = 420.dp).testTag("ai_model_list")) {
                     groups.forEach { g ->
                         item(key = "g_${g.title}") {

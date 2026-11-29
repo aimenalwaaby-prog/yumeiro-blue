@@ -89,7 +89,7 @@ internal fun PictureScope(d: PictureDraft, onRebuild: () -> Unit, onPreview: () 
     val p = LocalMtPalette.current
     var confirmReset by remember { mutableStateOf(false) }
     Spacer(Modifier.padding(top = 8.dp))
-    Text("Now: " + PictureLook.label(d.profile), color = p.textSecondary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("pic_active"))
+    Text(tr(R.string.l_now_prefix, "Now: ") + PictureLook.label(d.profile), color = p.textSecondary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("pic_active"))
     if (d.titleKey != null) {
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {

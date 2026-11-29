@@ -261,7 +261,7 @@ internal fun LiveSearchBox(query: String, onQuery: (String) -> Unit, matches: In
 internal fun LiveSearchEmpty(query: String, scoped: String?, onClear: () -> Unit, onWiden: (() -> Unit)?) {
     val pal = LocalMtPalette.current
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(yuRound(16)).background(GlassFill).padding(16.dp).testTag("live_search_empty")) {
-        Text("No channel called \"${query.trim()}\"", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Text(tr(R.string.l_no_channel_called, "No channel called \"%1\$s\"", query.trim()), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Text(
             if (scoped != null) tr(R.string.only_is_searched_now_search_every, "Only %1\$s is searched now. Search every channel, or check the spelling.", scoped) else tr(R.string.check_the_spelling_or_try_fewer, "Check the spelling, or try fewer words (for example \"sports\")."),
             color = TextSecondary, fontSize = 12.sp,
@@ -327,7 +327,7 @@ internal fun LiveCountrySheet(
                 }
                 if (shown.isEmpty()) item("none") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp).testTag("live_country_empty")) {
-                        Text("No country called \"${query.trim()}\"", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(tr(R.string.l_no_country_called, "No country called \"%1\$s\"", query.trim()), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.your_playlists_have_channels_from_countries, countries.size), color = TextSecondary, fontSize = 12.sp)
                     }
                 }

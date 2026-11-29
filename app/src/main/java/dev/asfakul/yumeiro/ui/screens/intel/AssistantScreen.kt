@@ -360,7 +360,7 @@ private fun AnswerBlock(t: AssistantChats.Turn, last: Boolean, onOpen: (Discover
         a.offer?.let { term ->
             var saved by remember(t.at) { mutableStateOf(false) }
             if (!saved) OutlinedButton(onClick = { onSaveTerm(term); saved = true }, modifier = Modifier.testTag("assistant_offer")) {
-                Text("Add \"${term.source} → ${term.target}\" to glossary", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(tr(R.string.l_add_to_glossary, "Add \"%1\$s → %2\$s\" to glossary", term.source, term.target), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         if (last && a.followUps.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

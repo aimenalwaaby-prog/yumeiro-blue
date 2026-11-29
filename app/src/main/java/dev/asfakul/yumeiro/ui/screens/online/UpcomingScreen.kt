@@ -204,7 +204,7 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
                         }
                     }
                     dev.asfakul.yumeiro.ui.components.YuSearchField(cq, { cq = it.take(40) }, tr(R.string.another_country, "Another country"), "upcoming_country_search", Modifier.fillMaxWidth())
-                    if (cq.isNotBlank() && more.isEmpty()) Text("No country called \"${cq.trim()}\"", color = TextSecondary, fontSize = 13.sp)
+                    if (cq.isNotBlank() && more.isEmpty()) Text(tr(R.string.l_no_country_called, "No country called \"%1\$s\"", cq.trim()), color = TextSecondary, fontSize = 13.sp)
                 }
                 if (options.countries.size > 1) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.channel_country, "Channel country")) {
                     OnlineChip("All", v.country == null, { channel = null }, Modifier.testTag("upcoming_channel_all"))

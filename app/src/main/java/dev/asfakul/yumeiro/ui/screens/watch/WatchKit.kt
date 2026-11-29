@@ -233,7 +233,7 @@ fun WatchControlBar(
     onNext: (() -> Unit)?,
     nextLabel: String = "Next",
     previousLabel: String = "Previous",
-    autoNextLabel: String = "Auto-advance",
+    autoNextLabel: String = tr(R.string.watch_auto_advance, "Auto-advance"),
     autoSkip: Boolean? = null,
     onAutoSkip: (Boolean) -> Unit = {},
 ) {
@@ -259,8 +259,8 @@ fun WatchControlBar(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ControlToggle(Icons.Default.DarkMode, "Dim", lightsOff, "watch_light") { WatchPrefs.setLightsOff(!lightsOff) }
-            ControlToggle(Icons.Default.PlayCircle, "Autoplay", autoPlay, "watch_autoplay") { WatchPrefs.setAutoPlay(context, !autoPlay) }
+            ControlToggle(Icons.Default.DarkMode, tr(R.string.watch_dim, "Dim"), lightsOff, "watch_light") { WatchPrefs.setLightsOff(!lightsOff) }
+            ControlToggle(Icons.Default.PlayCircle, tr(R.string.watch_autoplay, "Autoplay"), autoPlay, "watch_autoplay") { WatchPrefs.setAutoPlay(context, !autoPlay) }
             ControlToggle(Icons.Default.SkipNext, autoNextLabel, autoNext, "watch_autonext") { WatchPrefs.setAutoNext(context, !autoNext) }
             if (autoSkip != null) ControlToggle(Icons.Default.FastForward, tr(R.string.skip_intros, "Skip intros"), autoSkip, "watch_autoskip") { onAutoSkip(!autoSkip) }
         }
@@ -482,7 +482,7 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
                     ) {
                         Icon(Icons.Default.ExpandMore, null, tint = p.accent, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Show ${minOf(more, SERVER_PAGE)} more" + if (more > SERVER_PAGE) " of $more" else "", color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (more > SERVER_PAGE) tr(R.string.l_show_more_of, "Show %1\$d more of %2\$d", minOf(more, SERVER_PAGE), more) else tr(R.string.l_show_more, "Show %1\$d more", more), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
