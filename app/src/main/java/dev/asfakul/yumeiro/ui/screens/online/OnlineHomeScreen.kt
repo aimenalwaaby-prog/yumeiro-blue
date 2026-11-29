@@ -468,7 +468,7 @@ fun OnlineHomeScreen(
                 // B18: a changed default takes effect now: one default opens on its own page, several open the mix.
                 selected = picked.singleOrNull()
                 android.util.Log.i("YuYumix", "default extensions: ${if (picked.isEmpty()) "every extension" else picked.sorted().joinToString()}")
-                dev.asfakul.yumeiro.ui.components.AppMessages.success(context, if (picked.isEmpty()) tr(R.string.yumix_will_mix_every_extension, "Yumix will mix every extension") else "Yumix will open with ${picked.size} extension${if (picked.size == 1) "" else "s"}")
+                dev.asfakul.yumeiro.ui.components.AppMessages.success(context, if (picked.isEmpty()) tr(R.string.yumix_will_mix_every_extension, "Yumix will mix every extension") else tr(R.string.yumix_will_open_with_n, "Yumix will open with these extensions: %1\$d", picked.size))
             },
         )
 

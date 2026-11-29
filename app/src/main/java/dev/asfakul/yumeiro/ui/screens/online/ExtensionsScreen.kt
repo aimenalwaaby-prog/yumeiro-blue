@@ -307,8 +307,8 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(stringResource(R.string.sources_installed, kinds, names.size), color = TextPrimary, fontWeight = FontWeight.SemiBold)
-                                Text(if (names.isEmpty()) "${scripts.repos.size} repositor${if (scripts.repos.size == 1) "y" else "ies"} added. Tap to install providers"
-                                    else names.take(4).joinToString(", ") + if (names.size > 4) " and ${names.size - 4} more" else "",
+                                Text(if (names.isEmpty()) stringResource(R.string.ext_repos_added_tap_install, scripts.repos.size)
+                                    else names.take(4).joinToString(", ") + if (names.size > 4) " " + stringResource(R.string.ext_and_n_more, names.size - 4) else "",
                                     color = TextTertiary, fontSize = 12.sp, maxLines = 2)
                             }
                             Text(stringResource(R.string.manage), color = SpotifyGreen, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("extensions_script_manage"))
@@ -320,7 +320,7 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
                         primary = tr(R.string.browse_market, "Browse market") to onOpenMarket, secondary = tr(R.string.add_a_repository, "Add a repository") to { showRepoDialog = true }, testTag = "extensions_empty")
                 }
                 if (engine.installed.isNotEmpty() && shown.isEmpty()) item("no_match") {
-                    StateMessage(Icons.Default.Extension, tr(R.string.no_extension_matches_2, "No extension matches"), if (query.isNotBlank()) "Nothing installed matches \"${query.trim()}\"." else tr(R.string.no_extension_is_in_this_state, "No extension is in this state."),
+                    StateMessage(Icons.Default.Extension, tr(R.string.no_extension_matches_2, "No extension matches"), if (query.isNotBlank()) tr(R.string.ext_nothing_installed_matches, "Nothing installed matches \"%1\$s\".", query.trim()) else tr(R.string.no_extension_is_in_this_state, "No extension is in this state."),
                         primary = tr(R.string.dw_clear_filters, "Clear filters") to { query = ""; status = "all"; searchOpen = false }, testTag = "extensions_no_match")
                 }
                 items(shown, key = { it.key }) { ext ->

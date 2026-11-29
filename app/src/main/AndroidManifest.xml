@@ -183,6 +183,13 @@
                 <data android:scheme="tachiyomi" />
                 <data android:scheme="mihon" />
                 <data android:scheme="mangayomi" />
+                <!-- R28 item 39: Sora modules, Legado book sources, LNReader lists and AnymeX / Dartotsu add links -->
+                <data android:scheme="sora" />
+                <data android:scheme="legado" />
+                <data android:scheme="yuedu" />
+                <data android:scheme="lnreader" />
+                <data android:scheme="anymex" />
+                <data android:scheme="dartotsu" />
             </intent-filter>
             <!-- Extension files shared from a file manager or browser (.cs3, Aniyomi/Mihon .apk) -->
             <intent-filter>

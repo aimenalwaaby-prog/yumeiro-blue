@@ -36,6 +36,11 @@ import java.security.MessageDigest
  * fourth ecosystem is one parser in [RepoFormats] plus one adapter registered in
  * [EcosystemRegistry.adapters], with no change to the registry, the store or the UI.
  */
+/** R28 item 39: an adapter whose plugins may be manga or novel sources too; called on every publish with its installed plugins. */
+interface ReaderAdapter : RuntimeAdapter {
+    fun publishReaders(context: Context, installed: List<EcosystemRegistry.Installed>, dirOf: (EcosystemRegistry.Installed) -> File)
+}
+
 interface RuntimeAdapter {
     val ecosystem: SourceHub.Ecosystem
     /** Remote kill switch for this ecosystem only. */
@@ -65,10 +70,10 @@ object EcosystemRegistry {
     const val MAX_TOTAL_BYTES = 50L * 1024 * 1024
 
     /** Ecosystems that can run in this version (Vega ADR-047, Nuvio ADR-057, SkyStream ADR-058 behind scripts_skystream). */
-    val adapters: Map<SourceHub.Ecosystem, RuntimeAdapter> = listOf<RuntimeAdapter>(VegaAdapter, NuvioAdapter, SkyStreamAdapter, ZangetsuAdapter, HikariAdapter).associateBy { it.ecosystem }
+    val adapters: Map<SourceHub.Ecosystem, RuntimeAdapter> = listOf<RuntimeAdapter>(VegaAdapter, NuvioAdapter, SkyStreamAdapter, ZangetsuAdapter, HikariAdapter, SoraAdapter).associateBy { it.ecosystem }
 
     /** Script ecosystems the registry knows the format of. */
-    val known = setOf(SourceHub.Ecosystem.VEGA, SourceHub.Ecosystem.NUVIO, SourceHub.Ecosystem.SKYSTREAM, SourceHub.Ecosystem.ZANGETSU, SourceHub.Ecosystem.HIKARI)
+    val known = setOf(SourceHub.Ecosystem.VEGA, SourceHub.Ecosystem.NUVIO, SourceHub.Ecosystem.SKYSTREAM, SourceHub.Ecosystem.ZANGETSU, SourceHub.Ecosystem.HIKARI, SourceHub.Ecosystem.SORA)
 
     data class Repo(val url: String, val ecosystem: SourceHub.Ecosystem, val name: String, val addedAt: Long) {
         val key: String get() = sha256(url).take(12)
@@ -281,13 +286,15 @@ object EcosystemRegistry {
                 dir.deleteRecursively()
                 require(staging.renameTo(dir)) { "Couldn't save the plugin" }
             } finally { staging.deleteRecursively() }
-            val prepared = base.copy(hashes = hashes)
+            val prepared = base.copy(hashes = hashes, extra = entry.meta?.let { JsonObject(mapOf("meta" to it)) } ?: JsonObject(emptyMap()))
             val prepExtra = runCatching { adapter.prepare(context, prepared, dir) }.getOrDefault(JsonObject(emptyMap()))
             // F-05-N: the media types the manifest declares, for stream-only adapters that filter by them.
             val typed = if (entry.types.isEmpty()) prepExtra else JsonObject(prepExtra + ("types" to JsonArray(entry.types.map(::JsonPrimitive))))
             // R28 item 22: the logo the repository lists (Zangetsu "logo", SkyStream/Vega "icon"), for ExtensionLogo.
-            val extra = entry.icon?.trim()?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+            val logoed = entry.icon?.trim()?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
                 ?.let { JsonObject(typed + (LOGO_KEY to JsonPrimitive(it))) } ?: typed
+            // R28 item 39: the plugin's own manifest (Sora) is kept with it; prepare() may read it from extra["meta"] too.
+            val extra = if (entry.meta == null) logoed else JsonObject(logoed + ("meta" to entry.meta))
             val done = prepared.copy(extra = extra)
             change(context) { s ->
                 otherState = otherState.copy(installed = otherState.installed.filterNot { it.key == done.key })
@@ -339,6 +346,11 @@ object EcosystemRegistry {
                 }
             }
             runCatching { SourceHub.publishVideo(bridgeKey(eco), eco, apis) }.onFailure { problems[eco.name] = it.message.orEmpty() }
+            // R28 item 39: ecosystems whose plugins can also be manga or novel sources (Sora) publish those to the reader and Novels.
+            (adapter as? ReaderAdapter)?.let { r ->
+                val mine = if (!FeatureFlags.on(c, r.flag)) emptyList() else _state.value.installed.filter { it.ecosystem == eco && (adultOn() || !isAdult(it)) && intact(c, it) }
+                runCatching { r.publishReaders(c, mine) { p -> dirOf(c, p) } }.onFailure { problems[eco.name + ":reader"] = it.message.orEmpty() }
+            }
         }
         _problems.value = problems
     }

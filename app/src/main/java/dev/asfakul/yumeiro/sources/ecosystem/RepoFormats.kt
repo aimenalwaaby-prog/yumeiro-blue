@@ -43,6 +43,8 @@ data class PluginEntry(
     val disabled: Boolean = false,
     /** R28 item 19: SHA-256 (hex) the repository publishes for the single code file; checked at install. */
     val sha256: String? = null,
+    /** R28 item 39: the plugin's own manifest when the adapter needs more of it than the fields above (Sora). Saved with the plugin. */
+    val meta: JsonObject? = null,
 ) {
     /** 18+ only: offered (and run) only while 18+ content is on for this profile. */
     val adult: Boolean get() = types.any { it.equals("nsfw", true) }
@@ -67,7 +69,7 @@ object RepoFormats {
     internal val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /** Order matters only where shapes overlap: SkyStream before CloudStream (both use `pluginLists`). */
-    val parsers: List<ManifestParser> = listOf(SkyStreamRepoParser, CloudStreamRepoParser, NuvioManifestParser, VegaManifestParser, ZangetsuManifestParser, HikariRepoParser)
+    val parsers: List<ManifestParser> = listOf(SkyStreamRepoParser, CloudStreamRepoParser, NuvioManifestParser, VegaManifestParser, ZangetsuManifestParser, HikariRepoParser, SoraModuleParser)
 
     /** The parser for [text], or null when no format matches (not JSON, or another kind of file). */
     fun parse(text: String, sourceUrl: String): ParsedRepo? {
@@ -287,4 +289,44 @@ object SkyStreamRepoParser : ManifestParser {
     /** F-05-S: at most this many plugin lists / child repos are read for one repository. */
     const val MAX_CHILDREN = 16
     const val MAX_PLUGINS = 300
+}
+
+/**
+ * R28 item 39: Sora (Sulfur) modules. A module is one JSON manifest (`{sourceName, author, iconUrl, version, language,
+ * baseUrl, searchBaseUrl, scriptUrl, asyncJS?, streamAsyncJS?, softsub?, type?}`, format from soradocs.readthedocs.io)
+ * and the script it points to. A link can be one manifest, a list of manifests, or `{modules:[...]}`. Whether a module
+ * is video, manga or novel is decided from its script after download (SoraAdapter.kindOf), as Sora itself does.
+ */
+object SoraModuleParser : ManifestParser {
+    override val format = "sora-module"
+    const val FILE = "module.js"
+    private fun isModule(o: JsonObject) = with(RepoFormats) { o.s("sourceName") != null && o.s("scriptUrl") != null }
+    private fun list(root: JsonElement): List<JsonObject> = with(RepoFormats) {
+        when {
+            root is JsonObject && isModule(root) -> listOf(root)
+            root is JsonObject && root["modules"] is JsonArray -> root["modules"]!!.objects().filter(::isModule)
+            root is JsonArray -> root.objects().filter(::isModule)
+            else -> emptyList()
+        }
+    }
+    override fun accepts(root: JsonElement): Boolean = list(root).isNotEmpty()
+
+    override fun parse(root: JsonElement, sourceUrl: String): ParsedRepo = with(RepoFormats) {
+        val mods = list(root).take(SkyStreamRepoParser.MAX_PLUGINS)
+        val plugins = mods.map { m ->
+            val name = m.s("sourceName")!!
+            val lang = m.s("language")
+            val id = safeId(name.lowercase() + (lang?.let { "_" + it.lowercase() } ?: ""))
+            val kind = m.s("type") ?: m.s("category")
+            PluginEntry(
+                id = id, name = name, version = m.s("version") ?: "0",
+                files = mapOf(FILE to resolve(sourceUrl, m.s("scriptUrl")!!)),
+                types = listOfNotNull(kind) + (if (m.b("nsfw") == true || m.b("adult") == true) listOf("nsfw") else emptyList()),
+                lang = lang?.take(40), icon = m.s("iconUrl")?.let { resolve(sourceUrl, it) },
+                meta = m,
+            )
+        }.distinctBy { it.id }
+        val name = (root as? JsonObject)?.let { it.s("name") ?: if (mods.size == 1) it.s("sourceName") else null } ?: "Sora modules"
+        ParsedRepo(SourceHub.Ecosystem.SORA, format, name, plugins)
+    }
 }

@@ -35,6 +35,8 @@ object SourceHub {
         ZANGETSU("Zangetsu"),
         // R28 item 19: Hikari extension repositories (.hiki files on the com.hikari.ext interface).
         HIKARI("Hikari"),
+        // R28 item 39: Sora (Sulfur) modules (one JSON manifest + one script; video, manga or novel).
+        SORA("Sora"),
     }
 
     data class State(

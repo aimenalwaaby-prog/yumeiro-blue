@@ -172,7 +172,7 @@ fun NovelHomeScreen(onBack: () -> Unit, onOpenNovel: (NovelItem) -> Unit, onOpen
         if (!ready) { Column(Modifier.fillMaxSize().padding(top = 8.dp)) { repeat(3) { dev.asfakul.yumeiro.ui.components.CoverRowSkeleton() } }; return@Column } // SKELETON-2
         if (state.installed.isEmpty()) {
             StateMessage(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.no_novel_sources_yet, "No novel sources yet"),
-                tr(R.string.add_an_lnreader_plugin_repository_then, "Add an LNReader plugin repository, then install a source. Yumeiro doesn't include any novel source."),
+                tr(R.string.novel_empty_formats, "Add an LNReader plugin list or Legado book sources, then install a source. Sora and Mangayomi novel sources from Sources show here too. Yumeiro doesn't include any novel source."),
                 primary = tr(R.string.open_novel_sources, "Open novel sources") to onOpenSources, testTag = "novel_empty")
             return@Column
         }
@@ -478,17 +478,17 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
     suspend fun addRepoNow(url: String): Boolean {
         busy = "repo"; message = null
         val r = NovelSources.addRepo(context, url)
-        r.onSuccess { message = "Added: $it sources"; repoField = "" }.onFailure { message = it.message ?: tr(R.string.couldnt_add_that_link, "Couldn't add that link") }
+        r.onSuccess { message = tr(R.string.novel_sources_added_n, "Sources added: %1\$d").format(it); repoField = "" }.onFailure { message = it.message ?: tr(R.string.couldnt_add_that_link, "Couldn't add that link") }
         busy = null
         return r.isSuccess
     }
     fun addRepo(url: String) { scope.launch { addRepoNow(url) } }
     Column(Modifier.fillMaxSize().testTag("novel_sources")) {
-        SubPageHeader(title = tr(R.string.novel_sources, "Novel sources"), onBack = onBack, subtitle = "${state.installed.size} installed · ${state.repos.size} repositor${if (state.repos.size == 1) "y" else "ies"}") {
+        SubPageHeader(title = tr(R.string.novel_sources, "Novel sources"), onBack = onBack, subtitle = stringResource(R.string.novel_sources_counts, state.installed.size, state.repos.size)) {
             // GROUP C: + opens the add sheet, ? explains the page (no link box or paragraph in the page).
             dev.asfakul.yumeiro.ui.components.AddIconButton(tr(R.string.add_a_novel_repository, "Add a novel repository"), "novel_repo_plus", { addOpen = true })
             dev.asfakul.yumeiro.ui.components.HelpIconButton(tr(R.string.about_novel_sources, "About novel sources"),
-                tr(R.string.novel_sources_come_from_an_lnreader, "Novel sources come from an LNReader plugin list (plugins.min.json). Add a list with +, then install the sources you want. Sources are made by others; Yumeiro only runs them."),
+                tr(R.string.novel_sources_help_formats, "Novel sources come from an LNReader plugin list (plugins.min.json) or Legado book sources (JSON). Add a list with +, then install the sources you want. Sora and Mangayomi novel sources installed in Sources show here too. Sources are made by others; Yumeiro only runs them."),
                 "novel_sources_help")
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -519,7 +519,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
             if (!all.isNullOrEmpty()) {
                 item("avail_h") {
                     Column(Modifier.padding(top = 8.dp)) {
-                        dev.asfakul.yumeiro.ui.components.YuSectionHeader(tr(R.string.available, "Available"), lang?.let { "Language: $it" }) {
+                        dev.asfakul.yumeiro.ui.components.YuSectionHeader(tr(R.string.available, "Available"), lang?.let { tr(R.string.novel_language_is, "Language: %1\$s").format(it) }) {
                             dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || filter.isNotEmpty(), {
                                 if (searchOpen || filter.isNotEmpty()) { searchOpen = false; filter = "" } else searchOpen = true
                             }, "novel_plugin_search", tr(R.string.find_a_source, "Find a source"))
@@ -531,14 +531,14 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
                 val shown = all.filter { p -> state.installed.none { it.id == p.id } && (lang == null || p.language == lang) && (filter.isBlank() || p.name.contains(filter, true)) }
                 items(shown, key = { "a_${it.id}" }) { p ->
                     PluginRow(p, installed = false, busy = busy == p.id, update = false, onInstall = {
-                        busy = p.id; scope.launch { NovelSources.install(context, p).onSuccess { message = "${p.name} installed" }.onFailure { message = it.message }; busy = null }
+                        busy = p.id; scope.launch { NovelSources.install(context, p).onSuccess { message = tr(R.string.novel_source_installed_name, "%1\$s installed").format(p.name) }.onFailure { message = it.message }; busy = null }
                     }, onRemove = {})
                 }
             }
         }
     }
     if (addOpen) dev.asfakul.yumeiro.ui.components.AddLinkSheet(
-        tr(R.string.add_a_novel_repository, "Add a novel repository"), "https://…/plugins.min.json", "An LNReader plugin list (plugins.min.json).", "novel_repo",
+        tr(R.string.add_a_novel_repository, "Add a novel repository"), "https://…/plugins.min.json", tr(R.string.novel_repo_kinds, "An LNReader plugin list (plugins.min.json) or Legado book sources (JSON)."), "novel_repo",
         onDismiss = { addOpen = false }, onAdd = { addRepoNow(it) },
     ) {
         if (NovelSources.LNREADER_INDEX !in state.repos) OutlinedButton(onClick = { addRepo(NovelSources.LNREADER_INDEX); addOpen = false }, enabled = busy == null,
@@ -561,10 +561,13 @@ private fun PluginRow(p: NovelPlugin, installed: Boolean, busy: Boolean, update:
         Box(Modifier.size(36.dp).clip(yuRound(8))) { dev.asfakul.yumeiro.ui.screens.online.PosterImage(p.iconUrl, emptyMap(), Modifier.fillMaxSize(), fallbackIcon = Icons.AutoMirrored.Filled.MenuBook) }
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
             Text(p.name, color = TextPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.v, p.language, p.version), color = TextTertiary, fontSize = 12.sp, maxLines = 1)
+            // R28 item 39: which kind of source it is (LNReader, Legado, Sora, Mangayomi), so mixed lists stay clear.
+            Text(stringResource(R.string.v, p.language.ifBlank { p.formatLabel }, p.version) + if (p.language.isNotBlank()) " · " + p.formatLabel else "", color = TextTertiary, fontSize = 12.sp, maxLines = 1)
         }
         when {
             busy -> CircularProgressIndicator(color = SpotifyGreen, modifier = Modifier.size(22.dp))
+            // Installed in Sources (Script sources / Mangayomi sources): removed there, not here.
+            installed && p.owner != null -> Text(stringResource(R.string.novel_managed_in_sources), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.testTag("novel_plugin_owner"))
             installed -> Row {
                 if (update) TextButton(onClick = onInstall) { Text(stringResource(R.string.update), color = SpotifyGreen) }
                 TextButton(onClick = onRemove, modifier = Modifier.testTag("novel_plugin_remove")) { Text(stringResource(R.string.remove_2), color = TextTertiary) }

@@ -30,7 +30,7 @@ import java.io.File
  * Mangayomi-format JavaScript sources: a repo is an `index.json` list; each entry's
  * `sourceCodeUrl` is a single .js file. Only JavaScript entries (`sourceCodeLanguage` 1) are
  * used; Dart ones need Mangayomi's own interpreter. Anime entries become video sources, manga
- * entries become reader sources. Novels are not supported yet.
+ * entries become reader sources, novel entries are read in Novels (R28 item 39).
  */
 object JsSources {
     private const val TAG = "JsSources"
@@ -164,7 +164,7 @@ object JsSources {
             r.body.string()
         }
         (JsJson.json.parseToJsonElement(body) as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::Entry) }
-            .filter { it.isJs && it.itemType in 0..1 && it.codeUrl.isNotBlank() }
+            .filter { it.isJs && it.itemType in 0..2 && it.codeUrl.isNotBlank() }
     }
 
     suspend fun available(context: Context): List<Entry> = withContext(Dispatchers.IO) {
@@ -216,5 +216,7 @@ object JsSources {
         SourceHub.publishVideo("js", SourceHub.Ecosystem.JAVASCRIPT, list.filter { it.itemType == 1 }
             .map { JsVideoProvider(it, SourceHub.uniqueName(it.name, it.lang, taken).also(taken::add)) })
         SourceHub.publishManga("js", list.filter { it.itemType == 0 }.map { JsMangaProvider(it) })
+        // R28 item 39: Mangayomi novel sources are listed in Novels with the other novel sources.
+        dev.asfakul.yumeiro.sources.novel.NovelSources.publishExternal("js", list.filter { it.itemType == 2 }.map { JsNovelBackend.pluginOf(it) to JsNovelBackend(it) })
     }
 }

@@ -319,7 +319,7 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
                     }
                     item("installed") { SectionTitle(tr(R.string.installed, "Installed"), "${installed.size} extension${if (installed.size == 1) "" else "s"}") }
                     if (installed.isEmpty()) item("noinst") {
-                        HubEmpty(tr(R.string.nothing_installed_yet, "Nothing installed yet."), if (repos.isEmpty()) "Add a repository" to { nav.open(HubPart.REPOS) } else "Browse extensions" to { nav.open(HubPart.BROWSE) })
+                        HubEmpty(tr(R.string.nothing_installed_yet, "Nothing installed yet."), if (repos.isEmpty()) tr(R.string.add_a_repository, "Add a repository") to { nav.open(HubPart.REPOS) } else tr(R.string.browse_extensions, "Browse extensions") to { nav.open(HubPart.BROWSE) })
                     }
                     items(installed, key = { "i" + it.pkg }) { e ->
                         HubCard(
@@ -334,7 +334,7 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
                     }
                 }
                 HubPart.BROWSE -> {
-                    if (repos.isEmpty()) item("nobrowse") { HubEmpty(tr(R.string.add_a_repository_first_its_extensions, "Add a repository first; its extensions are listed here."), "Add a repository" to { nav.open(HubPart.REPOS) }) }
+                    if (repos.isEmpty()) item("nobrowse") { HubEmpty(tr(R.string.add_a_repository_first_its_extensions, "Add a repository first; its extensions are listed here."), tr(R.string.add_a_repository, "Add a repository") to { nav.open(HubPart.REPOS) }) }
                     else {
                         item("available") {
                             BrowseHeader(tr(R.string.available, "Available"), "${shown.size} in your ${repos.size} repositor${if (repos.size == 1) "y" else "ies"}", searchOpen, query,
@@ -519,32 +519,32 @@ private fun JsTab(nav: SourcesPageNav) {
                 HubPart.INSTALLED -> {
                     item("go") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SubPageLink("src_go_browse", tr(R.string.browse_sources, "Browse sources"), if (state.repos.isEmpty()) tr(R.string.add_a_repository_first, "Add a repository first") else "${available.count { it.isJs }} available") { nav.open(HubPart.BROWSE) }
+                            SubPageLink("src_go_browse", tr(R.string.browse_sources, "Browse sources"), if (state.repos.isEmpty()) tr(R.string.add_a_repository_first, "Add a repository first") else tr(R.string.hub_n_available, "%1\$s available", available.count { it.isJs }.toString())) { nav.open(HubPart.BROWSE) }
                             SubPageLink("src_go_repos", tr(R.string.repositories, "Repositories"), "${state.repos.size} added · Discover more") { nav.open(HubPart.REPOS) }
                         }
                     }
-                    item("inst") { SectionTitle(tr(R.string.installed, "Installed"), "${state.installed.size} sources") }
+                    item("inst") { SectionTitle(tr(R.string.installed, "Installed"), tr(R.string.sources, "%1\$s sources", state.installed.size.toString())) }
                     if (state.installed.isEmpty()) item("noinst") {
-                        HubEmpty(tr(R.string.nothing_installed_yet, "Nothing installed yet."), if (state.repos.isEmpty()) "Add a repository" to { nav.open(HubPart.REPOS) } else "Browse sources" to { nav.open(HubPart.BROWSE) })
+                        HubEmpty(tr(R.string.nothing_installed_yet, "Nothing installed yet."), if (state.repos.isEmpty()) tr(R.string.add_a_repository, "Add a repository") to { nav.open(HubPart.REPOS) } else tr(R.string.browse_sources, "Browse sources") to { nav.open(HubPart.BROWSE) })
                     }
                     items(state.installed, key = { "i" + it.id }) { e ->
-                        HubCard(e.name, "${e.kindLabel} · ${e.lang.uppercase()} · v${e.version}") {
+                        HubCard(e.name, "${jsKind(e.itemType)} · ${e.lang.uppercase()} · v${e.version}") {
                             IconButton(onClick = { scope.launch { withContext(Dispatchers.IO) { JsSources.uninstall(context, e.id) }; afterChange() } }) { Icon(Icons.Default.Delete, stringResource(R.string.uninstall), tint = TextSecondary) }
                         }
                     }
                 }
                 HubPart.BROWSE -> {
-                    if (state.repos.isEmpty()) item("nobrowse") { HubEmpty(tr(R.string.add_a_repository_first_its_sources, "Add a repository first; its sources are listed here."), "Add a repository" to { nav.open(HubPart.REPOS) }) }
+                    if (state.repos.isEmpty()) item("nobrowse") { HubEmpty(tr(R.string.add_a_repository_first_its_sources, "Add a repository first; its sources are listed here."), tr(R.string.add_a_repository, "Add a repository") to { nav.open(HubPart.REPOS) }) }
                     else {
                         item("avail") {
-                            BrowseHeader(tr(R.string.available, "Available"), "${shown.size} JavaScript sources", searchOpen, query,
+                            BrowseHeader(tr(R.string.available, "Available"), tr(R.string.hub_n_javascript_sources, "%1\$s JavaScript sources", shown.size.toString()), searchOpen, query,
                                 onSearch = { searchOpen = it; if (!it) query = "" }, onQuery = { query = it }, placeholder = tr(R.string.name_or_language, "Name or language")) { scope.launch { refresh() } }
                         }
                         if (shown.isEmpty() && !loading) note("noavail", if (query.isBlank()) tr(R.string.your_repositories_list_no_javascript_sources, "Your repositories list no JavaScript sources yet.") else tr(R.string.nothing_matches_2, "Nothing matches \"%1\$s\".", query))
                         items(shown.take(400), key = { "a" + it.id }) { e ->
                             val have = installedIds[e.id]
                             val upd = have != null && have.version != e.version
-                            HubCard(e.name, "${e.kindLabel} · ${e.lang.uppercase()} · v${e.version}" + if (e.nsfw) " · 18+" else "", badge = if (have != null && !upd) tr(R.string.installed, "Installed") else null) {
+                            HubCard(e.name, "${jsKind(e.itemType)} · ${e.lang.uppercase()} · v${e.version}" + if (e.nsfw) " · 18+" else "", badge = if (have != null && !upd) tr(R.string.installed, "Installed") else null) {
                                 if (have == null || upd) IconButton(onClick = {
                                     scope.launch {
                                         JsSources.install(context, e)
@@ -736,3 +736,8 @@ private fun ServerForm(kind: HomeServers.Kind, onDismiss: () -> Unit, onSaved: (
 }
 
 // endregion
+
+/** R28 item 39: a Mangayomi entry's kind in the app language (Manga, Anime / video, Novel). */
+private fun jsKind(itemType: Int): String = when (itemType) {
+    0 -> tr(R.string.manga, "Manga"); 1 -> tr(R.string.kind_anime_video, "Anime / video"); else -> tr(R.string.novel, "Novel")
+}

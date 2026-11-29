@@ -121,9 +121,8 @@ internal fun ScriptReposTab() {
         LazyColumn(Modifier.fillMaxSize().testTag("hub_scripts"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("hub_scripts"),
             contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item("repos") {
-                RepoHeader("Vega manifest.json links you trust", "hub_scripts", tr(R.string.add_a_script_repository, "Add a script repository"), tr(R.string.about_script_repositories, "About script repositories"),
-                    tr(R.string.vega_provider_repositories_run_in_a, "Vega provider repositories run in a sandboxed JavaScript engine: no access to your files, your apps or your home network, ") +
-                        "and each call is time-limited. Nuvio and SkyStream repositories are recognised but can't run in this version. " +
+                RepoHeader(tr(R.string.script_repos_subtitle, "Vega, Nuvio, SkyStream, Zangetsu, Hikari and Sora links you trust"), "hub_scripts", tr(R.string.add_a_script_repository, "Add a script repository"), tr(R.string.about_script_repositories, "About script repositories"),
+                    tr(R.string.script_repos_help_all, "Script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari and Sora) run in a sandboxed JavaScript engine: no access to your files, your apps or your home network, and each call is time-limited. Video sources join Home, search and Yumix; Sora manga modules open in the Manga reader and Sora novel modules in Novels. ") +
                         tr(R.string.streams_that_need_drm_keys_from, "Streams that need DRM keys from a provider are not played.")) { add = true }
             }
             if (state.repos.isEmpty()) item("norepo") {
@@ -134,9 +133,15 @@ internal fun ScriptReposTab() {
                     IconButton(onClick = { confirmRemove = r }) { Icon(Icons.Default.Delete, stringResource(R.string.remove_3, r.name), tint = TextSecondary) }
                 }
             }
-            item("inst") { SectionTitle(tr(R.string.installed, "Installed"), "${state.installed.size} sources") }
+            item("inst") { SectionTitle(tr(R.string.installed, "Installed"), tr(R.string.sources, "%1\$s sources", state.installed.size.toString())) }
             items(state.installed, key = { "i" + it.key }) { p ->
-                HubCard(p.name, "v${p.version}", badge = p.ecosystem.label, warning = problems[p.key]?.let { tr(R.string.not_loaded_2, "Not loaded: %1\$s", it) },
+                // R28 item 39: a Sora module says where it opens (video in Sources, manga in the reader, novel in Novels).
+                val where = if (p.ecosystem == dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.SORA) when (dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.kind(p)) {
+                    dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind.MANGA -> " · " + tr(R.string.manga, "Manga")
+                    dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind.NOVEL -> " · " + tr(R.string.novel, "Novel")
+                    else -> ""
+                } else ""
+                HubCard(p.name, "v${p.version}$where", badge = p.ecosystem.label, warning = problems[p.key]?.let { tr(R.string.not_loaded_2, "Not loaded: %1\$s", it) },
                     modifier = Modifier.testTag("script_installed")) {
                     IconButton(onClick = {
                         scope.launch { withContext(Dispatchers.IO) { EcosystemRegistry.uninstall(context, p.key) }; OnlineRepository.clearCaches() }
@@ -144,17 +149,17 @@ internal fun ScriptReposTab() {
                 }
             }
             if (state.repos.isNotEmpty()) {
-                item("avail") { SectionTitle(tr(R.string.available, "Available"), if (shown.size == available.size) "${available.size} providers" else "${shown.size} of ${available.size}", tr(R.string.refresh, "Refresh") to { scope.launch { refresh() } }) }
+                item("avail") { SectionTitle(tr(R.string.available, "Available"), if (shown.size == available.size) tr(R.string.script_n_providers, "%1\$s providers", available.size.toString()) else tr(R.string.script_n_of_m, "%1\$s of %2\$s", shown.size.toString(), available.size.toString()), tr(R.string.refresh, "Refresh") to { scope.launch { refresh() } }) }
                 items(shown.take(400), key = { (r, e) -> "a" + r.url + "|" + e.id }) { (r, e) ->
                     val have = installed[r.url to e.id]
                     val upd = have != null && have.version != e.version
                     HubCard(e.name, "${r.ecosystem.label} · v${e.version}" + (e.types.firstOrNull()?.let { " · $it" } ?: ""),
-                        badge = if (have != null && !upd) "Installed" else null, modifier = Modifier.testTag("script_available")) {
+                        badge = if (have != null && !upd) tr(R.string.installed, "Installed") else null, modifier = Modifier.testTag("script_available")) {
                         if (have == null || upd) IconButton(onClick = {
                             scope.launch {
                                 loading = true
                                 EcosystemRegistry.install(context, r, e)
-                                    .onSuccess { AppMessages.success(context, "${e.name} installed"); OnlineRepository.clearCaches() }
+                                    .onSuccess { AppMessages.success(context, tr(R.string.ua_installed, "%1\$s installed", e.name)); OnlineRepository.clearCaches() }
                                     .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
                                 loading = false
                             }
@@ -164,7 +169,7 @@ internal fun ScriptReposTab() {
             }
         }
     }
-    if (add) UrlDialog(tr(R.string.add_script_repository, "Add script repository"), "manifest.json link", "Vega provider repositories (manifest.json). Only add repositories you trust.", { add = false }) { url ->
+    if (add) UrlDialog(tr(R.string.add_script_repository, "Add script repository"), tr(R.string.script_repo_link, "Repository or module link"), tr(R.string.script_repo_dialog_desc, "Vega, Nuvio, SkyStream, Zangetsu or Hikari repositories and Sora modules. Only add links you trust."), { add = false }) { url ->
         add = false
         addRepo(url)
     }

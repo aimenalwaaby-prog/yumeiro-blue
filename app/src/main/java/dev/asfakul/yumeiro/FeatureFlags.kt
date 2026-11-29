@@ -211,6 +211,10 @@ object FeatureFlags {
         SCRIPTS_ZANGETSU("scripts_zangetsu", true),
         /** R28 item 19: Hikari `.hiki` extensions from a user-added repository run as normal sources. */
         SCRIPTS_HIKARI("scripts_hikari", true),
+        /** R28 item 39: Sora (Sulfur) modules: video ones run as normal sources, manga ones in the reader, novel ones in Novels. */
+        SCRIPTS_SORA("scripts_sora", true),
+        /** R28 item 39: Legado book sources (JSON rules) and Mangayomi novel sources read in Novels. */
+        NOVEL_FORMATS("novel_formats", true),
         /** F-05-N-ERR: a script error is reported as "Error: message" (then the stack), not a bare stack line. */
         SCRIPT_ERROR_MESSAGE("f05_script_error_message", true),
         /** NBUG10-IME: an extension's own window (e.g. a Cloudflare check) that opens while the user types is held behind a card instead of taking the keyboard. */

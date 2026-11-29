@@ -87,7 +87,7 @@ object SettingsCatalog {
             listOf("scan", "rescan", "media", "files", "folder", "local"),
             settings = listOf(tr(R.string.rescan_this_device, "Rescan this device"))),
 
-        SOURCES(Group.SOURCES, tr(R.string.as_sources, "Sources"), tr(R.string.aniyomi_mihon_stremio_script_repos_vega, "Aniyomi, Mihon, Stremio, script repos (Vega, Nuvio, SkyStream) and home servers"),
+        SOURCES(Group.SOURCES, tr(R.string.as_sources, "Sources"), tr(R.string.settings_sources_summary_all, "Aniyomi, Mihon, Stremio, script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari, Sora) and home servers"),
             listOf("extensions", "repo", "repository", "addon", "jellyfin", "plex", "emby", "dlna", "smb", "webdav", "mangayomi",
                 "script repos", "javascript", "cloudstream", "providers"), route = "sources"),
         SOURCE_STATUS(Group.SOURCES, tr(R.string.source_status, "Source status"), tr(R.string.see_which_installed_sources_respond_right, "See which installed sources respond right now"),
