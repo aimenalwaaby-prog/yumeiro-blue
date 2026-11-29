@@ -359,11 +359,11 @@ object FirstRun {
     fun tapVisible(rule: AndroidComposeTestRule<*, *>, tagIn: String, timeoutMs: Long = 30_000) {
         val tag = navTag(rule, tagIn)
         fun visible(): Int {
-            val roots = rule.onAllNodes(isRoot(), true).fetchSemanticsNodes()
-            val nodes = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes()
             // Bounds are read on the UI thread: a bounds read can compute a node's semantics configuration, and doing
             // that on the test thread made Compose throw "Detected multithreaded access to SnapshotStateObserver"
             // (run 46233082492, api36, GroupR28RedditDeviceTest a_).
+            val roots = rule.onAllNodes(isRoot(), true).fetchSemanticsNodes()
+            val nodes = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes()
             return rule.runOnUiThread {
                 val root = roots.maxByOrNull { it.size.height } ?: return@runOnUiThread -1
                 nodes.indexOfFirst { n ->

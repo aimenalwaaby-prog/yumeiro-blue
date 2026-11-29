@@ -60,6 +60,14 @@ class GroupSLocalizationTest {
         return (if (base.tag != l.tag) strings(folder(base.tag)) else emptyMap()) + strings(folder(l.tag))
     }
 
+    /** R28 item 24: the English base says it is English, so lint reads en-AU/CA/GB/US as overlays, not missing translations. */
+    @Test fun r28_24_englishBaseDeclaresItsLocale() {
+        for (f in listOf("strings.xml", "plurals.xml")) {
+            val head = File(res, "values/$f").readText().take(400)
+            assertTrue("values/$f lost tools:locale=\"en\"", head.contains("tools:locale=\"en\""))
+        }
+    }
+
     @Test fun f2_noResourceNameIsAJavaKeyword() {
         // aapt2 fails the whole build on these ("new is not a valid resource name"); keep the guard cheap and local.
         val keywords = ("abstract assert boolean break byte case catch char class const continue default do double else " +

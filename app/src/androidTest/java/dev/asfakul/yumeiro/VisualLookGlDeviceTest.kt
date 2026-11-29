@@ -120,9 +120,14 @@ class VisualLookGlDeviceTest {
                     val inEdge = lum(input(32, 30)) - lum(input(31, 30))
                     val outEdge = lum(row[32]) - lum(row[31])
                     assertTrue("Clarity keeps the edge ($outEdge vs $inEdge)", abs(outEdge) >= abs(inEdge) - 2)
+                    // No halo: the sharpened value is clamped to the local min/max ± 0.02, then the look's gentle tone
+                    // curve (mix(o, smoothstep, 0.18)) runs, so the limit is that curve at the clamp (run 46238104837:
+                    // 221 at the brightest grain, exactly tone(212/255 + 0.02)).
+                    fun tone(v: Double): Double { val o = v.coerceIn(0.0, 1.0); return o + 0.18 * (o * o * (3 - 2 * o) - o) }
+                    val lo = minOf(200 - grain, 40, 60 - grain, 40 - grain).coerceAtLeast(0); val hi = 212
+                    val loT = (tone(lo / 255.0 - 0.02) * 255).toInt() - 3; val hiT = (tone(hi / 255.0 + 0.02) * 255).toInt() + 3
                     for (y in 0 until size) for (x in 0 until size) for (c in 0..2) {
-                        val lo = minOf(200 - grain, 40, 60 - grain, 40 - grain).coerceAtLeast(0); val hi = 212
-                        assertTrue("Clarity halo at $x,$y ch$c: ${img[y][x][c]}", img[y][x][c] in (lo - 8)..(hi + 8))
+                        assertTrue("Clarity halo at $x,$y ch$c: ${img[y][x][c]} not in $loT..$hiT", img[y][x][c] in loT..hiT)
                     }
                     // The flat blue half stays flat.
                     for (x in listOf(44, 52, 60)) assertTrue("Clarity flat x=$x ${row[x].toList()}", (0..2).all { abs(row[x][it] - input(x, 30)[it]) <= 8 })

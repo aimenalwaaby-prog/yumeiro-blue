@@ -8,13 +8,11 @@ package dev.asfakul.yumeiro
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -185,9 +183,19 @@ class GroupR28RedditDeviceTest {
     }
 
     /** Scrolls the list until [tag] is composed; false when the list holds no such item. */
-    private fun scrollTo(tag: String): Boolean = runCatching {
-        rule.onAllNodesWithTag("reddit_list", true).onFirst().performScrollToNode(hasTestTag(tag)); rule.waitForIdle(); has(tag)
-    }.getOrDefault(false)
+    private fun scrollTo(tag: String): Boolean {
+        // Step through the list by index instead of performScrollToNode: that one matches the list's children on the
+        // test thread, which computes their semantics there, and Compose then threw "Detected multithreaded access to
+        // SnapshotStateObserver" on the main thread (runs 46233082492 and 46238104837, api36 and TV, this test a_).
+        if (has(tag)) return true
+        val list = rule.onAllNodesWithTag("reddit_list", true).onFirst()
+        for (i in 0 until 200) {
+            val moved = runCatching { list.performScrollToIndex(i); rule.waitForIdle(); true }.getOrDefault(false)
+            if (has(tag)) return true
+            if (!moved) return false // past the last item
+        }
+        return false
+    }
 
     /** TV is driven by the remote: its OK key is the click action (run 46220677305, tv-api34: a touch on Refresh did nothing). */
     private fun tap(tag: String) {
