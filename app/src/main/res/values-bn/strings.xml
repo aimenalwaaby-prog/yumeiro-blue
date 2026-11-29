@@ -4404,4 +4404,6 @@
     <string name="quick_picks">দ্রুত বাছাই</string>
     <string name="audio_only">শুধু অডিও</string>
     <string name="video_audio">ভিডিও + অডিও</string>
+    <string name="rising_artists">উঠতি শিল্পী</string>
+    <string name="smaller_channels">ছোট চ্যানেল</string>
 </resources>

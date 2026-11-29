@@ -4404,4 +4404,6 @@
     <string name="quick_picks">اختيارات سريعة</string>
     <string name="audio_only">صوت فقط</string>
     <string name="video_audio">فيديو + صوت</string>
+    <string name="rising_artists">فنانون صاعدون</string>
+    <string name="smaller_channels">قنوات أصغر</string>
 </resources>

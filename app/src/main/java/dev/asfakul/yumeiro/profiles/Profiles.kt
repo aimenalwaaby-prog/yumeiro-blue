@@ -16,7 +16,7 @@ import javax.crypto.spec.PBEKeySpec
 
 /**
  * PR-1 (ADR-041): local profiles, each with its own watch history and progress, My List and Favorites,
- * YouTube history, adult-content switch and private downloads. Settings, extensions and the local library
+ * YouTube history, account and topics (R28-33), adult-content switch and private downloads. Settings, extensions and the local library
  * are shared. The default profile ("0") reads the files from before profiles, so nothing moves on update;
  * every other profile keeps its files in `filesDir/profiles/<id>/` and its preferences in `<name>@p<id>`.
  *
@@ -251,6 +251,8 @@ object Profiles {
         File(root(context), id).deleteRecursively()
         SCOPED_PREFS.forEach { name -> runCatching { context.applicationContext.deleteSharedPreferences("$name@p$id") } }
         runCatching { dev.asfakul.yumeiro.intel.ai.AiSettings.forgetProfile(context, id) } // B21: its AI key
+        runCatching { dev.asfakul.yumeiro.youtube.YtAccount.forgetProfile(context, id) } // R28-33: its YouTube account
+        runCatching { ProfileWebView.forget(context, id) } // R28-33: its web sign-ins
         runCatching { ProfileScope.dropProfile(context, id) } // F-19-EXT: its own extensions / repositories go with it
         _all.value = _all.value.filterNot { it.id == id }
         if (_current.value == id) _current.value = DEFAULT
@@ -325,6 +327,7 @@ object Profiles {
         runCatching { dev.asfakul.yumeiro.online.download.PrivateDownloads.removeProfile(context, DEFAULT) }
         runCatching { ProfilePhotos.file(context, DEFAULT).delete() }
         runCatching { dev.asfakul.yumeiro.intel.ai.AiSettings.forgetProfile(context, DEFAULT) } // B21: its AI key
+        runCatching { dev.asfakul.yumeiro.youtube.YtAccount.forgetProfile(context, DEFAULT) } // R28-33: its YouTube account
         replace(context, DEFAULT) { it.copy(pinHash = null, salt = null, biometric = false, photo = 0L) }
         clearGuard(context, DEFAULT)
         return true
@@ -365,7 +368,7 @@ object Profiles {
     }
 
     /** B19: the default profile's own files that stay out of a backup made from another profile while it is locked. */
-    private val PRIVATE_PREFS = setOf("play_counts", "mt_player_music_prefs", "activity_log", "yt_history", "private_vault", "online", "search_recent", "yu_sites", "yu_sites_recent", "site_logins", "mt_streams", "live_tv", "episode_seen", "intel_ai")
+    private val PRIVATE_PREFS = setOf("play_counts", "mt_player_music_prefs", "activity_log", "yt_history", "private_vault", "online", "search_recent", "yu_sites", "yu_sites_recent", "site_logins", "mt_streams", "live_tv", "episode_seen", "intel_ai", "yt_account", "yt_topics")
 
     /** Preference files that are kept per profile (removed with the profile). */
     val SCOPED_PREFS = listOf(
@@ -379,6 +382,8 @@ object Profiles {
         "intel_ai",
         // B20 S6: the profile's subtitle translation language, style and engine.
         "sub_tl",
+        // R28-33: the profile's own YouTube account (mode, sign-in time; the cookie is a sealed secret) and topics.
+        "yt_account", "yt_topics",
     )
 
     internal fun root(context: Context) = File(context.applicationContext.filesDir, "profiles")

@@ -88,7 +88,10 @@ object YtMusicApi {
     internal fun savedKey(target: YmBrowse): String? {
         if (target.browseId != HOME && target.browseId != EXPLORE) return null
         val s = YtAccount.state.value
-        return "${target.browseId}|${target.params}|${s.signedIn}:${s.mode.name}"
+        // R28-33: each profile has its own account, so its saved Home is its own too (default profile: old key).
+        val profile = dev.asfakul.yumeiro.profiles.Profiles.currentFlow.value
+        val base = "${target.browseId}|${target.params}|${s.signedIn}:${s.mode.name}"
+        return if (profile == dev.asfakul.yumeiro.profiles.Profiles.DEFAULT) base else "p$profile|$base"
     }
 
     /** Test hook: what [post] saves for a live Home answer. */

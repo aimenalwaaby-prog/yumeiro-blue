@@ -4403,4 +4403,6 @@
     <string name="quick_picks">Quick picks</string>
     <string name="audio_only">Audio only</string>
     <string name="video_audio">Video + audio</string>
+    <string name="rising_artists">Rising artists</string>
+    <string name="smaller_channels">Smaller channels</string>
 </resources>
