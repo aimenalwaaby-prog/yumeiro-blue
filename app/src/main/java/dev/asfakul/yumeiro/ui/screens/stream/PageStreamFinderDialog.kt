@@ -663,7 +663,7 @@ fun PageStreamFinderDialog(
                     }
                 }
             }
-            override fun held(url: String) = popupHeld(url)
+            override fun held(url: String) { popupHeld(url) }
         })
         v.setOnLongClickListener { view ->
             val w = view as? WebView ?: return@setOnLongClickListener false
