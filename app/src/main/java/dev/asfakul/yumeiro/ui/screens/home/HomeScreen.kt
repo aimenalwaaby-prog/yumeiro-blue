@@ -950,7 +950,7 @@ private fun ContinueCard(
     val track = p.textPrimary.copy(alpha = 0.10f)
     val accent = p.accent
     Column(
-        modifier.clip(shape).background(tileFill()).border(1.dp, p.textPrimary.copy(alpha = 0.06f), shape)
+        modifier.yuEntrance("cont_$tag").clip(shape).background(tileFill()).border(1.dp, p.textPrimary.copy(alpha = 0.06f), shape)
             .clickable(onClick = onClick).a11yLabel(eyebrow, title, subtitle).testTag(tag).padding(10.dp),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.25f).clip(yuRound(14)).background(p.textPrimary.copy(alpha = 0.05f))) {
@@ -1314,7 +1314,7 @@ private fun SquareCard(
     onClick: () -> Unit, art: @Composable BoxScope.() -> Unit,
 ) {
     val p = LocalMtPalette.current
-    Column(Modifier.width(120.dp).clip(yuRound(14)).clickable(onClick = onClick).testTag(tag).padding(bottom = 10.dp)) {
+    Column(Modifier.width(120.dp).yuEntrance("sq_$tag").clip(yuRound(14)).clickable(onClick = onClick).testTag(tag).padding(bottom = 10.dp)) {
         Box(Modifier.size(120.dp).clip(yuRound(14)).background(p.textPrimary.copy(alpha = 0.06f))) {
             art()
             Box(
