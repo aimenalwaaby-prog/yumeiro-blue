@@ -188,8 +188,9 @@ class GroupR28BrowserAdsDeviceTest {
         check("link_not_followed", !asked("localhost/linked") || WebsiteTab.tab.value?.keep?.address?.endsWith("/cine") == true)
 
         // history: close the page; the button opens the list with the site in it.
+        // Same composition (a second setContent is not allowed): with no tab open the list comes back.
         inst.runOnMainSync { WebsiteTab.closeAll() }
-        show()
+        compose.waitForIdle()
         if (waitFor(10_000) { has("site_history") }) {
             compose.onAllNodesWithTag("site_history", true).onFirst().performClick()
             check("history_sheet", waitFor(8_000) { has("site_history_sheet") })

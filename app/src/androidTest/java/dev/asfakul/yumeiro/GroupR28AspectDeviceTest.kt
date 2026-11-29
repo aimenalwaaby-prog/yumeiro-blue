@@ -230,7 +230,8 @@ class GroupR28AspectDeviceTest {
         assertTrue("$label: Stretch covers the sides: $fill", fill.litW >= fill.boxW * 0.95)
         assertTrue("$label: Stretch differs from Crop (diff ${diff(crop, fill)})", diff(crop, fill) > 3.0)
         assertTrue("$label: 100% Original differs from Fit (diff ${diff(fit, orig)})", diff(fit, orig) > 3.0)
-        val sw = PlaybackSession.playerForTest?.videoSize?.width ?: 320
+        var sw = 320
+        inst.runOnMainSync { sw = PlaybackSession.playerForTest?.videoSize?.width?.takeIf { it > 0 } ?: 320 } // the player lives on main
         assertTrue("$label: 100% Original is the stream's own width ($sw px): $orig", abs(orig.litW - sw) <= maxOf(12, sw / 10))
     }
 

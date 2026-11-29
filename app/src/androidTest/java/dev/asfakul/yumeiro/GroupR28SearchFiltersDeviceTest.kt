@@ -62,6 +62,12 @@ class GroupR28SearchFiltersDeviceTest {
     private fun waitText(text: String, gone: Boolean = false, ms: Long = 20_000) =
         runCatching { rule.waitUntil(ms) { shows(text) != gone }; true }.getOrDefault(false)
     private fun top(text: String): Float = rule.onAllNodesWithText(text, substring = true, useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot.top
+    /** Reading order in the results grid: row first, then left to right (one row holds several cards). */
+    private fun before(a: String, b: String): Boolean {
+        fun at(t: String) = rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        val ra = at(a); val rb = at(b)
+        return if (kotlin.math.abs(ra.top - rb.top) < 8f) ra.left < rb.left else ra.top < rb.top
+    }
     private fun tap(tag: String) {
         runCatching { rule.onAllNodesWithTag(tag, true).onFirst().performScrollTo() }
         rule.waitForIdle(); FirstRun.tapVisible(rule, tag); rule.waitForIdle()
@@ -177,7 +183,7 @@ class GroupR28SearchFiltersDeviceTest {
         tap("sf_active_open"); assertTrue(waitTag("sf_sheet", 10_000))
         tap("sf_sort_az"); tap("sf_apply")
         rule.waitForIdle()
-        val ordered = runCatching { rule.waitUntil(10_000) { top("Yufilt Alpha Fresh") < top("Yufilt Beta New") }; true }.getOrDefault(false)
+        val ordered = runCatching { rule.waitUntil(10_000) { before("Yufilt Alpha Fresh", "Yufilt Beta New") }; true }.getOrDefault(false)
         FirstRun.shot("gr28filters_az")
         log("GR28_FILTERS az=$ordered")
         assertTrue("A–Z: Alpha before Beta", ordered)
