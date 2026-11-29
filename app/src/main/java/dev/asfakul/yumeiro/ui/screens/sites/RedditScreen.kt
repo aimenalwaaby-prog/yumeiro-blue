@@ -106,6 +106,9 @@ fun RedditScreen(onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
     var generation by remember { mutableStateOf(0) }
+    // A refresh is "settling" until its first page is in and the list is back at the top: while the kept key put the
+    // viewport near the end, auto-load fetched page two at once (runs 46246253828 / 46246256300: count=10 after refresh).
+    var settling by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
@@ -127,7 +130,7 @@ fun RedditScreen(onBack: () -> Unit) {
         if (loading && !reset) return
         val gen = if (reset) ++generation else generation
         if (reset) {
-            posts.clear(); after = null; end = false; error = null; note = null; revealed.clear()
+            posts.clear(); after = null; end = false; error = null; note = null; revealed.clear(); settling = true
         }
         loading = true
         val cursor = after
@@ -144,11 +147,18 @@ fun RedditScreen(onBack: () -> Unit) {
                 // A refresh or another subreddit starts at its first post. Done after the posts are in: the list keeps
                 // the first visible item by key, so a jump made while it held only the loading row was undone
                 // (runs 46192182028, 46193498663: refreshed list stayed at the bottom).
-                if (reset) runCatching { list.scrollToItem(0) }
                 after = pg.after
                 end = pg.after == null
+                if (reset) {
+                    runCatching { list.scrollToItem(0) }
+                    // Let one layout pass run at the top before auto-load may look at the viewport again.
+                    androidx.compose.runtime.withFrameNanos { }
+                    androidx.compose.runtime.withFrameNanos { }
+                    if (gen == generation) settling = false
+                }
                 if (pg.posts.isEmpty() && posts.isEmpty()) note = tr(R.string.reddit_empty, "No posts here to show.")
             }.onFailure { e ->
+                if (reset) settling = false
                 error = when ((e as? RedditFeed.Refused)?.code) {
                     403, 429 -> tr(R.string.reddit_refused, "Reddit refused this network for now (blocked or too many requests). Try again in a minute, or on another network.")
                     404 -> tr(R.string.reddit_no_sub, "There is no public subreddit r/%1\$s.", sub)
@@ -161,8 +171,8 @@ fun RedditScreen(onBack: () -> Unit) {
     LaunchedEffect(sub, sort, settings.showPinned, settings.mediaOnly, settings.range, adult) { load(reset = true) }
     LaunchedEffect(list, settings.autoLoad) {
         if (!settings.autoLoad) return@LaunchedEffect
-        snapshotFlow { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index to list.layoutInfo.totalItemsCount }
-            .collect { (last, total) -> if (!loading && !end && error == null && posts.isNotEmpty() && last != null && last >= total - 3) load(reset = false) }
+        snapshotFlow { Triple(list.layoutInfo.visibleItemsInfo.lastOrNull()?.index, list.layoutInfo.totalItemsCount, settling) }
+            .collect { (last, total, busy) -> if (!busy && !loading && !end && error == null && posts.isNotEmpty() && last != null && last >= total - 3) load(reset = false) }
     }
 
     fun openExternal(url: String) {

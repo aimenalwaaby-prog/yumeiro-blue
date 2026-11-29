@@ -43,6 +43,9 @@ class GroupR28AllSourcesDeviceTest {
     private lateinit var server: MockWebServer
     private lateinit var url: String
     private lateinit var nuvioUrl: String
+    private lateinit var soraUrl: String
+    private lateinit var legadoUrl: String
+    private lateinit var base: String
     private fun log(m: String) = Log.i("YuR28All", m)
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
     private fun wait(what: String, ms: Long = 30_000, ok: () -> Boolean) {
@@ -59,6 +62,41 @@ class GroupR28AllSourcesDeviceTest {
         function getVideoSources(u) { return [{ url: 'https://cdn.example/1.mp4', quality: '720p', container: 'mp4' }]; }
     """.trimIndent()
 
+    // Sora modules (SoraDev's documented functions). The sandbox only reaches public hosts, so the answers are static.
+    private val soraVideo = """
+        export async function searchResults(keyword) { return JSON.stringify([{ title: 'Sora Fixture Show', image: 'https://img.example/s.jpg', href: 'https://sora.example/show' }]); }
+        export async function extractDetails(url) { return JSON.stringify([{ description: 'A fixture', aliases: 'SFS', airdate: '2024' }]); }
+        export async function extractEpisodes(url) { return JSON.stringify([{ href: 'https://sora.example/ep2', number: 2 }, { href: 'https://sora.example/ep1', number: 1 }]); }
+        export async function extractStreamUrl(url) { return JSON.stringify({ streams: [{ title: 'HD', streamUrl: 'https://cdn.example/sora.m3u8', headers: { Referer: 'https://sora.example/' } }], subtitles: 'https://cdn.example/en.vtt' }); }
+    """.trimIndent()
+    private val soraManga = """
+        async function searchResults(keyword, page) { return JSON.stringify([{ title: 'Sora Fixture Manga', image: 'https://img.example/m.jpg', id: 'm1' }]); }
+        async function extractDetails(id) { return JSON.stringify({ description: 'Manga fixture', tags: ['Action'] }); }
+        async function extractChapters(id) { return JSON.stringify({ en: [['1', [{ id: 'c1', title: 'Start', chapter: 1 }]], ['2', [{ id: 'c2', chapter: 2 }]]] }); }
+        async function extractImages(id) { return JSON.stringify(['https://img.example/p1.jpg', 'https://img.example/p2.jpg']); }
+    """.trimIndent()
+    private val soraNovel = """
+        async function searchResults(keyword) { return JSON.stringify([{ title: 'Sora Fixture Novel', image: 'https://img.example/n.jpg', href: 'https://novel.example/n1' }]); }
+        async function extractDetails(url) { return JSON.stringify([{ description: 'Novel fixture', author: 'Ann' }]); }
+        async function extractChapters(url) { return JSON.stringify([{ title: 'Chapter 1', href: 'https://novel.example/n1/1', number: 1 }]); }
+        async function extractText(url) { return '<p>Sora novel text</p>'; }
+    """.trimIndent()
+
+    private fun legado(base: String) = """[{"bookSourceName":"Yu Legado Fixture","bookSourceUrl":"$base/legado","bookSourceGroup":"English","bookSourceType":0,
+        "searchUrl":"/legado/search?q={{key}}","exploreUrl":"Hot::/legado/hot",
+        "ruleSearch":{"bookList":"class.book","name":"tag.h3@text","author":"class.author@text","bookUrl":"tag.a@href","coverUrl":"tag.img@src"},
+        "ruleExplore":{"bookList":"class.book","name":"tag.h3@text","bookUrl":"tag.a@href"},
+        "ruleBookInfo":{"intro":"id.intro@text"},
+        "ruleToc":{"chapterList":"id.list@tag.li","chapterName":"tag.a@text","chapterUrl":"tag.a@href"},
+        "ruleContent":{"content":"id.content@html","replaceRegex":"##Ad line"}},
+        {"bookSourceName":"Needs JS","bookSourceUrl":"$base/js","searchUrl":"/s","ruleSearch":{"bookList":"class.b"},"ruleContent":{"content":"<js>result</js>"}}]"""
+
+    private val books = "<html><body><div class='book'><h3>Legado Fixture Book</h3><span class='author'>Ann</span><a href='/legado/book/1'>open</a><img src='/legado/c.jpg'></div></body></html>"
+    private val book = "<html><body><p id='intro'>A book served by the test</p><ul id='list'><li><a href='/legado/ch/1'>First chapter</a></li><li><a href='/legado/ch/2'>Second chapter</a></li></ul></body></html>"
+    private val chapter = "<html><body><div id='content'><p>Legado chapter text</p><p>Ad line</p></div></body></html>"
+
+    private fun ok(body: String, type: String = "text/html; charset=utf-8") = MockResponse.Builder().code(200).setHeader("Content-Type", type).body(body).build()
+
     @Before fun setUp() {
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
@@ -72,17 +110,35 @@ class GroupR28AllSourcesDeviceTest {
                         {"id":"yunuvio","name":"Yu Nuvio Fixture","version":"1.0.0","filename":"yunuvio.js","supportedTypes":["movie","tv"],"enabled":true}]}""").build()
                 "/nuvio/yunuvio.js" -> MockResponse.Builder().code(200).body(
                     "module.exports = { getStreams: async function (id, t) { return [{ name: 'Yu Nuvio', url: 'https://cdn.example/' + id + '.mp4' }]; } };").build()
+                "/sora/modules.json" -> ok("""{"name":"Yu Sora Modules","modules":[
+                    {"sourceName":"Yu Sora Video","iconUrl":"","version":"1.0.0","language":"English","baseUrl":"https://sora.example/","searchBaseUrl":"https://sora.example/s?q=%s","scriptUrl":"video.js","asyncJS":true,"type":"anime"},
+                    {"sourceName":"Yu Sora Manga","version":"1.0.0","language":"English","baseUrl":"https://sora.example/","scriptUrl":"manga.js","asyncJS":true,"type":"manga"},
+                    {"sourceName":"Yu Sora Novel","version":"1.0.0","language":"English","baseUrl":"https://novel.example/","scriptUrl":"novel.js","asyncJS":true,"type":"novel"}]}""", "application/json")
+                "/sora/video.js" -> ok(soraVideo, "application/javascript")
+                "/sora/manga.js" -> ok(soraManga, "application/javascript")
+                "/sora/novel.js" -> ok(soraNovel, "application/javascript")
+                "/legado/sources.json" -> ok(legado(base), "application/json")
+                "/legado/search", "/legado/hot" -> ok(books)
+                "/legado/book/1" -> ok(book)
+                "/legado/ch/1", "/legado/ch/2" -> ok(chapter)
                 else -> MockResponse.Builder().code(404).body("not here").build()
             }
         }
         server.start()
         url = "http://${server.hostName}:${server.port}/all/index.json"
         nuvioUrl = "http://${server.hostName}:${server.port}/nuvio/manifest.json"
+        base = "http://${server.hostName}:${server.port}"
+        soraUrl = "$base/sora/modules.json"
+        legadoUrl = "$base/legado/sources.json"
         FirstRun.dismissPrompts(rule)
     }
 
     @After fun tearDown() {
-        for (u in listOf(url, nuvioUrl)) {
+        runCatching { runBlocking {
+            dev.asfakul.yumeiro.sources.novel.NovelSources.state.value.installed.filter { it.url == legadoUrl }.forEach { dev.asfakul.yumeiro.sources.novel.NovelSources.uninstall(ctx, it.id) }
+            dev.asfakul.yumeiro.sources.novel.NovelSources.removeRepo(ctx, legadoUrl)
+        } }
+        for (u in listOf(url, nuvioUrl, soraUrl)) {
             runCatching { EcosystemRegistry.state.value.installed.filter { it.repoUrl == u }.forEach { EcosystemRegistry.uninstall(ctx, it.key) } }
             runCatching { EcosystemRegistry.removeRepo(ctx, u) }
         }
@@ -142,5 +198,89 @@ class GroupR28AllSourcesDeviceTest {
         assertTrue("$name has a page to browse in Yumix", api.hasMainPage && api.mainPage.isNotEmpty())
         pickInSheet(name, "Nuvio")
         log("GR28_ALL_RESULT_b PASS $name")
+    }
+
+    private fun installSora(): List<EcosystemRegistry.Installed> = runBlocking {
+        assertTrue("sora modules added", EcosystemRegistry.addRepo(ctx, soraUrl).isSuccess)
+        val avail = EcosystemRegistry.available(ctx).filter { it.first.url == soraUrl }
+        log("sora available ${avail.map { it.second.name }}")
+        assertTrue("three Sora modules listed: ${avail.map { it.second.name }}", avail.size == 3)
+        avail.map { (r, e) -> EcosystemRegistry.install(ctx, r, e).getOrThrow() }
+    }
+
+    /** R28 item 39: a Sora video module is a Yumix source (chip "Sora") that searches, opens and plays through the module. */
+    @Test fun c_soraVideoModuleIsASourceAndPlays() {
+        installSora()
+        wait("the Sora video module in the Yumix source list", 60_000) {
+            ExtensionManager.feedProviders(OnlineSettings.adult.value, OnlineSettings.adultPrivate.value).any { it.name.startsWith("Yu Sora Video") }
+        }
+        val api = SourceHub.providers().first { it.name.startsWith("Yu Sora Video") }
+        assertTrue("manga / novel modules are not video sources", SourceHub.providers().none { it.name.startsWith("Yu Sora Manga") || it.name.startsWith("Yu Sora Novel") })
+        val links = runBlocking {
+            val hit = api.search("Sora Fixture").orEmpty()
+            log("sora search ${hit.map { it.name + " " + it.url }}")
+            assertTrue("the module's search answer is listed", hit.any { it.name == "Sora Fixture Show" })
+            val load = api.load(hit.first { it.name == "Sora Fixture Show" }.url) as com.lagradost.cloudstream3.TvSeriesLoadResponse
+            assertTrue("episodes in order: ${load.episodes.map { it.episode }}", load.episodes.map { it.episode } == listOf(1, 2))
+            assertTrue("details read: ${load.plot}", load.plot?.contains("A fixture") == true)
+            val out = mutableListOf<com.lagradost.cloudstream3.utils.ExtractorLink>(); val subs = mutableListOf<String>()
+            api.loadLinks(load.episodes.first().data, false, { subs += it.url }, { out += it })
+            log("sora links ${out.map { it.url + " " + it.headers }} subs=$subs")
+            assertTrue("the subtitle is passed on", subs.contains("https://cdn.example/en.vtt"))
+            out
+        }
+        assertTrue("the module's stream with its headers", links.any { it.url == "https://cdn.example/sora.m3u8" && it.headers["Referer"] == "https://sora.example/" })
+        pickInSheet(api.name, "Sora")
+        log("GR28_ALL_RESULT_c PASS ${api.name}")
+    }
+
+    /** R28 item 39: Sora manga modules join the Manga reader's sources; novel modules join Novels (managed in Sources). */
+    @Test fun d_soraMangaAndNovelModulesJoinTheReaders() {
+        installSora()
+        wait("the Sora manga module among manga sources", 30_000) { SourceHub.mangaProviders().any { it.name == "Yu Sora Manga" } }
+        val m = SourceHub.mangaProviders().first { it.name == "Yu Sora Manga" }
+        runBlocking {
+            val hit = m.search("x", 1).items
+            assertTrue("manga search: ${hit.map { it.title }}", hit.any { it.title == "Sora Fixture Manga" })
+            val ch = m.chapters(hit.first().url)
+            assertTrue("chapters newest first: ${ch.map { it.name }}", ch.size == 2)
+            assertTrue("pages", m.pages(ch.last().url).size == 2)
+        }
+        val ns = dev.asfakul.yumeiro.sources.novel.NovelSources
+        wait("the Sora novel module among novel sources", 30_000) { ns.state.value.installed.any { it.name == "Yu Sora Novel" } }
+        val p = ns.state.value.installed.first { it.name == "Yu Sora Novel" }
+        assertTrue("owned by Sources: ${p.owner}", p.owner != null)
+        runBlocking {
+            val hit = ns.search(ctx, p.id, "x")
+            assertTrue("novel search: ${hit.map { it.name }}", hit.any { it.name == "Sora Fixture Novel" })
+            val ch = ns.chapterPage(ctx, p.id, hit.first().path, 1)
+            assertTrue("novel chapters: ${ch.map { it.name }}", ch.map { it.name } == listOf("Chapter 1"))
+            assertTrue("chapter text", ns.chapterHtml(ctx, p.id, ch.first().path).contains("Sora novel text"))
+        }
+        log("GR28_ALL_RESULT_d PASS")
+    }
+
+    /** R28 item 39: a Legado book source list is added in Novels: the runnable source installs, browses, searches and reads; a JavaScript one is left out. */
+    @Test fun e_legadoBookSourceReads() {
+        val ns = dev.asfakul.yumeiro.sources.novel.NovelSources
+        runBlocking {
+            assertTrue("legado list added", ns.addRepo(ctx, legadoUrl).isSuccess)
+            val avail = ns.available(ctx).filter { it.url == legadoUrl }
+            log("legado available ${avail.map { it.name + " " + it.format }}")
+            assertTrue("only the runnable source is offered: ${avail.map { it.name }}", avail.map { it.name } == listOf("Yu Legado Fixture"))
+            ns.install(ctx, avail.single()).getOrThrow()
+            val id = avail.single().id
+            val pop = ns.popular(ctx, id, 1)
+            assertTrue("explore page: ${pop.map { it.name }}", pop.any { it.name == "Legado Fixture Book" })
+            val hit = ns.search(ctx, id, "fixture")
+            assertTrue("search: ${hit.map { it.name }}", hit.any { it.name == "Legado Fixture Book" })
+            val d = ns.details(ctx, id, hit.first().path)
+            log("legado details ${d.summary} chapters=${d.chapters.map { it.name }}")
+            val ch = d.chapters.ifEmpty { ns.chapterPage(ctx, id, hit.first().path, 1) }
+            assertTrue("chapters: ${ch.map { it.name }}", ch.map { it.name } == listOf("First chapter", "Second chapter"))
+            val html = ns.chapterHtml(ctx, id, ch.first().path)
+            assertTrue("chapter text without the ad line: $html", html.contains("Legado chapter text") && !html.contains("Ad line"))
+        }
+        log("GR28_ALL_RESULT_e PASS")
     }
 }
