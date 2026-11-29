@@ -4226,7 +4226,7 @@
     <string name="waiting_for_to_hand_out_a">%1$s push thikana deoyar opekshay. Emon theke gele ekbar %2$s khulun</string>
     <string name="only_the_javascript_sources_in_a">Ripojitrir shudhu JavaScript source-gulo byobhar hoy; Dart sources bad jay.</string>
     <string name="only_add_repositories_from_people_you_2">Shudhu bishbost manusher ripojitri jog korun. Extension apnar phone kod chalay.</string>
-    <string name="episodes_are_marked_as_watched_after" formatted="false">Ekti episode-er pray 85% dekhar por seti dekha hoyechhe bole chihnit hoy.</string>
+    <string name="episodes_are_marked_as_watched_after" formatted="false">Ekti episoder pray 85% dekhar por seti dekha hoyechhe bole chihnit hoy.</string>
     <string name="your_password_goes_to_kitsu_once_2">Apnar password ekbari Kitsu-te jay. Shudhu sain-in token encrypted kore rakha hoy.</string>
     <string name="pick_a_song">Ekti gan bachhun</string>
     <string name="music_bar">Miujik bar</string>
@@ -4455,4 +4455,25 @@
     <string name="push_no_schedule">%1$s-er madhyome jukt, kintu ei server oyek-ap nirdharon korte pare na. Ntfy byobhar korun (ntfy.sh ba nijer server)</string>
     <string name="lyrics_synced_prefix">"Singk kora · "</string>
     <string name="nothing_on_device_matches_long">Ei device \"%1$s\"-er sathe kichhu meleni. Ei box apnar gan o video-te khoje; online khujote Videos ba Music khule YouTube ba Yumix bechhe nin.</string>
+    <string name="look_default">Default</string>
+    <string name="look_default_detail">Chhobi jemon achhe, kono luk chhara</string>
+    <string name="look_clarity">Sposhtota</string>
+    <string name="look_clarity_detail">Halo chharai aro tikshn khutinati o porishkar kinara</string>
+    <string name="look_noir">Noya</string>
+    <string name="look_noir_detail">Sada-kalo, gobhir contrast, kone norom adhar</string>
+    <string name="look_neon">Niyon</string>
+    <string name="look_neon_detail">Ujjbol rong ar jholomle hailait</string>
+    <string name="look_vhs">VHS</string>
+    <string name="look_vhs_detail">Kyaset teper luk: rong chhorano, halka noyej ar sore jaoya tracking lain</string>
+    <string name="look_crt">CRT</string>
+    <string name="look_crt_detail">Purono tibhi: scanline, phosphor mask ar norom abha</string>
+    <string name="look_pixel">Pixel</string>
+    <string name="look_pixel_detail">Bor pixel ar kom rong, thik 8-bit gemer moto</string>
+    <string name="look_pixel_label">Pixel · %1$s px</string>
+    <string name="look_off_for_this_video">Ei video-te bhijyuyal preset bondh (ekhane somorthit noy)</string>
+    <string name="visual_presets_v2">Bhijyuyal preset (V2)</string>
+    <string name="look_waits_until_cool">Device thanda hoya poryont opeksha korbe; totokshon chhobi jemon achhe temoni thakbe</string>
+    <string name="look_replaces_restore">Anime4K restore bodle eti chole, tai chhobi dubar sharp hoy na</string>
+    <string name="pixel_size">Pixel-er akar</string>
+    <string name="look_px">%1$s px</string>
     </resources>

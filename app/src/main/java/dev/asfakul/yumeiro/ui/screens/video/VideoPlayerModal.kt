@@ -85,6 +85,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -369,7 +370,13 @@ private fun VideoPlayerModalContent(
     var isEnded by remember(video.id) { mutableStateOf(false) }
     var autoNextCountdown by remember(video.id) { mutableIntStateOf(-1) }
     var autoNextCancelled by remember(video.id) { mutableStateOf(false) }
-    var showResumePill by remember(video.id) { mutableStateOf(video.playbackPositionMs > 5000L) }
+    // R28 item 35: the resume notice is shown once per open at a resume point and leaves by itself after
+    // ResumeNotice.SHOW_MS on screen. Its deadline lives outside the composition, so a recomposition, a new
+    // player state or the window coming back from floating can't bring it back or keep it up.
+    val resumeKey = remember(video.id, video.playbackPositionMs) { ResumeNotice.key(video.id.toString(), video.playbackPositionMs) }
+    var showResumePill by remember(resumeKey) { mutableStateOf(video.playbackPositionMs > 5000L && ResumeNotice.mayShow(resumeKey)) }
+    // Closing the player ends this open: the next open of the same video shows the notice again.
+    DisposableEffect(resumeKey) { onDispose { ResumeNotice.forget(resumeKey) } }
 
     // Dialog sheets
 
@@ -757,7 +764,7 @@ private fun VideoPlayerModalContent(
         val step = dev.asfakul.yumeiro.player.RecoveryRouter.route(
             dev.asfakul.yumeiro.player.RecoveryRouter.Input(
                 facts = facts,
-                gpuEffectFailed = error.errorCode == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSING_FAILED && dev.asfakul.yumeiro.player.VideoPrefs.anime4k.value,
+                gpuEffectFailed = error.errorCode == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSING_FAILED && (dev.asfakul.yumeiro.player.VideoPrefs.anime4k.value || dev.asfakul.yumeiro.player.PictureChain.lastHadLook),
                 networkStream = isNetworkStream,
                 online = dev.asfakul.yumeiro.network.Connectivity.online.value,
                 canRefresh = dev.asfakul.yumeiro.stream.StreamRefreshers.find(originalRequest) != null,
@@ -779,7 +786,11 @@ private fun VideoPlayerModalContent(
                 // refuses the shader): play without it instead of failing.
                 runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(exoPlayer, emptyList()) }
                 if (dev.asfakul.yumeiro.player.VideoRotation.gpuDegrees != 0) { dev.asfakul.yumeiro.player.VideoRotation.gpuDegrees = 0; chrome.rotation = 0 }
-                showToast(tr(R.string.anime4k_is_off_for_this_video, "Anime4K is off for this video (not supported here)"))
+                showToast(
+                    if (dev.asfakul.yumeiro.player.PictureChain.lastHadLook) tr(R.string.look_off_for_this_video, "The visual preset is off for this video (not supported here)")
+                    else tr(R.string.anime4k_is_off_for_this_video, "Anime4K is off for this video (not supported here)")
+                )
+                dev.asfakul.yumeiro.player.PictureChain.lastHadLook = false
                 exoPlayer.prepare(); exoPlayer.playWhenReady = true
                 return
             }
@@ -1631,7 +1642,7 @@ private fun VideoPlayerModalContent(
 
     // Video finished: keep the controls visible and count down to the next video of the queue.
     val currentOnNextVideo by rememberUpdatedState(onNextVideo)
-    LaunchedEffect(isEnded) { if (isEnded) { isControlsVisible = true; showResumePill = false } }
+    LaunchedEffect(isEnded) { if (isEnded) { isControlsVisible = true; showResumePill = false; ResumeNotice.dismiss(resumeKey) } }
     LaunchedEffect(isEnded, nextVideo?.id, autoNextCancelled, autoNextOn) {
         if (isEnded && nextVideo != null && !autoNextCancelled && autoNextOn) {
             for (sec in 3 downTo 1) {
@@ -1653,11 +1664,12 @@ private fun VideoPlayerModalContent(
         exoPlayer.play()
     }
 
-    // Dismiss Resume Pill after 6 seconds
-    LaunchedEffect(showResumePill) {
-        if (showResumePill) {
-            delay(6000L)
-            showResumePill = false
+    // Dismiss the resume notice ResumeNotice.SHOW_MS after it first showed (checked against the clock, not a
+    // single delay that a restarted effect would push back).
+    LaunchedEffect(resumeKey, showResumePill) {
+        while (showResumePill) {
+            if (ResumeNotice.expired(resumeKey)) { showResumePill = false; break }
+            delay(250L)
         }
     }
 
@@ -2351,6 +2363,7 @@ private fun VideoPlayerModalContent(
         // Resume notice: centered, fully opaque, drawn above the controls overlay and lifted
         // over the seek bar while controls are visible so nothing overlaps or dims it.
         if (showResumePill && !isScreenLocked && !hideChrome) {
+            SideEffect { ResumeNotice.markShown(resumeKey) }
             val pillBottom by androidx.compose.animation.core.animateDpAsState(
                 if (isControlsVisible) 132.dp else 40.dp, label = "resumePillLift"
             )
@@ -2359,10 +2372,10 @@ private fun VideoPlayerModalContent(
                 onRestart = {
                     exoPlayer.seekTo(0L)
                     currentPositionMs = 0L
-                    showResumePill = false
+                    showResumePill = false; ResumeNotice.dismiss(resumeKey)
                     showToast(tr(R.string.restarted_from_beginning, "Restarted from beginning"))
                 },
-                onDismiss = { showResumePill = false },
+                onDismiss = { showResumePill = false; ResumeNotice.dismiss(resumeKey) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
@@ -2880,4 +2893,31 @@ internal fun usesSurfaceRenderer(): Boolean = when (dev.asfakul.yumeiro.player.V
     dev.asfakul.yumeiro.player.VideoPrefs.Renderer.SURFACE -> true
     dev.asfakul.yumeiro.player.VideoPrefs.Renderer.TEXTURE -> false
     dev.asfakul.yumeiro.player.VideoPrefs.Renderer.AUTO -> dev.asfakul.yumeiro.Edition.isTv
+}
+
+
+/**
+ * R28 item 35: when the resume notice ("Resumed at … · Start over") first showed for a video at a resume point,
+ * so it leaves [SHOW_MS] later whatever recomposes, and once gone it does not come back for that open.
+ * Pure timing → unit-tested ([now] is injectable).
+ */
+internal object ResumeNotice {
+    const val SHOW_MS = 6_000L
+    private val shownAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val done = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    @Volatile var now: () -> Long = { android.os.SystemClock.uptimeMillis() }
+
+    fun key(videoId: String, positionMs: Long) = "$videoId@${positionMs / 1000}"
+    fun mayShow(key: String): Boolean = key !in done
+    /** The player for this open is gone. */
+    fun forget(key: String) { shownAt.remove(key); done.remove(key) }
+    fun markShown(key: String) { shownAt.putIfAbsent(key, now()) }
+    /** True once the notice has been up for [SHOW_MS]; it is then recorded as done. */
+    fun expired(key: String): Boolean {
+        val at = shownAt[key] ?: return false
+        if (now() - at < SHOW_MS) return false
+        dismiss(key); return true
+    }
+    fun dismiss(key: String) { shownAt.remove(key); done[key] = now() }
+    @androidx.annotation.VisibleForTesting internal fun resetForTests() { shownAt.clear(); done.clear(); now = { android.os.SystemClock.uptimeMillis() } }
 }

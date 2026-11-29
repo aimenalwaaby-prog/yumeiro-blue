@@ -75,8 +75,13 @@ object StreamMediaFactory {
     fun setEffects(player: ExoPlayer, effects: List<androidx.media3.common.Effect>) {
         effectSets.incrementAndGet()
         if (effects.isNotEmpty()) withEffects += player
+        lastEffects = effects
         player.setVideoEffects(effects)
     }
+
+    /** The effect list set last (device tests read which passes the chain built). */
+    @Volatile var lastEffects: List<androidx.media3.common.Effect> = emptyList()
+        private set
 
     fun usedEffects(player: ExoPlayer): Boolean = player in withEffects
 

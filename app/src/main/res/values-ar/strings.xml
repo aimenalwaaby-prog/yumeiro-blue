@@ -4455,4 +4455,25 @@
     <string name="push_no_schedule">متصل عبر %1$s، لكن هذا الخادم لا يستطيع جدولة التنبيهات. استخدم ntfy ‏(ntfy.sh أو خادمك الخاص)</string>
     <string name="lyrics_synced_prefix">"متزامنة · "</string>
     <string name="nothing_on_device_matches_long">لا يوجد على هذا الجهاز ما يطابق \"%1$s\". يبحث هذا المربع في أغانيك ومقاطع الفيديو لديك؛ للبحث عبر الإنترنت افتح Videos أو Music واختر YouTube أو Yumix.</string>
+    <string name="look_default">الافتراضي</string>
+    <string name="look_default_detail">الصورة كما هي، بلا أي مظهر</string>
+    <string name="look_clarity">الوضوح</string>
+    <string name="look_clarity_detail">تفاصيل أوضح وحواف أنقى بلا هالات</string>
+    <string name="look_noir">نوار</string>
+    <string name="look_noir_detail">أبيض وأسود، تباين عميق، وتعتيم خفيف للأطراف</string>
+    <string name="look_neon">نيون</string>
+    <string name="look_neon_detail">ألوان زاهية مع إضاءات متوهجة</string>
+    <string name="look_vhs">VHS</string>
+    <string name="look_vhs_detail">مظهر شريط الفيديو: تسرّب الألوان وتشويش خفيف وخط تتبّع متحرك</string>
+    <string name="look_crt">CRT</string>
+    <string name="look_crt_detail">تلفاز قديم: خطوط مسح وقناع فوسفوري وتوهج خفيف</string>
+    <string name="look_pixel">بكسل</string>
+    <string name="look_pixel_detail">بكسلات كبيرة وألوان أقل، مثل ألعاب 8 بت</string>
+    <string name="look_pixel_label">بكسل · %1$s px</string>
+    <string name="look_off_for_this_video">النمط المرئي متوقف لهذا الفيديو (غير مدعوم هنا)</string>
+    <string name="visual_presets_v2">الأنماط المرئية (V2)</string>
+    <string name="look_waits_until_cool">ينتظر حتى يبرد الجهاز؛ وتبقى الصورة كما هي حتى ذلك الحين</string>
+    <string name="look_replaces_restore">يُستخدم بدلًا من تمرير الاستعادة في Anime4K، فلا تُحدَّد الصورة مرتين</string>
+    <string name="pixel_size">حجم البكسل</string>
+    <string name="look_px">%1$s px</string>
 </resources>

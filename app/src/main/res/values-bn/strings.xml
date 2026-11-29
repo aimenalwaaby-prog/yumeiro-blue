@@ -4455,4 +4455,25 @@
     <string name="push_no_schedule">%1$s-এর মাধ্যমে যুক্ত, কিন্তু এই সার্ভার ওয়েক-আপ নির্ধারণ করতে পারে না। ntfy ব্যবহার করুন (ntfy.sh বা নিজের সার্ভার)</string>
     <string name="lyrics_synced_prefix">"সিঙ্ক করা · "</string>
     <string name="nothing_on_device_matches_long">এই ডিভাইসে \"%1$s\"-এর সাথে কিছু মেলেনি। এই বক্স আপনার গান ও ভিডিওতে খোঁজে; অনলাইনে খুঁজতে Videos বা Music খুলে YouTube বা Yumix বেছে নিন।</string>
+    <string name="look_default">ডিফল্ট</string>
+    <string name="look_default_detail">ছবি যেমন আছে, কোনো লুক ছাড়া</string>
+    <string name="look_clarity">স্পষ্টতা</string>
+    <string name="look_clarity_detail">হ্যালো ছাড়াই আরও তীক্ষ্ণ খুঁটিনাটি ও পরিষ্কার কিনারা</string>
+    <string name="look_noir">নোয়া</string>
+    <string name="look_noir_detail">সাদা-কালো, গভীর কনট্রাস্ট, কোণে নরম আঁধার</string>
+    <string name="look_neon">নিয়ন</string>
+    <string name="look_neon_detail">উজ্জ্বল রং আর ঝলমলে হাইলাইট</string>
+    <string name="look_vhs">VHS</string>
+    <string name="look_vhs_detail">ক্যাসেট টেপের লুক: রং ছড়ানো, হালকা নয়েজ আর সরে যাওয়া ট্র্যাকিং লাইন</string>
+    <string name="look_crt">CRT</string>
+    <string name="look_crt_detail">পুরোনো টিভি: স্ক্যানলাইন, ফসফর মাস্ক আর নরম আভা</string>
+    <string name="look_pixel">পিক্সেল</string>
+    <string name="look_pixel_detail">বড় পিক্সেল আর কম রং, ঠিক ৮-বিট গেমের মতো</string>
+    <string name="look_pixel_label">পিক্সেল · %1$s px</string>
+    <string name="look_off_for_this_video">এই ভিডিওতে ভিজ্যুয়াল প্রিসেট বন্ধ (এখানে সমর্থিত নয়)</string>
+    <string name="visual_presets_v2">ভিজ্যুয়াল প্রিসেট (V2)</string>
+    <string name="look_waits_until_cool">ডিভাইস ঠান্ডা হওয়া পর্যন্ত অপেক্ষা করবে; ততক্ষণ ছবি যেমন আছে তেমনই থাকবে</string>
+    <string name="look_replaces_restore">Anime4K রিস্টোরের বদলে এটি চলে, তাই ছবি দুবার শার্প হয় না</string>
+    <string name="pixel_size">পিক্সেলের আকার</string>
+    <string name="look_px">%1$s px</string>
 </resources>

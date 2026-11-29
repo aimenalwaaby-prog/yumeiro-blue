@@ -37,4 +37,7 @@
     <string name="your_collection_overview_playlists_favourites_an">Your collection overview, playlists, favorites and history</string>
     <string name="optimised">Optimized</string>
     <string name="find_manga_that_matches_my_favourite">Find manga that matches my favorite anime</string>
+    <string name="look_neon_detail">Vivid colors with glowing highlights</string>
+    <string name="look_vhs_detail">Tape look: color bleed, light noise and a drifting tracking line</string>
+    <string name="look_pixel_detail">Big pixels and fewer colors, like an 8-bit game</string>
 </resources>

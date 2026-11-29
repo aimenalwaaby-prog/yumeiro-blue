@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+<resources>
     <string name="app_name">Yumeiro</string>
     <string name="widget_name">Continue watching</string>
     <string name="widget_description">Jump back into the last thing you watched</string>
@@ -4118,7 +4118,6 @@
     <string name="size">Size</string>
     <string name="stretch">Stretch</string>
     <string name="stretches_the_video_picture_to_touch">Stretches the video picture to touch all display borders</string>
-    <string name="t_100_original">100% Original</string>
     <string name="mono">Mono</string>
     <string name="stereo">Stereo</string>
     <string name="stereo_2_0">Stereo (2.0)</string>
@@ -4225,7 +4224,6 @@
     <string name="waiting_for_to_hand_out_a">Waiting for %1$s to hand out a push address. Open %2$s once if this stays</string>
     <string name="only_the_javascript_sources_in_a">Only the JavaScript sources in a repository are used; Dart ones are skipped.</string>
     <string name="only_add_repositories_from_people_you_2">Only add repositories from people you trust. Extensions run code on your phone.</string>
-    <string name="episodes_are_marked_as_watched_after">Episodes are marked as watched after about 85% of an episode.</string>
     <string name="your_password_goes_to_kitsu_once_2">Your password goes to Kitsu once. Only the sign-in token is kept, encrypted.</string>
     <string name="pick_a_song">Pick a song</string>
     <string name="music_bar">Music bar</string>
@@ -4454,4 +4452,25 @@
     <string name="push_no_schedule">Connected through %1$s, but this server can\'t schedule wake-ups. Use ntfy (ntfy.sh or your own server)</string>
     <string name="lyrics_synced_prefix">"Synced · "</string>
     <string name="nothing_on_device_matches_long">Nothing on this device matches \"%1$s\". This box searches your songs and videos; to search online, open Videos or Music and pick YouTube or Yumix.</string>
+    <string name="look_default">Default</string>
+    <string name="look_default_detail">The picture as it is, no look applied</string>
+    <string name="look_clarity">Clarity</string>
+    <string name="look_clarity_detail">Sharper detail and crisper edges without halos</string>
+    <string name="look_noir">Noir</string>
+    <string name="look_noir_detail">Black and white, deep contrast, a soft vignette</string>
+    <string name="look_neon">Neon</string>
+    <string name="look_neon_detail">Vivid colours with glowing highlights</string>
+    <string name="look_vhs">VHS</string>
+    <string name="look_vhs_detail">Tape look: colour bleed, light noise and a drifting tracking line</string>
+    <string name="look_crt">CRT</string>
+    <string name="look_crt_detail">Old TV: scanlines, a phosphor mask and a soft glow</string>
+    <string name="look_pixel">Pixel</string>
+    <string name="look_pixel_detail">Big pixels and fewer colours, like an 8-bit game</string>
+    <string name="look_pixel_label">Pixel · %1$s px</string>
+    <string name="look_off_for_this_video">The visual preset is off for this video (not supported here)</string>
+    <string name="visual_presets_v2">Visual presets (V2)</string>
+    <string name="look_waits_until_cool">Waits until the device cools down; the picture stays as it is until then</string>
+    <string name="look_replaces_restore">Used instead of the Anime4K restore pass, so the picture is not sharpened twice</string>
+    <string name="pixel_size">Pixel size</string>
+    <string name="look_px">%1$s px</string>
 </resources>

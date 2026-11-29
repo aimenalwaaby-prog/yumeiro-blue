@@ -172,18 +172,26 @@ void main() {
 object PictureChain {
     /** Whether the last built list had the grade pass (so the sheet knows when a rebuild is needed). */
     @Volatile var lastHadGrade = false
+    /** Whether the last built list had a visual look pass (a GPU failure then drops it like Anime4K). */
+    @Volatile var lastHadLook = false
     fun effects(anime4k: Boolean, hdr: Boolean, previewing: Boolean = false, withAnime4k: Boolean = true): List<androidx.media3.common.Effect> {
         val heat = HeatGuard.level.value
         val p = PictureLook.profileFor(PictureLook.title.value)
         PictureLook.live.tuning = p.tuning.clamped()
         PictureLook.live.grade = PictureLook.resolve(p, heat)
         // HDR: nothing here is applied, so HDR colour and highlights stay exactly as mastered.
-        if (hdr) { lastHadGrade = false; return emptyList() }
+        if (hdr) { lastHadGrade = false; lastHadLook = false; return emptyList() }
         return buildList {
-            if (withAnime4k && anime4k && HeatGuard.allowGpuUpscale(heat)) {
+            // R28 item 34: the V2 visual look (Noir, Neon, VHS, CRT, Pixel, Clarity) sits between restore and grade;
+            // looks that replace the restore pass drop it (VisualLook.plan), so two sharpen passes never stack.
+            val look = if (withAnime4k) VisualLook.look.value else VisualLook.Look.DEFAULT
+            val plan = VisualLook.plan(look, withAnime4k && anime4k && HeatGuard.allowGpuUpscale(heat), heat)
+            if (plan.restore) {
                 val n = PictureLook.allowedIterations(p.tuning.iterations, VideoPrefs.gpuTier.value, heat)
                 repeat(n) { add(Anime4kV2.currentEffect()) }
             }
+            if (plan.look) add(VisualLook.Effect(look, VisualLook.pixel.value))
+            lastHadLook = plan.look
             val grade = !PictureLook.live.grade.neutral || previewing
             lastHadGrade = grade
             if (grade) add(PictureGrade())
