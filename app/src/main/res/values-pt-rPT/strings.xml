@@ -149,4 +149,24 @@
     <string name="battery_background_usage_limits_remove_yumeiro">Bateria → Limites de utilização em segundo plano: remova o Yumeiro de Aplicações em suspensão e Aplicações em suspensão profunda</string>
     <string name="app_launch_turn_off_manage_automatically">Abertura de aplicações: desative Gerir automaticamente para o Yumeiro</string>
     <string name="in_the_box_that_opens_allow">Na janela que se abre, permita Início automático, Início secundário e Executar em segundo plano</string>
+    <string name="lp_search">Pesquisar idiomas ou países</string>
+    <string name="lp_languages">Idiomas</string>
+    <string name="lp_by_country">Por país</string>
+    <string name="lp_no_match">Nenhum idioma corresponde a “%1$s”</string>
+    <string name="lp_search_country">Pesquisar países</string>
+    <string name="lp_all_languages">Todos os idiomas</string>
+    <string name="lp_more_languages">Mais idiomas…</string>
+    <string name="st_translate_into">Traduzir para</string>
+    <string name="st_needs_ai">O tradutor do dispositivo não tem %1$s. Adicione uma chave gratuita do Yumeiro AI nas Definições para traduzir para esse idioma</string>
+    <string name="sf_language">Idioma das legendas</string>
+    <string name="sf_language_short">Idioma</string>
+    <string name="sf_country">País</string>
+    <string name="sf_country_languages">Idiomas de %1$s</string>
+    <string name="sf_any_country">Qualquer país</string>
+    <string name="sf_site">Site</string>
+    <string name="sf_all_sites">Todos os sites</string>
+    <string name="sf_hide_hi">Ocultar para pessoas com deficiência auditiva</string>
+    <string name="sf_hide_machine">Ocultar tradução automática</string>
+    <string name="sf_shown">%1$d de %2$d legendas</string>
+    <string name="sf_machine">tradução automática</string>
 </resources>

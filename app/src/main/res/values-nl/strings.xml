@@ -1342,7 +1342,7 @@
     <string name="waiting_for_the_sites_timer">Wachten op de timer van de site</string>
     <string name="opening_the_real_link">De echte link openen</string>
     <string name="tap_on_the_page_to_continue">Tik op “%1$s” op de pagina om door te gaan</string>
-    <string name="opening_the_real_link_step">Echte link openen · Stap </string>
+    <string name="opening_the_real_link_step">"Echte link openen · Stap "</string>
     <string name="verified_yumeiro_reuses_this_pass_until">Geverifieerd. Yumeiro hergebruikt deze toegang tot de site er opnieuw om vraagt.</string>
     <string name="waiting_for_you_to_tap_the">Wachten tot je de controle op de site aanklikt.</string>
     <string name="you_closed_the_check_it_wont">Je hebt de controle gesloten. Deze opent niet automatisch voor %1$s.</string>
@@ -1353,7 +1353,7 @@
     <string name="s_firewall_refused_this_source_so">De firewall van %1$s weigerde deze bron, dus Yumeiro heeft deze overgeslagen. Het uitschakelen van een VPN of aangepaste DNS kan helpen.</string>
     <string name="type_channel_or_a_t_me">Typ @kanaal of een t.me-link. Websites horen op de pagina Websites.</string>
     <string name="thats_a_telegram_channel_add_it">Dat is een Telegram-kanaal. Voeg het toe op de Telegram-pagina.</string>
-    <string name="thats_a_private_chat_or_invite">Dat is een privéchat of uitnodigingslink. Alleen leden kunnen dit zien, dus het opent alleen in je eigen </string>
+    <string name="thats_a_private_chat_or_invite">"Dat is een privéchat of uitnodigingslink. Alleen leden kunnen dit zien, dus het opent alleen in je eigen "</string>
     <string name="that_doesnt_look_like_a_web">Dat lijkt niet op een webadres</string>
     <string name="a_website_copy_needs_a_web">Een websitekopie heeft een webadres nodig</string>
     <string name="this_page_makes_the_file_itself">Deze pagina maakt het bestand zelf aan, dus het kan hier niet worden opgeslagen. Open de pagina in je browser om het op te slaan.</string>
@@ -1730,7 +1730,7 @@
     <string name="install_or_turn_on_an_extension">Installeer of activeer eerst een extensie.</string>
     <string name="couldnt_search">%1$s kon niet zoeken</string>
     <string name="no_results_for">Geen resultaten voor “%1$s”</string>
-    <string name="couldnt_search_2">Zoeken mislukt: </string>
+    <string name="couldnt_search_2">"Zoeken mislukt: "</string>
     <string name="nothing_came_back_from_this_extension">Deze extensie gaf geen resultaten</string>
     <string name="no_extensions_yet">Nog geen extensies</string>
     <string name="all_extensions_off">Alle extensies uit</string>
@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">Vertaling mislukt. Controleer het taalpakket in de Manga-vertaalinstellingen.</string>
     <string name="titles_on_home">%1$s titels op Home</string>
     <string name="search_returned_nothing">Zoekopdracht leverde niets op</string>
-    <string name="yumeiro_source_status">Yumeiro bronstatus — </string>
+    <string name="yumeiro_source_status">"Yumeiro bronstatus — "</string>
     <string name="source_type_status_time_details">| Bron | Type | Status | Tijd | Details |</string>
     <string name="source_status">Bronstatus</string>
     <string name="no_sources_installed_yet">Nog geen bronnen geïnstalleerd</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">Productie</string>
     <string name="dt_network">Netwerk</string>
     <string name="dt_studio">Studio</string>
+    <string name="lp_search">Talen of landen zoeken</string>
+    <string name="lp_languages">Talen</string>
+    <string name="lp_by_country">Per land</string>
+    <string name="lp_no_match">Geen taal komt overeen met ‘%1$s’</string>
+    <string name="lp_search_country">Landen zoeken</string>
+    <string name="lp_all_languages">Alle talen</string>
+    <string name="lp_more_languages">Meer talen…</string>
+    <string name="st_translate_into">Vertalen naar</string>
+    <string name="st_needs_ai">De vertaler op het apparaat heeft geen %1$s. Voeg in Instellingen een gratis Yumeiro AI-sleutel toe om naar deze taal te vertalen</string>
+    <string name="sf_language">Ondertiteltaal</string>
+    <string name="sf_language_short">Taal</string>
+    <string name="sf_country">Land</string>
+    <string name="sf_country_languages">Talen van %1$s</string>
+    <string name="sf_any_country">Elk land</string>
+    <string name="sf_site">Site</string>
+    <string name="sf_all_sites">Alle sites</string>
+    <string name="sf_hide_hi">Verberg voor doven en slechthorenden</string>
+    <string name="sf_hide_machine">Verberg machinevertaling</string>
+    <string name="sf_shown">%1$d van %2$d ondertitels</string>
+    <string name="sf_machine">machinevertaling</string>
 </resources>

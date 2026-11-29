@@ -76,7 +76,11 @@ fun OnlineSettingsCard(part: OnlinePart) {
 
     // B19: the SubDL key is checked with SubDL before it's saved (same form as the Tracking page).
     if (edit == "subdl") SubDlKeyDialog(onDismiss = { edit = null }) { edit = null }
-    edit?.takeIf { it != "subdl" }?.let { which ->
+    // R28 item 51: the default subtitle language is picked from every language (search or by country), not typed as a code.
+    if (edit == "lang") dev.asfakul.yumeiro.ui.components.LanguagePickerDialog(
+        title = tr(R.string.subtitle_search_language, "Subtitle search language"), selected = lang, onDismiss = { edit = null },
+    ) { code -> OnlineSettings.setSubtitleLang(context, code); edit = null }
+    edit?.takeIf { it != "subdl" && it != "lang" }?.let { which ->
         var text by remember(which) { mutableStateOf(when (which) { "os" -> osKey; "subdl" -> subdlKey; "subsource" -> subsourceKey; else -> lang }) }
         TsukiDialog(
             onDismissRequest = { edit = null },
@@ -127,7 +131,7 @@ fun OnlineSettingsCard(part: OnlinePart) {
                 if (skip) SettingsToggleRow(tr(R.string.skip_automatically, "Skip automatically"), if (auto) tr(R.string.jumps_past_them_by_itself_same, "Jumps past them by itself (same as Skip intros in the player)") else tr(R.string.shows_a_skip_button_instead, "Shows a Skip button instead"), auto, { OnlineSettings.setAutoSkip(context, it) }, "setting_auto_skip")
             }
             OnlinePart.SUBTITLES -> {
-                ValueRow(tr(R.string.subtitle_search_language, "Subtitle search language"), lang.uppercase()) { edit = "lang" }
+                ValueRow(tr(R.string.subtitle_search_language, "Subtitle search language"), dev.asfakul.yumeiro.l10n.WorldLanguages.name(lang), "setting_subtitle_lang") { edit = "lang" }
                 Text(stringResource(R.string.subtitle_sites_all_free_use_any), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                 ValueRow(tr(R.string.opensubtitles_api_key, "OpenSubtitles API key"), when { osKey.isNotBlank() -> tr(R.string.your_key, "Your key"); dev.asfakul.yumeiro.online.subtitles.OpenSubtitles.builtIn -> tr(R.string.built_in, "Built-in"); else -> tr(R.string.not_set, "Not set") }) { edit = "os" }
                 ValueRow(tr(R.string.subdl_api_key_title, "SubDL API key"), if (subdlKey.isBlank()) tr(R.string.not_set, "Not set") else dev.asfakul.yumeiro.online.subtitles.SubDL.account() ?: tr(R.string.set, "Set")) { edit = "subdl" }
@@ -138,8 +142,8 @@ fun OnlineSettingsCard(part: OnlinePart) {
 }
 
 @Composable
-private fun ValueRow(title: String, value: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun ValueRow(title: String, value: String, tag: String? = null, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, color = TextPrimary, fontSize = 15.sp)
             Text(value, color = TextTertiary, fontSize = 12.sp)

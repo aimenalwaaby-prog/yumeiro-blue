@@ -75,4 +75,24 @@
     <string name="episodes_are_out">Les épisodes %1$s à %2$s sont maintenant disponibles</string>
     <string name="you_can_pin_up_to_playlists">Vous pouvez épingler jusqu\'à %1$s listes de lecture</string>
     <string name="dub">Doublage · %1$s</string>
+    <string name="lp_search">Rechercher des langues ou des pays</string>
+    <string name="lp_languages">Langues</string>
+    <string name="lp_by_country">Par pays</string>
+    <string name="lp_no_match">Aucune langue ne correspond à « %1$s »</string>
+    <string name="lp_search_country">Rechercher des pays</string>
+    <string name="lp_all_languages">Toutes les langues</string>
+    <string name="lp_more_languages">Plus de langues…</string>
+    <string name="st_translate_into">Traduire en</string>
+    <string name="st_needs_ai">Le traducteur de l\'appareil ne prend pas en charge : %1$s. Ajoutez une clé Yumeiro AI gratuite dans les Paramètres pour traduire dans cette langue</string>
+    <string name="sf_language">Langue des sous-titres</string>
+    <string name="sf_language_short">Langue</string>
+    <string name="sf_country">Pays</string>
+    <string name="sf_country_languages">Langues : %1$s</string>
+    <string name="sf_any_country">Tous les pays</string>
+    <string name="sf_site">Site</string>
+    <string name="sf_all_sites">Tous les sites</string>
+    <string name="sf_hide_hi">Masquer les sous-titres pour malentendants</string>
+    <string name="sf_hide_machine">Masquer la traduction automatique</string>
+    <string name="sf_shown">%1$d sous-titres sur %2$d</string>
+    <string name="sf_machine">traduction automatique</string>
 </resources>

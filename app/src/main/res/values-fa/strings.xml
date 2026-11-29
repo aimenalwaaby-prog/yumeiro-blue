@@ -1730,7 +1730,7 @@
     <string name="install_or_turn_on_an_extension">ابتدا یک افزونه نصب یا روشن کنید.</string>
     <string name="couldnt_search">%1$s نتوانست جستجو کند</string>
     <string name="no_results_for">هیچ نتیجه‌ای برای \"%1$s\" یافت نشد</string>
-    <string name="couldnt_search_2">جستجو انجام نشد: </string>
+    <string name="couldnt_search_2">"جستجو انجام نشد: "</string>
     <string name="nothing_came_back_from_this_extension">هیچ نتیجه‌ای از این افزونه بازنگشت</string>
     <string name="no_extensions_yet">هنوز افزونه‌ای وجود ندارد</string>
     <string name="all_extensions_off">همه افزونه‌ها خاموش هستند</string>
@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">ترجمه انجام نشد. بسته زبان را در تنظیمات ترجمه مانگا بررسی کنید.</string>
     <string name="titles_on_home">%1$s عنوان در خانه</string>
     <string name="search_returned_nothing">جستجو نتیجه‌ای نداشت</string>
-    <string name="yumeiro_source_status">وضعیت منبع Yumeiro — </string>
+    <string name="yumeiro_source_status">"وضعیت منبع Yumeiro — "</string>
     <string name="source_type_status_time_details">| منبع | نوع | وضعیت | زمان | جزئیات |</string>
     <string name="source_status">وضعیت منبع</string>
     <string name="no_sources_installed_yet">هنوز منبعی نصب نشده است</string>
@@ -2770,7 +2770,7 @@
     <string name="backups_on_this_phone">فایل‌های پشتیبان روی این گوشی</string>
     <string name="tap_one_to_see_whats_inside">روی یکی ضربه بزنید تا محتویات آن را ببینید و بازیابی کنید</string>
     <string name="automatic_backups">پشتیبان‌گیری خودکار</string>
-    <string name="last_one">آخرین مورد: </string>
+    <string name="last_one">"آخرین مورد: "</string>
     <string name="back_up_automatically">پشتیبان‌گیری خودکار</string>
     <string name="only_when_something_changed_while_the">فقط در صورت تغییر داده‌ها، زمانی که گوشی بیکار است</string>
     <string name="saved_pages_and_cache">صفحات ذخیره‌شده و حافظه پنهان</string>
@@ -2941,7 +2941,7 @@
     <string name="free_and_optional_uses_the_open">رایگان و اختیاری. از برنامه متن‌باز ntfy به جای سرویس‌های Google استفاده می‌کند. بهترین گزینه اگر هشدارها دیر می‌رسند</string>
     <string name="reliable_alerts_are_off">هشدارهای مطمئن خاموش هستند</string>
     <string name="connected_via">متصل از طریق %1$s</string>
-    <string name="last_wake_up">آخرین بیداری: </string>
+    <string name="last_wake_up">"آخرین بیداری: "</string>
     <string name="send_test">ارسال تست</string>
     <string name="sends_one_wake_up_through_the">یک بیداری از طریق سرور اعلان ارسال می‌کند. زمان آخرین بیداری در عرض چند ثانیه به‌روز می‌شود</string>
     <string name="downloads_library">دانلودها و کتابخانه</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">تولید</string>
     <string name="dt_network">شبکه</string>
     <string name="dt_studio">استودیو</string>
+    <string name="lp_search">جستجوی زبان‌ها یا کشورها</string>
+    <string name="lp_languages">زبان‌ها</string>
+    <string name="lp_by_country">بر اساس کشور</string>
+    <string name="lp_no_match">هیچ زبانی با «%1$s» مطابقت ندارد</string>
+    <string name="lp_search_country">جستجوی کشورها</string>
+    <string name="lp_all_languages">همه زبان‌ها</string>
+    <string name="lp_more_languages">زبان‌های بیشتر…</string>
+    <string name="st_translate_into">ترجمه به</string>
+    <string name="st_needs_ai">مترجم داخلی دستگاه %1$s را ندارد. برای ترجمه به این زبان، یک کلید رایگان Yumeiro AI در تنظیمات اضافه کنید</string>
+    <string name="sf_language">زبان زیرنویس</string>
+    <string name="sf_language_short">زبان</string>
+    <string name="sf_country">کشور</string>
+    <string name="sf_country_languages">زبان‌های %1$s</string>
+    <string name="sf_any_country">هر کشوری</string>
+    <string name="sf_site">سایت</string>
+    <string name="sf_all_sites">همه سایت‌ها</string>
+    <string name="sf_hide_hi">پنهان کردن زیرنویس ناشنوایان</string>
+    <string name="sf_hide_machine">پنهان کردن ترجمه ماشینی</string>
+    <string name="sf_shown">%1$d از %2$d زیرنویس</string>
+    <string name="sf_machine">ترجمه ماشینی</string>
 </resources>

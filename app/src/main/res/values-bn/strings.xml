@@ -4714,4 +4714,24 @@
     <string name="dt_production">প্রোডাকশন</string>
     <string name="dt_network">নেটওয়ার্ক</string>
     <string name="dt_studio">স্টুডিও</string>
+    <string name="lp_search">ভাষা বা দেশ খুঁজুন</string>
+    <string name="lp_languages">ভাষা</string>
+    <string name="lp_by_country">দেশ অনুযায়ী</string>
+    <string name="lp_no_match">“%1$s”-এর সাথে কোনো ভাষা মেলেনি</string>
+    <string name="lp_search_country">দেশ খুঁজুন</string>
+    <string name="lp_all_languages">সব ভাষা</string>
+    <string name="lp_more_languages">আরও ভাষা…</string>
+    <string name="st_translate_into">অনুবাদ করুন</string>
+    <string name="st_needs_ai">ডিভাইসের অনুবাদকে %1$s নেই। এই ভাষায় অনুবাদ করতে সেটিংসে একটি বিনামূল্যের Yumeiro AI কী যোগ করুন</string>
+    <string name="sf_language">সাবটাইটেলের ভাষা</string>
+    <string name="sf_language_short">ভাষা</string>
+    <string name="sf_country">দেশ</string>
+    <string name="sf_country_languages">%1$s-এর ভাষা</string>
+    <string name="sf_any_country">যেকোনো দেশ</string>
+    <string name="sf_site">সাইট</string>
+    <string name="sf_all_sites">সব সাইট</string>
+    <string name="sf_hide_hi">শ্রবণপ্রতিবন্ধীদের সাবটাইটেল লুকান</string>
+    <string name="sf_hide_machine">মেশিন-অনুবাদ লুকান</string>
+    <string name="sf_shown">%2$d-এর মধ্যে %1$dটি সাবটাইটেল</string>
+    <string name="sf_machine">মেশিন-অনুবাদ</string>
 </resources>

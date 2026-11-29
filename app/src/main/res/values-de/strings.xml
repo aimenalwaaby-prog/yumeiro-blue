@@ -2941,7 +2941,7 @@
     <string name="free_and_optional_uses_the_open">Kostenlos und optional. Verwendet die Open-Source-App ntfy anstelle von Google-Diensten. Am besten, wenn Benachrichtigungen zu spät ankommen</string>
     <string name="reliable_alerts_are_off">Zuverlässige Benachrichtigungen sind aus</string>
     <string name="connected_via">Verbunden über %1$s</string>
-    <string name="last_wake_up">Letztes Aufwachen: </string>
+    <string name="last_wake_up">"Letztes Aufwachen: "</string>
     <string name="send_test">Test senden</string>
     <string name="sends_one_wake_up_through_the">Sendet ein Aufwachsignal über den Push-Server. Die Zeit des letzten Aufwachens aktualisiert sich innerhalb von Sekunden</string>
     <string name="downloads_library">Downloads &amp; Mediathek</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">Produktion</string>
     <string name="dt_network">Sender</string>
     <string name="dt_studio">Studio</string>
+    <string name="lp_search">Sprachen oder Länder suchen</string>
+    <string name="lp_languages">Sprachen</string>
+    <string name="lp_by_country">Nach Land</string>
+    <string name="lp_no_match">Keine Sprache entspricht „%1$s“</string>
+    <string name="lp_search_country">Länder suchen</string>
+    <string name="lp_all_languages">Alle Sprachen</string>
+    <string name="lp_more_languages">Weitere Sprachen…</string>
+    <string name="st_translate_into">Übersetzen in</string>
+    <string name="st_needs_ai">Der lokale Übersetzer unterstützt %1$s nicht. Füge in den Einstellungen einen kostenlosen Yumeiro AI-Key hinzu, um dorthin zu übersetzen</string>
+    <string name="sf_language">Untertitelsprache</string>
+    <string name="sf_language_short">Sprache</string>
+    <string name="sf_country">Land</string>
+    <string name="sf_country_languages">Sprachen in %1$s</string>
+    <string name="sf_any_country">Beliebiges Land</string>
+    <string name="sf_site">Website</string>
+    <string name="sf_all_sites">Alle Websites</string>
+    <string name="sf_hide_hi">Für Gehörlose ausblenden</string>
+    <string name="sf_hide_machine">Automatisch übersetzte ausblenden</string>
+    <string name="sf_shown">%1$d von %2$d Untertiteln</string>
+    <string name="sf_machine">automatisch übersetzt</string>
 </resources>

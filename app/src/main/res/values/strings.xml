@@ -4713,4 +4713,25 @@
     <string name="dt_production">Production</string>
     <string name="dt_network">Network</string>
     <string name="dt_studio">Studio</string>
+    <!-- R28 item 51: language and country pickers, subtitle search filters -->
+    <string name="lp_search">Search languages or countries</string>
+    <string name="lp_languages">Languages</string>
+    <string name="lp_by_country">By country</string>
+    <string name="lp_no_match">No language matches “%1$s”</string>
+    <string name="lp_search_country">Search countries</string>
+    <string name="lp_all_languages">All languages</string>
+    <string name="lp_more_languages">More languages…</string>
+    <string name="st_translate_into">Translate into</string>
+    <string name="st_needs_ai">The on-device translator has no %1$s. Add a free Yumeiro AI key in Settings to translate into it</string>
+    <string name="sf_language">Subtitle language</string>
+    <string name="sf_language_short">Language</string>
+    <string name="sf_country">Country</string>
+    <string name="sf_country_languages">Languages of %1$s</string>
+    <string name="sf_any_country">Any country</string>
+    <string name="sf_site">Site</string>
+    <string name="sf_all_sites">All sites</string>
+    <string name="sf_hide_hi">Hide hearing-impaired</string>
+    <string name="sf_hide_machine">Hide machine-translated</string>
+    <string name="sf_shown">%1$d of %2$d subtitles</string>
+    <string name="sf_machine">machine-translated</string>
 </resources>

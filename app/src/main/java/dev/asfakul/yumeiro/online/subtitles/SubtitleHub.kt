@@ -61,45 +61,88 @@ internal object SubtitleNet {
 }
 
 /**
- * Searches every subtitle site the user has a free key for (OpenSubtitles.com, SubDL, SubSource)
- * at once and merges the results. One site failing (bad key, limit reached) never hides the others.
+ * Searches the keyless subtitle sites (OpenSubtitles v3, SubtitleCat) and every site the user has a free
+ * key for (OpenSubtitles.com, SubDL, SubSource) at once and merges the results. One site failing (bad key, limit reached) never hides the others.
  */
 object SubtitleHub {
     data class Outcome(val hits: List<SubtitleHit>, val errors: Map<String, String>, val providers: List<String>)
 
+    /** Sites that need the user's free key; only those with a key are searched. */
     fun configured(): List<String> = buildList {
         if (OpenSubtitles.available()) add("OpenSubtitles")
         if (SubDL.available()) add(SubDL.NAME)
         if (SubSource.available()) add(SubSource.NAME)
     }
 
+    /** R28 item 51: every site searched now: the keyless ones always, the keyed ones when set up. */
+    fun all(): List<String> = FreeSubtitles.NAMES + configured()
+
+    /** Pass as `language` to get every language the sites have. */
+    const val ALL_LANGUAGES = "all"
+
+    /** No site may hold the list up longer than this; a slow site is reported, the rest still show. */
+    private const val SITE_TIMEOUT_MS = 12_000L
+
+    /**
+     * Searches every site at once. [language] is a Yumeiro code or [ALL_LANGUAGES]; keyed sites that need one
+     * language get [fallbackLanguage] for an all-languages search. Without an IMDb id the title is looked up
+     * on IMDb first (keyless sites search by id).
+     */
     suspend fun search(client: OkHttpClient, title: String, imdbId: String?, season: Int?, episode: Int?, language: String,
-                       tmdbId: Int? = null, year: Int? = null): Outcome = coroutineScope {
-        val providers = configured()
+                       tmdbId: Int? = null, year: Int? = null, fallbackLanguage: String = "en"): Outcome = coroutineScope {
+        val everyLang = language.equals(ALL_LANGUAGES, ignoreCase = true) || language.isBlank()
+        val keyedLang = if (everyLang) fallbackLanguage else language
+        val providers = all()
+        val imdb = async(Dispatchers.IO) {
+            imdbId?.takeIf { it.startsWith("tt") } ?: runCatching { FreeSubtitles.imdbFor(client, title, year, season != null) }.getOrNull()
+        }
         val jobs = providers.map { p ->
             async(Dispatchers.IO) {
                 p to runCatching {
-                    when (p) {
-                        SubDL.NAME -> SubDL.search(client, title, imdbId, season, episode, language, tmdbId, year)
-                        SubSource.NAME -> SubSource.search(client, title, imdbId, season, episode, language)
-                        else -> OpenSubtitles.search(client, title, imdbId, season, episode, language).map {
-                            SubtitleHit("OpenSubtitles", it.fileId.toString(), SubtitleLanguages.normalize(it.language), it.release,
-                                it.downloads, it.hearingImpaired)
+                    kotlinx.coroutines.withTimeoutOrNull(SITE_TIMEOUT_MS) {
+                        when (p) {
+                            FreeSubtitles.OS_V3 -> FreeSubtitles.searchOsV3(client, imdb.await(), season, episode)
+                            FreeSubtitles.SUBTITLECAT -> FreeSubtitles.searchCat(client, title, season, episode)
+                            SubDL.NAME -> SubDL.search(client, title, imdbId, season, episode, keyedLang, tmdbId, year)
+                            SubSource.NAME -> SubSource.search(client, title, imdbId, season, episode, keyedLang)
+                            else -> OpenSubtitles.search(client, title, imdbId, season, episode, keyedLang).map {
+                                SubtitleHit("OpenSubtitles", it.fileId.toString(), SubtitleLanguages.normalize(it.language), it.release,
+                                    it.downloads, it.hearingImpaired)
+                            }
                         }
-                    }
-                }
+                    } ?: throw IllegalStateException("took too long")
+                }.map { hits -> if (everyLang) hits else hits.filter { sameLanguage(it.language, language) } }
             }
         }.awaitAll()
+        // A keyless site that simply has nothing is not an error; failures and time-outs are.
         val errors = jobs.mapNotNull { (p, r) -> r.exceptionOrNull()?.let { p to (it.message ?: "search failed") } }.toMap()
-        Outcome(merge(jobs.map { it.second.getOrDefault(emptyList()) }), errors, providers)
+        Outcome(merge(jobs.map { it.second.getOrDefault(emptyList()) }, if (everyLang) 400 else 150), errors, providers)
+    }
+
+    /**
+     * R28 item 51: the subtitle list's filters. [languages] keeps those languages (a country's), [site] one site,
+     * [hideHi] / [hideMachine] drop hearing-impaired and machine-translated files. People's subtitles come before
+     * machine translations; the merge order stays otherwise.
+     */
+    fun filter(hits: List<SubtitleHit>, languages: Set<String>?, site: String?, hideHi: Boolean, hideMachine: Boolean): List<SubtitleHit> =
+        hits.filter { h ->
+            (languages == null || dev.asfakul.yumeiro.l10n.WorldLanguages.canonical(h.language) in languages || h.language in languages) &&
+                (site == null || h.provider == site) && !(hideHi && h.hearingImpaired) && !(hideMachine && h.machine)
+        }.sortedBy { it.machine }
+
+    /** "pt" matches "pt" only; "pt-br" matches "pt-br"; everything else by its base code. */
+    internal fun sameLanguage(a: String, b: String): Boolean {
+        val x = dev.asfakul.yumeiro.l10n.WorldLanguages.canonical(a)
+        val y = dev.asfakul.yumeiro.l10n.WorldLanguages.canonical(b)
+        return x == y
     }
 
     /** Interleaves the sites' lists (best of each first) so no single site floods the top. */
-    internal fun merge(lists: List<List<SubtitleHit>>): List<SubtitleHit> {
+    internal fun merge(lists: List<List<SubtitleHit>>, cap: Int = 90): List<SubtitleHit> {
         val out = mutableListOf<SubtitleHit>()
         val max = lists.maxOfOrNull { it.size } ?: 0
         for (i in 0 until max) lists.forEach { l -> l.getOrNull(i)?.let(out::add) }
-        return out.distinctBy { it.key }.take(90)
+        return out.distinctBy { it.key }.take(cap)
     }
 
     /**
@@ -108,6 +151,8 @@ object SubtitleHub {
      */
     suspend fun resolve(context: Context, client: OkHttpClient, hit: SubtitleHit, season: Int?, episode: Int?): String = withContext(Dispatchers.IO) {
         if (hit.provider == "OpenSubtitles") return@withContext OpenSubtitles.link(client, hit.id.toLong())
+        // Keyless sites hand out the file itself (https, UTF-8 for OpenSubtitles v3).
+        hit.url?.takeIf { it.startsWith("https://") }?.let { return@withContext it }
         val file = fetchToFile(context, client, hit, season, episode)
         Uri.fromFile(file).toString()
     }

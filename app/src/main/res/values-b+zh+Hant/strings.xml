@@ -1342,7 +1342,7 @@
     <string name="waiting_for_the_sites_timer">正在等待網站計時器</string>
     <string name="opening_the_real_link">正在開啟真實連結</string>
     <string name="tap_on_the_page_to_continue">請點擊頁面上的「%1$s」以繼續</string>
-    <string name="opening_the_real_link_step">正在開啟真實連結 · 步驟 </string>
+    <string name="opening_the_real_link_step">"正在開啟真實連結 · 步驟 "</string>
     <string name="verified_yumeiro_reuses_this_pass_until">驗證成功。Yumeiro 將重複使用此憑證，直到網站要求重新驗證。</string>
     <string name="waiting_for_you_to_tap_the">正在等待您點擊網站的檢查按鈕。</string>
     <string name="you_closed_the_check_it_wont">您關閉了檢查。%1$s 內不會自動再次開啟。</string>
@@ -1353,7 +1353,7 @@
     <string name="s_firewall_refused_this_source_so">%1$s 的防火牆拒絕了此來源，因此 Yumeiro 已跳過。關閉 VPN 或自訂 DNS 可能會有幫助。</string>
     <string name="type_channel_or_a_t_me">請輸入 @頻道名稱 或 t.me 連結。一般網站請至「網站」頁面。</string>
     <string name="thats_a_telegram_channel_add_it">這是 Telegram 頻道。請在 Telegram 頁面新增。</string>
-    <string name="thats_a_private_chat_or_invite">這是私人對話或邀請連結。僅成員可見，因此只能在您自己的 </string>
+    <string name="thats_a_private_chat_or_invite">"這是私人對話或邀請連結。僅成員可見，因此只能在您自己的 "</string>
     <string name="that_doesnt_look_like_a_web">這看起來不像是網址</string>
     <string name="a_website_copy_needs_a_web">網站副本需要網址</string>
     <string name="this_page_makes_the_file_itself">此頁面會自行產生檔案，因此無法在此儲存。請在瀏覽器中開啟頁面以儲存。</string>
@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">翻譯失敗。請檢查漫畫翻譯設定中的語言包。</string>
     <string name="titles_on_home">首頁顯示 %1$s 部作品</string>
     <string name="search_returned_nothing">搜尋無結果</string>
-    <string name="yumeiro_source_status">Yumeiro 來源狀態 — </string>
+    <string name="yumeiro_source_status">"Yumeiro 來源狀態 — "</string>
     <string name="source_type_status_time_details">| 來源 | 類型 | 狀態 | 時間 | 詳情 |</string>
     <string name="source_status">來源狀態</string>
     <string name="no_sources_installed_yet">尚未安裝任何來源</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">製作</string>
     <string name="dt_network">電視網</string>
     <string name="dt_studio">動畫製作室</string>
+    <string name="lp_search">搜尋語言或國家/地區</string>
+    <string name="lp_languages">語言</string>
+    <string name="lp_by_country">依國家/地區</string>
+    <string name="lp_no_match">沒有符合「%1$s」的語言</string>
+    <string name="lp_search_country">搜尋國家/地區</string>
+    <string name="lp_all_languages">所有語言</string>
+    <string name="lp_more_languages">更多語言…</string>
+    <string name="st_translate_into">翻譯成</string>
+    <string name="st_needs_ai">裝置上的翻譯器不支援%1$s。在設定中新增免費的 Yumeiro AI 金鑰即可翻譯成該語言</string>
+    <string name="sf_language">字幕語言</string>
+    <string name="sf_language_short">語言</string>
+    <string name="sf_country">國家/地區</string>
+    <string name="sf_country_languages">%1$s的語言</string>
+    <string name="sf_any_country">任何國家/地區</string>
+    <string name="sf_site">網站</string>
+    <string name="sf_all_sites">所有網站</string>
+    <string name="sf_hide_hi">隱藏聽障字幕</string>
+    <string name="sf_hide_machine">隱藏機器翻譯</string>
+    <string name="sf_shown">%1$d / %2$d 個字幕</string>
+    <string name="sf_machine">機器翻譯</string>
 </resources>

@@ -829,11 +829,15 @@ internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.Pl
     }
 }
 
-/** Searches every subtitle site with a free key (OpenSubtitles, SubDL, SubSource) for the playing title / episode. */
+/**
+ * Searches every subtitle site for the playing title / episode: the keyless ones (OpenSubtitles v3, SubtitleCat)
+ * always, OpenSubtitles.com / SubDL / SubSource when a key is set. R28 item 51: filters by language (every
+ * language, or all at once), country (all its languages), site, hearing-impaired and machine-translated files.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SubtitlesPanel(state: OnlineSession.State, positionMs: () -> Long, onPick: (dev.asfakul.yumeiro.online.OnlineSubtitle) -> Unit) {
     val ink = LocalPanelInk.current
-    val errInk = if (ink.luminance() > 0.5f) ErrorColor else Color(0xFFB3261E)
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val osKey by dev.asfakul.yumeiro.online.OnlineSettings.openSubtitlesKey.collectAsState()
@@ -841,22 +845,43 @@ private fun SubtitlesPanel(state: OnlineSession.State, positionMs: () -> Long, o
     val subsourceKey by dev.asfakul.yumeiro.online.OnlineSettings.subsourceKey.collectAsState()
     val lang by dev.asfakul.yumeiro.online.OnlineSettings.subtitleLang.collectAsState()
     val hub = dev.asfakul.yumeiro.online.subtitles.SubtitleHub
-    val anyKey = osKey.isNotBlank() || dev.asfakul.yumeiro.online.subtitles.OpenSubtitles.builtIn || subdlKey.isNotBlank() || subsourceKey.isNotBlank()
+    val wl = dev.asfakul.yumeiro.l10n.WorldLanguages
+    var searchLang by remember(lang) { mutableStateOf(lang) }
+    var country by remember { mutableStateOf<String?>(null) }
+    var site by remember { mutableStateOf<String?>(null) }
+    var hideHi by remember { mutableStateOf(false) }
+    var hideMachine by remember { mutableStateOf(false) }
+    var pickLang by remember { mutableStateOf(false) }
+    var pickCountry by remember { mutableStateOf(false) }
     var outcome by remember(state.videoId) { mutableStateOf<dev.asfakul.yumeiro.online.subtitles.SubtitleHub.Outcome?>(null) }
     var busy by remember { mutableStateOf(false) }
     var fetching by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(state.videoId, osKey, subdlKey, subsourceKey, lang) {
-        if (!anyKey) return@LaunchedEffect
+    // A country searches every language and keeps that country's; one language searches just that one.
+    val asked = if (country != null) hub.ALL_LANGUAGES else searchLang
+    LaunchedEffect(state.videoId, osKey, subdlKey, subsourceKey, asked) {
         busy = true
         outcome = runCatching {
             hub.search(
                 dev.asfakul.yumeiro.network.NetworkClient.get(context), dev.asfakul.yumeiro.online.anime.AnimeIds.cleanTitle(state.detail.name),
-                state.detail.imdbId, state.episode?.season, state.episode?.episode, lang,
+                state.detail.imdbId, state.episode?.season, state.episode?.episode, asked, fallbackLanguage = lang,
             )
         }.getOrElse { dev.asfakul.yumeiro.online.subtitles.SubtitleHub.Outcome(emptyList(), mapOf("Search" to (it.message ?: "failed")), emptyList()) }
         busy = false
     }
-    LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    if (pickLang) dev.asfakul.yumeiro.ui.components.LanguagePickerDialog(
+        title = tr(R.string.sf_language, "Subtitle language"), selected = searchLang, onDismiss = { pickLang = false },
+        allLabel = tr(R.string.lp_all_languages, "All languages"),
+    ) { code -> pickLang = false; searchLang = code; country = null }
+    if (pickCountry) dev.asfakul.yumeiro.ui.components.CountryPickerDialog(
+        title = tr(R.string.sf_country, "Country"), selected = country, anyLabel = tr(R.string.sf_any_country, "Any country"),
+        onDismiss = { pickCountry = false },
+    ) { cc -> pickCountry = false; country = cc }
+    val countryLangs = remember(country) { country?.let { wl.languagesOf(it).toSet() } }
+    val all = outcome?.hits.orEmpty()
+    val hits = remember(all, countryLangs, site, hideHi, hideMachine) {
+        hub.filter(all, countryLangs, site, hideHi, hideMachine)
+    }
+    LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("online_subtitle_panel")) {
         // B20 S6: translate this episode's English subtitles.
         item(key = "translate") { TranslateSubtitlesCard(positionMs) }
         item {
@@ -865,13 +890,30 @@ private fun SubtitlesPanel(state: OnlineSession.State, positionMs: () -> Long, o
                 color = ink.copy(alpha = 0.55f), fontSize = 11.sp, modifier = Modifier.padding(4.dp),
             )
         }
-        if (!anyKey) item {
-            Text(stringResource(R.string.search_opensubtitles_subdl_and_subsource_add), color = ink.copy(alpha = 0.8f), fontSize = 13.sp, modifier = Modifier.padding(4.dp))
+        item(key = "filters") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("subtitle_filters")) {
+                PanelPickerRow(tr(R.string.sf_language_short, "Language"),
+                    if (country != null) tr(R.string.sf_country_languages, "Languages of %1\$s", java.util.Locale("", country!!).displayCountry)
+                    else if (searchLang == hub.ALL_LANGUAGES) tr(R.string.lp_all_languages, "All languages") else wl.name(searchLang),
+                    "subtitle_filter_lang", enabled = !busy) { pickLang = true }
+                PanelPickerRow(tr(R.string.sf_country, "Country"), country?.let { java.util.Locale("", it).displayCountry } ?: tr(R.string.sf_any_country, "Any country"),
+                    "subtitle_filter_country", enabled = !busy) { pickCountry = true }
+                val sites = outcome?.providers ?: hub.all()
+                PanelDropdown(tr(R.string.sf_site, "Site"), site ?: tr(R.string.sf_all_sites, "All sites"),
+                    listOf("" to tr(R.string.sf_all_sites, "All sites")) + sites.map { it to it }, site ?: "", "subtitle_filter_site") { site = it.ifBlank { null } }
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.material3.FilterChip(hideHi, { hideHi = !hideHi }, { Text(tr(R.string.sf_hide_hi, "Hide hearing-impaired"), fontSize = 12.sp) },
+                        modifier = Modifier.testTag("subtitle_filter_hi"))
+                    androidx.compose.material3.FilterChip(hideMachine, { hideMachine = !hideMachine }, { Text(tr(R.string.sf_hide_machine, "Hide machine-translated"), fontSize = 12.sp) },
+                        modifier = Modifier.testTag("subtitle_filter_machine"))
+                }
+                if (outcome != null && !busy) Text(tr(R.string.sf_shown, "%1\$d of %2\$d subtitles", hits.size, all.size), color = ink.copy(alpha = 0.55f), fontSize = 11.sp,
+                    modifier = Modifier.testTag("subtitle_filter_count"))
+            }
         }
-        val sites = outcome?.providers?.joinToString(", ") ?: hub.configured().joinToString(", ")
-        if (busy) item { Row(Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(color = SpotifyGreen, strokeWidth = 2.dp, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.searching, sites, lang.uppercase()), color = ink.copy(alpha = 0.6f), fontSize = 12.sp) } }
-        outcome?.errors?.forEach { (site, e) -> item(key = "err_$site") { Text("$site: $e", color = ErrorColor, fontSize = 12.sp, modifier = Modifier.padding(6.dp)) } }
-        val hits = outcome?.hits.orEmpty()
+        val sitesLabel = outcome?.providers?.joinToString(", ") ?: hub.all().joinToString(", ")
+        if (busy) item { Row(Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(color = SpotifyGreen, strokeWidth = 2.dp, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.searching, sitesLabel, if (asked == hub.ALL_LANGUAGES) tr(R.string.lp_all_languages, "All languages") else wl.name(asked)), color = ink.copy(alpha = 0.6f), fontSize = 12.sp) } }
+        outcome?.errors?.forEach { (s, e) -> item(key = "err_$s") { Text("$s: $e", color = ink.copy(alpha = 0.5f), fontSize = 11.sp, modifier = Modifier.padding(horizontal = 6.dp)) } }
         if (outcome != null && hits.isEmpty() && !busy) item { Text(stringResource(R.string.nothing_found_in_this_language), color = ink.copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.padding(6.dp)) }
         itemsIndexed(hits, key = { _, r -> r.key }) { _, r ->
             Row(
@@ -882,7 +924,7 @@ private fun SubtitlesPanel(state: OnlineSession.State, positionMs: () -> Long, o
                             hub.resolve(context, dev.asfakul.yumeiro.network.NetworkClient.get(context), r, state.episode?.season, state.episode?.episode)
                         }
                         fetching = null
-                        link.onSuccess { onPick(dev.asfakul.yumeiro.online.OnlineSubtitle("${r.language.uppercase()} · ${r.provider}", it, emptyMap())) }
+                        link.onSuccess { onPick(dev.asfakul.yumeiro.online.OnlineSubtitle("${wl.name(r.language)} · ${r.provider}", it, emptyMap())) }
                             .onFailure { dev.asfakul.yumeiro.ui.components.AppMessages.error(context, dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Couldn't get the subtitle.")) }
                     }
                 }.padding(12.dp).testTag("online_subtitle_result"),
@@ -890,8 +932,9 @@ private fun SubtitlesPanel(state: OnlineSession.State, positionMs: () -> Long, o
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(r.release, color = ink, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(listOfNotNull(r.provider, r.language.uppercase(), "${r.downloads} downloads".takeIf { r.downloads > 0 }, "HI".takeIf { r.hearingImpaired },
-                        "season pack".takeIf { r.seasonPack }, r.uploader).joinToString(" · "), color = ink.copy(alpha = 0.55f), fontSize = 11.sp)
+                    Text(listOfNotNull(r.provider, wl.name(r.language), "${r.downloads} downloads".takeIf { r.downloads > 0 }, "HI".takeIf { r.hearingImpaired },
+                        tr(R.string.sf_machine, "machine-translated").takeIf { r.machine }, "season pack".takeIf { r.seasonPack }, r.uploader).joinToString(" · "),
+                        color = ink.copy(alpha = 0.55f), fontSize = 11.sp, modifier = Modifier.testTag("online_subtitle_meta"))
                 }
                 if (fetching == r.key) CircularProgressIndicator(color = SpotifyGreen, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
             }
@@ -941,8 +984,13 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
             color = ink.copy(alpha = 0.6f), fontSize = 11.sp,
         )
         // R28 item 25: one labelled dropdown per choice instead of rows of chips.
-        PanelDropdown(tr(R.string.l10n_language, "Language"), tl.TARGETS[settings.target] ?: settings.target, tl.TARGETS.toList(), settings.target,
-            "subtitle_translate_lang", enabled = !busy) { settings = settings.copy(target = it, everyday = tl.everydayFor(context, it)) }
+        // R28 item 51: every language the engine can write (all of them with Yumeiro AI), searchable and by country.
+        var pickLang by remember { mutableStateOf(false) }
+        PanelPickerRow(tr(R.string.l10n_language, "Language"), tl.nameOf(settings.target), "subtitle_translate_lang", enabled = !busy) { pickLang = true }
+        if (pickLang) dev.asfakul.yumeiro.ui.components.LanguagePickerDialog(
+            title = tr(R.string.st_translate_into, "Translate into"), selected = settings.target, onDismiss = { pickLang = false },
+            allowed = tl.targets(if (engines.contains(dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.AI)) dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.AI else engine),
+        ) { code -> pickLang = false; settings = settings.copy(target = code, everyday = tl.everydayFor(context, code)); tl.save(context, settings) }
         if (latin) PanelDropdown(tr(R.string.style, "Style"), settings.mode.label,
             dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Mode.entries.map { it.code to it.label }, settings.mode.code,
             "subtitle_translate_mode", enabled = !busy) { c -> settings = settings.copy(mode = dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Mode.of(c)) }
@@ -1023,6 +1071,23 @@ internal fun TranslateSubtitlesDialog(positionMs: () -> Long, subject: () -> dev
         },
         confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("player_translate_close")) { Text(stringResource(R.string.close), color = SpotifyGreen) } },
     )
+}
+
+/** R28 item 51: a labelled row that opens a picker dialog (same look as [PanelDropdown]). */
+@Composable
+private fun PanelPickerRow(label: String, value: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val ink = LocalPanelInk.current
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(10)).background(ink.copy(alpha = 0.08f))
+            .clickable(enabled = enabled, onClickLabel = tr(R.string.choose, "Choose %1\$s", label)) { onClick() }
+            .padding(horizontal = 12.dp, vertical = 6.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = ink.copy(alpha = 0.65f), fontSize = 12.sp, modifier = Modifier.width(88.dp), maxLines = 1)
+        Text(value, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Icon(Icons.Default.ArrowDropDown, null, tint = ink.copy(alpha = 0.7f))
+    }
 }
 
 /** R28 item 25: a labelled dropdown row for the player panels (works with touch and the TV D-pad). */

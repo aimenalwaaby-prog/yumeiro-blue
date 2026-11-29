@@ -104,6 +104,7 @@ fun OnlineSubtitleDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var results by remember { mutableStateOf<List<OnlineSubtitle>>(emptyList()) }
     var searched by remember { mutableStateOf(false) }
+    var pickMore by remember { mutableStateOf(false) }
 
     fun search() {
         if (loading) return
@@ -153,8 +154,27 @@ fun OnlineSubtitleDialog(
                     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = SpotifyGreen, focusedLabelColor = SpotifyGreen),
                     modifier = Modifier.fillMaxWidth().testTag("subtitle_query"),
                 )
+                // R28 item 51: the common languages as chips, every other language through the picker.
+                val quick = remember(language) {
+                    val known = SUBTITLE_LANGUAGES.any { it.code3 == language }
+                    if (known) SUBTITLE_LANGUAGES
+                    else listOf(dev.asfakul.yumeiro.subtitles.SubtitleLanguage(language, dev.asfakul.yumeiro.l10n.WorldLanguages.name(dev.asfakul.yumeiro.l10n.WorldLanguages.fromIso3(language)))) + SUBTITLE_LANGUAGES
+                }
+                if (pickMore) dev.asfakul.yumeiro.ui.components.LanguagePickerDialog(
+                    title = tr(R.string.sf_language, "Subtitle language"), selected = dev.asfakul.yumeiro.l10n.WorldLanguages.fromIso3(language),
+                    onDismiss = { pickMore = false },
+                ) { code ->
+                    pickMore = false
+                    language = dev.asfakul.yumeiro.l10n.WorldLanguages.iso3(code)
+                    PlayerSettings.setSubtitleLanguage(context, language)
+                    search()
+                }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(SUBTITLE_LANGUAGES, key = { it.code3 }) { lang ->
+                    item(key = "more") {
+                        FilterChip(selected = false, onClick = { pickMore = true }, label = { Text(tr(R.string.lp_more_languages, "More languages…"), fontSize = 12.sp) },
+                            modifier = Modifier.testTag("subtitle_lang_more"))
+                    }
+                    items(quick, key = { it.code3 }) { lang ->
                         FilterChip(
                             selected = lang.code3 == language,
                             onClick = {

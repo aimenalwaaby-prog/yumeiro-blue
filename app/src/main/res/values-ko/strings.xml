@@ -4714,4 +4714,24 @@
     <string name="dt_production">제작</string>
     <string name="dt_network">네트워크</string>
     <string name="dt_studio">스튜디오</string>
+    <string name="lp_search">언어 또는 국가 검색</string>
+    <string name="lp_languages">언어</string>
+    <string name="lp_by_country">국가별</string>
+    <string name="lp_no_match">“%1$s”와(과) 일치하는 언어가 없습니다</string>
+    <string name="lp_search_country">국가 검색</string>
+    <string name="lp_all_languages">모든 언어</string>
+    <string name="lp_more_languages">더 많은 언어…</string>
+    <string name="st_translate_into">번역할 언어</string>
+    <string name="st_needs_ai">기기 번역기는 %1$s을(를) 지원하지 않습니다. 이 언어로 번역하려면 설정에서 무료 Yumeiro AI 키를 추가하세요</string>
+    <string name="sf_language">자막 언어</string>
+    <string name="sf_language_short">언어</string>
+    <string name="sf_country">국가</string>
+    <string name="sf_country_languages">%1$s의 언어</string>
+    <string name="sf_any_country">모든 국가</string>
+    <string name="sf_site">사이트</string>
+    <string name="sf_all_sites">모든 사이트</string>
+    <string name="sf_hide_hi">청각 장애인용 숨기기</string>
+    <string name="sf_hide_machine">기계 번역 숨기기</string>
+    <string name="sf_shown">자막 %2$d개 중 %1$d개</string>
+    <string name="sf_machine">기계 번역</string>
 </resources>

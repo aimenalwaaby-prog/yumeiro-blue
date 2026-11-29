@@ -46,7 +46,7 @@ object SubtitleLanguages {
     fun normalize(code: String): String {
         val c = code.trim().lowercase().replace('_', '-')
         if (c == "pt-br" || c == "pob" || c == "br-pt") return "pt-br"
-        if (c.length == 3) return FROM_ISO3[c] ?: c
+        if (c.length == 3) return FROM_ISO3[c] ?: dev.asfakul.yumeiro.l10n.WorldLanguages.fromIso3(c)
         return c.substringBefore('-').ifBlank { "en" }
     }
 

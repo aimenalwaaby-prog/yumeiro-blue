@@ -4714,4 +4714,24 @@
     <string name="dt_production">Producción</string>
     <string name="dt_network">Cadena</string>
     <string name="dt_studio">Estudio</string>
+    <string name="lp_search">Buscar idiomas o países</string>
+    <string name="lp_languages">Idiomas</string>
+    <string name="lp_by_country">Por país</string>
+    <string name="lp_no_match">No hay coincidencias para «%1$s»</string>
+    <string name="lp_search_country">Buscar países</string>
+    <string name="lp_all_languages">Todos los idiomas</string>
+    <string name="lp_more_languages">Más idiomas…</string>
+    <string name="st_translate_into">Traducir a</string>
+    <string name="st_needs_ai">El traductor del dispositivo no incluye %1$s. Añade una clave gratuita de Yumeiro AI en Ajustes para traducir a este idioma</string>
+    <string name="sf_language">Idioma de subtítulos</string>
+    <string name="sf_language_short">Idioma</string>
+    <string name="sf_country">País</string>
+    <string name="sf_country_languages">Idiomas de %1$s</string>
+    <string name="sf_any_country">Cualquier país</string>
+    <string name="sf_site">Sitio</string>
+    <string name="sf_all_sites">Todos los sitios</string>
+    <string name="sf_hide_hi">Ocultar para personas con discapacidad auditiva</string>
+    <string name="sf_hide_machine">Ocultar traducción automática</string>
+    <string name="sf_shown">%1$d de %2$d subtítulos</string>
+    <string name="sf_machine">traducción automática</string>
 </resources>

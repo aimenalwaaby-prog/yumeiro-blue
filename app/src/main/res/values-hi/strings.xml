@@ -886,7 +886,7 @@
     <string name="bs9_f_tv_short">टीवी शॉर्ट</string>
     <string name="bs9_f_movie">मूवी</string>
     <string name="bs9_f_special">स्पेशल</string>
-    <string name="bs9_s_airing"> प्रसारित हो रहा है</string>
+    <string name="bs9_s_airing">प्रसारित हो रहा है</string>
     <string name="bs9_s_finished">समाप्त</string>
     <string name="bs9_s_upcoming">अभी प्रसारित नहीं हुआ</string>
     <string name="bs9_s_hiatus">रुका हुआ है</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">प्रोडक्शन</string>
     <string name="dt_network">नेटवर्क</string>
     <string name="dt_studio">स्टूडियो</string>
+    <string name="lp_search">भाषाएं या देश खोजें</string>
+    <string name="lp_languages">भाषाएं</string>
+    <string name="lp_by_country">देश के अनुसार</string>
+    <string name="lp_no_match">“%1$s” से मेल खाती कोई भाषा नहीं मिली</string>
+    <string name="lp_search_country">देश खोजें</string>
+    <string name="lp_all_languages">सभी भाषाएं</string>
+    <string name="lp_more_languages">अन्य भाषाएं…</string>
+    <string name="st_translate_into">इसमें अनुवाद करें</string>
+    <string name="st_needs_ai">डिवाइस ट्रांसलेटर में %1$s उपलब्ध नहीं है। इसमें अनुवाद करने के लिए सेटिंग में मुफ़्त Yumeiro AI कुंजी जोड़ें</string>
+    <string name="sf_language">सबटाइटल की भाषा</string>
+    <string name="sf_language_short">भाषा</string>
+    <string name="sf_country">देश</string>
+    <string name="sf_country_languages">%1$s की भाषाएं</string>
+    <string name="sf_any_country">कोई भी देश</string>
+    <string name="sf_site">साइट</string>
+    <string name="sf_all_sites">सभी साइटें</string>
+    <string name="sf_hide_hi">हियरिंग-इंपेयर्ड छिपाएं</string>
+    <string name="sf_hide_machine">मशीन अनुवाद छिपाएं</string>
+    <string name="sf_shown">%2$d में से %1$d सबटाइटल्स</string>
+    <string name="sf_machine">मशीन अनुवाद</string>
 </resources>

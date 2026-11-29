@@ -4714,4 +4714,24 @@
     <string name="dt_production">制作</string>
     <string name="dt_network">放送局</string>
     <string name="dt_studio">スタジオ</string>
+    <string name="lp_search">言語または国を検索</string>
+    <string name="lp_languages">言語</string>
+    <string name="lp_by_country">国別</string>
+    <string name="lp_no_match">「%1$s」に一致する言語はありません</string>
+    <string name="lp_search_country">国を検索</string>
+    <string name="lp_all_languages">すべての言語</string>
+    <string name="lp_more_languages">その他の言語…</string>
+    <string name="st_translate_into">翻訳先</string>
+    <string name="st_needs_ai">端末内の翻訳機能は%1$sに対応していません。この言語に翻訳するには、設定で無料の Yumeiro AI キーを追加してください</string>
+    <string name="sf_language">字幕の言語</string>
+    <string name="sf_language_short">言語</string>
+    <string name="sf_country">国</string>
+    <string name="sf_country_languages">%1$sの言語</string>
+    <string name="sf_any_country">すべての国</string>
+    <string name="sf_site">サイト</string>
+    <string name="sf_all_sites">すべてのサイト</string>
+    <string name="sf_hide_hi">聴覚障害者向けを非表示</string>
+    <string name="sf_hide_machine">機械翻訳を非表示</string>
+    <string name="sf_shown">%2$d件中%1$d件の字幕</string>
+    <string name="sf_machine">機械翻訳</string>
 </resources>

@@ -1342,7 +1342,7 @@
     <string name="waiting_for_the_sites_timer">Aguardando o timer do site</string>
     <string name="opening_the_real_link">Abrindo o link real</string>
     <string name="tap_on_the_page_to_continue">Toque em “%1$s” na página para continuar</string>
-    <string name="opening_the_real_link_step">Abrindo o link real · Etapa </string>
+    <string name="opening_the_real_link_step">"Abrindo o link real · Etapa "</string>
     <string name="verified_yumeiro_reuses_this_pass_until">Verificado. O Yumeiro reutilizará esta permissão até que o site peça novamente.</string>
     <string name="waiting_for_you_to_tap_the">Aguardando você tocar na verificação do site.</string>
     <string name="you_closed_the_check_it_wont">Você fechou a verificação. Ela não abrirá sozinha por %1$s.</string>
@@ -1353,7 +1353,7 @@
     <string name="s_firewall_refused_this_source_so">O firewall de %1$s recusou esta fonte, então o Yumeiro a pulou. Desativar VPN ou DNS personalizado pode ajudar.</string>
     <string name="type_channel_or_a_t_me">Digite @canal ou um link t.me. Sites ficam na página de Sites.</string>
     <string name="thats_a_telegram_channel_add_it">Isso é um canal do Telegram. Adicione-o na página do Telegram.</string>
-    <string name="thats_a_private_chat_or_invite">Isso é um chat privado ou link de convite. Apenas membros podem ver, então só abre no seu próprio </string>
+    <string name="thats_a_private_chat_or_invite">"Isso é um chat privado ou link de convite. Apenas membros podem ver, então só abre no seu próprio "</string>
     <string name="that_doesnt_look_like_a_web">Isso não parece um endereço web</string>
     <string name="a_website_copy_needs_a_web">Uma cópia do site precisa de um endereço web</string>
     <string name="this_page_makes_the_file_itself">Esta página gera o próprio arquivo, então não pode ser salvo aqui. Abra a página no navegador para salvar.</string>
@@ -1730,7 +1730,7 @@
     <string name="install_or_turn_on_an_extension">Instale ou ative uma extensão primeiro.</string>
     <string name="couldnt_search">Não foi possível pesquisar em %1$s</string>
     <string name="no_results_for">Nenhum resultado para \"%1$s\"</string>
-    <string name="couldnt_search_2">Não foi possível pesquisar: </string>
+    <string name="couldnt_search_2">"Não foi possível pesquisar: "</string>
     <string name="nothing_came_back_from_this_extension">Nenhum resultado desta extensão</string>
     <string name="no_extensions_yet">Nenhuma extensão ainda</string>
     <string name="all_extensions_off">Todas as extensões desativadas</string>
@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">Falha na tradução. Verifique o pacote de idiomas nas configurações de tradução de Mangá.</string>
     <string name="titles_on_home">%1$s títulos no início</string>
     <string name="search_returned_nothing">A pesquisa não retornou resultados</string>
-    <string name="yumeiro_source_status">Status da fonte Yumeiro — </string>
+    <string name="yumeiro_source_status">"Status da fonte Yumeiro — "</string>
     <string name="source_type_status_time_details">| Fonte | Tipo | Status | Tempo | Detalhes |</string>
     <string name="source_status">Status da fonte</string>
     <string name="no_sources_installed_yet">Nenhuma fonte instalada ainda</string>
@@ -2770,7 +2770,7 @@
     <string name="backups_on_this_phone">Backups neste celular</string>
     <string name="tap_one_to_see_whats_inside">Toque em um para ver o conteúdo e restaurar</string>
     <string name="automatic_backups">Backups automáticos</string>
-    <string name="last_one">Último: </string>
+    <string name="last_one">"Último: "</string>
     <string name="back_up_automatically">Fazer backup automaticamente</string>
     <string name="only_when_something_changed_while_the">Apenas se houver mudanças, enquanto o celular estiver ocioso</string>
     <string name="saved_pages_and_cache">Páginas salvas e cache</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">Produção</string>
     <string name="dt_network">Emissora</string>
     <string name="dt_studio">Estúdio</string>
+    <string name="lp_search">Pesquisar idiomas ou países</string>
+    <string name="lp_languages">Idiomas</string>
+    <string name="lp_by_country">Por país</string>
+    <string name="lp_no_match">Nenhum idioma corresponde a “%1$s”</string>
+    <string name="lp_search_country">Pesquisar países</string>
+    <string name="lp_all_languages">Todos os idiomas</string>
+    <string name="lp_more_languages">Mais idiomas…</string>
+    <string name="st_translate_into">Traduzir para</string>
+    <string name="st_needs_ai">O tradutor do dispositivo não tem %1$s. Adicione uma chave gratuita do Yumeiro AI em Configurações para traduzir para esse idioma</string>
+    <string name="sf_language">Idioma da legenda</string>
+    <string name="sf_language_short">Idioma</string>
+    <string name="sf_country">País</string>
+    <string name="sf_country_languages">Idiomas de %1$s</string>
+    <string name="sf_any_country">Qualquer país</string>
+    <string name="sf_site">Site</string>
+    <string name="sf_all_sites">Todos os sites</string>
+    <string name="sf_hide_hi">Ocultar para deficientes auditivos</string>
+    <string name="sf_hide_machine">Ocultar tradução automática</string>
+    <string name="sf_shown">%1$d de %2$d legendas</string>
+    <string name="sf_machine">tradução automática</string>
 </resources>

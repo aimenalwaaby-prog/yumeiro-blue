@@ -1915,7 +1915,7 @@
     <string name="audio_codec">Codec audio</string>
     <string name="aac_pcm">AAC / PCM</string>
     <string name="channels_2">Saluran</string>
-    <string name="path"> jalur</string>
+    <string name="path">jalur</string>
     <string name="not_provided_by_the_source">Tidak disediakan oleh sumber</string>
     <string name="live_stream">Siaran langsung</string>
     <string name="language_not_tagged_in_the_stream">Bahasa tidak ditandai dalam siaran</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">Produksi</string>
     <string name="dt_network">Jaringan</string>
     <string name="dt_studio">Studio</string>
+    <string name="lp_search">Cari bahasa atau negara</string>
+    <string name="lp_languages">Bahasa</string>
+    <string name="lp_by_country">Menurut negara</string>
+    <string name="lp_no_match">Tidak ada bahasa yang cocok dengan “%1$s”</string>
+    <string name="lp_search_country">Cari negara</string>
+    <string name="lp_all_languages">Semua bahasa</string>
+    <string name="lp_more_languages">Bahasa lainnya…</string>
+    <string name="st_translate_into">Terjemahkan ke</string>
+    <string name="st_needs_ai">Penerjemah di perangkat tidak mendukung %1$s. Tambahkan kunci Yumeiro AI gratis di Setelan untuk menerjemahkan ke bahasa ini</string>
+    <string name="sf_language">Bahasa subtitel</string>
+    <string name="sf_language_short">Bahasa</string>
+    <string name="sf_country">Negara</string>
+    <string name="sf_country_languages">Bahasa di %1$s</string>
+    <string name="sf_any_country">Negara mana pun</string>
+    <string name="sf_site">Situs</string>
+    <string name="sf_all_sites">Semua situs</string>
+    <string name="sf_hide_hi">Sembunyikan untuk tunarungu</string>
+    <string name="sf_hide_machine">Sembunyikan terjemahan mesin</string>
+    <string name="sf_shown">%1$d dari %2$d subtitel</string>
+    <string name="sf_machine">terjemahan mesin</string>
 </resources>

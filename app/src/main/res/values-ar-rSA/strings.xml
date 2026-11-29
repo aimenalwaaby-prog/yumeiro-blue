@@ -617,4 +617,24 @@
     <string name="your_data_is_here_you_can">تم نقل بياناتك بنجاح. يمكنك الآن إزالة تطبيق Yumeiro Beta القديم. ستُحذف معه الملفات التي تم تنزيلها داخله.</string>
     <string name="novel_sources_help_formats">تأتي مصادر الروايات من قائمة إضافات LNReader (plugins.min.json) أو مصادر كتب Legado (JSON). أضف قائمة باستخدام زر +، ثم ثبّت المصادر التي تريدها. تظهر هنا أيضًا مصادر روايات Sora وMangayomi المثبتة في قسم المصادر. المصادر من صنع مطورين آخرين، وYumeiro يقوم بتشغيلها فقط.</string>
     <string name="novel_empty_formats">أضف قائمة إضافات LNReader أو مصادر كتب Legado، ثم ثبّت مصدرًا. تظهر هنا أيضًا مصادر روايات Sora وMangayomi من المصادر. لا يتضمن Yumeiro أي مصدر للروايات.</string>
+    <string name="lp_search">ابحث عن اللغات أو البلدان</string>
+    <string name="lp_languages">اللغات</string>
+    <string name="lp_by_country">حسب البلد</string>
+    <string name="lp_no_match">لا توجد لغة تطابق «%1$s»</string>
+    <string name="lp_search_country">ابحث عن البلدان</string>
+    <string name="lp_all_languages">كل اللغات</string>
+    <string name="lp_more_languages">لغات أخرى…</string>
+    <string name="st_translate_into">ترجم إلى</string>
+    <string name="st_needs_ai">المترجم المدمج في الجهاز لا يدعم %1$s. أضف مفتاح Yumeiro AI مجانيًا في الإعدادات للترجمة إليها</string>
+    <string name="sf_language">لغة الترجمة</string>
+    <string name="sf_language_short">اللغة</string>
+    <string name="sf_country">البلد</string>
+    <string name="sf_country_languages">لغات %1$s</string>
+    <string name="sf_any_country">أي بلد</string>
+    <string name="sf_site">الموقع</string>
+    <string name="sf_all_sites">كل المواقع</string>
+    <string name="sf_hide_hi">إخفاء ترجمات ضعاف السمع</string>
+    <string name="sf_hide_machine">إخفاء الترجمة الآلية</string>
+    <string name="sf_shown">%1$d من %2$d ترجمة</string>
+    <string name="sf_machine">ترجمة آلية</string>
 </resources>

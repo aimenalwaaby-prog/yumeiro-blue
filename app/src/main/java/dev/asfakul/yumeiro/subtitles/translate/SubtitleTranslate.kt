@@ -195,7 +195,8 @@ object SubtitleTranslate {
     fun settings(c: Context): Settings {
         val p = prefs(c)
         val device = java.util.Locale.getDefault().language
-        val target = p.getString("target", null)?.takeIf { it in MangaTlPlan.TARGETS && it != "en" } ?: device.takeIf { it in MangaTlPlan.TARGETS && it != "en" } ?: "bn"
+        // R28 item 51: any language the platform knows can be the target (the AI writes every one; ML Kit its own set).
+        val target = p.getString("target", null)?.takeIf { it in ANY && it != "en" } ?: device.takeIf { it in ANY && it != "en" } ?: "bn"
         return Settings(
             target = target,
             mode = Mode.of(p.getString("mode", null)),
@@ -216,10 +217,31 @@ object SubtitleTranslate {
         if (ai.ready && ai.forSubtitles) add(Engine.AI)
     }
 
-    fun engineFor(c: Context, s: Settings): Engine? = engines(c).let { e -> s.engine?.takeIf { it in e } ?: e.firstOrNull() }
+    /** The engine to use: the chosen one when it can write [Settings.target], otherwise one that can. */
+    fun engineFor(c: Context, s: Settings): Engine? = engines(c).let { e ->
+        val able = e.filter { supports(it, s.target) }
+        s.engine?.takeIf { it in able } ?: able.firstOrNull() ?: s.engine?.takeIf { it in e } ?: e.firstOrNull()
+    }
 
-    /** Targets offered (every one is an ML Kit language, so packs are shared with manga and novels). */
-    val TARGETS: Map<String, String> get() = MangaTlPlan.TARGETS.filterKeys { it != "en" }
+    /** Every language code the platform knows (the AI engine's targets). */
+    private val ANY: Set<String> by lazy { dev.asfakul.yumeiro.l10n.WorldLanguages.codes.toSet() }
+
+    /** ML Kit's on-device languages (packs shared with manga and novels). */
+    val DEVICE_TARGETS: Set<String> by lazy {
+        runCatching { com.google.mlkit.nl.translate.TranslateLanguage.getAllLanguages().map { dev.asfakul.yumeiro.l10n.WorldLanguages.canonical(it) }.toSet() }
+            .getOrDefault(MangaTlPlan.TARGETS.keys)
+    }
+
+    fun supports(engine: Engine?, target: String): Boolean = when (engine) {
+        Engine.DEVICE -> target in DEVICE_TARGETS
+        else -> target in ANY
+    }
+
+    /** R28 item 51: target codes offered for [engine] (all languages for the AI, ML Kit's for the device), never English. */
+    fun targets(engine: Engine?): Set<String> = (if (engine == Engine.DEVICE) DEVICE_TARGETS else ANY) - "en"
+
+    /** Name of [code] in the app language ("Tamil"). */
+    fun nameOf(code: String): String = dev.asfakul.yumeiro.l10n.WorldLanguages.name(code)
 
     // endregion
 
@@ -240,7 +262,7 @@ object SubtitleTranslate {
         val a = words(hit.release)
         val b = linkName?.let(::words).orEmpty()
         val overlap = if (b.isEmpty()) 0.0 else a.intersect(b).size.toDouble() / b.size
-        return overlap * 10 + (if (hit.hearingImpaired) -1.5 else 0.0) + (if (hit.seasonPack) -0.5 else 0.0) + kotlin.math.ln(1.0 + hit.downloads) * 0.2
+        return overlap * 10 + (if (hit.hearingImpaired) -1.5 else 0.0) + (if (hit.seasonPack) -0.5 else 0.0) + (if (hit.machine) -6.0 else 0.0) + kotlin.math.ln(1.0 + hit.downloads) * 0.2
     }
 
     /** The unit to start from: the first that is still on screen at or after [positionMs]. */
@@ -259,7 +281,7 @@ object SubtitleTranslate {
 
     /** The AI prompt for one batch: numbered lines in, the same count out. */
     internal fun aiRequest(lines: List<String>, target: String, title: String, personal: String = "", everyday: Boolean = false, country: String = ""): AiRequest {
-        val name = (MangaTlPlan.TARGETS[target] ?: target) + if (country.isNotBlank()) " as spoken in $country" else ""
+        val name = (MangaTlPlan.TARGETS[target] ?: dev.asfakul.yumeiro.l10n.WorldLanguages.englishName(target)) + if (country.isNotBlank()) " as spoken in $country" else ""
         val system = """You translate film and TV subtitles from English into $name.
 Write natural, spoken $name as people really talk, keeping meaning, tone, jokes and politeness level.
 Keep names, places and made-up terms as they are (write them in $name script only when that is the usual way).
@@ -344,6 +366,10 @@ that meaning. Keep native words where people use them. Short, easy to read at su
 
     private suspend fun run(app: Context, state: Subject, key: String, positionMs: Long, s: Settings, picked: Engine) {
         var engine = picked
+        if (!supports(engine, s.target)) {
+            engine = if (Engine.AI in engines(app)) Engine.AI
+            else throw IllegalStateException(tr(R.string.st_needs_ai, "The on-device translator has no %1\$s. Add a free Yumeiro AI key in Settings to translate into it", nameOf(s.target)))
+        }
         val dir = SubtitleTemp.dir(app, key, state.folderApi, state.folderData)
         _status.value = Status.Finding(tr(R.string.finding_an_english_subtitle, "Finding an English subtitle"))
         val (text, sourceLabel) = source(app, state, dir)
@@ -360,7 +386,7 @@ that meaning. Keep native words where people use them. Short, easy to read at su
         if (engine == Engine.DEVICE && done.size < units.size) {
             val pack = MangaTranslate.Settings(true, "en", s.target, false)
             if (!MangaTranslate.ready(app, pack)) {
-                val name = MangaTlPlan.TARGETS[s.target] ?: s.target
+                val name = nameOf(s.target)
                 _status.value = Status.Finding(tr(R.string.st_downloading_pack, "Downloading the %1\$s language pack (once, about 30 MB)", name))
                 val ok = withTimeoutOrNull(PACK_MS) { withContext(Dispatchers.IO) { MangaTranslate.prepare(app, pack) } }?.isSuccess == true
                 if (!ok) {
@@ -391,7 +417,7 @@ that meaning. Keep native words where people use them. Short, easy to read at su
         if (done.isEmpty()) throw IllegalStateException("No line could be translated")
         if (failures > units.size / 4) Log.w(TAG, "$failures of ${units.size} lines kept in English")
         val translated = units.indices.map { done[it] }
-        val name = MangaTlPlan.TARGETS[s.target] ?: s.target
+        val name = nameOf(s.target)
         val latinOk = Romanize.supports(s.target)
         val mode = if (latinOk) s.mode else Mode.NATIVE
         val outCues = when (mode) {
@@ -442,8 +468,8 @@ that meaning. Keep native words where people use them. Short, easy to read at su
         val (bytes, from) = if (own != null) {
             read(app, own.url, own.headers) to "${own.language} · from the source"
         } else {
-            if (SubtitleHub.configured().isEmpty()) throw IllegalStateException("This source has no English subtitle. Link a free SubDL or SubSource key in Settings → Subtitles & intros to find one")
-            _status.value = Status.Finding("Searching ${SubtitleHub.configured().joinToString(", ")}")
+            // R28 item 51: keyless sites are always searched, so no key is needed to find the English file.
+            _status.value = Status.Finding("Searching ${SubtitleHub.all().joinToString(", ")}")
             val outcome = SubtitleHub.search(client, state.title, state.imdbId, state.season, state.episode, "en",
                 tmdbId = state.tmdbId, year = state.year)
             val hit = outcome.hits.filter { it.language == "en" || it.language.startsWith("en") }.maxByOrNull { score(it, state.linkName) }

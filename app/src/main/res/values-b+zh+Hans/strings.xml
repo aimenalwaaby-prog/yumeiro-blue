@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">翻译失败。请检查漫画翻译设置中的语言包。</string>
     <string name="titles_on_home">首页显示 %1$s 个作品</string>
     <string name="search_returned_nothing">搜索无结果</string>
-    <string name="yumeiro_source_status">Yumeiro 来源状态 — </string>
+    <string name="yumeiro_source_status">"Yumeiro 来源状态 — "</string>
     <string name="source_type_status_time_details">| 来源 | 类型 | 状态 | 时间 | 详情 |</string>
     <string name="source_status">来源状态</string>
     <string name="no_sources_installed_yet">尚未安装任何来源</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">制片</string>
     <string name="dt_network">播放平台</string>
     <string name="dt_studio">制作公司</string>
+    <string name="lp_search">搜索语言或国家/地区</string>
+    <string name="lp_languages">语言</string>
+    <string name="lp_by_country">按国家/地区</string>
+    <string name="lp_no_match">没有与“%1$s”匹配的语言</string>
+    <string name="lp_search_country">搜索国家/地区</string>
+    <string name="lp_all_languages">所有语言</string>
+    <string name="lp_more_languages">更多语言…</string>
+    <string name="st_translate_into">翻译为</string>
+    <string name="st_needs_ai">设备上的翻译器不支持%1$s。在设置中添加免费的 Yumeiro AI 密钥即可翻译成该语言</string>
+    <string name="sf_language">字幕语言</string>
+    <string name="sf_language_short">语言</string>
+    <string name="sf_country">国家/地区</string>
+    <string name="sf_country_languages">%1$s的语言</string>
+    <string name="sf_any_country">任意国家/地区</string>
+    <string name="sf_site">网站</string>
+    <string name="sf_all_sites">所有网站</string>
+    <string name="sf_hide_hi">隐藏听障字幕</string>
+    <string name="sf_hide_machine">隐藏机器翻译</string>
+    <string name="sf_shown">%1$d / %2$d 个字幕</string>
+    <string name="sf_machine">机器翻译</string>
 </resources>

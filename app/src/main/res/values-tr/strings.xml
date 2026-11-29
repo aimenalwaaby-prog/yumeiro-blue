@@ -1342,7 +1342,7 @@
     <string name="waiting_for_the_sites_timer">Sitenin sayacı bekleniyor</string>
     <string name="opening_the_real_link">Gerçek bağlantı açılıyor</string>
     <string name="tap_on_the_page_to_continue">Devam etmek için sayfada “%1$s” üzerine dokunun</string>
-    <string name="opening_the_real_link_step">Gerçek bağlantı açılıyor · Adım </string>
+    <string name="opening_the_real_link_step">"Gerçek bağlantı açılıyor · Adım "</string>
     <string name="verified_yumeiro_reuses_this_pass_until">Doğrulandı. Site tekrar sorana kadar Yumeiro bu geçişi yeniden kullanır.</string>
     <string name="waiting_for_you_to_tap_the">Sitenin kontrolüne dokunmanız bekleniyor.</string>
     <string name="you_closed_the_check_it_wont">Kontrolü kapattınız. %1$s boyunca kendiliğinden açılmayacak.</string>
@@ -1730,7 +1730,7 @@
     <string name="install_or_turn_on_an_extension">Önce bir eklenti yükleyin veya açın.</string>
     <string name="couldnt_search">%1$s arama yapamadı</string>
     <string name="no_results_for">“%1$s” için sonuç yok</string>
-    <string name="couldnt_search_2">Arama yapılamadı: </string>
+    <string name="couldnt_search_2">"Arama yapılamadı: "</string>
     <string name="nothing_came_back_from_this_extension">Bu eklentiden sonuç dönmedi</string>
     <string name="no_extensions_yet">Henüz eklenti yok</string>
     <string name="all_extensions_off">Tüm eklentiler kapalı</string>
@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">Çeviri başarısız oldu. Manga çeviri ayarlarındaki dil paketini kontrol edin.</string>
     <string name="titles_on_home">Ana sayfada %1$s başlık</string>
     <string name="search_returned_nothing">Arama sonucu bulunamadı</string>
-    <string name="yumeiro_source_status">Yumeiro kaynak durumu — </string>
+    <string name="yumeiro_source_status">"Yumeiro kaynak durumu — "</string>
     <string name="source_type_status_time_details">| Kaynak | Tür | Durum | Süre | Detaylar |</string>
     <string name="source_status">Kaynak durumu</string>
     <string name="no_sources_installed_yet">Henüz kaynak yüklenmedi</string>
@@ -3085,7 +3085,7 @@
     <string name="the_site_may_be_blocked_on">Bu ağda site engellenmiş olabilir — VPN\'i açıp kapatın veya başka bir ağ deneyin</string>
     <string name="retry_yumeiro_also_retries_automatically">Tekrar dene — Yumeiro da otomatik olarak tekrar dener</string>
     <string name="check_the_phones_date_time_are">Telefonun tarih ve saat ayarlarının doğru olduğundan emin olun</string>
-    <string name="the_sites_security_certificate_is_broken"> Sitenin güvenlik sertifikası bozuk — başka bir kaynak deneyin</string>
+    <string name="the_sites_security_certificate_is_broken">Sitenin güvenlik sertifikası bozuk — başka bir kaynak deneyin</string>
     <string name="refresh_the_playlist_or_get_a">Oynatma listesini yenileyin veya yeni bir bağlantı alın — bağlantılardaki belirteçlerin süresi dolar</string>
     <string name="add_the_sites_referer_origin_under">Headers ve DRM altında sitenin Referer / Origin değerini ekleyin</string>
     <string name="if_the_site_needs_a_login">Sitenin oturum açılması gerekiyorsa Cookie başlığını ekleyin</string>
@@ -3787,7 +3787,7 @@
     <string name="range">Aralık</string>
     <string name="grain">Tanecik</string>
     <string name="play_3">%1$s oynat</string>
-    <string name="sounds_louder_than_this_are_turned"> bundan yüksek sesler kısılır</string>
+    <string name="sounds_louder_than_this_are_turned">bundan yüksek sesler kısılır</string>
     <string name="ratio">Oran</string>
     <string name="how_strongly_they_are_turned_down">Ne kadar güçlü kısılacakları</string>
     <string name="attack">Atak</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">Yapım</string>
     <string name="dt_network">Kanal</string>
     <string name="dt_studio">Stüdyo</string>
+    <string name="lp_search">Dil veya ülke ara</string>
+    <string name="lp_languages">Diller</string>
+    <string name="lp_by_country">Ülkeye göre</string>
+    <string name="lp_no_match">“%1$s” ile eşleşen dil yok</string>
+    <string name="lp_search_country">Ülke ara</string>
+    <string name="lp_all_languages">Tüm diller</string>
+    <string name="lp_more_languages">Daha fazla dil…</string>
+    <string name="st_translate_into">Şu dile çevir</string>
+    <string name="st_needs_ai">Cihazdaki çevirmen %1$s desteklemiyor. Bu dile çevirmek için Ayarlar’a ücretsiz bir Yumeiro AI anahtarı ekleyin</string>
+    <string name="sf_language">Altyazı dili</string>
+    <string name="sf_language_short">Dil</string>
+    <string name="sf_country">Ülke</string>
+    <string name="sf_country_languages">%1$s dilleri</string>
+    <string name="sf_any_country">Herhangi bir ülke</string>
+    <string name="sf_site">Site</string>
+    <string name="sf_all_sites">Tüm siteler</string>
+    <string name="sf_hide_hi">İşitme engelliler için olanları gizle</string>
+    <string name="sf_hide_machine">Makine çevirisini gizle</string>
+    <string name="sf_shown">%2$d altyazıdan %1$d tanesi</string>
+    <string name="sf_machine">makine çevirisi</string>
 </resources>

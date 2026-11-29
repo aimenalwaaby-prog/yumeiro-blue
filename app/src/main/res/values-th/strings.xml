@@ -1342,7 +1342,7 @@
     <string name="waiting_for_the_sites_timer">กำลังรอตัวนับเวลาของเว็บไซต์</string>
     <string name="opening_the_real_link">กำลังเปิดลิงก์จริง</string>
     <string name="tap_on_the_page_to_continue">แตะ “%1$s” บนหน้าเว็บเพื่อดำเนินการต่อ</string>
-    <string name="opening_the_real_link_step">กำลังเปิดลิงก์จริง · ขั้นตอนที่ </string>
+    <string name="opening_the_real_link_step">"กำลังเปิดลิงก์จริง · ขั้นตอนที่ "</string>
     <string name="verified_yumeiro_reuses_this_pass_until">ยืนยันแล้ว Yumeiro จะใช้การผ่านนี้ซ้ำจนกว่าเว็บไซต์จะขออีกครั้ง</string>
     <string name="waiting_for_you_to_tap_the">กำลังรอให้คุณแตะเพื่อยืนยันบนเว็บไซต์</string>
     <string name="you_closed_the_check_it_wont">คุณปิดการตรวจสอบ ระบบจะไม่เปิดขึ้นเองเป็นเวลา %1$s</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">การผลิต</string>
     <string name="dt_network">เครือข่าย</string>
     <string name="dt_studio">สตูดิโอ</string>
+    <string name="lp_search">ค้นหาภาษาหรือประเทศ</string>
+    <string name="lp_languages">ภาษา</string>
+    <string name="lp_by_country">ตามประเทศ</string>
+    <string name="lp_no_match">ไม่มีภาษาที่ตรงกับ “%1$s”</string>
+    <string name="lp_search_country">ค้นหาประเทศ</string>
+    <string name="lp_all_languages">ทุกภาษา</string>
+    <string name="lp_more_languages">ภาษาเพิ่มเติม…</string>
+    <string name="st_translate_into">แปลเป็น</string>
+    <string name="st_needs_ai">ตัวแปลในอุปกรณ์ไม่รองรับ %1$s เพิ่มคีย์ Yumeiro AI ฟรีในการตั้งค่าเพื่อแปลเป็นภาษานี้</string>
+    <string name="sf_language">ภาษาคำบรรยาย</string>
+    <string name="sf_language_short">ภาษา</string>
+    <string name="sf_country">ประเทศ</string>
+    <string name="sf_country_languages">ภาษาของ %1$s</string>
+    <string name="sf_any_country">ประเทศใดก็ได้</string>
+    <string name="sf_site">เว็บไซต์</string>
+    <string name="sf_all_sites">ทุกเว็บไซต์</string>
+    <string name="sf_hide_hi">ซ่อนคำบรรยายสำหรับผู้บกพร่องทางการได้ยิน</string>
+    <string name="sf_hide_machine">ซ่อนการแปลด้วยเครื่อง</string>
+    <string name="sf_shown">คำบรรยาย %1$d จาก %2$d รายการ</string>
+    <string name="sf_machine">แปลด้วยเครื่อง</string>
 </resources>

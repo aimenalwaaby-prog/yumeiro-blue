@@ -320,7 +320,7 @@
     <string name="download_2">Muat turun %1$s</string>
     <string name="not_enough_free_space_for_this">Ruang kosong tidak mencukupi untuk muat turun ini.</string>
     <string name="offline_copy">Salinan luar talian</string>
-    <string name="permanent"> Kekal</string>
+    <string name="permanent">Kekal</string>
     <string name="where_it_goes_and_tips">Tempat simpanan dan petua</string>
     <string name="dont_ask_again">Jangan tanya lagi</string>
     <string name="download_settings">Tetapan muat turun</string>
@@ -4397,7 +4397,7 @@
     <string name="folder">Folder</string>
     <string name="toggle_grid_list">Tukar Grid/Senarai</string>
     <string name="failed_2">Gagal</string>
-    <string name="permanent_kept_forever"> Kekal: disimpan selamanya</string>
+    <string name="permanent_kept_forever">Kekal: disimpan selamanya</string>
     <string name="offline_the_auto_delete_timer_applies">Luar talian: pemasa padam automatik terpakai</string>
     <string name="quick_picks">Pilihan pantas</string>
     <string name="audio_only">Audio sahaja</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">Penerbitan</string>
     <string name="dt_network">Rangkaian</string>
     <string name="dt_studio">Studio</string>
+    <string name="lp_search">Cari bahasa atau negara</string>
+    <string name="lp_languages">Bahasa</string>
+    <string name="lp_by_country">Mengikut negara</string>
+    <string name="lp_no_match">Tiada bahasa yang sepadan dengan “%1$s”</string>
+    <string name="lp_search_country">Cari negara</string>
+    <string name="lp_all_languages">Semua bahasa</string>
+    <string name="lp_more_languages">Lagi bahasa…</string>
+    <string name="st_translate_into">Terjemah ke</string>
+    <string name="st_needs_ai">Penterjemah peranti tiada %1$s. Tambah kunci Yumeiro AI percuma dalam Tetapan untuk menterjemah ke bahasa ini</string>
+    <string name="sf_language">Bahasa sari kata</string>
+    <string name="sf_language_short">Bahasa</string>
+    <string name="sf_country">Negara</string>
+    <string name="sf_country_languages">Bahasa di %1$s</string>
+    <string name="sf_any_country">Mana-mana negara</string>
+    <string name="sf_site">Laman</string>
+    <string name="sf_all_sites">Semua laman</string>
+    <string name="sf_hide_hi">Sembunyikan untuk pekak</string>
+    <string name="sf_hide_machine">Sembunyikan terjemahan mesin</string>
+    <string name="sf_shown">%1$d daripada %2$d sari kata</string>
+    <string name="sf_machine">terjemahan mesin</string>
 </resources>

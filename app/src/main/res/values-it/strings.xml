@@ -1342,7 +1342,7 @@
     <string name="waiting_for_the_sites_timer">In attesa del timer del sito</string>
     <string name="opening_the_real_link">Apertura del link reale</string>
     <string name="tap_on_the_page_to_continue">Tocca “%1$s” sulla pagina per continuare</string>
-    <string name="opening_the_real_link_step">Apertura del link reale · Passaggio </string>
+    <string name="opening_the_real_link_step">"Apertura del link reale · Passaggio "</string>
     <string name="verified_yumeiro_reuses_this_pass_until">Verificato. Yumeiro riutilizza questo pass finché il sito non lo richiede di nuovo.</string>
     <string name="waiting_for_you_to_tap_the">In attesa che tu tocchi la verifica del sito.</string>
     <string name="you_closed_the_check_it_wont">Hai chiuso la verifica. Non si riaprirà da sola per %1$s.</string>
@@ -1409,7 +1409,7 @@
     <string name="skystream_plugin_sky">Plugin SkyStream (.sky)</string>
     <string name="nuvio_scrapers_repository">Repository scraper Nuvio</string>
     <string name="vega_providers_repository">Repository provider Vega</string>
-    <string name="couldnt_open_that_link">Impossibile aprire il link: </string>
+    <string name="couldnt_open_that_link">"Impossibile aprire il link: "</string>
     <string name="yumeiro_couldnt_find_an_extension_repository">Yumeiro non ha trovato alcuna estensione, repository, add-on o server a quel link</string>
     <string name="javascript_repository_added_sources">Repository JavaScript aggiunta (%1$s sorgenti)</string>
     <string name="this_source_took_too_long_and">Questa sorgente ha impiegato troppo tempo ed è stata interrotta</string>
@@ -4714,4 +4714,24 @@
     <string name="dt_production">Produzione</string>
     <string name="dt_network">Rete</string>
     <string name="dt_studio">Studio</string>
+    <string name="lp_search">Cerca lingue o paesi</string>
+    <string name="lp_languages">Lingue</string>
+    <string name="lp_by_country">Per paese</string>
+    <string name="lp_no_match">Nessuna lingua corrispondente a \"%1$s\"</string>
+    <string name="lp_search_country">Cerca paesi</string>
+    <string name="lp_all_languages">Tutte le lingue</string>
+    <string name="lp_more_languages">Altre lingue…</string>
+    <string name="st_translate_into">Traduci in</string>
+    <string name="st_needs_ai">Il traduttore integrato non include: %1$s. Aggiungi una chiave gratuita per Yumeiro AI nelle Impostazioni per tradurre in questa lingua</string>
+    <string name="sf_language">Lingua dei sottotitoli</string>
+    <string name="sf_language_short">Lingua</string>
+    <string name="sf_country">Paese</string>
+    <string name="sf_country_languages">Lingue in: %1$s</string>
+    <string name="sf_any_country">Qualsiasi paese</string>
+    <string name="sf_site">Sito</string>
+    <string name="sf_all_sites">Tutti i siti</string>
+    <string name="sf_hide_hi">Nascondi per non udenti</string>
+    <string name="sf_hide_machine">Nascondi traduzione automatica</string>
+    <string name="sf_shown">%1$d su %2$d sottotitoli</string>
+    <string name="sf_machine">traduzione automatica</string>
 </resources>

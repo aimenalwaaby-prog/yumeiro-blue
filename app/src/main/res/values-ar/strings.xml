@@ -4714,4 +4714,24 @@
     <string name="dt_production">الإنتاج</string>
     <string name="dt_network">الشبكة</string>
     <string name="dt_studio">الاستوديو</string>
+    <string name="lp_search">ابحث عن اللغات أو البلدان</string>
+    <string name="lp_languages">اللغات</string>
+    <string name="lp_by_country">حسب البلد</string>
+    <string name="lp_no_match">لا توجد لغة تطابق \"%1$s\"</string>
+    <string name="lp_search_country">البحث عن البلدان</string>
+    <string name="lp_all_languages">كل اللغات</string>
+    <string name="lp_more_languages">المزيد من اللغات…</string>
+    <string name="st_translate_into">ترجمة إلى</string>
+    <string name="st_needs_ai">المترجم على الجهاز لا يدعم %1$s. أضف مفتاح Yumeiro AI مجاني من الإعدادات للترجمة إليها</string>
+    <string name="sf_language">لغة الترجمة</string>
+    <string name="sf_language_short">اللغة</string>
+    <string name="sf_country">البلد</string>
+    <string name="sf_country_languages">لغات %1$s</string>
+    <string name="sf_any_country">أي بلد</string>
+    <string name="sf_site">الموقع</string>
+    <string name="sf_all_sites">كل المواقع</string>
+    <string name="sf_hide_hi">إخفاء ترجمات ضعاف السمع</string>
+    <string name="sf_hide_machine">إخفاء الترجمة الآلية</string>
+    <string name="sf_shown">%1$d من أصل %2$d ترجمة</string>
+    <string name="sf_machine">مترجم آلياً</string>
 </resources>

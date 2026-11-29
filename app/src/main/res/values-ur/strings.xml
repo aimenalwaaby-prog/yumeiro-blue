@@ -4714,4 +4714,24 @@
     <string name="dt_production">پروڈكشن</string>
     <string name="dt_network">نیٹ ورک</string>
     <string name="dt_studio">اسٹوڈیو</string>
+    <string name="lp_search">زبانیں یا ممالک تلاش کریں</string>
+    <string name="lp_languages">زبانیں</string>
+    <string name="lp_by_country">ملک کے لحاظ سے</string>
+    <string name="lp_no_match">“%1$s” سے کوئی زبان نہیں ملتی</string>
+    <string name="lp_search_country">ممالک تلاش کریں</string>
+    <string name="lp_all_languages">تمام زبانیں</string>
+    <string name="lp_more_languages">مزید زبانیں…</string>
+    <string name="st_translate_into">اس میں ترجمہ کریں</string>
+    <string name="st_needs_ai">آلے کے مترجم میں %1$s نہیں ہے۔ اس زبان میں ترجمہ کے لیے ترتیبات میں مفت Yumeiro AI کلید شامل کریں</string>
+    <string name="sf_language">سب ٹائٹل کی زبان</string>
+    <string name="sf_language_short">زبان</string>
+    <string name="sf_country">ملک</string>
+    <string name="sf_country_languages">%1$s کی زبانیں</string>
+    <string name="sf_any_country">کوئی بھی ملک</string>
+    <string name="sf_site">سائٹ</string>
+    <string name="sf_all_sites">تمام سائٹس</string>
+    <string name="sf_hide_hi">سماعت سے محروم افراد والے چھپائیں</string>
+    <string name="sf_hide_machine">مشینی ترجمہ چھپائیں</string>
+    <string name="sf_shown">%2$d میں سے %1$d سب ٹائٹلز</string>
+    <string name="sf_machine">مشینی ترجمہ</string>
 </resources>
