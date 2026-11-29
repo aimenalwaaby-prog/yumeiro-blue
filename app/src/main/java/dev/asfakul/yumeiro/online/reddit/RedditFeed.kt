@@ -30,6 +30,9 @@ import java.util.Locale
  * GIF clips (Reddit converts them to silent MP4) get no audio track.
  */
 object RedditFeed {
+    private val redditHost = Regex("""(?i)^(?:https?://)?(?:(?:www|old|new|m|np)\.)?reddit\.com""")
+    private val subName = Regex("^[A-Za-z0-9][A-Za-z0-9_]{1,20}$")
+    private val ytId = Regex("^[A-Za-z0-9_-]{11}$")
     const val SITE = "https://www.reddit.com"
     /** Tests point this at a local server. */
     @Volatile var base: String = SITE
@@ -72,9 +75,9 @@ object RedditFeed {
     /** Subreddit names as typed: "r/Anime", "/r/anime/", "https://www.reddit.com/r/anime/hot" → "anime"; null when not a name. */
     fun nameOf(input: String): String? {
         var s = input.trim()
-        Regex("""(?i)^(?:https?://)?(?:(?:www|old|new|m|np)\.)?reddit\.com""").find(s)?.let { s = s.substring(it.range.last + 1) }
+        redditHost.find(s)?.let { s = s.substring(it.range.last + 1) }
         s = s.trim('/').removePrefix("r/").removePrefix("R/").substringBefore('/').substringBefore('?')
-        return s.takeIf { Regex("^[A-Za-z0-9][A-Za-z0-9_]{1,20}$").matches(it) }
+        return s.takeIf { subName.matches(it) }
     }
 
     fun listingUrl(sub: String, sort: Sort, range: Range, after: String?, limit: Int = PAGE_SIZE): String = buildString {
@@ -208,7 +211,7 @@ object RedditFeed {
             }
             else -> null
         }
-        return id?.takeIf { Regex("^[A-Za-z0-9_-]{11}$").matches(it) }
+        return id?.takeIf { ytId.matches(it) }
     }
 
     /** The player request for a clip. [direct]: the person chose the file + separate audio over the adaptive stream. */

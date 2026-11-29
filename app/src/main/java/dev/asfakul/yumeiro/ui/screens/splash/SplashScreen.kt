@@ -281,10 +281,9 @@ fun SplashScreen(
             val t = withFrameNanos { it }
             gaps += t - last; last = t
         }
-        // The clip's surface normally exists long before this (the view is laid out with the first frame); a few
-        // frames more at most, then the still mark carries the opening on its own (no surface = no clip).
-        var waitSurface = 0
-        while (!video.hasSurface && waitSurface++ < 3) withFrameNanos { }
+        // The clip's surface exists from the first drawn frame (two frames plus the calm frames above), so there is
+        // no extra wait here: without a surface the still mark carries the opening on its own and the hold stays
+        // 1.7 s (an extra surface wait pushed the hand-over past it, CI 46194660911).
         val playing = video.start(context)
         SplashProbe.motionAtNs = System.nanoTime()
         if (playing) {
@@ -300,7 +299,8 @@ fun SplashScreen(
         if (playing && !video.failed) kotlinx.coroutines.withTimeoutOrNull(SplashLook.VIDEO_SLACK_MS) { video.done.await() }
         // A slow decoder (low-RAM phones) can still be showing the mark here: the clip's surface fades out itself, so
         // the logo is gone before Home takes over (B17), whatever frame the clip reached.
-        if (!video.done.isCompleted) video.fadeOut(SplashTiming.SKIP_LEAVE_MS)
+        // Only a clip that is really playing needs it; without one the still mark has already dissolved with the leave.
+        if (playing && !video.failed && !video.done.isCompleted) video.fadeOut(SplashTiming.SKIP_LEAVE_MS)
         video.hide()
         withFrameNanos { }
         finish.value()

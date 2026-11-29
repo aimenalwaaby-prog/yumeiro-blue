@@ -79,6 +79,8 @@ class GroupFTelegramTest {
     }
 
     @Test fun words() {
+        // The English source text is checked here; an earlier test in this JVM may have left the app in Banglish.
+        dev.asfakul.yumeiro.l10n.Tr.reset()
         assertFalse(TelegramAccountPlay.Words.NEEDS_SIGN_IN.contains("Telegram app"))
         assertTrue(TelegramAccountPlay.Words.NEEDS_SIGN_IN.contains("in Yumeiro"))
         assertEquals(TelegramAccountPlay.Words.ROW_SIGN_IN, TelegramAccountPlay.rowNote(false))

@@ -94,7 +94,7 @@ fun ExtensionSuggestHost() {
                             busy = true
                             OnlineSession.installSuggested(context) { r ->
                                 busy = false
-                                val msg = r.fold({ context.getString(R.string.ext_suggest_installed, it.name) }, { it.message ?: context.getString(R.string.ext_suggest_failed) })
+                                val msg = r.fold({ dev.asfakul.yumeiro.l10n.tr(R.string.ext_suggest_installed, "%1\$s installed", it.name) }, { it.message ?: dev.asfakul.yumeiro.l10n.tr(R.string.ext_suggest_failed, "Could not install the extension") })
                                 Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                             }
                         },

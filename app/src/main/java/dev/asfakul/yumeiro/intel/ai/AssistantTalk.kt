@@ -28,6 +28,7 @@ import org.json.JSONObject
  * Pure parts are unit-tested in AssistantTalkTest.
  */
 object AssistantTalk {
+    private val jsonBlock = Regex("\\{[\\s\\S]*\\}")
     private const val CHAT_RULES = "intel/assistant_chat_rules.md"
 
     data class Command(val name: String, val args: String, val description: String)
@@ -95,7 +96,7 @@ object AssistantTalk {
     /** Pure: the chat reply JSON → text, follow-ups and an optional glossary term; plain prose works too. */
     fun parseChat(text: String): Triple<String, List<String>, AiPersonal.Term?> {
         val o = runCatching { JSONObject(text.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()) }.getOrNull()
-            ?: Regex("\\{[\\s\\S]*\\}").find(text)?.value?.let { runCatching { JSONObject(it) }.getOrNull() }
+            ?: jsonBlock.find(text)?.value?.let { runCatching { JSONObject(it) }.getOrNull() }
             ?: return Triple(text.trim(), emptyList(), null)
         val reply = o.optString("reply").trim().ifBlank { text.trim() }
         val follow = o.optJSONArray("follow_ups")?.let { a -> (0 until a.length()).map { a.optString(it).trim() }.filter { it.length in 2..120 } }.orEmpty().take(3)

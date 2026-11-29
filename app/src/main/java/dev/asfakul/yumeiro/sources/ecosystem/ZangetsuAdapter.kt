@@ -49,6 +49,7 @@ import java.io.File
  * (reported, not faked): browser-rendered fetches, torrents, DRM and the app's own settings pages.
  */
 object ZangetsuAdapter : RuntimeAdapter {
+    internal val htmlTag = Regex("<[^>]*>")
     override val ecosystem = SourceHub.Ecosystem.ZANGETSU
     override val flag = FeatureFlags.Flag.SCRIPTS_ZANGETSU
     const val PRELUDE = "zangetsu_runtime.js"
@@ -210,7 +211,7 @@ internal class ZangetsuProvider(
         var eps = episodesOf(info["episodes"])
         if (eps.isEmpty()) eps = runCatching { episodesOf(call("getEpisodes", JsonPrimitive(itemUrl), opts)) }.getOrDefault(emptyList())
         val poster = info.str("cover") ?: info.str("poster")
-        val plotText = info.str("description")?.let { it.replace(Regex("<[^>]*>"), "").trim() }
+        val plotText = info.str("description")?.let { it.replace(htmlTag, "").trim() }
         val tagList = (info["genres"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
         if (type == TvType.Movie && eps.size <= 1) {
             return newMovieLoadResponse(title, itemUrl, TvType.Movie, eps.firstOrNull()?.url ?: itemUrl) {

@@ -25,9 +25,10 @@ object ServerMemory {
 
     private val scores = ConcurrentHashMap<String, LinkedHashMap<String, Int>>()
     @Volatile private var loaded = false
+    private val qualityNoise = Regex("""\b\d{3,4}p\b|\[.*?]|\(.*?\)""")
 
     /** The server's name as the list shows it; extensions add the quality ("Vidplay 1080p"), which is ignored. */
-    internal fun nameOf(link: OnlineLink): String = link.name.replace(Regex("""\b\d{3,4}p\b|\[.*?]|\(.*?\)"""), "").trim().lowercase().ifEmpty { link.source.lowercase() }
+    internal fun nameOf(link: OnlineLink): String = link.name.replace(qualityNoise, "").trim().lowercase().ifEmpty { link.source.lowercase() }
 
     /** −1 (failed before), 0 (unknown) or 1 (played before) for [link] of [api]. */
     fun bucket(api: String, link: OnlineLink): Int = (scores[api]?.get(nameOf(link)) ?: 0).coerceIn(-1, 1)

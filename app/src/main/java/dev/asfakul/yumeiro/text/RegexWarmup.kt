@@ -48,6 +48,15 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.intel.ai.AiHttp", // B21 AI replies
         "dev.asfakul.yumeiro.intel.ai.AiSettings", // B21 Cloudflare account id
         "dev.asfakul.yumeiro.intel.ai.Assistant", // B21 question parsing
+        "dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate", // r28 subtitle translation
+        "dev.asfakul.yumeiro.online.ServerMemory", // r28 item 26 server names
+        "dev.asfakul.yumeiro.online.reddit.RedditFeed", // r28 item 23 subreddit names
+        "dev.asfakul.yumeiro.intel.ai.AiPersonal", // r28 item 31 instructions
+        "dev.asfakul.yumeiro.intel.ai.AiKeys", // r28 item 15 key shapes
+        "dev.asfakul.yumeiro.intel.ai.AiCatalog", // r28 item 15 model names
+        "dev.asfakul.yumeiro.intel.ai.AssistantTalk", // r28 item 32 chat parsing
+        "dev.asfakul.yumeiro.sources.ecosystem.HikariRepoParser", // r28 item 19 Hikari repo
+        "dev.asfakul.yumeiro.sources.ecosystem.ZangetsuAdapter", // r28 item 19 Zangetsu details
         "dev.asfakul.yumeiro.subtitles.translate.SubCues", // B20 S6 subtitle parsing
         "dev.asfakul.yumeiro.sports.SportsScores",
         "dev.asfakul.yumeiro.tracking.Trakt",
