@@ -173,7 +173,12 @@ class GroupR28RedditDeviceTest {
         val base = serve()
         setBase(base)
         resetPrefs()
-        inst.runOnMainSync { NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.valueOf("REDDIT"), true) }
+        // Run 46251734041 (api33-lowram): a main-thread sync block here met the previous test's player view
+        // detaching and failed with "multithreaded access to SnapshotStateObserver". The setting is plain state:
+        // set it from the test thread and let the UI follow, as it does when Settings changes it.
+        rule.waitForIdle()
+        NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.valueOf("REDDIT"), true)
+        rule.waitForIdle()
         val tags = listOf("nav_shortcut_reddit", "tv_nav_shortcut_reddit")
         wait("Reddit shortcut in the bar", 15_000) { tags.any { has(it) } }
         rule.onAllNodesWithTag(tags.first { has(it) }, true)[0].performClick()

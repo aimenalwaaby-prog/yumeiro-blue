@@ -253,7 +253,8 @@ class GroupR28AllSourcesDeviceTest {
         runBlocking {
             val hit = ns.search(ctx, p.id, "x")
             assertTrue("novel search: ${hit.map { it.name }}", hit.any { it.name == "Sora Fixture Novel" })
-            val ch = ns.chapterPage(ctx, p.id, hit.first().path, 1)
+            // The chapter list comes with the details, as the novel page reads it (chapterPage is only for paged lists).
+            val ch = ns.details(ctx, p.id, hit.first().path).chapters
             assertTrue("novel chapters: ${ch.map { it.name }}", ch.map { it.name } == listOf("Chapter 1"))
             assertTrue("chapter text", ns.chapterHtml(ctx, p.id, ch.first().path).contains("Sora novel text"))
         }
