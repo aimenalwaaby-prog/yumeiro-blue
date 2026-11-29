@@ -521,6 +521,15 @@ object OnlineRepository {
         names.forEach { ExtensionSpeed.forgive(it); ExtensionSpeed.forgive(searchKey(it)) }
     }
 
+    /** R28-3: one more page of [api]'s results for [q] (not cached; empty on any failure, never throws). */
+    suspend fun searchPage(api: MainAPI, q: String, page: Int): List<OnlineItem> = withContext(Dispatchers.IO) {
+        runCatching {
+            withContext(ProviderBase(runCatching { api.mainUrl }.getOrDefault(""))) {
+                ExtensionCall.bounded(SEARCH_TIMEOUT) { api.search(q, page)?.items }
+            }.orEmpty().mapNotNull { runCatching { it.toItem(api.name) }.getOrNull() }.distinctBy { it.url }
+        }.getOrElse { if (it is kotlinx.coroutines.CancellationException && it !is kotlinx.coroutines.TimeoutCancellationException) throw it; emptyList() }
+    }
+
     /** Live search of [api]; the caller already checked [cachedSearch] (FE-S1: the second disk read on a miss is gone). */
     private suspend fun searchOne(api: MainAPI, q: String): List<OnlineItem> {
         warmCheck(api)

@@ -43,6 +43,7 @@ import java.util.concurrent.atomic.AtomicReference
 @RunWith(AndroidJUnit4::class)
 class GroupR28ClarityDeviceTest {
     companion object {
+        const val HUE_BINS = 12
         // Run 46179015971: the notification permission dialog sat over the picture. Granted before the activity starts.
         @JvmStatic @org.junit.BeforeClass fun grantFirst() = FirstRun.grant()
     }
@@ -85,8 +86,12 @@ class GroupR28ClarityDeviceTest {
     }
 
     /** Picture statistics of the video area (the 16:9 band in the middle of the full-screen SurfaceView). */
-    data class Stats(val l: Double, val sd: Double, val chroma: Double, val r: Double, val g: Double, val b: Double, val edge: Double) {
-        override fun toString() = "L=%.1f sd=%.1f chroma=%.1f rgb=%.0f/%.0f/%.0f edge=%.2f".format(l, sd, chroma, r, g, b, edge)
+    /** [hues]: share of the coloured samples in each of 12 hue sectors (a hue turn moves colours between sectors while
+     *  the frame's mean RGB can stay put: device run 46220674418 measured 1.9 on api36 with the mean). */
+    data class Stats(val l: Double, val sd: Double, val chroma: Double, val r: Double, val g: Double, val b: Double, val edge: Double, val hues: DoubleArray = DoubleArray(HUE_BINS)) {
+        override fun toString() = "L=%.1f sd=%.1f chroma=%.1f rgb=%.0f/%.0f/%.0f edge=%.2f hues=%s".format(l, sd, chroma, r, g, b, edge, hues.joinToString(",") { "%.2f".format(it) })
+        /** Total-variation distance of the hue sectors, in percent of the coloured samples. */
+        fun hueShift(o: Stats) = hues.indices.sumOf { kotlin.math.abs(hues[it] - o.hues[it]) } / 2 * 100
     }
 
     private fun stats(bmp: Bitmap): Stats {
@@ -94,6 +99,7 @@ class GroupR28ClarityDeviceTest {
         val top = (bmp.height - h) / 2 + h / 10; val bottom = top + h * 8 / 10
         val left = bmp.width / 10; val right = bmp.width * 9 / 10
         var n = 0; var sl = 0.0; var sl2 = 0.0; var sc = 0.0; var sr = 0.0; var sg = 0.0; var sb = 0.0; var se = 0.0; var ne = 0
+        val hues = DoubleArray(HUE_BINS); var nh = 0
         var y = top
         while (y < bottom) {
             var x = left
@@ -103,6 +109,11 @@ class GroupR28ClarityDeviceTest {
                 val r = (c shr 16 and 255).toDouble(); val g = (c shr 8 and 255).toDouble(); val b = (c and 255).toDouble()
                 val l = 0.299 * r + 0.587 * g + 0.114 * b
                 n++; sl += l; sl2 += l * l; sc += maxOf(r, g, b) - minOf(r, g, b); sr += r; sg += g; sb += b
+                val mx = maxOf(r, g, b); val d = mx - minOf(r, g, b)
+                if (d > 24) {
+                    val hue = when (mx) { r -> ((g - b) / d).mod(6.0); g -> (b - r) / d + 2; else -> (r - g) / d + 4 } * 60
+                    hues[(hue / (360.0 / HUE_BINS)).toInt().coerceIn(0, HUE_BINS - 1)] += 1.0; nh++
+                }
                 if (prev >= 0) { se += kotlin.math.abs(l - prev); ne++ }
                 prev = l
                 x += 2
@@ -110,7 +121,8 @@ class GroupR28ClarityDeviceTest {
             y += 24
         }
         val m = sl / n
-        return Stats(m, kotlin.math.sqrt((sl2 / n - m * m).coerceAtLeast(0.0)), sc / n, sr / n, sg / n, sb / n, se / ne.coerceAtLeast(1))
+        if (nh > 0) for (i in hues.indices) hues[i] /= nh.toDouble()
+        return Stats(m, kotlin.math.sqrt((sl2 / n - m * m).coerceAtLeast(0.0)), sc / n, sr / n, sg / n, sb / n, se / ne.coerceAtLeast(1), hues)
     }
 
     /** Applies [profile] the way the sheet does (save + live + effect list with the grade pass) while the clip plays. */
@@ -125,7 +137,8 @@ class GroupR28ClarityDeviceTest {
         log("GR28_CLARITY state=${main { p.playbackState }} pos=${main { p.currentPosition }}")
         // Two captures half a second apart, averaged: the clip moves, the grade doesn't.
         val a = stats(capture()); SystemClock.sleep(500); val b = stats(capture())
-        return Stats((a.l + b.l) / 2, (a.sd + b.sd) / 2, (a.chroma + b.chroma) / 2, (a.r + b.r) / 2, (a.g + b.g) / 2, (a.b + b.b) / 2, (a.edge + b.edge) / 2)
+        return Stats((a.l + b.l) / 2, (a.sd + b.sd) / 2, (a.chroma + b.chroma) / 2, (a.r + b.r) / 2, (a.g + b.g) / 2, (a.b + b.b) / 2, (a.edge + b.edge) / 2,
+            DoubleArray(HUE_BINS) { (a.hues[it] + b.hues[it]) / 2 })
     }
 
     @Test fun everyPictureControlChangesWhatIsOnScreen() {
@@ -165,7 +178,7 @@ class GroupR28ClarityDeviceTest {
             "Contrast 0.6" to (PictureLook.Profile(controls = c.copy(contrast = 0.6f)) to { s: Stats -> neutral.sd - s.sd }),
             "Gamma 1.6" to (PictureLook.Profile(controls = c.copy(gamma = 1.6f)) to { s: Stats -> kotlin.math.abs(s.l - neutral.l) }),
             "Gamma 0.6" to (PictureLook.Profile(controls = c.copy(gamma = 0.6f)) to { s: Stats -> kotlin.math.abs(s.l - neutral.l) }),
-            "Hue 90" to (PictureLook.Profile(controls = c.copy(hue = 90f)) to { s: Stats -> (kotlin.math.abs(s.r - neutral.r) + kotlin.math.abs(s.g - neutral.g) + kotlin.math.abs(s.b - neutral.b)) / 2 }),
+            "Hue 90" to (PictureLook.Profile(controls = c.copy(hue = 90f)) to { s: Stats -> s.hueShift(neutral) }),
             "Depth 1.0" to (PictureLook.Profile(controls = c.copy(sharpness = 1f)) to { s: Stats -> (s.edge - neutral.edge) / neutral.edge.coerceAtLeast(0.1) * 50 }),
             "Filter mono" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.MONO)) to { s: Stats -> neutral.chroma - s.chroma }),
             "Filter sepia" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.SEPIA)) to { s: Stats -> (kotlin.math.abs(s.r - neutral.r) + kotlin.math.abs(s.g - neutral.g) + kotlin.math.abs(s.b - neutral.b)) / 2 }),
