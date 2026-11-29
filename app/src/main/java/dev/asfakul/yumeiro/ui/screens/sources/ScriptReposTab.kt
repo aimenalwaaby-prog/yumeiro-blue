@@ -122,7 +122,7 @@ internal fun ScriptReposTab() {
             contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item("repos") {
                 RepoHeader(tr(R.string.script_repos_subtitle, "Vega, Nuvio, SkyStream, Zangetsu, Hikari and Sora links you trust"), "hub_scripts", tr(R.string.add_a_script_repository, "Add a script repository"), tr(R.string.about_script_repositories, "About script repositories"),
-                    tr(R.string.script_repos_help_all, "Script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari and Sora) run in a sandboxed JavaScript engine: no access to your files, your apps or your home network, and each call is time-limited. Video sources join Home, search and Yumix; Sora manga modules open in the Manga reader and Sora novel modules in Novels. ") +
+                    tr(R.string.script_repos_help_all, "Script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari and Sora) run in a sandboxed JavaScript engine: no access to your files, your apps or your home network, and each call is time-limited. Video sources join Home, search and Yumix; Sora manga modules open in the Manga reader and Sora novel modules in Novels.") + " " +
                         tr(R.string.streams_that_need_drm_keys_from, "Streams that need DRM keys from a provider are not played.")) { add = true }
             }
             if (state.repos.isEmpty()) item("norepo") {

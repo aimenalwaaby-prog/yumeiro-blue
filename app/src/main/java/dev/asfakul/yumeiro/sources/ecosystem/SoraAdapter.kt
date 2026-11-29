@@ -81,7 +81,7 @@ object SoraAdapter : ReaderAdapter {
 
     enum class Kind { VIDEO, MANGA, NOVEL }
 
-    private fun has(code: String, fn: String) = Regex("\\b$fn\\b").containsMatchIn(code)
+    private fun has(code: String, fn: String) = dev.asfakul.yumeiro.text.RegexCache.get("\\b$fn\\b").containsMatchIn(code)
 
     /** The module's kind from the functions it defines (manifest `type` only breaks a tie). */
     fun kindOf(code: String, declared: String? = null): Kind = when {
@@ -95,8 +95,10 @@ object SoraAdapter : ReaderAdapter {
 
     /** Sora scripts are written as ES modules (`export async function …`); the sandbox runs them as a plain script. */
     fun scriptOf(code: String): String = code
-        .replace(Regex("(^|\\n)\\s*export\\s+default\\s+"), "$1")
-        .replace(Regex("(^|[\\n;])(\\s*)export\\s+(?=(async\\s+)?function|const|let|var|class)"), "$1$2")
+        .replace(exportDefault, "$1")
+        .replace(exportDecl, "$1$2")
+    private val exportDefault = Regex("(^|\\n)\\s*export\\s+default\\s+")
+    private val exportDecl = Regex("(^|[\\n;])(\\s*)export\\s+(?=(async\\s+)?function|const|let|var|class)")
 
     override suspend fun prepare(context: Context, plugin: EcosystemRegistry.Installed, dir: File): JsonObject {
         val code = withContext(Dispatchers.IO) { File(dir, SoraModuleParser.FILE).readText() }

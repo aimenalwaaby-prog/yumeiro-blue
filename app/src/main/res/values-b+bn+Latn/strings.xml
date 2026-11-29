@@ -4533,7 +4533,7 @@
     <string name="ua_apk_not_extension">Ei APK kono Aniyomi ba Mihon extension noy</string>
     <string name="ua_short_code_no_repo">Oi short code kono repository-r dike nirdesh kore na</string>
     <string name="script_repos_subtitle">Apnar bishwosto Vega, Nuvio, SkyStream, Zangetsu, Hikari ar Sora link</string>
-    <string name="script_repos_help_all">Script source (Vega, Nuvio, SkyStream, Zangetsu, Hikari ar Sora) ekta alada surokkhito JavaScript engine-e chole: apnar file, app ba home network-e kono probesh nei, ar protiti call-er somoy simito. Video source Home, search ar Yumix-e jog hoy; Sora manga module Manga reader-e ar Sora novel module Novels-e khole. </string>
+    <string name="script_repos_help_all">Script source (Vega, Nuvio, SkyStream, Zangetsu, Hikari ar Sora) ekta alada surokkhito JavaScript engine-e chole: apnar file, app ba home network-e kono probesh nei, ar protiti call-er somoy simito. Video source Home, search ar Yumix-e jog hoy; Sora manga module Manga reader-e ar Sora novel module Novels-e khole.</string>
     <string name="script_n_providers">%1$sti provider</string>
     <string name="script_n_of_m">%2$s-er moddhe %1$s</string>
     <string name="script_repo_link">Repository ba module-er link</string>

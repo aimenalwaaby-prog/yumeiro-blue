@@ -95,7 +95,7 @@ data class LegadoSource(
                     (o.s("title") ?: u) to u
                 }
             }.getOrDefault(emptyList()).filterNot { LegadoRules.isJs(it.second) }
-            return t.split(Regex("\\n|&&")).mapNotNull { line ->
+            return t.split(LegadoRules.lineSplit).mapNotNull { line ->
                 val i = line.indexOf("::")
                 if (i <= 0) return@mapNotNull null
                 line.substring(0, i).trim() to line.substring(i + 2).trim()
@@ -140,8 +140,8 @@ object LegadoRules {
         val enc = charset ?: "UTF-8"
         fun encoded(k: String) = runCatching { URLEncoder.encode(k, enc) }.getOrDefault(URLEncoder.encode(k, "UTF-8"))
         fun fill(s: String, encode: Boolean): String {
-            var out = s.replace(Regex("<([^<>]*,[^<>]*)>")) { m -> m.groupValues[1].split(',').let { l -> l.getOrElse(page - 1) { l.last() }.trim() } }
-            out = out.replace(Regex("\\{\\{([^{}]*)\\}\\}")) { m ->
+            var out = s.replace(pageList) { m -> m.groupValues[1].split(',').let { l -> l.getOrElse(page - 1) { l.last() }.trim() } }
+            out = out.replace(braces) { m ->
                 val e = m.groupValues[1].trim()
                 when {
                     e == "key" -> key?.let { if (encode) encoded(it) else it }.orEmpty()
@@ -213,6 +213,16 @@ object LegadoRules {
         return f(rule)
     }
 
+    internal val lineSplit = Regex("\\n|&&")
+    internal val charsetMeta = Regex("charset\\s*=\\s*[\"']?([\\w-]+)", RegexOption.IGNORE_CASE)
+    internal val kindSplit = Regex("[,，\\n]")
+    private val pageList = Regex("<([^<>]*,[^<>]*)>")
+    private val braces = Regex("\\{\\{([^{}]*)\\}\\}")
+    private val bracesLazy = Regex("\\{\\{(.*?)\\}\\}")
+    private val jsonInline = Regex("\\{(\\$\\.[^}]+)\\}")
+    private val group = Regex("\\$(\\d)")
+    private val xpathTail = Regex("^(.*)/(@[\\w-]+|text\\(\\))$")
+    private val pickTail = Regex("\\[([-!0-9:,\\s]+)]$")
     private val put = Regex("@put:\\{[^}]*\\}", RegexOption.IGNORE_CASE)
 
     private fun clean(raw: String): String = raw.replace(put, "").trim().let { if (it.startsWith("@@")) it.drop(2) else it }
@@ -239,8 +249,8 @@ object LegadoRules {
             is LNode.Html -> when {
                 isJsonRule(r) -> emptyList()
                 r.startsWith("@css:", true) -> node.e.select(r.drop(5).trim()).map { LNode.Html(it) }
-                r.startsWith("@xpath:", true) -> node.e.selectXpath(r.drop(7).trim()).map { LNode.Html(it) }
-                r.startsWith("/") -> node.e.selectXpath(r).map { LNode.Html(it) }
+                r.startsWith("@xpath:", true) -> node.e.selectXpath(rel(node.e, r.drop(7).trim())).map { LNode.Html(it) }
+                r.startsWith("/") -> node.e.selectXpath(rel(node.e, r)).map { LNode.Html(it) }
                 else -> r.split('@').filter { it.isNotBlank() }.fold(listOf(node.e)) { els, seg -> segment(els, seg) }.map { LNode.Html(it) }
             }
         }
@@ -252,7 +262,7 @@ object LegadoRules {
         if (rule.isEmpty()) return null
         if (isJs(rule)) throw LegadoUnsupported("JavaScript rules")
         if ("{{" in rule && "}}" in rule) return template(node, rule, base)
-        if (node is LNode.Js && Regex("\\{\\$\\.[^}]+\\}").containsMatchIn(rule)) return rule.replace(Regex("\\{(\\$\\.[^}]+)\\}")) { m -> string(node, m.groupValues[1], base).orEmpty() }
+        if (node is LNode.Js && jsonInline.containsMatchIn(rule)) return rule.replace(jsonInline) { m -> string(node, m.groupValues[1], base).orEmpty() }
         val hash = rule.indexOf("##")
         val body = if (hash >= 0) rule.substring(0, hash) else rule
         var s = alternatives(body) { r -> valuesOnce(node, r.trim(), base) }.joinToString("\n").trim()
@@ -267,14 +277,14 @@ object LegadoRules {
         val pattern = spec.substringBefore("##")
         val replacement = if ("##" in spec) spec.substringAfter("##") else ""
         if (pattern.isEmpty()) return s
-        val re = runCatching { Regex(pattern) }.getOrNull() ?: return s
-        fun sub(m: MatchResult) = replacement.replace(Regex("\\$(\\d)")) { g -> m.groupValues.getOrElse(g.groupValues[1].toInt()) { "" } }
+        val re = runCatching { dev.asfakul.yumeiro.text.RegexCache.get(pattern) }.getOrNull() ?: return s
+        fun sub(m: MatchResult) = replacement.replace(group) { g -> m.groupValues.getOrElse(g.groupValues[1].toInt()) { "" } }
         // Legado's "first only" keeps just the replaced first match (it is used to pull one value out of a text).
         return if (firstOnly) re.find(s)?.let(::sub).orEmpty() else s.replace(re) { sub(it) }
     }
 
     private fun template(node: LNode, rule: String, base: String): String? {
-        val out = rule.replace(Regex("\\{\\{(.*?)\\}\\}")) { m ->
+        val out = rule.replace(bracesLazy) { m ->
             val inner = m.groupValues[1].trim()
             val ruleLike = isJsonRule(inner) || inner.startsWith("@css:", true) || inner.startsWith("@@") || inner.startsWith("//") || inner.startsWith("@xpath:", true) || inner.contains('@')
             if (!ruleLike) throw LegadoUnsupported("JavaScript rules")
@@ -312,8 +322,12 @@ object LegadoRules {
         }.map { it.trim() }.filter { it.isNotEmpty() }
     }
 
-    private fun xpathValues(e: Element, x: String): List<String> {
-        val m = Regex("^(.*)/(@[\\w-]+|text\\(\\))$").find(x)
+    /** XPath from an item reads inside that item (as in Legado): `//a` on a list entry is `.//a`, not the whole page. */
+    private fun rel(e: Element, x: String): String = if (e is org.jsoup.nodes.Document || !x.startsWith("/")) x else ".$x"
+
+    private fun xpathValues(e: Element, x0: String): List<String> {
+        val x = rel(e, x0)
+        val m = xpathTail.find(x)
         if (m == null) return e.selectXpath(x).map { it.text() }
         val els = if (m.groupValues[1].isEmpty()) listOf(e) else e.selectXpath(m.groupValues[1]).toList()
         val last = m.groupValues[2]
@@ -333,7 +347,7 @@ object LegadoRules {
     fun segment(els: List<Element>, seg0: String): List<Element> {
         var seg = seg0.trim()
         var pick: String? = null
-        Regex("\\[([-!0-9:,\\s]+)]$").find(seg)?.let { m -> pick = m.groupValues[1]; seg = seg.substring(0, m.range.first) }
+        pickTail.find(seg)?.let { m -> pick = m.groupValues[1]; seg = seg.substring(0, m.range.first) }
         val parts = seg.split('.')
         val type = parts[0]
         if (type !in setOf("class", "id", "tag", "text", "children")) {

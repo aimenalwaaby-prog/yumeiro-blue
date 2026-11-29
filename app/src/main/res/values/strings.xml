@@ -4532,7 +4532,7 @@
     <string name="ua_apk_not_extension">This APK isn\'t an Aniyomi or Mihon extension</string>
     <string name="ua_short_code_no_repo">That short code doesn\'t point to a repository</string>
     <string name="script_repos_subtitle">Vega, Nuvio, SkyStream, Zangetsu, Hikari and Sora links you trust</string>
-    <string name="script_repos_help_all">Script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari and Sora) run in a sandboxed JavaScript engine: no access to your files, your apps or your home network, and each call is time-limited. Video sources join Home, search and Yumix; Sora manga modules open in the Manga reader and Sora novel modules in Novels. </string>
+    <string name="script_repos_help_all">Script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari and Sora) run in a sandboxed JavaScript engine: no access to your files, your apps or your home network, and each call is time-limited. Video sources join Home, search and Yumix; Sora manga modules open in the Manga reader and Sora novel modules in Novels.</string>
     <string name="script_n_providers">%1$s providers</string>
     <string name="script_n_of_m">%1$s of %2$s</string>
     <string name="script_repo_link">Repository or module link</string>

@@ -41,7 +41,7 @@ class LegadoBackend(private val context: Context, private val id: String, privat
 
     private fun sniff(bytes: ByteArray): String {
         val head = String(bytes, 0, minOf(bytes.size, 2048), Charsets.ISO_8859_1)
-        return Regex("charset\\s*=\\s*[\"']?([\\w-]+)", RegexOption.IGNORE_CASE).find(head)?.groupValues?.get(1) ?: "UTF-8"
+        return LegadoRules.charsetMeta.find(head)?.groupValues?.get(1) ?: "UTF-8"
     }
 
     private suspend fun page(link: String, key: String? = null, page: Int = 1): Pair<String, LNode> {
@@ -87,7 +87,7 @@ class LegadoBackend(private val context: Context, private val id: String, privat
         return NovelDetails(
             id, path, v("name")?.lineSequence()?.first() ?: path, v("coverUrl")?.lineSequence()?.first()?.let { LegadoRules.absolute(url, it) },
             v("author"), null, v("intro"),
-            v("kind")?.split(Regex("[,，\\n]")).orEmpty().map { it.trim() }.filter { it.isNotEmpty() },
+            v("kind")?.split(LegadoRules.kindSplit).orEmpty().map { it.trim() }.filter { it.isNotEmpty() },
             chapters,
         )
     }

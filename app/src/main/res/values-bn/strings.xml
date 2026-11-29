@@ -4533,7 +4533,7 @@
     <string name="ua_apk_not_extension">এই APK কোনো Aniyomi বা Mihon এক্সটেনশন নয়</string>
     <string name="ua_short_code_no_repo">ওই শর্ট কোড কোনো রিপোজিটরির দিকে নির্দেশ করে না</string>
     <string name="script_repos_subtitle">আপনার বিশ্বস্ত Vega, Nuvio, SkyStream, Zangetsu, Hikari ও Sora লিংক</string>
-    <string name="script_repos_help_all">স্ক্রিপ্ট সোর্স (Vega, Nuvio, SkyStream, Zangetsu, Hikari ও Sora) একটি আলাদা সুরক্ষিত JavaScript ইঞ্জিনে চলে: আপনার ফাইল, অ্যাপ বা হোম নেটওয়ার্কে কোনো প্রবেশাধিকার নেই, এবং প্রতিটি কলের সময় সীমিত। ভিডিও সোর্স হোম, সার্চ ও Yumix-এ যুক্ত হয়; Sora মাঙ্গা মডিউল মাঙ্গা রিডারে আর Sora উপন্যাস মডিউল উপন্যাস পাতায় খোলে। </string>
+    <string name="script_repos_help_all">স্ক্রিপ্ট সোর্স (Vega, Nuvio, SkyStream, Zangetsu, Hikari ও Sora) একটি আলাদা সুরক্ষিত JavaScript ইঞ্জিনে চলে: আপনার ফাইল, অ্যাপ বা হোম নেটওয়ার্কে কোনো প্রবেশাধিকার নেই, এবং প্রতিটি কলের সময় সীমিত। ভিডিও সোর্স হোম, সার্চ ও Yumix-এ যুক্ত হয়; Sora মাঙ্গা মডিউল মাঙ্গা রিডারে আর Sora উপন্যাস মডিউল উপন্যাস পাতায় খোলে।</string>
     <string name="script_n_providers">%1$sটি প্রোভাইডার</string>
     <string name="script_n_of_m">%2$s-এর মধ্যে %1$s</string>
     <string name="script_repo_link">রিপোজিটরি বা মডিউলের লিংক</string>

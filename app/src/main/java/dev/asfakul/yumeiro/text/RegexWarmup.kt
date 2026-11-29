@@ -43,6 +43,9 @@ object RegexWarmup {
 
     /** JVM names of the classes whose static initialiser compiles patterns. */
     val CLASSES: List<String> = listOf(
+        "dev.asfakul.yumeiro.sources.novel.LegadoRules", // R28 item 39 Legado rules
+        "dev.asfakul.yumeiro.sources.novel.NovelBackends", // R28 item 39 novel text check
+        "dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter", // R28 item 39 Sora module scripts
         "dev.asfakul.yumeiro.intel.Tag", // B20 tag names
         "dev.asfakul.yumeiro.intel.MetaCache", // B20 description clean-up
         "dev.asfakul.yumeiro.intel.ai.AiHttp", // B21 AI replies

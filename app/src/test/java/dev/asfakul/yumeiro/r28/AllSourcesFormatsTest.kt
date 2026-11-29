@@ -80,7 +80,7 @@ class AllSourcesFormatsTest {
         assertEquals("Hi there", d.description); assertEquals(listOf("A", "B"), d.tags)
         val eps = SoraAdapter.episodesOf(j("""[{"href":"e2","number":2},{"href":"e1","number":1},{"href":"e1","number":1},{"href":"e3"}]"""))
         assertEquals(listOf("e1", "e2", "e3"), eps.map { it.href })
-        assertEquals(3, eps.last().number)
+        assertEquals("an episode without a number takes its place in the list", 4, eps.last().number)
         assertEquals(listOf("https://v/a.m3u8"), SoraAdapter.streamsOf(j("\"https://v/a.m3u8\"")).first.map { it.url })
         val (s, subs) = SoraAdapter.streamsOf(j("""{"streams":[{"title":"HD","streamUrl":"https://v/hd.m3u8","headers":{"Referer":"https://s/"}},{"title":"bad","streamUrl":"javascript:x"}],"subtitles":"https://v/en.vtt"}"""))
         assertEquals(listOf("HD"), s.map { it.title }); assertEquals("https://s/", s[0].headers["Referer"]); assertEquals(listOf("https://v/en.vtt"), subs)

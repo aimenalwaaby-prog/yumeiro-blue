@@ -4533,7 +4533,7 @@
     <string name="ua_apk_not_extension">ملف APK هذا ليس إضافة Aniyomi أو Mihon</string>
     <string name="ua_short_code_no_repo">هذا الرمز القصير لا يشير إلى مستودع</string>
     <string name="script_repos_subtitle">روابط Vega وNuvio وSkyStream وZangetsu وHikari وSora التي تثق بها</string>
-    <string name="script_repos_help_all">تعمل مصادر السكربتات (Vega وNuvio وSkyStream وZangetsu وHikari وSora) في محرّك JavaScript معزول: بلا وصول إلى ملفاتك أو تطبيقاتك أو شبكتك المنزلية، ولكل استدعاء مهلة محددة. تنضم مصادر الفيديو إلى الرئيسية والبحث وYumix، وتفتح وحدات مانغا Sora في قارئ المانغا ووحدات روايات Sora في الروايات. </string>
+    <string name="script_repos_help_all">تعمل مصادر السكربتات (Vega وNuvio وSkyStream وZangetsu وHikari وSora) في محرّك JavaScript معزول: بلا وصول إلى ملفاتك أو تطبيقاتك أو شبكتك المنزلية، ولكل استدعاء مهلة محددة. تنضم مصادر الفيديو إلى الرئيسية والبحث وYumix، وتفتح وحدات مانغا Sora في قارئ المانغا ووحدات روايات Sora في الروايات.</string>
     <string name="script_n_providers">%1$s مزوّدًا</string>
     <string name="script_n_of_m">%1$s من %2$s</string>
     <string name="script_repo_link">رابط المستودع أو الوحدة</string>
