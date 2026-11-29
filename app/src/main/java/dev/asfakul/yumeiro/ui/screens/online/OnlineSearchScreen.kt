@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.online.ExtensionManager
 import dev.asfakul.yumeiro.online.OnlineItem
+import dev.asfakul.yumeiro.online.search.SearchFilters
 import kotlinx.coroutines.flow.collectLatest
 import dev.asfakul.yumeiro.online.OnlineRepository
 import dev.asfakul.yumeiro.ui.components.StateMessage
@@ -108,6 +109,11 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
     val engine by ExtensionManager.state.collectAsState()
     LaunchedEffect(Unit) { ExtensionManager.start(context) }
     LaunchedEffect(Unit) { SearchView.load(context) }
+    // R28 item 42: advanced filters (per profile); the native lane reads NativeFilters.current while searching.
+    LaunchedEffect(Unit) { SearchFilterStore.load(context) }
+    val sf = SearchFilterStore.current
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    val nativeKey = remember(sf) { dev.asfakul.yumeiro.online.search.NativeFilters.key(sf) }
     // 18+ off: adult-only extensions that are still installed (18+ was on earlier) are not searched,
     // and NSFW-typed items from mixed sources are dropped. With 18+ on (private or not) search finds them.
     val adultOn by dev.asfakul.yumeiro.online.OnlineSettings.adult.collectAsState()
@@ -178,8 +184,8 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
     // SPEED-4: the search is keyed on the words only. Extensions that finish loading during a search join it
     // (SearchJoin.plan); before, every newly loaded extension cancelled the whole search and started it again.
     val latestProviders = androidx.compose.runtime.rememberUpdatedState(providers)
-    LaunchedEffect(submitted, attempt, providerNames.isEmpty()) {
-        val key = "$submitted|" + providerNames.joinToString(",")
+    LaunchedEffect(submitted, attempt, providerNames.isEmpty(), nativeKey) {
+        val key = "$submitted|$nativeKey|" + providerNames.joinToString(",")
         // Retry always asks again; otherwise a finished search for the same words is reused.
         if (attempt == 0 && submitted.isNotBlank() && OnlineSearchMemory.key == key && OnlineSearchMemory.results.values.none { it is ProviderResult.Searching }) {
             if (results.isEmpty()) results.putAll(OnlineSearchMemory.results)
@@ -204,7 +210,7 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
                         results[u.api] = if (u.error != null) ProviderResult.Failed(u.error)
                             else ProviderResult.Done(if (adultOn) u.items else u.items.filterNot { dev.asfakul.yumeiro.online.AdultContent.isAdultType(it.type) })
                         if (results.values.none { it is ProviderResult.Searching }) {
-                            OnlineSearchMemory.key = "$q|" + results.keys.sorted().joinToString(",")
+                            OnlineSearchMemory.key = "$q|$nativeKey|" + results.keys.sorted().joinToString(",")
                             OnlineSearchMemory.results = results.toMap()
                         }
                     }
@@ -230,6 +236,10 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
         SubPageHeader(
             title = tr(R.string.search_online, "Search online"), onBack = onBack, subtitle = if (providers.isEmpty()) null else "${providers.size} source${if (providers.size == 1) "" else "s"}",
             actions = {
+                TextButton(onClick = { filtersOpen = true }, modifier = Modifier.testTag("online_search_filters")) {
+                    Text(if (sf.count > 0) stringResource(R.string.sf_filters_n, sf.count) else stringResource(R.string.filters),
+                        color = SpotifyGreen, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                }
                 TextButton(onClick = { blackSource = true }, modifier = Modifier.testTag("online_search_blacksource")) {
                     Text(stringResource(R.string.bs_open), color = SpotifyGreen, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
@@ -255,6 +265,11 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
             SearchLinkCard(busy = linkBusy, error = linkError, onPlay = { playLink(link) })
             return@Column
         }
+        if (filtersOpen) SearchFiltersSheet(sf, providers.map { it.name }.sorted(), onDismiss = { filtersOpen = false },
+            onApply = { SearchFilterStore.set(context, it); filtersOpen = false })
+        ActiveFiltersBar(sf, onOpen = { filtersOpen = true }, onClear = { SearchFilterStore.set(context, SearchFilters(showUnknown = sf.showUnknown)) })
+        val catalogue = rememberCatalogue(submitted, sf)
+        val searchWords: (String) -> Unit = { w -> text = w; submitted = w; typing = false }
 
         val searching = results.values.count { it is ProviderResult.Searching }
         // SEARCH-CAP-1 (A0): how each source is searched (its own search, a title lookup, or its catalog here).
@@ -264,16 +279,23 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
         // FE-S2 (docs/FEED-ENGINE-2.1.md FE-6): the ranking (Unicode normalize + regex per title, every result of every
         // extension) ran in composition on the main thread, again on each extension's answer. It now runs on
         // Dispatchers.Default; a newer answer replaces an older ranking (collectLatest).
-        val ranked by androidx.compose.runtime.produceState(0 to emptyList<OnlineItem>(), submitted, order) {
+        val ranked by androidx.compose.runtime.produceState(0 to SearchFilters.Applied(emptyList(), 0, 0), submitted, order, sf) {
             androidx.compose.runtime.snapshotFlow {
                 results.entries.mapNotNull { (n, r) -> (r as? ProviderResult.Done)?.let { n to it.items } }.toMap()
             }.collectLatest { done ->
                 value = done.size to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    dev.asfakul.yumeiro.online.SearchRanker.rank(submitted, done, order).map { it.item }
+                    // R28 item 42: the extension lane, filtered and sorted after the match ranking.
+                    sf.applyTo(dev.asfakul.yumeiro.online.SearchRanker.rank(submitted, done, order).map { it.item }, dev.asfakul.yumeiro.online.search.SearchMeta::of)
                 }
             }
         }
-        val all = ranked.second
+        val applied = ranked.second
+        val all = applied.items
+        val shownResults: Map<String, ProviderResult> = if (!sf.active) results else {
+            val keep = all.groupBy { it.api }
+            results.mapValues { (n, r) -> if (r is ProviderResult.Done) ProviderResult.Done(keep[n].orEmpty()) else r }
+                .filterKeys { sf.extensions.isEmpty() || it in sf.extensions }
+        }
         // Answers that arrived but are not ranked yet: never say "No results" in that gap.
         val rankingBehind = ranked.first != results.values.count { it is ProviderResult.Done }
         // Typeahead: recent searches, My List, watched titles, titles seen while browsing and the live results.
@@ -308,11 +330,16 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
                 Icons.Default.Extension, tr(R.string.no_sources_to_search, "No sources to search"), tr(R.string.install_or_turn_on_an_extension, "Install or turn on an extension first."),
                 primary = tr(R.string.extensions, "Extensions") to onOpenExtensions, testTag = "online_search_no_sources",
             )
+            submitted.isBlank() && sf.active -> CatalogueBrowse(catalogue, onOpenTitle, searchWords) { filtersOpen = true }
             submitted.isBlank() -> RecentSearches(history, onClear = { SearchHistory.clear(context); history.clear() }) { h -> text = h; submitted = h }
-            else -> SearchResultsBody(
-                results = results, all = all, rankingBehind = rankingBehind, filter = filter, onFilter = { filter = it },
+            else -> Column(Modifier.fillMaxSize()) {
+                CatalogueRow(catalogue, onOpenTitle, searchWords)
+                if (sf.narrows) UnknownNote(applied.unknown, sf.showUnknown) { SearchFilterStore.set(context, sf.copy(showUnknown = !sf.showUnknown)) }
+                SearchResultsBody(
+                results = shownResults, all = all, rankingBehind = rankingBehind, filter = filter, onFilter = { filter = it },
                 searching = searching, ways = ways, submitted = submitted, onRetry = { attempt++ }, onOpenTitle = onOpenTitle,
-            )
+                )
+            }
         }
     }
 }

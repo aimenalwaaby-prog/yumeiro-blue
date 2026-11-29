@@ -57,6 +57,9 @@ data class OnlineItem(
     val score: Double? = null,
     /** Anime dub / sub status names from the extension ("Dubbed", "Subbed"). */
     val dub: Set<String> = emptySet(),
+    /** R28 item 42: release year and episode count when the extension gives them with the result (search filters). */
+    val year: Int? = null,
+    val episodes: Int? = null,
 ) {
     val key: String get() = "$api|$url"
     /** Poster tags (language, release source, resolution, kind) — see [ReleaseTags]. */
@@ -436,7 +439,7 @@ object OnlineRepository {
                 cachedSearch(api, q)?.let { send(SearchUpdate(api.name, it)); return@launch }
                 // FE-S3 (lowram run 44884969625: a repeated search waited 15 s for a site that had just timed out): a site
                 // that failed this query in the last 2 minutes answers with that failure at once; Retry asks again.
-                val failKey = "${api.name}|${q.lowercase()}"
+                val failKey = "${api.name}|${searchQueryKey(api, q)}"
                 if (failMemory && !retry) searchFails[failKey]?.takeIf { System.currentTimeMillis() - it.at < SEARCH_FAIL_MS }
                     ?.let { send(SearchUpdate(api.name, emptyList(), it.value)); return@launch }
                 val update = parallel.withPermit {
@@ -469,10 +472,21 @@ object OnlineRepository {
     private fun searchKey(api: String) = "search|$api"
 
     /** SPEED-2: this query's results for [api] from memory or the phone (fresh enough), or null. Disk read: call off main. */
+    /**
+     * R28 item 42: the cache key's query part. An extension that applies its own filters (Aniyomi, via NativeFilters)
+     * answers differently with them, so their key carries the filters; everyone else's key is the words alone.
+     */
+    internal fun searchQueryKey(api: MainAPI, q: String): String {
+        val base = q.lowercase()
+        if (api !is dev.asfakul.yumeiro.sources.tachiyomi.AniyomiProvider) return base
+        val k = dev.asfakul.yumeiro.online.search.NativeFilters.key()
+        return if (k.isEmpty()) base else "$base#f=$k"
+    }
+
     fun cachedSearch(api: MainAPI, q: String): List<OnlineItem>? {
-        val key = "${api.name}|${q.lowercase()}"
+        val key = "${api.name}|${searchQueryKey(api, q)}"
         searchCache[key]?.takeIf { System.currentTimeMillis() - it.at < SEARCH_CACHE_MS }?.let { return it.value }
-        val dk = diskKey(api, "search", q.lowercase())
+        val dk = diskKey(api, "search", searchQueryKey(api, q))
         return dev.asfakul.yumeiro.cache.DataCache.read("search", dk, maxAgeMs = minOf(dev.asfakul.yumeiro.cache.DataCache.Settings.freshMs, SEARCH_DISK_MS))
             // FE-S1: an empty answer is saved too (a site that has nothing for this query), so it isn't asked again.
             ?.let { raw -> runCatching { dev.asfakul.yumeiro.cache.OnlineCodec.items(raw) }.getOrNull() }?.also { saved ->
@@ -533,8 +547,8 @@ object OnlineRepository {
     /** Live search of [api]; the caller already checked [cachedSearch] (FE-S1: the second disk read on a miss is gone). */
     private suspend fun searchOne(api: MainAPI, q: String): List<OnlineItem> {
         warmCheck(api)
-        val key = "${api.name}|${q.lowercase()}"
-        val dk = diskKey(api, "search", q.lowercase())
+        val key = "${api.name}|${searchQueryKey(api, q)}"
+        val dk = diskKey(api, "search", searchQueryKey(api, q))
         val asked = System.currentTimeMillis()
         val results = try {
             api.search(q, 1)?.items
@@ -737,8 +751,23 @@ object OnlineRepository {
             quality = quality?.name, score = runCatching { score?.toDouble(10) }.getOrNull(),
             dub = (this as? com.lagradost.cloudstream3.AnimeSearchResponse)?.dubStatus.orEmpty()
                 .filter { it != DubStatus.None }.mapTo(HashSet()) { it.name },
+            year = yearOf(this), episodes = episodesOf(this),
         ).also { it.tags } // R15: poster tags are computed here (extension thread), never while a card composes.
     }
+
+    /** R28 item 42: the year / episode count CloudStream search results can carry (null when the extension left them out). */
+    private fun yearOf(r: SearchResponse): Int? = when (r) {
+        is com.lagradost.cloudstream3.MovieSearchResponse -> r.year
+        is com.lagradost.cloudstream3.TvSeriesSearchResponse -> r.year
+        is com.lagradost.cloudstream3.AnimeSearchResponse -> r.year
+        else -> null
+    }?.takeIf { it in 1880..2100 }
+
+    private fun episodesOf(r: SearchResponse): Int? = when (r) {
+        is com.lagradost.cloudstream3.TvSeriesSearchResponse -> r.episodes
+        is com.lagradost.cloudstream3.AnimeSearchResponse -> r.episodes.values.maxOrNull()
+        else -> null
+    }?.takeIf { it in 1..20000 }
 
     private fun com.lagradost.cloudstream3.Episode.toEpisode() = OnlineEpisode(
         data = data, name = name?.trim(), season = season, episode = episode, posterUrl = posterUrl,

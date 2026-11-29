@@ -137,7 +137,7 @@ object HubDiscover {
     fun Item.toOnlineItem(): OnlineItem = OnlineItem(
         name = title, url = url, api = YumeiroHub.NAME, posterUrl = poster,
         type = when { anime -> "Anime"; kind == "tv" -> "TV series"; else -> "Movie" },
-        score = rating,
+        score = rating, year = year,
     )
 
     // region network (suspend; IO inside the fetch)

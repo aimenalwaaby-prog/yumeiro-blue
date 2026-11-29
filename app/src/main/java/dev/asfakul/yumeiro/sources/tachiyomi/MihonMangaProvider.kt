@@ -53,7 +53,11 @@ class MihonMangaProvider(private val source: CatalogueSource, private val memos:
 
     override suspend fun popular(page: Int) = io { source.getPopularManga(page).toPage() }
     override suspend fun latest(page: Int) = io { source.getLatestUpdates(page).toPage() }
-    override suspend fun search(query: String, page: Int) = io { source.getSearchManga(page, query, source.getFilterList()).toPage() }
+    override suspend fun search(query: String, page: Int) = io {
+        // R28 item 42: the manga search filters set this extension's own filters by name (NativeFilters).
+        val filters = source.getFilterList().also { runCatching { dev.asfakul.yumeiro.online.search.NativeFilters.applyManga(it.list) } }
+        source.getSearchManga(page, query, filters).toPage()
+    }
 
     override suspend fun details(url: String): MangaDetails = io {
         val update = update(url, details = true, chapters = true)

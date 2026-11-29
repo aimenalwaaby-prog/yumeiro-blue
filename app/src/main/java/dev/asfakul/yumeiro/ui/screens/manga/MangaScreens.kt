@@ -167,6 +167,10 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var submitted by rememberSaveable { mutableStateOf("") }
     var showSources by remember { mutableStateOf(false) }
+    // R28 item 42: manga search filters (sort, status, genres) are set on the source's own filters (NativeFilters).
+    var mangaFilters by remember { mutableStateOf(dev.asfakul.yumeiro.online.search.SearchFilters.decode(prefs.getString("search_filters_v1", null))) }
+    LaunchedEffect(mangaFilters) { dev.asfakul.yumeiro.online.search.NativeFilters.manga = mangaFilters }
+    var mangaFiltersOpen by remember { mutableStateOf(false) }
     val library by MangaLibrary.entries.collectAsState()
     val pal = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
     // Search as you type, after a short pause (each search is a network call to the source).
@@ -212,6 +216,11 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
                     )
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (feed == Feed.SEARCH) item("f_search") { FilterPill(tr(R.string.results_for, "Results for \"%1\$s\"", dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.oneLine(submitted)), true, {}) }
+                        if (feed == Feed.SEARCH) item("f_filters") {
+                            Box(Modifier.testTag("manga_search_filters")) {
+                                FilterPill(if (mangaFilters.count > 0) stringResource(R.string.sf_filters_n, mangaFilters.count) else stringResource(R.string.filters), mangaFilters.active, { mangaFiltersOpen = true })
+                            }
+                        }
                         item("f_pop") { FilterPill(tr(R.string.bs9_sort_popular, "Popular"), feed == Feed.POPULAR && !savedOnly, { query = ""; feed = Feed.POPULAR; savedOnly = false }) }
                         if (provider?.supportsLatest == true) item("f_new") { FilterPill(tr(R.string.latest, "Latest"), feed == Feed.LATEST && !savedOnly, { query = ""; feed = Feed.LATEST; savedOnly = false }) }
                         item("f_saved") { FilterPill(tr(R.string.saved, "Saved"), savedOnly, { query = ""; savedOnly = true }) }
@@ -222,10 +231,14 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
                 selectedId = it; prefs.edit().putString("source", it).apply(); showSources = false
                 if (feed == Feed.SEARCH && submitted.isBlank()) feed = Feed.POPULAR
             }, onDismiss = { showSources = false })
+            if (mangaFiltersOpen) dev.asfakul.yumeiro.ui.screens.online.SearchFiltersSheet(mangaFilters, emptyList(), onDismiss = { mangaFiltersOpen = false },
+                onApply = { f -> val c = f.cleaned(); dev.asfakul.yumeiro.online.search.NativeFilters.manga = c; mangaFilters = c
+                    prefs.edit().putString("search_filters_v1", c.encode()).apply(); mangaFiltersOpen = false }, mangaOnly = true)
             val saved = library.filter { it.saved }
             when {
                 savedOnly -> SavedGrid(saved, onOpenTitle)
-                provider != null -> MangaGrid(provider, feed, submitted, library, onOpenTitle, onResume, onRec = { r -> query = r.title.take(80); searchOpen = true })
+                provider != null -> MangaGrid(provider, feed, submitted, library, onOpenTitle, onResume, onRec = { r -> query = r.title.take(80); searchOpen = true },
+                    filterKey = if (feed == Feed.SEARCH) dev.asfakul.yumeiro.online.search.NativeFilters.key(mangaFilters) else "")
             }
         }
     }
@@ -308,12 +321,12 @@ private fun MangaSourceSheet(providers: List<MangaProvider>, selected: String?, 
 }
 
 @Composable
-private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, library: List<MangaLibrary.Entry>, onOpen: (MangaItem) -> Unit, onResume: ((MangaLibrary.Entry) -> Unit)? = null, onRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -> Unit)? = null) {
-    val items = remember(provider.id, feed, query) { mutableStateListOf<MangaItem>() }
-    var page by remember(provider.id, feed, query) { mutableStateOf(0) }
-    var hasNext by remember(provider.id, feed, query) { mutableStateOf(true) }
-    var loading by remember(provider.id, feed, query) { mutableStateOf(false) }
-    var error by remember(provider.id, feed, query) { mutableStateOf<String?>(null) }
+private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, library: List<MangaLibrary.Entry>, onOpen: (MangaItem) -> Unit, onResume: ((MangaLibrary.Entry) -> Unit)? = null, onRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -> Unit)? = null, filterKey: String = "") {
+    val items = remember(provider.id, feed, query, filterKey) { mutableStateListOf<MangaItem>() }
+    var page by remember(provider.id, feed, query, filterKey) { mutableStateOf(0) }
+    var hasNext by remember(provider.id, feed, query, filterKey) { mutableStateOf(true) }
+    var loading by remember(provider.id, feed, query, filterKey) { mutableStateOf(false) }
+    var error by remember(provider.id, feed, query, filterKey) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val grid = dev.asfakul.yumeiro.ui.components.ScrollMemory.grid("manga_browse:" + provider.id + ":" + feed + ":" + query)
 
@@ -330,7 +343,7 @@ private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, librar
             loading = false
         }
     }
-    LaunchedEffect(provider.id, feed, query) { more() }
+    LaunchedEffect(provider.id, feed, query, filterKey) { more() }
     LaunchedEffect(grid) {
         snapshotFlow { grid.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }.distinctUntilChanged().collect { last ->
             if (last >= items.size - 6) more()
