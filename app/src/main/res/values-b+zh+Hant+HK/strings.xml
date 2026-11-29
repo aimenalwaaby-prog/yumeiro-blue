@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Traditional Chinese as used in Hong Kong (zh-Hant-HK). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <string name="couldnt_load_the_calendar_check_your">無法載入行事曆。請檢查您的網絡連線。</string>
+    <string name="checks_run_on_your_phone_and">檢查是在您的裝置與網絡上進行。若您所在地點封鎖了該網站，來源可能會在其他地方正常但在這裡失效。</string>
+</resources>

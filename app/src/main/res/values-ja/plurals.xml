@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Japanese (ja). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="other">%d個のソース</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="other">%d件のタイトル</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="other">%d個のソースが見つかりました</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="other">%1$d件の拡張機能をインストールしました</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="other">さらに%1$d件の拡張機能を読み込み中…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="other">%1$s · ソース %2$d件を再生中</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="other">このリンクは単一のストリームではなく、%1$dチャンネルを含むIPTVプレイリストです。チャンネルは「動画」→「ライブTV」の「開いたリスト」に追加されました。そこから選択してください。</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="other">%1$d件のプレイリストを更新しました</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="other">デフォルトの拡張機能%1$d件を1つのフィードにまとめて表示します</item>
+    </plurals>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Dutch (nl). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d bron</item>
+        <item quantity="other">%d bronnen</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d titel</item>
+        <item quantity="other">%d titels</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">%d bron gevonden</item>
+        <item quantity="other">%d bronnen gevonden</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">%1$d extensie geïnstalleerd</item>
+        <item quantity="other">%1$d extensies geïnstalleerd</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">%1$d extensie meer laden…</item>
+        <item quantity="other">%1$d extensies meer laden…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">Afspelen: %1$s · %2$d bron</item>
+        <item quantity="other">Afspelen: %1$s · %2$d bronnen</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">%1$d afspeellijst bijgewerkt</item>
+        <item quantity="other">%1$d afspeellijsten bijgewerkt</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">Uw %1$d standaardextensie, gemengd in één feed</item>
+        <item quantity="other">Uw %1$d standaardextensies, gemengd in één feed</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">Deze link is een IPTV-afspeellijst met %1$d kanaal, geen losse stream. Het kanaal staat nu in Video\'s → Live-tv onder Geopende lijst — kies het daar.</item>
+        <item quantity="other">Deze link is een IPTV-afspeellijst met %1$d kanalen, geen losse stream. De kanalen staan nu in Video\'s → Live-tv onder Geopende lijst — kies er daar een.</item>
+    </plurals>
+</resources>

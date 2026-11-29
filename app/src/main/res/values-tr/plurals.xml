@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Turkish (tr). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d kaynak</item>
+        <item quantity="other">%d kaynak</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d yapım</item>
+        <item quantity="other">%d yapım</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">%d kaynak bulundu</item>
+        <item quantity="other">%d kaynak bulundu</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">%1$d eklenti yüklendi</item>
+        <item quantity="other">%1$d eklenti yüklendi</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">%1$d ek eklenti yükleniyor…</item>
+        <item quantity="other">%1$d ek eklenti yükleniyor…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">Oynatılıyor: %1$s · %2$d kaynak</item>
+        <item quantity="other">Oynatılıyor: %1$s · %2$d kaynak</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">Bu bağlantı tek bir yayın değil, %1$d kanal içeren bir IPTV oynatma listesidir. Kanallar artık Videolar → Canlı TV altında Açılan liste kısmında listelenmektedir — buradan birini seçin.</item>
+        <item quantity="other">Bu bağlantı tek bir yayın değil, %1$d kanal içeren bir IPTV oynatma listesidir. Kanallar artık Videolar → Canlı TV altında Açılan liste kısmında listelenmektedir — buradan birini seçin.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">%1$d oynatma listesi güncellendi</item>
+        <item quantity="other">%1$d oynatma listesi güncellendi</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">Varsayılan %1$d eklentiniz tek akışta birleştirildi</item>
+        <item quantity="other">Varsayılan %1$d eklentiniz tek akışta birleştirildi</item>
+    </plurals>
+</resources>

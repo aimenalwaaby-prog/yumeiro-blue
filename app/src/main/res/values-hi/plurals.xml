@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Hindi (Devanagari) (hi). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d सोर्स</item>
+        <item quantity="other">%d सोर्स</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d टाइटल</item>
+        <item quantity="other">%d टाइटल</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">%d सोर्स मिला</item>
+        <item quantity="other">%d सोर्स मिले</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">%1$d एक्सटेंशन इंस्टॉल किया गया</item>
+        <item quantity="other">%1$d एक्सटेंशन इंस्टॉल किए गए</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">%1$d और एक्सटेंशन लोड हो रहा है…</item>
+        <item quantity="other">%1$d और एक्सटेंशन लोड हो रहे हैं…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">%1$s · %2$d स्रोत</item>
+        <item quantity="other">%1$s · %2$d स्रोत</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">यह लिंक %1$d चैनल वाली एक IPTV प्लेलिस्ट है, कोई एक स्ट्रीम नहीं। चैनल अब वीडियो → लाइव टीवी में Opened list के तहत लिस्ट किए गए हैं — वहां से एक चुनें।</item>
+        <item quantity="other">यह लिंक %1$d चैनलों वाली एक IPTV प्लेलिस्ट है, कोई एक स्ट्रीम नहीं। चैनल अब वीडियो → लाइव टीवी में Opened list के तहत लिस्ट किए गए हैं — वहां से एक चुनें।</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">%1$d प्लेलिस्ट अपडेट की गई</item>
+        <item quantity="other">%1$d प्लेलिस्ट अपडेट की गईं</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">आपका %1$d डिफ़ॉल्ट एक्सटेंशन, एक ही फ़ीड में</item>
+        <item quantity="other">आपके %1$d डिफ़ॉल्ट एक्सटेंशन, एक ही फ़ीड में</item>
+    </plurals>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Indonesian (id). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="other">%d sumber</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="other">%d judul</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="other">%d sumber ditemukan</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="other">%1$d ekstensi terpasang</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="other">Memuat %1$d ekstensi lagi…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="other">Memutar %1$s · %2$d sumber</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="other">Tautan ini adalah daftar putar IPTV dengan %1$d saluran, bukan satu siaran tunggal. Saluran kini tercantum di Video → TV Langsung di bawah Daftar dibuka — pilih salah satu di sana.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="other">%1$d daftar putar diperbarui</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="other">%1$d ekstensi default Anda, digabung dalam satu beranda</item>
+    </plurals>
+</resources>

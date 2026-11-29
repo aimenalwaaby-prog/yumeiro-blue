@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Spanish (Spain) (es). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d fuente</item>
+        <item quantity="many">%d fuentes</item>
+        <item quantity="other">%d fuentes</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">%d fuente encontrada</item>
+        <item quantity="many">%d fuentes encontradas</item>
+        <item quantity="other">%d fuentes encontradas</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">%1$d extensión instalada</item>
+        <item quantity="many">%1$d extensiones instaladas</item>
+        <item quantity="other">%1$d extensiones instaladas</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">Cargando %1$d extensión más…</item>
+        <item quantity="many">Cargando %1$d extensiones más…</item>
+        <item quantity="other">Cargando %1$d extensiones más…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">Reproduciendo %1$s · %2$d fuente</item>
+        <item quantity="many">Reproduciendo %1$s · %2$d fuentes</item>
+        <item quantity="other">Reproduciendo %1$s · %2$d fuentes</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">Este enlace es una lista IPTV con %1$d canal, no una emisión única. Los canales aparecen ahora en Vídeos → TV en directo, dentro de Lista abierta; elige uno allí.</item>
+        <item quantity="many">Este enlace es una lista IPTV con %1$d canales, no una emisión única. Los canales aparecen ahora en Vídeos → TV en directo, dentro de Lista abierta; elige uno allí.</item>
+        <item quantity="other">Este enlace es una lista IPTV con %1$d canales, no una emisión única. Los canales aparecen ahora en Vídeos → TV en directo, dentro de Lista abierta; elige uno allí.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">%1$d lista de reproducción actualizada</item>
+        <item quantity="many">%1$d listas de reproducción actualizadas</item>
+        <item quantity="other">%1$d listas de reproducción actualizadas</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">Tu extensión predeterminada (%1$d), combinada en un feed</item>
+        <item quantity="many">Tus %1$d extensiones predeterminadas, combinadas en un feed</item>
+        <item quantity="other">Tus %1$d extensiones predeterminadas, combinadas en un feed</item>
+    </plurals>
+</resources>

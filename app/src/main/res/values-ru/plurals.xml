@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Russian (ru). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d источник</item>
+        <item quantity="few">%d источника</item>
+        <item quantity="many">%d источников</item>
+        <item quantity="other">%d источника</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d заголовок</item>
+        <item quantity="few">%d заголовка</item>
+        <item quantity="many">%d заголовков</item>
+        <item quantity="other">%d заголовка</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">Найден %d источник</item>
+        <item quantity="few">Найдено %d источника</item>
+        <item quantity="many">Найдено %d источников</item>
+        <item quantity="other">Найдено %d источника</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">Установлено %1$d расширение</item>
+        <item quantity="few">Установлено %1$d расширения</item>
+        <item quantity="many">Установлено %1$d расширений</item>
+        <item quantity="other">Установлено %1$d расширения</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">Загрузка еще %1$d расширения…</item>
+        <item quantity="few">Загрузка еще %1$d расширений…</item>
+        <item quantity="many">Загрузка еще %1$d расширений…</item>
+        <item quantity="other">Загрузка еще %1$d расширений…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">Воспроизведение: %1$s · %2$d источник</item>
+        <item quantity="few">Воспроизведение: %1$s · %2$d источника</item>
+        <item quantity="many">Воспроизведение: %1$s · %2$d источников</item>
+        <item quantity="other">Воспроизведение: %1$s · %2$d источника</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">Эта ссылка — IPTV-плейлист с %1$d каналом, а не один поток. Каналы теперь в списке Видео → Live TV во вкладке «Открытые» — выберите один из них.</item>
+        <item quantity="few">Эта ссылка — IPTV-плейлист с %1$d каналами, а не один поток. Каналы теперь в списке Видео → Live TV во вкладке «Открытые» — выберите один из них.</item>
+        <item quantity="many">Эта ссылка — IPTV-плейлист с %1$d каналами, а не один поток. Каналы теперь в списке Видео → Live TV во вкладке «Открытые» — выберите один из них.</item>
+        <item quantity="other">Эта ссылка — IPTV-плейлист с %1$d каналами, а не один поток. Каналы теперь в списке Видео → Live TV во вкладке «Открытые» — выберите один из них.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">Обновлен %1$d плейлист</item>
+        <item quantity="few">Обновлено %1$d плейлиста</item>
+        <item quantity="many">Обновлено %1$d плейлистов</item>
+        <item quantity="other">Обновлено %1$d плейлиста</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">Ваше %1$d расширение по умолчанию в одной ленте</item>
+        <item quantity="few">Ваши %1$d расширения по умолчанию в одной ленте</item>
+        <item quantity="many">Ваши %1$d расширений по умолчанию в одной ленте</item>
+        <item quantity="other">Ваши %1$d расширения по умолчанию в одной ленте</item>
+    </plurals>
+</resources>
