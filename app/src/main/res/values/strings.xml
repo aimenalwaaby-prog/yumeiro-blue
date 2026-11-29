@@ -368,7 +368,7 @@
     <string name="save_for_offline_reading">Save for offline reading</string>
     <string name="previous_chapter">Previous chapter</string>
     <string name="next_chapter">Next chapter</string>
-    <string name="full_player">"\"  Full player\""</string>
+    <string name="full_player">"  Full player"</string>
     <string name="close_shorts">Close Shorts</string>
     <string name="thats_the_whole_list_search_or">That\'s the whole list. Search or pick another chip for more.</string>
     <string name="streams_come_straight_from_youtube_without">Streams come straight from YouTube without an account. Your topics, searches and history stay on this device.</string>
@@ -712,10 +712,10 @@
     <string name="illustrated_guide_to_every_section_gesture">Illustrated guide to every section, gesture and fix</string>
     <string name="the_app_at_a_glance">The app at a glance</string>
     <string name="four_tabs_in_the_floating_dock">Four tabs in the floating dock at the bottom. The bar above it is the music player.</string>
-    <string name="drag_sideways_to_seek_double_tap">"\"← drag sideways to seek →   ·   double-tap a side: ±10 s\""</string>
+    <string name="drag_sideways_to_seek_double_tap">"← drag sideways to seek →   ·   double-tap a side: ±10 s"</string>
     <string name="label_continue">Continue</string>
     <string name="spaces">Spaces</string>
-    <string name="yumix_random_keeps_loading_as_you">"\"Yumix random  ·  keeps loading as you scroll ↓\""</string>
+    <string name="yumix_random_keeps_loading_as_you">"Yumix random  ·  keeps loading as you scroll ↓"</string>
     <string name="accent_colour">Accent colour</string>
     <string name="size_colour_outline_or_box_and">Size, colour, outline or box, and height above the bottom. Also in the player\'s subtitle menu</string>
     <string name="back_button_while_a_video_plays">Back button while a video plays</string>
@@ -793,7 +793,7 @@
     <string name="nothing_on_your_shelf_yet">Nothing on your shelf yet</string>
     <string name="install_a_manga_source_open_a">Install a manga source, open a title and tap Save. Reading progress is kept on this phone.</string>
     <string name="add_manga_sources">Add manga sources</string>
-    <string name="yumeiro_2">"\"  Yumeiro\""</string>
+    <string name="yumeiro_2">"  Yumeiro"</string>
     <string name="filters">Filters</string>
     <string name="offline_vault">OFFLINE VAULT</string>
     <string name="on_device_media">On-device media</string>

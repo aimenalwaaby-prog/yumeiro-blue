@@ -218,5 +218,6 @@ class GroupR28ProvidersDeviceTest {
         assertTrue("a source without a logo address: $report", report.all { it.second != null })
         assertTrue("no logo loaded for any real source: $report", report.any { it.third?.contains("decoded=true") == true })
         log("GR28_LOGO_RESULT PASS")
+        Unit
     }
 }

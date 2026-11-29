@@ -122,9 +122,11 @@ class GroupR28ScrollDeviceTest {
         // Run 46220677305 (tv-api34): a remote's Back steps (controls → full screen → leave), so one Back left the player
         // on screen over Home, and releasing the player did not close its page ("Yumix did not open"). On TV, Back
         // until it is gone (at most 3); on a phone one Back, then the mini window is closed.
+        // Run 46229309691 (tv-api34): the third Back went past the floating player to the page and left Yumix. Back
+        // only while the player is full (not yet the floating window); the floating window is then closed by its X.
         val backs = if (dev.asfakul.yumeiro.Edition.isTv) 3 else 1
         repeat(backs) {
-            if (!has("video_player_root")) return@repeat
+            if (!has("video_player_root") || has("video_floating_player")) return@repeat
             FirstRun.shell("input keyevent 4")
             runCatching { rule.waitUntil(4_000) { !has("video_player_root") } }
             rule.waitForIdle()
@@ -184,7 +186,23 @@ class GroupR28ScrollDeviceTest {
         val heads = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading) and inList, true).fetchSemanticsNodes() +
             rule.onAllNodes(androidx.compose.ui.test.hasTestTag("online_group_header") and inList, true).fetchSemanticsNodes()
         return heads.filter { it.boundsInRoot.width > 1f && it.boundsInRoot.top >= list.boundsInRoot.top && it.boundsInRoot.bottom <= list.boundsInRoot.bottom }
-            .map { n -> (n.config.getOrNull(SemanticsProperties.Text)?.joinToString()?.take(24) ?: n.config.getOrNull(SemanticsProperties.TestTag) ?: "?") to (n.boundsInRoot.left - list.boundsInRoot.left) / d }
+            .map { n ->
+                val text = (listOf(n) + n.children).flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }.joinToString(" ").take(28)
+                text.ifBlank { n.config.getOrNull(SemanticsProperties.TestTag) ?: "?" } to (n.boundsInRoot.left - list.boundsInRoot.left) / d
+            }
+    }
+
+    /** [edges] while the list is scrolled through its first rows, so every section on the way is measured once. */
+    private fun allEdges(listTag: String): List<Pair<String, Float>> {
+        val rows = rule.onAllNodesWithTag(listTag, true).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.CollectionInfo)?.rowCount ?: 1
+        val seen = LinkedHashMap<String, Float>()
+        for (i in listOf(0, 3, 6, 9, 12).map { it.coerceAtMost((rows - 1).coerceAtLeast(0)) }.distinct()) {
+            runCatching { rule.onAllNodesWithTag(listTag, true).onFirst().performScrollToIndex(i) }
+            SystemClock.sleep(700); rule.waitForIdle()
+            edges(listTag).forEach { (k, v) -> seen.putIfAbsent(k, v) }
+        }
+        runCatching { rule.onAllNodesWithTag(listTag, true).onFirst().performScrollToIndex(0) }
+        return seen.toList()
     }
 
     /**
@@ -195,17 +213,17 @@ class GroupR28ScrollDeviceTest {
         FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
         assertTrue("home_list is there", waitTag("home_list", 60_000))
         SystemClock.sleep(3_000); rule.waitForIdle()
-        val home = edges("home_list")
+        val home = allEdges("home_list")
         FirstRun.shot("gr28gutter_home")
         FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
         assertTrue("Yumix did not open · ${FirstRun.onScreen(rule)}", waitTag("online_filter", 120_000))
         runCatching { rule.waitUntil(60_000) { has("online_home_list") } }
         SystemClock.sleep(3_000); rule.waitForIdle()
-        val yumix = edges("online_home_list")
+        val yumix = allEdges("online_home_list")
         FirstRun.shot("gr28gutter_yumix")
         log("GR28_GUTTER home=$home yumix=$yumix")
-        assertTrue("no section headings on Home", home.isNotEmpty())
-        assertTrue("no section headings on Yumix", yumix.isNotEmpty())
+        assertTrue("fewer than 3 section headings measured on Home: $home", home.size >= 3)
+        assertTrue("fewer than 2 section headings measured on Yumix: $yumix", yumix.size >= 2)
         val gutter = dev.asfakul.yumeiro.ui.components.YuSpacing.Gutter.value
         val off = (home + yumix).filter { kotlin.math.abs(it.second - gutter) > 1.5f }
         assertTrue("headings off the ${gutter}dp gutter: $off", off.isEmpty())

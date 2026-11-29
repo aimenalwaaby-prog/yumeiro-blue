@@ -131,7 +131,13 @@ class WatchSwitchesEffectDeviceTest {
         FirstRun.shot("watchfx_autoplay_off")
         log("autoplay off: playing=$off")
         assertFalse("Autoplay off: the episode must not start by itself", off)
-        rule.runOnUiThread { OnlineSession.end(); PlaybackSession.releaseNow() }
+        // Close the player the way its X does (run 46229307906: releasing the engine directly left the old player
+        // page on screen, so the replay never got a view), then wait until it is gone.
+        rule.runOnUiThread {
+            runCatching { androidx.lifecycle.ViewModelProvider(rule.activity)[dev.asfakul.yumeiro.ui.viewmodel.MainViewModel::class.java].closeVideoPlayer() }
+            OnlineSession.end(); PlaybackSession.releaseNow()
+        }
+        runCatching { rule.waitUntil(10_000) { !has("video_player_root") } }
         SystemClock.sleep(1_000)
         WatchPrefs.setAutoPlay(ctx, true)
         PlaybackDiagnostics.reset("")

@@ -158,6 +158,15 @@ class GroupSLocalizationTest {
         assertTrue("manifest points at the locale list", manifest.contains("android:localeConfig=\"@xml/locales_config\""))
     }
 
+    /** Run 46229309691 (TV rail showed `"  Yumeiro"`): a value wrapped in escaped quotes shows the quote marks. */
+    @Test fun f2_noValueIsWrappedInEscapedQuotes() {
+        for (dir in (listOf("values") + translated.map { "values-$it" }).distinct().filter { File(res, "$it/strings.xml").isFile }) {
+            val raw = File(res, "$dir/strings.xml").readText()
+            val bad = Regex("<string name=\"([^\"]+)\"[^>]*>\"\\\\\"[^<]*\\\\\"\"</string>").findAll(raw).map { it.groupValues[1] }.toList()
+            assertTrue("$dir: values shown with quote marks: $bad", bad.isEmpty())
+        }
+    }
+
     @Test fun f2_spacesAtTheEdgesAreQuotedSoAndroidKeepsThem() {
         // A regional variant with no folder of its own (bn-IN) uses its language's file, checked here already.
         for (dir in (listOf("values") + translated.map { "values-$it" }).distinct().filter { File(res, "$it/strings.xml").isFile }) {
