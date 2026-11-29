@@ -168,7 +168,7 @@ object OnlineHistory {
      * Group Y (B6): what a delete took away, so Undo can put it back exactly (titles with their resume spot, and
      * the per-episode progress marks that went with them).
      */
-    data class Removed(val entries: List<Entry>, val marks: Map<String, Progress>) {
+    data class Removed(val entries: List<Entry>, val marks: Map<String, Progress>, val plays: List<dev.asfakul.yumeiro.data.PlayCounts.Entry> = emptyList()) {
         val count: Int get() = entries.size
         val isEmpty: Boolean get() = entries.isEmpty() && marks.isEmpty()
     }
@@ -196,7 +196,10 @@ object OnlineHistory {
         _version.value++
         save()
         dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context)
-        return Removed(gone, goneMarks)
+        // R28 item 40: a title removed from history leaves Home's Most played too.
+        val ids = gone.map { dev.asfakul.yumeiro.data.PlayCounts.onlineId(it.api, it.url) }.toHashSet()
+        val plays = forgetPlays(context) { it.id in ids }
+        return Removed(gone, goneMarks, plays)
     }
 
     /** Group Y (B6): Undo. A title watched again since the delete keeps its newer spot. */
@@ -214,19 +217,29 @@ object OnlineHistory {
         _version.value++
         save()
         dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context)
+        runCatching { dev.asfakul.yumeiro.data.PlayCounts.restore(context, r.plays) }
     }
+
+    /** R28 item 40: the matching Yumix plays (Home › Most played) go with the history. */
+    private fun forgetPlays(context: Context, pick: (dev.asfakul.yumeiro.data.PlayCounts.Entry) -> Boolean): List<dev.asfakul.yumeiro.data.PlayCounts.Entry> =
+        runCatching { dev.asfakul.yumeiro.data.PlayCounts.forget(context) { it.kind == dev.asfakul.yumeiro.data.PlayCounts.Kind.ONLINE && pick(it) } }.getOrDefault(emptyList())
 
     fun remove(context: Context, api: String, url: String) {
         ensureLoaded(context)
         _entries.value = _entries.value.filterNot { it.api == api && it.url == url }
         save()
         dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context)
+        val id = dev.asfakul.yumeiro.data.PlayCounts.onlineId(api, url)
+        forgetPlays(context) { it.id == id }
     }
 
     /** Removes only 18+ titles (and their resume positions). */
     fun clearAdult(context: Context) {
         ensureLoaded(context)
         val gone = _entries.value.filter { isAdult(it) }
+        // R28 item 40: 18+ plays leave Most played even when the history list no longer holds the title.
+        val adultIds = gone.map { dev.asfakul.yumeiro.data.PlayCounts.onlineId(it.api, it.url) }.toHashSet()
+        forgetPlays(context) { it.id in adultIds || it.adult == true || (it.api != null && AdultContent.isAdultApi(it.api)) }
         if (gone.isEmpty()) return
         _entries.value = _entries.value.filterNot { isAdult(it) }
         synchronized(this) { progress.keys.removeAll { k -> AdultContent.isAdultApi(k.substringBefore('|')) }; looseIndex = null }
@@ -245,6 +258,7 @@ object OnlineHistory {
 
     fun clear(context: Context) {
         ensureLoaded(context)
+        forgetPlays(context) { true } // R28 item 40
         _entries.value = emptyList()
         synchronized(this) { progress.clear(); looseIndex = null }
         _version.value++

@@ -809,6 +809,8 @@ class OfflineMediaRepository(
         editor.apply()
         _videoProgress.value = emptyMap()
         _videoLastWatched.value = emptyMap()
+        // R28 item 40: device video plays leave Home's Most played with the history.
+        runCatching { dev.asfakul.yumeiro.data.PlayCounts.forget(context) { it.kind == dev.asfakul.yumeiro.data.PlayCounts.Kind.DEVICE } }
     }
 
     override suspend fun clearListeningHistory() {
@@ -819,6 +821,8 @@ class OfflineMediaRepository(
     }
 
     override suspend fun clearVideoProgress(videoId: String) {
+        // R28 item 40: removing a video from Continue watching / history removes its plays from Most played too.
+        runCatching { dev.asfakul.yumeiro.data.PlayCounts.forget(context) { it.kind == dev.asfakul.yumeiro.data.PlayCounts.Kind.DEVICE && it.id == videoId } }
         videoPrefs.edit().remove("pos_$videoId").apply()
         val updatedProgress = _videoProgress.value.toMutableMap()
         updatedProgress.remove(videoId)
