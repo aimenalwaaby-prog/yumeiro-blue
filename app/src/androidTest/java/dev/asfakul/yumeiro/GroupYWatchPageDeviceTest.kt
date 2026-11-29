@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.asfakul.yumeiro.online.OnlineCast
@@ -103,5 +104,37 @@ class GroupYWatchPageDeviceTest {
         assertTrue("the source box is still there", box)
         assertTrue("Download is under More", more && download)
         android.util.Log.i("YuGroupY", "GY_RESULT_F PASS")
+    }
+
+    private fun lines(): Int {
+        val out = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        compose.onNodeWithTag("watch_title", true).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(out) }
+        return out.firstOrNull()?.lineCount ?: -1
+    }
+
+    /**
+     * R28 item 29: a long stream title is one line with an ellipsis (the actions below never move); a tap shows the
+     * whole title and a second tap folds it. Log GY_RESULT_G PASS. Shot gy_g_title.
+     */
+    @Test fun g_longStreamTitleIsOneLine() {
+        val long = "Yu Lantern Road: The Night Market Where Every Lantern Remembers a Name and Every Name Remembers a Song (Director's Cut)"
+        compose.setContent { FirstRun.AppBackground { Box(Modifier.fillMaxSize()) { dev.asfakul.yumeiro.ui.screens.watch.WatchTitle(long, overline = "Stream", meta = "2026 · 24 min") } } }
+        compose.waitForIdle()
+        val folded = lines()
+        val out = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        compose.onNodeWithTag("watch_title", true).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(out) }
+        val overflow = out.firstOrNull()?.hasVisualOverflow == true
+        FirstRun.shot("gy_g_title")
+        compose.onNodeWithTag("watch_title", true).performClick(); compose.waitForIdle(); SystemClock.sleep(600); compose.waitForIdle()
+        val open = lines()
+        compose.onNodeWithTag("watch_title", true).performClick(); compose.waitForIdle(); SystemClock.sleep(600); compose.waitForIdle()
+        val again = lines()
+        Log.i("YuGroupY", "GY_G folded=$folded overflow=$overflow open=$open again=$again")
+        assertTrue("folded title is one line (was $folded)", folded == 1)
+        assertTrue("the long title is cut with an ellipsis", overflow)
+        assertTrue("a tap shows the whole title (lines=$open)", open > 1)
+        assertTrue("a second tap folds it (lines=$again)", again == 1)
+        assertTrue("TalkBack still reads the whole title", textShown("(Director's Cut)"))
+        Log.i("YuGroupY", "GY_RESULT_G PASS")
     }
 }

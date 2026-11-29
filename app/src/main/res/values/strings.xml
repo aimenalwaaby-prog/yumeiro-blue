@@ -4403,6 +4403,5 @@
     <string name="rising_artists">Rising artists</string>
     <string name="smaller_channels">Smaller channels</string>
     <string name="your_topic">Your topic</string>
-    <string name="open_named">Open %1$s</string>
     <string name="in_named_room">In \"%1$s\"</string>
 </resources>

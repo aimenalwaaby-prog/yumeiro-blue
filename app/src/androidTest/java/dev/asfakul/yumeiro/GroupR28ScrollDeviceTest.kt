@@ -176,6 +176,42 @@ class GroupR28ScrollDeviceTest {
         log("GR28_SCROLL_RESULT PASS")
     }
 
+    /** Left edge (dp) of every section heading and extension header inside [listTag], relative to the list. */
+    private fun edges(listTag: String): List<Pair<String, Float>> {
+        val d = rule.activity.resources.displayMetrics.density
+        val list = rule.onAllNodesWithTag(listTag, true).fetchSemanticsNodes().firstOrNull() ?: return emptyList()
+        val inList = androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(listTag))
+        val heads = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading) and inList, true).fetchSemanticsNodes() +
+            rule.onAllNodes(androidx.compose.ui.test.hasTestTag("online_group_header") and inList, true).fetchSemanticsNodes()
+        return heads.filter { it.boundsInRoot.width > 1f && it.boundsInRoot.top >= list.boundsInRoot.top && it.boundsInRoot.bottom <= list.boundsInRoot.bottom }
+            .map { n -> (n.config.getOrNull(SemanticsProperties.Text)?.joinToString()?.take(24) ?: n.config.getOrNull(SemanticsProperties.TestTag) ?: "?") to (n.boundsInRoot.left - list.boundsInRoot.left) / d }
+    }
+
+    /**
+     * R28 item 21: Home and Yumix use one spacing rhythm, so every section heading starts at the same side gutter
+     * on both screens (no section indented more or less than the others). Log GR28_GUTTER_RESULT PASS.
+     */
+    @Test fun homeAndYumixShareOneGutter() {
+        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        assertTrue("home_list is there", waitTag("home_list", 60_000))
+        SystemClock.sleep(3_000); rule.waitForIdle()
+        val home = edges("home_list")
+        FirstRun.shot("gr28gutter_home")
+        FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
+        assertTrue("Yumix did not open · ${FirstRun.onScreen(rule)}", waitTag("online_filter", 120_000))
+        runCatching { rule.waitUntil(60_000) { has("online_home_list") } }
+        SystemClock.sleep(3_000); rule.waitForIdle()
+        val yumix = edges("online_home_list")
+        FirstRun.shot("gr28gutter_yumix")
+        log("GR28_GUTTER home=$home yumix=$yumix")
+        assertTrue("no section headings on Home", home.isNotEmpty())
+        assertTrue("no section headings on Yumix", yumix.isNotEmpty())
+        val gutter = dev.asfakul.yumeiro.ui.components.YuSpacing.Gutter.value
+        val off = (home + yumix).filter { kotlin.math.abs(it.second - gutter) > 1.5f }
+        assertTrue("headings off the ${gutter}dp gutter: $off", off.isEmpty())
+        log("GR28_GUTTER_RESULT PASS")
+    }
+
     companion object {
         const val BRIDGE = "yu-r28-scroll"
         const val EXT = "YuScroll Long"

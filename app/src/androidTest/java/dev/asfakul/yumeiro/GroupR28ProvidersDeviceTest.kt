@@ -192,4 +192,31 @@ class GroupR28ProvidersDeviceTest {
         log("REAL ${report.joinToString(" || ")}")
         assertNotNull("at least one real Zangetsu anime source finds Solo Leveling and returns playable links: $report", played)
     }
+
+    /**
+     * R28 item 22: a source shown on Home has a logo: its own icon, else its site's icon (never only a letter when
+     * the source has a web address). Real Zangetsu sources, real logo downloads. Log GR28_LOGO_RESULT PASS.
+     */
+    @Test fun c_realSourcesHaveALogoThatLoads() = runBlocking {
+        val real = "https://raw.githubusercontent.com/Spyou/zangetsu-providers/main/index.json"
+        val apis = installAll(real) { it in setOf("hianime", "anikoto", "animecube") }
+        assertTrue("sources installed", apis.isNotEmpty())
+        val gen = dev.asfakul.yumeiro.online.ExtensionManager.state.value.generation
+        val client = okhttp3.OkHttpClient.Builder().followRedirects(true).callTimeout(java.time.Duration.ofSeconds(20)).build()
+        val report = apis.map { api ->
+            val url = dev.asfakul.yumeiro.ui.screens.online.ExtensionLogos.urlFor(api.name, gen)
+            val got = url?.let { u -> runCatching {
+                client.newCall(okhttp3.Request.Builder().url(u).header("User-Agent", "Mozilla/5.0 (Linux; Android 14) Yumeiro").build()).execute().use { r ->
+                    val bytes = r.body.bytes()
+                    val bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    "${r.code} ${r.header("Content-Type")} ${bytes.size}B decoded=${bmp != null || bytes.take(4) == listOf<Byte>(0, 0, 1, 0)}"
+                }
+            }.getOrElse { "error ${it.javaClass.simpleName}" } }
+            Triple(api.name, url, got)
+        }
+        log("GR28_LOGO $report")
+        assertTrue("a source without a logo address: $report", report.all { it.second != null })
+        assertTrue("no logo loaded for any real source: $report", report.any { it.third?.contains("decoded=true") == true })
+        log("GR28_LOGO_RESULT PASS")
+    }
 }

@@ -4404,6 +4404,5 @@
     <string name="rising_artists">উঠতি শিল্পী</string>
     <string name="smaller_channels">ছোট চ্যানেল</string>
     <string name="your_topic">আপনার বিষয়</string>
-    <string name="open_named">%1$s খুলুন</string>
     <string name="in_named_room">\"%1$s\"-এ আছেন</string>
 </resources>

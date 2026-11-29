@@ -4404,6 +4404,5 @@
     <string name="rising_artists">فنانون صاعدون</string>
     <string name="smaller_channels">قنوات أصغر</string>
     <string name="your_topic">موضوعك</string>
-    <string name="open_named">افتح %1$s</string>
     <string name="in_named_room">في \"%1$s\"</string>
 </resources>
