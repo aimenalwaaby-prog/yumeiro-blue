@@ -1118,7 +1118,7 @@ private fun NovelReaderPanel(
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun NovelChaptersSheet(chapters: List<NovelChapter>, index: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
         val state = rememberLazyListState(initialFirstVisibleItemIndex = (index - 3).coerceAtLeast(0))
         Text(tr(R.string.chapters, "Chapters") + " · ${chapters.size}", color = TextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp).testTag("novel_chapters_sheet"), state = state, contentPadding = PaddingValues(bottom = 24.dp)) {

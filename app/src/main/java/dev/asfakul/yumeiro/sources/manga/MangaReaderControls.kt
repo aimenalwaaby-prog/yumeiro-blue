@@ -94,7 +94,8 @@ object MangaReaderControls {
     fun clampPan(x: Float, y: Float, scale: Float, w: Float, h: Float): Pair<Float, Float> {
         val mx = (w * (scale - 1f) / 2f).coerceAtLeast(0f)
         val my = (h * (scale - 1f) / 2f).coerceAtLeast(0f)
-        return x.coerceIn(-mx, mx) to y.coerceIn(-my, my)
+        // + 0f turns -0f into 0f, so a page at rest is exactly (0, 0).
+        return (x.coerceIn(-mx, mx) + 0f) to (y.coerceIn(-my, my) + 0f)
     }
 
     /** Pan that keeps the point under a double-tap ([px], [py]) in place when zooming from 1 to [scale]. */
