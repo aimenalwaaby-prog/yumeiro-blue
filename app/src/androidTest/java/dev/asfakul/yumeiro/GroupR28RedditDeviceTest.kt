@@ -201,10 +201,20 @@ abstract class RedditDeviceBase {
         setBase(base)
         resetPrefs()
         rule.waitForIdle()
-        val tags = listOf("nav_shortcut_reddit", "tv_nav_shortcut_reddit")
-        wait("Reddit shortcut in the bar", 15_000) { tags.any { has(it) } }
-        rule.onAllNodesWithTag(tags.first { has(it) }, true)[0].performClick()
-        wait("Reddit screen") { has("reddit_screen") }
+        if (dev.asfakul.yumeiro.Edition.isTv) {
+            val tags = listOf("nav_shortcut_reddit", "tv_nav_shortcut_reddit")
+            wait("Reddit shortcut in the bar", 15_000) { tags.any { has(it) } }
+            rule.onAllNodesWithTag(tags.first { has(it) }, true)[0].performClick()
+        } else {
+            // A real tap on the bar's Reddit shortcut, found by its label through accessibility (computed on the main
+            // thread): polling the busy Home's semantics from the test thread failed with "multithreaded access to
+            // SnapshotStateObserver" (runs 46254007219, 46257659459, api36).
+            val d = androidx.test.uiautomator.UiDevice.getInstance(inst)
+            val b = d.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.desc(ctx.getString(R.string.reddit))), 15_000)
+            assertTrue("Reddit shortcut in the bar", b != null)
+            b!!.click()
+        }
+        wait("Reddit screen") { RedditProbe.list != null }
         wait("first post of r/$SUB") { has("reddit_post_v1") }
     }
 
@@ -231,6 +241,20 @@ abstract class RedditDeviceBase {
         rule.waitForIdle()
     }
 
+    /**
+     * Refresh is tapped through accessibility (a real touch on the button found by its label): Compose computes the
+     * semantics for that on the main thread. Reading them from the test thread while the feed was busy failed with
+     * "multithreaded access to SnapshotStateObserver" (run 46258772527, api33-lowram, alone in its process).
+     */
+    private fun refresh() {
+        if (dev.asfakul.yumeiro.Edition.isTv) { tap("reddit_refresh"); return }
+        val d = androidx.test.uiautomator.UiDevice.getInstance(inst)
+        val b = d.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.desc(ctx.getString(R.string.reddit_refresh))), 15_000)
+        assertTrue("the Refresh button is on screen", b != null)
+        b!!.click()
+        rule.waitForIdle()
+    }
+
     private val own1 = listOf("v1", "poll1", "t1", "t2", "t3", "t4", "t5", "t6")
     private val own2 = listOf("b1", "b2")
     private val injected = listOf("x1", "ad1", "c1", "x2")
@@ -253,7 +277,7 @@ abstract class RedditDeviceBase {
         checkStrict("after scrolling")
         val before = listingHits.get()
         rule.runOnUiThread { RedditProbe.scrollTo(0) }; rule.waitForIdle()
-        tap("reddit_refresh")
+        refresh()
         wait("refresh asks the subreddit again") { listingHits.get() > before && has("reddit_post_v1") }
         assertTrue("refresh starts from page one (count=${count()})", count() == own1.size || (dev.asfakul.yumeiro.Edition.isTv && count() == own1.size + own2.size))
         wait("page two again on scroll") { scrollTo("reddit_post_t6"); scrollTo("reddit_post_b2") }
