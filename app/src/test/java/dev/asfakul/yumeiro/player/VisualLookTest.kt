@@ -15,13 +15,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import dev.asfakul.yumeiro.player.VisualLook.Look as L
 
 /** R28 item 34: the V2 visual presets: chain plan, cost, labels, saving, one shader per look. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class VisualLookTest {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
-    private val L = VisualLook.Look
     private val cool = HeatGuard.Level.COOL
     private val hot = HeatGuard.Level.HOT
 
