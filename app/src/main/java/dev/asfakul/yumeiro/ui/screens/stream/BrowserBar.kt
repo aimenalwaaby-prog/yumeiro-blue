@@ -74,6 +74,8 @@ internal fun BrowserBar(
     accent: Color,
     filterOn: Boolean = true, onFilter: (() -> Unit)? = null, onManageAds: (() -> Unit)? = null,
     tabCount: Int = 0, onTabs: (() -> Unit)? = null, onCloseTab: (() -> Unit)? = null,
+    /** R28 item 45: Strict shield for this site (null = filter off, no choice). */
+    strictOn: Boolean = false, onStrict: (() -> Unit)? = null,
     /** F1: keep this title and its sources in the Vault. */
     onSaveVault: (() -> Unit)? = null,
 ) {
@@ -120,6 +122,12 @@ internal fun BrowserBar(
                     leadingIcon = { Icon(if (filterOn) Icons.Default.Shield else Icons.Default.RemoveModerator, null, tint = if (filterOn) accent else TextTertiary) },
                     trailingIcon = { Switch(filterOn, null) },
                     onClick = { menu = false; onFilter() }, modifier = Modifier.testTag("browser_menu_filter").semantics { stateDescription = if (filterOn) "On" else "Off" },
+                )
+                if (onStrict != null) DropdownMenuItem(
+                    text = { Text(tr(R.string.lm_strict, "Strict shield on this site")) },
+                    leadingIcon = { Icon(Icons.Default.Shield, null, tint = if (strictOn) accent else TextTertiary) },
+                    trailingIcon = { Switch(strictOn, null) },
+                    onClick = { menu = false; onStrict() }, modifier = Modifier.testTag("browser_menu_strict").semantics { stateDescription = if (strictOn) "On" else "Off" },
                 )
                 DropdownMenuItem(text = { Text(if (picking) "Stop hiding parts" else "Hide an element") }, leadingIcon = { Icon(Icons.Default.Block, null) }, onClick = { menu = false; onBlock() }, modifier = Modifier.testTag("browser_block"))
                 if (onManageAds != null) DropdownMenuItem(text = { Text(stringResource(R.string.manage_ads)) }, leadingIcon = { Icon(Icons.Default.VisibilityOff, null) }, onClick = { menu = false; onManageAds() }, modifier = Modifier.testTag("browser_manage_ads"))

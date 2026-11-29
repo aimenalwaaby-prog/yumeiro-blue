@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.ui.focus.focusRequester
@@ -153,6 +154,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
     var account by rememberSaveable { mutableStateOf(false) }
     // F1: the Vault opens in place from the Websites header.
     var vault by rememberSaveable { mutableStateOf(false) }
+    var historyOpen by rememberSaveable { mutableStateOf(false) }
     if (vault && !telegramPage) {
         dev.asfakul.yumeiro.ui.screens.vault.VaultScreen(onBack = { vault = false })
         return
@@ -210,6 +212,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             tabCount = allTabs.size,
             onTabs = { tabsOpen = true },
             onNewTab = { url -> WebsiteTab.open(context, url, SavedSites.defaultName(url)) },
+            onBackgroundTab = { url -> WebsiteTab.openBackground(url, SavedSites.defaultName(url)) },
             onCloseTab = { WebsiteTab.close() },
             overlay = { if (tabsOpen) WebsiteTabsSheet(onDismiss = { tabsOpen = false }) },
         )
@@ -287,6 +290,29 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
         )
     }
 
+    if (historyOpen) {
+        val all = dev.asfakul.yumeiro.online.web.SiteHistory.unsaved(visits, allSites)
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { historyOpen = false },
+            modifier = Modifier.testTag("site_history_sheet"),
+            title = { Text(stringResource(R.string.recently_visited)) },
+            text = {
+                if (all.isEmpty()) Text(tr(R.string.lm_no_history, "Sites you open in the browser show here."), color = p.textSecondary, modifier = Modifier.testTag("site_history_empty"))
+                else LazyColumn(Modifier.heightIn(max = 460.dp)) {
+                    items(all.take(50), key = { "h_" + it.url }) { v ->
+                        RecentRow(v, onOpen = { historyOpen = false; openUnsaved(v.url, v.name) }, onSave = {
+                            if (SavedSites.add(context, v.url, v.name) == null) { SavedSites.find(v.url)?.let { readMeta(it.url) } }
+                        }, onForget = { dev.asfakul.yumeiro.online.web.SiteHistory.forget(context, v.url) })
+                    }
+                }
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { historyOpen = false }) { Text(stringResource(R.string.close)) } },
+            dismissButton = if (all.isEmpty()) null else ({
+                androidx.compose.material3.TextButton(onClick = { dev.asfakul.yumeiro.online.web.SiteHistory.clear(context) }, modifier = Modifier.testTag("recent_clear")) { Text(stringResource(R.string.clear)) }
+            }),
+        )
+    }
+
     Column(Modifier.fillMaxSize().testTag(if (telegramPage) "telegram_screen" else "websites_screen")) {
         SubPageHeader(
             title = if (telegramPage) tr(R.string.telegram, "Telegram") else tr(R.string.websites, "Websites"), onBack = onBack,
@@ -297,6 +323,8 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                 IconButton(onClick = { adding = !adding }, modifier = Modifier.testTag("site_add_open")) { Icon(Icons.Default.Add, if (adding) "Close add website" else "Add website", tint = if (adding) p.accent else p.textPrimary) }
             }
             if (!telegramPage) {
+                // R28 item 45 (owner): Recently visited lives behind a history button, not in the page.
+                IconButton(onClick = { historyOpen = true }, modifier = Modifier.testTag("site_history")) { Icon(Icons.Default.History, tr(R.string.recently_visited, "Recently visited"), tint = p.textSecondary) }
                 IconButton(onClick = { vault = true }, modifier = Modifier.testTag("site_vault")) { Icon(Icons.Default.Inventory2, stringResource(R.string.vault), tint = p.textSecondary) }
                 IconButton(onClick = { settings = true }, modifier = Modifier.testTag("site_settings")) { Icon(Icons.Default.Settings, stringResource(R.string.website_settings), tint = p.textSecondary) }
             }
@@ -467,7 +495,8 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                 val qHost = SavedSites.normalize(query.trim())?.let { SavedSites.hostOf(it) }
                 if (query.isBlank()) v else v.filter { it.name.contains(query.trim(), true) || it.url.contains(query.trim(), true) || (qHost != null && SavedSites.hostOf(it.url) == qHost) }
             }.take(10)
-            if (recent.isNotEmpty()) {
+            // In the page only while searching (a typed address also finds a visited site); otherwise behind the history button.
+            if (recent.isNotEmpty() && query.isNotBlank()) {
                 item("recent_head") {
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.recently_visited), color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))

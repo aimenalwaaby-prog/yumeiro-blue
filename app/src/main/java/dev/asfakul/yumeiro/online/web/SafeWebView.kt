@@ -69,6 +69,13 @@ object SafeWebView {
      * supports document-start scripts; elsewhere the pop-up handling in the client still applies.
      */
     @android.annotation.SuppressLint("RequiresFeature")
+    /** R28 item 45: any document-start script (all frames). Null when this WebView can't run one. */
+    fun addDocumentStart(web: WebView, script: String): androidx.webkit.ScriptHandler? = runCatching {
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web, script, setOf("*"))
+        } else null
+    }.getOrNull()
+
     fun addAdShield(web: WebView): androidx.webkit.ScriptHandler? = runCatching {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web, AdShield.DOCUMENT_START_JS, setOf("*"))

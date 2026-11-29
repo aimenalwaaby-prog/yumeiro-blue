@@ -78,6 +78,9 @@ class WebsitesPageTest {
         SiteHistory.visit(ctx, "https://a5x2nt.movielinkbd.at/watch/1", "Dune — MovieLinkBD")
         SiteHistory.visit(ctx, "https://archive.org/details/x", "Internet Archive")
         show()
+        // R28 item 45: Recently visited is behind the history button.
+        assertFalse(has("recent_row"))
+        click("site_history")
         assertTrue(shows("Recently visited"))
         // archive.org is saved, so only MovieLinkBD is listed.
         assertEquals(1, rule.onAllNodesWithTag("recent_row", true).fetchSemanticsNodes().size)

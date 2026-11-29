@@ -74,6 +74,23 @@ object WebsiteTab {
         context?.let { watchMemory(it) }
     }
 
+    /**
+     * R28 item 45: long press → Open in background. A new tab that stays behind the one in front (its page loads
+     * when it is shown). Already open: nothing changes.
+     */
+    fun openBackground(url: String, name: String) {
+        val list = _tabs.value
+        if (list.any { it.keep.pageUrl == url || it.keep.address == url }) return
+        var rest = list
+        val front = _tab.value
+        while (rest.size >= MAX_TABS) {
+            val old = rest.firstOrNull { it.id != front?.id } ?: return
+            old.keep.release(); recent.remove(old.id); rest = rest.filterNot { it.id == old.id }
+        }
+        val t = Tab(name, PageKeep(url), visible = false, id = nextId++)
+        publish(rest + t, front)
+    }
+
     /** Brings tab [id] to the front and shows it. */
     fun switchTo(id: Long) {
         val list = _tabs.value

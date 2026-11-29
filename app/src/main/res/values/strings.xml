@@ -4661,4 +4661,17 @@
     <string name="am_use_list">Use this list</string>
     <string name="am_verify">Verify</string>
     <string name="am_working">Working…</string>
+    <string name="lm_copied">Link copied</string>
+    <string name="lm_copy">Copy link</string>
+    <string name="lm_copy_image">Copy image address</string>
+    <string name="lm_download">Download link</string>
+    <string name="lm_download_image">Download image</string>
+    <string name="lm_no_history">Sites you open in the browser show here.</string>
+    <string name="lm_open_background">Open in background</string>
+    <string name="lm_open_image_tab">Open image in new tab</string>
+    <string name="lm_open_tab">Open in new tab</string>
+    <string name="lm_share">Share</string>
+    <string name="lm_strict">Strict shield on this site</string>
+    <string name="lm_strict_off">Standard shield for this site</string>
+    <string name="lm_strict_on">Strict shield on for this site</string>
 </resources>
