@@ -78,6 +78,10 @@
              old Beta's last update). -->
         <package android:name="${legacyBetaPackage}" />
         <package android:name="${unifiedPackage}" />
+        <!-- R29 item 3: read aloud in the novel reader binds to the phone's text-to-speech engine. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <!-- largeHeap: with 60+ extensions searching at once the default heap fills up and the main thread waits for

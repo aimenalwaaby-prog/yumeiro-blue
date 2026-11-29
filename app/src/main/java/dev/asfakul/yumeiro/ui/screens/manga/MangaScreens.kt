@@ -13,6 +13,21 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.semantics.selected
 import androidx.compose.material.icons.filled.Translate
 import dev.asfakul.yumeiro.sources.manga.MangaTlPlan
+import dev.asfakul.yumeiro.sources.manga.MangaReaderControls
+import dev.asfakul.yumeiro.sources.manga.MangaReaderPrefs
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.positionChanged
+import kotlinx.coroutines.flow.collectLatest
 import dev.asfakul.yumeiro.sources.manga.MangaTranslate
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -23,7 +38,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -636,7 +650,16 @@ private fun MangaReaderChapter(
     var pages by remember { mutableStateOf<List<MangaPageRef>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var attempt by remember { mutableStateOf(0) }
-    var vertical by rememberSaveable { mutableStateOf(context.getSharedPreferences("manga_reader", 0).getBoolean("vertical", true)) }
+    // R29 item 3: reading mode per title (strip, pages left to right, pages right to left) and the reader's options.
+    var mode by remember { mutableStateOf(MangaReaderPrefs.mode(context, providerId, mangaUrl)) }
+    val vertical = mode == MangaReaderControls.Mode.WEBTOON
+    var rs by remember { mutableStateOf(MangaReaderPrefs.settings(context)) }
+    var settingsOpen by remember { mutableStateOf(false) }
+    val nav = remember { ReaderNav() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val surface = remember { androidx.compose.ui.focus.FocusRequester() }
+    val backButton = remember { androidx.compose.ui.focus.FocusRequester() }
+    var surfaceFocused by remember { mutableStateOf(false) }
     var chrome by remember { mutableStateOf(true) }
     var current by remember { mutableStateOf(0) }
     // F-11 (ADR-044): Translate pages (on-device). Off until the user turns it on in the reader.
@@ -703,7 +726,73 @@ private fun MangaReaderChapter(
         onDispose { lifecycle.removeObserver(obs); keep() }
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black).testTag("manga_reader")) {
+    fun act(a: MangaReaderControls.Action, fromKey: Boolean) {
+        when (a) {
+            MangaReaderControls.Action.MENU -> {
+                chrome = !chrome
+                // A remote opens the menu onto its first button, and closing it returns to the page.
+                if (fromKey) scope.launch { kotlinx.coroutines.delay(60); runCatching { if (chrome) backButton.requestFocus() else surface.requestFocus() } }
+            }
+            MangaReaderControls.Action.PREV -> scope.launch { nav.step?.invoke(-1) }
+            MangaReaderControls.Action.NEXT -> scope.launch { nav.step?.invoke(1) }
+        }
+    }
+    fun tapAt(at: androidx.compose.ui.geometry.Offset, box: androidx.compose.ui.unit.IntSize) {
+        // With the menu open a tap only closes it (no page turns under the person's thumb while they look at it).
+        if (chrome) { chrome = false; return }
+        act(MangaReaderControls.tap(at.x, at.y, box.width.toFloat(), box.height.toFloat(), mode, rs.tapZones), fromKey = false)
+    }
+    fun changeMode(m: MangaReaderControls.Mode, own: Boolean) {
+        if (m == mode) return
+        anchor = current to within
+        mode = m
+        if (own) MangaReaderPrefs.setMode(context, m, providerId, mangaUrl) else MangaReaderPrefs.setMode(context, m)
+    }
+    // Pages ahead are fetched while this one is read, so turning a page shows it at once (nearest first).
+    val lowRamReader = remember { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }
+    LaunchedEffect(pages, provider) {
+        val list = pages ?: return@LaunchedEffect
+        val pr = provider ?: return@LaunchedEffect
+        snapshotFlow { current }.distinctUntilChanged().collectLatest { c ->
+            kotlinx.coroutines.delay(250)
+            for (i in MangaReaderControls.preload(c, list.size, lowRamReader)) {
+                runCatching { loadPage(pr, list[i], lowRamReader) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            }
+        }
+    }
+    val hostView = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(rs.keepScreenOn) {
+        hostView.keepScreenOn = rs.keepScreenOn
+        onDispose { hostView.keepScreenOn = false }
+    }
+    // Full screen while reading: the system bars hide with the menu and come back with it (and on leaving).
+    androidx.compose.runtime.DisposableEffect(chrome) {
+        val window = generateSequence(hostView.context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>().firstOrNull()?.window
+        val ctl = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, hostView) }
+        if (ctl != null) {
+            if (chrome) ctl.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            else {
+                ctl.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                ctl.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            }
+        }
+        onDispose { ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
+    }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(100); runCatching { surface.requestFocus() } }
+
+    Box(
+        Modifier.fillMaxSize().background(Color(rs.background.argb)).testTag("manga_reader")
+            .onFocusChanged { surfaceFocused = it.isFocused }
+            .onKeyEvent { e ->
+                // Keys act on the page only while the page has focus: on a button, the remote moves between buttons.
+                if (!surfaceFocused) return@onKeyEvent false
+                val a = MangaReaderControls.key(e.nativeKeyEvent.keyCode, mode, rs.volumeKeys) ?: return@onKeyEvent false
+                if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) act(a, fromKey = true)
+                true
+            }
+            .focusRequester(surface).focusable(),
+    ) {
         val list = pages
         when {
             error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -714,13 +803,19 @@ private fun MangaReaderChapter(
                 val startPage = anchor.first.coerceIn(0, (list.size - 1).coerceAtLeast(0))
                 val state = rememberLazyListState(initialFirstVisibleItemIndex = startPage)
                 LaunchedEffect(state) {
+                    nav.step = { dir ->
+                        if (dir > 0 && !state.canScrollForward && next != null) onGo(next)
+                        else state.animateScrollBy(dir * state.layoutInfo.viewportSize.height * 0.85f)
+                    }
+                    nav.jump = { i -> state.scrollToItem(i.coerceIn(0, (list.size - 1).coerceAtLeast(0))) }
                     current = startPage; within = anchor.second
                     MangaSpot.restore(state, startPage, anchor.second)
                     restored = true
                     snapshotFlow { MangaSpot.read(state, list.size) }.collect { (page, w) -> current = page; within = w }
                 }
-                ZoomBox(onTap = { chrome = !chrome }) {
-                    LazyColumn(state = state, modifier = Modifier.fillMaxSize()) {
+                ZoomBox(strip = true, onTap = { at, box -> tapAt(at, box) }) {
+                    LazyColumn(state = state, modifier = Modifier.fillMaxSize().testTag("reader_strip"),
+                        verticalArrangement = Arrangement.spacedBy(if (rs.webtoonGap) 8.dp else 0.dp)) {
                         itemsIndexed(list, key = { i, _ -> i }) { _, p -> PageImage(provider!!, p, fillWidth = true, tl = tlUse) }
                         if (next != null) item(key = "next_chapter") { NextChapterCard(next) { onGo(next) } }
                         else if (provider?.ecosystem == "offline") item(key = "saved_end") { SavedEndCard() }
@@ -732,20 +827,27 @@ private fun MangaReaderChapter(
                 val extra = if (next != null || provider?.ecosystem == "offline") 1 else 0
                 val pager = rememberPagerState(initialPage = anchor.first.coerceIn(0, (list.size - 1).coerceAtLeast(0))) { list.size + extra }
                 LaunchedEffect(pager) {
+                    nav.step = { dir ->
+                        val last = pager.pageCount - 1
+                        if (dir > 0 && pager.currentPage >= last && next != null) onGo(next)
+                        else pager.animateScrollToPage((pager.currentPage + dir).coerceIn(0, last.coerceAtLeast(0)))
+                    }
+                    nav.jump = { i -> pager.scrollToPage(i.coerceIn(0, (list.size - 1).coerceAtLeast(0))) }
                     restored = true
                     // A paged reader shows a whole page: the share into it is kept as it was (so going back to
                     // vertical returns to the same line when the page did not change).
                     snapshotFlow { pager.currentPage }.collect { val p = it.coerceAtMost(list.size - 1); if (p != current) within = 0f; current = p }
                 }
-                HorizontalPager(pager, modifier = Modifier.fillMaxSize(), reverseLayout = false, beyondViewportPageCount = 1) { i ->
+                HorizontalPager(pager, modifier = Modifier.fillMaxSize().testTag("reader_pager"), reverseLayout = mode == MangaReaderControls.Mode.PAGED_RTL,
+                    beyondViewportPageCount = 1) { i ->
                     if (i >= list.size) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { next?.let { n -> NextChapterCard(n) { onGo(n) } } ?: SavedEndCard() }
-                    else ZoomBox(onTap = { chrome = !chrome }) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PageImage(provider!!, list[i], fillWidth = false, tl = tlUse) } }
+                    else ZoomBox(strip = false, onTap = { at, box -> tapAt(at, box) }) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PageImage(provider!!, list[i], fillWidth = false, tl = tlUse) } }
                 }
             }
         }
         AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
             Row(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.7f)).statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White) }
+                IconButton(onClick = onBack, modifier = Modifier.focusRequester(backButton).testTag("reader_back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White) }
                 Column(Modifier.weight(1f)) {
                     Text(mangaTitle, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(chapterName, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -759,16 +861,43 @@ private fun MangaReaderChapter(
                 if (tlAllowed) IconButton(onClick = { tlSheet = true }, modifier = Modifier.testTag("reader_translate")) {
                     Icon(Icons.Default.Translate, if (tl.on) tr(R.string.translate_pages_on, "Translate pages: on") else tr(R.string.translate_pages_off, "Translate pages: off"), tint = if (tl.on) SpotifyGreen else Color.White)
                 }
-                IconButton(onClick = { anchor = current to within; vertical = !vertical; context.getSharedPreferences("manga_reader", 0).edit().putBoolean("vertical", vertical).apply() }, modifier = Modifier.testTag("reader_mode")) {
+                IconButton(onClick = {
+                    val to = if (vertical) MangaReaderControls.Mode.of(context.getSharedPreferences("manga_reader", 0).getString("paged", null))?.takeIf { it.paged } ?: MangaReaderControls.Mode.PAGED_LTR
+                        else MangaReaderControls.Mode.WEBTOON
+                    changeMode(to, own = MangaReaderPrefs.hasOwnMode(context, providerId, mangaUrl))
+                }, modifier = Modifier.testTag("reader_mode")) {
                     Icon(if (vertical) Icons.Default.ViewCarousel else Icons.Default.SwapVert, if (vertical) tr(R.string.paged_mode, "Paged mode") else tr(R.string.vertical_mode, "Vertical mode"), tint = Color.White)
+                }
+                IconButton(onClick = { settingsOpen = true }, modifier = Modifier.testTag("reader_settings")) {
+                    Icon(Icons.Default.Tune, tr(R.string.reader_settings, "Reader settings"), tint = Color.White)
                 }
             }
         }
         val total = pages?.size ?: 0
         if (total > 0) AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomCenter)) {
-            Text("${current + 1} / $total", color = Color.White, fontSize = 12.sp,
-                modifier = Modifier.navigationBarsPadding().padding(12.dp).background(Color.Black.copy(alpha = 0.6f), yuRound(12)).padding(horizontal = 10.dp, vertical = 4.dp))
+            // R29 item 3: a page slider to jump anywhere in the chapter (right to left reads from the right).
+            var drag by remember { mutableStateOf<Float?>(null) }
+            Row(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.7f)).navigationBarsPadding().padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                val shown = drag?.let { it.toInt() + 1 } ?: (current + 1)
+                Text("$shown / $total", color = Color.White, fontSize = 12.sp, modifier = Modifier.testTag("reader_page_label"))
+                if (total > 1) androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides
+                        if (mode == MangaReaderControls.Mode.PAGED_RTL) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr,
+                ) {
+                    androidx.compose.material3.Slider(
+                        value = drag ?: current.toFloat(), valueRange = 0f..(total - 1).toFloat(),
+                        onValueChange = { drag = it },
+                        onValueChangeFinished = { val to = (drag ?: current.toFloat()).toInt(); drag = null; scope.launch { nav.jump?.invoke(to) } },
+                        colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = SpotifyGreen, inactiveTrackColor = Color.White.copy(alpha = 0.25f)),
+                        modifier = Modifier.weight(1f).padding(start = 12.dp).testTag("reader_page_slider"),
+                    )
+                }
+            }
         }
+        if (total > 0 && !chrome && rs.pageNumber) Text("${current + 1} / $total", color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp,
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(6.dp)
+                .background(Color.Black.copy(alpha = 0.45f), yuRound(10)).padding(horizontal = 8.dp, vertical = 2.dp).testTag("reader_page_number"))
         tlStatus?.let { msg ->
             Text(msg, color = Color.White, fontSize = 12.sp,
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 44.dp)
@@ -776,7 +905,12 @@ private fun MangaReaderChapter(
                     .padding(horizontal = 12.dp, vertical = 6.dp).testTag("tl_status"))
         }
         if (tlSheet) TranslateSheet(tl, MangaTlPlan.fromProvider(provider?.lang), onChange = { tl = it; MangaTranslate.save(context, it) }, onDismiss = { tlSheet = false })
-        androidx.activity.compose.BackHandler(onBack = onBack)
+        if (settingsOpen) MangaReaderSettingsSheet(mode, rs, onMode = { changeMode(it, own = true) }, onChange = { rs = it; MangaReaderPrefs.save(context, it) },
+            onDismiss = { settingsOpen = false; scope.launch { kotlinx.coroutines.delay(60); runCatching { surface.requestFocus() } } })
+        // Back closes a menu reached with the remote first (focus on its buttons), then leaves the reader.
+        androidx.activity.compose.BackHandler {
+            if (chrome && !surfaceFocused && dev.asfakul.yumeiro.Edition.isTv) { chrome = false; runCatching { surface.requestFocus() } } else onBack()
+        }
     }
 }
 
@@ -930,24 +1064,123 @@ private fun TlOverlay(bubbles: List<MangaTlPlan.Bubble>, pageIndex: Int, w: Int,
     }
 }
 
+/** R29 item 3: page turns for the reader's taps, keys and slider, set by whichever layout (strip or pages) is on. */
+private class ReaderNav {
+    var step: (suspend (Int) -> Unit)? = null
+    var jump: (suspend (Int) -> Unit)? = null
+}
+
+/**
+ * Pinch to zoom (1–4x), double-tap to zoom in at the tapped spot (again to reset), pan while zoomed.
+ * R29 item 3: one finger at 1x is left to the pager / strip underneath, so pages turn and the strip scrolls (the
+ * earlier handler took every drag, so paged mode could not be swiped). Zoomed into a page, a drag pans it, and at
+ * the page's edge the drag goes on to the next page. Zoomed into the strip, up / down still scrolls and only the
+ * sideways part pans. A single tap reports where it landed, for the tap zones.
+ */
 @Composable
-private fun ZoomBox(onTap: () -> Unit, content: @Composable () -> Unit) {
+private fun ZoomBox(strip: Boolean, onTap: (androidx.compose.ui.geometry.Offset, androidx.compose.ui.unit.IntSize) -> Unit, content: @Composable () -> Unit) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offsetX by remember { mutableFloatStateOf(0f) }
     var offsetY by remember { mutableFloatStateOf(0f) }
     Box(
         Modifier.fillMaxSize()
-            .pointerInput(Unit) { detectTapGestures(onTap = { onTap() }, onDoubleTap = { if (scale > 1f) { scale = 1f; offsetX = 0f; offsetY = 0f } else scale = 2f }) }
-            .pointerInput(Unit) {
-                detectTransformGestures(panZoomLock = true) { _, pan, zoom, _ ->
-                    if (zoom != 1f || scale > 1f) {
-                        scale = (scale * zoom).coerceIn(1f, 4f)
-                        if (scale > 1f) { offsetX += pan.x; offsetY += pan.y } else { offsetX = 0f; offsetY = 0f }
-                    }
+            .pointerInput(strip) {
+                detectTapGestures(
+                    onTap = { onTap(it, size) },
+                    onDoubleTap = { at ->
+                        if (scale > 1f) { scale = 1f; offsetX = 0f; offsetY = 0f }
+                        else {
+                            scale = 2f
+                            val (x, y) = MangaReaderControls.zoomAt(at.x, at.y, 2f, size.width.toFloat(), size.height.toFloat())
+                            offsetX = x; offsetY = if (strip) 0f else y
+                        }
+                    },
+                )
+            }
+            .pointerInput(strip) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                    do {
+                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val fingers = event.changes.count { it.pressed }
+                        val w = size.width.toFloat(); val h = size.height.toFloat()
+                        if (fingers >= 2) {
+                            scale = (scale * event.calculateZoom()).coerceIn(1f, 4f)
+                            val pan = event.calculatePan()
+                            if (scale > 1f) {
+                                val (x, y) = MangaReaderControls.clampPan(offsetX + pan.x, if (strip) 0f else offsetY + pan.y, scale, w, h)
+                                offsetX = x; offsetY = y
+                            } else { offsetX = 0f; offsetY = 0f }
+                            event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        } else if (fingers == 1 && scale > 1f) {
+                            val pan = event.calculatePan()
+                            val (x, y) = MangaReaderControls.clampPan(offsetX + pan.x, if (strip) 0f else offsetY + pan.y, scale, w, h)
+                            val moved = x != offsetX || y != offsetY
+                            offsetX = x; offsetY = y
+                            if (!strip && moved) event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
                 }
             }
             .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offsetX, translationY = offsetY),
     ) { content() }
+}
+
+/** R29 item 3: the reader's options: reading mode (kept for this title), tap zones, keys, screen and background. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun MangaReaderSettingsSheet(
+    mode: MangaReaderControls.Mode, s: MangaReaderPrefs.Settings,
+    onMode: (MangaReaderControls.Mode) -> Unit, onChange: (MangaReaderPrefs.Settings) -> Unit, onDismiss: () -> Unit,
+) {
+    @Composable fun Chip(label: String, on: Boolean, tag: String, click: () -> Unit) {
+        Text(label, color = if (on) OnAccent else TextPrimary, fontSize = 13.sp,
+            modifier = Modifier.padding(end = 6.dp, bottom = 6.dp).background(if (on) SpotifyGreen else Color.White.copy(alpha = 0.08f), yuRound(16))
+                .clickable(onClick = click).padding(horizontal = 12.dp, vertical = 8.dp).testTag(tag)
+                .semantics { selected = on })
+    }
+    @Composable fun Toggle(label: String, on: Boolean, tag: String, set: (Boolean) -> Unit) {
+        Row(Modifier.fillMaxWidth().clickable { set(!on) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, Modifier.weight(1f), color = TextPrimary, fontSize = 14.sp)
+            androidx.compose.material3.Switch(on, set, modifier = Modifier.testTag(tag))
+        }
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("reader_settings_done")) { Text(stringResource(R.string.done)) } },
+        title = { Text(tr(R.string.reader_settings, "Reader settings")) },
+        text = {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).testTag("reader_settings_sheet")) {
+                Text(tr(R.string.reading_mode, "Reading mode"), color = TextSecondary, fontSize = 12.sp)
+                androidx.compose.foundation.layout.FlowRow {
+                    Chip(tr(R.string.reader_mode_strip, "Long strip"), mode == MangaReaderControls.Mode.WEBTOON, "reader_mode_webtoon") { onMode(MangaReaderControls.Mode.WEBTOON) }
+                    Chip(tr(R.string.reader_mode_ltr, "Pages, left to right"), mode == MangaReaderControls.Mode.PAGED_LTR, "reader_mode_ltr") { onMode(MangaReaderControls.Mode.PAGED_LTR) }
+                    Chip(tr(R.string.reader_mode_rtl, "Pages, right to left"), mode == MangaReaderControls.Mode.PAGED_RTL, "reader_mode_rtl") { onMode(MangaReaderControls.Mode.PAGED_RTL) }
+                }
+                Text(tr(R.string.reader_mode_saved_for_title, "Kept for this title. New titles start with it too."), color = TextTertiary, fontSize = 12.sp)
+                Spacer(Modifier.height(10.dp))
+                Toggle(tr(R.string.reader_tap_zones, "Tap the sides to turn pages"), s.tapZones, "reader_opt_tap") { onChange(s.copy(tapZones = it)) }
+                Toggle(tr(R.string.reader_volume_keys, "Volume keys turn pages"), s.volumeKeys, "reader_opt_volume") { onChange(s.copy(volumeKeys = it)) }
+                Toggle(tr(R.string.reader_keep_screen_on, "Keep the screen on"), s.keepScreenOn, "reader_opt_keep_on") { onChange(s.copy(keepScreenOn = it)) }
+                Toggle(tr(R.string.reader_page_number, "Show the page number"), s.pageNumber, "reader_opt_page_number") { onChange(s.copy(pageNumber = it)) }
+                Toggle(tr(R.string.reader_strip_gap, "Space between pages in the strip"), s.webtoonGap, "reader_opt_gap") { onChange(s.copy(webtoonGap = it)) }
+                Spacer(Modifier.height(8.dp))
+                Text(tr(R.string.reader_background, "Background"), color = TextSecondary, fontSize = 12.sp)
+                androidx.compose.foundation.layout.FlowRow {
+                    for (bg in MangaReaderPrefs.Background.entries) {
+                        val label = when (bg) {
+                            MangaReaderPrefs.Background.BLACK -> tr(R.string.reader_bg_black, "Black")
+                            MangaReaderPrefs.Background.GRAY -> tr(R.string.reader_bg_gray, "Gray")
+                            MangaReaderPrefs.Background.WHITE -> tr(R.string.reader_bg_white, "White")
+                        }
+                        Chip(label, s.background == bg, "reader_bg_${bg.key}") { onChange(s.copy(background = bg)) }
+                    }
+                }
+                Text(tr(R.string.reader_controls_hint, "Tap the middle for the menu. A remote or keyboard turns pages with the arrow keys; OK opens the menu."),
+                    color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            }
+        },
+    )
 }
 
 @Composable

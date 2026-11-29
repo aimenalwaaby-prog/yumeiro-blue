@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Automatisch übersetzte ausblenden</string>
     <string name="sf_shown">%1$d von %2$d Untertiteln</string>
     <string name="sf_machine">automatisch übersetzt</string>
+    <string name="seek_repair_started">Video wird fürs Spulen vorbereitet – Wiedergabe läuft weiter</string>
+    <string name="seek_repair_progress">Video wird fürs Spulen vorbereitet… %1$d%%</string>
+    <string name="seek_repair_done">Fertig – du kannst jetzt beliebig im Video spulen</string>
+    <string name="seek_switching_server">Dieser Server unterstützt kein Spulen – Wechsel zu anderem Server bei %1$s</string>
 </resources>

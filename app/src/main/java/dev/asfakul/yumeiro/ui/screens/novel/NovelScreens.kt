@@ -48,6 +48,31 @@ import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.OpenInBrowser
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.UnfoldMore
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import dev.asfakul.yumeiro.sources.novel.NovelChapterCache
+import dev.asfakul.yumeiro.sources.novel.NovelReaderPrefs
+import dev.asfakul.yumeiro.sources.novel.NovelSpeech
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -683,19 +708,28 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
 fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val hostView = androidx.compose.ui.platform.LocalView.current
+    val density = androidx.compose.ui.platform.LocalDensity.current
     var details by remember { mutableStateOf(NovelSources.cachedDetails(pluginId, path)) }
     var current by rememberSaveable { mutableStateOf(chapterPath) }
     var paras by remember { mutableStateOf<List<NovelText.Para>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
-    val p = prefs(context)
-    var size by remember { mutableIntStateOf(p.getInt("size", 18).coerceIn(14, 28)) }
+    // R29 item 3: the reader's look and controls (text size, page colour, font, spacing, keys, read aloud …).
+    var st by remember { mutableStateOf(NovelReaderPrefs.load(context)) }
+    fun update(s: NovelReaderPrefs.Settings) { st = s; NovelReaderPrefs.save(context, s) }
     var showSize by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var showChapters by remember { mutableStateOf(false) }
     var translated by remember { mutableStateOf<List<String>?>(null) }
     var translating by remember { mutableStateOf(false) }
     var tlOn by remember { mutableStateOf(false) }
     var tlNote by remember { mutableStateOf<String?>(null) }
+    var tlDst by remember { mutableStateOf(MangaTranslate.settings(context).dst) }
     val list = rememberLazyListState()
+    val surface = remember { androidx.compose.ui.focus.FocusRequester() }
+    val nextButton = remember { androidx.compose.ui.focus.FocusRequester() }
+    var surfaceFocused by remember { mutableStateOf(false) }
 
     LaunchedEffect(pluginId, path) {
         withContext(Dispatchers.IO) { NovelSources.ensureLoaded(context); NovelLibrary.ensureLoaded(context) }
@@ -711,14 +745,65 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
     val chapterCount by rememberUpdatedState(if ((details?.totalPages ?: 1) <= 1) chapters.size else 0)
 
     var spot by remember { mutableFloatStateOf(0f) }
-    // The spot when the text size was changed (taken at the tap, before the paragraphs change height).
+    // The spot when the text layout was changed (taken at the tap, before the paragraphs change height).
     var resizeSpot by remember { mutableStateOf<Float?>(null) }
+    fun relayout(s: NovelReaderPrefs.Settings) { resizeSpot = resizeSpot ?: spot; update(s) }
     // The chapter whose saved spot is back on screen; nothing is saved before (it used to write the top first).
     var restoredFor by remember { mutableStateOf<String?>(null) }
+
+    // ---- Read aloud and auto-scroll (R29 item 3) ----
+    var speech by remember { mutableStateOf<NovelSpeech?>(null) }
+    var ttsOn by remember { mutableStateOf(false) }       // the read-aloud bar is shown
+    var ttsPlaying by remember { mutableStateOf(false) }
+    var ttsAt by remember { mutableIntStateOf(-1) }       // paragraph being read
+    var ttsWaiting by remember { mutableStateOf(false) }  // play asked before the engine was up
+    var ttsNextChapter by remember { mutableStateOf(false) } // go on from the top of the chapter that loads next
+    var autoOn by remember { mutableStateOf(false) }
+    fun shownTexts(): List<String> = paras.orEmpty().mapIndexed { i, p -> translated?.getOrNull(i)?.takeIf { it.isNotBlank() } ?: p.text }
+    fun speakLang(): String? = if (translated != null) tlDst else NovelSources.plugin(pluginId)?.languageCode
+    fun firstVisiblePara(): Int = (list.firstVisibleItemIndex - 1).coerceIn(0, (paras?.size ?: 1) - 1)
+    fun startSpeaking(from: Int) {
+        val sp = speech ?: return
+        if (!sp.isReady) { ttsWaiting = true; return }
+        ttsPlaying = sp.speak(shownTexts(), from.coerceAtLeast(0), st.ttsRate, speakLang())
+        if (ttsPlaying) ttsAt = from
+    }
+    val onSpeech by rememberUpdatedState<(NovelSpeech.Event) -> Unit> { ev ->
+        when (ev) {
+            is NovelSpeech.Event.Ready -> if (!ev.ok) {
+                tlNote = tr(R.string.novel_no_tts_engine, "There is no text-to-speech engine on this device. Install one in the phone's settings.")
+                ttsOn = false; ttsPlaying = false; ttsWaiting = false
+            } else if (ttsWaiting) { ttsWaiting = false; startSpeaking(if (ttsAt >= 0) ttsAt else firstVisiblePara()) }
+            is NovelSpeech.Event.Speaking -> {
+                ttsAt = ev.index
+                val row = ev.index + 1
+                if (list.layoutInfo.visibleItemsInfo.none { it.index == row && it.offset >= 0 }) scope.launch { runCatching { list.animateScrollToItem(row) } }
+            }
+            NovelSpeech.Event.Finished -> {
+                ttsPlaying = false
+                val (_, _, ix) = where
+                if (st.ttsContinue && ix >= 0 && ix < chapters.size - 1) { ttsNextChapter = true; current = chapters[ix + 1].path }
+                else { ttsAt = -1 }
+            }
+            is NovelSpeech.Event.Failed -> { ttsPlaying = false; tlNote = tr(R.string.novel_tts_failed, "Read aloud stopped: %1\$s", ev.message) }
+        }
+    }
+    fun ttsStart() {
+        autoOn = false
+        ttsOn = true
+        if (speech == null) speech = NovelSpeech(context) { onSpeech(it) }
+        startSpeaking(if (ttsAt >= 0) ttsAt else firstVisiblePara())
+    }
+    fun ttsPause() { speech?.stop(); ttsPlaying = false; ttsWaiting = false }
+    fun ttsStop() { speech?.stop(); ttsPlaying = false; ttsWaiting = false; ttsOn = false; ttsAt = -1; ttsNextChapter = false }
+    DisposableEffect(Unit) { onDispose { speech?.shutdown() } }
+
     LaunchedEffect(current, attempt) {
         paras = null; error = null; translated = null; tlNote = null; restoredFor = null
+        if (!ttsNextChapter) { speech?.stop(); ttsPlaying = false; ttsAt = -1 }
         try {
-            val html = NovelSources.chapterHtml(context, pluginId, current)
+            // The next chapter is often already here (fetched while the previous one was read).
+            val html = NovelChapterCache.get(pluginId, current) ?: NovelSources.chapterHtml(context, pluginId, current).also { NovelChapterCache.put(pluginId, current, it) }
             val ps = withContext(Dispatchers.Default) { NovelText.paragraphs(html) }
             if (ps.isEmpty()) error("This chapter has no text")
             paras = ps
@@ -726,11 +811,21 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
             val saved = NovelLibrary.get(pluginId, path)
             // Group X (B5): back to the exact line: the paragraph and how far into it (a long paragraph re-opened at
             // its first line before, and the spot was then rewritten without the part inside the paragraph).
-            val (at, inPara) = if (saved?.chapterPath == current) ReadingSpot.decode(saved.position, ps.size) else (0 to 0f)
+            val (at, inPara) = if (saved?.chapterPath == current && !ttsNextChapter) ReadingSpot.decode(saved.position, ps.size) else (0 to 0f)
             NovelSpot.restore(list, at, inPara)
-            spot = if (saved?.chapterPath == current) saved.position.coerceIn(0f, 1f) else 0f
+            spot = if (saved?.chapterPath == current && !ttsNextChapter) saved.position.coerceIn(0f, 1f) else 0f
             restoredFor = current
-        } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.message ?: tr(R.string.couldnt_load_this_chapter, "Couldn't load this chapter") }
+            if (ttsNextChapter) { ttsNextChapter = false; if (!tlOn) { ttsAt = 0; startSpeaking(0) } }
+            runCatching { if (!surfaceFocused) surface.requestFocus() }
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { ttsNextChapter = false; error = e.message ?: tr(R.string.couldnt_load_this_chapter, "Couldn't load this chapter") }
+    }
+    // Fetch the next chapter's text while this one is read, so Next (or read aloud going on) opens at once.
+    LaunchedEffect(paras, index) {
+        if (paras == null || index < 0) return@LaunchedEffect
+        val next = chapters.getOrNull(index + 1) ?: return@LaunchedEffect
+        if (NovelChapterCache.get(pluginId, next.path) != null) return@LaunchedEffect
+        kotlinx.coroutines.delay(1_500)
+        runCatching { NovelSources.chapterHtml(context, pluginId, next.path) }.getOrNull()?.let { NovelChapterCache.put(pluginId, next.path, it) }
     }
     // The spot follows the reading (also while the text grows or shrinks), saved 0.5 s after the list settles.
     LaunchedEffect(current, paras, restoredFor) {
@@ -745,8 +840,8 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
             withContext(Dispatchers.IO) { NovelLibrary.progress(context, it0, ch0, ix0, s, total = chapterCount) }
         }
     }
-    // A new text size keeps the same line at the top (the paragraphs change height; the share into one does not).
-    LaunchedEffect(size) {
+    // A new text layout keeps the same line at the top (the paragraphs change height; the share into one does not).
+    LaunchedEffect(st.size, st.lineHeight, st.margin, st.font) {
         val keep = resizeSpot ?: return@LaunchedEffect
         val ps = paras
         if (ps == null || restoredFor != current) { resizeSpot = null; return@LaunchedEffect }
@@ -768,7 +863,7 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
         lifecycle.addObserver(obs)
         onDispose { lifecycle.removeObserver(obs); keep() }
     }
-    LaunchedEffect(tlOn, paras) {
+    LaunchedEffect(tlOn, paras, tlDst) {
         val ps = paras ?: return@LaunchedEffect
         if (!tlOn) { translated = null; return@LaunchedEffect }
         if (!MangaTranslate.allowedOn(context)) { tlNote = tr(R.string.translation_isnt_available_on_this_device, "Translation isn't available on this device"); tlOn = false; return@LaunchedEffect }
@@ -783,49 +878,255 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
                 translated = out.toList() + ps.drop(out.size).map { it.text }
             }
             if (out.all { it.isBlank() }) { tlNote = tr(R.string.translation_failed_check_the_language_pack, "Translation failed. Check the language pack in Manga translation settings."); translated = null; tlOn = false }
-        } catch (e: CancellationException) { throw e } catch (e: Exception) { tlNote = "Translation failed: ${e.message ?: "error"}"; translated = null; tlOn = false }
+        } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            tlNote = tr(R.string.novel_translation_failed, "Translation failed: %1\$s", e.message ?: "error"); translated = null; tlOn = false
+        }
         translating = false
     }
-    DisposableEffect(Unit) { onDispose { p.edit().putInt("size", size).apply() } }
+    DisposableEffect(st.keepScreenOn) {
+        hostView.keepScreenOn = st.keepScreenOn
+        onDispose { hostView.keepScreenOn = false }
+    }
+    // Auto-scroll: moves the text at the chosen speed; a finger on the text pauses it, the end of the chapter stops it.
+    val dragged by list.interactionSource.collectIsDraggedAsState()
+    LaunchedEffect(autoOn, st.autoSpeed, paras) {
+        if (!autoOn || paras == null) return@LaunchedEffect
+        val pxPerSec = with(density) { NovelReaderPrefs.autoDpPerSecond(st.autoSpeed).dp.toPx() }
+        var last = 0L
+        while (autoOn) {
+            val now = androidx.compose.runtime.withFrameNanos { it }
+            val dt = if (last == 0L) 0f else (now - last) / 1_000_000_000f
+            last = now
+            if (dragged) continue
+            if (!list.canScrollForward) { autoOn = false; break }
+            if (dt > 0f) list.scrollBy(pxPerSec * dt.coerceAtMost(0.1f))
+        }
+    }
 
     fun go(to: Int) { chapters.getOrNull(to)?.let { current = it.path } }
+    fun page(dir: Int) {
+        if (dir > 0 && !list.canScrollForward) { runCatching { nextButton.requestFocus() }; return }
+        val h = list.layoutInfo.viewportSize.height.toFloat()
+        scope.launch { list.animateScrollBy(dir * h * 0.85f) }
+    }
+    val theme = st.theme
+    val bg = if (theme == NovelReaderPrefs.Theme.APP) androidx.compose.ui.graphics.Color.Transparent else androidx.compose.ui.graphics.Color(theme.bg)
+    val fg = if (theme == NovelReaderPrefs.Theme.APP) TextPrimary else androidx.compose.ui.graphics.Color(theme.fg)
+    val family = when (st.font) {
+        NovelReaderPrefs.Font.SANS -> androidx.compose.ui.text.font.FontFamily.SansSerif
+        NovelReaderPrefs.Font.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif
+        NovelReaderPrefs.Font.MONO -> androidx.compose.ui.text.font.FontFamily.Monospace
+    }
+    val size = st.size
+    val webUrl = remember(current) { NovelSources.webUrl(context, pluginId, current) }
+    fun openWeb() { webUrl?.let { url -> runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } } }
 
     Column(Modifier.fillMaxSize().testTag("novel_reader")) {
-        SubPageHeader(title = chapter.name, onBack = onBack, subtitle = (details?.name ?: name) + if (index >= 0) " · ${index + 1}/${chapters.size}" else "") {
-            IconButton(onClick = { showSize = !showSize }, modifier = Modifier.testTag("novel_text_size")) { Icon(Icons.Default.FormatSize, stringResource(R.string.text_size), tint = TextPrimary) }
-            IconButton(onClick = { tlOn = !tlOn }, modifier = Modifier.testTag("novel_translate")) { Icon(Icons.Default.Translate, if (tlOn) "Show original" else "Translate", tint = if (tlOn) SpotifyGreen else TextPrimary) }
+        val progress = if (paras != null) " · ${NovelReaderPrefs.percent(spot)}%" else ""
+        SubPageHeader(title = chapter.name, onBack = onBack, subtitle = (details?.name ?: name) + (if (index >= 0) " · ${index + 1}/${chapters.size}" else "") + progress) {
+            IconButton(onClick = { showSize = !showSize }, modifier = Modifier.testTag("novel_text_size")) { Icon(Icons.Default.FormatSize, stringResource(R.string.text_size), tint = if (showSize) SpotifyGreen else TextPrimary) }
+            IconButton(onClick = { tlOn = !tlOn }, modifier = Modifier.testTag("novel_translate")) {
+                Icon(Icons.Default.Translate, if (tlOn) tr(R.string.novel_show_original, "Show original") else tr(R.string.translate, "Translate"), tint = if (tlOn) SpotifyGreen else TextPrimary)
+            }
+            Box {
+                IconButton(onClick = { menu = true }, modifier = Modifier.testTag("novel_more")) { Icon(Icons.Default.MoreVert, tr(R.string.more_options, "More options"), tint = TextPrimary) }
+                androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(tr(R.string.novel_read_aloud, "Read aloud")) }, leadingIcon = { Icon(Icons.Default.RecordVoiceOver, null) },
+                        onClick = { menu = false; ttsStart() }, modifier = Modifier.testTag("novel_menu_tts"))
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(tr(R.string.novel_auto_scroll, "Auto-scroll")) }, leadingIcon = { Icon(Icons.Default.UnfoldMore, null) },
+                        onClick = { menu = false; ttsStop(); autoOn = true }, modifier = Modifier.testTag("novel_menu_autoscroll"))
+                    if (chapters.isNotEmpty()) androidx.compose.material3.DropdownMenuItem(text = { Text(tr(R.string.chapters, "Chapters")) }, leadingIcon = { Icon(Icons.Default.FormatListNumbered, null) },
+                        onClick = { menu = false; showChapters = true }, modifier = Modifier.testTag("novel_menu_chapters"))
+                    if (webUrl != null) androidx.compose.material3.DropdownMenuItem(text = { Text(tr(R.string.open_in_browser, "Open in browser")) }, leadingIcon = { Icon(Icons.Default.OpenInBrowser, null) },
+                        onClick = { menu = false; openWeb() }, modifier = Modifier.testTag("novel_menu_browser"))
+                }
+            }
         }
-        if (showSize) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { resizeSpot = resizeSpot ?: spot; size = (size - 1).coerceAtLeast(14) }, modifier = Modifier.testTag("novel_size_down")) { Text(stringResource(R.string.a), color = TextPrimary, fontSize = 15.sp) }
-            Text("$size", color = TextSecondary, modifier = Modifier.padding(horizontal = 8.dp))
-            TextButton(onClick = { resizeSpot = resizeSpot ?: spot; size = (size + 1).coerceAtMost(28) }, modifier = Modifier.testTag("novel_size_up")) { Text(stringResource(R.string.a_2), color = TextPrimary, fontSize = 19.sp) }
-        }
+        if (showSize) NovelReaderPanel(st, tlDst,
+            onSize = { relayout(st.copy(size = it.coerceIn(NovelReaderPrefs.MIN_SIZE, NovelReaderPrefs.MAX_SIZE))) },
+            onLayout = { relayout(it) }, onChange = { update(it) },
+            onTarget = { code -> MangaTranslate.save(context, MangaTranslate.settings(context).copy(dst = code)); tlDst = code },
+            onDone = { showSize = false })
         if (translating) LinearProgressIndicator(Modifier.fillMaxWidth(), color = SpotifyGreen)
         tlNote?.let { Text(it, color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("novel_tl_note")) }
         val ps = paras
-        when {
-            error != null -> NovelError(pluginId, tr(R.string.couldnt_load_this_chapter, "Couldn't load this chapter"), error!!, "novel_reader_error", onRetry = { attempt++ },
-                secondary = NovelSources.webUrl(context, pluginId, current)?.let { url -> "Open in browser" to { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }; Unit } })
-            ps == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { dev.asfakul.yumeiro.ui.components.YuLoader() }
-            else -> LazyColumn(Modifier.fillMaxSize().testTag("novel_text"), state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp)) {
-                item("top") { Spacer(Modifier.height(4.dp)) }
-                itemsIndexed(ps, key = { i, _ -> "$current#$i" }) { i, para ->
-                    val text = translated?.getOrNull(i)?.takeIf { it.isNotBlank() } ?: para.text
-                    Text(text, color = TextPrimary, fontSize = (if (para.heading) size + 3 else size).sp, lineHeight = (size * 1.6f).sp,
-                        fontWeight = if (para.heading) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.fillMaxWidth().padding(vertical = (size / 3).dp))
-                }
-                item("nav") {
-                    Row(Modifier.fillMaxWidth().padding(top = 24.dp).navigationBarsPadding(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = { go(index - 1) }, enabled = index > 0, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("novel_prev")) {
-                            Icon(Icons.Default.SkipPrevious, null, tint = TextPrimary); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.previous), color = TextPrimary)
-                        }
-                        Button(onClick = { go(index + 1) }, enabled = index >= 0 && index < chapters.size - 1, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("novel_next")) {
-                            Text(stringResource(R.string.next), fontWeight = FontWeight.Bold); Spacer(Modifier.width(6.dp)); Icon(Icons.Default.SkipNext, null)
+        Box(Modifier.weight(1f).fillMaxWidth().background(bg)
+            .onFocusChanged { surfaceFocused = it.isFocused }
+            .onKeyEvent { e ->
+                // Keys scroll the text only while the text has focus: on a button, the remote moves between buttons.
+                if (!surfaceFocused || ps == null) return@onKeyEvent false
+                val dir = NovelReaderPrefs.key(e.nativeKeyEvent.keyCode, st.volumeKeys) ?: return@onKeyEvent false
+                if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) page(dir)
+                true
+            }
+            .focusRequester(surface).focusable()
+            .then(if (st.tapToScroll) Modifier.pointerInput(Unit) {
+                detectTapGestures { o -> NovelReaderPrefs.tap(o.y, this.size.height.toFloat(), true).takeIf { it != 0 }?.let { page(it) } }
+            } else Modifier)) {
+            when {
+                error != null -> NovelError(pluginId, tr(R.string.couldnt_load_this_chapter, "Couldn't load this chapter"), error!!, "novel_reader_error", onRetry = { attempt++ },
+                    secondary = webUrl?.let { tr(R.string.open_in_browser, "Open in browser") to { openWeb() } })
+                ps == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { dev.asfakul.yumeiro.ui.components.YuLoader() }
+                else -> LazyColumn(Modifier.fillMaxSize().testTag("novel_text"), state = list, contentPadding = PaddingValues(start = st.margin.dp, end = st.margin.dp, bottom = if (ttsOn || autoOn) 96.dp else 32.dp)) {
+                    item("top") { Spacer(Modifier.height(4.dp)) }
+                    itemsIndexed(ps, key = { i, _ -> "$current#$i" }) { i, para ->
+                        val tl = translated?.getOrNull(i)?.takeIf { it.isNotBlank() }
+                        val text = tl ?: para.text
+                        val reading = ttsOn && i == ttsAt
+                        Column(Modifier.fillMaxWidth().then(if (reading) Modifier.background(SpotifyGreen.copy(alpha = 0.16f), yuRound(6)).testTag("novel_tts_para") else Modifier)
+                            .then(if (ttsOn) Modifier.clickable { ttsAt = i; if (ttsPlaying) startSpeaking(i) } else Modifier)
+                            .padding(vertical = (size / 3).dp)) {
+                            Text(text, color = fg, fontSize = (if (para.heading) size + 3 else size).sp, lineHeight = (size * st.lineHeight).sp, fontFamily = family,
+                                textAlign = if (st.justify && !para.heading) androidx.compose.ui.text.style.TextAlign.Justify else null,
+                                fontWeight = if (para.heading) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.fillMaxWidth())
+                            if (st.bilingual && tl != null && tl != para.text) Text(para.text, color = fg.copy(alpha = 0.6f), fontSize = (size - 3).coerceAtLeast(12).sp,
+                                lineHeight = ((size - 3) * st.lineHeight).sp, fontFamily = family, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("novel_original"))
                         }
                     }
-                    if (index == chapters.size - 1 && chapters.isNotEmpty()) Text(stringResource(R.string.youve_reached_the_last_chapter_this), color = TextTertiary, fontSize = 12.sp,
-                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp).widthIn(max = 420.dp))
+                    item("nav") {
+                        Row(Modifier.fillMaxWidth().padding(top = 24.dp).navigationBarsPadding(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedButton(onClick = { go(index - 1) }, enabled = index > 0, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("novel_prev")) {
+                                Icon(Icons.Default.SkipPrevious, null, tint = fg); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.previous), color = fg)
+                            }
+                            Button(onClick = { go(index + 1) }, enabled = index >= 0 && index < chapters.size - 1, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp).focusRequester(nextButton).testTag("novel_next")) {
+                                Text(stringResource(R.string.next), fontWeight = FontWeight.Bold); Spacer(Modifier.width(6.dp)); Icon(Icons.Default.SkipNext, null)
+                            }
+                        }
+                        if (index == chapters.size - 1 && chapters.isNotEmpty()) Text(stringResource(R.string.youve_reached_the_last_chapter_this), color = fg.copy(alpha = 0.6f), fontSize = 12.sp,
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp).widthIn(max = 420.dp))
+                    }
+                }
+            }
+            if (ttsOn) Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(12.dp).background(androidx.compose.ui.graphics.Color(0xF0202020), yuRound(28))
+                .padding(horizontal = 6.dp).testTag("novel_tts_bar"), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { val to = (ttsAt - 1).coerceAtLeast(0); ttsAt = to; if (ttsPlaying) startSpeaking(to) }, modifier = Modifier.testTag("novel_tts_prev")) {
+                    Icon(Icons.Default.SkipPrevious, tr(R.string.novel_tts_prev_para, "Previous paragraph"), tint = androidx.compose.ui.graphics.Color.White)
+                }
+                IconButton(onClick = { if (ttsPlaying || ttsWaiting) ttsPause() else ttsStart() }, modifier = Modifier.testTag("novel_tts_pause")) {
+                    Icon(if (ttsPlaying || ttsWaiting) Icons.Default.Pause else Icons.Default.PlayArrow, if (ttsPlaying) tr(R.string.pause, "Pause") else tr(R.string.play, "Play"), tint = SpotifyGreen)
+                }
+                IconButton(onClick = { val to = (ttsAt + 1).coerceAtMost((paras?.size ?: 1) - 1); ttsAt = to; if (ttsPlaying) startSpeaking(to) }, modifier = Modifier.testTag("novel_tts_next")) {
+                    Icon(Icons.Default.SkipNext, tr(R.string.novel_tts_next_para, "Next paragraph"), tint = androidx.compose.ui.graphics.Color.White)
+                }
+                Text(tr(R.string.novel_read_aloud, "Read aloud"), color = androidx.compose.ui.graphics.Color.White, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp))
+                IconButton(onClick = { ttsStop() }, modifier = Modifier.testTag("novel_tts_stop")) { Icon(Icons.Default.Close, tr(R.string.stop, "Stop"), tint = androidx.compose.ui.graphics.Color.White) }
+            }
+            if (autoOn) Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(12.dp).background(androidx.compose.ui.graphics.Color(0xF0202020), yuRound(28))
+                .padding(horizontal = 6.dp).testTag("novel_auto_bar"), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { update(st.copy(autoSpeed = (st.autoSpeed - 1).coerceAtLeast(NovelReaderPrefs.MIN_AUTO))) }, modifier = Modifier.testTag("novel_as_slower")) {
+                    Icon(Icons.Default.Remove, tr(R.string.novel_slower, "Slower"), tint = androidx.compose.ui.graphics.Color.White)
+                }
+                Text(tr(R.string.novel_auto_speed, "Speed %1\$d", st.autoSpeed), color = androidx.compose.ui.graphics.Color.White, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp).testTag("novel_as_speed"))
+                IconButton(onClick = { update(st.copy(autoSpeed = (st.autoSpeed + 1).coerceAtMost(NovelReaderPrefs.MAX_AUTO))) }, modifier = Modifier.testTag("novel_as_faster")) {
+                    Icon(Icons.Default.Add, tr(R.string.novel_faster, "Faster"), tint = androidx.compose.ui.graphics.Color.White)
+                }
+                IconButton(onClick = { autoOn = false }, modifier = Modifier.testTag("novel_as_stop")) { Icon(Icons.Default.Close, tr(R.string.stop, "Stop"), tint = androidx.compose.ui.graphics.Color.White) }
+            }
+        }
+    }
+    if (showChapters) NovelChaptersSheet(chapters, index, onPick = { i -> showChapters = false; go(i) }, onDismiss = { showChapters = false })
+}
+
+@Composable
+private fun NovelChip(label: String, on: Boolean, tag: String, click: () -> Unit) {
+    Text(label, color = if (on) OnAccent else TextPrimary, fontSize = 13.sp, maxLines = 1,
+        modifier = Modifier.padding(end = 6.dp, bottom = 6.dp).background(if (on) SpotifyGreen else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f), yuRound(16))
+            .clickable(onClick = click).padding(horizontal = 12.dp, vertical = 8.dp).testTag(tag)
+            .semantics { selected = on })
+}
+
+@Composable
+private fun NovelToggle(label: String, on: Boolean, tag: String, set: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable { set(!on) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), color = TextPrimary, fontSize = 14.sp)
+        androidx.compose.material3.Switch(on, set, modifier = Modifier.testTag(tag))
+    }
+}
+
+/** R29 item 3: the reader's "Aa" panel: text size, page colour, font, spacing, margins, keys, read aloud, translation. */
+@Composable
+private fun NovelReaderPanel(
+    st: NovelReaderPrefs.Settings, tlDst: String,
+    onSize: (Int) -> Unit, onLayout: (NovelReaderPrefs.Settings) -> Unit, onChange: (NovelReaderPrefs.Settings) -> Unit,
+    onTarget: (String) -> Unit, onDone: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().heightIn(max = 340.dp).background(GlassFill).verticalScroll(androidx.compose.foundation.rememberScrollState())
+        .padding(horizontal = 16.dp, vertical = 6.dp).testTag("novel_settings")) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { onSize(st.size - 1) }, modifier = Modifier.testTag("novel_size_down")) { Text(stringResource(R.string.a), color = TextPrimary, fontSize = 15.sp) }
+            Text("${st.size}", color = TextSecondary, modifier = Modifier.padding(horizontal = 8.dp).testTag("novel_size_value"))
+            TextButton(onClick = { onSize(st.size + 1) }, modifier = Modifier.testTag("novel_size_up")) { Text(stringResource(R.string.a_2), color = TextPrimary, fontSize = 19.sp) }
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = onDone, modifier = Modifier.testTag("novel_settings_done")) { Text(stringResource(R.string.done), color = SpotifyGreen) }
+        }
+        Text(tr(R.string.novel_page_colour, "Page colour"), color = TextSecondary, fontSize = 12.sp)
+        androidx.compose.foundation.layout.FlowRow {
+            for (t in NovelReaderPrefs.Theme.entries) {
+                val label = when (t) {
+                    NovelReaderPrefs.Theme.APP -> tr(R.string.novel_theme_app, "App")
+                    NovelReaderPrefs.Theme.BLACK -> tr(R.string.reader_bg_black, "Black")
+                    NovelReaderPrefs.Theme.SEPIA -> tr(R.string.novel_theme_sepia, "Sepia")
+                    NovelReaderPrefs.Theme.PAPER -> tr(R.string.novel_theme_paper, "Paper")
+                    NovelReaderPrefs.Theme.NIGHT -> tr(R.string.novel_theme_night, "Night blue")
+                }
+                NovelChip(label, st.theme == t, "novel_theme_${t.key}") { onChange(st.copy(theme = t)) }
+            }
+        }
+        Text(tr(R.string.novel_font, "Font"), color = TextSecondary, fontSize = 12.sp)
+        androidx.compose.foundation.layout.FlowRow {
+            for (f in NovelReaderPrefs.Font.entries) {
+                val label = when (f) {
+                    NovelReaderPrefs.Font.SANS -> tr(R.string.novel_font_sans, "Clean")
+                    NovelReaderPrefs.Font.SERIF -> tr(R.string.novel_font_serif, "Book")
+                    NovelReaderPrefs.Font.MONO -> tr(R.string.novel_font_mono, "Typewriter")
+                }
+                NovelChip(label, st.font == f, "novel_font_${f.key}") { onLayout(st.copy(font = f)) }
+            }
+        }
+        Text(tr(R.string.novel_line_spacing, "Line spacing"), color = TextSecondary, fontSize = 12.sp)
+        androidx.compose.foundation.layout.FlowRow {
+            NovelReaderPrefs.LINE_HEIGHTS.forEachIndexed { i, h -> NovelChip("×$h", st.lineHeight == h, "novel_lh_$i") { onLayout(st.copy(lineHeight = h)) } }
+        }
+        Text(tr(R.string.novel_margins, "Side margins"), color = TextSecondary, fontSize = 12.sp)
+        androidx.compose.foundation.layout.FlowRow {
+            NovelReaderPrefs.MARGINS.forEachIndexed { i, m -> NovelChip("$m", st.margin == m, "novel_margin_$i") { onLayout(st.copy(margin = m)) } }
+        }
+        NovelToggle(tr(R.string.novel_justify, "Justify text"), st.justify, "novel_opt_justify") { onChange(st.copy(justify = it)) }
+        NovelToggle(tr(R.string.reader_keep_screen_on, "Keep the screen on"), st.keepScreenOn, "novel_opt_keep_on") { onChange(st.copy(keepScreenOn = it)) }
+        NovelToggle(tr(R.string.novel_volume_keys, "Volume keys scroll the text"), st.volumeKeys, "novel_opt_volume") { onChange(st.copy(volumeKeys = it)) }
+        NovelToggle(tr(R.string.novel_tap_scroll, "Tap the top or bottom to scroll a screen"), st.tapToScroll, "novel_opt_tap") { onChange(st.copy(tapToScroll = it)) }
+        NovelToggle(tr(R.string.novel_bilingual, "Show the original under the translation"), st.bilingual, "novel_opt_bilingual") { onChange(st.copy(bilingual = it)) }
+        NovelToggle(tr(R.string.novel_tts_continue, "Read aloud goes on to the next chapter"), st.ttsContinue, "novel_opt_tts_continue") { onChange(st.copy(ttsContinue = it)) }
+        Text(tr(R.string.novel_tts_speed, "Read aloud speed"), color = TextSecondary, fontSize = 12.sp)
+        androidx.compose.foundation.layout.FlowRow {
+            NovelReaderPrefs.TTS_RATES.forEachIndexed { i, r -> NovelChip("${r}×", st.ttsRate == r, "novel_rate_$i") { onChange(st.copy(ttsRate = r)) } }
+        }
+        Text(tr(R.string.novel_translate_to, "Translate to"), color = TextSecondary, fontSize = 12.sp)
+        androidx.compose.foundation.layout.FlowRow {
+            for ((code, label) in MangaTlPlan.TARGETS) {
+                val shown = runCatching { java.util.Locale.forLanguageTag(code).getDisplayLanguage(java.util.Locale.getDefault()).replaceFirstChar { it.titlecase() } }.getOrNull()?.takeIf { it.isNotBlank() } ?: label
+                NovelChip(shown, tlDst == code, "novel_tl_$code") { onTarget(code) }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+    }
+}
+
+/** R29 item 3: every chapter of the novel, the one being read marked and in view; a tap opens it. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun NovelChaptersSheet(chapters: List<NovelChapter>, index: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+        val state = rememberLazyListState(initialFirstVisibleItemIndex = (index - 3).coerceAtLeast(0))
+        Text(tr(R.string.chapters, "Chapters") + " · ${chapters.size}", color = TextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp).testTag("novel_chapters_sheet"), state = state, contentPadding = PaddingValues(bottom = 24.dp)) {
+            itemsIndexed(chapters, key = { i, c -> "$i|${c.path}" }) { i, c ->
+                val on = i == index
+                Row(Modifier.fillMaxWidth().clickable { onPick(i) }.then(if (on) Modifier.background(SpotifyGreen.copy(alpha = 0.14f)) else Modifier)
+                    .padding(horizontal = 20.dp, vertical = 12.dp).testTag("novel_chapter_$i").semantics { selected = on }, verticalAlignment = Alignment.CenterVertically) {
+                    Text("${i + 1}", color = TextTertiary, fontSize = 12.sp, modifier = Modifier.width(44.dp))
+                    Text(c.name, color = if (on) SpotifyGreen else TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 }
             }
         }
