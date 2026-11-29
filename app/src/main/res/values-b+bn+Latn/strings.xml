@@ -4226,7 +4226,7 @@
     <string name="waiting_for_to_hand_out_a">%1$s push thikana deoyar opekshay. Emon theke gele ekbar %2$s khulun</string>
     <string name="only_the_javascript_sources_in_a">Ripojitrir shudhu JavaScript source-gulo byobhar hoy; Dart sources bad jay.</string>
     <string name="only_add_repositories_from_people_you_2">Shudhu bishbost manusher ripojitri jog korun. Extension apnar phone kod chalay.</string>
-    <string name="episodes_are_marked_as_watched_after" formatted="false">Ekti episoder pray 85% dekhar por seti dekha hoyechhe bole chihnit hoy.</string>
+    <string name="episodes_are_marked_as_watched_after" formatted="false">Ekti episode-er pray 85% dekhar por seti dekha hoyechhe bole chihnit hoy.</string>
     <string name="your_password_goes_to_kitsu_once_2">Apnar password ekbari Kitsu-te jay. Shudhu sain-in token encrypted kore rakha hoy.</string>
     <string name="pick_a_song">Ekti gan bachhun</string>
     <string name="music_bar">Miujik bar</string>
@@ -4476,4 +4476,27 @@
     <string name="look_replaces_restore">Anime4K restore bodle eti chole, tai chhobi dubar sharp hoy na</string>
     <string name="pixel_size">Pixel-er akar</string>
     <string name="look_px">%1$s px</string>
+    <string name="this_is_the_last_version_of">Eti alada Yumeiro Beta aper shesh songskoron. Yumeiro install korun, khulun ebong \"amar deta niye asun\" bechhe nin. Beta update sekhanei cholte thakbe.</string>
+    <string name="get_yumeiro">Yumeiro nin</string>
+    <string name="beta_updates">Beta update</string>
+    <string name="you_get_stable_and_beta_versions">Apni Stable o Beta dui dhorner songskoroni paben. Shudhu Stable songskoron pete eti bondh korun.</string>
+    <string name="also_get_beta_versions_new_features">Beta songskorono pan: notun fichar age ase, tobe ete bag thakte pare. Apnar deta jemon achhe temoni thakbe.</string>
+    <string name="return_to_stable">Stable-e fire jan</string>
+    <string name="youre_on_a_beta_version_stop">Apni ekti Beta songskoron byobhar korchhen. Beta update bondh kore sorboshesh Stable songskorne fire jan.</string>
+    <string name="backup_saved_now_remove_this_beta">Backup sebh hoyechhe. Ebar ei Beta soriye Stable songskoron install korun.</string>
+    <string name="couldnt_save_the_backup">Backup sebh kora jayni.</string>
+    <string name="the_newest_stable_version_is_older">Sorboshesh Stable songskoronti ei Beta-r cheye purono, ar Android notun songskorner opor purono songskoron install korte dey na. Ekhoni firte chaile: 1. Ekti backup sebh korun. 2. Stable songskoron download korun. 3. Ei Beta soriye din. 4. Stable songskoron install kore Settings → backup theke backup firiye anun. Othba ei Beta rekhe din: Beta update bondh thakle porer Stable songskoron nijei etir jayga nebe, apnar sob detasoh.</string>
+    <string name="save_a_backup">Backup sebh korun</string>
+    <string name="download_stable">Stable download korun</string>
+    <string name="remove_this_beta">Ei Beta soran</string>
+    <string name="keep_this_beta">Ei Beta rakhun</string>
+    <string name="the_old_yumeiro_beta_app_is">Purono Yumeiro Beta apti ekhno install kora achhe. Age setike shesh songskorne update korun (apti khule update khujun), taropor ekhane fire ese er deta niye asun.</string>
+    <string name="bring_the_old_yumeiro_beta_apps">Purono Yumeiro Beta apti ekhno install kora achhe. Er profile, dekhar itihas, library, settings o sources ei ape niye asun; ekhane ekhon ja achhe tar jayga nebe. Nirapottar jony ki o sain-in songge asbe na, tai pore abar sain in korun.</string>
+    <string name="couldnt_bring_the_data_over_try">Deta ana jayni. Abar cheshta korun.</string>
+    <string name="moving_your_data">Apnar deta ana hochchhe…</string>
+    <string name="bring_my_data_over">Amar deta niye asun</string>
+    <string name="your_data_is_here_you_can">Apnar deta chole esechhe. Ekhon purono Yumeiro Beta apti sorate paren. Er bhetre downloaded kora failguloo songge muchhe jabe.</string>
+    <string name="remove_the_old_beta_app">Purono Beta ap soran</string>
+    <string name="yumeiro_beta_is_now_part_of">Yumeiro Beta ekhon Yumeiro-ri ongsh</string>
+    <string name="bring_your_profiles_history_and_settings">Settings → ap update theke purono Beta aper profile, itihas o settings niye asun.</string>
     </resources>

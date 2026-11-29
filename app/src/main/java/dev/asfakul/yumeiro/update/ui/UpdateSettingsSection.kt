@@ -161,6 +161,9 @@ fun UpdateSettingsCard(modifier: Modifier = Modifier) {
                 )
             }
 
+            // R28 item 36: Beta is an update channel of this app, not a second app.
+            UpdateChannelSection(manager)
+
             Divider()
 
             Text(

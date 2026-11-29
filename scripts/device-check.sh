@@ -16,6 +16,18 @@ GB="${GATE1_BASELINE:-false}"; case "$GB" in true|false) ;; *) GB=false;; esac; 
 # FLAVOR=Tv installs Yumeiro TV (minSdk 24) on the Android TV emulator; default is the phone app.
 FLAVOR="${FLAVOR:-Mobile}"
 ./gradlew --no-daemon install${FLAVOR}Debug install${FLAVOR}DebugAndroidTest
+# R28 item 36: the migration test needs the old separate Beta app next to the one app. Build its bridge update
+# (-Pyumeiro.legacyBetaBridge=true: package dev.asfakul.yumeiro.beta.debug, same debug key), install it and give it a
+# probe file the one app must take over. The one app's APKs are put back afterwards for later steps.
+case "$FILTER" in *GroupR28UpdateChannelDeviceTest*)
+  OUTD="app/build/outputs/apk/$(echo "$FLAVOR" | tr 'A-Z' 'a-z')/debug"
+  rm -rf /tmp/yu-unified-debug && cp -r "$OUTD" /tmp/yu-unified-debug
+  ./gradlew --no-daemon -Pyumeiro.legacyBetaBridge=true install${FLAVOR}Debug
+  rm -rf "$OUTD" && cp -r /tmp/yu-unified-debug "$OUTD"
+  adb shell "run-as dev.asfakul.yumeiro.beta.debug sh -c 'mkdir -p files && echo 283601 > files/yu_migration_probe.json && ls -l files/yu_migration_probe.json'" 2>&1 | sed 's/^/YuUpdChannel seed: /'
+  echo "YuUpdChannel bridge: $(adb shell pm list packages dev.asfakul.yumeiro | tr -d '\r' | tr '\n' ' ')"
+  ;;
+esac
 # R15: one class at a time with its own time limit, so one hung test (run 43612391254
 # spent 70 min in one) can't hide every other result; results go into the job log.
 SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); case "$SDK" in ''|*[!0-9]*) SDK=99;; esac

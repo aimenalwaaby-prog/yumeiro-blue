@@ -1,12 +1,17 @@
 name: Release Beta
 
-# Group I: the Yumeiro Beta channel, built from beta-main only.
+# The Yumeiro Beta channel, built from beta-main only.
 #   * Same repository, same secrets, same constant release keystore and the same certificate check as release.yml.
-#   * Package dev.asfakul.yumeiro.beta (gradle.properties: yumeiro.channel=beta), so it installs next to Stable.
-#   * Version: the next Stable version from compute-version.sh plus "-beta.<run>", versionCode = code * 10000 + run.
+#   * R28 item 36: Beta is an update channel of the ONE app, package dev.asfakul.yumeiro (the same as Stable). Users
+#     get Betas only after turning on Settings → App updates → Beta updates (off by default).
+#   * Version: the next Stable version from compute-version.sh plus "-beta.<run>", versionCode = code * 10000 + run
+#     (run < 9000). Stable of the same version is code * 10000 + 9000, so it is always newer than its Betas.
 #     Nothing is committed back; version.properties on beta-main stays as it is.
 #   * Tag beta-v<version> and a GitHub *pre-release*: it never becomes "latest", so the Stable updater
-#     (/releases/latest) and compute-version.sh (tags v[0-9]*) never see it. File names start with Yumeiro-Beta.
+#     (/releases/latest) and compute-version.sh (tags v[0-9]*) never see it. Files: Yumeiro-v….apk, Yumeiro-TV-v….tv.apk.
+#   * Bridge (input legacy_bridge, on by default): the same code also built as the last update of the old separate Beta
+#     app (dev.asfakul.yumeiro.beta, -Pyumeiro.legacyBetaBridge=true), attached as release-Yumeiro-Beta-bridge-….apk
+#     (the old app's updater takes "release-" files first). It hands the old app's data to the one app.
 #   * Publishing needs the repository variable YUMEIRO_BETA_PUBLISH=true (owner's switch). Without it the run still
 #     builds, tests, checks the signature and package, and keeps the APKs as a workflow artifact.
 
@@ -21,6 +26,11 @@ on:
       - ".github/release-signing-cert.sha256"
       - ".github/workflows/release-beta.yml"
   workflow_dispatch:
+    inputs:
+      legacy_bridge:
+        description: "Also build the bridge update for the old separate Beta app (dev.asfakul.yumeiro.beta)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -30,8 +40,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_NAME: Yumeiro-Beta
-  BETA_PACKAGE: dev.asfakul.yumeiro.beta
+  APP_NAME: Yumeiro
+  BETA_PACKAGE: dev.asfakul.yumeiro
+  LEGACY_PACKAGE: dev.asfakul.yumeiro.beta
+  # Pushes have no inputs: the bridge is built then too, until the owner retires the old Beta app.
+  LEGACY_BRIDGE: ${{ github.event_name != 'workflow_dispatch' || inputs.legacy_bridge }}
   TZ: UTC
   LC_ALL: C.UTF-8
 
@@ -129,6 +142,11 @@ jobs:
           MT_UPDATER_TOKEN: ${{ github.event.repository.private && secrets.MT_UPDATER_TOKEN || '' }}
         run: |
           ./gradlew --no-configuration-cache --no-build-cache assembleMobileRelease assembleTvRelease
+          mkdir -p "$RUNNER_TEMP/unified" && cp -r app/build/outputs/apk/. "$RUNNER_TEMP/unified/"
+          if [ "$LEGACY_BRIDGE" = "true" ]; then
+            ./gradlew --no-configuration-cache --no-build-cache -Pyumeiro.legacyBetaBridge=true assembleMobileRelease assembleTvRelease
+            mkdir -p "$RUNNER_TEMP/bridge" && cp -r app/build/outputs/apk/. "$RUNNER_TEMP/bridge/"
+          fi
           tests() { ./gradlew --no-configuration-cache --no-build-cache testMobileDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/unit-tests.log"; return "${PIPESTATUS[0]}"; }
           if ! tests; then
             if grep -q 'MavenArtifactFetcher' "$RUNNER_TEMP/unit-tests.log"; then
@@ -152,23 +170,24 @@ jobs:
         id: apk
         run: |
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          OUT=app/build/outputs/apk/mobile/release
-          TV_OUT=app/build/outputs/apk/tv/release
+          OUT=$RUNNER_TEMP/unified/mobile/release
+          TV_OUT=$RUNNER_TEMP/unified/tv/release
           EXPECTED=$(tr -d '[:space:]' < .github/release-signing-cert.sha256)
           V="${{ steps.version.outputs.version_name }}"
           CODE="${{ steps.version.outputs.version_code }}"
           NAME="${APP_NAME}-v${V}.apk"
           TV_NAME="${APP_NAME}-TV-v${V}.tv.apk"
           mkdir -p dist
-          check() {
+          check() { # $1 apk, $2 package (default the one app)
+            PKG="${2:-$BETA_PACKAGE}"
             ACTUAL=$("$BT/apksigner" verify --print-certs "$1" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
             echo "Signing cert of $1: $ACTUAL"
             [ "$ACTUAL" = "$EXPECTED" ] || { echo "::error::$1 is not signed with the constant release key"; exit 1; }
             BADGING=$("$BT/aapt2" dump badging "$1")
             echo "$BADGING" | grep -q "application-debuggable" && { echo "::error::$1 is debuggable"; exit 1; }
-            # The whole point of the channel: a different Android package, so Beta never replaces Stable.
-            echo "$BADGING" | grep -q "^package: name='${BETA_PACKAGE}' versionCode='${CODE}' versionName='${V}'" \
-              || { echo "::error::$1 is not ${BETA_PACKAGE} ${V} (${CODE})"; echo "$BADGING" | head -1; exit 1; }
+            # R28 item 36: the same package as Stable (one app), on the shared versionCode line.
+            echo "$BADGING" | grep -q "^package: name='${PKG}' versionCode='${CODE}' versionName='${V}'" \
+              || { echo "::error::$1 is not ${PKG} ${V} (${CODE})"; echo "$BADGING" | head -1; exit 1; }
             echo "$BADGING" | head -1
           }
           SRC=$(ls $OUT/*.apk 2>/dev/null | grep -v unsigned | head -1)
@@ -176,7 +195,16 @@ jobs:
           [ -n "$SRC" ] && [ -n "$TV_SRC" ] || { echo "::error::No signed APK produced"; exit 1; }
           check "$SRC"; cp "$SRC" "dist/$NAME"
           check "$TV_SRC"; cp "$TV_SRC" "dist/$TV_NAME"
-          for F in "dist/$NAME" "dist/$TV_NAME"; do
+          ALL="dist/$NAME dist/$TV_NAME"
+          if [ "$LEGACY_BRIDGE" = "true" ]; then
+            B_SRC=$(ls $RUNNER_TEMP/bridge/mobile/release/*.apk 2>/dev/null | grep -v unsigned | head -1)
+            B_TV=$(ls $RUNNER_TEMP/bridge/tv/release/*.apk 2>/dev/null | grep -v unsigned | head -1)
+            [ -n "$B_SRC" ] && [ -n "$B_TV" ] || { echo "::error::No signed bridge APK produced"; exit 1; }
+            check "$B_SRC" "$LEGACY_PACKAGE"; cp "$B_SRC" "dist/release-Yumeiro-Beta-bridge-v${V}.apk"
+            check "$B_TV" "$LEGACY_PACKAGE"; cp "$B_TV" "dist/release-Yumeiro-Beta-TV-bridge-v${V}.tv.apk"
+            ALL="$ALL dist/release-Yumeiro-Beta-bridge-v${V}.apk dist/release-Yumeiro-Beta-TV-bridge-v${V}.tv.apk"
+          fi
+          for F in $ALL; do
             for ABI in arm64-v8a armeabi-v7a x86 x86_64; do
               python3 -c "import sys,zipfile; n=zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(0 if any(x.startswith('lib/'+sys.argv[2]+'/') for x in n) else 1)" "$F" "$ABI" \
                 || { echo "::error::$F has no lib/$ABI"; exit 1; }
@@ -203,10 +231,14 @@ jobs:
             "${{ steps.apk.outputs.sha }}" > "$RUNNER_TEMP/notes.md"
           {
             echo "> **Yumeiro Beta** is the experimental channel. It may contain unfinished features and bugs."
-            echo "> Package \`${BETA_PACKAGE}\`: it installs next to Yumeiro (Stable) and keeps its own data."
+            echo "> Beta is an update channel of Yumeiro: turn on Settings → App updates → Beta updates to get it. It installs over Yumeiro and keeps your data."
+            if [ "$LEGACY_BRIDGE" = "true" ]; then
+              echo ">"
+              echo "> Still using the old separate **Yumeiro Beta** app? Its update (\`release-Yumeiro-Beta-bridge-…\`) lets the one Yumeiro app take over its profiles, history and settings: install Yumeiro, open Settings → App updates → Bring my data over, then remove the old app."
+            fi
             echo
             # One universal APK per edition on Beta (no per-processor files), so the Stable install line is replaced.
-            sed -E "s/^## Yumeiro v/## Yumeiro Beta v/; s#\.\.\.v${{ steps.version.outputs.version_name }}#...${TAG}#; s#^\*\*Install:\*\*.*#**Install:** \`${{ steps.apk.outputs.name }}\` for phones and tablets, \`${APP_NAME}-TV-v${{ steps.version.outputs.version_name }}.tv.apk\` for Android TV and Fire TV. Android 9 (phones) or Android 7.0 (TV) or newer. Installing it does not replace Yumeiro (Stable).#" "$RUNNER_TEMP/notes.md"
+            sed -E "s/^## Yumeiro v/## Yumeiro Beta v/; s#\.\.\.v${{ steps.version.outputs.version_name }}#...${TAG}#; s#^\*\*Install:\*\*.*#**Install:** \`${{ steps.apk.outputs.name }}\` for phones and tablets, \`${APP_NAME}-TV-v${{ steps.version.outputs.version_name }}.tv.apk\` for Android TV and Fire TV. Android 9 (phones) or Android 7.0 (TV) or newer. It installs over Yumeiro (Stable) and keeps your data.#" "$RUNNER_TEMP/notes.md"
           } > dist/RELEASE_NOTES.md
           cat dist/RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
 

@@ -4476,4 +4476,27 @@
     <string name="look_replaces_restore">Anime4K রিস্টোরের বদলে এটি চলে, তাই ছবি দুবার শার্প হয় না</string>
     <string name="pixel_size">পিক্সেলের আকার</string>
     <string name="look_px">%1$s px</string>
+    <string name="this_is_the_last_version_of">এটি আলাদা Yumeiro Beta অ্যাপের শেষ সংস্করণ। Yumeiro ইনস্টল করুন, খুলুন এবং \"আমার ডেটা নিয়ে আসুন\" বেছে নিন। Beta আপডেট সেখানেই চলতে থাকবে।</string>
+    <string name="get_yumeiro">Yumeiro নিন</string>
+    <string name="beta_updates">Beta আপডেট</string>
+    <string name="you_get_stable_and_beta_versions">আপনি Stable ও Beta দুই ধরনের সংস্করণই পাবেন। শুধু Stable সংস্করণ পেতে এটি বন্ধ করুন।</string>
+    <string name="also_get_beta_versions_new_features">Beta সংস্করণও পান: নতুন ফিচার আগে আসে, তবে এতে বাগ থাকতে পারে। আপনার ডেটা যেমন আছে তেমনই থাকবে।</string>
+    <string name="return_to_stable">Stable-এ ফিরে যান</string>
+    <string name="youre_on_a_beta_version_stop">আপনি একটি Beta সংস্করণ ব্যবহার করছেন। Beta আপডেট বন্ধ করে সর্বশেষ Stable সংস্করণে ফিরে যান।</string>
+    <string name="backup_saved_now_remove_this_beta">ব্যাকআপ সেভ হয়েছে। এবার এই Beta সরিয়ে Stable সংস্করণ ইনস্টল করুন।</string>
+    <string name="couldnt_save_the_backup">ব্যাকআপ সেভ করা যায়নি।</string>
+    <string name="the_newest_stable_version_is_older">সর্বশেষ Stable সংস্করণটি এই Beta-র চেয়ে পুরোনো, আর Android নতুন সংস্করণের ওপর পুরোনো সংস্করণ ইনস্টল করতে দেয় না। এখনই ফিরতে চাইলে: ১. একটি ব্যাকআপ সেভ করুন। ২. Stable সংস্করণ ডাউনলোড করুন। ৩. এই Beta সরিয়ে দিন। ৪. Stable সংস্করণ ইনস্টল করে সেটিংস → ব্যাকআপ থেকে ব্যাকআপ ফিরিয়ে আনুন। অথবা এই Beta রেখে দিন: Beta আপডেট বন্ধ থাকলে পরের Stable সংস্করণ নিজেই এটির জায়গা নেবে, আপনার সব ডেটাসহ।</string>
+    <string name="save_a_backup">ব্যাকআপ সেভ করুন</string>
+    <string name="download_stable">Stable ডাউনলোড করুন</string>
+    <string name="remove_this_beta">এই Beta সরান</string>
+    <string name="keep_this_beta">এই Beta রাখুন</string>
+    <string name="the_old_yumeiro_beta_app_is">পুরোনো Yumeiro Beta অ্যাপটি এখনো ইনস্টল করা আছে। আগে সেটিকে শেষ সংস্করণে আপডেট করুন (অ্যাপটি খুলে আপডেট খুঁজুন), তারপর এখানে ফিরে এসে এর ডেটা নিয়ে আসুন।</string>
+    <string name="bring_the_old_yumeiro_beta_apps">পুরোনো Yumeiro Beta অ্যাপটি এখনো ইনস্টল করা আছে। এর প্রোফাইল, দেখার ইতিহাস, লাইব্রেরি, সেটিংস ও সোর্স এই অ্যাপে নিয়ে আসুন; এখানে এখন যা আছে তার জায়গা নেবে। নিরাপত্তার জন্য কী ও সাইন-ইন সঙ্গে আসবে না, তাই পরে আবার সাইন ইন করুন।</string>
+    <string name="couldnt_bring_the_data_over_try">ডেটা আনা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="moving_your_data">আপনার ডেটা আনা হচ্ছে…</string>
+    <string name="bring_my_data_over">আমার ডেটা নিয়ে আসুন</string>
+    <string name="your_data_is_here_you_can">আপনার ডেটা চলে এসেছে। এখন পুরোনো Yumeiro Beta অ্যাপটি সরাতে পারেন। এর ভেতরে ডাউনলোড করা ফাইলগুলোও সঙ্গে মুছে যাবে।</string>
+    <string name="remove_the_old_beta_app">পুরোনো Beta অ্যাপ সরান</string>
+    <string name="yumeiro_beta_is_now_part_of">Yumeiro Beta এখন Yumeiro-রই অংশ</string>
+    <string name="bring_your_profiles_history_and_settings">সেটিংস → অ্যাপ আপডেট থেকে পুরোনো Beta অ্যাপের প্রোফাইল, ইতিহাস ও সেটিংস নিয়ে আসুন।</string>
 </resources>

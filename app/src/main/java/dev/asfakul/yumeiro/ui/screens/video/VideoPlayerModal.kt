@@ -2908,7 +2908,7 @@ internal object ResumeNotice {
     @Volatile var now: () -> Long = { android.os.SystemClock.uptimeMillis() }
 
     fun key(videoId: String, positionMs: Long) = "$videoId@${positionMs / 1000}"
-    fun mayShow(key: String): Boolean = key !in done
+    fun mayShow(key: String): Boolean = !done.containsKey(key)
     /** The player for this open is gone. */
     fun forget(key: String) { shownAt.remove(key); done.remove(key) }
     fun markShown(key: String) { shownAt.putIfAbsent(key, now()) }

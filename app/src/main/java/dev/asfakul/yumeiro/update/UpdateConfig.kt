@@ -12,19 +12,30 @@ internal object UpdateConfig {
     val owner: String = BuildConfig.UPDATE_REPO_OWNER
     val repo: String = BuildConfig.UPDATE_REPO_NAME
 
-    /** Group I: "stable" (store package, `/releases/latest`) or "beta" (`.beta` package, Beta pre-releases). */
+    /** Build channel: "beta" for builds from beta-main (gradle.properties), "stable" otherwise. Same package either way. */
     val channel: String = BuildConfig.UPDATE_CHANNEL
-    val isBeta: Boolean get() = channel == "beta"
+
+    /** R28 item 36: this installed build is a Beta (its version name carries "-beta.N"). */
+    val isBetaBuild: Boolean get() = BuildConfig.VERSION_NAME.contains("-beta.")
+
+    /**
+     * R28 item 36: the user's "Beta updates" switch (Settings → Updates), off by default. [UpdateManager] loads it from
+     * [UpdatePreferences] before the first check. The old separate Beta app's bridge build always follows Betas.
+     */
+    @Volatile var betaUpdates: Boolean = false
+
+    /** Whether the updater also offers Beta pre-releases right now. */
+    val isBeta: Boolean get() = betaUpdates || BuildConfig.LEGACY_BETA_BRIDGE
 
     /** Tag prefix of Beta releases (`beta-v2.3.0-beta.7`). Stable tags are `v2.3.0`, so the two never mix. */
     const val BETA_TAG_PREFIX = "beta-v"
 
     /**
-     * Stable: GitHub's latest release, which never is a pre-release. Beta: the release list, newest first; the client
-     * takes the newest published `beta-v…` pre-release from it ([GitHubReleaseClient.pickBetaRelease]).
+     * Beta updates off: GitHub's latest release, which never is a pre-release. On: the release list, newest first; the
+     * client takes the newest Stable or Beta from it ([GitHubReleaseClient.pickRelease]).
      */
     val latestReleaseApi: String
-        get() = if (isBeta) "https://api.github.com/repos/$owner/$repo/releases?per_page=30"
+        get() = if (isBeta) "https://api.github.com/repos/$owner/$repo/releases?per_page=40"
         else "https://api.github.com/repos/$owner/$repo/releases/latest"
 
     val releasesPage: String
@@ -45,7 +56,7 @@ internal object UpdateConfig {
     /** Current installed version name without build-type suffixes such as `-debug`. */
     val currentVersionName: String
         // Group I: a Beta keeps its "-beta.N" part (it tells two Betas of one version apart); build-type suffixes go.
-        get() = if (isBeta) BuildConfig.VERSION_NAME.removeSuffix("-debug").removeSuffix("-preview") else BuildConfig.VERSION_NAME.substringBefore('-')
+        get() = if (isBetaBuild) BuildConfig.VERSION_NAME.removeSuffix("-debug").removeSuffix("-preview") else BuildConfig.VERSION_NAME.substringBefore('-')
 
     val currentVersionCode: Long get() = BuildConfig.VERSION_CODE.toLong()
 }

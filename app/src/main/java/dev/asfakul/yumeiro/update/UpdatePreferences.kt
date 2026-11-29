@@ -29,6 +29,16 @@ internal class UpdatePreferences(context: Context) {
         get() = prefs.getString(KEY_PENDING_UPDATED, null)
         set(value) = prefs.edit { putString(KEY_PENDING_UPDATED, value) }
 
+    /** R28 item 36: "Beta updates" switch. Off by default: only Stable releases are offered. */
+    var betaUpdates: Boolean
+        get() = prefs.getBoolean(KEY_BETA_UPDATES, false)
+        set(value) = prefs.edit { putBoolean(KEY_BETA_UPDATES, value) }
+
+    /** R28 item 36: the old separate Beta app's data was taken over (or the user said no); never asked again. */
+    var legacyMigration: String?
+        get() = prefs.getString(KEY_LEGACY_MIGRATION, null)
+        set(value) = prefs.edit { putString(KEY_LEGACY_MIGRATION, value) }
+
     var lastCheckedAt: Long
         get() = prefs.getLong(KEY_LAST_CHECK, 0L)
         set(value) = prefs.edit { putLong(KEY_LAST_CHECK, value) }
@@ -63,6 +73,8 @@ internal class UpdatePreferences(context: Context) {
 
     private companion object {
         const val KEY_AUTO_CHECK = "auto_check"
+        const val KEY_BETA_UPDATES = "beta_updates"
+        const val KEY_LEGACY_MIGRATION = "legacy_beta_migration"
         const val KEY_LAST_CHECK = "last_check"
         // v2: seamless is opt-in again (the popup is the default), so old "on" values are ignored.
         const val KEY_SEAMLESS = "seamless_updates_v2"

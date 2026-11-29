@@ -4476,4 +4476,27 @@
     <string name="look_replaces_restore">يُستخدم بدلًا من تمرير الاستعادة في Anime4K، فلا تُحدَّد الصورة مرتين</string>
     <string name="pixel_size">حجم البكسل</string>
     <string name="look_px">%1$s px</string>
+    <string name="this_is_the_last_version_of">هذا هو الإصدار الأخير من تطبيق Yumeiro Beta المنفصل. ثبّت Yumeiro وافتحه واختر \"نقل بياناتي\". تستمر تحديثات Beta هناك.</string>
+    <string name="get_yumeiro">احصل على Yumeiro</string>
+    <string name="beta_updates">تحديثات Beta</string>
+    <string name="you_get_stable_and_beta_versions">ستحصل على إصدارات Stable وBeta. أوقف هذا الخيار لتحصل على إصدارات Stable فقط من جديد.</string>
+    <string name="also_get_beta_versions_new_features">احصل أيضًا على إصدارات Beta: ميزات جديدة أبكر، لكنها قد تحتوي على أخطاء. تبقى بياناتك كما هي.</string>
+    <string name="return_to_stable">العودة إلى Stable</string>
+    <string name="youre_on_a_beta_version_stop">أنت تستخدم إصدار Beta. أوقف تحديثات Beta وارجع إلى أحدث إصدار Stable.</string>
+    <string name="backup_saved_now_remove_this_beta">تم حفظ النسخة الاحتياطية. الآن أزل إصدار Beta هذا وثبّت إصدار Stable.</string>
+    <string name="couldnt_save_the_backup">تعذّر حفظ النسخة الاحتياطية.</string>
+    <string name="the_newest_stable_version_is_older">أحدث إصدار Stable أقدم من إصدار Beta هذا، ولا يسمح Android بتثبيت إصدار أقدم فوق إصدار أحدث. للعودة الآن: 1. احفظ نسخة احتياطية. 2. نزّل إصدار Stable. 3. أزل إصدار Beta هذا. 4. ثبّت إصدار Stable واستعد النسخة الاحتياطية من الإعدادات ← النسخ الاحتياطي. أو احتفظ بإصدار Beta هذا: مع إيقاف تحديثات Beta، سيحل إصدار Stable التالي محله تلقائيًا مع جميع بياناتك.</string>
+    <string name="save_a_backup">احفظ نسخة احتياطية</string>
+    <string name="download_stable">نزّل Stable</string>
+    <string name="remove_this_beta">أزل إصدار Beta هذا</string>
+    <string name="keep_this_beta">احتفظ بإصدار Beta هذا</string>
+    <string name="the_old_yumeiro_beta_app_is">تطبيق Yumeiro Beta القديم ما زال مثبتًا. حدّثه أولًا إلى إصداره الأخير (افتحه وابحث عن تحديثات)، ثم عد إلى هنا لنقل بياناته.</string>
+    <string name="bring_the_old_yumeiro_beta_apps">تطبيق Yumeiro Beta القديم ما زال مثبتًا. انقل ملفاته الشخصية وسجل المشاهدة والمكتبة والإعدادات والمصادر إلى هذا التطبيق؛ وستحل محل ما هو موجود هنا الآن. لا تُنقل المفاتيح وعمليات تسجيل الدخول حفاظًا على أمانك، لذا سجّل الدخول مجددًا بعد ذلك.</string>
+    <string name="couldnt_bring_the_data_over_try">تعذّر نقل البيانات. حاول مرة أخرى.</string>
+    <string name="moving_your_data">جارٍ نقل بياناتك…</string>
+    <string name="bring_my_data_over">نقل بياناتي</string>
+    <string name="your_data_is_here_you_can">وصلت بياناتك. يمكنك الآن إزالة تطبيق Yumeiro Beta القديم. ستُحذف معه الملفات التي نُزّلت داخله.</string>
+    <string name="remove_the_old_beta_app">أزل تطبيق Beta القديم</string>
+    <string name="yumeiro_beta_is_now_part_of">أصبح Yumeiro Beta جزءًا من Yumeiro</string>
+    <string name="bring_your_profiles_history_and_settings">انقل ملفاتك الشخصية وسجلك وإعداداتك من تطبيق Beta القديم من الإعدادات ← تحديثات التطبيق.</string>
 </resources>

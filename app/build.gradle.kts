@@ -105,12 +105,23 @@ fun fcmClient(pkg: String, suffix: String): Pair<String, String> {
 fun buildConfigSafe(value: String): String = value.trim().filter { it.isLetterOrDigit() || it == '-' || it == '_' || it == '.' }
 
 /**
- * Group I (beta-main only): `yumeiro.channel=beta` in gradle.properties makes the release build the Beta app,
- * `dev.asfakul.yumeiro.beta`, which installs next to the Stable app and updates only from Beta pre-releases.
- * Absent or anything else = Stable (unchanged package, `/releases/latest`).
+ * R28 item 36 (unified channels): Stable and Beta are ONE app, `dev.asfakul.yumeiro`, signed with the same key.
+ * `yumeiro.channel=beta` (gradle.properties on beta-main) only marks the build as a Beta build (BuildConfig.UPDATE_CHANNEL);
+ * which releases the updater offers is the user's "Beta updates" switch (off by default).
+ * `yumeiro.legacyBetaBridge=true` builds the last update of the old separate Beta app (`dev.asfakul.yumeiro.beta`): it
+ * hands its data to the unified app (MigrationExportProvider) and then can be removed. Nothing else uses the `.beta` id.
  */
 val updateChannel: String = if (providers.gradleProperty("yumeiro.channel").orNull?.trim() == "beta") "beta" else "stable"
-val releasePackage: String = if (updateChannel == "beta") "dev.asfakul.yumeiro.beta" else "dev.asfakul.yumeiro"
+val legacyBetaBridge: Boolean = providers.gradleProperty("yumeiro.legacyBetaBridge").orNull?.trim() == "true"
+val releasePackage: String = if (legacyBetaBridge) "dev.asfakul.yumeiro.beta" else "dev.asfakul.yumeiro"
+
+/**
+ * R28 item 36: one versionCode line for both channels, so moving between them never needs a downgrade.
+ * version.properties keeps the small Stable counter N; the app's versionCode is N * 10000 + 9000 for Stable and
+ * N * 10000 + run (run < 9000) for the Betas of that version (release-beta.yml writes that number itself).
+ * So: Betas of 2.4.0 < Stable 2.4.0 < Betas of 2.5.0 < Stable 2.5.0. Numbers ≥ 10000 are taken as they are.
+ */
+val effectiveVersionCode: Int = if (appVersionCode < 10_000) appVersionCode * 10_000 + 9_000 else appVersionCode
 
 val yumeiroAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 val abiSplits = providers.gradleProperty("yumeiro.abiSplits").orNull == "true"
@@ -126,8 +137,10 @@ android {
     // stay guarded (OsCompat, PipController, Privacy); java.time is desugared.
     minSdk = 28
     targetSdk = 37 // Android 17
-    versionCode = appVersionCode
+    versionCode = effectiveVersionCode
     versionName = appVersionName
+    // R28 item 36: the bridge build of the old separate Beta app keeps that app's id; every other build is the one app.
+    if (legacyBetaBridge) applicationIdSuffix = ".beta"
     // Round 13: one universal APK with native code for every Android processor. With E3 ABI splits
     // on (-Pyumeiro.abiSplits=true) the processors come from splits.abi instead (AGP rejects both).
     if (!abiSplits) ndk { abiFilters += yumeiroAbis }
@@ -137,6 +150,12 @@ android {
     buildConfigField("String", "UPDATE_REPO_OWNER", "\"$updateRepoOwner\"")
     buildConfigField("String", "UPDATE_REPO_NAME", "\"$updateRepoName\"")
     buildConfigField("String", "UPDATE_CHANNEL", "\"$updateChannel\"")
+    buildConfigField("boolean", "LEGACY_BETA_BRIDGE", "$legacyBetaBridge")
+    // The old Beta app's id for this build type (".beta" + the build type's suffix), read by LegacyBetaMigration.
+    buildConfigField("String", "LEGACY_BETA_PACKAGE", "\"dev.asfakul.yumeiro.beta\"")
+    manifestPlaceholders["legacyBetaPackage"] = "dev.asfakul.yumeiro.beta"
+    manifestPlaceholders["unifiedPackage"] = "dev.asfakul.yumeiro"
+    manifestPlaceholders["migrationExport"] = "$legacyBetaBridge"
     buildConfigField("int[]", "UPDATER_TOKEN_BYTES", "new int[]{$obfuscatedToken}")
     buildConfigField("int", "UPDATER_TOKEN_KEY", "$obfuscationKey")
     buildConfigField("int[]", "INTEGRITY_BYTES", "new int[]{$obfuscatedCert}")
@@ -199,8 +218,6 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
       buildConfigField("boolean", "AUTO_UPDATE_CHECK", "true")
-      // Group I: the Beta release is its own Android app (data, preferences and update identity apart).
-      if (updateChannel == "beta") applicationIdSuffix = ".beta"
       fcmClient(releasePackage, "").let { (id, key) ->
         buildConfigField("String", "FCM_APP_ID", "\"$id\"")
         buildConfigField("String", "FCM_API_KEY", "\"$key\"")
@@ -214,6 +231,9 @@ android {
       initWith(getByName("release"))
       applicationIdSuffix = ".preview"
       versionNameSuffix = "-preview"
+      buildConfigField("String", "LEGACY_BETA_PACKAGE", "\"dev.asfakul.yumeiro.beta.preview\"")
+      manifestPlaceholders["legacyBetaPackage"] = "dev.asfakul.yumeiro.beta.preview"
+      manifestPlaceholders["unifiedPackage"] = "dev.asfakul.yumeiro.preview"
       signingConfig = signingConfigs.getByName("debug")
       matchingFallbacks += listOf("release")
       buildConfigField("boolean", "AUTO_UPDATE_CHECK", "false")
@@ -231,6 +251,9 @@ android {
       // Debug builds install side-by-side with the release app and never replace it.
       applicationIdSuffix = ".debug"
       versionNameSuffix = "-debug"
+      buildConfigField("String", "LEGACY_BETA_PACKAGE", "\"dev.asfakul.yumeiro.beta.debug\"")
+      manifestPlaceholders["legacyBetaPackage"] = "dev.asfakul.yumeiro.beta.debug"
+      manifestPlaceholders["unifiedPackage"] = "dev.asfakul.yumeiro.debug"
       buildConfigField("boolean", "AUTO_UPDATE_CHECK", "false")
       fcmClient("dev.asfakul.yumeiro.debug", "Debug").let { (id, key) ->
         buildConfigField("String", "FCM_APP_ID", "\"$id\"")

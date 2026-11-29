@@ -123,3 +123,6 @@ internal object ReleaseCodec {
         )
     }.getOrNull()
 }
+
+/** R28 item 36: the newest Stable can't go straight over this Beta (lower versionCode); the UI guides a reinstall. */
+data class RollbackState(val stable: ReleaseInfo)

@@ -62,6 +62,16 @@ class UpdateManager private constructor(context: Context) {
     private val _lastChecked = MutableStateFlow(prefs.lastCheckedAt)
     val lastCheckedAt: StateFlow<Long> = _lastChecked.asStateFlow()
 
+    // R28 item 36: loaded before any check, so the very first check already uses the right channel.
+    private val _betaUpdates = MutableStateFlow(prefs.betaUpdates.also { UpdateConfig.betaUpdates = it })
+    val betaUpdates: StateFlow<Boolean> = _betaUpdates.asStateFlow()
+
+    /** R28 item 36: set by [returnToStable] when the newest Stable is older than this Beta (Android blocks that). */
+    private val _rollback = MutableStateFlow<RollbackState?>(null)
+    val rollback: StateFlow<RollbackState?> = _rollback.asStateFlow()
+
+    val isBetaBuild: Boolean get() = UpdateConfig.isBetaBuild
+
     val usesAuthenticatedChannel: Boolean get() = UpdateConfig.hasToken
     val currentVersionName: String get() = UpdateConfig.currentVersionName
     val releasesPageUrl: String get() = UpdateConfig.releasesPage
@@ -86,6 +96,8 @@ class UpdateManager private constructor(context: Context) {
         cleanupStaleApks()
         // N3-1: restoring asks the system DownloadManager (a provider call) — never on the main thread.
         scope.launch {
+            // R28 item 36: the old separate Beta app is still here: say once that its data can come over.
+            withContext(Dispatchers.IO) { runCatching { LegacyBetaMigration.postInboxOnce(app) } }
             if (restoreDownload()) return@launch
             if (autoCheckAllowedForBuild && prefs.autoCheckEnabled) checkForUpdates(userInitiated = false)
         }
@@ -125,6 +137,63 @@ class UpdateManager private constructor(context: Context) {
     }.getOrDefault(false)
 
     internal val isSilentFlow: Boolean get() = silentFlow
+
+    /**
+     * R28 item 36: the "Beta updates" switch. Changing it forgets what the other channel found (a Beta waiting or
+     * downloading is dropped when Betas are turned off) and checks again; nothing is uninstalled, no data is touched.
+     */
+    fun setBetaUpdates(enabled: Boolean, check: Boolean = true) {
+        prefs.betaUpdates = enabled
+        UpdateConfig.betaUpdates = enabled
+        _betaUpdates.value = enabled
+        _rollback.value = null
+        checkJob?.cancel()
+        val pending = when (val s = _state.value) {
+            is UpdateState.Available -> s.release
+            is UpdateState.Downloading -> s.release
+            is UpdateState.ReadyToInstall -> s.release
+            is UpdateState.Failed -> s.release
+            else -> null
+        }
+        if (!enabled && pending != null && pending.tagName.startsWith(UpdateConfig.BETA_TAG_PREFIX)) {
+            pollJob?.cancel()
+            val id = prefs.downloadId
+            if (id >= 0) runCatching { downloadManager.remove(id) }
+            prefs.clearDownload()
+            UpdateNotifier.cancel(app)
+        }
+        if (_state.value !is UpdateState.Installing) _state.value = UpdateState.Idle
+        prefs.clearSnooze()
+        if (check) checkForUpdates(userInitiated = true)
+    }
+
+    /**
+     * R28 item 36, rollback: turns Beta updates off and looks for the newest Stable. If it is newer than this Beta it is
+     * offered as a normal update. If not, Android refuses to install an older versionCode over a newer one, so
+     * [rollback] tells the UI to guide the user: save a backup, remove this Beta, install the Stable, restore.
+     */
+    fun returnToStable() {
+        setBetaUpdates(false, check = false)
+        if (checkJob?.isActive == true) return
+        checkJob = scope.launch {
+            _state.value = UpdateState.Checking
+            try {
+                val release = client.fetchLatestRelease()
+                markChecked()
+                if (isNewer(release)) {
+                    _state.value = UpdateState.Available(release)
+                    _dialogVisible.value = true
+                } else {
+                    _state.value = UpdateState.UpToDate(System.currentTimeMillis())
+                    if (UpdateConfig.isBetaBuild) _rollback.value = RollbackState(release)
+                }
+            } catch (t: Throwable) {
+                _state.value = UpdateState.Failed(dev.asfakul.yumeiro.online.OnlineErrors.friendly(t, tr(R.string.update_check_failed, "Update check failed.")))
+            }
+        }
+    }
+
+    fun dismissRollback() { _rollback.value = null }
 
     fun setAutoCheckEnabled(enabled: Boolean) {
         prefs.autoCheckEnabled = enabled
