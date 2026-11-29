@@ -112,6 +112,16 @@ fun RedditScreen(onBack: () -> Unit) {
     var opening by remember { mutableStateOf<String?>(null) }
     val revealed = remember { mutableStateListOf<String>() }
     val list = rememberLazyListState()
+    // Test probe (like SplashProbe): which rows are composed and how many posts are listed, so device tests poll the
+    // feed without reading its semantics from the test thread (Compose threw "multithreaded access" on api36).
+    androidx.compose.runtime.LaunchedEffect(list) {
+        androidx.compose.runtime.snapshotFlow { list.layoutInfo.visibleItemsInfo.map { it.key.toString() } to posts.size }
+            .collect { (keys, n) -> RedditProbe.composed = keys.toSet(); RedditProbe.count = n }
+    }
+    androidx.compose.runtime.DisposableEffect(list) {
+        RedditProbe.list = list
+        onDispose { if (RedditProbe.list === list) RedditProbe.list = null; RedditProbe.composed = emptySet() }
+    }
 
     fun load(reset: Boolean) {
         if (loading && !reset) return
@@ -403,4 +413,17 @@ private fun androidx.compose.foundation.layout.BoxScope.Badge(text: String) {
     if (text.isBlank()) return
     Text(text, color = Color.White, fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(yuRound(4))
         .background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 5.dp, vertical = 1.dp))
+}
+
+/** Test probe for the Reddit feed: the keys of the rows on screen, the listed post count and the list itself. */
+object RedditProbe {
+    @Volatile var composed: Set<String> = emptySet()
+    @Volatile var count = 0
+    @Volatile internal var list: androidx.compose.foundation.lazy.LazyListState? = null
+    /** Main thread only: jumps the feed to [index] on its next layout; false when it has no such row. */
+    fun scrollTo(index: Int): Boolean {
+        val l = list ?: return false
+        if (index >= l.layoutInfo.totalItemsCount) return false
+        l.requestScrollToItem(index); return true
+    }
 }

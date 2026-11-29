@@ -6,15 +6,16 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.player.PlaybackDiagnostics
 import dev.asfakul.yumeiro.player.PlaybackSession
 import dev.asfakul.yumeiro.ui.navigation.NavPrefs
+import dev.asfakul.yumeiro.ui.screens.sites.RedditProbe
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -49,7 +50,17 @@ class GroupR28RedditDeviceTest {
     private val SUB = "yumeirotest"
 
     private fun log(s: String) = Log.i("YuR28Reddit", s)
-    private fun has(tag: String) = UiSemantics.has(tag)
+    private fun has(tag: String): Boolean {
+        // Feed rows come from the screen's probe: polling the busy feed's semantics from the test thread made Compose
+        // throw "Detected multithreaded access to SnapshotStateObserver" (runs 46238104837, 46243023202, api36).
+        val row = when {
+            tag == "reddit_end" -> "end"
+            tag.startsWith("reddit_post_") -> tag.removePrefix("reddit_post_")
+            else -> null
+        }
+        return if (row != null) row in RedditProbe.composed
+        else rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
+    }
     private fun wait(what: String, ms: Long = 30_000, cond: () -> Boolean) {
         val ok = runCatching { rule.waitUntil(ms) { runCatching(cond).getOrDefault(false) }; true }.getOrDefault(false)
         if (!ok) FirstRun.shot("gr28reddit_fail_" + what.filter { it.isLetterOrDigit() }.take(30))
@@ -170,20 +181,17 @@ class GroupR28RedditDeviceTest {
         wait("first post of r/$SUB") { has("reddit_post_v1") }
     }
 
-    private fun count(): Int {
-        val d = UiSemantics.stateDescription("reddit_list").orEmpty()
-        return Regex("\\d+").find(d)?.value?.toInt() ?: -1
-    }
+    private fun count(): Int = RedditProbe.count
 
-    /** Scrolls the list until [tag] is composed; false when the list holds no such item. */
+    /** Scrolls the list until [tag] is on screen; false when the list holds no such item. */
     private fun scrollTo(tag: String): Boolean {
-        // Steps through the list by index with its own scroll action, read and run on the main thread (UiSemantics).
         if (has(tag)) return true
         for (i in 0 until 200) {
-            val moved = UiSemantics.scrollToIndex("reddit_list", i)
+            var moved = false
+            rule.runOnUiThread { moved = RedditProbe.scrollTo(i) }
             rule.waitForIdle()
             if (has(tag)) return true
-            if (!moved) return false
+            if (!moved) return false // past the last item
         }
         return false
     }
@@ -192,7 +200,7 @@ class GroupR28RedditDeviceTest {
     private fun tap(tag: String) {
         if (!dev.asfakul.yumeiro.Edition.isTv) { FirstRun.tapVisible(rule, tag); return }
         rule.waitUntil(30_000) { has(tag) }
-        assertTrue("$tag has a click action", UiSemantics.click(tag))
+        rule.onAllNodesWithTag(tag, true)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.waitForIdle()
     }
 
@@ -209,17 +217,18 @@ class GroupR28RedditDeviceTest {
 
     @Test fun a_strictFeedPagesOnScrollAndRefreshesWithoutRepeats() {
         openReddit()
-        assertEquals("page one only at first", own1.size, count())
+        // Page one only, unless the whole page fits on screen (a TV): its end is then in view and page two follows.
+        assertTrue("page one only at first (count=${count()})", count() == own1.size || (dev.asfakul.yumeiro.Edition.isTv && count() == own1.size + own2.size))
         assertTrue("the poll shows the Open on Reddit card", scrollTo("reddit_unsupported_poll1"))
         // Scrolling near the end loads page two by itself.
         wait("page two loads on scroll") { scrollTo("reddit_post_t6"); scrollTo("reddit_post_b2") }
         FirstRun.shot("gr28reddit_a_paged")
         checkStrict("after scrolling")
         val before = listingHits.get()
-        UiSemantics.scrollToIndex("reddit_list", 0); rule.waitForIdle()
+        rule.runOnUiThread { RedditProbe.scrollTo(0) }; rule.waitForIdle()
         tap("reddit_refresh")
         wait("refresh asks the subreddit again") { listingHits.get() > before && has("reddit_post_v1") }
-        assertEquals("refresh starts from page one", own1.size, count())
+        assertTrue("refresh starts from page one (count=${count()})", count() == own1.size || (dev.asfakul.yumeiro.Edition.isTv && count() == own1.size + own2.size))
         wait("page two again on scroll") { scrollTo("reddit_post_t6"); scrollTo("reddit_post_b2") }
         checkStrict("after refresh")
         log("GR28_REDDIT_RESULT_a PASS listing requests=${listingHits.get()}")
@@ -227,7 +236,7 @@ class GroupR28RedditDeviceTest {
 
     private fun playClip(case: String, uriPart: String) {
         PlaybackDiagnostics.reset("")
-        UiSemantics.scrollToIndex("reddit_list", 0); rule.waitForIdle()
+        rule.runOnUiThread { RedditProbe.scrollTo(0) }; rule.waitForIdle()
         wait("clip v1 shown") { has("reddit_clip_v1") }
         tap("reddit_clip_v1")
         wait("$case: first frame", 90_000) { PlaybackDiagnostics.state.value.firstFrame }
