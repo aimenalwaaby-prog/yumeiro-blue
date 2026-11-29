@@ -4501,7 +4501,7 @@
     <string name="yumeiro_beta_is_now_part_of">Yumeiro Beta ist jetzt Teil von Yumeiro</string>
     <string name="bring_your_profiles_history_and_settings">Übertrage deine Profile, deinen Verlauf und deine Einstellungen aus der alten Beta-App in den Einstellungen unter App-Updates.</string>
     <string name="t_100_original">100 % Original</string>
-    <string name="episodes_are_marked_as_watched_after">Folgen werden nach etwa 85 % als angesehen markiert.</string>
+    <string name="episodes_are_marked_as_watched_after">Folgen werden nach etwa 85 % als angesehen markiert.</string>
     <string name="popular_series">Beliebte Serien</string>
     <string name="novel_sources_counts">Installiert: %1$d · Repositories: %2$d</string>
     <string name="novel_sources_help_formats">Novel-Quellen stammen aus einer LNReader-Plugin-Liste (plugins.min.json) oder Legado-Buchquellen (JSON). Füge eine Liste mit + hinzu und installiere dann die gewünschten Quellen. Sora- und Mangayomi-Novel-Quellen aus Quellen werden hier ebenfalls angezeigt. Quellen werden von Dritten erstellt; Yumeiro führt sie lediglich aus.</string>

@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,7 +66,7 @@ fun LanguagePickerDialog(
     allLabel: String? = null,
     onPick: (String) -> Unit,
 ) {
-    val display = Locale.getDefault()
+    val display = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     var query by rememberSaveable { mutableStateOf("") }
     var byCountry by rememberSaveable { mutableStateOf(false) }
     var country by rememberSaveable { mutableStateOf<String?>(null) }
@@ -165,7 +166,7 @@ private fun LangRow(l: WorldLanguages.Language, selected: String?, onPick: (Stri
  */
 @Composable
 fun CountryPickerDialog(title: String, selected: String?, anyLabel: String, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
-    val display = Locale.getDefault()
+    val display = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     var query by rememberSaveable { mutableStateOf("") }
     val countries = remember(display) { WorldLanguages.countries(display) }
     TsukiDialog(
