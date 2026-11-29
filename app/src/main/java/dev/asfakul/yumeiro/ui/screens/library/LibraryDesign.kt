@@ -250,7 +250,7 @@ internal fun LazyListScope.musicOverview(
         )
     }
     if (recentlyPlayed.isNotEmpty()) {
-        item(key = "recent_h") { LibrarySectionHeader("Jump back in", "Recently played") }
+        item(key = "recent_h") { LibrarySectionHeader("Jump back in", tr(R.string.recently_played, "Recently played")) }
         item(key = "recent") {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(recentlyPlayed.take(15), key = { "r_" + it.id }) { t ->
@@ -265,7 +265,7 @@ internal fun LazyListScope.musicOverview(
         }
     }
     item(key = "pl_h") {
-        LibrarySectionHeader("Playlists", if (playlists.isEmpty()) "Your mixes live here" else "${playlists.size} playlists", "+ New", onCreatePlaylist)
+        LibrarySectionHeader("Playlists", if (playlists.isEmpty()) tr(R.string.your_mixes_live_here, "Your mixes live here") else "${playlists.size} playlists", tr(R.string.label_new_2, "+ New"), onCreatePlaylist)
     }
     if (playlists.isEmpty()) item(key = "pl_empty") {
         Row(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).clickable(onClick = onCreatePlaylist).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -290,7 +290,7 @@ internal fun LazyListScope.musicOverview(
         }
     }
     if (mostPlayed.isNotEmpty()) {
-        item(key = "top_h") { LibrarySectionHeader("On repeat", "Your most played") }
+        item(key = "top_h") { LibrarySectionHeader("On repeat", tr(R.string.your_most_played, "Your most played")) }
         itemsIndexed(mostPlayed.take(5), key = { _, t -> "m_" + t.id }) { i, t ->
             Row(Modifier.fillMaxWidth().clip(yuRound(16)).clickable { onPlay(t, mostPlayed) }.padding(vertical = 6.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${i + 1}", color = if (i == 0) SpotifyGreen else TextTertiary, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(30.dp))
@@ -324,7 +324,7 @@ internal fun VideoLibraryHero(historyCount: Int, savedCount: Int, downloadCount:
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LibraryTile(tr(R.string.watch_together, "Watch together"), tr(R.string.same_wi_fi_room, "Same Wi-Fi room"), Icons.Default.Groups, Modifier.weight(1f), "lib_tile_together", onTogether)
-            LibraryTile("Sources", "Add-ons & servers", Icons.Default.Extension, Modifier.weight(1f), "lib_tile_sources", onSources)
+            LibraryTile("Sources", tr(R.string.add_ons_servers, "Add-ons & servers"), Icons.Default.Extension, Modifier.weight(1f), "lib_tile_sources", onSources)
         }
     }
 }
@@ -351,7 +351,7 @@ fun ReadingLibraryContent(onBrowse: () -> Unit, onOpenTitle: (MangaItem) -> Unit
                 }
             }
         }
-        item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else "${saved.size} titles", "Browse", onBrowse) }
+        item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else "${saved.size} titles", tr(R.string.browse, "Browse"), onBrowse) }
         if (saved.isEmpty()) item("sv_empty") {
             Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp)) {
                 Text(stringResource(R.string.nothing_on_your_shelf_yet), color = TextPrimary, fontWeight = FontWeight.Bold)

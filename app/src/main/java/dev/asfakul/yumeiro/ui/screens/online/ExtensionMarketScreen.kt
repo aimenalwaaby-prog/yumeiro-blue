@@ -88,8 +88,8 @@ import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.launch
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
-private enum class MarketTab(val label: String) { DISCOVER("Discover"), REPOS("Repositories"), INSTALLED("Installed") }
-private enum class MarketSort(val label: String) { TOP("Top"), UPDATED("Recently updated"), NAME("A–Z") }
+private enum class MarketTab(val label: String) { DISCOVER(tr(R.string.discover, "Discover")), REPOS(tr(R.string.repositories, "Repositories")), INSTALLED(tr(R.string.installed, "Installed")) }
+private enum class MarketSort(val label: String) { TOP(tr(R.string.reddit_sort_top, "Top")), UPDATED(tr(R.string.recently_updated, "Recently updated")), NAME("A–Z") }
 
 /**
  * Videos → Online → Market. Every extension the market workflow found (curated, CloudStream's
@@ -180,7 +180,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
                     OnlineRepository.clearCaches()
                     val err = ExtensionManager.state.value.info(it.key).error
                     if (err != null) AppMessages.error(context, "${it.name} installed but couldn't start: $err")
-                    else AppMessages.show(context, "${it.name} installed", AppMessages.Kind.SUCCESS, "Manage") { onOpenExtensions() }
+                    else AppMessages.show(context, "${it.name} installed", AppMessages.Kind.SUCCESS, tr(R.string.manage, "Manage")) { onOpenExtensions() }
                 }
                 .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined) AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { install(remote) } }
         }
@@ -191,7 +191,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
             // R16 Group 2: failures were counted silently ("Updated 3 of 5", always a success toast).
             val o = dev.asfakul.yumeiro.online.ExtensionBulk.runEach(list, { it.name }) { r -> ExtensionManager.install(context, r, dev.asfakul.yumeiro.online.ExtensionReview.Mode.IF_RISKY) }
             OnlineRepository.clearCaches()
-            val msg = dev.asfakul.yumeiro.online.ExtensionBulk.summary("Updated", o)
+            val msg = dev.asfakul.yumeiro.online.ExtensionBulk.summary(tr(R.string.updated_2, "Updated"), o)
             if (o.failed.isEmpty()) AppMessages.success(context, msg) else AppMessages.error(context, msg)
         }
     }
@@ -199,7 +199,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
     Column(Modifier.fillMaxSize().testTag("market_screen")) {
         SubPageHeader(
             title = tr(R.string.extension_market, "Extension market"), onBack = onBack,
-            subtitle = data?.let { d -> "${safe.count { it.primary }} extensions · ${d.repos.size} repositories" } ?: "Loading…",
+            subtitle = data?.let { d -> "${safe.count { it.primary }} extensions · ${d.repos.size} repositories" } ?: tr(R.string.loading_2, "Loading…"),
         ) {
             if (tab != MarketTab.REPOS) {
                 dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), { if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true }, "market_search_toggle", tr(R.string.search_the_market, "Search the market"))
@@ -224,8 +224,8 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
             MarketTab.entries.forEach { t ->
                 val sel = t == tab
                 val label = when (t) {
-                    MarketTab.INSTALLED -> "Installed" + if (updates.isNotEmpty()) " · ${updates.size}" else ""
-                    MarketTab.REPOS -> "Repos"
+                    MarketTab.INSTALLED -> tr(R.string.installed, "Installed") + if (updates.isNotEmpty()) " · ${updates.size}" else ""
+                    MarketTab.REPOS -> tr(R.string.repos, "Repos")
                     else -> t.label
                 }
                 Box(
@@ -420,7 +420,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
                     if (repo != null) {
                         AppMessages.success(context, "Added ${repo.name}")
                         load(true); repoFilter = repo.url; tab = MarketTab.DISCOVER
-                    } else { AppMessages.success(context, other?.message ?: "Added"); load(true) }
+                    } else { AppMessages.success(context, other?.message ?: tr(R.string.added, "Added")); load(true) }
                 }
                 .onFailure { if (it is dev.asfakul.yumeiro.online.ExtensionReview.Declined) { done(null); showRepoDialog = false } else done(OnlineErrors.friendly(it)) }
         }
@@ -531,7 +531,7 @@ private fun MarketCard(
                         onClick = onInstall, enabled = !ext.isDown && ext.apiVersion <= OnlineRuntime.API_VERSION,
                         colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), shape = yuRound(20),
                         modifier = Modifier.testTag("market_install_${ext.internalName}"),
-                    ) { Text(if (ext.isDown) "Down" else "Install") }
+                    ) { Text(if (ext.isDown) tr(R.string.down, "Down") else tr(R.string.install, "Install")) }
                 }
             }
             ext.description?.takeIf { it.isNotBlank() }?.let {

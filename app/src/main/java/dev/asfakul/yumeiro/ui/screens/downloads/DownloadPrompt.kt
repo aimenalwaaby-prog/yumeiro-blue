@@ -151,7 +151,7 @@ object DownloadPrompt {
             else -> r.start(keep)
         }
         if (err != null) { AppMessages.error(context, err); return }
-        val mode = if (keep) "Permanent" else "Offline"
+        val mode = if (keep) tr(R.string.permanent, "Permanent") else tr(R.string.offline, "Offline")
         AppMessages.show(context, "Downloading ${r.what} · $mode", AppMessages.Kind.SUCCESS, tr(R.string.view_downloads, "View downloads")) { DownloadsNav.open() }
     }
 
@@ -196,7 +196,7 @@ fun DownloadPromptHost() {
         title = { Text(stringResource(R.string.download_3, req.what), fontWeight = FontWeight.Bold) },
         text = {
             Column {
-                if (offer != null && offer.heights.size > 1) TrackChips("Quality for this download", "download_track_quality", listOf(0 to "Best") + offer.heights.map { it to "${it}p" }, height) { height = it }
+                if (offer != null && offer.heights.size > 1) TrackChips(tr(R.string.quality_for_this_download, "Quality for this download"), "download_track_quality", listOf(0 to tr(R.string.best, "Best")) + offer.heights.map { it to "${it}p" }, height) { height = it }
                 else if (req.startAt != null || req.startWith != null) QualityPicker(height) { height = it }
                 // OL-5: many tracks scroll in their own box so the Offline / Permanent choice stays in view.
                 if (offer != null) Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) { TrackPicker(offer, audio, { audio = it }, subs, { subs = it }) }
@@ -242,9 +242,9 @@ internal fun TrackPicker(
     val T = dev.asfakul.yumeiro.online.download.DownloadTracks
     T.audioRow(offer)?.let { (title, chips) -> TrackChips(title, "download_track_audio", chips, audio, onAudio) }
     if (offer.subtitles.isNotEmpty()) TrackChips(tr(R.string.subtitles, "Subtitles"), "download_track_subs",
-        listOf(T.SUBS_NONE to "None") + offer.subtitles.map { it to it } + if (offer.subtitles.size > 1) listOf(T.SUBS_ALL to "All") else emptyList(), subs, onSubs)
+        listOf(T.SUBS_NONE to tr(R.string.none, "None")) + offer.subtitles.map { it to it } + if (offer.subtitles.size > 1) listOf(T.SUBS_ALL to "All") else emptyList(), subs, onSubs)
     else if (offer.subtitlesLater) TrackChips(tr(R.string.subtitles, "Subtitles"), "download_track_subs",
-        listOf(T.SUBS_NONE to "None") + offer.subtitleLanguages.map { it to it } + listOf(T.SUBS_ALL to "Save all the source has"), subs, onSubs)
+        listOf(T.SUBS_NONE to tr(R.string.none, "None")) + offer.subtitleLanguages.map { it to it } + listOf(T.SUBS_ALL to tr(R.string.save_all_the_source_has, "Save all the source has")), subs, onSubs)
 }
 
 /** NF-2b: quality for this download only (Settings → Downloads → Quality stays the default). */
@@ -256,7 +256,7 @@ internal fun QualityPicker(selected: Int, onPick: (Int) -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (h in DownloadSettings.QUALITY_CHOICES) FilterChip(
                 selected = selected == h, onClick = { onPick(h) },
-                label = { Text(if (h == 0) "Best" else "Up to ${h}p") },
+                label = { Text(if (h == 0) tr(R.string.best, "Best") else "Up to ${h}p") },
                 modifier = Modifier.testTag("download_quality_$h"),
             )
         }
@@ -309,7 +309,7 @@ internal fun DownloadConfirmBody(req: DownloadPrompt.Request, keep: Boolean, onK
         if (!keep) FlowRow(Modifier.padding(start = 8.dp, top = 2.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DownloadSettings.AUTO_DELETE_CHOICES.forEach { d ->
                 FilterChip(selected = d == days, onClick = { DownloadSettings.setAutoDeleteDays(context, d) },
-                    label = { Text(if (d == 0) "Never" else DownloadSettings.autoDeleteLabel(d), fontSize = 12.sp) })
+                    label = { Text(if (d == 0) tr(R.string.never, "Never") else DownloadSettings.autoDeleteLabel(d), fontSize = 12.sp) })
             }
         }
         KeepOption(

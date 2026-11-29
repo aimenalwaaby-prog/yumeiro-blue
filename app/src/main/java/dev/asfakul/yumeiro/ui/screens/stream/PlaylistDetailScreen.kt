@@ -152,7 +152,7 @@ fun PlaylistDetailScreen(
     val playlist: StreamPlaylist? = if (isOpened) null else playlists.firstOrNull { it.id == slug }
     val showing = if (isOpened) repoId == null else repoId == slug
     val channels = if (showing) repoChannels else emptyList()
-    val title = if (isOpened) repoName ?: "Opened list" else playlist?.name ?: "Playlist"
+    val title = if (isOpened) repoName ?: tr(R.string.opened_list, "Opened list") else playlist?.name ?: tr(R.string.playlist, "Playlist")
     val editable = playlist?.isLocal == true
     val marketEntry = (market as? PlaylistMarket.State.Ready)?.catalog?.entries?.firstOrNull { it.id == playlist?.marketId }
     val updateAvailable = playlist != null && marketEntry?.sha256 != null && marketEntry.sha256 != playlist.marketSha
@@ -235,7 +235,7 @@ fun PlaylistDetailScreen(
             SubPageHeader(
                 title = title,
                 subtitle = when {
-                    state == LoadState.Loading -> "Loading…"
+                    state == LoadState.Loading -> tr(R.string.loading_2, "Loading…")
                     playlist != null -> listOfNotNull(playlist.category, "${if (showing) channels.size else playlist.channelCount} streams",
                         if (playlist.isLocal) "on this device" else relativeTime(playlist.lastUpdated)).joinToString(" · ")
                     isOpened && channels.isNotEmpty() -> "${channels.size} streams · not saved"
@@ -338,7 +338,7 @@ fun PlaylistDetailScreen(
                                         dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
                                             if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
                                         }, "channel_search_open", tr(R.string.search_streams, "Search streams"))
-                                        if (groups.size > 1) dev.asfakul.yumeiro.ui.components.FilterIconButton(if (group != null) 1 else 0, { groupSheet = true }, "channel_group_filter", "Groups")
+                                        if (groups.size > 1) dev.asfakul.yumeiro.ui.components.FilterIconButton(if (group != null) 1 else 0, { groupSheet = true }, "channel_group_filter", tr(R.string.groups, "Groups"))
                                     }
                                     dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, "Search ${channels.size} streams", "channel_search", horizontalPadding = 0.dp)
                                 }
@@ -490,7 +490,7 @@ private fun PlaylistInfoCard(
                     Text(stringResource(R.string.a_newer_version_is_available), color = TextPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (refreshing) "Updating…" else "Update", color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                        if (refreshing) tr(R.string.updating, "Updating…") else tr(R.string.update, "Update"), color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(SpotifyGreen)
                             .clickable(enabled = !refreshing, onClick = onUpdate)
                             .padding(horizontal = 14.dp, vertical = 6.dp).testTag("detail_update"),

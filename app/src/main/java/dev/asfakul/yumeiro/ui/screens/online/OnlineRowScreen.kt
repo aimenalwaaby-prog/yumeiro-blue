@@ -147,7 +147,7 @@ fun OnlineRowScreen(api: String, title: String, pageName: String, pageData: Stri
             // GROUP C catch-all: the section search is a header icon, not a box pinned over the grid.
             if (items.isNotEmpty()) dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
                 if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
-            }, "online_row_search_open", "Search $title")
+            }, "online_row_search_open", tr(R.string.search_2, "Search %1\$s", title))
         }
         if (items.isNotEmpty()) {
             dev.asfakul.yumeiro.ui.components.HeaderSearchField(

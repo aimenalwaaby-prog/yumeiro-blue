@@ -168,12 +168,12 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
         when (val s = state) {
             DetailState.Loading -> DetailSkeleton(preview, onBack)
             is DetailState.MissingSource -> Column {
-                SubPageHeader(preview?.name ?: "Title", onBack)
+                SubPageHeader(preview?.name ?: tr(R.string.title, "Title"), onBack)
                 StateMessage(Icons.Default.Extension, tr(R.string.source_not_available, "Source not available"), tr(R.string.the_extension_that_provides_isnt_installed, "The extension that provides “%1\$s” isn't installed or is turned off.", api),
                     primary = "Manage extensions" to onOpenExtensions, secondary = "Go back" to onBack, testTag = "online_detail_missing")
             }
             is DetailState.Failed -> Column {
-                SubPageHeader(preview?.name ?: "Title", onBack)
+                SubPageHeader(preview?.name ?: tr(R.string.title, "Title"), onBack)
                 StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_open_this_title, "Couldn't open this title"), s.message, tint = ErrorColor,
                     primary = "Retry" to { attempt++ }, secondary = "Go back" to onBack, testTag = "online_detail_error")
             }
@@ -307,10 +307,10 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                         Text(
                             when {
                                 d.playData != null && d.kind == OnlineKind.LIVE -> tr(R.string.watch_live, "Watch live")
-                                resume != null && targetEp != null && resumeIndex != null -> "Continue $epLabel"
-                                resume != null && targetEp == null && resume.positionMs > 15_000 -> "Resume"
-                                targetEp != null -> "Play $epLabel"
-                                else -> "Play"
+                                resume != null && targetEp != null && resumeIndex != null -> tr(R.string.label_continue_2, "Continue %1\$s", epLabel)
+                                resume != null && targetEp == null && resume.positionMs > 15_000 -> tr(R.string.widget_resume, "Resume")
+                                targetEp != null -> tr(R.string.play_3, "Play %1\$s", epLabel)
+                                else -> tr(R.string.play, "Play")
                             },
                             fontWeight = FontWeight.Bold, fontSize = 15.sp,
                         )
@@ -364,7 +364,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
         if (episodes.isNotEmpty()) {
             item("ep_header") {
                 Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { SectionHeader(if (seasons.size > 1) season?.title ?: "Episodes" else "Episodes", episodeCountText(episodes.map { it.value }, episodes.mapNotNull { labelled[it.index].second }.distinct().size)) }
+                    Box(Modifier.weight(1f)) { SectionHeader(if (seasons.size > 1) season?.title ?: tr(R.string.episodes, "Episodes") else tr(R.string.episodes, "Episodes"), episodeCountText(episodes.map { it.value }, episodes.mapNotNull { labelled[it.index].second }.distinct().size)) }
                     IconButton(onClick = { gridMode = !gridMode }, modifier = Modifier.testTag("online_episode_layout")) {
                         Icon(if (gridMode) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView, if (gridMode) tr(R.string.show_as_list, "Show as list") else tr(R.string.show_as_grid, "Show as grid"), tint = TextSecondary)
                     }

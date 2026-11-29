@@ -137,7 +137,7 @@ fun PlaylistMarketScreen(
         scope.launch {
             try {
                 val p = PlaylistStore.installFromMarket(app, e)
-                AppMessages.show(context, "Installed ${p.name} · ${p.channelCount} streams", AppMessages.Kind.SUCCESS, "Open") { onOpenPlaylist(p.id) }
+                AppMessages.show(context, "Installed ${p.name} · ${p.channelCount} streams", AppMessages.Kind.SUCCESS, tr(R.string.widget_open, "Open")) { onOpenPlaylist(p.id) }
             } catch (ex: CancellationException) { throw ex } catch (ex: Exception) {
                 AppMessages.error(context, "Couldn't install ${e.name}: ${PlaylistMarket.friendlyError(ex)}", "Retry") { install(e) }
             } finally { busy.remove(e.id) }
@@ -194,7 +194,7 @@ fun PlaylistMarketScreen(
         SubPageHeader(
             title = tr(R.string.playlist_market, "Playlist market"),
             subtitle = catalog?.let { c -> "${c.entries.size} playlists · catalog ${relativeTime(c.generated.takeIf { it > 0 } ?: c.fetchedAt)}" }
-                ?: if (state is PlaylistMarket.State.Error) "Offline" else "Loading…",
+                ?: if (state is PlaylistMarket.State.Error) tr(R.string.offline, "Offline") else tr(R.string.loading_2, "Loading…"),
             onBack = onBack,
         ) {
             if (ready != null) dev.asfakul.yumeiro.ui.components.SearchIconButton(open = searching || query.isNotEmpty(), onToggle = { searching = !(searching || query.isNotEmpty()); if (!searching) query = "" }, tag = "market_search_toggle", description = tr(R.string.search_playlists, "Search playlists"))
@@ -241,7 +241,7 @@ fun PlaylistMarketScreen(
                             Icon(Icons.Default.SystemUpdate, null, tint = SpotifyGreen, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(10.dp))
                             Text("${updates.size} update${if (updates.size == 1) "" else "s"} available", color = TextPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            PillButton(if (updatingAll) "Updating…" else tr(R.string.update_all_2, "Update all"), enabled = !updatingAll, tag = "market_update_all") { update(null) }
+                            PillButton(if (updatingAll) tr(R.string.updating, "Updating…") else tr(R.string.update_all_2, "Update all"), enabled = !updatingAll, tag = "market_update_all") { update(null) }
                         }
                     }
                     if (visible.isEmpty()) item(key = "none") {

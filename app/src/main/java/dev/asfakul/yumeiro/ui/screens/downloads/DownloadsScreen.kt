@@ -100,7 +100,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
-enum class DownloadFilter(val label: String) { ALL("All"), OFFLINE("Offline"), PERMANENT("Permanent"), ACTIVE("In progress") }
+enum class DownloadFilter(val label: String) { ALL("All"), OFFLINE(tr(R.string.offline, "Offline")), PERMANENT(tr(R.string.permanent, "Permanent")), ACTIVE(tr(R.string.in_progress, "In progress")) }
 
 /**
  * Downloads page: in-progress queue, then Permanent and Offline copies grouped by series folder,
@@ -145,7 +145,7 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
     }
     Column(Modifier.fillMaxSize().testTag("downloads_screen")) {
         SubPageHeader(
-            "Downloads", onBack,
+            tr(R.string.downloads, "Downloads"), onBack,
             subtitle = listOfNotNull(
                 "${split.permanentCount} permanent", "${split.offlineCount} offline",
                 if (split.active.isNotEmpty()) "${split.active.size} in progress" else null,
@@ -329,7 +329,7 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
             Text(if (d.kind == OnlineDownloads.Kind.EPISODE) d.title else d.episodeLabel ?: d.api, color = TextSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val line = when (d.status) {
                 OnlineDownloads.Status.DONE -> listOfNotNull(
-                    if (d.keep) "Permanent" else "Offline", d.quality, DownloadPrompt.sizeText(d.bytes).ifBlank { null },
+                    if (d.keep) tr(R.string.permanent, "Permanent") else tr(R.string.offline, "Offline"), d.quality, DownloadPrompt.sizeText(d.bytes).ifBlank { null },
                     if (d.publicUri != null) "on phone" else null, if (d.fileName.endsWith(".ts", true)) tr(R.string.ts_file, "TS file") else null, deleteLine(d, days),
                 ).joinToString(" · ")
                 OnlineDownloads.Status.RUNNING -> if (d.stage == "convert") tr(R.string.converting_to_mp4, "Converting to MP4…") else if (d.total > 0) "${(d.fraction * 100).toInt()}% · ${DownloadPrompt.sizeText(d.bytes)} of ~${DownloadPrompt.sizeText(d.total)}" else "Downloading · ${DownloadPrompt.sizeText(d.bytes).ifBlank { "starting" }}"
@@ -387,7 +387,7 @@ private suspend fun play(context: android.content.Context, d: OnlineDownloads.It
     }
     if (uri != null && sidecars.isNotEmpty()) dev.asfakul.yumeiro.stream.StreamRepository.register(
         dev.asfakul.yumeiro.stream.StreamRequest(url = uri, title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), subtitles = sidecars))
-    if (uri != null) onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { "Downloads" }, sizeBytes = d.bytes))
+    if (uri != null) onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
     else AppMessages.error(context, "The file was removed")
 }
 
@@ -438,7 +438,7 @@ internal fun DownloadFolderRow(f: DownloadGroups.Folder, days: Int, expanded: Bo
             Icon(if (allKept) Icons.Default.PushPin else Icons.Outlined.PushPin, if (allKept) tr(R.string.permanent_tap_to_make_offline, "Permanent (tap to make offline)") else tr(R.string.keep_whole_folder_forever, "Keep whole folder forever"), tint = if (allKept) SpotifyGreen else TextTertiary)
         }
         IconButton(onClick = { confirm = true }) { Icon(Icons.Default.Delete, stringResource(R.string.delete_folder), tint = TextTertiary) }
-        Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (expanded) "Collapse" else "Expand", tint = TextSecondary)
+        Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (expanded) tr(R.string.collapse, "Collapse") else tr(R.string.expand, "Expand"), tint = TextSecondary)
     }
     if (confirm) TsukiDialog(
         tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,

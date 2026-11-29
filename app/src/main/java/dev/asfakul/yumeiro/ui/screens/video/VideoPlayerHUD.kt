@@ -188,7 +188,7 @@ fun ScrubSeekHUD(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = if (isForward) Icons.Default.FastForward else Icons.Default.FastRewind,
-                        contentDescription = if (isForward) "Forward" else "Rewind",
+                        contentDescription = if (isForward) tr(R.string.forward, "Forward") else tr(R.string.rewind, "Rewind"),
                         tint = if (isForward) SpotifyGreen else Color(0xFFFF9800),
                         modifier = Modifier.size(24.dp)
                     )

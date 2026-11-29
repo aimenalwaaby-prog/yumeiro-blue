@@ -157,7 +157,7 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
         }
         bulkBusy = false
         afterChange()
-        val msg = dev.asfakul.yumeiro.online.ExtensionBulk.summary("Updated", o)
+        val msg = dev.asfakul.yumeiro.online.ExtensionBulk.summary(tr(R.string.updated_2, "Updated"), o)
         if (o.failed.isEmpty()) AppMessages.success(context, msg) else AppMessages.error(context, msg)
     }
     suspend fun bulkSet(keys: Set<String>, on: Boolean) {
@@ -177,7 +177,7 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
         val o = dev.asfakul.yumeiro.online.ExtensionBulk.runEach(list, { it.name }) { ExtensionManager.uninstall(context, it.key) }
         bulkBusy = false
         afterChange()
-        AppMessages.show(context, dev.asfakul.yumeiro.online.ExtensionBulk.summary("Removed", o))
+        AppMessages.show(context, dev.asfakul.yumeiro.online.ExtensionBulk.summary(tr(R.string.removed, "Removed"), o))
         endSelection()
     }
     var checkingKey by remember { mutableStateOf<String?>(null) }
@@ -224,7 +224,7 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
     Column(Modifier.fillMaxSize().testTag("extensions_screen")) {
         SubPageHeader(
             title = tr(R.string.extensions, "Extensions"), onBack = { if (selecting) endSelection() else onBack() },
-            subtitle = if (engine.ready) "${engine.installed.size} installed · ${engine.enabledCount} active" else "Loading…",
+            subtitle = if (engine.ready) "${engine.installed.size} installed · ${engine.enabledCount} active" else tr(R.string.loading_2, "Loading…"),
         ) {
             if (engine.installed.size > 1) {
                 dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), { if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true }, "extensions_search_toggle", tr(R.string.search_installed_extensions, "Search installed extensions"))
@@ -384,7 +384,7 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
         onDismiss = { showFilters = false }, onReset = if (status != "all") ({ status = "all" }) else null, resultCount = null, tag = "extensions_filter_sheet",
     ) {
         dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.show, "Show")) {
-            listOf("all" to "All", "on" to "On", "off" to "Off", "problems" to "Needs attention", "updates" to "Has update").forEach { (k, l) ->
+            listOf("all" to "All", "on" to "On", "off" to tr(R.string.off, "Off"), "problems" to tr(R.string.needs_attention, "Needs attention"), "updates" to tr(R.string.has_update, "Has update")).forEach { (k, l) ->
                 OnlineChip(l, status == k, { status = k }, Modifier.testTag("extensions_status_$k"))
             }
         }
@@ -401,7 +401,7 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
                 .onSuccess { (repo, other) ->
                     done(null); showRepoDialog = false
                     if (repo != null) { AppMessages.success(context, "Added ${repo.name}"); check(true); onOpenMarket() }
-                    else { AppMessages.success(context, other?.message ?: "Added"); afterChange() }
+                    else { AppMessages.success(context, other?.message ?: tr(R.string.added, "Added")); afterChange() }
                 }
                 .onFailure { if (it is dev.asfakul.yumeiro.online.ExtensionReview.Declined) { done(null); showRepoDialog = false } else done(OnlineErrors.friendly(it)) }
         }
@@ -601,7 +601,7 @@ private fun InstalledCard(
                     info.error != null -> Pill(tr(R.string.error, "Error"), ErrorColor)
                     info.loaded -> Pill(if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.EXTENSION_LABELS)) "On" else "${info.providers.size} source${if (info.providers.size == 1) "" else "s"}")
                 }
-                if (!ext.manual) Pill(if (ext.autoUpdate) "Auto-update" else "Manual updates", TextSecondary)
+                if (!ext.manual) Pill(if (ext.autoUpdate) tr(R.string.auto_update, "Auto-update") else tr(R.string.manual_updates, "Manual updates"), TextSecondary)
                 if (update != null) Pill("Update v${update.version}", WarnColor)
                 report?.let { r -> androidx.compose.foundation.layout.Box(Modifier.clickable { showReport = true }) { Pill(levelLabel(r.level), levelColor(r.level)) } }
                 if (signedIn) Pill("Signed in", SpotifyGreen)

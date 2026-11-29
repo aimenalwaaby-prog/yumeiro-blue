@@ -161,7 +161,7 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
             val castOk by androidx.compose.runtime.remember { dev.asfakul.yumeiro.cast.CastSupport.ready(context) }.collectAsState()
             val other = if (state.detail.versions.size > 1) state.detail.versions.firstOrNull { it != state.version } else null
             val actions = buildList {
-                if (state.episodes.size > 1) add(PlayerAction(PlayerActions.EPISODES, Icons.AutoMirrored.Filled.List, state.episode?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString("").ifBlank { "Episodes" } } ?: "Episodes", "online_player_episodes") { panel = Panel.EPISODES })
+                if (state.episodes.size > 1) add(PlayerAction(PlayerActions.EPISODES, Icons.AutoMirrored.Filled.List, state.episode?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString("").ifBlank { tr(R.string.episodes, "Episodes") } } ?: tr(R.string.episodes, "Episodes"), "online_player_episodes") { panel = Panel.EPISODES })
                 if (state.hasNext) add(PlayerAction(PlayerActions.NEXT, Icons.Default.SkipNext, tr(R.string.next, "Next"), "online_player_next") { OnlineSession.next(context) })
                 if (state.links.isNotEmpty()) add(PlayerAction(PlayerActions.SOURCES, Icons.Default.HighQuality, "Source ${state.linkIndex + 1}/${state.links.size}", "online_player_sources") { panel = Panel.SOURCES })
                 add(PlayerAction(PlayerActions.SUBTITLES, Icons.Default.ClosedCaption, tr(R.string.subtitles, "Subtitles"), "online_player_subtitles") { panel = Panel.SUBTITLES })
@@ -192,7 +192,7 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
         Surface(color = PanelColor, shape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp), modifier = Modifier.fillMaxHeight().widthIn(max = 380.dp).fillMaxWidth(0.86f).testTag("online_player_panel")) {
             Column(Modifier.statusBarsPadding().navigationBarsPadding().padding(top = 8.dp)) {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    listOf(Panel.EPISODES to "Episodes", Panel.SOURCES to "Sources", Panel.SUBTITLES to "Subtitles").forEach { (p, label) ->
+                    listOf(Panel.EPISODES to tr(R.string.episodes, "Episodes"), Panel.SOURCES to "Sources", Panel.SUBTITLES to tr(R.string.subtitles, "Subtitles")).forEach { (p, label) ->
                         if (p == Panel.EPISODES && state.episodes.size <= 1) return@forEach
                         val sel = panel == p
                         Text(label, color = if (sel) Color.White else Color.White.copy(alpha = 0.55f), fontWeight = FontWeight.Bold, fontSize = 16.sp,
@@ -271,7 +271,7 @@ private fun EpisodesPanel(state: OnlineSession.State, onPick: (Int) -> Unit) {
     val historyVersion by OnlineHistory.version.collectAsState()
     if (seasons.size > 1) {
         FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            seasons.forEach { n -> OnlineChip(state.detail.seasonNames[n ?: -1] ?: n?.let { "Season $it" } ?: "Other", n == season, { season = n }) }
+            seasons.forEach { n -> OnlineChip(state.detail.seasonNames[n ?: -1] ?: n?.let { tr(R.string.season, "Season %1\$s", it) } ?: tr(R.string.other, "Other"), n == season, { season = n }) }
         }
     }
     val shown = state.episodes.withIndex().filter { seasons.size <= 1 || it.value.season == season }
@@ -406,7 +406,7 @@ internal fun ResolveCard(state: OnlineSession.State, onClose: () -> Unit, inPlay
                 )
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = onClose) { Text(if (inPlayer) "Back" else "Close", color = Color.White) }
+                    OutlinedButton(onClick = onClose) { Text(if (inPlayer) tr(R.string.back, "Back") else tr(R.string.close, "Close"), color = Color.White) }
                     Button(onClick = { onRetry?.invoke() ?: OnlineSession.retry(context) }, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent)) { Text(stringResource(R.string.try_again)) }
                 }
             } else {
@@ -685,7 +685,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
         if (state.episodes.size > 1) {
             item(key = "ep_header") {
                 val pos = state.index + 1
-                dev.asfakul.yumeiro.ui.screens.watch.WatchSectionLabel("Episodes", "Watching $pos of ${state.episodes.size}")
+                dev.asfakul.yumeiro.ui.screens.watch.WatchSectionLabel(tr(R.string.episodes, "Episodes"), "Watching $pos of ${state.episodes.size}")
             }
             if (seasons.size > 1) {
                 item(key = "seasons") {
@@ -730,7 +730,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(e.label, color = if (current) SpotifyGreen else dev.asfakul.yumeiro.ui.theme.PageInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        val sub = listOfNotNull(if (current) "Now playing" else null, e.runtimeMin?.let { "${it}m" }, if (p?.finished == true) "Watched" else null).joinToString(" · ")
+                        val sub = listOfNotNull(if (current) tr(R.string.now_playing, "Now playing") else null, e.runtimeMin?.let { "${it}m" }, if (p?.finished == true) tr(R.string.watched, "Watched") else null).joinToString(" · ")
                         if (sub.isNotBlank()) Text(sub, color = dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 1)
                         e.description?.takeIf { it.isNotBlank() && hasThumbs }?.let { Text(it, color = dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.45f), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                         if (!hasThumbs && p != null && p.fraction > 0.01f) {
@@ -768,7 +768,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
         val sheetPal = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
         androidx.compose.material3.ModalBottomSheet(onDismissRequest = { sheet = null }, containerColor = sheetPal.surfaceContainer, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
           androidx.compose.runtime.CompositionLocalProvider(LocalPanelInk provides sheetPal.textPrimary) {
-            Text(if (sheet == Sheet.SOURCES) "Sources" else "Subtitles", color = sheetPal.textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+            Text(if (sheet == Sheet.SOURCES) "Sources" else tr(R.string.subtitles, "Subtitles"), color = sheetPal.textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             Box(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
                 Column {
                     when (sheet) {
@@ -985,7 +985,7 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
                 onClick = { tl.start(context, positionMs(), settings, subject?.invoke()) }, enabled = engine != null,
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = Color.Black),
                 modifier = Modifier.testTag("subtitle_translate_start"),
-            ) { Text(if (status is dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Status.Ready) "Make another" else "Translate") }
+            ) { Text(if (status is dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Status.Ready) tr(R.string.make_another, "Make another") else tr(R.string.translate, "Translate")) }
         }
     }
 }

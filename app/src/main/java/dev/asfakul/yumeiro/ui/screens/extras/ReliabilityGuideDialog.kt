@@ -108,7 +108,7 @@ fun ReliabilityGuideDialog(onClose: () -> Unit, inline: Boolean = false) {
                         onClick = { ReliabilityGuide.markVendorDone(context, !status.vendorDone); tick++ },
                         colors = ButtonDefaults.buttonColors(containerColor = if (status.vendorDone) TextSecondary else SpotifyGreen, contentColor = OnAccent),
                         modifier = Modifier.weight(1f).testTag("guide_vendor_done"),
-                    ) { Text(if (status.vendorDone) "Done ✓" else tr(R.string.i_did_this, "I did this")) }
+                    ) { Text(if (status.vendorDone) tr(R.string.done_2, "Done ✓") else tr(R.string.i_did_this, "I did this")) }
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -116,7 +116,7 @@ fun ReliabilityGuideDialog(onClose: () -> Unit, inline: Boolean = false) {
                 onClick = onClose, shape = yuRound(16),
                 colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag("guide_close"),
-            ) { Text(if (status.allGood) "All set" else "Close", fontWeight = FontWeight.Bold) }
+            ) { Text(if (status.allGood) tr(R.string.all_set, "All set") else tr(R.string.close, "Close"), fontWeight = FontWeight.Bold) }
         }
     }
     if (inline || dev.asfakul.yumeiro.ui.components.LocalPopupPreview.current) { ReminderSurface("reliability_guide", Modifier.padding(horizontal = 20.dp), body); return }

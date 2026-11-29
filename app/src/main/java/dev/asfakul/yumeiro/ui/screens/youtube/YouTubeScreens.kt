@@ -128,7 +128,7 @@ internal fun friendly(t: Throwable): String = when {
 
 /** Internal library or resource messages are never shown to people as-is. */
 internal fun readable(m: String): String {
-    val internal = listOf("resource", "Exception", "null", "PublicSuffix", "java.", "kotlin.", "Unable to load")
+    val internal = listOf("resource", tr(R.string.exception, "Exception"), "null", "PublicSuffix", "java.", "kotlin.", tr(R.string.unable_to_load, "Unable to load"))
     return if (m.isBlank() || internal.any { m.contains(it, ignoreCase = false) }) tr(R.string.youtube_didnt_answer_try_again_in, "YouTube didn't answer. Try again in a moment.") else m
 }
 
@@ -328,7 +328,7 @@ private fun YtBrowse(
             query,
             dev.asfakul.yumeiro.ui.components.RecentSearches.asSuggestions(context, recentScope) +
                 topicsNow.map { dev.asfakul.yumeiro.ui.components.Suggestion(it, SuggestionKind.RECENT, "Your topic") } +
-                mineNow.take(80).map { dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.YOUTUBE, if (music) "Listened" else "Watched") },
+                mineNow.take(80).map { dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.YOUTUBE, if (music) tr(R.string.listened, "Listened") else tr(R.string.watched, "Watched")) },
             limit = 3,
         ) }
         suggestions = local
@@ -414,7 +414,7 @@ private fun YtBrowse(
                 if (foundChannels.isNotEmpty()) item("res_channels") {
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("youtube_channel_results")) {
                         itemsIndexed(foundChannels, key = { _, c -> "ch_" + c.url }) { _, c ->
-                            YtChip(c.name.ifBlank { "Channel" }.take(28), false, leading = Icons.Default.Person) { channelName = c.name; channelUrl = c.url }
+                            YtChip(c.name.ifBlank { tr(R.string.channel, "Channel") }.take(28), false, leading = Icons.Default.Person) { channelName = c.name; channelUrl = c.url }
                         }
                     }
                 }
@@ -525,7 +525,7 @@ private fun YtBrowse(
                     YtVideoRow(row, cols, openChannel) { item -> onPlay(item, videos.toList()) }
                     if (ri == 0 && shorts.isNotEmpty()) {
                         Column(Modifier.padding(vertical = 8.dp).testTag("youtube_shorts_shelf")) {
-                            YtLabel("Shorts", "ショート")
+                            YtLabel(tr(R.string.shorts, "Shorts"), "ショート")
                             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 itemsIndexed(shorts, key = { _, s -> "s_${s.id}" }) { _, s -> YtShortCard(s, Modifier.width(150.dp)) { onPlay(s, shorts.toList()) } }
                             }
@@ -539,7 +539,7 @@ private fun YtBrowse(
                     YtVideoCard(item, wide = true, onChannel = openChannel) { onPlay(item, videos.toList()) }
                     if (i == 1 && shorts.isNotEmpty()) {
                         Column(Modifier.padding(vertical = 8.dp).testTag("youtube_shorts_shelf")) {
-                            YtLabel("Shorts", "ショート")
+                            YtLabel(tr(R.string.shorts, "Shorts"), "ショート")
                             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 itemsIndexed(shorts, key = { _, s -> "s_${s.id}" }) { _, s -> YtShortCard(s, Modifier.width(150.dp)) { onPlay(s, shorts.toList()) } }
                             }
@@ -710,7 +710,7 @@ private fun YtTopicsDialog(topics: List<String>, music: Boolean, onRemove: (Stri
                 if (topics.isEmpty()) Text(stringResource(R.string.no_topics_yet_the_page_uses), color = TextTertiary, fontSize = 12.sp)
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("youtube_topics_list")) {
                     topics.forEach { t -> YtChip(t, true, trailing = Icons.Default.Close) { onRemove(t) } }
-                    YtChip("Add", false, leading = Icons.Default.Add) { adding = true }
+                    YtChip(tr(R.string.add, "Add"), false, leading = Icons.Default.Add) { adding = true }
                 }
             }
         },

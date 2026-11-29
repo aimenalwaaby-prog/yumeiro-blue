@@ -153,7 +153,7 @@ internal fun PlaylistCard(
                         )
                     }
                 }
-                val count = if (playlist.channelCount > 0) "${playlist.channelCount} streams" else if (playlist.isLocal) "Empty" else "Tap to load"
+                val count = if (playlist.channelCount > 0) "${playlist.channelCount} streams" else if (playlist.isLocal) tr(R.string.empty, "Empty") else tr(R.string.tap_to_load, "Tap to load")
                 val parts = listOfNotNull(
                     playlist.category, count,
                     when {
@@ -183,7 +183,7 @@ internal fun PlaylistCard(
                     DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onEdit() }, modifier = Modifier.testTag("playlist_edit"))
                     DropdownMenuItem(text = { Text(stringResource(R.string.export_as_m3u)) }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
                     DropdownMenuItem(
-                        text = { Text(if (playlist.enabled) "Disable" else "Enable") },
+                        text = { Text(if (playlist.enabled) tr(R.string.disable, "Disable") else tr(R.string.enable, "Enable")) },
                         leadingIcon = { Icon(if (playlist.enabled) Icons.Default.VisibilityOff else Icons.Default.Visibility, null) },
                         onClick = { menu = false; onToggle(!playlist.enabled) },
                     )
@@ -311,7 +311,7 @@ internal fun PlaylistEditDialog(
                     run { onSave(name.trim(), if (remote) url.trim() else null); onDismiss() }
                 },
                 enabled = !busy, modifier = Modifier.testTag("playlist_save"),
-            ) { Text(if (playlist == null) (if (remote) "Add" else "Create") else "Save", color = SpotifyGreen) }
+            ) { Text(if (playlist == null) (if (remote) tr(R.string.add, "Add") else tr(R.string.create, "Create")) else tr(R.string.save, "Save"), color = SpotifyGreen) }
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
     )

@@ -161,11 +161,11 @@ fun VideoLibraryContent(
             val split = remember(downloads) { dev.asfakul.yumeiro.online.download.DownloadGroups.split(downloads) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    LibHeader("Downloads", subtitle = if (downloads.isEmpty()) "Watch and listen without internet"
+                    LibHeader(tr(R.string.downloads, "Downloads"), subtitle = if (downloads.isEmpty()) tr(R.string.watch_and_listen_without_internet, "Watch and listen without internet")
                         else listOfNotNull("${split.permanentCount} permanent", "${split.offlineCount} offline", if (split.active.isNotEmpty()) "${split.active.size} in progress" else null).joinToString(" · "))
                 }
                 if (onOpenDownloads != null) androidx.compose.material3.TextButton(onClick = onOpenDownloads, modifier = Modifier.testTag("library_downloads_manage")) {
-                    Text(if (downloads.isEmpty()) "How it works" else "Manage", color = SpotifyGreen, fontWeight = FontWeight.SemiBold)
+                    Text(if (downloads.isEmpty()) tr(R.string.how_it_works, "How it works") else tr(R.string.manage, "Manage"), color = SpotifyGreen, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -241,7 +241,7 @@ private fun BookmarkCard(b: OnlineBookmarks.Bookmark, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(5.dp))
         Text(b.name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
-        Text(listOfNotNull(if (b.favorite) "♥" else null, b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label).joinToString(" ").ifBlank { "Favorite" } + " · " + b.api, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(listOfNotNull(if (b.favorite) "♥" else null, b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label).joinToString(" ").ifBlank { tr(R.string.favorite, "Favorite") } + " · " + b.api, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

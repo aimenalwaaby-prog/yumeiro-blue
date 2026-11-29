@@ -259,7 +259,7 @@ private fun AppMapCard() {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp, 6.dp, 16.dp, 16.dp)).background(Color.White.copy(alpha = 0.08f)).padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                listOf(Icons.Default.Home to "Home", Icons.Default.MusicNote to "Music", Icons.Default.VideoLibrary to "Videos", Icons.Default.LibraryMusic to "Library").forEach { (i, l) ->
+                listOf(Icons.Default.Home to tr(R.string.home, "Home"), Icons.Default.MusicNote to tr(R.string.music, "Music"), Icons.Default.VideoLibrary to tr(R.string.videos, "Videos"), Icons.Default.LibraryMusic to tr(R.string.library, "Library")).forEach { (i, l) ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(i, null, tint = p.accent, modifier = Modifier.size(18.dp))
                         Text(l, color = p.textPrimary, fontSize = 9.sp)
@@ -269,10 +269,10 @@ private fun AppMapCard() {
         }
         Spacer(Modifier.height(12.dp))
         listOf(
-            "Home" to "Continue, new episodes, Spaces, moods, most played and an endless Yumix random",
-            "Music" to "Songs, albums, artists, folders and YouTube Music",
-            "Videos" to "Yumix (extensions), YouTube, device videos and Live TV — links, IPTV and the playlist market live in Live TV",
-            "Library" to "Your collection overview, playlists, favourites and history",
+            "Home" to tr(R.string.continue_new_episodes_spaces_moods_most, "Continue, new episodes, Spaces, moods, most played and an endless Yumix random"),
+            "Music" to tr(R.string.songs_albums_artists_folders_and_youtube, "Songs, albums, artists, folders and YouTube Music"),
+            "Videos" to tr(R.string.yumix_extensions_youtube_device_videos_and, "Yumix (extensions), YouTube, device videos and Live TV — links, IPTV and the playlist market live in Live TV"),
+            "Library" to tr(R.string.your_collection_overview_playlists_favourites_an, "Your collection overview, playlists, favourites and history"),
         ).forEach { (t, d) ->
             Row(Modifier.padding(vertical = 3.dp)) {
                 Text(t, color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(64.dp))
@@ -388,7 +388,7 @@ private fun PhoneMock(modifier: Modifier, content: @Composable () -> Unit) {
 @Composable
 private fun guideChapters(): List<GuideChapter> = listOf(
     GuideChapter(
-        "home", Icons.Default.Home, "Home",
+        "home", Icons.Default.Home, tr(R.string.home, "Home"),
         tr(R.string.your_starting_point_it_remembers_what, "Your starting point. It remembers what you played last and keeps suggesting more."),
         listOf(
             tr(R.string.tap_the_song_or_video_card, "Tap the song or video card under Continue to pick up where you stopped."),
@@ -398,7 +398,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         tip = tr(R.string.customize_home_at_the_bottom_turns, "Customize home (at the bottom) turns sections on or off. Search, alerts and Settings sit in the top-right corner."),
     ) { HomeDiagram() },
     GuideChapter(
-        "music", Icons.Default.MusicNote, "Music & Now Playing",
+        "music", Icons.Default.MusicNote, tr(R.string.music_now_playing, "Music & Now Playing"),
         tr(R.string.everything_on_your_phone_plus_youtube, "Everything on your phone plus YouTube Music, with lyrics, equalizer and a sleep timer."),
         listOf(
             tr(R.string.open_music_and_tap_any_song, "Open Music and tap any song. The music bar appears above the dock — tap it for Now Playing."),
@@ -408,7 +408,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         tip = tr(R.string.the_music_fades_out_gently_over, "The music fades out gently over the last 20 seconds of a sleep timer."),
     ) { Flow("Pick a song" to Icons.Default.MusicNote, "Music bar" to Icons.Default.PlayArrow, "Lyrics · EQ" to Icons.Default.Lyrics, "Sleep timer" to Icons.Default.Bedtime) },
     GuideChapter(
-        "player", Icons.Default.TouchApp, "Video player gestures",
+        "player", Icons.Default.TouchApp, tr(R.string.video_player_gestures, "Video player gestures"),
         tr(R.string.the_player_is_controlled_with_simple, "The player is controlled with simple swipes on the picture."),
         listOf(
             tr(R.string.swipe_up_or_down_on_the, "Swipe up or down on the left side for brightness, on the right side for volume."),
@@ -417,7 +417,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         ),
     ) { GestureDiagram() },
     GuideChapter(
-        "floating", Icons.Default.SmartDisplay, "Floating player & picture-in-picture",
+        "floating", Icons.Default.SmartDisplay, tr(R.string.floating_player_picture_in_picture, "Floating player & picture-in-picture"),
         tr(R.string.keep_watching_while_you_browse_just, "Keep watching while you browse — just like YouTube."),
         listOf(
             tr(R.string.press_back_while_a_video_plays, "Press Back while a video plays: it pops out into picture-in-picture."),
@@ -428,7 +428,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         tip = tr(R.string.settings_video_player_back_button_lets, "Settings → Video Player → Back button lets you choose picture-in-picture, floating player or close."),
     ) { FloatingDiagram() },
     GuideChapter(
-        "watch", Icons.Default.PlayArrow, "Watch page: the moon dial",
+        "watch", Icons.Default.PlayArrow, tr(R.string.watch_page_the_moon_dial, "Watch page: the moon dial"),
         tr(R.string.under_every_yumix_youtube_and_live, "Under every Yumix, YouTube and Live TV player sits Yumeiro's moon dial and source card."),
         listOf(
             tr(R.string.dim_veils_everything_except_the_player, "Dim veils everything except the player; tap anywhere to brighten again."),
@@ -439,7 +439,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         ),
     ) { Flow("Moon dial" to Icons.Default.Tune, "Source card" to Icons.Default.LiveTv, "Episode board" to Icons.Default.PlayArrow) },
     GuideChapter(
-        "hues", Icons.Default.Extension, "Yumix (extensions)",
+        "hues", Icons.Default.Extension, tr(R.string.yumix_extensions, "Yumix (extensions)"),
         tr(R.string.yumix_extensions_are_cloudstream_compatible_exte, "Yumix extensions are CloudStream-compatible extensions that add online catalogues for anime, movies and shows."),
         listOf(
             tr(R.string.open_the_yumix_store_from_home, "Open the Yumix store from Home → Explore, add a repository link, then install the extensions you want."),
@@ -449,7 +449,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         tip = tr(R.string.only_install_extensions_for_content_you, "Only install extensions for content you have the right to watch."),
     ) { Flow("Add repo" to Icons.Default.Link, "Install extension" to Icons.Default.Extension, "Pick title" to Icons.Default.Search, "Watch" to Icons.Default.PlayArrow) },
     GuideChapter(
-        "stream", Icons.Default.LiveTv, "Live TV: links & IPTV",
+        "stream", Icons.Default.LiveTv, tr(R.string.live_tv_links_iptv, "Live TV: links & IPTV"),
         tr(R.string.paste_any_video_link_or_iptv, "Paste any video link or IPTV playlist. Yumeiro inspects it and plays it in a watch page with the channel list below."),
         listOf(
             "Open Videos → Live TV, paste a link (or open an .m3u file / pick one in the playlist market) and tap Play.",
@@ -459,7 +459,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         tip = tr(R.string.still_access_denied_refresh_the_playlist, "Still \"Access denied\"? Refresh the playlist (tokens expire) or add the site's Referer / Cookie under Headers & DRM."),
     ) { Flow("Paste link" to Icons.Default.Link, "Check & fix headers" to Icons.Default.AutoAwesome, "Watch page" to Icons.Default.LiveTv) },
     GuideChapter(
-        "youtube", Icons.Default.SmartDisplay, "YouTube & YouTube Music",
+        "youtube", Icons.Default.SmartDisplay, tr(R.string.youtube_youtube_music, "YouTube & YouTube Music"),
         tr(R.string.no_account_needed_search_trending_live, "No account needed. Search, trending, live and music with background play."),
         listOf(
             tr(R.string.open_videos_youtube_or_music_youtube, "Open Videos → YouTube, or Music → YouTube Music."),
@@ -468,7 +468,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         ),
     ) { Flow("Search" to Icons.Default.Search, "Watch page" to Icons.Default.SmartDisplay, "Up next" to Icons.Default.PlayArrow) },
     GuideChapter(
-        "errors", Icons.Default.Shield, "When something goes wrong",
+        "errors", Icons.Default.Shield, tr(R.string.when_something_goes_wrong, "When something goes wrong"),
         tr(R.string.every_error_shows_what_happened_and, "Every error shows what happened and a short \"Try this\" list with the fixes that usually work."),
         listOf(
             tr(R.string.read_the_try_this_tips_on, "Read the Try this tips on the error card and tap Retry."),
@@ -478,7 +478,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         tip = tr(R.string.yumeiro_never_bypasses_region_locks_or, "Yumeiro never bypasses region locks or logins — some content can only be played in its own app."),
     ) { Flow("Error" to Icons.Default.Shield, "Try this tips" to Icons.Outlined.Lightbulb, "Retry" to Icons.Default.PlayArrow) },
     GuideChapter(
-        "updates", Icons.Default.SystemUpdate, "Updates",
+        "updates", Icons.Default.SystemUpdate, tr(R.string.updates, "Updates"),
         tr(R.string.yumeiro_updates_itself_from_github_releases, "Yumeiro updates itself from GitHub Releases. Every update is checked against the official signature."),
         listOf(
             tr(R.string.when_an_update_is_ready_youll, "When an update is ready you'll see a card — tap Update and confirm the install."),

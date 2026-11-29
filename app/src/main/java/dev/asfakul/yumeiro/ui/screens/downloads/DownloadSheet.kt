@@ -101,7 +101,7 @@ object DownloadSheet {
         else -> tr(R.string.stays_until_you_delete_it_pick, "Stays until you delete it. Pick a timer to clean it up by itself.")
     }
 
-    fun startLabel(count: Int): String = if (count > 1) "Download $count" else "Download"
+    fun startLabel(count: Int): String = if (count > 1) tr(R.string.download_2, "Download %1\$s", count) else "Download"
 
     /** OWN-18: how long the popup waits for a size before saying it is not known. */
     const val PROBE_MS = 8_000L
@@ -242,7 +242,7 @@ internal fun DownloadSheetContent(
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp).testTag("download_timer"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     DownloadSettings.AUTO_DELETE_CHOICES.forEach { d ->
                         FilterChip(selected = d == days, onClick = { DownloadSettings.setAutoDeleteDays(context, d) },
-                            label = { Text(if (d == 0) "Never" else DownloadSettings.autoDeleteLabel(d), fontSize = 12.sp) },
+                            label = { Text(if (d == 0) tr(R.string.never, "Never") else DownloadSettings.autoDeleteLabel(d), fontSize = 12.sp) },
                             modifier = Modifier.testTag("download_timer_$d"))
                     }
                 }
@@ -250,7 +250,7 @@ internal fun DownloadSheetContent(
 
             // 3. Quality / audio / subtitles.
             Spacer(Modifier.height(12.dp))
-            if (offer != null && offer.heights.size > 1) TrackChips("Quality", "download_track_quality", listOf(0 to "Best") + offer.heights.map { it to "${it}p" }, height, onHeight)
+            if (offer != null && offer.heights.size > 1) TrackChips(tr(R.string.quality, "Quality"), "download_track_quality", listOf(0 to tr(R.string.best, "Best")) + offer.heights.map { it to "${it}p" }, height, onHeight)
             else if (pickQuality) QualityPicker(height, onHeight)
             if (offer != null) TrackPicker(offer, audio, onAudio, subs, onSubs)
 

@@ -105,7 +105,7 @@ fun TasteRateButton(ref: TasteSignals.Ref?, modifier: Modifier = Modifier) {
     var open by remember(ref.key) { mutableStateOf(false) }
     LaunchedEffect(ref.key, version) { current = withContext(Dispatchers.IO) { TasteSignals.get(context, ref.key)?.feedback } }
     FilterPill(
-        label = current?.label ?: "Rate", selected = current != null, icon = current?.icon() ?: Icons.Default.ThumbUp,
+        label = current?.label ?: tr(R.string.rate, "Rate"), selected = current != null, icon = current?.icon() ?: Icons.Default.ThumbUp,
         testTag = "taste_rate_button", modifier = modifier, onClick = { open = true },
     )
     if (open) TasteFeedbackSheet(ref, title = null) { open = false }

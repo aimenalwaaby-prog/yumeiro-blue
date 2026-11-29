@@ -544,14 +544,14 @@ fun MTPlayerApp(
     val isSubpage = isSettings || isEqualizer || isSubRoute(currentRoute)
 
     val topBarTitle = when (currentRoute) {
-        Screen.Home.route -> "Yumeiro"
-        Screen.Music.route -> "Music"
-        Screen.Videos.route -> "Videos"
-        Screen.Library.route -> "Library"
-        Screen.Stream.route -> "Stream"
-        Screen.Settings.route -> "Settings"
-        Screen.Equalizer.route -> "Equalizer"
-        else -> "Yumeiro"
+        Screen.Home.route -> tr(R.string.app_name, "Yumeiro")
+        Screen.Music.route -> tr(R.string.music, "Music")
+        Screen.Videos.route -> tr(R.string.videos, "Videos")
+        Screen.Library.route -> tr(R.string.library, "Library")
+        Screen.Stream.route -> tr(R.string.stream, "Stream")
+        Screen.Settings.route -> tr(R.string.settings, "Settings")
+        Screen.Equalizer.route -> tr(R.string.equalizer, "Equalizer")
+        else -> tr(R.string.app_name, "Yumeiro")
     }
 
     // Typeahead for the top-bar search: recent searches plus matching songs, artists, albums and videos.
@@ -617,8 +617,8 @@ fun MTPlayerApp(
                         // Home keeps the signature mark; Music and Videos show their source as the title.
                         title = when (tabRoute) {
                             Screen.Home.route -> greetingForNow()
-                            Screen.Music.route -> "Music"
-                            Screen.Videos.route -> "Videos"
+                            Screen.Music.route -> tr(R.string.music, "Music")
+                            Screen.Videos.route -> tr(R.string.videos, "Videos")
                             else -> topBarTitle
                         },
                         sourceLabel = when (tabRoute) {
@@ -1067,7 +1067,7 @@ fun MTPlayerApp(
                                     when (videoSource) {
                                         dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE -> tr(R.string.live_tv, "Live TV")
                                         dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE -> "YouTube"
-                                        else -> "Yumix"
+                                        else -> tr(R.string.yumix, "Yumix")
                                     },
                                     tag = "offline_notice_videos",
                                 )
@@ -1545,7 +1545,7 @@ fun MTPlayerApp(
                     page(subPad, Screen.ReadingLibrary.route) {
                         OpaquePage {
                             Column(Modifier.fillMaxSize()) {
-                                dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar("Reading", onBack = popSub)
+                                dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar(tr(R.string.reading, "Reading"), onBack = popSub)
                                 dev.asfakul.yumeiro.ui.screens.library.ReadingLibraryContent(
                                     onBrowse = { navigateSub(Screen.Manga.route) },
                                     onOpenTitle = { navigateSub(Screen.MangaTitle.route(it.providerId, it.url, it.title, it.cover)) },

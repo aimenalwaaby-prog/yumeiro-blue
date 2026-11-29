@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -119,7 +121,7 @@ fun KanjiMark(text: String, modifier: Modifier = Modifier, size: TextUnit = 64.s
 
 /** Hanko (判子) seal: a small vermilion stamp for new things ("新"). */
 @Composable
-fun Hanko(text: String = "新", modifier: Modifier = Modifier, contentDescription: String = "New") {
+fun Hanko(text: String = "新", modifier: Modifier = Modifier, contentDescription: String = tr(R.string.new_2, "New")) {
     Box(
         modifier.size(22.dp).rotate(-8f).clip(yuRound(5)).background(HankoRed)
             .semantics { this.contentDescription = contentDescription },

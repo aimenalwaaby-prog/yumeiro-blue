@@ -115,7 +115,7 @@ internal fun TitleDownloadButton(d: OnlineDetail, version: String, ordered: List
         Icon(if (saved > 0 && active == 0) Icons.Default.DownloadDone else Icons.Default.Download, null, tint = if (saved > 0) SpotifyGreen else TextPrimary)
         Spacer(Modifier.width(6.dp))
         Text(
-            when { active > 0 -> "Downloading $active"; saved > 0 -> "$saved saved"; else -> "Download" },
+            when { active > 0 -> tr(R.string.downloading, "Downloading %1\$s", active); saved > 0 -> "$saved saved"; else -> "Download" },
             color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1,
         )
     }

@@ -251,11 +251,11 @@ private fun rememberStatuses(): Map<Category, Status> {
         buildMap {
             put(Category.NOTIFICATIONS, if (notif) Status("On", true) else Status("Off", false))
             put(Category.BACKGROUND, if (battery) Status("Unrestricted", true) else Status("Optimised", false))
-            put(Category.NETWORK, Status(if (dns.usesAlternative) dns.provider.label else if (dns.auto) "Auto" else "System", if (dns.auto || dns.usesAlternative) true else null))
+            put(Category.NETWORK, Status(if (dns.usesAlternative) dns.provider.label else if (dns.auto) "Auto" else tr(R.string.system, "System"), if (dns.auto || dns.usesAlternative) true else null))
             if (linked > 0) put(Category.TRACKING, Status("$linked linked", true))
             dev.asfakul.yumeiro.intel.ai.AiSettings.get(context).takeIf { it.ready }?.preset?.let { put(Category.AI, Status(it.label.substringBefore(" ("), true)) }
             if (yt.signedIn) put(Category.YOUTUBE, Status("Signed in", true))
-            listOfNotNull(if (lock) "Locked" else null, if (incognito) "Incognito" else null).takeIf { it.isNotEmpty() }
+            listOfNotNull(if (lock) tr(R.string.locked, "Locked") else null, if (incognito) tr(R.string.incognito, "Incognito") else null).takeIf { it.isNotEmpty() }
                 ?.let { put(Category.PRIVACY, Status(it.joinToString(" · "), true)) }
         }
     }
@@ -344,7 +344,7 @@ private fun SettingsHero() {
             YumeiroMark(Modifier.size(40.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(dev.asfakul.yumeiro.ui.components.kanaOverline("設定", "Settings"), style = dev.asfakul.yumeiro.ui.theme.OverlineStyle, maxLines = 1)
+                Text(dev.asfakul.yumeiro.ui.components.kanaOverline("設定", tr(R.string.settings, "Settings")), style = dev.asfakul.yumeiro.ui.theme.OverlineStyle, maxLines = 1)
                 Text(stringResource(R.string.make_yumeiro_yours), color = TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             }
         }
@@ -468,7 +468,7 @@ private fun HealthStrip(statuses: Map<Category, Status>, onOpen: (Category) -> U
             ) {
                 Icon(look.icon, null, tint = if (warn) warnColor else look.tint.legibleOnTheme(), modifier = Modifier.size(20.dp))
                 Spacer(Modifier.height(6.dp))
-                Text(when (c) { Category.BACKGROUND -> "Battery"; else -> c.title }, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
+                Text(when (c) { Category.BACKGROUND -> tr(R.string.battery, "Battery"); else -> c.title }, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
                 Text(s?.text ?: "—", color = if (warn) warnColor else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }

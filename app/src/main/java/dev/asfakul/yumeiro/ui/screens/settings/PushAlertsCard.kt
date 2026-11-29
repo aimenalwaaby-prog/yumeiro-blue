@@ -104,12 +104,12 @@ fun PushAlertsCard() {
                     append(if (st.lastWakeAt > 0) DateUtils.getRelativeTimeSpanString(st.lastWakeAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS) else "not yet")
                 } to true
             }
-            SettingsActionRow("Status", status, "push_status", status = if (ok == true) "On" else if (ok == false) "Check" else "Setting up", ok = ok) {
+            SettingsActionRow(tr(R.string.bs9_status, "Status"), status, "push_status", status = if (ok == true) "On" else if (ok == false) tr(R.string.check, "Check") else tr(R.string.setting_up, "Setting up"), ok = ok) {
                 distributors = PushWake.distributors(context)
                 if (distributors.size > 1) pick = true else PushWake.refillIfDue(context)
             }
             SettingsDivider()
-            SettingsActionRow(tr(R.string.send_test, "Send test"), if (testing) "Sending…" else tr(R.string.sends_one_wake_up_through_the, "Sends one wake-up through the push server. The last wake-up time updates within seconds"), "push_test") {
+            SettingsActionRow(tr(R.string.send_test, "Send test"), if (testing) tr(R.string.sending, "Sending…") else tr(R.string.sends_one_wake_up_through_the, "Sends one wake-up through the push server. The last wake-up time updates within seconds"), "push_test") {
                 if (testing) return@SettingsActionRow
                 testing = true
                 scope.launch {

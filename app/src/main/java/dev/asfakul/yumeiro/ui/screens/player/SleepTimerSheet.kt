@@ -75,7 +75,7 @@ fun SleepTimerSheet(
     onCancel: () -> Unit,
     onDismiss: () -> Unit,
     /** R17: the video player uses the same sheet ("Video", "End of this video"). */
-    subject: String = "Music",
+    subject: String = tr(R.string.music, "Music"),
     endLabel: String = tr(R.string.end_of_song, "End of song"),
     endIcon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Default.MusicNote,
 ) {

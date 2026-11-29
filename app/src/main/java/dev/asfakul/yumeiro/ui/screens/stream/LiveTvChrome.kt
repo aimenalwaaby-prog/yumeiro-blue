@@ -134,7 +134,7 @@ internal fun LiveCategoryBar(
     tag: String = "live_categories", prefix: String = "live_cat_", onPick: (String?) -> Unit,
 ) {
     LazyRow(Modifier.fillMaxWidth().testTag(tag), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item("all") { LiveChip("All · $total", selected == null, "${prefix}all") { onPick(null) } }
+        item("all") { LiveChip(tr(R.string.all_2, "All · %1\$s", total), selected == null, "${prefix}all") { onPick(null) } }
         items(categories, key = { "c_" + it.name }) { c ->
             LiveChip("${c.name} · ${c.count}", selected.equals(c.name, ignoreCase = true), "$prefix${c.name}") { onPick(if (selected.equals(c.name, ignoreCase = true)) null else c.name) }
         }
@@ -321,7 +321,7 @@ internal fun LiveCountrySheet(
             androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = 560.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp)) {
                 if (query.isBlank()) item("any") { LiveCountryRow(null, tr(R.string.every_country, "Every country"), tr(R.string.all_channels, "All %1\$s channels", total), selected == null) { onPick(null) } }
                 if (recentRows.isNotEmpty()) {
-                    item("h_recent") { LiveSheetHead("Recent") }
+                    item("h_recent") { LiveSheetHead(tr(R.string.recent, "Recent")) }
                     items(recentRows, key = { "r_" + it.key }) { c -> LiveCountryRow(c, c.label, "${c.count} channels", selected.equals(c.key, ignoreCase = true), tagPrefix = "live_country_recent") { onPick(c) } }
                     item("h_all") { LiveSheetHead(tr(R.string.all_countries, "All countries")) }
                 }

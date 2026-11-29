@@ -502,20 +502,20 @@ private fun VideoPlayerMoreMenu(
             overflow.forEach { c ->
                 when (c) {
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.QUALITY ->
-                        item("Quality", "video_quality_btn_menu", Icons.Default.HighQuality, qualityLabel, onQualityClick)
+                        item(tr(R.string.quality, "Quality"), "video_quality_btn_menu", Icons.Default.HighQuality, qualityLabel, onQualityClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.AUDIO ->
                         item(tr(R.string.audio_tracks, "Audio tracks"), "video_audio_track_btn_menu", Icons.Default.Audiotrack, onClick = onAudioTrackClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.SUBTITLES -> {
                         item(if (captionsOn) tr(R.string.turn_captions_off, "Turn captions off") else tr(R.string.turn_captions_on, "Turn captions on"), "video_cc_btn_menu",
                             if (captionsOn) Icons.Default.ClosedCaptionDisabled else Icons.Default.ClosedCaption, onClick = onCaptionsToggle)
-                        item("Subtitles", "video_subtitle_btn_menu", Icons.Default.Subtitles, onClick = onSubtitleClick)
+                        item(tr(R.string.subtitles, "Subtitles"), "video_subtitle_btn_menu", Icons.Default.Subtitles, onClick = onSubtitleClick)
                     }
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.SPEED ->
-                        item("Speed", "video_speed_btn_menu", Icons.Default.Speed, "${currentSpeed}x", onSpeedClick)
+                        item(tr(R.string.speed, "Speed"), "video_speed_btn_menu", Icons.Default.Speed, "${currentSpeed}x", onSpeedClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.ASPECT ->
                         item(tr(R.string.aspect_ratio, "Aspect ratio"), "video_aspect_ratio_btn_menu", Icons.Default.AspectRatio, onClick = onAspectRatioClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.PIP ->
-                        item("Picture-in-picture", "video_pip_btn_menu", Icons.Default.PictureInPicture, onClick = onPipClick)
+                        item(tr(R.string.picture_in_picture_2, "Picture-in-picture"), "video_pip_btn_menu", Icons.Default.PictureInPicture, onClick = onPipClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.INFO ->
                         item(tr(R.string.video_details, "Video details"), "video_info_btn_menu", androidx.compose.material.icons.Icons.Outlined.Movie, onClick = onInfoClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.LOCK ->
@@ -530,7 +530,7 @@ private fun VideoPlayerMoreMenu(
             if (rotationDegrees != 0) item(tr(R.string.reset_rotation_2, "Reset rotation"), "video_rotate_reset_menu", Icons.Default.Rotate90DegreesCw, "${rotationDegrees}°", onRotateReset)
             if (overflow.isNotEmpty() || rotationDegrees != 0) HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
             item(tr(R.string.sleep_timer, "Sleep timer"), "video_sleep_timer_menu", Icons.Default.Bedtime, sleepLabel, onSleepTimerClick)
-            if (enhanceLabel != null) item("Anime4K", "video_anime4k_menu", androidx.compose.material.icons.Icons.Default.AutoFixHigh, enhanceLabel, onEnhanceClick)
+            if (enhanceLabel != null) item(tr(R.string.anime4k, "Anime4K"), "video_anime4k_menu", androidx.compose.material.icons.Icons.Default.AutoFixHigh, enhanceLabel, onEnhanceClick)
         }
     }
 }
@@ -582,9 +582,9 @@ fun VideoPlayerCenterControls(
                     else -> Icons.Default.PlayArrow
                 },
                 contentDescription = when {
-                    isEnded -> "Replay"
-                    isPlaying -> "Pause"
-                    else -> "Play"
+                    isEnded -> tr(R.string.replay, "Replay")
+                    isPlaying -> tr(R.string.pause, "Pause")
+                    else -> tr(R.string.play, "Play")
                 },
                 tint = Color(0xFF1C1636),
                 modifier = Modifier.size(if (compact) 28.dp else 38.dp)

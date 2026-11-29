@@ -126,7 +126,7 @@ internal fun CrashReportsCard() {
                 SelectionContainer {
                     Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()).testTag("crash_text")) {
                         Row(Modifier.horizontalScroll(rememberScrollState())) {
-                            Text(text ?: "Loading…", color = TextPrimary, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 14.sp)
+                            Text(text ?: tr(R.string.loading_2, "Loading…"), color = TextPrimary, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 14.sp)
                         }
                     }
                 }

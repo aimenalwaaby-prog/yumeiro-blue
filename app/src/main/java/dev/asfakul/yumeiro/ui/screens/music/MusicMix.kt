@@ -172,7 +172,7 @@ fun MusicMixScreen(
             MixHeader(tr(R.string.youtube_music, "YouTube Music"), when {
                 !online -> "Offline: connect to search online"
                 query.trim().length < 2 -> tr(R.string.type_a_little_more, "Type a little more")
-                onlineBusy -> "Searching…"
+                onlineBusy -> tr(R.string.searching_2, "Searching…")
                 onlineHits.isEmpty() -> tr(R.string.no_songs_found, "No songs found")
                 else -> "${onlineHits.size} songs"
             })
@@ -234,20 +234,20 @@ fun MusicMixScreen(
             }
         }
         if (woven.isNotEmpty()) {
-            item("up_next_head") { MixHeader("Up next in your mix", "Yours and online, woven together") }
+            item("up_next_head") { MixHeader("Up next in your mix", tr(R.string.yours_and_online_woven_together, "Yours and online, woven together")) }
             itemsIndexed(woven.take(12), key = { i, e -> "w$i" + e.key }) { i, e -> MixRow(e, e.key == currentTrackId) { playAt(i) } }
         }
-        if (quick.isNotEmpty()) item("quick") { OnlineShelf("Quick picks", "From YouTube Music", quick.take(16), onOpenOnline, onPlayOnline) }
+        if (quick.isNotEmpty()) item("quick") { OnlineShelf("Quick picks", tr(R.string.from_youtube_music_2, "From YouTube Music"), quick.take(16), onOpenOnline, onPlayOnline) }
         because.forEach { (artist, songs) -> item("because_$artist") { OnlineShelf(tr(R.string.because_you_play, "Because you play %1\$s", artist), tr(R.string.on_youtube_music, "On YouTube Music"), songs, null, onPlayOnline) } }
         if (loading && online && quick.isEmpty()) item("loading") {
             Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 repeat(3) { dev.asfakul.yumeiro.ui.components.SkeletonBlock(128.dp, 128.dp, shape = yuRound(14)) }
             }
         }
-        if (mostPlayed.isNotEmpty()) item("most") { TrackShelf("Most played", "On this phone", mostPlayed.take(12), currentTrackId, onPlayTrack) }
-        if (onlineSongs.isNotEmpty()) item("online") { OnlineShelf("Played online", "Your YouTube Music history", onlineSongs.take(16), onOpenOnline, onPlayOnline) }
-        if (recentlyPlayed.isNotEmpty()) item("recent") { TrackShelf("Played recently", "Device and online", recentlyPlayed.take(12), currentTrackId, onPlayTrack) }
-        if (fresh.isNotEmpty()) item("fresh") { TrackShelf("New on this phone", "Newest files first", fresh, currentTrackId, onPlayTrack) }
+        if (mostPlayed.isNotEmpty()) item("most") { TrackShelf("Most played", tr(R.string.on_this_phone, "On this phone"), mostPlayed.take(12), currentTrackId, onPlayTrack) }
+        if (onlineSongs.isNotEmpty()) item("online") { OnlineShelf("Played online", tr(R.string.your_youtube_music_history, "Your YouTube Music history"), onlineSongs.take(16), onOpenOnline, onPlayOnline) }
+        if (recentlyPlayed.isNotEmpty()) item("recent") { TrackShelf("Played recently", tr(R.string.device_and_online, "Device and online"), recentlyPlayed.take(12), currentTrackId, onPlayTrack) }
+        if (fresh.isNotEmpty()) item("fresh") { TrackShelf("New on this phone", tr(R.string.newest_files_first, "Newest files first"), fresh, currentTrackId, onPlayTrack) }
     }
     androidx.compose.animation.AnimatedVisibility(
         visible = searching,
@@ -315,7 +315,7 @@ private fun MixRow(e: MixEntry, current: Boolean, onClick: () -> Unit) {
         }
         val online = e is MixEntry.Online
         Text(
-            if (online) "Online" else "Device",
+            if (online) tr(R.string.online, "Online") else tr(R.string.device, "Device"),
             color = if (online) p.accent else p.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.clip(RoundedCornerShape(50)).background((if (online) p.accent else p.textPrimary).copy(alpha = 0.10f)).padding(horizontal = 8.dp, vertical = 3.dp),
         )
@@ -363,7 +363,7 @@ private fun MixHeader(title: String, subtitle: String, onMore: (() -> Unit)? = n
     dev.asfakul.yumeiro.ui.components.YuSection(
         kana = kana, label = subtitle, title = title,
         modifier = Modifier.padding(start = 16.dp, end = 8.dp), top = 20.dp,
-        action = if (onMore != null) "Open" else null, onAction = onMore,
+        action = if (onMore != null) tr(R.string.widget_open, "Open") else null, onAction = onMore,
     )
 }
 

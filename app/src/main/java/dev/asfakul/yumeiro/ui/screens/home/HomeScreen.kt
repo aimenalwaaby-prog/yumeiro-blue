@@ -403,14 +403,14 @@ fun HomeScreen(
 
     val features = remember(stats.audioCount, stats.videoCount, huesCount, yumixSources, activeDownloads, mangaCount) {
         listOf(
-            Feature("quick_card_hues", "Yumix", yumixTileLabel(huesCount, yumixSources), dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "彩", SpaceHues.Kobai, onOpenHues),
-            Feature("quick_card_youtube", "YouTube", "Videos", Icons.Default.SmartDisplay, "映", SpaceHues.Shu, onOpenYouTube),
-            Feature("quick_card_ytmusic", "YT Music", "Songs", Icons.Default.Album, "歌", SpaceHues.Fuji, onOpenYouTubeMusic),
-            Feature("quick_card_store", "Extensions", if (huesCount > 0) "$huesCount on" else "Get some", Icons.Default.Extension, "拡", SpaceHues.Yamabuki, onOpenHueStore),
-            Feature("quick_card_manga", "Manga", if (mangaCount > 0) "$mangaCount sources" else "Add sources", Icons.AutoMirrored.Filled.MenuBook, "読", SpaceHues.Wakatake, onOpenManga),
+            Feature("quick_card_hues", tr(R.string.yumix, "Yumix"), yumixTileLabel(huesCount, yumixSources), dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "彩", SpaceHues.Kobai, onOpenHues),
+            Feature("quick_card_youtube", tr(R.string.youtube, "YouTube"), tr(R.string.videos, "Videos"), Icons.Default.SmartDisplay, "映", SpaceHues.Shu, onOpenYouTube),
+            Feature("quick_card_ytmusic", tr(R.string.yt_music, "YT Music"), tr(R.string.songs_3, "Songs"), Icons.Default.Album, "歌", SpaceHues.Fuji, onOpenYouTubeMusic),
+            Feature("quick_card_store", tr(R.string.extensions, "Extensions"), if (huesCount > 0) "$huesCount on" else tr(R.string.get_some, "Get some"), Icons.Default.Extension, "拡", SpaceHues.Yamabuki, onOpenHueStore),
+            Feature("quick_card_manga", tr(R.string.manga, "Manga"), if (mangaCount > 0) "$mangaCount sources" else tr(R.string.add_sources, "Add sources"), Icons.AutoMirrored.Filled.MenuBook, "読", SpaceHues.Wakatake, onOpenManga),
             Feature("quick_card_live", tr(R.string.live_tv, "Live TV"), tr(R.string.iptv_links, "IPTV · links"), Icons.Default.LiveTv, "生", SpaceHues.Sora, onOpenLive),
-            Feature("quick_card_sources", "Sources", "All sources", Icons.Default.Hub, "源", SpaceHues.Ai, onOpenSources),
-            Feature("quick_card_downloads", "Downloads", if (activeDownloads > 0) "$activeDownloads active" else "Offline", Icons.Default.DownloadForOffline, "保", SpaceHues.Seiji, onOpenDownloads,
+            Feature("quick_card_sources", tr(R.string.as_sources, "Sources"), tr(R.string.nx_all_sources, "All sources"), Icons.Default.Hub, "源", SpaceHues.Ai, onOpenSources),
+            Feature("quick_card_downloads", tr(R.string.downloads, "Downloads"), if (activeDownloads > 0) "$activeDownloads active" else tr(R.string.offline, "Offline"), Icons.Default.DownloadForOffline, "保", SpaceHues.Seiji, onOpenDownloads,
                 badge = activeDownloads.takeIf { it > 0 }?.toString()),
         )
     }
@@ -424,39 +424,39 @@ fun HomeScreen(
         listOfNotNull(
             // B21: the assistant space (works per profile; explains setup when there is no key).
             Feature("quick_card_assistant", tr(R.string.yumeiro_ai, "Yumeiro AI"), tr(R.string.ask_whats_next, "Ask what's next"), Icons.Default.AutoAwesome, "知", SpaceHues.Fuji, onClick = { onOpenShortcut(HomeShortcut.ASSISTANT) }),
-            if (newer) Feature("quick_card_telegram", "Telegram", "Public channels", Icons.AutoMirrored.Filled.Send, "電", SpaceHues.Sora, onClick = { onOpenShortcut(HomeShortcut.TELEGRAM) }) else null,
-            if (newer) Feature("quick_card_profiles", "Profiles", "Who's watching", Icons.Default.AccountCircle, "人", SpaceHues.Kobai, onClick = { onOpenShortcut(HomeShortcut.PROFILES) }) else null,
+            if (newer) Feature("quick_card_telegram", tr(R.string.telegram, "Telegram"), tr(R.string.public_channels, "Public channels"), Icons.AutoMirrored.Filled.Send, "電", SpaceHues.Sora, onClick = { onOpenShortcut(HomeShortcut.TELEGRAM) }) else null,
+            if (newer) Feature("quick_card_profiles", tr(R.string.profiles, "Profiles"), tr(R.string.whos_watching_2, "Who's watching"), Icons.Default.AccountCircle, "人", SpaceHues.Kobai, onClick = { onOpenShortcut(HomeShortcut.PROFILES) }) else null,
             if (newer && stats) Feature("quick_card_stats", tr(R.string.your_stats, "Your stats"), tr(R.string.streaks_totals, "Streaks · totals"), Icons.Default.Insights, "績", SpaceHues.Wakatake, onClick = { onOpenShortcut(HomeShortcut.STATS) }) else null,
             if (newer) Feature("quick_card_upcoming", tr(R.string.airing_soon, "Airing soon"), tr(R.string.new_episodes, "New episodes"), Icons.Default.CalendarMonth, "暦", SpaceHues.Shu, onClick = { onOpenShortcut(HomeShortcut.UPCOMING) }) else null,
-            if (newer) Feature("quick_card_reading", "Reading", "Manga you read", Icons.Default.AutoStories, "頁", SpaceHues.Yamabuki, onClick = { onOpenShortcut(HomeShortcut.READING) }) else null,
-            Feature("quick_card_novels", "Novels", "Web novels", Icons.Default.AutoStories, "文", SpaceHues.Fuji, onClick = { onOpenShortcut(HomeShortcut.NOVELS) }),
-            if (newer) Feature("quick_card_inbox", "Inbox", "News · messages", Icons.Default.Inbox, "便", SpaceHues.Seiji, onClick = { onOpenShortcut(HomeShortcut.INBOX) }) else null,
-            Feature("quick_card_search", "Search", "All sources", Icons.Default.Search, "探", SpaceHues.Sora, onClick = { onOpenShortcut(HomeShortcut.SEARCH) }),
+            if (newer) Feature("quick_card_reading", tr(R.string.reading, "Reading"), tr(R.string.manga_you_read, "Manga you read"), Icons.Default.AutoStories, "頁", SpaceHues.Yamabuki, onClick = { onOpenShortcut(HomeShortcut.READING) }) else null,
+            Feature("quick_card_novels", tr(R.string.novels, "Novels"), tr(R.string.web_novels, "Web novels"), Icons.Default.AutoStories, "文", SpaceHues.Fuji, onClick = { onOpenShortcut(HomeShortcut.NOVELS) }),
+            if (newer) Feature("quick_card_inbox", tr(R.string.inbox, "Inbox"), tr(R.string.news_messages, "News · messages"), Icons.Default.Inbox, "便", SpaceHues.Seiji, onClick = { onOpenShortcut(HomeShortcut.INBOX) }) else null,
+            Feature("quick_card_search", tr(R.string.search, "Search"), tr(R.string.nx_all_sources, "All sources"), Icons.Default.Search, "探", SpaceHues.Sora, onClick = { onOpenShortcut(HomeShortcut.SEARCH) }),
             Feature("quick_card_mylist", tr(R.string.my_list, "My List"), tr(R.string.saved_titles, "Saved titles"), Icons.Default.Bookmarks, "栞", SpaceHues.Kobai, onClick = { onOpenShortcut(HomeShortcut.MY_LIST) }),
-            Feature("quick_card_history", "History", "Keep watching", Icons.Default.History, "歴", SpaceHues.Fuji, onClick = { onOpenShortcut(HomeShortcut.HISTORY) }),
-            Feature("quick_card_market", "Market", "New extensions", Icons.Default.Storefront, "市", SpaceHues.Yamabuki, onClick = { onOpenShortcut(HomeShortcut.MARKET) }),
-            Feature("quick_card_websites", "Websites", "Saved sites", Icons.Default.Language, "網", SpaceHues.Ai, onClick = { onOpenShortcut(HomeShortcut.WEBSITES) }),
+            Feature("quick_card_history", tr(R.string.history, "History"), tr(R.string.keep_watching, "Keep watching"), Icons.Default.History, "歴", SpaceHues.Fuji, onClick = { onOpenShortcut(HomeShortcut.HISTORY) }),
+            Feature("quick_card_market", tr(R.string.market, "Market"), tr(R.string.new_extensions, "New extensions"), Icons.Default.Storefront, "市", SpaceHues.Yamabuki, onClick = { onOpenShortcut(HomeShortcut.MARKET) }),
+            Feature("quick_card_websites", tr(R.string.websites, "Websites"), tr(R.string.saved_sites, "Saved sites"), Icons.Default.Language, "網", SpaceHues.Ai, onClick = { onOpenShortcut(HomeShortcut.WEBSITES) }),
             Feature("quick_card_mix", tr(R.string.music_mix, "Music mix"), tr(R.string.songs_yt_music, "Songs + YT Music"), Icons.Default.Shuffle, "混", SpaceHues.Shu, onClick = { onOpenShortcut(HomeShortcut.MIX) }),
-            Feature("quick_card_equalizer", "Equalizer", "Sound presets", Icons.Default.Equalizer, "響", SpaceHues.Seiji, onClick = { onOpenShortcut(HomeShortcut.EQUALIZER) }),
+            Feature("quick_card_equalizer", tr(R.string.equalizer, "Equalizer"), tr(R.string.sound_presets, "Sound presets"), Icons.Default.Equalizer, "響", SpaceHues.Seiji, onClick = { onOpenShortcut(HomeShortcut.EQUALIZER) }),
             Feature("quick_card_health", tr(R.string.source_health, "Source health"), tr(R.string.what_works_now, "What works now"), Icons.Default.MonitorHeart, "診", SpaceHues.Wakatake, onClick = { onOpenShortcut(HomeShortcut.SOURCE_HEALTH) }),
-            Feature("quick_card_together", "Together", "Watch in sync", Icons.Default.Groups, "共", SpaceHues.Kobai, onClick = { onOpenShortcut(HomeShortcut.TOGETHER) }),
+            Feature("quick_card_together", tr(R.string.together, "Together"), tr(R.string.watch_in_sync, "Watch in sync"), Icons.Default.Groups, "共", SpaceHues.Kobai, onClick = { onOpenShortcut(HomeShortcut.TOGETHER) }),
         )
     }
     // On TV the rail already has Settings at the bottom: one Settings entry on the TV home, not two.
     val tvLayout = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
     val moreSettings = remember(tvLayout) {
         listOfNotNull(
-            Feature("quick_card_theme", "Theme", "Colours · look", Icons.Default.Palette, "色", SpaceHues.Fuji, onClick = { onOpenShortcut(HomeShortcut.THEME) }),
-            Feature("quick_card_dns", "DNS", "Smart DNS · unblock", Icons.Default.Dns, "護", SpaceHues.Ai, onClick = { onOpenShortcut(HomeShortcut.DNS) }),
-            Feature("quick_card_network", "Network", "VPN · blocked sites", Icons.Default.Wifi, "通", SpaceHues.Sora, onClick = { onOpenShortcut(HomeShortcut.NETWORK) }),
-            Feature("quick_card_tracking", "Tracking", "AniList · MAL", Icons.Default.TrackChanges, "記", SpaceHues.Shu, onClick = { onOpenShortcut(HomeShortcut.TRACKING) }),
-            Feature("quick_card_player", "Player", "PiP · captions", Icons.Default.PlayCircle, "奏", SpaceHues.Wakatake, onClick = { onOpenShortcut(HomeShortcut.PLAYER) }),
+            Feature("quick_card_theme", tr(R.string.theme, "Theme"), tr(R.string.colours_look, "Colours · look"), Icons.Default.Palette, "色", SpaceHues.Fuji, onClick = { onOpenShortcut(HomeShortcut.THEME) }),
+            Feature("quick_card_dns", "DNS", tr(R.string.smart_dns_unblock, "Smart DNS · unblock"), Icons.Default.Dns, "護", SpaceHues.Ai, onClick = { onOpenShortcut(HomeShortcut.DNS) }),
+            Feature("quick_card_network", tr(R.string.network, "Network"), tr(R.string.vpn_blocked_sites, "VPN · blocked sites"), Icons.Default.Wifi, "通", SpaceHues.Sora, onClick = { onOpenShortcut(HomeShortcut.NETWORK) }),
+            Feature("quick_card_tracking", tr(R.string.tracking, "Tracking"), tr(R.string.anilist_mal, "AniList · MAL"), Icons.Default.TrackChanges, "記", SpaceHues.Shu, onClick = { onOpenShortcut(HomeShortcut.TRACKING) }),
+            Feature("quick_card_player", tr(R.string.player, "Player"), tr(R.string.pip_captions, "PiP · captions"), Icons.Default.PlayCircle, "奏", SpaceHues.Wakatake, onClick = { onOpenShortcut(HomeShortcut.PLAYER) }),
             Feature("quick_card_navbar", tr(R.string.nav_bar, "Nav bar"), tr(R.string.tabs_shortcuts, "Tabs · shortcuts"), Icons.Default.SpaceDashboard, "道", SpaceHues.Yamabuki, onClick = { onOpenShortcut(HomeShortcut.NAV_BAR) }),
-            Feature("quick_card_alerts", "Alerts", "Notifications", Icons.Default.Notifications, "知", SpaceHues.Kobai, onClick = { onOpenShortcut(HomeShortcut.NOTIFICATIONS) }),
-            Feature("quick_card_privacy", "Privacy", "Lock · incognito", Icons.Default.Lock, "錠", SpaceHues.Seiji, onClick = { onOpenShortcut(HomeShortcut.PRIVACY) }),
-            Feature("quick_card_backup", "Backup", "Save · restore", Icons.Default.Backup, "蔵", SpaceHues.Ai, onClick = { onOpenShortcut(HomeShortcut.BACKUP) }),
+            Feature("quick_card_alerts", tr(R.string.alerts, "Alerts"), tr(R.string.notifications, "Notifications"), Icons.Default.Notifications, "知", SpaceHues.Kobai, onClick = { onOpenShortcut(HomeShortcut.NOTIFICATIONS) }),
+            Feature("quick_card_privacy", tr(R.string.privacy, "Privacy"), tr(R.string.lock_incognito, "Lock · incognito"), Icons.Default.Lock, "錠", SpaceHues.Seiji, onClick = { onOpenShortcut(HomeShortcut.PRIVACY) }),
+            Feature("quick_card_backup", tr(R.string.backup, "Backup"), tr(R.string.save_restore, "Save · restore"), Icons.Default.Backup, "蔵", SpaceHues.Ai, onClick = { onOpenShortcut(HomeShortcut.BACKUP) }),
             Feature("quick_card_yt_account", tr(R.string.yt_account, "YT account"), tr(R.string.optional_sign_in, "Optional sign-in"), Icons.Default.AccountCircle, "鍵", SpaceHues.Shu, onClick = { onOpenShortcut(HomeShortcut.YOUTUBE_ACCOUNT) }),
-            if (tvLayout) null else Feature("quick_card_settings", "Settings", "Every option", Icons.Default.Settings, "設", SpaceHues.Sora, onClick = { onOpenShortcut(HomeShortcut.SETTINGS) }),
+            if (tvLayout) null else Feature("quick_card_settings", tr(R.string.settings, "Settings"), tr(R.string.every_option, "Every option"), Icons.Default.Settings, "設", SpaceHues.Sora, onClick = { onOpenShortcut(HomeShortcut.SETTINGS) }),
         )
     }
     var spacesExpanded by rememberSaveable { mutableStateOf(false) }
@@ -501,7 +501,7 @@ fun HomeScreen(
             // ---- 空間 Spaces: every feature in one grid ---------------------------------------------
             if ("spaces" !in hidden) {
                 item(key = "spaces_header", contentType = "header") {
-                    YuSection("空間", "Spaces", "Everything in Yumeiro")
+                    YuSection("空間", tr(R.string.spaces, "Spaces"), tr(R.string.everything_in_yumeiro, "Everything in Yumeiro"))
                 }
                 // One item for the whole grid, so the tour's spotlight frames every tile (not just row 1).
                 item(key = "spaces_grid", contentType = "spaces_grid") {
@@ -563,7 +563,7 @@ fun HomeScreen(
 
             // ---- つづき Continue -----------------------------------------------------------------
             item(key = "continue_header", contentType = "header") {
-                YuSection("つづき", "Continue", "Jump back in")
+                YuSection("つづき", tr(R.string.label_continue, "Continue"), tr(R.string.jump_back_in, "Jump back in"))
             }
             item(key = "continue_row", contentType = "continue") {
                 val isCurrent = continueTrack != null && selectedTrack?.id == continueTrack.id
@@ -590,7 +590,7 @@ fun HomeScreen(
                         },
                         kanji = "音",
                         playIcon = if (isCurrent && isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        playLabel = if (isCurrent && isPlaying) "Pause" else if (continueTrack == null) "Open music" else "Play",
+                        playLabel = if (isCurrent && isPlaying) tr(R.string.pause, "Pause") else if (continueTrack == null) tr(R.string.open_music, "Open music") else tr(R.string.play, "Play"),
                         playTag = "home_continue_play", onPlay = playMusic,
                     ) {
                         if (continueTrack != null) TrackArtwork(artUri = continueTrack.albumArtUri, key = continueTrack.id, size = 400.dp, cornerRadius = 0.dp, contentDescription = continueTrack.album, modifier = Modifier.fillMaxSize())
@@ -605,7 +605,7 @@ fun HomeScreen(
                         onClick = resumeVideo?.onClick ?: onNavigateToVideos,
                         kanji = "映",
                         playIcon = if (resumeVideo == null) Icons.Default.VideoLibrary else Icons.Default.PlayArrow,
-                        playLabel = if (resumeVideo == null) "Open videos" else "Resume",
+                        playLabel = if (resumeVideo == null) tr(R.string.open_videos, "Open videos") else tr(R.string.widget_resume, "Resume"),
                         playTag = "home_continue_video_play", onPlay = resumeVideo?.onClick ?: onNavigateToVideos,
                     ) {
                         val v = resumeVideo
@@ -623,7 +623,7 @@ fun HomeScreen(
                 val latest = episodeCards.isEmpty() && arrivals.isNotEmpty()
                 item(key = "episodes_header", contentType = "header") {
                     YuSection(
-                        "新着", if (latest) "Latest from your extensions" else "New episodes",
+                        "新着", if (latest) tr(R.string.latest_from_your_extensions, "Latest from your extensions") else tr(R.string.new_episodes, "New episodes"),
                         when {
                             freshSeries > 0 -> tr(R.string.new_episodes_are_out, "New episodes are out")
                             episodeCards.isNotEmpty() -> tr(R.string.up_next_on_your_list, "Up next on your list")
@@ -645,7 +645,7 @@ fun HomeScreen(
                             LaunchedEffect(fresh.map { it.key }, feed.loading) { if (held.isEmpty() || !feed.loading) held = fresh }
                             val picks = held.ifEmpty { fresh }
                             val slides = remember(picks) {
-                                picks.map { HeroSlide(it.key, it.name, it.posterUrl, it.posterHeaders, "Latest", fresh = false, line = it.type, meta = it.api, cta = "Open") }
+                                picks.map { HeroSlide(it.key, it.name, it.posterUrl, it.posterHeaders, tr(R.string.latest, "Latest"), fresh = false, line = it.type, meta = it.api, cta = tr(R.string.widget_open, "Open")) }
                             }
                             HeroCarousel(slides, tag = "home_next_episodes") { i -> onOpenOnlineTitle(picks[i]) }
                             Text(
@@ -724,7 +724,7 @@ fun HomeScreen(
             // ---- 人気 Most played --------------------------------------------------------------------
             if ("most" !in hidden && played.isNotEmpty()) {
                 item(key = "most_header", contentType = "header") {
-                    YuSection("人気", "Most played", "Your top songs and videos", action = "See all", onAction = onNavigateToLibrary)
+                    YuSection("人気", tr(R.string.most_played, "Most played"), tr(R.string.your_top_songs_and_videos, "Your top songs and videos"), action = tr(R.string.see_all, "See all"), onAction = onNavigateToLibrary)
                 }
                 item(key = "most_row", contentType = "row") {
                     val songs = played.filterIsInstance<Played.Song>().map { it.track }
@@ -776,10 +776,10 @@ fun HomeScreen(
                 val online = channels.isNotEmpty()
                 item(key = "random_header", contentType = "header") {
                     YuSection(
-                        "乱", "Yumix random", if (online) "Endless picks, by extension" else "Shuffled from this phone",
+                        "乱", tr(R.string.yumix_random, "Yumix random"), if (online) tr(R.string.endless_picks_by_extension, "Endless picks, by extension") else tr(R.string.shuffled_from_this_phone, "Shuffled from this phone"),
                         modifier = Modifier.testTag("home_feed"),
                         trailing = {
-                            GlassPill("Shuffle", onClick = { shuffleSeed = System.nanoTime(); HomeMemory.seed = shuffleSeed }, leading = Icons.Default.Shuffle, tag = "home_feed_shuffle", clickLabel = "Shuffle")
+                            GlassPill(tr(R.string.shuffle, "Shuffle"), onClick = { shuffleSeed = System.nanoTime(); HomeMemory.seed = shuffleSeed }, leading = Icons.Default.Shuffle, tag = "home_feed_shuffle", clickLabel = tr(R.string.shuffle, "Shuffle"))
                         },
                     )
                 }
@@ -1059,7 +1059,7 @@ private fun SpacesMoreButton(expanded: Boolean, count: Int, preview: List<Featur
             .background(p.textPrimary.copy(alpha = if (p.isDark) 0.06f else 0.05f))
             .border(1.dp, p.textPrimary.copy(alpha = 0.08f), shape)
             .clickable(role = Role.Button, onClickLabel = if (expanded) tr(R.string.show_fewer_spaces, "Show fewer spaces") else tr(R.string.show_all_spaces, "Show all spaces"), onClick = onClick)
-            .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
+            .semantics { stateDescription = if (expanded) tr(R.string.expanded, "Expanded") else tr(R.string.collapsed, "Collapsed") }
             .padding(horizontal = 14.dp, vertical = 10.dp)
             .testTag("home_spaces_more")
             .tourTarget("home_spaces_more"),
@@ -1165,7 +1165,7 @@ private fun MoodSection(
 
     Column(Modifier.fillMaxWidth().testTag("home_moods")) {
         YuSection(
-            "気分", if (mood.key == hourMood.key) "Mood of the hour" else "Mood", mood.title,
+            "気分", if (mood.key == hourMood.key) tr(R.string.mood_of_the_hour, "Mood of the hour") else "Mood", mood.title,
         )
         // Mood card: the kanji and a one-line description.
         Row(
@@ -1192,7 +1192,7 @@ private fun MoodSection(
                 Icons.Default.Album,
                 if (failed) "Couldn't load ${mood.title}" else tr(R.string.tap_to_load_this_mood, "Tap to load this mood"),
                 if (failed) tr(R.string.check_your_connection_then_try_again, "Check your connection, then try again.") else tr(R.string.songs_and_videos_come_from_youtube, "Songs and videos come from YouTube."),
-                if (failed) "Try again" else "Load", onClick = { tick++ }, tag = "home_moods_retry",
+                if (failed) "Try again" else tr(R.string.load, "Load"), onClick = { tick++ }, tag = "home_moods_retry",
             )
             else -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 when {
@@ -1200,7 +1200,7 @@ private fun MoodSection(
                     list.isNotEmpty() -> LazyRow(horizontalArrangement = Arrangement.spacedBy(RowGap), modifier = Modifier.fillMaxWidth().testTag("home_mood_songs")) {
                         items(list, key = { "ms_" + it.id }) { yt -> YtCard(yt, square = true) { onPlay(yt, list) } }
                     }
-                    else -> HintRow(Icons.Default.Album, if (failed) "Songs didn't load" else "Load songs for this mood", "From YouTube Music.", if (failed) "Try again" else "Load", onClick = { tick++ }, tag = "home_moods_retry")
+                    else -> HintRow(Icons.Default.Album, if (failed) tr(R.string.songs_didnt_load, "Songs didn't load") else tr(R.string.load_songs_for_this_mood, "Load songs for this mood"), tr(R.string.from_youtube_music, "From YouTube Music."), if (failed) "Try again" else tr(R.string.load, "Load"), onClick = { tick++ }, tag = "home_moods_retry")
                 }
                 when {
                     vids == null -> YtRowSkeleton(square = false)
@@ -1320,7 +1320,7 @@ private fun SquareCard(
             Box(
                 Modifier.align(Alignment.BottomStart).padding(6.dp).size(22.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)),
                 contentAlignment = Alignment.Center,
-            ) { Icon(if (video) Icons.Default.PlayArrow else Icons.Default.MusicNote, if (video) "Video" else "Song", tint = Color.White, modifier = Modifier.size(14.dp)) }
+            ) { Icon(if (video) Icons.Default.PlayArrow else Icons.Default.MusicNote, if (video) tr(R.string.video, "Video") else tr(R.string.song, "Song"), tint = Color.White, modifier = Modifier.size(14.dp)) }
         }
         Spacer(Modifier.height(6.dp))
         Text(title, style = MaterialTheme.typography.titleSmall, color = if (highlight) p.accent else p.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)

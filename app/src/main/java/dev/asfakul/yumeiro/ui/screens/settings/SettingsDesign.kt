@@ -193,7 +193,7 @@ internal fun CategoryHero(icon: ImageVector, tint: Color, title: String, summary
 internal fun copyToClipboard(context: Context, label: String, value: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     cm.setPrimaryClip(ClipData.newPlainText(label, value))
-    AppMessages.success(context, "Copied")
+    AppMessages.success(context, tr(R.string.copied, "Copied"))
 }
 
 /**
@@ -301,7 +301,7 @@ private fun GuideStep(n: Int, s: SetupGuide.Step, context: Context) {
                         .padding(horizontal = 12.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(s.linkLabel ?: "Open", color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(s.linkLabel ?: tr(R.string.widget_open, "Open"), color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.width(6.dp))
                     Icon(Icons.AutoMirrored.Filled.OpenInNew, null, tint = SpotifyGreen, modifier = Modifier.size(13.dp))
                 }

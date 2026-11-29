@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -59,7 +60,7 @@ object YuLoaderSpec {
 fun YuLoader(
     modifier: Modifier = Modifier,
     size: Dp = 56.dp,
-    label: String = "Loading",
+    label: String = tr(R.string.loading, "Loading"),
     color: Color? = null,
 ) {
     val p = LocalMtPalette.current

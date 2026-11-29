@@ -248,7 +248,7 @@ private fun CodeStep(s: TgSession, st: TgAuthState.WaitCode) {
     Text(stringResource(R.string.code_sent_to, where, st.phone), color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.testTag("tg_code_where"))
     OutlinedTextField(
         value = code, onValueChange = { code = TgAuth.normalizeCode(it).take(12); s.clearError() }, singleLine = true,
-        label = { Text(if (st.length > 0) "${st.length}-digit code" else "Code") },
+        label = { Text(if (st.length > 0) "${st.length}-digit code" else tr(R.string.code, "Code")) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { scope.launch { s.submitCode(code) } }),
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp).semantics { contentType = ContentType.SmsOtpCode }.testTag("tg_code"),
@@ -398,7 +398,7 @@ private fun TelegramChatVideos(s: TgSession, library: TgLibrary, chat: TgChat, o
     Column(Modifier.fillMaxSize().testTag("tg_chat_videos")) {
         // B8: the chat's search sits behind the header's search icon too.
         TgSearchHeader(
-            title = chat.title.ifBlank { "Chat" }, subtitle = counts?.label()?.ifBlank { null } ?: "Videos and audio",
+            title = chat.title.ifBlank { tr(R.string.chat, "Chat") }, subtitle = counts?.label()?.ifBlank { null } ?: tr(R.string.videos_and_audio, "Videos and audio"),
             searching = searchOpen, onSearching = { searchOpen = it },
             query = input, onQuery = { input = it }, placeholder = tr(R.string.search_this_chat, "Search this chat"),
             onBack = onBack, onSubmit = { search(it) },
@@ -413,7 +413,7 @@ private fun TelegramChatVideos(s: TgSession, library: TgLibrary, chat: TgChat, o
             gridItems(videos, key = { it.messageId }) { v ->
                 val title = v.caption.lineSequence().firstOrNull()?.take(80)?.ifBlank { null } ?: v.name.ifBlank { chat.title }
                 TgVideoTile(
-                    v, title = v.caption.lineSequence().firstOrNull()?.ifBlank { null } ?: v.name.ifBlank { if (v.audio) "Audio" else "Video" },
+                    v, title = v.caption.lineSequence().firstOrNull()?.ifBlank { null } ?: v.name.ifBlank { if (v.audio) tr(R.string.audio, "Audio") else tr(R.string.video, "Video") },
                     thumb = { library.smallFile(v.thumbFileId) },
                     onPlay = { onPlay(StreamRequest(url = TgAccounts.streamUrl(s, v), title = title, format = StreamFormat.PROGRESSIVE)) },
                     onDownload = {

@@ -199,7 +199,7 @@ internal fun HeroCarousel(
                                 val c = OnlineBookmarks.toggleFavorite(context, item)
                                 dev.asfakul.yumeiro.ui.components.AppMessages.show(context, if (c == OnlineBookmarks.Change.ADDED) tr(R.string.added_to_favorites, "Added to Favorites") else tr(R.string.removed_from_favorites, "Removed from Favorites"))
                             }
-                            HeroRoundButton(androidx.compose.material.icons.Icons.Outlined.Description, "Details") { onInfo(item) }
+                            HeroRoundButton(androidx.compose.material.icons.Icons.Outlined.Description, tr(R.string.details, "Details")) { onInfo(item) }
                         }
                     }
                     Spacer(Modifier.width(14.dp))
@@ -263,7 +263,7 @@ private fun ResumeSlide(e: OnlineHistory.Entry, modifier: Modifier, offset: Floa
                 ) {
                     Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(e.episodeLabel?.let { "Resume ${shortEpisode(it)}" } ?: "Resume", fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                    Text(e.episodeLabel?.let { "Resume ${shortEpisode(it)}" } ?: tr(R.string.widget_resume, "Resume"), fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
                 }
                 Spacer(Modifier.width(14.dp))
                 Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f))) {

@@ -284,7 +284,7 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
                 fun S(t: String, k: SuggestionKind, d: String?) = dev.asfakul.yumeiro.ui.components.Suggestion(t, k, d)
                 val c = buildList {
                     historyNow.forEach { add(S(it, SuggestionKind.RECENT, null)) }
-                    bookmarks.forEach { add(S(it.name, SuggestionKind.TITLE, (if (it.listed) "My List" else "Favorites") + " · ${it.api}")) }
+                    bookmarks.forEach { add(S(it.name, SuggestionKind.TITLE, (if (it.listed) tr(R.string.my_list, "My List") else tr(R.string.favorites, "Favorites")) + " · ${it.api}")) }
                     watched.forEach { add(S(it.name, SuggestionKind.TITLE, "Watched · ${it.api}")) }
                     liveTitles.forEach { add(S(it.name, SuggestionKind.TITLE, it.api)) }
                     OnlineRepository.previews.values.take(300).forEach { add(S(it.name, SuggestionKind.TITLE, it.api)) }

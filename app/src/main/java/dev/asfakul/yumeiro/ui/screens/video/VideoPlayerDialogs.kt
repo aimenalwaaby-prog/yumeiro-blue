@@ -219,8 +219,8 @@ fun AspectRatioDialog(
     val modes = listOf(
         Triple(AspectRatioFrameLayout.RESIZE_MODE_FIT, tr(R.string.fit_letterbox, "Fit (Letterbox)"), tr(R.string.maintains_original_aspect_ratio_with_black, "Maintains original aspect ratio with black bars if necessary")),
         Triple(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, tr(R.string.crop_fill, "Crop / Fill"), tr(R.string.zooms_video_to_fill_the_entire, "Zooms video to fill the entire screen (eliminates black bars)")),
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_FILL, "Stretch", "Stretches the video picture to touch all display borders"),
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH, "100% Original", tr(R.string.renders_without_scaling_at_native_pixel, "Renders without scaling at native pixel size"))
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_FILL, tr(R.string.stretch, "Stretch"), tr(R.string.stretches_the_video_picture_to_touch, "Stretches the video picture to touch all display borders")),
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH, tr(R.string.t_100_original, "100% Original"), tr(R.string.renders_without_scaling_at_native_pixel, "Renders without scaling at native pixel size"))
     )
 
     TsukiDialog(
@@ -357,8 +357,8 @@ fun AudioTrackDialog(
                         val track = audioTracks[index]
                         val isSelected = track.isSelected
                         val channelStr = when (track.channels) {
-                            1 -> "Mono"
-                            2 -> "Stereo"
+                            1 -> tr(R.string.mono, "Mono")
+                            2 -> tr(R.string.stereo, "Stereo")
                             6 -> "5.1 surround"
                             8 -> "7.1 surround"
                             else -> if (track.channels > 0) "${track.channels} ch" else null
@@ -825,9 +825,9 @@ fun VideoInfoDialog(
                     InfoRow(label = tr(R.string.audio_codec, "Audio codec"), value = af.sampleMimeType ?: tr(R.string.aac_pcm, "AAC / PCM"))
                     if (af.channelCount > 0) {
                         val ch = when (af.channelCount) {
-                            1 -> "Mono"
-                            2 -> "Stereo (2.0)"
-                            6 -> "5.1 Surround"
+                            1 -> tr(R.string.mono, "Mono")
+                            2 -> tr(R.string.stereo_2_0, "Stereo (2.0)")
+                            6 -> tr(R.string.t_5_1_surround, "5.1 Surround")
                             else -> "${af.channelCount} channels"
                         }
                         InfoRow(label = tr(R.string.channels_2, "Channels"), value = ch)
@@ -866,7 +866,7 @@ internal fun videoDetailRows(
     audioFormat: Format? = null,
 ): List<Pair<String, String>> {
     val facts = dev.asfakul.yumeiro.player.PlaybackFacts.of(snap)
-    val notProvided = if (facts.pending) "Reading…" else tr(R.string.not_provided_by_the_source, "Not provided by the source")
+    val notProvided = if (facts.pending) tr(R.string.reading_2, "Reading…") else tr(R.string.not_provided_by_the_source, "Not provided by the source")
     val w = video.width.takeIf { it > 0 } ?: snap.width.takeIf { it > 0 } ?: videoFormat?.width?.takeIf { it > 0 } ?: 0
     val h = video.height.takeIf { it > 0 } ?: snap.height.takeIf { it > 0 } ?: videoFormat?.height?.takeIf { it > 0 } ?: 0
     val resolution = when {
@@ -875,7 +875,7 @@ internal fun videoDetailRows(
         else -> notProvided
     }
     val duration = when {
-        snap.live -> "Live"
+        snap.live -> tr(R.string.sports_live, "Live")
         video.durationMs > 0 -> formatDuration(video.durationMs)
         snap.durationMs > 0 -> formatDuration(snap.durationMs)
         else -> notProvided
@@ -891,7 +891,7 @@ internal fun videoDetailRows(
         audioLabel = audioFormat.label,
         audioChannels = audioFormat.channelCount.coerceAtLeast(0),
     ) else snap
-    val audio = dev.asfakul.yumeiro.player.PlaybackFacts.audioName(audioSnap) ?: if (facts.pending) "Reading…" else tr(R.string.language_not_tagged_in_the_stream, "Language not tagged in the stream")
+    val audio = dev.asfakul.yumeiro.player.PlaybackFacts.audioName(audioSnap) ?: if (facts.pending) tr(R.string.reading_2, "Reading…") else tr(R.string.language_not_tagged_in_the_stream, "Language not tagged in the stream")
     return listOf(
         "Title" to video.title,
         "Resolution" to resolution,
@@ -1081,7 +1081,7 @@ private fun StreamHealthSection(h: dev.asfakul.yumeiro.player.PlaybackHealth, dn
     Spacer(modifier = Modifier.height(4.dp))
     Text(stringResource(R.string.stream_health), style = MaterialTheme.typography.titleSmall, color = SpotifyGreen, fontWeight = FontWeight.Bold)
     if (h.height > 0) InfoRow(label = tr(R.string.playing, "Playing"), value = "${h.width} × ${h.height}" + if (h.videoBitrate > 0) " · ${h.videoBitrate / 1000} kbps" else "")
-    InfoRow(label = tr(R.string.bandwidth, "Bandwidth"), value = if (h.bandwidthBps > 0) "%.1f Mbps (estimated)".format(h.bandwidthBps / 1_000_000.0) else "Measuring…")
+    InfoRow(label = tr(R.string.bandwidth, "Bandwidth"), value = if (h.bandwidthBps > 0) "%.1f Mbps (estimated)".format(h.bandwidthBps / 1_000_000.0) else tr(R.string.measuring, "Measuring…"))
     InfoRow(label = tr(R.string.buffer, "Buffer"), value = "%.1f s ahead".format(h.bufferedMs / 1000.0))
     h.liveOffsetMs?.let { InfoRow(label = tr(R.string.live_latency, "Live latency"), value = "%.1f s behind live".format(it / 1000.0)) }
     InfoRow(label = tr(R.string.rebuffers, "Rebuffers"), value = h.rebuffers.toString())

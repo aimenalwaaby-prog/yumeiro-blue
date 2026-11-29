@@ -82,7 +82,7 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  * avatar that opens a small account card with sign out. The chat kinds are chips that scroll away with the list.
  */
 object TelegramChatFilter {
-    enum class Kind(val label: String) { ALL("All"), CHANNELS("Channels"), GROUPS("Groups"), CHATS("Chats") }
+    enum class Kind(val label: String) { ALL("All"), CHANNELS(tr(R.string.channels_2, "Channels")), GROUPS(tr(R.string.groups, "Groups")), CHATS(tr(R.string.chats, "Chats")) }
 
     /** Chats matching [query] (title, case-insensitive) and [kind]. Pure. */
     fun apply(chats: List<TgChat>, query: String, kind: Kind): List<TgChat> {
@@ -197,7 +197,7 @@ fun TelegramChatsPage(
     Column(Modifier.fillMaxSize().testTag("tg_chats_page")) {
         TgSearchHeader(
             title = tr(R.string.your_telegram, "Your Telegram"),
-            subtitle = if (chats.isNotEmpty()) "${chats.size} chats" else "Chats",
+            subtitle = if (chats.isNotEmpty()) "${chats.size} chats" else tr(R.string.chats, "Chats"),
             searching = searching, onSearching = { searching = it },
             query = query, onQuery = { query = it },
             placeholder = tr(R.string.find_a_chat, "Find a chat"), onBack = onBack,
@@ -230,7 +230,7 @@ fun TelegramChatsPage(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(chat.title.ifBlank { tr(R.string.untitled_chat, "Untitled chat") }, color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(when (chat.kind) { TgChat.Kind.CHANNEL -> "Channel"; TgChat.Kind.GROUP -> "Group"; TgChat.Kind.PRIVATE -> "Chat" }, color = p.textSecondary, fontSize = 12.sp)
+                        Text(when (chat.kind) { TgChat.Kind.CHANNEL -> tr(R.string.channel, "Channel"); TgChat.Kind.GROUP -> tr(R.string.group, "Group"); TgChat.Kind.PRIVATE -> tr(R.string.chat, "Chat") }, color = p.textSecondary, fontSize = 12.sp)
                     }
                 }
             }

@@ -207,7 +207,7 @@ fun MiniPlayerBar(
                     ) {
                         Icon(
                             if (playbackState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
+                            contentDescription = if (playbackState.isPlaying) tr(R.string.pause, "Pause") else tr(R.string.play, "Play"),
                             tint = palette.onAccent,
                             modifier = Modifier.size(24.dp)
                         )

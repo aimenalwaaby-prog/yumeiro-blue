@@ -62,7 +62,7 @@ object TrackGroups {
         val byKey = LinkedHashMap<String, MutableList<Int>>()
         languages.forEachIndexed { i, l -> byKey.getOrPut(languageName(l) ?: "") { ArrayList() }.add(i) }
         val out = byKey.filterKeys { it.isNotEmpty() }.map { (k, v) -> Group(k, k, v) }
-        return out + listOfNotNull(byKey[""]?.let { Group("", if (out.isEmpty()) "Tracks" else "Other", it) })
+        return out + listOfNotNull(byKey[""]?.let { Group("", if (out.isEmpty()) tr(R.string.tracks, "Tracks") else tr(R.string.other, "Other"), it) })
     }
 
     fun shouldGroup(groups: List<Group>, total: Int) = groups.size > 1 && total >= GROUP_FROM
@@ -98,7 +98,7 @@ fun LazyListScope.trackGroupItems(
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(12))
                     .clickable(onClickLabel = if (open) "Hide ${g.label}" else "Show ${g.label}") { if (g.key in toggled) toggled.remove(g.key) else toggled.add(g.key) }
-                    .semantics { stateDescription = if (open) "Expanded" else "Collapsed" }
+                    .semantics { stateDescription = if (open) tr(R.string.expanded, "Expanded") else tr(R.string.collapsed, "Collapsed") }
                     .padding(horizontal = 6.dp, vertical = 6.dp).testTag("${tag}_group"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

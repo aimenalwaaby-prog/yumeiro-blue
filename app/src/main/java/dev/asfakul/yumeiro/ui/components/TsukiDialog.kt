@@ -72,13 +72,13 @@ enum class DialogTone(val badge: String?) {
     NEUTRAL(null),
     /** Helpful context ("Approve on Trakt", "Download?"). */
     INFO(tr(R.string.good_to_know, "Good to know")),
-    SUCCESS("Done"),
+    SUCCESS(tr(R.string.done, "Done")),
     /** Something to think about first (18+ content, risky extension, overwrite). */
     WARNING(tr(R.string.heads_up, "Heads up")),
     /** Deletes or signs out: cannot be undone. */
     DANGER(tr(R.string.cant_be_undone, "Can't be undone")),
     /** Security / data-loss level. */
-    CRITICAL("Important");
+    CRITICAL(tr(R.string.important, "Important"));
 
     fun color(dark: Boolean, accent: Color): Color = when (this) {
         NEUTRAL, INFO -> accent

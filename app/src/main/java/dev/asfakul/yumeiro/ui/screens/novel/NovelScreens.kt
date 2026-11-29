@@ -519,11 +519,11 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
             if (!all.isNullOrEmpty()) {
                 item("avail_h") {
                     Column(Modifier.padding(top = 8.dp)) {
-                        dev.asfakul.yumeiro.ui.components.YuSectionHeader("Available", lang?.let { "Language: $it" }) {
+                        dev.asfakul.yumeiro.ui.components.YuSectionHeader(tr(R.string.available, "Available"), lang?.let { "Language: $it" }) {
                             dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || filter.isNotEmpty(), {
                                 if (searchOpen || filter.isNotEmpty()) { searchOpen = false; filter = "" } else searchOpen = true
                             }, "novel_plugin_search", tr(R.string.find_a_source, "Find a source"))
-                            dev.asfakul.yumeiro.ui.components.FilterIconButton(if (lang != null) 1 else 0, { langSheet = true }, "novel_lang_filter", "Language")
+                            dev.asfakul.yumeiro.ui.components.FilterIconButton(if (lang != null) 1 else 0, { langSheet = true }, "novel_lang_filter", tr(R.string.l10n_language, "Language"))
                         }
                         dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || filter.isNotEmpty(), filter, { filter = it.take(40) }, tr(R.string.find_a_source, "Find a source"), "novel_plugin_filter", horizontalPadding = 0.dp)
                     }
@@ -538,7 +538,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
         }
     }
     if (addOpen) dev.asfakul.yumeiro.ui.components.AddLinkSheet(
-        "Add a novel repository", "https://…/plugins.min.json", "An LNReader plugin list (plugins.min.json).", "novel_repo",
+        tr(R.string.add_a_novel_repository, "Add a novel repository"), "https://…/plugins.min.json", "An LNReader plugin list (plugins.min.json).", "novel_repo",
         onDismiss = { addOpen = false }, onAdd = { addRepoNow(it) },
     ) {
         if (NovelSources.LNREADER_INDEX !in state.repos) OutlinedButton(onClick = { addRepo(NovelSources.LNREADER_INDEX); addOpen = false }, enabled = busy == null,
@@ -605,7 +605,7 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
         SubPageHeader(title = d?.name ?: name, onBack = onBack, subtitle = NovelSources.plugin(pluginId)?.name) {
             val saved = entry?.saved == true
             IconButton(onClick = { scope.launch(Dispatchers.IO) { NovelLibrary.setSaved(context, item, !saved) } }, modifier = Modifier.testTag("novel_save")) {
-                Icon(if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, if (saved) "Remove from saved" else "Save", tint = if (saved) SpotifyGreen else TextPrimary)
+                Icon(if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, if (saved) tr(R.string.remove_from_saved, "Remove from saved") else tr(R.string.save, "Save"), tint = if (saved) SpotifyGreen else TextPrimary)
             }
         }
         if (d == null) {

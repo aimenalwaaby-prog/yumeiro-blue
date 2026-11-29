@@ -129,7 +129,7 @@ fun WatchScaffold(
             .testTag(tag)
     ) {
         // Same app bar as the docked player, so nothing jumps when the stream starts.
-        dev.asfakul.yumeiro.ui.theme.AppThemeLayer { PlayerBrandBar(onMinimize = onBack, onClose = onBack, minimizeLabel = "Back") }
+        dev.asfakul.yumeiro.ui.theme.AppThemeLayer { PlayerBrandBar(onMinimize = onBack, onClose = onBack, minimizeLabel = tr(R.string.back, "Back")) }
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
             if (backdrop != null) {
                 dev.asfakul.yumeiro.ui.screens.online.SoftBackdrop(backdrop, backdropHeaders, Modifier.fillMaxSize(), landscape = true)
@@ -452,7 +452,7 @@ fun WatchDescription(text: String, header: String? = null) {
                 Text(text, color = TextSecondary, fontSize = 13.sp, lineHeight = 19.sp, maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
             }
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-                Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (open) "Less" else "More", tint = TextTertiary, modifier = Modifier.size(18.dp))
+                Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (open) tr(R.string.less, "Less") else tr(R.string.more, "More"), tint = TextTertiary, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -488,7 +488,7 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
             val views = (info?.views ?: item.views).takeIf { it >= 0 }?.let { formatYtViews(it) }
             WatchTitle(
                 title = info?.title ?: item.title,
-                overline = if (item.music) "YouTube Music" else if (item.live) "Live" else "YouTube",
+                overline = if (item.music) tr(R.string.youtube_music, "YouTube Music") else if (item.live) tr(R.string.sports_live, "Live") else "YouTube",
                 meta = listOfNotNull(views, info?.uploaded ?: item.uploaded, item.durationSec.takeIf { it > 0 }?.let { formatYtDuration(it) }, info?.category).joinToString(" · "),
             )
             PlaybackFactsRow()
@@ -651,7 +651,7 @@ fun PlaybackFactsRow(modifier: Modifier = Modifier, sourceAudio: String? = null,
                 Icon(androidx.compose.material.icons.Icons.Outlined.VisibilityOff, null, tint = TextTertiary, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    "This source doesn't share its " + joinNatural(f.missing) + ".",
+                    tr(R.string.this_source_doesnt_share_its, "This source doesn't share its ") + joinNatural(f.missing) + ".",
                     color = TextTertiary, fontSize = 11.sp, lineHeight = 14.sp,
                 )
             }

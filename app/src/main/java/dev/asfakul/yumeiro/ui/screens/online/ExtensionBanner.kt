@@ -59,7 +59,7 @@ internal fun ExtensionBanner(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     height: Dp = 132.dp,
-    action: String = "Open",
+    action: String = tr(R.string.widget_open, "Open"),
 ) {
     val p = LocalMtPalette.current
     val shape = yuRound(20)

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
@@ -107,7 +108,7 @@ internal fun MarketInfoSheet(
                         onClick = { onInstall(); onDismiss() }, enabled = !ext.isDown && ext.apiVersion <= OnlineRuntime.API_VERSION,
                         colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
                         modifier = Modifier.heightIn(min = 48.dp).testTag("market_info_install"),
-                    ) { Text(if (ext.isDown) "Down" else "Install") }
+                    ) { Text(if (ext.isDown) tr(R.string.down, "Down") else tr(R.string.install, "Install")) }
                 }
             }
         }

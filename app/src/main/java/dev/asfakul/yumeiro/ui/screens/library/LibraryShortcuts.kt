@@ -102,7 +102,7 @@ private fun ShortcutTile(s: LibraryShortcut, modifier: Modifier) {
         dev.asfakul.yumeiro.ui.components.SpaceSeal(s.icon, androidx.compose.ui.graphics.lerp(s.from, s.to, 0.5f), source, size = 54.dp, busy = s.busy)
         Spacer(Modifier.height(7.dp))
         Text(
-            if (s.busy) "Scanning…" else s.label, color = TextPrimary, fontSize = 12.sp, lineHeight = 15.sp,
+            if (s.busy) tr(R.string.scanning, "Scanning…") else s.label, color = TextPrimary, fontSize = 12.sp, lineHeight = 15.sp,
             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
         )

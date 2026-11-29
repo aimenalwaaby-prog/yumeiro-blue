@@ -276,7 +276,7 @@ private fun MangaSourceSheet(providers: List<MangaProvider>, selected: String?, 
             )
             if (langs.size > 1) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item("l_all") { FilterPill(tr(R.string.all_languages, "All languages"), lang == null, { lang = null }) }
-                items(langs, key = { it }) { l -> FilterPill(if (l == "all") "Multi" else l.uppercase(), lang == l, { lang = l }) }
+                items(langs, key = { it }) { l -> FilterPill(if (l == "all") tr(R.string.multi, "Multi") else l.uppercase(), lang == l, { lang = l }) }
             }
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
                 if (shown.isEmpty()) item("none") {
@@ -295,7 +295,7 @@ private fun MangaSourceSheet(providers: List<MangaProvider>, selected: String?, 
                         Column(Modifier.weight(1f)) {
                             Text(p.name, color = pal.textPrimary, fontSize = 15.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                listOfNotNull(p.lang.takeIf { it.isNotBlank() && it != "all" }?.uppercase() ?: "Multi-language", p.ecosystem.takeIf { it.isNotBlank() }, if (p.supportsLatest) "Latest" else null, if (p.nsfw) "18+" else null).joinToString(" · "),
+                                listOfNotNull(p.lang.takeIf { it.isNotBlank() && it != "all" }?.uppercase() ?: tr(R.string.multi_language, "Multi-language"), p.ecosystem.takeIf { it.isNotBlank() }, if (p.supportsLatest) tr(R.string.latest, "Latest") else null, if (p.nsfw) "18+" else null).joinToString(" · "),
                                 color = pal.textSecondary, fontSize = 12.sp, maxLines = 1,
                             )
                         }
@@ -877,7 +877,7 @@ private sealed interface TlPage {
 @Composable
 private fun TlPill(state: TlPage, pageIndex: Int, modifier: Modifier, onRetry: () -> Unit) {
     val text = when (state) {
-        TlPage.Working -> "Translating…"
+        TlPage.Working -> tr(R.string.translating, "Translating…")
         TlPage.Failed -> tr(R.string.couldnt_translate_tap_to_retry, "Couldn't translate · tap to retry")
         is TlPage.Same -> "Already in ${state.language}"
         else -> return

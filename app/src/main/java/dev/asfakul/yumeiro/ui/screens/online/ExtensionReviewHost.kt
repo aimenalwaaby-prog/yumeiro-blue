@@ -61,9 +61,9 @@ internal fun levelColor(l: ExtensionScanner.Level): Color = when (l) {
 }
 
 internal fun levelLabel(l: ExtensionScanner.Level): String = when (l) {
-    ExtensionScanner.Level.SAFE -> "Safe"
-    ExtensionScanner.Level.CAUTION -> "Caution"
-    ExtensionScanner.Level.DANGER -> "Danger"
+    ExtensionScanner.Level.SAFE -> tr(R.string.safe, "Safe")
+    ExtensionScanner.Level.CAUTION -> tr(R.string.caution, "Caution")
+    ExtensionScanner.Level.DANGER -> tr(R.string.danger, "Danger")
 }
 
 private const val CONFIRM_DELAY_MS = 1_000L
@@ -137,7 +137,7 @@ fun ExtensionReviewHost() {
                 Text(if (confirmDanger && canConfirm) tr(R.string.tap_again_to_install, "Tap again to install") else tr(R.string.install_anyway, "Install anyway"), color = ErrorColor)
             }
             else TextButton(onClick = { ExtensionReview.answer(true) }, modifier = Modifier.testTag("extension_review_install")) {
-                Text(if (r.isUpdate) "Update" else "Install", color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                Text(if (r.isUpdate) tr(R.string.update, "Update") else tr(R.string.install, "Install"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = { TextButton(onClick = { ExtensionReview.answer(false) }, modifier = Modifier.testTag("extension_review_cancel")) { Text(if (danger) "Don't install" else "Cancel") } },

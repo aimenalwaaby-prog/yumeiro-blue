@@ -113,7 +113,7 @@ private sealed interface ProviderHome {
  */
 /** One line about every extension's section state, for logs and device tests. */
 internal fun yumixDebugSummary(): String = YumixMemory.homes.entries.joinToString(", ") { (k, v) ->
-    k + "=" + when (v) { is ProviderHome.Ready -> "Ready(${v.rows.size} rows, ${v.rows.sumOf { it.items.size }} items)"; is ProviderHome.Failed -> "Failed"; ProviderHome.Loading -> "Loading"; ProviderHome.NeedsSetup -> "NeedsSetup" }
+    k + "=" + when (v) { is ProviderHome.Ready -> "Ready(${v.rows.size} rows, ${v.rows.sumOf { it.items.size }} items)"; is ProviderHome.Failed -> "Failed"; ProviderHome.Loading -> tr(R.string.loading, "Loading"); ProviderHome.NeedsSetup -> "NeedsSetup" }
 }.ifEmpty { "(no sections)" } + " · explore ${YumixMemory.exploreShown.size}"
 
 /** H-5: the extensions the mixed feed ("All") uses right now, for device tests. */
@@ -683,7 +683,7 @@ fun OnlineHomeScreen(
                             PosterShelf(tr(R.string.my_list, "My List"), null, mine.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
                         }
                         if (favorites.isNotEmpty()) st.item("favorites") {
-                            PosterShelf("Favorites", null, favorites.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
+                            PosterShelf(tr(R.string.favorites, "Favorites"), null, favorites.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
                         }
                         // F-08: one compact entry to the release calendar (kill switch FeatureFlags.UPCOMING).
                         if (onOpenUpcoming != null && upcomingOn) st.item("upcoming_entry") {
@@ -855,7 +855,7 @@ private fun SearchOnlyCard(name: String, onSearch: () -> Unit) {
 
 /** Where the Videos tab gets its videos from. */
 enum class VideoSource(val label: String, val tag: String) {
-    ONLINE("Yumix", "online"), YOUTUBE("YouTube", "youtube"), DEVICE("Device", "device"), LIVE("Live TV", "live");
+    ONLINE(tr(R.string.yumix, "Yumix"), "online"), YOUTUBE("YouTube", "youtube"), DEVICE(tr(R.string.device, "Device"), "device"), LIVE(tr(R.string.live_tv, "Live TV"), "live");
 
     companion object {
         /** Yumix when a network is up, device videos when offline. */
@@ -868,16 +868,16 @@ fun videoSourceOptions(extensionCount: Int, deviceCount: Int, online: Boolean): 
     VideoSource.entries.map { v ->
         when (v) {
             VideoSource.ONLINE -> dev.asfakul.yumeiro.ui.components.SourceOption(
-                v.tag, "Yumix", "Anime, movies and shows from your extensions",
+                v.tag, tr(R.string.yumix, "Yumix"), tr(R.string.anime_movies_and_shows_from_your, "Anime, movies and shows from your extensions"),
                 when { extensionCount == 0 -> tr(R.string.add_sources, "Add sources"); !online -> tr(R.string.needs_internet, "Needs internet"); else -> "$extensionCount sources" },
                 dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "video_source_" + v.tag, attention = extensionCount == 0 || !online,
             )
             VideoSource.YOUTUBE -> dev.asfakul.yumeiro.ui.components.SourceOption(
-                v.tag, "YouTube", "Watch YouTube without signing in",
+                v.tag, "YouTube", tr(R.string.watch_youtube_without_signing_in, "Watch YouTube without signing in"),
                 if (online) tr(R.string.no_login, "No login") else tr(R.string.needs_internet, "Needs internet"), Icons.Default.SmartDisplay, "video_source_" + v.tag, attention = !online,
             )
             VideoSource.DEVICE -> dev.asfakul.yumeiro.ui.components.SourceOption(
-                v.tag, "Device", "Videos and folders on this phone",
+                v.tag, tr(R.string.device, "Device"), tr(R.string.videos_and_folders_on_this_phone, "Videos and folders on this phone"),
                 if (deviceCount == 1) "1 file" else "$deviceCount files", Icons.Default.VideoLibrary, "video_source_" + v.tag,
             )
             VideoSource.LIVE -> dev.asfakul.yumeiro.ui.components.SourceOption(
@@ -900,7 +900,7 @@ fun VideoSourceSwitch(
         options = VideoSource.entries.map { v ->
             when (v) {
                 VideoSource.ONLINE -> ModeOption(v.tag, tr(R.string.yumix, "Yumix"), if (extensionCount == 0) tr(R.string.add_sources, "Add sources") else "$extensionCount sources", dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "video_source_" + v.tag)
-                VideoSource.YOUTUBE -> ModeOption(v.tag, "YouTube", "No login", Icons.Default.SmartDisplay, "video_source_" + v.tag)
+                VideoSource.YOUTUBE -> ModeOption(v.tag, "YouTube", tr(R.string.no_login, "No login"), Icons.Default.SmartDisplay, "video_source_" + v.tag)
                 VideoSource.DEVICE -> ModeOption(v.tag, tr(R.string.device, "Device"), "$deviceCount files", Icons.Default.VideoLibrary, "video_source_" + v.tag)
                 VideoSource.LIVE -> ModeOption(v.tag, tr(R.string.live_tv, "Live TV"), tr(R.string.iptv_m3u, "IPTV · M3U"), Icons.Default.LiveTv, "video_source_" + v.tag)
             }

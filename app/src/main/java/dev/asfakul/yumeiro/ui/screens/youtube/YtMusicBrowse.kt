@@ -562,7 +562,7 @@ private fun YmRow(item: YmItem, compact: Boolean = false, index: Int? = null, ar
             Column(Modifier.weight(1f)) {
                 Text(item.title, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val line = listOfNotNull(
-                    if (item.video) "Video" else null,
+                    if (item.video) tr(R.string.video, "Video") else null,
                     item.artistLine.takeIf { it.isNotBlank() },
                     item.album?.name?.takeIf { !compact && it.isNotBlank() },
                     item.note?.takeIf { compact.not() && item.durationSec <= 0 },
@@ -627,7 +627,7 @@ internal fun QuickPickRow(item: YmItem.Song, art: String?, pad: Dp, onSong: (YmI
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(item.title, color = if (isCurrent) accent else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val line = listOfNotNull(if (item.video) "Video" else null, item.artistLine.takeIf { it.isNotBlank() }).joinToString(" • ")
+            val line = listOfNotNull(if (item.video) tr(R.string.video, "Video") else null, item.artistLine.takeIf { it.isNotBlank() }).joinToString(" • ")
             if (line.isNotBlank()) Text(line, color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (item.durationSec > 0) Text(formatYtDuration(item.durationSec), color = TextTertiary, fontSize = 11.5.sp, modifier = Modifier.padding(start = 8.dp))
@@ -671,7 +671,7 @@ private fun MoodGrid(shelf: YmShelf, sideways: Boolean, onOpen: (YmBrowse) -> Un
 private fun ExploreTiles(onOpen: (YmBrowse) -> Unit) {
     val tiles = listOf(
         Triple(tr(R.string.new_releases, "New releases"), Icons.Default.Album, YtMusicApi.NEW_RELEASES),
-        Triple("Charts", Icons.AutoMirrored.Filled.QueueMusic, YtMusicApi.CHARTS),
+        Triple(tr(R.string.charts, "Charts"), Icons.AutoMirrored.Filled.QueueMusic, YtMusicApi.CHARTS),
         Triple(tr(R.string.moods_genres, "Moods & genres"), Icons.Default.MusicNote, YtMusicApi.MOODS),
     )
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -169,16 +169,16 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
         val scheduleOn = byCountry && (kind == Upcoming.Kind.SERIES || kind == Upcoming.Kind.MOVIES)
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             UpcomingFilterButton(
-                androidx.compose.material.icons.Icons.Default.Category, "Category",
+                androidx.compose.material.icons.Icons.Default.Category, tr(R.string.category, "Category"),
                 listOfNotNull(kind.label, v.genre).joinToString(" · "), on = v.genre != null, tag = "upcoming_category_button", modifier = Modifier.weight(1f),
             ) { sheet = "category" }
             UpcomingFilterButton(
-                androidx.compose.material.icons.Icons.Default.Public, "Country",
+                androidx.compose.material.icons.Icons.Default.Public, tr(R.string.country, "Country"),
                 when { scheduleOn && source != null -> UpcomingCountries.label(source); v.country != null -> UpcomingCountries.label(v.country); else -> "All" },
                 on = (scheduleOn && source != null) || v.country != null, tag = "upcoming_country_button", modifier = Modifier.weight(1f),
             ) { sheet = "country" }
             UpcomingFilterButton(
-                androidx.compose.material.icons.Icons.Default.DateRange, "Date",
+                androidx.compose.material.icons.Icons.Default.DateRange, tr(R.string.date, "Date"),
                 v.day?.let { Upcoming.dayLabel(it, today) } ?: tr(R.string.any_day, "Any day"), on = v.day != null, tag = "upcoming_date_button", modifier = Modifier.weight(1f),
             ) { sheet = "date" }
         }
@@ -308,7 +308,7 @@ private fun UpcomingFilterButton(
 /** UP-FILTER-1: country names for schedule codes and a search over every ISO country (TVmaze takes any). */
 internal object UpcomingCountries {
     fun label(code: String): String {
-        if (code == TvmazeSchedule.STREAMING) return "Streaming"
+        if (code == TvmazeSchedule.STREAMING) return tr(R.string.streaming, "Streaming")
         val name = java.util.Locale("", code).getDisplayCountry(java.util.Locale.getDefault()).takeIf { it.isNotBlank() && it != code } ?: return code
         return listOfNotNull(dev.asfakul.yumeiro.stream.LiveFind.flag(code), name).joinToString(" ")
     }

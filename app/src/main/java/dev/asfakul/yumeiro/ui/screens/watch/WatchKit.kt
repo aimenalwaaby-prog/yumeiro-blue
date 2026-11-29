@@ -216,7 +216,7 @@ object AudioSplit {
             when (k) {
                 AL.ORIG -> Group(Kind.SUB, null, k, tr(R.string.sub_original_audio, "Sub · original audio"), idx)
                 AL.DUB_OTHER -> Group(Kind.DUB, null, k, tr(R.string.dub_other, "Dub · other"), idx)
-                "" -> Group(null, null, k, "More sources", idx)
+                "" -> Group(null, null, k, tr(R.string.more_sources, "More sources"), idx)
                 else -> Group(Kind.DUB, k, k, "Dub · ${AL.displayName(k)}", idx)
             }
         }
@@ -231,8 +231,8 @@ object AudioSplit {
 fun WatchControlBar(
     onPrevious: (() -> Unit)?,
     onNext: (() -> Unit)?,
-    nextLabel: String = "Next",
-    previousLabel: String = "Previous",
+    nextLabel: String = tr(R.string.next, "Next"),
+    previousLabel: String = tr(R.string.previous, "Previous"),
     autoNextLabel: String = tr(R.string.watch_auto_advance, "Auto-advance"),
     autoSkip: Boolean? = null,
     onAutoSkip: (Boolean) -> Unit = {},
@@ -446,7 +446,7 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
                 .heightIn(min = 48.dp)
                 .clip(yuRound(14))
                 .clickable(onClickLabel = if (open) "Hide ${row.label} sources" else "Show ${row.label} sources") { open = !open }
-                .semantics { stateDescription = if (open) "Expanded" else "Collapsed" }
+                .semantics { stateDescription = if (open) tr(R.string.expanded, "Expanded") else tr(R.string.collapsed, "Collapsed") }
                 .padding(horizontal = 6.dp, vertical = 6.dp)
                 .testTag("watch_server_group_header"),
             verticalAlignment = Alignment.CenterVertically,
@@ -504,7 +504,7 @@ private fun ServerTile(s: WatchServer, brush: Brush) {
             .then(if (s.selected) Modifier.background(brush) else Modifier.background(ink.copy(alpha = 0.05f)).border(1.dp, ink.copy(alpha = 0.09f), shape))
             .clickable(enabled = !s.selected, onClick = s.onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .semantics { if (s.selected) stateDescription = "Playing" }
+            .semantics { if (s.selected) stateDescription = tr(R.string.playing, "Playing") }
             .testTag(s.tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {

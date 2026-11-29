@@ -101,7 +101,7 @@ object PermissionCenter {
         when {
             granted && !notificationsAllowed(c) -> openNotificationSettings(c)
             !granted && Build.VERSION.SDK_INT >= 33 ->
-                explainDenied(c, Manifest.permission.POST_NOTIFICATIONS, "Notifications") { openNotificationSettings(c) }
+                explainDenied(c, Manifest.permission.POST_NOTIFICATIONS, tr(R.string.notifications, "Notifications")) { openNotificationSettings(c) }
         }
     }
 

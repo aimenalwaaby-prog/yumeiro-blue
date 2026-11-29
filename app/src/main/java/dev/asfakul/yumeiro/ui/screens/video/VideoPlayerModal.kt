@@ -799,7 +799,7 @@ private fun VideoPlayerModalContent(
                 playerError = when {
                     error.errorCodeName.contains("FILE_NOT_FOUND") -> tr(R.string.this_file_was_moved_or_deleted, "This file was moved or deleted.")
                     error.errorCodeName.contains("NO_PERMISSION") -> tr(R.string.yumeiro_cant_read_this_file_allow, "Yumeiro can't read this file. Allow media access in Settings.")
-                    error.errorCodeName.contains("DECOD") || error.errorCodeName.contains("FORMAT") -> "This phone can't decode this video's format. It may play in another app or after converting to MP4."
+                    error.errorCodeName.contains("DECOD") || error.errorCodeName.contains("FORMAT") -> tr(R.string.this_phone_cant_decode_this_videos, "This phone can't decode this video's format. It may play in another app or after converting to MP4.")
                     else -> "This video couldn't play (${error.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')})."
                 }
                 isBuffering = false
@@ -2251,7 +2251,7 @@ private fun VideoPlayerModalContent(
                         val h = activeVideoFormat?.let { f -> minOf(f.width, f.height).takeIf { f.width > 0 && f.height > 0 } }
                         when {
                             qualityList.size > 1 -> selectedQuality?.label ?: h?.let { "Auto · ${it}p" } ?: "Auto"
-                            altQualities.isNotEmpty() -> altQualities.firstOrNull { it.alt?.current == true }?.label ?: "Quality"
+                            altQualities.isNotEmpty() -> altQualities.firstOrNull { it.alt?.current == true }?.label ?: tr(R.string.quality, "Quality")
                             h != null -> dev.asfakul.yumeiro.player.QualityEngine.label(dev.asfakul.yumeiro.player.QualityEngine.snap(h))
                             else -> null
                         }
@@ -2547,7 +2547,7 @@ private fun VideoPlayerModalContent(
                 onExtend = t::extend,
                 onCancel = t::cancel,
                 onDismiss = { chrome.showSleepSheet = false },
-                subject = "Video",
+                subject = tr(R.string.video, "Video"),
                 endLabel = tr(R.string.end_of_this_video, "End of this video"),
                 endIcon = androidx.compose.material.icons.Icons.Default.Movie,
             )
@@ -2772,7 +2772,7 @@ private fun BoxScope.FloatingPlayerChrome(
     )
     Row(Modifier.align(Alignment.TopEnd).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         IconButton(onClick = onPlayPause, modifier = Modifier.size(34.dp).testTag("floating_play_pause")) {
-            Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", tint = Color.White)
+            Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) tr(R.string.pause, "Pause") else tr(R.string.play, "Play"), tint = Color.White)
         }
         IconButton(onClick = onClose, modifier = Modifier.size(34.dp).testTag("floating_close")) {
             Icon(Icons.Default.Close, stringResource(R.string.close), tint = Color.White)
@@ -2788,13 +2788,13 @@ internal fun codecName(mime: String?): String? {
     val m = mime?.lowercase() ?: return null
     return when {
         "mp4a" in m || "aac" in m -> "AAC"
-        "eac3-joc" in m -> "Dolby Atmos"
+        "eac3-joc" in m -> tr(R.string.dolby_atmos, "Dolby Atmos")
         "eac3" in m || "ec-3" in m -> "E-AC-3"
         "ac3" in m || "ac-3" in m -> "AC-3"
         "true-hd" in m || "truehd" in m -> "TrueHD"
         "dts" in m -> "DTS"
-        "opus" in m -> "Opus"
-        "vorbis" in m -> "Vorbis"
+        "opus" in m -> tr(R.string.opus, "Opus")
+        "vorbis" in m -> tr(R.string.vorbis, "Vorbis")
         "flac" in m -> "FLAC"
         "mpeg" in m -> "MP3"
         else -> m.substringAfter('/').uppercase().take(10)

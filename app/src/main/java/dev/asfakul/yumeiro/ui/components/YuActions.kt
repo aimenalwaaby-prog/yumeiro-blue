@@ -207,7 +207,7 @@ fun AddLinkSheet(
                 onClick = { submit() }, enabled = !busy && text.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent), shape = yuRound(24),
                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag(tag + "_add"),
-            ) { Text(if (busy) "Adding…" else "Add", fontWeight = FontWeight.Bold) }
+            ) { Text(if (busy) tr(R.string.adding, "Adding…") else tr(R.string.add, "Add"), fontWeight = FontWeight.Bold) }
             extra?.invoke(this)
         }
     }

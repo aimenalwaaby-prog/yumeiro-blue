@@ -657,14 +657,14 @@ fun StreamScreen(
             runCatching { filePicker.launch(arrayOf("audio/x-mpegurl", "application/x-mpegurl", "audio/mpegurl", "application/vnd.apple.mpegurl", "text/plain", "*/*")) }
                 .onFailure { toast(tr(R.string.no_app_available_to_pick_files, "No app available to pick files")) }
         },
-        LiveTool("market_entry", "Market", "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, liveHue("market"), onOpenMarket),
-        LiveTool("stream_websites", "Websites", "Saved sites", Icons.Default.Language, liveHue("websites"), onOpenWebsites),
-        LiveTool("stream_telegram", "Telegram", "Public channels", Icons.AutoMirrored.Filled.Send, liveHue("telegram"), onOpenTelegram),
-        LiveTool("stream_reddit", "Reddit", tr(R.string.reddit_tool, "Subreddit feeds"), Icons.Default.Forum, liveHue("reddit"), onOpenReddit),
+        LiveTool("market_entry", tr(R.string.market, "Market"), "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, liveHue("market"), onOpenMarket),
+        LiveTool("stream_websites", tr(R.string.websites, "Websites"), tr(R.string.saved_sites, "Saved sites"), Icons.Default.Language, liveHue("websites"), onOpenWebsites),
+        LiveTool("stream_telegram", tr(R.string.telegram, "Telegram"), tr(R.string.public_channels, "Public channels"), Icons.AutoMirrored.Filled.Send, liveHue("telegram"), onOpenTelegram),
+        LiveTool("stream_reddit", tr(R.string.reddit, "Reddit"), tr(R.string.reddit_tool, "Subreddit feeds"), Icons.Default.Forum, liveHue("reddit"), onOpenReddit),
         LiveTool("live_tool_sports", stringResource(R.string.sports_title), stringResource(R.string.sports_tool_status), Icons.Default.SportsSoccer, liveHue("sports"), onOpenSports),
         LiveTool("live_tool_add_url", tr(R.string.add_url, "Add URL"), tr(R.string.remote_list, "Remote list"), Icons.Default.AddLink, liveHue("addurl")) { addingRemote = true },
         LiveTool("live_tool_new", tr(R.string.new_list, "New list"), tr(R.string.your_own, "Your own"), Icons.AutoMirrored.Filled.PlaylistAdd, liveHue("newlist")) { creatingLocal = true },
-        LiveTool("live_tool_sync", tr(R.string.update_all_2, "Update all"), if (syncing) "Updating…" else tr(R.string.every_playlist, "Every playlist"), Icons.Default.Sync, liveHue("sync")) { sync() },
+        LiveTool("live_tool_sync", tr(R.string.update_all_2, "Update all"), if (syncing) tr(R.string.updating, "Updating…") else tr(R.string.every_playlist, "Every playlist"), Icons.Default.Sync, liveHue("sync")) { sync() },
         LiveTool("live_tool_recent", tr(R.string.recent_links, "Recent links"), if (history.isEmpty()) tr(R.string.headers_drm_2, "Headers · DRM") else "${history.size} streams", Icons.Default.History, liveHue("recent")) { pane = "link" },
     )
     dev.asfakul.yumeiro.ui.components.TabSwap(pane, { when (it) { "hub" -> 0; "playlists" -> 1; else -> 2 } }, modifier.fillMaxSize(), label = "live_pane") { pn ->
@@ -781,12 +781,12 @@ fun StreamScreen(
             val shownNow = liveLimit.coerceAtMost(feedShown.size)
             Box(Modifier.semantics { stateDescription = if (shownNow < feedShown.size) "Showing $shownNow of ${feedShown.size} channels" else "All ${feedShown.size} channels" }.testTag("live_header")) {
             dev.asfakul.yumeiro.ui.components.YuSection(
-                "生", "Live TV",
+                "生", tr(R.string.live_tv, "Live TV"),
                 // The merged feed's count once every list is in (a stream in two playlists counts once);
                 // the saved counts while lists are still loading.
                 // LIVE-1c: with a country or category picked the header counts those channels (probe 45247707490
                 // showed "7555 …", cut short, over a 32-channel Bangladesh list).
-                if (activePlaylists.isEmpty()) "Channels"
+                if (activePlaylists.isEmpty()) tr(R.string.channels_2, "Channels")
                 else if ((liveGroup != null || liveCountry != null || liveGenre != null) && feed.size > 0) "${feedFiltered.size} channels"
                 else if (liveSel != null || (feedLoading == 0 && feed.size > 0)) "${feed.size} channels" else "$total channels",
                 top = 4.dp,
@@ -872,7 +872,7 @@ fun StreamScreen(
                 )
                 Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (playlists.isEmpty()) {
-                        LiveHeaderButton("Market", Icons.Default.Storefront, "live_none_market", onClick = onOpenMarket)
+                        LiveHeaderButton(tr(R.string.market, "Market"), Icons.Default.Storefront, "live_none_market", onClick = onOpenMarket)
                         LiveHeaderButton(tr(R.string.add_url, "Add URL"), Icons.Default.AddLink, "live_none_add", onClick = { addingRemote = true })
                     } else LiveHeaderButton("Playlists", Icons.AutoMirrored.Filled.PlaylistPlay, "live_none_playlists", onClick = { pane = "playlists" })
                 }

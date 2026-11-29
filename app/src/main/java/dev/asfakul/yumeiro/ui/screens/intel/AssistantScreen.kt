@@ -187,7 +187,7 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
     Column(Modifier.fillMaxSize().imePadding().testTag("assistant")) {
         SubPageHeader(
             title = tr(R.string.yumeiro_ai, "Yumeiro AI"), onBack = onBack,
-            subtitle = listOf(profileName.ifBlank { null }, cfg.preset?.takeIf { cfg.ready }?.label?.substringBefore(" (")).filterNotNull().joinToString(" · ").ifBlank { "Assistant" },
+            subtitle = listOf(profileName.ifBlank { null }, cfg.preset?.takeIf { cfg.ready }?.label?.substringBefore(" (")).filterNotNull().joinToString(" · ").ifBlank { tr(R.string.assistant, "Assistant") },
             actions = {
                 IconButton(onClick = { historyOpen = true }, modifier = Modifier.testTag("assistant_history")) { Icon(Icons.Default.History, stringResource(R.string.as_past_chats), tint = TextPrimary) }
                 IconButton(onClick = { job?.cancel(); chatId = null; turns = emptyList() }, modifier = Modifier.testTag("assistant_new")) { Icon(Icons.Default.AddComment, stringResource(R.string.new_chat), tint = TextPrimary) }
@@ -304,12 +304,12 @@ private fun Composer(input: String, onInput: (String) -> Unit, cat: MediaCategor
             Box {
                 Row(Modifier.heightIn(min = 40.dp).clip(yuRound(20)).background(SpotifyGreen.copy(alpha = 0.14f)).clickable(onClickLabel = tr(R.string.choose_what_to_ask_about, "Choose what to ask about")) { menu = true }
                     .padding(horizontal = 10.dp).testTag("assistant_cat"), verticalAlignment = Alignment.CenterVertically) {
-                    Text(cat?.label ?: "Everything", color = SpotifyGreen, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(cat?.label ?: tr(R.string.everything, "Everything"), color = SpotifyGreen, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     Icon(Icons.Default.ArrowDropDown, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp))
                 }
                 androidx.compose.material3.DropdownMenu(menu, { menu = false }, modifier = Modifier.testTag("assistant_cat_menu")) {
                     CHAT_CATEGORIES.forEach { c ->
-                        androidx.compose.material3.DropdownMenuItem(text = { Text(c?.label ?: "Everything", fontWeight = if (c == cat) FontWeight.SemiBold else FontWeight.Normal) },
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(c?.label ?: tr(R.string.everything, "Everything"), fontWeight = if (c == cat) FontWeight.SemiBold else FontWeight.Normal) },
                             onClick = { onCategory(c); menu = false }, trailingIcon = { if (c == cat) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = SpotifyGreen) },
                             modifier = Modifier.testTag("assistant_cat_${c?.code ?: "all"}"))
                     }
@@ -371,7 +371,7 @@ private fun AnswerBlock(t: AssistantChats.Turn, last: Boolean, onOpen: (Discover
         }
         if (a.kind != "local") Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
             val clip = androidx.compose.ui.platform.LocalClipboardManager.current
-            IconButton(onClick = { clip.setText(androidx.compose.ui.text.AnnotatedString(a.reply + a.picks.joinToString("") { "\n• ${it.title}" + (it.year?.let { y -> " ($y)" } ?: "") })); AppMessages.show(context, "Copied") },
+            IconButton(onClick = { clip.setText(androidx.compose.ui.text.AnnotatedString(a.reply + a.picks.joinToString("") { "\n• ${it.title}" + (it.year?.let { y -> " ($y)" } ?: "") })); AppMessages.show(context, tr(R.string.copied, "Copied")) },
                 modifier = Modifier.testTag("assistant_copy")) { Icon(Icons.Default.ContentCopy, stringResource(R.string.copy_answer), tint = TextTertiary, modifier = Modifier.size(18.dp)) }
             if (last) IconButton(onClick = onRetry, modifier = Modifier.testTag("assistant_regen")) { Icon(Icons.Default.Refresh, stringResource(R.string.ask_again), tint = TextTertiary, modifier = Modifier.size(18.dp)) }
             if (a.model.isNotBlank()) Text(a.model, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

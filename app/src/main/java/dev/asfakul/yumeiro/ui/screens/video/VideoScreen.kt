@@ -124,10 +124,10 @@ fun VideoScreen(
 ) {
     val tabs = listOf(
         tr(R.string.all_videos, "All videos"),
-        "Folders",
-        if (continueWatching.isEmpty()) "Continue" else "Continue · ${continueWatching.size}",
-        if (recentlyWatched.isEmpty()) "Recent" else "Recent · ${recentlyWatched.size}",
-        if (favorites.isEmpty()) "Favorites" else "Favorites · ${favorites.size}"
+        tr(R.string.folders, "Folders"),
+        if (continueWatching.isEmpty()) tr(R.string.label_continue, "Continue") else "Continue · ${continueWatching.size}",
+        if (recentlyWatched.isEmpty()) tr(R.string.recent, "Recent") else "Recent · ${recentlyWatched.size}",
+        if (favorites.isEmpty()) tr(R.string.favorites, "Favorites") else "Favorites · ${favorites.size}"
     )
 
     var showSortMenu by remember { mutableStateOf(false) }
@@ -230,11 +230,11 @@ fun VideoScreen(
                             val sortLabel = when (currentSort) {
                                 VideoSort.NAME_ASC -> "A-Z"
                                 VideoSort.NAME_DESC -> "Z-A"
-                                VideoSort.DATE_DESC -> "Newest"
-                                VideoSort.DATE_ASC -> "Oldest"
-                                VideoSort.DURATION_DESC -> "Duration"
-                                VideoSort.DURATION_ASC -> "Shortest"
-                                VideoSort.SIZE_DESC -> "Size"
+                                VideoSort.DATE_DESC -> tr(R.string.bs9_sort_newest, "Newest")
+                                VideoSort.DATE_ASC -> tr(R.string.oldest, "Oldest")
+                                VideoSort.DURATION_DESC -> tr(R.string.duration, "Duration")
+                                VideoSort.DURATION_ASC -> tr(R.string.shortest, "Shortest")
+                                VideoSort.SIZE_DESC -> tr(R.string.size, "Size")
                             }
                             Text(
                                 text = sortLabel,

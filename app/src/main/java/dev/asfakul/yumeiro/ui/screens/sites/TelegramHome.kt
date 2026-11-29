@@ -363,7 +363,7 @@ internal fun TelegramUserSheet(
                 }
                 signedIn -> {
                     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).semantics(mergeDescendants = true) {}.testTag("tg_user_me"), verticalAlignment = Alignment.CenterVertically) {
-                        TelegramAvatar(me?.photoPath, me?.name ?: "Telegram", size = 48.dp)
+                        TelegramAvatar(me?.photoPath, me?.name ?: tr(R.string.telegram, "Telegram"), size = 48.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(me?.name ?: tr(R.string.your_telegram_account, "Your Telegram account"), color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

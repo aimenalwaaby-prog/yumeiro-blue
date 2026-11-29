@@ -89,8 +89,8 @@ fun PlayerInfoOverlay(player: ExoPlayer, title: String, modifier: Modifier = Mod
                     InfoField.AUDIO_TRACK -> a?.let { listOfNotNull(it.label, it.language?.takeIf { l -> l.isNotBlank() && l != "und" }).joinToString(" · ").ifBlank { "Default" } }
                     InfoField.SUBTITLE_TRACK -> player.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_TEXT && it.isSelected }?.let { g ->
                         (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it) }?.let { listOfNotNull(it.label, it.language).joinToString(" · ").ifBlank { "On" } }
-                    } ?: "Off"
-                    InfoField.AUDIO_BOOST -> eq?.let { e -> if (e.isEnabled && e.bassBoostStrength > 0) "Bass +${e.bassBoostStrength / 10}%" else if (e.isEnabled) "EQ ${e.currentPreset}" else "Off" } ?: "Off"
+                    } ?: tr(R.string.off, "Off")
+                    InfoField.AUDIO_BOOST -> eq?.let { e -> if (e.isEnabled && e.bassBoostStrength > 0) "Bass +${e.bassBoostStrength / 10}%" else if (e.isEnabled) "EQ ${e.currentPreset}" else tr(R.string.off, "Off") } ?: tr(R.string.off, "Off")
                 }
                 value?.let { f.label to it }
             }
@@ -123,8 +123,8 @@ internal fun codecName(f: Format): String {
     val name = when (m) {
         "video/avc" -> "H.264"; "video/hevc" -> "HEVC"; "video/av01" -> "AV1"; "video/x-vnd.on2.vp9" -> "VP9"
         "video/x-vnd.on2.vp8" -> "VP8"; "video/mp4v-es" -> "MPEG-4"; "video/mpeg2" -> "MPEG-2"
-        "audio/mp4a-latm" -> "AAC"; "audio/ac3" -> "AC-3"; "audio/eac3" -> "E-AC-3"; "audio/eac3-joc" -> "E-AC-3 Atmos"
-        "audio/opus" -> "Opus"; "audio/vorbis" -> "Vorbis"; "audio/flac" -> "FLAC"; "audio/mpeg" -> "MP3"
+        "audio/mp4a-latm" -> "AAC"; "audio/ac3" -> "AC-3"; "audio/eac3" -> "E-AC-3"; "audio/eac3-joc" -> tr(R.string.e_ac_3_atmos, "E-AC-3 Atmos")
+        "audio/opus" -> tr(R.string.opus, "Opus"); "audio/vorbis" -> tr(R.string.vorbis, "Vorbis"); "audio/flac" -> "FLAC"; "audio/mpeg" -> "MP3"
         "audio/true-hd" -> "TrueHD"; "audio/vnd.dts", "audio/vnd.dts.hd" -> "DTS"; "audio/raw" -> "PCM"
         else -> m.substringAfter('/').ifBlank { "unknown" }
     }

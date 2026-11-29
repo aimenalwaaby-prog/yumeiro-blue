@@ -218,7 +218,7 @@ internal fun HuePage(
         if (feeds.isNotEmpty() || (api != null && !runCatching { api.hasMainPage }.getOrDefault(false))) item("section_search") {
             dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
                 query = query, onQuery = { query = it.take(80) },
-                hint = if (feeds.isEmpty()) "Search $name" else "Search ${fullFeed.size}${if (canLoadMore) "+" else ""} titles on $name",
+                hint = if (feeds.isEmpty()) tr(R.string.search_2, "Search %1\$s", name) else "Search ${fullFeed.size}${if (canLoadMore) "+" else ""} titles on $name",
                 tag = "hue_section_search", modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 // Enter searches the whole site when the loaded titles have no match (or nothing is loaded).
                 onDone = { if (query.isNotBlank() && (feeds.isEmpty() || feed.isEmpty())) { OnlineSearchPending.query = query.trim(); onSearch() } },
@@ -241,7 +241,7 @@ internal fun HuePage(
                 val ctx = androidx.compose.ui.platform.LocalContext.current
                 HueNotice(tr(R.string.needs_setting_up_before_it_shows, "%1\$s needs setting up before it shows anything (a server, sign-in or sections to show)", name), tr(R.string.set_up, "Set up"), {
                     if (!dev.asfakul.yumeiro.online.ExtensionSetup.open(ctx, api)) dev.asfakul.yumeiro.ui.components.AppMessages.error(ctx, "$name's settings couldn't open. Try updating the extension.")
-                }, "Retry", onRetry)
+                }, tr(R.string.retry, "Retry"), onRetry)
             }
             error != null -> item("fail") {
                 // B-32: the diagnosis brings its own fix next to Retry.
@@ -261,7 +261,7 @@ internal fun HuePage(
                         otherCopy?.let { c -> dev.asfakul.yumeiro.online.OtherCopy.label(c) to { onTryCopy(c) } } ?: ("Search" to onSearch)
                     else -> null
                 }
-                HueNotice("$name didn't load: $error", "Retry", onRetry, second?.first, second?.second)
+                HueNotice("$name didn't load: $error", tr(R.string.retry, "Retry"), onRetry, second?.first, second?.second)
             }
             feeds.isEmpty() -> item("empty") { HueNotice(tr(R.string.nothing_to_show_on_right_now, "Nothing to show on %1\$s right now", name)) }
             else -> {

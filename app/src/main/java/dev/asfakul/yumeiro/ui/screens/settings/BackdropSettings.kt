@@ -132,7 +132,7 @@ fun BackdropSettingsSection() {
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.intensity), color = p.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-            Text(when { live < 0.7f -> "Faint"; live < 1.2f -> "Balanced"; else -> "Vivid" }, color = p.textTertiary, fontSize = 12.sp)
+            Text(when { live < 0.7f -> tr(R.string.faint, "Faint"); live < 1.2f -> tr(R.string.balanced, "Balanced"); else -> tr(R.string.vivid, "Vivid") }, color = p.textTertiary, fontSize = 12.sp)
         }
         Slider(
             value = live, onValueChange = { live = it }, valueRange = 0.3f..1.6f,

@@ -127,7 +127,7 @@ fun Anime4kSheet(
                 Section("Custom")
                 Level(tr(R.string.restore_strength, "Restore strength"), "a4k_custom_sharpen", custom.sharpen) { Anime4kV2.setCustom(context, custom.copy(sharpen = it)); onChanged(true) }
                 Level(tr(R.string.line_darkening, "Line darkening"), "a4k_custom_darken", custom.darken) { Anime4kV2.setCustom(context, custom.copy(darken = it)); onChanged(true) }
-                Level("Denoise", "a4k_custom_denoise", custom.denoise) { Anime4kV2.setCustom(context, custom.copy(denoise = it)); onChanged(true) }
+                Level(tr(R.string.denoise, "Denoise"), "a4k_custom_denoise", custom.denoise) { Anime4kV2.setCustom(context, custom.copy(denoise = it)); onChanged(true) }
                 Toggle(tr(R.string.wide_reach, "Wide reach"), tr(R.string.restores_softer_blurrier_detail_samples_2, "Restores softer, blurrier detail (samples 2 pixels away)"), "a4k_custom_wide", custom.wide) { Anime4kV2.setCustom(context, custom.copy(wide = it)); onChanged(true) }
                 Toggle(tr(R.string.diagonal_samples, "Diagonal samples"), tr(R.string.more_precise_lines_9_samples_per, "More precise lines; 9 samples per pixel instead of 5"), "a4k_custom_diag", custom.diagonals) { Anime4kV2.setCustom(context, custom.copy(diagonals = it)); onChanged(true) }
             }

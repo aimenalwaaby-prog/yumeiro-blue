@@ -312,7 +312,7 @@ fun NowPlayingScreen(
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        track?.title?.takeIf { it.isNotBlank() } ?: if (track != null) "Untitled" else "Select a song", style = MaterialTheme.typography.headlineLarge,
+                        track?.title?.takeIf { it.isNotBlank() } ?: if (track != null) tr(R.string.untitled, "Untitled") else tr(R.string.select_a_song, "Select a song"), style = MaterialTheme.typography.headlineLarge,
                         color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         // Long titles drift slowly instead of being cut off (still when reduced motion is on).
                         modifier = Modifier.testTag("now_playing_title")
@@ -364,7 +364,7 @@ fun NowPlayingScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RoundControl(
-                    Icons.Default.Shuffle, "Shuffle", if (playbackState.isShuffleEnabled) SpotifyGreen else TextSecondary,
+                    Icons.Default.Shuffle, tr(R.string.shuffle, "Shuffle"), if (playbackState.isShuffleEnabled) SpotifyGreen else TextSecondary,
                     22, onToggleShuffle, "now_playing_shuffle_button"
                 )
                 RoundControl(Icons.Default.SkipPrevious, tr(R.string.previous_track, "Previous track"), TextPrimary, 34, onPrevious, "now_playing_previous_button", 56)
@@ -380,7 +380,7 @@ fun NowPlayingScreen(
                 ) {
                     Icon(
                         if (playbackState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
+                        contentDescription = if (playbackState.isPlaying) tr(R.string.pause, "Pause") else tr(R.string.play, "Play"),
                         tint = OnChipSelectedColor,
                         modifier = Modifier.size(38.dp)
                     )
@@ -414,7 +414,7 @@ fun NowPlayingScreen(
                     onClick = { panel = if (panel == PANEL_INFO) PANEL_ART else PANEL_INFO },
                     modifier = Modifier.weight(1f).testTag("now_playing_info_button"), description = "Toggle Song Info")
                 if (sleepTimer != null) {
-                    RailTool(Icons.Default.Bedtime, sleepLeft ?: "Sleep", selected = sleepState != null,
+                    RailTool(Icons.Default.Bedtime, sleepLeft ?: tr(R.string.sleep, "Sleep"), selected = sleepState != null,
                         onClick = { showSleepSheet = true },
                         modifier = Modifier.weight(1f).testTag("now_playing_sleep_button"),
                         description = if (sleepLeft != null) tr(R.string.sleep_timer_2, "Sleep timer: %1\$s", sleepLeft) else tr(R.string.sleep_timer, "Sleep timer"),

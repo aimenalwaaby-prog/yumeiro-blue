@@ -138,7 +138,7 @@ internal fun SourcesPageNav.Header(title: String, subtitle: String? = null, acti
 private fun HomePage(nav: SourcesPageNav, lastOpened: SourcePage?, onOpenCloudStream: (() -> Unit)?) {
     val context = LocalContext.current
     var any by rememberSaveable { mutableStateOf(false) }
-    nav.Header("Sources", "Extensions, add-ons and home servers") {
+    nav.Header("Sources", tr(R.string.extensions_add_ons_and_home_servers, "Extensions, add-ons and home servers")) {
         dev.asfakul.yumeiro.ui.components.AddIconButton(tr(R.string.add_anything, "Add anything"), "sources_add_any", { any = true })
         dev.asfakul.yumeiro.ui.components.HelpIconButton(tr(R.string.about_sources, "About sources"), SourcesNav.HOME_HELP, "sources_help")
     }
@@ -296,11 +296,11 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
     val help = (if (kind == TachiyomiExtensions.Kind.ANIME) tr(R.string.aniyomi_anime_extensions_lib_12_16, "Aniyomi anime extensions (lib 12–16) run inside Yumeiro. Their titles appear in Videos → Online like any other source.")
         else tr(R.string.mihon_tachiyomi_manga_extensions_lib_1, "Mihon / Tachiyomi manga extensions (lib 1.2–1.5). Their titles appear in the Manga section.")) +
         "\n\nAdd a repository with +: GitHub repo links, raw links or the index.min.json URL. Only add repositories you trust."
-    val page = if (kind == TachiyomiExtensions.Kind.ANIME) "Aniyomi" else "Mihon"
+    val page = if (kind == TachiyomiExtensions.Kind.ANIME) tr(R.string.aniyomi, "Aniyomi") else tr(R.string.mihon, "Mihon")
 
     Column(Modifier.fillMaxSize()) {
         nav.Header(
-            when (part) { HubPart.BROWSE -> "Browse"; HubPart.REPOS -> "Repositories"; else -> page },
+            when (part) { HubPart.BROWSE -> tr(R.string.browse, "Browse"); HubPart.REPOS -> tr(R.string.repositories, "Repositories"); else -> page },
             when (part) { HubPart.INSTALLED -> "${kind.label.replaceFirstChar { it.uppercase() }} extensions"; else -> page },
         ) {
             dev.asfakul.yumeiro.ui.components.AddIconButton("Add a ${kind.label} repository", kTag + "_add_plus", { addOpen = true })
@@ -314,18 +314,18 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             SubPageLink("src_go_browse", tr(R.string.browse_extensions, "Browse extensions"),
                                 if (repos.isEmpty()) tr(R.string.add_a_repository_first, "Add a repository first") else "${available.size} available" + if (updates > 0) " · $updates updates" else "") { nav.open(HubPart.BROWSE) }
-                            SubPageLink("src_go_repos", "Repositories", "${repos.size} added · Discover more") { nav.open(HubPart.REPOS) }
+                            SubPageLink("src_go_repos", tr(R.string.repositories, "Repositories"), "${repos.size} added · Discover more") { nav.open(HubPart.REPOS) }
                         }
                     }
                     item("installed") { SectionTitle(tr(R.string.installed, "Installed"), "${installed.size} extension${if (installed.size == 1) "" else "s"}") }
                     if (installed.isEmpty()) item("noinst") {
-                        HubEmpty("Nothing installed yet.", if (repos.isEmpty()) "Add a repository" to { nav.open(HubPart.REPOS) } else "Browse extensions" to { nav.open(HubPart.BROWSE) })
+                        HubEmpty(tr(R.string.nothing_installed_yet, "Nothing installed yet."), if (repos.isEmpty()) "Add a repository" to { nav.open(HubPart.REPOS) } else "Browse extensions" to { nav.open(HubPart.BROWSE) })
                     }
                     items(installed, key = { "i" + it.pkg }) { e ->
                         HubCard(
                             title = e.name,
                             subtitle = "v${e.versionName} · ${e.sources} source${if (e.sources == 1) "" else "s"}" + (if (e.nsfw) " · 18+" else ""),
-                            badge = if (e.trusted) "Trusted" else null,
+                            badge = if (e.trusted) tr(R.string.trusted, "Trusted") else null,
                             warning = e.error ?: if (!e.trusted) tr(R.string.not_trusted_yet_its_code_wont, "Not trusted yet. Its code won't run until you trust it.") else null,
                         ) {
                             if (!e.trusted && e.signature != null) TextButton(onClick = { trustAsk = e }) { Text(stringResource(R.string.trust), color = SpotifyGreen) }
@@ -334,7 +334,7 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
                     }
                 }
                 HubPart.BROWSE -> {
-                    if (repos.isEmpty()) item("nobrowse") { HubEmpty("Add a repository first; its extensions are listed here.", "Add a repository" to { nav.open(HubPart.REPOS) }) }
+                    if (repos.isEmpty()) item("nobrowse") { HubEmpty(tr(R.string.add_a_repository_first_its_extensions, "Add a repository first; its extensions are listed here."), "Add a repository" to { nav.open(HubPart.REPOS) }) }
                     else {
                         item("available") {
                             BrowseHeader(tr(R.string.available, "Available"), "${shown.size} in your ${repos.size} repositor${if (repos.size == 1) "y" else "ies"}", searchOpen, query,
@@ -344,7 +344,7 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
                         items(shown.take(400), key = { "a" + it.repo.url + it.entry.pkg }) { a ->
                             val have = installedPkgs[a.entry.pkg]
                             val upd = have != null && have.versionCode < a.entry.code
-                            HubCard(a.displayName, "${a.entry.lang.uppercase()} · v${a.entry.version}" + (if (a.entry.nsfw == 1) " · 18+" else ""), badge = if (have != null && !upd) "Installed" else null) {
+                            HubCard(a.displayName, "${a.entry.lang.uppercase()} · v${a.entry.version}" + (if (a.entry.nsfw == 1) " · 18+" else ""), badge = if (have != null && !upd) tr(R.string.installed, "Installed") else null) {
                                 if (have == null || upd) Button(
                                     onClick = {
                                         scope.launch {
@@ -357,7 +357,7 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
                                     },
                                     enabled = busy == null,
                                     colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), shape = yuRound(20),
-                                ) { Text(if (upd) "Update" else "Install") }
+                                ) { Text(if (upd) tr(R.string.update, "Update") else tr(R.string.install, "Install")) }
                             }
                         }
                     }
@@ -433,7 +433,7 @@ private fun StremioTab(nav: SourcesPageNav) {
     var addOpen by rememberSaveable { mutableStateOf(false) }
     val part = nav.route.part ?: HubPart.INSTALLED
     Column(Modifier.fillMaxSize()) {
-        nav.Header(if (part == HubPart.BROWSE) "Get add-ons" else "Stremio", if (part == HubPart.BROWSE) "Stremio" else "Catalogs and streams") {
+        nav.Header(if (part == HubPart.BROWSE) tr(R.string.get_add_ons, "Get add-ons") else tr(R.string.stremio, "Stremio"), if (part == HubPart.BROWSE) tr(R.string.stremio, "Stremio") else tr(R.string.catalogs_and_streams, "Catalogs and streams")) {
             dev.asfakul.yumeiro.ui.components.AddIconButton(tr(R.string.add_a_stremio_add_on, "Add a Stremio add-on"), "hub_stremio_add_plus", { addOpen = true })
             dev.asfakul.yumeiro.ui.components.HelpIconButton(tr(R.string.about_stremio_add_ons, "About Stremio add-ons"),
                 tr(R.string.stremio_add_ons_give_catalogs_movies, "Stremio add-ons give catalogs (movies, series, channels, sports, anime) and streams. Pick one from Get add-ons or add any add-on's manifest link with +. HTTP streams and subtitles are supported; torrent-only streams are skipped."),
@@ -444,7 +444,7 @@ private fun StremioTab(nav: SourcesPageNav) {
             if (part == HubPart.INSTALLED) {
                 item("go") { SubPageLink("src_go_browse", tr(R.string.get_add_ons, "Get add-ons"), tr(R.string.suggested_add_ons_and_discover, "Suggested add-ons and Discover")) { nav.open(HubPart.BROWSE) } }
                 item("head") { SectionTitle(tr(R.string.your_add_ons, "Your add-ons"), "${addons.size} added") }
-                if (addons.isEmpty()) item("none") { HubEmpty("No add-ons yet.", "Get add-ons" to { nav.open(HubPart.BROWSE) }) }
+                if (addons.isEmpty()) item("none") { HubEmpty(tr(R.string.no_add_ons_yet, "No add-ons yet."), "Get add-ons" to { nav.open(HubPart.BROWSE) }) }
                 items(addons, key = { it.manifestUrl }) { a ->
                     val res = a.resources.joinToString(" · ") { it.name }
                     HubCard(a.name, "v${a.version} · ${a.types.joinToString()} · $res", badge = if (a.catalogs.isNotEmpty()) "${a.catalogs.size} catalogs" else null) {
@@ -453,7 +453,7 @@ private fun StremioTab(nav: SourcesPageNav) {
                 }
             } else {
                 if (addons.none { it.manifestUrl == StremioAddons.CINEMETA }) item("cinemeta") {
-                    HubCard("Cinemeta", "Official Stremio catalog of movies and series (metadata only). Good base for other stream add-ons.", badge = "Suggested") {
+                    HubCard(tr(R.string.cinemeta, "Cinemeta"), tr(R.string.official_stremio_catalog_of_movies_and, "Official Stremio catalog of movies and series (metadata only). Good base for other stream add-ons."), badge = tr(R.string.suggested, "Suggested")) {
                         TextButton(onClick = { addUrl(StremioAddons.CINEMETA) }) { Text(stringResource(R.string.add), color = SpotifyGreen) }
                     }
                 }
@@ -465,7 +465,7 @@ private fun StremioTab(nav: SourcesPageNav) {
         }
     }
     if (addOpen) dev.asfakul.yumeiro.ui.components.AddLinkSheet(
-        "Add a Stremio add-on", "https://…/manifest.json", "stremio:// links work too.", "hub_stremio_add",
+        tr(R.string.add_a_stremio_add_on, "Add a Stremio add-on"), "https://…/manifest.json", "stremio:// links work too.", "hub_stremio_add",
         onDismiss = { addOpen = false }, onAdd = { addAddon(it) },
     )
 }
@@ -506,8 +506,8 @@ private fun JsTab(nav: SourcesPageNav) {
     // GROUP D: Installed is the page; Browse and Repositories open as their own pages.
     val part = nav.route.part ?: HubPart.INSTALLED
     Column(Modifier.fillMaxSize()) {
-        nav.Header(when (part) { HubPart.BROWSE -> "Browse"; HubPart.REPOS -> "Repositories"; else -> "JavaScript" },
-            if (part == HubPart.INSTALLED) "Mangayomi-format sources" else "JavaScript") {
+        nav.Header(when (part) { HubPart.BROWSE -> tr(R.string.browse, "Browse"); HubPart.REPOS -> tr(R.string.repositories, "Repositories"); else -> "JavaScript" },
+            if (part == HubPart.INSTALLED) tr(R.string.mangayomi_format_sources, "Mangayomi-format sources") else "JavaScript") {
             dev.asfakul.yumeiro.ui.components.AddIconButton(tr(R.string.add_a_javascript_repository, "Add a JavaScript repository"), "hub_js_add_plus", { addOpen = true })
             dev.asfakul.yumeiro.ui.components.HelpIconButton(tr(R.string.about_javascript_sources, "About JavaScript sources"),
                 tr(R.string.javascript_sources_in_the_mangayomi_format, "JavaScript sources in the Mangayomi format run in a sandboxed QuickJS engine (no file or app access). Manga sources show in the Manga section; anime and video sources in Videos → Online.") +
@@ -520,12 +520,12 @@ private fun JsTab(nav: SourcesPageNav) {
                     item("go") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             SubPageLink("src_go_browse", tr(R.string.browse_sources, "Browse sources"), if (state.repos.isEmpty()) tr(R.string.add_a_repository_first, "Add a repository first") else "${available.count { it.isJs }} available") { nav.open(HubPart.BROWSE) }
-                            SubPageLink("src_go_repos", "Repositories", "${state.repos.size} added · Discover more") { nav.open(HubPart.REPOS) }
+                            SubPageLink("src_go_repos", tr(R.string.repositories, "Repositories"), "${state.repos.size} added · Discover more") { nav.open(HubPart.REPOS) }
                         }
                     }
                     item("inst") { SectionTitle(tr(R.string.installed, "Installed"), "${state.installed.size} sources") }
                     if (state.installed.isEmpty()) item("noinst") {
-                        HubEmpty("Nothing installed yet.", if (state.repos.isEmpty()) "Add a repository" to { nav.open(HubPart.REPOS) } else "Browse sources" to { nav.open(HubPart.BROWSE) })
+                        HubEmpty(tr(R.string.nothing_installed_yet, "Nothing installed yet."), if (state.repos.isEmpty()) "Add a repository" to { nav.open(HubPart.REPOS) } else "Browse sources" to { nav.open(HubPart.BROWSE) })
                     }
                     items(state.installed, key = { "i" + it.id }) { e ->
                         HubCard(e.name, "${e.kindLabel} · ${e.lang.uppercase()} · v${e.version}") {
@@ -534,7 +534,7 @@ private fun JsTab(nav: SourcesPageNav) {
                     }
                 }
                 HubPart.BROWSE -> {
-                    if (state.repos.isEmpty()) item("nobrowse") { HubEmpty("Add a repository first; its sources are listed here.", "Add a repository" to { nav.open(HubPart.REPOS) }) }
+                    if (state.repos.isEmpty()) item("nobrowse") { HubEmpty(tr(R.string.add_a_repository_first_its_sources, "Add a repository first; its sources are listed here."), "Add a repository" to { nav.open(HubPart.REPOS) }) }
                     else {
                         item("avail") {
                             BrowseHeader(tr(R.string.available, "Available"), "${shown.size} JavaScript sources", searchOpen, query,
@@ -544,14 +544,14 @@ private fun JsTab(nav: SourcesPageNav) {
                         items(shown.take(400), key = { "a" + it.id }) { e ->
                             val have = installedIds[e.id]
                             val upd = have != null && have.version != e.version
-                            HubCard(e.name, "${e.kindLabel} · ${e.lang.uppercase()} · v${e.version}" + if (e.nsfw) " · 18+" else "", badge = if (have != null && !upd) "Installed" else null) {
+                            HubCard(e.name, "${e.kindLabel} · ${e.lang.uppercase()} · v${e.version}" + if (e.nsfw) " · 18+" else "", badge = if (have != null && !upd) tr(R.string.installed, "Installed") else null) {
                                 if (have == null || upd) IconButton(onClick = {
                                     scope.launch {
                                         JsSources.install(context, e)
                                             .onSuccess { AppMessages.success(context, "${e.name} installed"); afterChange() }
                                             .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
                                     }
-                                }) { Icon(if (upd) Icons.Default.Refresh else Icons.Default.Download, if (upd) "Update" else "Install", tint = SpotifyGreen) }
+                                }) { Icon(if (upd) Icons.Default.Refresh else Icons.Default.Download, if (upd) tr(R.string.update, "Update") else tr(R.string.install, "Install"), tint = SpotifyGreen) }
                             }
                         }
                     }
@@ -578,7 +578,7 @@ private fun JsTab(nav: SourcesPageNav) {
         }
     }
     if (addOpen) dev.asfakul.yumeiro.ui.components.AddLinkSheet(
-        "Add a JavaScript repository", "https://…/index.json", "Mangayomi-format repositories. Only JavaScript sources are used.", "hub_js_add",
+        tr(R.string.add_a_javascript_repository, "Add a JavaScript repository"), "https://…/index.json", tr(R.string.mangayomi_format_repositories_only_javascript_so, "Mangayomi-format repositories. Only JavaScript sources are used."), "hub_js_add",
         onDismiss = { addOpen = false }, onAdd = { addRepo(it) },
     )
 }
@@ -600,7 +600,7 @@ private fun ServersTab(nav: SourcesPageNav) {
         nav.Header(tr(R.string.home_servers, "Home servers"), tr(R.string.play_your_own_media, "Play your own media")) {
             dev.asfakul.yumeiro.ui.components.HelpIconButton(tr(R.string.about_home_servers, "About home servers"),
                 "Play your own media from Jellyfin, Emby, Plex, DLNA/UPnP, WebDAV or SMB shares. Yumeiro talks to your server directly; passwords and tokens are encrypted with the Android Keystore." +
-                    "\n\nServers with self-signed HTTPS certificates aren't supported yet; use plain HTTP on your home network or a real certificate.", "hub_servers_help", guide = dev.asfakul.yumeiro.ui.screens.settings.SetupGuides.servers)
+                    tr(R.string.servers_with_self_signed_https_certificates, "\n\nServers with self-signed HTTPS certificates aren't supported yet; use plain HTTP on your home network or a real certificate."), "hub_servers_help", guide = dev.asfakul.yumeiro.ui.screens.settings.SetupGuides.servers)
         }
         if (scanning) LinearProgressIndicator(color = SpotifyGreen, trackColor = GlassFill, modifier = Modifier.fillMaxWidth())
         LazyColumn(Modifier.fillMaxSize().testTag("hub_servers"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("hub_servers"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -729,7 +729,7 @@ private fun ServerForm(kind: HomeServers.Kind, onDismiss: () -> Unit, onSaved: (
                     }.onSuccess { token -> busy = false; save(token) }
                         .onFailure { busy = false; plexCode = null; error = OnlineErrors.friendly(it) }
                 }
-            }) { Text(if (error != null) "Retry" else if (kind == HomeServers.Kind.PLEX) "Sign in with Plex" else "Connect") }
+            }) { Text(if (error != null) tr(R.string.retry, "Retry") else if (kind == HomeServers.Kind.PLEX) tr(R.string.sign_in_with_plex, "Sign in with Plex") else tr(R.string.connect, "Connect")) }
         },
         dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )

@@ -143,7 +143,7 @@ fun ProxySettingsCard() {
                     val d = draft()
                     scope.launch {
                         val err = withContext(Dispatchers.IO) { AppProxy.save(context, d) }
-                        result = err?.let { "Failed · $it" } ?: if (d.type == AppProxy.Type.OFF) tr(R.string.proxy_turned_off, "Proxy turned off.") else "Saved. New connections use ${d.type.label} ${d.host}:${d.port}."
+                        result = err?.let { tr(R.string.failed, "Failed · %1\$s", it) } ?: if (d.type == AppProxy.Type.OFF) tr(R.string.proxy_turned_off, "Proxy turned off.") else "Saved. New connections use ${d.type.label} ${d.host}:${d.port}."
                     }
                 },
                 modifier = Modifier.testTag("proxy_save"),

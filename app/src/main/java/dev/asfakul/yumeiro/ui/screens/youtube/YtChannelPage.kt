@@ -72,7 +72,7 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
 private data class TabPage(val items: List<YtItem> = emptyList(), val next: Page? = null, val loading: Boolean = false, val error: String? = null, val done: Boolean = false)
 
 private fun tabLabel(tab: String) = when (tab) {
-    "videos" -> "Videos"; "shorts" -> "Shorts"; "livestreams" -> "Live"; else -> tab.replaceFirstChar { it.uppercase() }
+    "videos" -> tr(R.string.videos, "Videos"); "shorts" -> tr(R.string.shorts, "Shorts"); "livestreams" -> tr(R.string.sports_live, "Live"); else -> tab.replaceFirstChar { it.uppercase() }
 }
 
 /**

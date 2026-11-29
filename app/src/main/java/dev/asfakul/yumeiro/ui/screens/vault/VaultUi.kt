@@ -146,7 +146,7 @@ fun VaultSaveDialog(draft: VaultDraft, onDismiss: () -> Unit, onSaved: (String) 
                 saving = true
                 // With nothing found (or everything unticked) the page itself is kept, so it can be opened again.
                 val chosen = draft.sources.filterIndexed { i, _ -> picked[i] }.ifEmpty {
-                    listOfNotNull(draft.pageUrl.takeIf(VaultLinks::isSafeUrl)?.let { VaultSource(VaultLinks.hostOf(it) ?: "Page", it, VaultSource.Kind.LINK) })
+                    listOfNotNull(draft.pageUrl.takeIf(VaultLinks::isSafeUrl)?.let { VaultSource(VaultLinks.hostOf(it) ?: tr(R.string.page, "Page"), it, VaultSource.Kind.LINK) })
                 }
                 val e = VaultStore.newEntry(title, draft.pageUrl, chosen)
                 scope.launch {
@@ -207,7 +207,7 @@ fun VaultScreen(onBack: () -> Unit) {
     BackHandler(enabled = openId != null) { openId = null }
     Column(Modifier.fillMaxSize().testTag("vault_screen")) {
         SubPageHeader(
-            title = open?.title ?: "Vault", onBack = { if (openId != null) openId = null else onBack() }, handleBack = openId == null,
+            title = open?.title ?: tr(R.string.vault, "Vault"), onBack = { if (openId != null) openId = null else onBack() }, handleBack = openId == null,
             subtitle = if (open != null) (VaultLinks.hostOf(open.pageUrl) ?: "") + " · " + sourcesLabel(open.sources.size)
                 else entries?.let { if (it.isEmpty()) tr(R.string.titles_you_save_from_websites, "Titles you save from websites") else androidx.compose.ui.res.pluralStringResource(R.plurals.vault_titles, it.size, it.size) },
         ) {

@@ -318,7 +318,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                 val format = base?.resolvedFormat()?.label
                 WatchTitle(
                     title = title,
-                    overline = listOfNotNull("Live".takeIf { inPlaylist }, base?.group).joinToString(" · "),
+                    overline = listOfNotNull(tr(R.string.sports_live, "Live").takeIf { inPlaylist }, base?.group).joinToString(" · "),
                     meta = listOfNotNull(format, playlistName?.takeIf { inPlaylist }?.let { "from $it" }).joinToString(" · ").ifBlank { null },
                 )
                 PlaybackFactsRow()
@@ -387,7 +387,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                 item(key = "label") {
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(if (inPlaylist) "Channels" else "Videos", color = p.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Text(if (inPlaylist) tr(R.string.channels_2, "Channels") else tr(R.string.videos, "Videos"), color = p.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                             Text(if (inPlaylist) tr(R.string.up_next_on_this_list, "Up next on this list") else "Up next from ${queue?.label.orEmpty()}", color = dev.asfakul.yumeiro.ui.theme.PageInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         }
                         Text("${channels.size}", color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)

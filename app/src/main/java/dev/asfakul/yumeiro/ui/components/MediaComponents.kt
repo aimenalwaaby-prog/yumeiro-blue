@@ -311,7 +311,7 @@ fun TrackItemRow(
             ) {
                 Icon(
                     imageVector = if (track.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = if (track.isFavorite) "Unfavorite" else "Favorite",
+                    contentDescription = if (track.isFavorite) tr(R.string.unfavorite, "Unfavorite") else tr(R.string.favorite, "Favorite"),
                     tint = if (track.isFavorite) SpotifyGreen else TextTertiary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -503,7 +503,7 @@ fun VideoGridCard(
                 ) {
                     val inProgress = video.playbackPositionMs > 0 && video.durationMs > 0
                     Text(
-                        text = if (inProgress) "Resume " + ((video.playbackPositionMs * 100 / video.durationMs).coerceIn(0, 100)) + "%" else video.folderName,
+                        text = if (inProgress) tr(R.string.resume, "Resume ") + ((video.playbackPositionMs * 100 / video.durationMs).coerceIn(0, 100)) + "%" else video.folderName,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (inProgress) SpotifyGreen else TextTertiary,
                         fontSize = 11.sp,
@@ -936,7 +936,7 @@ fun VideoDetailsDialog(
                         value = "${formatDuration(video.playbackPositionMs)} / ${formatDuration(video.durationMs)} ($pct%)"
                     )
                 }
-                DetailItem(label = "Favorite", value = if (video.isFavorite) "Yes ★" else "No")
+                DetailItem(label = tr(R.string.favorite, "Favorite"), value = if (video.isFavorite) tr(R.string.yes, "Yes ★") else "No")
             }
         },
         confirmButton = {
@@ -956,7 +956,7 @@ fun VideoDetailsDialog(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (video.playbackPositionMs > 0) "Resume" else "Play",
+                    text = if (video.playbackPositionMs > 0) tr(R.string.widget_resume, "Resume") else tr(R.string.play, "Play"),
                     color = OnAccent,
                     fontWeight = FontWeight.Bold
                 )
@@ -972,7 +972,7 @@ fun VideoDetailsDialog(
                     modifier = Modifier.testTag("dialog_favorite_btn")
                 ) {
                     Text(
-                        text = if (video.isFavorite) "Unfavorite" else "Favorite",
+                        text = if (video.isFavorite) tr(R.string.unfavorite, "Unfavorite") else tr(R.string.favorite, "Favorite"),
                         color = SpotifyGreen
                     )
                 }
@@ -1569,8 +1569,8 @@ fun SongDetailsDialog(
                 DetailItem(label = tr(R.string.title, "Title"), value = track.title)
                 DetailItem(label = tr(R.string.artist, "Artist"), value = track.artist)
                 DetailItem(label = tr(R.string.album, "Album"), value = track.album)
-                DetailItem(label = "Duration", value = durationMs?.let(::formatDuration) ?: if (reading && durationMs == null) "Reading…" else "Unknown")
-                DetailItem(label = tr(R.string.file_size, "File size"), value = if (reading && sizeBytes == null) "Reading…" else dev.asfakul.yumeiro.player.SongFacts.sizeLabel(sizeBytes, track.uri, ::formatFileSize))
+                DetailItem(label = tr(R.string.duration, "Duration"), value = durationMs?.let(::formatDuration) ?: if (reading && durationMs == null) tr(R.string.reading_2, "Reading…") else "Unknown")
+                DetailItem(label = tr(R.string.file_size, "File size"), value = if (reading && sizeBytes == null) tr(R.string.reading_2, "Reading…") else dev.asfakul.yumeiro.player.SongFacts.sizeLabel(sizeBytes, track.uri, ::formatFileSize))
                 DetailItem(label = "Folder", value = track.folderName)
                 if (track.folderPath.isNotBlank()) {
                     DetailItem(label = tr(R.string.path, "Path"), value = track.folderPath)

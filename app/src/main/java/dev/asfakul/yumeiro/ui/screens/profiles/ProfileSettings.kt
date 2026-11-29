@@ -86,7 +86,7 @@ fun ProfilesSettings(activity: Activity?) {
                 Column(Modifier.weight(1f)) {
                     Text(p.name, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        listOfNotNull(if (p.id == current) "Watching now" else null, if (p.hasPin) "PIN" else null, if (p.biometric) "Screen lock" else null, if (!p.locked) "No lock" else null).joinToString(" · "),
+                        listOfNotNull(if (p.id == current) tr(R.string.watching_now, "Watching now") else null, if (p.hasPin) "PIN" else null, if (p.biometric) tr(R.string.screen_lock, "Screen lock") else null, if (!p.locked) tr(R.string.no_lock, "No lock") else null).joinToString(" · "),
                         color = TextTertiary, fontSize = 12.sp,
                     )
                 }
@@ -150,7 +150,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
             Column {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { pickPhoto() }, enabled = !photoBusy, modifier = Modifier.testTag("profile_photo_pick")) {
-                        Text(when { photoBusy -> "Saving…"; p.photo > 0L -> tr(R.string.change_picture, "Change picture"); else -> tr(R.string.choose_a_picture, "Choose a picture") }, color = SpotifyGreen)
+                        Text(when { photoBusy -> tr(R.string.saving, "Saving…"); p.photo > 0L -> tr(R.string.change_picture, "Change picture"); else -> tr(R.string.choose_a_picture, "Choose a picture") }, color = SpotifyGreen)
                     }
                     if (p.photo > 0L) TextButton(onClick = { photoScope.launch { dev.asfakul.yumeiro.profiles.ProfilePhotos.remove(context, p.id); AppMessages.success(context, tr(R.string.picture_removed, "Picture removed")) } },
                         enabled = !photoBusy, modifier = Modifier.testTag("profile_photo_remove")) { Text(stringResource(R.string.remove_picture), color = TextSecondary) }
@@ -179,7 +179,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } },
     )
     if (questions) SecurityQuestionsDialog(p) { questions = false }
-    if (rename) NameAndColourDialog("Rename", p.name, null, onDismiss = { rename = false }) { name, _ -> rename = false; Profiles.rename(context, p.id, name) }
+    if (rename) NameAndColourDialog(tr(R.string.rename, "Rename"), p.name, null, onDismiss = { rename = false }) { name, _ -> rename = false; Profiles.rename(context, p.id, name) }
     if (pinStep > 0) PinPadDialog(
         title = if (pinStep == 1) "New PIN for ${p.name}" else tr(R.string.repeat_the_pin, "Repeat the PIN"),
         subtitle = tr(R.string.t_4_to_8_digits, "4 to 8 digits"), error = pinError,

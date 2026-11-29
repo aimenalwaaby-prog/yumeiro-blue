@@ -133,14 +133,14 @@ fun YouTubeAccountScreen(onBack: () -> Unit) {
                         IconTile(Icons.Default.AccountCircle, YouTubeRed, size = 46)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(if (st.signedIn) "Signed in" else "Not signed in", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Text(if (st.signedIn) "Signed in" else tr(R.string.not_signed_in, "Not signed in"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Text(
-                                if (st.signedIn) "Since " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(st.since.takeIf { it > 0 } ?: System.currentTimeMillis()))
+                                if (st.signedIn) tr(R.string.since, "Since ") + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(st.since.takeIf { it > 0 } ?: System.currentTimeMillis()))
                                 else tr(R.string.youtube_plays_anonymously_like_newpipe, "YouTube plays anonymously, like NewPipe"),
                                 color = TextTertiary, fontSize = 12.sp,
                             )
                         }
-                        StatusChip(if (st.signedIn) "On" else "Off", if (st.signedIn) true else null)
+                        StatusChip(if (st.signedIn) "On" else tr(R.string.off, "Off"), if (st.signedIn) true else null)
                     }
                     Spacer(Modifier.height(12.dp))
                     if (st.signedIn) {

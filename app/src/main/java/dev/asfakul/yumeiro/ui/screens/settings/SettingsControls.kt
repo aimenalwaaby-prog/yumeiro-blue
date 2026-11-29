@@ -125,7 +125,7 @@ fun NotificationSettingsCard() {
     }
     SettingsCard {
         SettingsActionRow(
-            "Notification inbox", if (unread > 0) "$unread new · everything Yumeiro told you" else "Everything Yumeiro told you, in one place",
+            tr(R.string.notification_inbox, "Notification inbox"), if (unread > 0) "$unread new · everything Yumeiro told you" else tr(R.string.everything_yumeiro_told_you_in_one, "Everything Yumeiro told you, in one place"),
             "settings_open_inbox", onClick = { AppPages.open(AppPages.Page.INBOX) },
         )
         SettingsDivider()
@@ -136,7 +136,7 @@ fun NotificationSettingsCard() {
                 block == dev.asfakul.yumeiro.notify.AppNotifier.Block.CHANNEL_OFF -> tr(R.string.some_categories_are_off_in_android, "Some categories are off in Android. Tap to check them")
                 else -> tr(R.string.allowed_by_android_change_sound_pop, "Allowed by Android. Change sound, pop-up and lock-screen style here")
             },
-            "settings_system_notifications", status = if (!systemOn) "Off" else if (block == dev.asfakul.yumeiro.notify.AppNotifier.Block.CHANNEL_OFF) "Partly" else "On",
+            "settings_system_notifications", status = if (!systemOn) tr(R.string.off, "Off") else if (block == dev.asfakul.yumeiro.notify.AppNotifier.Block.CHANNEL_OFF) tr(R.string.partly, "Partly") else "On",
             ok = systemOn && block != dev.asfakul.yumeiro.notify.AppNotifier.Block.CHANNEL_OFF,
             onClick = { PermissionCenter.openNotificationSettings(context) },
         )
@@ -221,7 +221,7 @@ fun BackgroundActivityCard() {
         SettingsActionRow(
             tr(R.string.battery_optimisation, "Battery optimisation"),
             if (battery) tr(R.string.unrestricted_tap_for_your_phones_extra, "Unrestricted. Tap for your phone's extra auto-start or battery page, if it has one") else tr(R.string.optimised_tap_to_allow_in_one, "Optimised. Tap to allow in one step, so notifications arrive while the app is closed"),
-            "settings_battery", status = if (battery) "Unrestricted" else "Optimised", ok = battery,
+            "settings_battery", status = if (battery) "Unrestricted" else tr(R.string.optimised, "Optimised"), ok = battery,
             onClick = { PermissionCenter.openBatterySettings(context) },
         )
         // Round 2 (order 9): the full checklist plus this phone maker's own steps.
@@ -233,7 +233,7 @@ fun BackgroundActivityCard() {
         SettingsActionRow(
             tr(R.string.keep_notifications_on_time, "Keep notifications on time"),
             if (gs.vendor.aggressive) "Step-by-step for ${gs.vendor.name}: auto-start, battery and sleeping apps" else tr(R.string.check_everything_that_can_hold_notifications, "Check everything that can hold notifications back"),
-            "settings_reliability_guide", status = if (gs.allGood) "All set" else "Check", ok = gs.allGood,
+            "settings_reliability_guide", status = if (gs.allGood) tr(R.string.all_set, "All set") else tr(R.string.check, "Check"), ok = gs.allGood,
             onClick = { guide = true },
         )
         if (guide) dev.asfakul.yumeiro.ui.screens.extras.ReliabilityGuideDialog(onClose = { guide = false })
@@ -262,19 +262,19 @@ fun PermissionsCard(onMediaGranted: () -> Unit) {
     }
     SettingsCard {
         SettingsActionRow(tr(R.string.notifications, "Notifications"), tr(R.string.new_episodes_extensions_and_app_updates, "New episodes, extensions and app updates"), "perm_notifications",
-            status = if (notif) "Allowed" else "Not allowed", ok = notif) {
+            status = if (notif) tr(R.string.allowed, "Allowed") else tr(R.string.not_allowed, "Not allowed"), ok = notif) {
             if (notif) PermissionCenter.openNotificationSettings(context)
             else if (Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             else PermissionCenter.openNotificationSettings(context)
         }
         SettingsDivider()
         SettingsActionRow(tr(R.string.music_videos, "Music & videos"), tr(R.string.find_the_songs_and_videos_on, "Find the songs and videos on this device"), "perm_media",
-            status = if (media) "Allowed" else "Not allowed", ok = media) {
+            status = if (media) tr(R.string.allowed, "Allowed") else tr(R.string.not_allowed, "Not allowed"), ok = media) {
             if (media) PermissionCenter.openAppSettings(context) else mediaLauncher.launch(PermissionCenter.mediaPermissions())
         }
         SettingsDivider()
         SettingsActionRow(tr(R.string.install_app_updates, "Install app updates"), tr(R.string.lets_yumeiro_install_its_own_updates, "Lets Yumeiro install its own updates after you tap Update"), "perm_install",
-            status = if (install) "Allowed" else "Ask when needed", ok = if (install) true else null) {
+            status = if (install) tr(R.string.allowed, "Allowed") else tr(R.string.ask_when_needed, "Ask when needed"), ok = if (install) true else null) {
             PermissionCenter.openInstallSettings(context)
         }
         SettingsDivider()

@@ -127,7 +127,7 @@ object ExploreTour {
         TourStop("spaces_more", "home_spaces_more", tr(R.string.more_shortcuts_live_here, "More shortcuts live here"),
             tr(R.string.see_more_unfolds_the_rest_in, "See more unfolds the rest in place — theme, DNS, tracking, network… — and See less folds them away again."), TourPlace.HOME,
             tryIt = tr(R.string.your_turn_tap_see_more, "Your turn: tap See more")),
-        TourStop("tab_music", "nav_tab_music", "Music",
+        TourStop("tab_music", "nav_tab_music", tr(R.string.music, "Music"),
             tr(R.string.the_note_icon_in_the_bar, "The note icon in the bar at the bottom opens Music: songs on this phone and YouTube Music, side by side."), TourPlace.HOME,
             advanceOnRoute = "music", tryIt = tr(R.string.your_turn_tap_the_note_icon, "Your turn: tap the note icon")),
         TourStop("music_source", "topbar_source_pill", tr(R.string.choose_where_music_comes_from, "Choose where music comes from"),
@@ -141,7 +141,7 @@ object ExploreTour {
             menuStop = true, tryIt = tr(R.string.tap_the_pill_to_look_or, "Tap the pill to look — or Next to carry on")),
         TourStop("yumix", "yumix_sources", tr(R.string.extensions_and_sources, "Extensions and sources"),
             tr(R.string.the_shop_opens_the_extension_market, "The shop opens the Extension Market — anime, movies, Asian and short dramas. The puzzle piece manages the ones you've installed. Yumix then mixes what they offer."), TourPlace.VIDEOS_YUMIX),
-        TourStop("tab_library", "nav_tab_library", "Library",
+        TourStop("tab_library", "nav_tab_library", tr(R.string.library, "Library"),
             tr(R.string.playlists_favourites_history_downloads_and_your, "Playlists, favourites, history, downloads and your manga shelf."), TourPlace.VIDEOS_YUMIX,
             advanceOnRoute = "library", tryIt = tr(R.string.your_turn_tap_the_library_icon, "Your turn: tap the library icon")),
         TourStop("actions", "topbar_actions", tr(R.string.search_alerts_and_settings, "Search, alerts and settings"),
@@ -408,7 +408,7 @@ private fun TourCard(
                         .clickable(role = Role.Button, onClick = if (last) onDone else onNext)
                         .testTag(if (last) "tour_done" else "tour_next").padding(horizontal = 20.dp, vertical = 12.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text(if (last) "Done" else "Next", color = p.onAccent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
+                ) { Text(if (last) tr(R.string.done, "Done") else tr(R.string.next, "Next"), color = p.onAccent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
             }
         }
         if (!pointerUp) Notch(false)

@@ -212,9 +212,9 @@ fun MusicScreen(
                                 TrackSort.TITLE_ASC -> tr(R.string.a_to_z, "A to Z")
                                 TrackSort.TITLE_DESC -> tr(R.string.z_to_a, "Z to A")
                                 TrackSort.RECENTLY_ADDED -> tr(R.string.recently_added, "Recently added")
-                                TrackSort.DURATION -> "Duration"
-                                TrackSort.ARTIST -> "Artist"
-                                TrackSort.ALBUM -> "Album"
+                                TrackSort.DURATION -> tr(R.string.duration, "Duration")
+                                TrackSort.ARTIST -> tr(R.string.artist, "Artist")
+                                TrackSort.ALBUM -> tr(R.string.album, "Album")
                             }
                             Text(
                                 text = sortLabel,
@@ -234,9 +234,9 @@ fun MusicScreen(
                                     TrackSort.TITLE_ASC -> tr(R.string.title_a_to_z, "Title (A to Z)")
                                     TrackSort.TITLE_DESC -> tr(R.string.title_z_to_a, "Title (Z to A)")
                                     TrackSort.RECENTLY_ADDED -> tr(R.string.recently_added, "Recently added")
-                                    TrackSort.DURATION -> "Duration"
-                                    TrackSort.ARTIST -> "Artist"
-                                    TrackSort.ALBUM -> "Album"
+                                    TrackSort.DURATION -> tr(R.string.duration, "Duration")
+                                    TrackSort.ARTIST -> tr(R.string.artist, "Artist")
+                                    TrackSort.ALBUM -> tr(R.string.album, "Album")
                                 }
                                 DropdownMenuItem(
                                     text = {
@@ -421,7 +421,7 @@ fun MusicScreen(
 
                                         Icon(
                                             imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                            contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                            contentDescription = if (isExpanded) tr(R.string.collapse, "Collapse") else tr(R.string.expand, "Expand"),
                                             tint = TextTertiary
                                         )
                                     }
@@ -543,7 +543,7 @@ fun MusicScreen(
 
                                         Icon(
                                             imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                            contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                            contentDescription = if (isExpanded) tr(R.string.collapse, "Collapse") else tr(R.string.expand, "Expand"),
                                             tint = TextTertiary
                                         )
                                     }
@@ -673,7 +673,7 @@ fun MusicScreen(
 
                                         Icon(
                                             imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                            contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                            contentDescription = if (isExpanded) tr(R.string.collapse, "Collapse") else tr(R.string.expand, "Expand"),
                                             tint = TextTertiary
                                         )
                                     }
@@ -752,22 +752,22 @@ enum class MusicMode(val key: String) { DEVICE("device"), ONLINE("online"), MIX(
 }
 
 /** Header title of the Music tab for a mode ("On device", "Online", "Mix"). */
-fun musicSourceTitle(mode: MusicMode): String = when (mode) { MusicMode.DEVICE -> "On device"; MusicMode.ONLINE -> "Online"; MusicMode.MIX -> "Mix" }
+fun musicSourceTitle(mode: MusicMode): String = when (mode) { MusicMode.DEVICE -> tr(R.string.on_device, "On device"); MusicMode.ONLINE -> tr(R.string.online, "Online"); MusicMode.MIX -> tr(R.string.mix, "Mix") }
 
 /** The Music source menu: where songs come from, each with its live status. */
 fun musicSourceOptions(songCount: Int, online: Boolean): List<dev.asfakul.yumeiro.ui.components.SourceOption> = listOf(
     dev.asfakul.yumeiro.ui.components.SourceOption(
-        "device", "On device", "Songs, albums, artists and folders on this phone",
+        "device", tr(R.string.on_device, "On device"), tr(R.string.songs_albums_artists_and_folders_on, "Songs, albums, artists and folders on this phone"),
         if (songCount == 1) "1 song" else "$songCount songs",
         androidx.compose.material.icons.Icons.Default.LibraryMusic, "music_source_device", attention = songCount == 0,
     ),
     dev.asfakul.yumeiro.ui.components.SourceOption(
-        "online", "Online", "Search and stream from YouTube Music",
-        if (online) "Streaming" else "Needs internet",
+        "online", tr(R.string.online, "Online"), tr(R.string.search_and_stream_from_youtube_music, "Search and stream from YouTube Music"),
+        if (online) tr(R.string.streaming, "Streaming") else tr(R.string.needs_internet, "Needs internet"),
         androidx.compose.material.icons.Icons.Default.Album, "music_source_online", attention = !online,
     ),
     dev.asfakul.yumeiro.ui.components.SourceOption(
-        "mix", "Mix", "Your songs and online picks in one place",
+        "mix", tr(R.string.mix, "Mix"), tr(R.string.your_songs_and_online_picks_in, "Your songs and online picks in one place"),
         if (online) tr(R.string.device_online, "Device + online") else tr(R.string.device_part_only, "Device part only"),
         androidx.compose.material.icons.Icons.Default.Album, "music_source_mix",
     ),

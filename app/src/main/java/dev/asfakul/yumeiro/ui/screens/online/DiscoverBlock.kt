@@ -99,7 +99,7 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  */
 object Discover {
     enum class Section(val label: String) {
-        DISCOVER("Discover"), MOVIES("Movies"), TV("TV Shows"), ANIME("Anime"), TOP("Top Rated"), HOT("Hot Right Now"),
+        DISCOVER(tr(R.string.discover, "Discover")), MOVIES("Movies"), TV(tr(R.string.tv_shows, "TV Shows")), ANIME(tr(R.string.dw_kind_anime, "Anime")), TOP(tr(R.string.top_rated, "Top Rated")), HOT(tr(R.string.hot_right_now_2, "Hot Right Now")),
     }
 
     sealed interface Shelf { val key: String }
@@ -205,7 +205,7 @@ private val Tile = yuRound(16)
 @Composable
 internal fun DiscoverBar(section: Discover.Section, onPick: (Discover.Section) -> Unit, modifier: Modifier = Modifier, onFind: () -> Unit = { Discover.openFilter(dev.asfakul.yumeiro.sources.hub.DiscoverFilter()) }) {
     Column(modifier.fillMaxWidth().testTag("discover_bar")) {
-        dev.asfakul.yumeiro.ui.components.YuSection("発見", "Discover", "Find something new", modifier = Modifier.padding(horizontal = 16.dp))
+        dev.asfakul.yumeiro.ui.components.YuSection("発見", tr(R.string.discover, "Discover"), tr(R.string.find_something_new, "Find something new"), modifier = Modifier.padding(horizontal = 16.dp))
         Row(
             Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp).fillMaxWidth().height(48.dp).clip(Chip)
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))

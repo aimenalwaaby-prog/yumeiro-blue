@@ -199,7 +199,7 @@ internal fun SourceFilterSheet(
                 if (sectioned) item("h_pinned") { SectionHead(tr(R.string.reddit_pinned, "Pinned"), "${pins.size} of $pinMax", "${t.tag}-head-pinned") }
                 val row: @Composable (String) -> Unit = { n ->
                     val sub = when (val st = status(n)) {
-                        SourceStatus.Loading -> "Loading…"
+                        SourceStatus.Loading -> tr(R.string.loading_2, "Loading…")
                         SourceStatus.Failed -> t.failed
                         SourceStatus.NeedsSetup -> tr(R.string.needs_setup, "Needs setup")
                         is SourceStatus.Ready -> t.ready(st.titles)
@@ -267,7 +267,7 @@ internal fun filterBySource(names: List<String>, group: (String) -> String?, sou
     else -> names.filter { group(it)?.trim() == source }
 }
 
-internal const val OTHER_SOURCE = "Other"
+internal const val OTHER_SOURCE = tr(R.string.other, "Other")
 
 /**
  * NBUG-15 (ADR-028): the words of [SourceFilterSheet], so Live TV reuses the same sheet for playlists.
@@ -414,7 +414,7 @@ private fun FilterRow(
         ) {
             Icon(
                 if (pinned) Icons.Default.PushPin else Icons.Outlined.PushPin,
-                if (pinned) "Unpin $title" else "Pin $title",
+                if (pinned) tr(R.string.unpin, "Unpin %1\$s", title) else tr(R.string.pin, "Pin %1\$s", title),
                 tint = if (pinned) p.accent else p.textTertiary, modifier = Modifier.size(20.dp),
             )
         }

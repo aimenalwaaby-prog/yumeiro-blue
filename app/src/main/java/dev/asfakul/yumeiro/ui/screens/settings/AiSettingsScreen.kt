@@ -156,7 +156,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
 
             GroupLabel(tr(R.string.provider, "Provider"))
             GlassGroup {
-                PickRow(Icons.Filled.Hub, "Provider", cfg.preset?.label ?: "Choose a provider", cfg.preset?.let { if (it.free) "Free" else if (it == AiPreset.CUSTOM) null else "Paid" }, "ai_provider") { providerOpen = true }
+                PickRow(Icons.Filled.Hub, tr(R.string.provider, "Provider"), cfg.preset?.label ?: tr(R.string.choose_a_provider, "Choose a provider"), cfg.preset?.let { if (it.free) tr(R.string.free, "Free") else if (it == AiPreset.CUSTOM) null else tr(R.string.paid, "Paid") }, "ai_provider") { providerOpen = true }
             }
             cfg.preset?.let { p ->
                 Text(p.note, color = TextTertiary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.testTag("ai_provider_note"))
@@ -222,7 +222,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                     val st = status[cfg.model]
                     GlassGroup {
                         PickRow(Icons.Filled.Psychology, tr(R.string.model, "Model"), current?.name ?: cfg.model.ifBlank { if (list == null) tr(R.string.load_the_keys_models_first, "Load the key's models first") else tr(R.string.choose_a_model, "Choose a model") },
-                            st?.let { if (it.ok) "Works" else "Didn't answer" }, "ai_model_row", statusOk = st?.ok) { if (list != null) pickerOpen = true else loadModels() }
+                            st?.let { if (it.ok) tr(R.string.works, "Works") else tr(R.string.didnt_answer, "Didn't answer") }, "ai_model_row", statusOk = st?.ok) { if (list != null) pickerOpen = true else loadModels() }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (list == null) OutlinedButton(onClick = { loadModels() }, enabled = busy == null, modifier = Modifier.testTag("ai_models_load")) { Text(stringResource(R.string.ai_load_models)) }
@@ -258,7 +258,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                         personal.style.label.takeIf { personal.style != AiPersonal.Style.NATURAL },
                     ).joinToString(" · ").ifBlank { tr(R.string.custom_translation_style, "Custom translation style") }
                 }
-                CategoryRow(Icons.Filled.Tune, SpotifyGreen, "Personalization", summary, "ai_personal_open", onClick = onPersonal)
+                CategoryRow(Icons.Filled.Tune, SpotifyGreen, tr(R.string.personalization, "Personalization"), summary, "ai_personal_open", onClick = onPersonal)
             }
 
             if (cfg.preset != null) TextButton(onClick = { AiSettings.clear(context); keyField = ""; extraField = ""; models = null; message = null; hint = null }, modifier = Modifier.testTag("ai_clear")) {
@@ -293,7 +293,7 @@ private fun StatusCard(cfg: AiSettings.Config, models: List<AiModel>?, status: M
         !cfg.hasKey && cfg.preset != AiPreset.CUSTOM -> Triple(null, tr(R.string.add_a_key, "Add a key"), "${cfg.preset.label} is chosen; paste its key below.")
         cfg.model.isBlank() -> Triple(null, tr(R.string.choose_a_model, "Choose a model"), tr(R.string.the_key_is_saved_pick_a, "The key is saved. Pick a model or let Yumeiro pick one."))
         status[cfg.model]?.ok == false -> Triple(false, tr(R.string.model_didnt_answer, "Model didn't answer"), "${cfg.preset.label} · $name: ${status[cfg.model]?.reason}")
-        else -> Triple(true, "Ready", "${cfg.preset.label} · $name")
+        else -> Triple(true, tr(R.string.ready, "Ready"), "${cfg.preset.label} · $name")
     }
     GlassGroup(Modifier.testTag("ai_status")) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {

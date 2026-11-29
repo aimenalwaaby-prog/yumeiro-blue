@@ -84,9 +84,9 @@ fun OnlineSettingsCard(part: OnlinePart) {
             text = {
                 Column {
                     Text(when (which) {
-                        "os" -> "Free key: sign up at opensubtitles.com, open Consumers, create one and paste its API key. Used only to search subtitles."
-                        "subdl" -> "Free key: sign in at subdl.com, open your account panel and copy the API key. Used only to search and download subtitles."
-                        "subsource" -> "Free key: sign in at subsource.net, open your profile and create an API key. Used only to search and download subtitles."
+                        "os" -> tr(R.string.free_key_sign_up_at_opensubtitles, "Free key: sign up at opensubtitles.com, open Consumers, create one and paste its API key. Used only to search subtitles.")
+                        "subdl" -> tr(R.string.free_key_sign_in_at_subdl, "Free key: sign in at subdl.com, open your account panel and copy the API key. Used only to search and download subtitles.")
+                        "subsource" -> tr(R.string.free_key_sign_in_at_subsource, "Free key: sign in at subsource.net, open your profile and create an API key. Used only to search and download subtitles.")
                         else -> tr(R.string.two_letter_code_e_g_en, "Two-letter code, e.g. en, bn, hi, es, ar (pt-br for Brazilian Portuguese).")
                     }, color = TextSecondary, fontSize = 12.sp)
                     Spacer(Modifier.height(8.dp))
@@ -129,9 +129,9 @@ fun OnlineSettingsCard(part: OnlinePart) {
             OnlinePart.SUBTITLES -> {
                 ValueRow(tr(R.string.subtitle_search_language, "Subtitle search language"), lang.uppercase()) { edit = "lang" }
                 Text(stringResource(R.string.subtitle_sites_all_free_use_any), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
-                ValueRow("OpenSubtitles API key", when { osKey.isNotBlank() -> "Your key"; dev.asfakul.yumeiro.online.subtitles.OpenSubtitles.builtIn -> "Built-in"; else -> "Not set" }) { edit = "os" }
-                ValueRow("SubDL API key", if (subdlKey.isBlank()) "Not set" else dev.asfakul.yumeiro.online.subtitles.SubDL.account() ?: "Set") { edit = "subdl" }
-                ValueRow("SubSource API key", if (subsourceKey.isBlank()) "Not set" else "Set") { edit = "subsource" }
+                ValueRow(tr(R.string.opensubtitles_api_key, "OpenSubtitles API key"), when { osKey.isNotBlank() -> tr(R.string.your_key, "Your key"); dev.asfakul.yumeiro.online.subtitles.OpenSubtitles.builtIn -> tr(R.string.built_in, "Built-in"); else -> tr(R.string.not_set, "Not set") }) { edit = "os" }
+                ValueRow(tr(R.string.subdl_api_key_title, "SubDL API key"), if (subdlKey.isBlank()) tr(R.string.not_set, "Not set") else dev.asfakul.yumeiro.online.subtitles.SubDL.account() ?: tr(R.string.set, "Set")) { edit = "subdl" }
+                ValueRow(tr(R.string.subsource_api_key, "SubSource API key"), if (subsourceKey.isBlank()) tr(R.string.not_set, "Not set") else tr(R.string.set, "Set")) { edit = "subsource" }
             }
         }
     }

@@ -109,7 +109,7 @@ internal fun DetectedStreamsPanel(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(Icons.Default.KeyboardArrowUp, null, tint = TextPrimary, modifier = Modifier.size(18.dp))
-                Text(if (found.isEmpty()) "Streams" else "Streams · ${found.size}", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Text(if (found.isEmpty()) tr(R.string.streams, "Streams") else "Streams · ${found.size}", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
         }
         return

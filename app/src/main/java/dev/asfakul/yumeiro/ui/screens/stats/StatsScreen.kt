@@ -119,8 +119,8 @@ fun StatsScreen(onBack: () -> Unit) {
         item("split") {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                 SectionTitle(tr(R.string.hx_range_all, "All time"))
-                Bar("Listening", all.musicMs, all.totalMs, StatsMath.duration(all.musicMs), "stats_music_time")
-                Bar("Watching", all.videoMs, all.totalMs, StatsMath.duration(all.videoMs), "stats_video_time")
+                Bar(tr(R.string.listening, "Listening"), all.musicMs, all.totalMs, StatsMath.duration(all.musicMs), "stats_music_time")
+                Bar(tr(R.string.watching, "Watching"), all.videoMs, all.totalMs, StatsMath.duration(all.videoMs), "stats_video_time")
                 StatsMath.Kind.entries.forEach { k ->
                     val n = all.plays.getOrElse(k.ordinal) { 0 }
                     Bar(k.label, n.toLong(), all.allPlays.toLong(), plays(n), "stats_plays_${k.name.lowercase()}")

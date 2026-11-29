@@ -108,7 +108,7 @@ private fun MediaCategory.shelfTitle(): String = when (this) {
 
 private fun MediaCategory.one(): String = when (this) {
     MediaCategory.MOVIE -> "Movie"
-    MediaCategory.NOVEL -> "Novel"
+    MediaCategory.NOVEL -> tr(R.string.novel, "Novel")
     else -> label
 }
 
@@ -145,7 +145,7 @@ fun ForYouShelf(category: MediaCategory, onOpen: (Discovery.Rec) -> Unit, modifi
     Column(modifier.fillMaxWidth().testTag("for_you_${category.code}")) {
         val ask = LocalAssistantOpener.current
         YuSection(
-            "推薦", "For you", category.shelfTitle(),
+            "推薦", tr(R.string.for_you_2, "For you"), category.shelfTitle(),
             modifier = Modifier.padding(horizontal = gutter),
             action = if (ask != null) tr(R.string.ask_ai, "Ask AI") else null, onAction = ask?.let { { it(category) } }, actionTag = "for_you_ask",
         )
@@ -182,7 +182,7 @@ private fun RecCard(r: Discovery.Rec, onClick: () -> Unit, onMore: () -> Unit, w
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip14()) {
             PosterImage(r.cover, emptyMap(), Modifier.fillMaxSize())
-            val label = when { r.gem -> "Hidden gem"; r.new -> "New"; else -> null }
+            val label = when { r.gem -> tr(R.string.hidden_gem, "Hidden gem"); r.new -> tr(R.string.new_2, "New"); else -> null }
             if (label != null) Row(
                 Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(6)).background(Color.Black.copy(alpha = 0.66f)).padding(horizontal = 5.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -205,7 +205,7 @@ private fun Modifier.clip14() = clip(yuRound(14))
 internal fun WhySheet(r: Discovery.Rec, onDismiss: () -> Unit, onOpen: () -> Unit, onNotInterested: (() -> Unit)?, similarTo: String? = null) {
     val body: @Composable ColumnScope.(FocusRequester?) -> Unit = { first ->
         Text(r.title, color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        val meta = listOfNotNull(r.year?.toString(), r.format?.lowercase()?.replace('_', ' ')?.replaceFirstChar { it.uppercase() }, r.score.takeIf { it > 0 }?.let { "Score $it" }).joinToString(" · ")
+        val meta = listOfNotNull(r.year?.toString(), r.format?.lowercase()?.replace('_', ' ')?.replaceFirstChar { it.uppercase() }, r.score.takeIf { it > 0 }?.let { tr(R.string.score, "Score %1\$s", it) }).joinToString(" · ")
         if (meta.isNotEmpty()) Text(meta, color = TextSecondary, fontSize = 12.sp)
         Spacer(Modifier.height(12.dp))
         Text(stringResource(R.string.fy_why_here), color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)

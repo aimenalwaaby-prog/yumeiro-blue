@@ -140,7 +140,7 @@ object ProfileSession {
             FeatureFlags.on(context, FeatureFlags.Flag.PROFILES) && Profiles.askAtStart(context) && !Profiles.consumePass(context)
         }.getOrElse { t ->
             // A broken profile file must never keep the app closed: ask, so a locked profile stays locked.
-            dev.asfakul.yumeiro.diagnostics.CrashLog.nonFatal("ProfileSession.decide", t); true
+            dev.asfakul.yumeiro.diagnostics.CrashLog.nonFatal(tr(R.string.profilesession_decide, "ProfileSession.decide"), t); true
         }
         android.util.Log.i("YuProfile", "decide gate=$need")
         chosen.value = !need
@@ -160,7 +160,7 @@ object ProfileSession {
             dev.asfakul.yumeiro.backup.Restart.now(activity)
         } catch (t: Throwable) {
             // OWN-15: never a force close here. The gate stays; the person can try again or pick another profile.
-            dev.asfakul.yumeiro.diagnostics.CrashLog.nonFatal("ProfileSession.open", t)
+            dev.asfakul.yumeiro.diagnostics.CrashLog.nonFatal(tr(R.string.profilesession_open, "ProfileSession.open"), t)
             dev.asfakul.yumeiro.ui.components.AppMessages.error(activity, "Could not open this profile. Try again.")
         }
     }
@@ -349,7 +349,7 @@ fun PinPadDialog(
                             Modifier.size(64.dp).clip(CircleShape)
                                 .background(if (k == "ok" && enabled) SpotifyGreen else TextPrimary.copy(alpha = 0.07f))
                                 .then(if (k == "1") Modifier.focusRequester(focus) else Modifier)
-                                .clickable(enabled = enabled, onClickLabel = when (k) { "ok" -> "OK"; "back" -> "Delete"; else -> k }) {
+                                .clickable(enabled = enabled, onClickLabel = when (k) { "ok" -> "OK"; "back" -> tr(R.string.delete, "Delete"); else -> k }) {
                                     when (k) { "ok" -> submit(); "back" -> pin = pin.dropLast(1); else -> pin += k }
                                 }
                                 .testTag("pin_key_$k"),
