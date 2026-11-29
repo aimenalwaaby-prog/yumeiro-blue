@@ -318,7 +318,7 @@ class GroupR28AiDeviceTest {
             FirstRun.shot("r28ai_switched")
         }
         wait("the model that answered is kept") { AiSettings.get(ctx).model == "yu-chat" }
-        assertTrue("the limited model was asked first", chatCalls().first().optString("model") == "yu-busy-9")
+        assertTrue("the limited model was asked first", chatCalls().firstOrNull()?.optString("model") == "yu-busy-9")
         tap("assistant_model")
         wait("the key's models listed in the chat") { has("ai_model_list") && has("ai_model_note") && has("ai_model_yu-chat") }
         FirstRun.shot("r28ai_chat_models")
