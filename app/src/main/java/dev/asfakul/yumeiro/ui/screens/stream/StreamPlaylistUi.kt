@@ -408,7 +408,7 @@ internal fun ChannelEditDialog(item: StreamRequest, onDismiss: () -> Unit, onSav
         },
         confirmButton = {
             TextButton(onClick = {
-                if (!RX_STREAMPLAYLISTUI_2.matches(url.trim())) { error = "Enter a valid stream URL"; return@TextButton }
+                if (!RX_STREAMPLAYLISTUI_2.matches(url.trim())) { error = tr(R.string.enter_a_valid_stream_url, "Enter a valid stream URL"); return@TextButton }
                 onSave(item.copy(title = title.trim(), url = url.trim(), group = group.trim().ifBlank { null }, logoUrl = logo.trim().ifBlank { null }))
             }) { Text(stringResource(R.string.save), color = SpotifyGreen) }
         },

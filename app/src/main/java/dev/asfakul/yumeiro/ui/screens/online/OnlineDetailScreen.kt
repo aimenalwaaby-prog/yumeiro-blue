@@ -170,12 +170,12 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
             is DetailState.MissingSource -> Column {
                 SubPageHeader(preview?.name ?: tr(R.string.title, "Title"), onBack)
                 StateMessage(Icons.Default.Extension, tr(R.string.source_not_available, "Source not available"), tr(R.string.the_extension_that_provides_isnt_installed, "The extension that provides “%1\$s” isn't installed or is turned off.", api),
-                    primary = "Manage extensions" to onOpenExtensions, secondary = "Go back" to onBack, testTag = "online_detail_missing")
+                    primary = tr(R.string.manage_extensions, "Manage extensions") to onOpenExtensions, secondary = tr(R.string.go_back, "Go back") to onBack, testTag = "online_detail_missing")
             }
             is DetailState.Failed -> Column {
                 SubPageHeader(preview?.name ?: tr(R.string.title, "Title"), onBack)
                 StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_open_this_title, "Couldn't open this title"), s.message, tint = ErrorColor,
-                    primary = "Retry" to { attempt++ }, secondary = "Go back" to onBack, testTag = "online_detail_error")
+                    primary = tr(R.string.retry, "Retry") to { attempt++ }, secondary = tr(R.string.go_back, "Go back") to onBack, testTag = "online_detail_error")
             }
             is DetailState.Ready -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { refreshing = true; attempt++ }) {
                 DetailContent(
@@ -285,7 +285,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
         item("actions") {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                 d.unsupportedReason?.let {
-                    StateMessage(Icons.Default.ErrorOutline, "Can't play this title", it, tint = WarnColor, testTag = "online_detail_unsupported")
+                    StateMessage(Icons.Default.ErrorOutline, tr(R.string.cant_play_this_title, "Can't play this title"), it, tint = WarnColor, testTag = "online_detail_unsupported")
                 }
                 val target = resumeIndex ?: if (ordered.isNotEmpty()) 0 else null
                 val targetEp = target?.let { ordered.getOrNull(it) }

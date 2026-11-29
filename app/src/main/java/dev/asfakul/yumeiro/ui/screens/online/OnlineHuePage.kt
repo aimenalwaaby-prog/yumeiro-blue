@@ -247,18 +247,18 @@ internal fun HuePage(
                 // B-32: the diagnosis brings its own fix next to Retry.
                 val fix = errorFix
                 val second: Pair<String, () -> Unit>? = when (fix?.kind) {
-                    dev.asfakul.yumeiro.online.EmptyHome.Kind.BROWSER_CHECK -> "Open site" to {
+                    dev.asfakul.yumeiro.online.EmptyHome.Kind.BROWSER_CHECK -> tr(R.string.open_site, "Open site") to {
                         // B4: this ran only the silent check, which cannot pass a site that wants a tap (that is why
                         // the home failed), so nothing opened and Retry met the same check. It opens the site's check
                         // page now; once passed, the extension reloads by itself (VerificationCenter.passed) and here.
                         val site = fix.site.let { if (it.startsWith("http")) it.trimEnd('/') + "/" else "https://$it/" }
                         dev.asfakul.yumeiro.online.web.BrowserCheck.openSite(site) { ok -> if (ok) onRetry() }
                     }
-                    dev.asfakul.yumeiro.online.EmptyHome.Kind.MOVED -> if (api != null && fix.movedTo != null) ("Use new address" to {
+                    dev.asfakul.yumeiro.online.EmptyHome.Kind.MOVED -> if (api != null && fix.movedTo != null) (tr(R.string.use_new_address, "Use new address") to {
                         dev.asfakul.yumeiro.online.ProviderOverrides.setMainUrl(api, fix.movedTo); onRetry()
                     }) else null
                     dev.asfakul.yumeiro.online.EmptyHome.Kind.NOTHING_PARSED ->
-                        otherCopy?.let { c -> dev.asfakul.yumeiro.online.OtherCopy.label(c) to { onTryCopy(c) } } ?: ("Search" to onSearch)
+                        otherCopy?.let { c -> dev.asfakul.yumeiro.online.OtherCopy.label(c) to { onTryCopy(c) } } ?: (tr(R.string.search, "Search") to onSearch)
                     else -> null
                 }
                 HueNotice("$name didn't load: $error", tr(R.string.retry, "Retry"), onRetry, second?.first, second?.second)

@@ -221,13 +221,13 @@ fun VaultScreen(onBack: () -> Unit) {
         }
         val list = entries
         when {
-            error != null -> StateMessage(Icons.Default.Inventory2, "Couldn't open the Vault", error, primary = "Try again" to {
+            error != null -> StateMessage(Icons.Default.Inventory2, tr(R.string.couldnt_open_the_vault, "Couldn't open the Vault"), error, primary = "Try again" to {
                 error = null; scope.launch { runCatching { VaultStore.refresh(context) }.onFailure { error = it.message } }
             }, testTag = "vault_error")
             list == null -> dev.asfakul.yumeiro.ui.components.SkeletonList(rows = 4, modifier = Modifier.testTag("vault_loading"))
             open != null -> LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("vault_sources")) {
-                if (open.sources.isEmpty()) item { StateMessage(Icons.Default.Inventory2, "No sources saved", "Open the page again and save it once the video plays.", testTag = "vault_sources_empty",
-                    primary = open.pageUrl.takeIf(VaultLinks::isSafeUrl)?.let { u -> "Open page" to { page = open to VaultSource("Page", u, VaultSource.Kind.LINK) } }) }
+                if (open.sources.isEmpty()) item { StateMessage(Icons.Default.Inventory2, tr(R.string.no_sources_saved, "No sources saved"), tr(R.string.open_the_page_again_and_save, "Open the page again and save it once the video plays."), testTag = "vault_sources_empty",
+                    primary = open.pageUrl.takeIf(VaultLinks::isSafeUrl)?.let { u -> tr(R.string.open_page, "Open page") to { page = open to VaultSource(tr(R.string.page, "Page"), u, VaultSource.Kind.LINK) } }) }
                 items(open.sources, key = { it.url + it.kind }) { s -> SourceRow(s) { play(open, s) } }
                 if (open.pageUrl.isNotBlank() && open.sources.none { it.url == open.pageUrl }) item {
                     SourceRow(VaultSource(tr(R.string.saved_page, "Saved page"), open.pageUrl, VaultSource.Kind.LINK)) { page = open to VaultSource(tr(R.string.saved_page, "Saved page"), open.pageUrl, VaultSource.Kind.LINK) }
@@ -235,7 +235,7 @@ fun VaultScreen(onBack: () -> Unit) {
             }
             list.isEmpty() -> StateMessage(Icons.Default.Inventory2, tr(R.string.your_vault_is_empty, "Your Vault is empty"),
                 tr(R.string.open_a_website_play_the_title, "Open a website, play the title, then choose Save to Vault in the page menu. Each title is kept as a small page in Download › Yumeiro › Vault."),
-                testTag = "vault_empty", primary = "Import files" to { importer.launch(arrayOf("text/html", "application/octet-stream")) })
+                testTag = "vault_empty", primary = tr(R.string.import_files, "Import files") to { importer.launch(arrayOf("text/html", "application/octet-stream")) })
             else -> LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("vault_list")) {
                 items(list, key = { it.id }) { e -> EntryRow(e, onOpen = { openId = e.id }, onRename = { renaming = e }, onShare = { share(context, e) }, onDelete = { deleting = e }) }
             }

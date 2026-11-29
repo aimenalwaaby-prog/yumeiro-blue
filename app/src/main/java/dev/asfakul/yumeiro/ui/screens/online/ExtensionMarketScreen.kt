@@ -264,8 +264,8 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
             data == null && error == null -> Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { repeat(6) { SkeletonRow(trailing = true) } }
             data == null || (data?.items?.isEmpty() == true && error != null && tab != MarketTab.REPOS) -> StateMessage(
                 Icons.Default.CloudOff, tr(R.string.market_unavailable, "Market unavailable"), error ?: tr(R.string.check_your_connection_and_try_again, "Check your connection and try again."), tint = ErrorColor,
-                primary = "Retry" to { scope.launch { error = null; data = null; load(true) } },
-                secondary = "Add a repository" to { showRepoDialog = true }, testTag = "market_error",
+                primary = tr(R.string.retry, "Retry") to { scope.launch { error = null; data = null; load(true) } },
+                secondary = tr(R.string.add_a_repository, "Add a repository") to { showRepoDialog = true }, testTag = "market_error",
                 modifier = Modifier.padding(top = 32.dp),
             )
             tab == MarketTab.REPOS -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { scope.launch { load(true) } }, modifier = Modifier.fillMaxSize()) {

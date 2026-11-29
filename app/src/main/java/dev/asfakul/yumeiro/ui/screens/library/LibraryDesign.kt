@@ -99,7 +99,13 @@ internal fun LibrarySectionHeader(title: String, subtitle: String? = null, actio
         else -> null
     }
     dev.asfakul.yumeiro.ui.components.YuSection(
-        kana = kana, label = subtitle ?: when (title) { "Saved" -> "Your shelf"; "Continue reading" -> "Pick up again"; else -> "Library" }, title = title,
+        kana = kana, label = subtitle ?: when (title) { "Saved" -> tr(R.string.your_shelf, "Your shelf"); "Continue reading" -> tr(R.string.pick_up_again, "Pick up again"); else -> tr(R.string.library, "Library") },
+        // The section ids above stay English; what is shown is in the app's language.
+        title = when (title) {
+            "Jump back in" -> tr(R.string.jump_back_in, "Jump back in"); "Playlists" -> tr(R.string.playlists, "Playlists")
+            "On repeat" -> tr(R.string.on_repeat, "On repeat"); "Continue reading" -> tr(R.string.continue_reading, "Continue reading")
+            "Saved" -> tr(R.string.saved, "Saved"); else -> title
+        },
         top = 14.dp, action = action, onAction = onAction, actionTag = testTag,
     )
 }
@@ -235,7 +241,7 @@ internal fun LazyListScope.musicOverview(
             subtitle = if (favorites.isEmpty()) tr(R.string.tap_the_heart_on_any_song, "Tap the heart on any song to keep it here") else songsLabel(favorites.size, favorites.sumOf { it.durationMs }),
             glyph = "夢", testTag = "lib_fav_card", onClick = onOpenMusic,
             trailing = {
-                RoundAction(Icons.Default.PlayArrow, "Play liked songs", filled = true, testTag = "lib_play_liked") {
+                RoundAction(Icons.Default.PlayArrow, tr(R.string.play_liked_songs, "Play liked songs"), filled = true, testTag = "lib_play_liked") {
                     if (favorites.isEmpty()) onOpenMusic() else onPlay(favorites.first(), favorites)
                 }
             },
@@ -310,7 +316,7 @@ internal fun LazyListScope.musicOverview(
 @Composable
 internal fun VideoLibraryHero(historyCount: Int, savedCount: Int, downloadCount: Int, onHistory: () -> Unit, onDownloads: () -> Unit, onTogether: () -> Unit, onSources: () -> Unit) {
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        LibraryHero(overline = "Your videos", title = "Watch list", subtitle = "Movies, series, anime, sports and everything on this phone", glyph = "映", testTag = "lib_video_hero",
+        LibraryHero(overline = tr(R.string.your_videos, "Your videos"), title = tr(R.string.watch_list, "Watch list"), subtitle = tr(R.string.movies_series_anime_sports_and_everything, "Movies, series, anime, sports and everything on this phone"), glyph = "映", testTag = "lib_video_hero",
             bottom = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HeroStat("$historyCount", "watched", Modifier.weight(1f))
@@ -341,7 +347,7 @@ fun ReadingLibraryContent(onBrowse: () -> Unit, onOpenTitle: (MangaItem) -> Unit
         item("hero") {
             LibraryHero(overline = tr(R.string.your_shelf, "Your shelf"), title = tr(R.string.manga_comics, "Manga & comics"), subtitle = if (entries.isEmpty()) tr(R.string.read_from_mihon_aniyomi_and_javascript, "Read from Mihon, Aniyomi and JavaScript sources") else "${saved.size} saved · ${reading.size} in progress",
                 glyph = "本", testTag = "lib_reading_hero", onClick = onBrowse,
-                trailing = { RoundAction(Icons.AutoMirrored.Filled.MenuBook, "Browse manga", filled = true, testTag = "lib_browse_manga", onClick = onBrowse) })
+                trailing = { RoundAction(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.browse_manga, "Browse manga"), filled = true, testTag = "lib_browse_manga", onClick = onBrowse) })
         }
         if (reading.isNotEmpty()) {
             item("cr_h") { LibrarySectionHeader("Continue reading") }
@@ -351,7 +357,7 @@ fun ReadingLibraryContent(onBrowse: () -> Unit, onOpenTitle: (MangaItem) -> Unit
                 }
             }
         }
-        item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else "${saved.size} titles", tr(R.string.browse, "Browse"), onBrowse) }
+        item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else tr(R.string.titles, "%1\$s titles", saved.size), tr(R.string.browse, "Browse"), onBrowse) }
         if (saved.isEmpty()) item("sv_empty") {
             Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp)) {
                 Text(stringResource(R.string.nothing_on_your_shelf_yet), color = TextPrimary, fontWeight = FontWeight.Bold)

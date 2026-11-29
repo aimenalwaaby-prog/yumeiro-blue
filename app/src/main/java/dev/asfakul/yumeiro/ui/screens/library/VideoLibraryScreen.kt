@@ -182,7 +182,7 @@ fun VideoLibraryContent(
             // GROUP C catch-all: the status chips moved behind a filter icon on the My List header.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    val label = when (status) { null -> null; "FAV" -> "Favorites"; else -> OnlineBookmarks.Status.picks.firstOrNull { it.name == status }?.label }
+                    val label = when (status) { null -> null; "FAV" -> tr(R.string.favorites, "Favorites"); else -> OnlineBookmarks.Status.picks.firstOrNull { it.name == status }?.label }
                     LibHeader(tr(R.string.my_list, "My List"), subtitle = if (bookmarks.isEmpty()) null else "${bookmarks.size} saved" + (label?.let { " · showing $it" } ?: ""))
                 }
                 if (bookmarks.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterIconButton(if (status != null) 1 else 0, { statusSheet = true }, "library_mylist_filter", tr(R.string.filter_my_list, "Filter My List"))

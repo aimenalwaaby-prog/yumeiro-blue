@@ -139,11 +139,11 @@ object StreamWatch {
     /** Header profiles the user can pick by hand ("servers" for one link). Null step = Auto. */
     val MODES: List<Pair<String, AccessLadder.Step?>> = listOf(
         "Auto" to null,
-        "Browser" to AccessLadder.Step.BROWSER,
-        "Web player" to AccessLadder.Step.SELF_BROWSER,
+        tr(R.string.browser, "Browser") to AccessLadder.Step.BROWSER,
+        tr(R.string.web_player, "Web player") to AccessLadder.Step.SELF_BROWSER,
         "VLC" to AccessLadder.Step.VLC_UA,
-        "Media player" to AccessLadder.Step.PLAYER_UA,
-        "No referer" to AccessLadder.Step.NO_REFERER,
+        tr(R.string.media_player, "Media player") to AccessLadder.Step.PLAYER_UA,
+        tr(R.string.no_referer, "No referer") to AccessLadder.Step.NO_REFERER,
     )
 
     private val _mode = MutableStateFlow<Map<String, AccessLadder.Step>>(emptyMap())

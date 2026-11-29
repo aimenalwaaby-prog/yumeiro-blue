@@ -161,11 +161,11 @@ fun OnlineRowScreen(api: String, title: String, pageName: String, pageData: Stri
         }
         when {
             missing -> StateMessage(Icons.Default.Extension, tr(R.string.source_not_available, "Source not available"), tr(R.string.the_extension_that_provides_isnt_installed, "The extension that provides “%1\$s” isn't installed or is turned off.", api),
-                primary = "Manage extensions" to onOpenExtensions, secondary = "Go back" to onBack, testTag = "online_row_missing")
+                primary = tr(R.string.manage_extensions, "Manage extensions") to onOpenExtensions, secondary = tr(R.string.go_back, "Go back") to onBack, testTag = "online_row_missing")
             items.isEmpty() && loading -> PosterGridSkeleton(rows = 4)
             items.isEmpty() && error != null -> StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_load, "Couldn't load"), error.orEmpty(), tint = ErrorColor,
-                primary = "Retry" to { error = null; request++ }, secondary = "Go back" to onBack, testTag = "online_row_error")
-            items.isEmpty() && !hasNext -> StateMessage(Icons.Default.ErrorOutline, "Nothing here", "This list is empty right now.", tint = TextSecondary, testTag = "online_row_empty")
+                primary = tr(R.string.retry, "Retry") to { error = null; request++ }, secondary = tr(R.string.go_back, "Go back") to onBack, testTag = "online_row_error")
+            items.isEmpty() && !hasNext -> StateMessage(Icons.Default.ErrorOutline, tr(R.string.nx_all_none_title, "Nothing here"), tr(R.string.this_list_is_empty_right_now, "This list is empty right now."), tint = TextSecondary, testTag = "online_row_empty")
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(gridColumns()), state = grid,
                 contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp),
@@ -252,7 +252,7 @@ fun OnlineHistoryScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit) {
                     IconButton(onClick = { sheet = true }, modifier = Modifier.testTag("online_history_clear")) { Icon(Icons.Default.DeleteSweep, stringResource(R.string.hx_delete_history), tint = TextPrimary) }
                 }
             }
-            if (entries.isEmpty()) StateMessage(Icons.Default.History, "Nothing yet", "Titles you watch online show up here so you can pick up where you left off.", tint = TextSecondary, testTag = "online_history_empty")
+            if (entries.isEmpty()) StateMessage(Icons.Default.History, tr(R.string.nothing_yet, "Nothing yet"), tr(R.string.titles_you_watch_online_show_up, "Titles you watch online show up here so you can pick up where you left off."), tint = TextSecondary, testTag = "online_history_empty")
             else LazyVerticalGrid(
                 columns = GridCells.Fixed(gridColumns()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 96.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxSize().testTag("history_grid"),

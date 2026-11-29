@@ -173,7 +173,7 @@ fun NovelHomeScreen(onBack: () -> Unit, onOpenNovel: (NovelItem) -> Unit, onOpen
         if (state.installed.isEmpty()) {
             StateMessage(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.no_novel_sources_yet, "No novel sources yet"),
                 tr(R.string.add_an_lnreader_plugin_repository_then, "Add an LNReader plugin repository, then install a source. Yumeiro doesn't include any novel source."),
-                primary = "Open novel sources" to onOpenSources, testTag = "novel_empty")
+                primary = tr(R.string.open_novel_sources, "Open novel sources") to onOpenSources, testTag = "novel_empty")
             return@Column
         }
         dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it.take(80) }, tr(R.string.search_all_novel_sources, "Search all novel sources"), "novel_search")
@@ -194,10 +194,10 @@ fun NovelHomeScreen(onBack: () -> Unit, onOpenNovel: (NovelItem) -> Unit, onOpen
         dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(Modifier.fillMaxSize(), state = barHide, showKey = Triple(feed, choice, all), header = {
             Column {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("novel_feeds")) {
-                    item("f_pop") { FilterPill("Popular", feed == Feed.POPULAR, { feed = Feed.POPULAR }, testTag = "novel_feed_popular") }
-                    item("f_new") { FilterPill("Latest", feed == Feed.LATEST, { feed = Feed.LATEST }, testTag = "novel_feed_latest") }
+                    item("f_pop") { FilterPill(tr(R.string.bs9_sort_popular, "Popular"), feed == Feed.POPULAR, { feed = Feed.POPULAR }, testTag = "novel_feed_popular") }
+                    item("f_new") { FilterPill(tr(R.string.latest, "Latest"), feed == Feed.LATEST, { feed = Feed.LATEST }, testTag = "novel_feed_latest") }
                     item("f_saved") { FilterPill("Saved", feed == Feed.SAVED, { feed = Feed.SAVED }, testTag = "novel_feed_saved") }
-                    item("f_hist") { FilterPill("Continue", feed == Feed.HISTORY, { feed = Feed.HISTORY }, testTag = "novel_feed_history") }
+                    item("f_hist") { FilterPill(tr(R.string.label_continue, "Continue"), feed == Feed.HISTORY, { feed = Feed.HISTORY }, testTag = "novel_feed_history") }
                 }
                 val from = fellBackFrom?.let { id -> state.installed.firstOrNull { it.id == id } }
                 if (from != null && all && (feed == Feed.POPULAR || feed == Feed.LATEST)) Row(
@@ -289,7 +289,7 @@ private fun BrowseGrid(plugin: NovelPlugin, latest: Boolean, onOpen: (NovelItem)
         NovelError(plugin.id, "Couldn't load ${plugin.name}", error!!, "novel_browse_error", onRetry = { attempt++ })
         return
     }
-    if (items.isEmpty() && !loading && end) { StateMessage(Icons.AutoMirrored.Filled.MenuBook, "Nothing here", "${plugin.name} listed no novels.", testTag = "novel_browse_empty"); return }
+    if (items.isEmpty() && !loading && end) { StateMessage(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.nx_all_none_title, "Nothing here"), "${plugin.name} listed no novels.", testTag = "novel_browse_empty"); return }
     val grid = rememberLazyGridState()
     LaunchedEffect(grid, items.size) {
         snapshotFlow { grid.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }.collect { last ->
@@ -400,7 +400,7 @@ private fun SearchAllResults(query: String, onOpen: (NovelItem) -> Unit) {
     val g = groups
     if (g == null) { Column(Modifier.fillMaxSize().testTag("novel_search_loading")) { repeat(3) { dev.asfakul.yumeiro.ui.components.CoverRowSkeleton() } }; return } // SKELETON-2
     if (g.all { it.items.isEmpty() }) {
-        StateMessage(Icons.AutoMirrored.Filled.MenuBook, "No novels found", g.filter { it.error != null }.joinToString("\n") { "${it.plugin.name}: ${it.error}" }.ifBlank { "No source has \"$query\"." }, testTag = "novel_search_empty")
+        StateMessage(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.no_novels_found, "No novels found"), g.filter { it.error != null }.joinToString("\n") { "${it.plugin.name}: ${it.error}" }.ifBlank { tr(R.string.no_source_has, "No source has \"%1\$s\".", query) }, testTag = "novel_search_empty")
         return
     }
     LazyColumn(Modifier.fillMaxSize().testTag("novel_search_results"), contentPadding = PaddingValues(bottom = 48.dp)) {

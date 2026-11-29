@@ -317,11 +317,11 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
                 }
                 if (engine.installed.isEmpty()) item("empty") {
                     StateMessage(Icons.Default.Extension, tr(R.string.no_extensions_installed, "No extensions installed"), tr(R.string.extensions_add_more_online_sources_home, "Extensions add more online sources: home rows, search, details and streams. Yumeiro's own built-in sources are below."),
-                        primary = "Browse market" to onOpenMarket, secondary = "Add a repository" to { showRepoDialog = true }, testTag = "extensions_empty")
+                        primary = tr(R.string.browse_market, "Browse market") to onOpenMarket, secondary = tr(R.string.add_a_repository, "Add a repository") to { showRepoDialog = true }, testTag = "extensions_empty")
                 }
                 if (engine.installed.isNotEmpty() && shown.isEmpty()) item("no_match") {
                     StateMessage(Icons.Default.Extension, tr(R.string.no_extension_matches_2, "No extension matches"), if (query.isNotBlank()) "Nothing installed matches \"${query.trim()}\"." else tr(R.string.no_extension_is_in_this_state, "No extension is in this state."),
-                        primary = "Clear filters" to { query = ""; status = "all"; searchOpen = false }, testTag = "extensions_no_match")
+                        primary = tr(R.string.dw_clear_filters, "Clear filters") to { query = ""; status = "all"; searchOpen = false }, testTag = "extensions_no_match")
                 }
                 items(shown, key = { it.key }) { ext ->
                     val info = engine.info(ext.key)

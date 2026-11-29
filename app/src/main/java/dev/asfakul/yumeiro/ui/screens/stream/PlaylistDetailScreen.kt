@@ -293,8 +293,8 @@ fun PlaylistDetailScreen(
                     icon = Icons.Default.SearchOff,
                     title = if (isOpened) tr(R.string.no_list_is_open, "No list is open") else tr(R.string.playlist_not_found, "Playlist not found"),
                     message = if (isOpened) tr(R.string.open_a_playlist_link_or_an, "Open a playlist link or an M3U file from Videos → Live TV.") else tr(R.string.it_may_have_been_deleted_or, "It may have been deleted or renamed. Your other playlists are still in Videos → Live TV."),
-                    primary = "Back to Stream" to onBack,
-                    secondary = "Browse playlist market" to onOpenMarket,
+                    primary = tr(R.string.back_to_stream, "Back to Stream") to onBack,
+                    secondary = tr(R.string.browse_playlist_market, "Browse playlist market") to onOpenMarket,
                     testTag = "playlist_not_found",
                 )
                 LoadState.Loading -> Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("playlist_loading"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -307,8 +307,8 @@ fun PlaylistDetailScreen(
                     title = "Couldn't load ${playlist?.name ?: "this playlist"}",
                     message = if (s.network) "${s.message}. Check your connection; the mirror and the original source were both tried."
                         else "${s.message}. Your saved playlists are not changed.",
-                    primary = "Retry" to { attempt++ },
-                    secondary = "Back" to onBack,
+                    primary = tr(R.string.retry, "Retry") to { attempt++ },
+                    secondary = tr(R.string.back, "Back") to onBack,
                     testTag = "playlist_error",
                 )
                 LoadState.Ready -> PullToRefreshBox(
@@ -356,7 +356,7 @@ fun PlaylistDetailScreen(
                                 StateMessage(
                                     icon = Icons.Default.LiveTv, title = if (editable) tr(R.string.no_streams_yet, "No streams yet") else tr(R.string.this_playlist_is_empty, "This playlist is empty"),
                                     message = if (editable) tr(R.string.save_streams_here_from_videos_live, "Save streams here from Videos → Live TV or from any other playlist.") else tr(R.string.the_source_has_no_channels_right, "The source has no channels right now. Pull down to try again later."),
-                                    primary = if (editable) null else "Refresh" to { refresh() },
+                                    primary = if (editable) null else tr(R.string.refresh, "Refresh") to { refresh() },
                                     testTag = "playlist_empty",
                                 )
                             }
@@ -364,7 +364,7 @@ fun PlaylistDetailScreen(
                                 StateMessage(
                                     icon = Icons.Default.SearchOff, title = tr(R.string.no_matching_streams, "No matching streams"),
                                     message = "Nothing matches \"${query.trim()}\"${group?.let { " in $it" } ?: ""}.",
-                                    primary = "Clear filters" to { query = ""; group = null }, testTag = "playlist_no_match",
+                                    primary = tr(R.string.dw_clear_filters, "Clear filters") to { query = ""; group = null }, testTag = "playlist_no_match",
                                 )
                             }
                             else -> itemsIndexed(visible, key = { _, v -> "ch_${v.index}" }, contentType = { _, _ -> "channel" }) { _, v ->

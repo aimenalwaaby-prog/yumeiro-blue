@@ -215,7 +215,7 @@ internal fun BrowseHeader(
 ) {
     Column {
         dev.asfakul.yumeiro.ui.components.YuSectionHeader(title, hint) {
-            dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), { onSearch(!(searchOpen || query.isNotEmpty())) }, "hub_filter_open", "Search $title".lowercase().replaceFirstChar { it.uppercase() })
+            dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), { onSearch(!(searchOpen || query.isNotEmpty())) }, "hub_filter_open", tr(R.string.search_2, "Search %1\$s", title).lowercase().replaceFirstChar { it.uppercase() })
             IconButton(onClick = onRefresh, modifier = Modifier.testTag("hub_refresh")) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh), tint = TextSecondary) }
         }
         dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, onQuery, placeholder, "hub_filter", horizontalPadding = 0.dp)

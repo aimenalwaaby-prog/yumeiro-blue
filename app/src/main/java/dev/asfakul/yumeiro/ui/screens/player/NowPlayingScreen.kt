@@ -713,31 +713,31 @@ private fun SongInfoPanel(track: AudioTrack, codec: dev.asfakul.yumeiro.player.A
     val waiting = q == null && (d == null || dev.asfakul.yumeiro.player.SongFacts.streamed(track.uri))
     val sizeBytes = dev.asfakul.yumeiro.player.SongFacts.sizeBytes(track.sizeBytes, q?.second ?: d?.sizeBytes)
     val rows = buildList {
-        add("Title" to track.title)
-        add("Artist" to track.artist)
-        add("Album" to track.album)
-        d?.albumArtist?.takeIf { it != track.artist }?.let { add("Album artist" to it) }
-        d?.composer?.let { add("Composer" to it) }
-        d?.genre?.let { add("Genre" to it) }
-        d?.year?.let { add("Year" to it) }
-        d?.trackNumber?.let { add("Track" to it) }
-        d?.discNumber?.let { add("Disc" to it) }
+        add(tr(R.string.title, "Title") to track.title)
+        add(tr(R.string.artist, "Artist") to track.artist)
+        add(tr(R.string.album, "Album") to track.album)
+        d?.albumArtist?.takeIf { it != track.artist }?.let { add(tr(R.string.album_artist, "Album artist") to it) }
+        d?.composer?.let { add(tr(R.string.composer, "Composer") to it) }
+        d?.genre?.let { add(tr(R.string.genre, "Genre") to it) }
+        d?.year?.let { add(tr(R.string.year, "Year") to it) }
+        d?.trackNumber?.let { add(tr(R.string.track, "Track") to it) }
+        d?.discNumber?.let { add(tr(R.string.disc, "Disc") to it) }
         // H-8: the file's own duration (then the player's) when the library row has none.
-        add("Duration" to (dev.asfakul.yumeiro.player.SongFacts.durationMs(track.durationMs, q?.first ?: d?.durationMs, playerDurationMs)?.let(::formatDuration) ?: if (waiting) "\u2026" else "Unknown"))
-        d?.format?.let { add("Format" to it) }
+        add(tr(R.string.duration, "Duration") to (dev.asfakul.yumeiro.player.SongFacts.durationMs(track.durationMs, q?.first ?: d?.durationMs, playerDurationMs)?.let(::formatDuration) ?: if (waiting) "\u2026" else "Unknown"))
+        d?.format?.let { add(tr(R.string.bs9_format, "Format") to it) }
         // Live from the decoder first (works for online songs too), the file's tags otherwise.
-        codec?.codecName?.let { add("Codec" to (if (codec.lossless) "$it (lossless)" else it)) }
+        codec?.codecName?.let { add(tr(R.string.codec, "Codec") to (if (codec.lossless) "$it (lossless)" else it)) }
         codec?.codecs?.takeIf { it.isNotBlank() && !it.equals(codec.codecName, true) }?.let { add("Codec string" to it) }
-        (codec?.bitrateLabel ?: d?.bitrateKbps?.let { "$it kbps" })?.let { add("Bitrate" to it) }
-        (codec?.sampleRateLabel ?: d?.sampleRateHz?.let { String.format(Locale.US, "%.1f kHz", it / 1000f) })?.let { add("Sample rate" to it) }
-        (codec?.bitDepthLabel ?: d?.bitsPerSample?.let { "$it-bit" })?.let { add("Bit depth" to it) }
-        codec?.channelsLabel?.let { add("Channels" to it) }
-        codec?.decoder?.let { add("Decoder" to "${codec.decoderKind} · $it") }
+        (codec?.bitrateLabel ?: d?.bitrateKbps?.let { "$it kbps" })?.let { add(tr(R.string.bitrate, "Bitrate") to it) }
+        (codec?.sampleRateLabel ?: d?.sampleRateHz?.let { String.format(Locale.US, "%.1f kHz", it / 1000f) })?.let { add(tr(R.string.sample_rate, "Sample rate") to it) }
+        (codec?.bitDepthLabel ?: d?.bitsPerSample?.let { "$it-bit" })?.let { add(tr(R.string.bit_depth, "Bit depth") to it) }
+        codec?.channelsLabel?.let { add(tr(R.string.channels_2, "Channels") to it) }
+        codec?.decoder?.let { add(tr(R.string.decoder, "Decoder") to "${codec.decoderKind} · $it") }
         // H-8: always shown (it used to vanish when the library row had 0).
-        add("File size" to if (waiting && sizeBytes == null) "\u2026" else dev.asfakul.yumeiro.player.SongFacts.sizeLabel(sizeBytes, track.uri, ::formatFileSize))
-        if (track.playCount > 0) add("Plays" to track.playCount.toString())
+        add(tr(R.string.file_size, "File size") to if (waiting && sizeBytes == null) "\u2026" else dev.asfakul.yumeiro.player.SongFacts.sizeLabel(sizeBytes, track.uri, ::formatFileSize))
+        if (track.playCount > 0) add(tr(R.string.plays_2, "Plays") to track.playCount.toString())
         add("Folder" to track.folderName)
-        d?.path?.let { add("Path" to it) }
+        d?.path?.let { add(tr(R.string.path, "Path") to it) }
     }
     LazyColumn(
         modifier = Modifier

@@ -304,7 +304,7 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
             !engine.ready -> PosterGridSkeleton(rows = 3)
             providers.isEmpty() -> StateMessage(
                 Icons.Default.Extension, tr(R.string.no_sources_to_search, "No sources to search"), tr(R.string.install_or_turn_on_an_extension, "Install or turn on an extension first."),
-                primary = "Extensions" to onOpenExtensions, testTag = "online_search_no_sources",
+                primary = tr(R.string.extensions, "Extensions") to onOpenExtensions, testTag = "online_search_no_sources",
             )
             submitted.isBlank() -> RecentSearches(history, onClear = { SearchHistory.clear(context); history.clear() }) { h -> text = h; submitted = h }
             else -> SearchResultsBody(
@@ -428,10 +428,10 @@ private fun SearchResultsBody(
                 PosterGridSkeleton(rows = 3)
             }
         failed != null -> StateMessage(Icons.Default.SearchOff, tr(R.string.couldnt_search, "%1\$s couldn't search", filter), failed, tint = WarnColor,
-            primary = "Retry" to onRetry, testTag = "online_search_failed")
+            primary = tr(R.string.retry, "Retry") to onRetry, testTag = "online_search_failed")
         shown.isEmpty() && filter != null -> StateMessage(Icons.Default.SearchOff, tr(R.string.no_results_for, "No results for “%1\$s”", submitted),
             dev.asfakul.yumeiro.online.SearchAdapters.emptyReason(way, filter!!, submitted), testTag = "online_search_empty")
-        shown.isEmpty() -> StateMessage(Icons.Default.SearchOff, "No results for “$submitted”", "Try another spelling or a shorter title.", testTag = "online_search_empty")
+        shown.isEmpty() -> StateMessage(Icons.Default.SearchOff, tr(R.string.no_results_for, "No results for “%1\$s”", submitted), tr(R.string.try_another_spelling_or_a_shorter, "Try another spelling or a shorter title."), testTag = "online_search_empty")
         filter == null && names.size > 1 -> {
             // R28 item 4: Individual (one row per extension) or Combined (one card per title, every extension that
             // has it inside). The bar stays put; the body cross-fades so switching never jumps or reloads.

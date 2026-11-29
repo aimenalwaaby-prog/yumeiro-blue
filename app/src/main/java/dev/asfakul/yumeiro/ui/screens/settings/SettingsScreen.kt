@@ -249,8 +249,8 @@ private fun rememberStatuses(): Map<Category, Status> {
         val battery = PermissionCenter.batteryUnrestricted(context)
         val linked = listOf(AniList.signedIn, MyAnimeList.signedIn, Kitsu.signedIn, Trakt.signedIn).count { it }
         buildMap {
-            put(Category.NOTIFICATIONS, if (notif) Status("On", true) else Status("Off", false))
-            put(Category.BACKGROUND, if (battery) Status("Unrestricted", true) else Status("Optimised", false))
+            put(Category.NOTIFICATIONS, if (notif) Status("On", true) else Status(tr(R.string.off, "Off"), false))
+            put(Category.BACKGROUND, if (battery) Status("Unrestricted", true) else Status(tr(R.string.optimised, "Optimised"), false))
             put(Category.NETWORK, Status(if (dns.usesAlternative) dns.provider.label else if (dns.auto) "Auto" else tr(R.string.system, "System"), if (dns.auto || dns.usesAlternative) true else null))
             if (linked > 0) put(Category.TRACKING, Status("$linked linked", true))
             dev.asfakul.yumeiro.intel.ai.AiSettings.get(context).takeIf { it.ready }?.preset?.let { put(Category.AI, Status(it.label.substringBefore(" ("), true)) }

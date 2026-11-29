@@ -199,7 +199,7 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
         if (providers.isEmpty()) {
             StateMessage(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.no_manga_sources_yet, "No manga sources yet"),
                 tr(R.string.add_a_mihon_tachiyomi_repository_or, "Add a Mihon / Tachiyomi repository or a JavaScript (Mangayomi) repository, then install a source."),
-                primary = "Open sources" to onOpenSources, testTag = "manga_empty")
+                primary = tr(R.string.open_sources, "Open sources") to onOpenSources, testTag = "manga_empty")
             return@Column
         }
         val online by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
@@ -235,7 +235,7 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
 @Composable
 private fun SavedGrid(saved: List<MangaLibrary.Entry>, onOpen: (MangaItem) -> Unit) {
     if (saved.isEmpty()) {
-        StateMessage(Icons.Default.BookmarkBorder, "Nothing saved yet", "Tap the bookmark on a title to keep it here.", testTag = "manga_saved_empty")
+        StateMessage(Icons.Default.BookmarkBorder, tr(R.string.nothing_saved_yet, "Nothing saved yet"), tr(R.string.tap_the_bookmark_on_a_title, "Tap the bookmark on a title to keep it here."), testTag = "manga_saved_empty")
         return
     }
     LazyVerticalGrid(GridCells.Adaptive(108.dp), modifier = Modifier.fillMaxSize().testTag("manga_saved_grid"),
@@ -363,10 +363,10 @@ private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, librar
             dev.asfakul.yumeiro.ui.components.CoverSkeleton()
         }
         error?.let { e -> item(span = { GridItemSpan(maxLineSpan) }, key = "error") {
-            StateMessage(Icons.Default.ErrorOutline, "Couldn't load", e, primary = "Retry" to { more() }, testTag = "manga_error")
+            StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_load, "Couldn't load"), e, primary = tr(R.string.retry, "Retry") to { more() }, testTag = "manga_error")
         } }
         if (!loading && error == null && items.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
-            StateMessage(Icons.AutoMirrored.Filled.MenuBook, "Nothing in this list", "This source returned no titles here. Try another list, another source, or search.", testTag = "manga_nothing")
+            StateMessage(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.nothing_in_this_list, "Nothing in this list"), tr(R.string.this_source_returned_no_titles_here, "This source returned no titles here. Try another list, another source, or search."), testTag = "manga_nothing")
         }
     }
 }
@@ -482,7 +482,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             if (details != null) item("taste") { dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef, Modifier.padding(top = 10.dp)) }
             // B20: manga alike in characters and story (AniList tags).
             if (details != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp)) }
-            error?.let { e -> item("err") { StateMessage(Icons.Default.ErrorOutline, "Couldn't load", e, primary = "Retry" to { attempt++ }) } }
+            error?.let { e -> item("err") { StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_load, "Couldn't load"), e, primary = tr(R.string.retry, "Retry") to { attempt++ }) } }
             if (chapters == null && error == null) item("loading") {
                 dev.asfakul.yumeiro.ui.components.SkeletonList(rows = 6, modifier = Modifier.padding(top = 12.dp))
             }
@@ -694,7 +694,7 @@ private fun MangaReaderChapter(
         val list = pages
         when {
             error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                StateMessage(Icons.Default.ErrorOutline, "Couldn't open chapter", error, primary = "Retry" to { attempt++ })
+                StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_open_chapter, "Couldn't open chapter"), error, primary = tr(R.string.retry, "Retry") to { attempt++ })
             }
             list == null -> dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.align(Alignment.Center))
             vertical -> {

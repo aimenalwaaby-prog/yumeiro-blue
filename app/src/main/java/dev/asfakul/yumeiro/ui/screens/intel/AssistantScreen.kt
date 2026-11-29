@@ -112,14 +112,14 @@ private val CHAT_CATEGORIES: List<MediaCategory?> = listOf(null, MediaCategory.A
 
 /** Starting points for each category (the owner's examples first). */
 internal fun assistantPrompts(cat: MediaCategory?): List<String> = when (cat) {
-    MediaCategory.ANIME -> listOf("Recommend anime similar to Future Diary", "Find underrated anime with Yandere female characters", "Something based on my taste but with a different storyline", "Surprise me")
-    MediaCategory.MANGA -> listOf("Find manga that matches my favourite anime", "Underrated psychological manga", "Something I haven't read yet")
-    MediaCategory.NOVEL -> listOf("Suggest novels based on the themes I usually enjoy", "Light novels like the anime I loved", "Something completely different")
-    MediaCategory.MOVIE -> listOf("Suggest psychological thrillers with survival-game stories", "Underrated mystery movies", "Something completely different")
-    MediaCategory.SERIES -> listOf("Series like the ones I finished recently", "Hidden gem crime series", "Surprise me")
-    MediaCategory.MUSIC -> listOf("Artists like the ones I play most", "Music for a rainy evening, based on my artists")
-    MediaCategory.YOUTUBE -> listOf("Channels like the ones I watch", "Documentary channels I might like")
-    null -> listOf("Suggest psychological thrillers with survival-game stories", "Recommend anime similar to Future Diary", "Find manga that matches my favourite anime", "Suggest novels based on the themes I usually enjoy")
+    MediaCategory.ANIME -> listOf(tr(R.string.recommend_anime_similar_to_future_diary, "Recommend anime similar to Future Diary"), tr(R.string.find_underrated_anime_with_yandere_female, "Find underrated anime with Yandere female characters"), tr(R.string.something_based_on_my_taste_but, "Something based on my taste but with a different storyline"), tr(R.string.surprise_me, "Surprise me"))
+    MediaCategory.MANGA -> listOf(tr(R.string.find_manga_that_matches_my_favourite, "Find manga that matches my favourite anime"), tr(R.string.underrated_psychological_manga, "Underrated psychological manga"), tr(R.string.something_i_havent_read_yet, "Something I haven't read yet"))
+    MediaCategory.NOVEL -> listOf(tr(R.string.suggest_novels_based_on_the_themes, "Suggest novels based on the themes I usually enjoy"), tr(R.string.light_novels_like_the_anime_i, "Light novels like the anime I loved"), tr(R.string.something_completely_different, "Something completely different"))
+    MediaCategory.MOVIE -> listOf(tr(R.string.suggest_psychological_thrillers_with_survival_ga, "Suggest psychological thrillers with survival-game stories"), tr(R.string.underrated_mystery_movies, "Underrated mystery movies"), tr(R.string.something_completely_different, "Something completely different"))
+    MediaCategory.SERIES -> listOf(tr(R.string.series_like_the_ones_i_finished, "Series like the ones I finished recently"), tr(R.string.hidden_gem_crime_series, "Hidden gem crime series"), tr(R.string.surprise_me, "Surprise me"))
+    MediaCategory.MUSIC -> listOf(tr(R.string.artists_like_the_ones_i_play, "Artists like the ones I play most"), tr(R.string.music_for_a_rainy_evening_based, "Music for a rainy evening, based on my artists"))
+    MediaCategory.YOUTUBE -> listOf(tr(R.string.channels_like_the_ones_i_watch, "Channels like the ones I watch"), tr(R.string.documentary_channels_i_might_like, "Documentary channels I might like"))
+    null -> listOf(tr(R.string.suggest_psychological_thrillers_with_survival_ga, "Suggest psychological thrillers with survival-game stories"), tr(R.string.recommend_anime_similar_to_future_diary, "Recommend anime similar to Future Diary"), tr(R.string.find_manga_that_matches_my_favourite, "Find manga that matches my favourite anime"), tr(R.string.suggest_novels_based_on_the_themes, "Suggest novels based on the themes I usually enjoy"))
 }
 
 /**

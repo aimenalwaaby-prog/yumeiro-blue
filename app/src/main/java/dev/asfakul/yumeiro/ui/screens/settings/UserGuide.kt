@@ -406,7 +406,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
             tr(R.string.tap_the_moon_icon_at_the, "Tap the moon icon at the top to set a sleep timer (5 min to 1.5 h, or end of song)."),
         ),
         tip = tr(R.string.the_music_fades_out_gently_over, "The music fades out gently over the last 20 seconds of a sleep timer."),
-    ) { Flow("Pick a song" to Icons.Default.MusicNote, "Music bar" to Icons.Default.PlayArrow, "Lyrics · EQ" to Icons.Default.Lyrics, "Sleep timer" to Icons.Default.Bedtime) },
+    ) { Flow(tr(R.string.pick_a_song, "Pick a song") to Icons.Default.MusicNote, tr(R.string.music_bar, "Music bar") to Icons.Default.PlayArrow, tr(R.string.lyrics_eq, "Lyrics · EQ") to Icons.Default.Lyrics, tr(R.string.sleep_timer, "Sleep timer") to Icons.Default.Bedtime) },
     GuideChapter(
         "player", Icons.Default.TouchApp, tr(R.string.video_player_gestures, "Video player gestures"),
         tr(R.string.the_player_is_controlled_with_simple, "The player is controlled with simple swipes on the picture."),
@@ -423,7 +423,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
             tr(R.string.press_back_while_a_video_plays, "Press Back while a video plays: it pops out into picture-in-picture."),
             tr(R.string.hold_the_player_and_swipe_down, "Hold the player and swipe down: it shrinks into a small floating player inside Yumeiro."),
             tr(R.string.drag_the_floating_player_anywhere_tap, "Drag the floating player anywhere. Tap it to open it again, or tap × to close."),
-            "Leave the app while playing and it continues in Android's picture-in-picture window.",
+            tr(R.string.leave_the_app_while_playing_and, "Leave the app while playing and it continues in Android's picture-in-picture window."),
         ),
         tip = tr(R.string.settings_video_player_back_button_lets, "Settings → Video Player → Back button lets you choose picture-in-picture, floating player or close."),
     ) { FloatingDiagram() },
@@ -437,7 +437,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
             tr(R.string.the_source_card_shows_what_is, "The source card shows what is playing. Stuck on black? Tap another source or open-as mode. Yumeiro remembers what worked for each site."),
             tr(R.string.long_series_show_an_episode_board, "Long series show an episode board: pick a range, type a number in Jump to #, tap a tile."),
         ),
-    ) { Flow("Moon dial" to Icons.Default.Tune, "Source card" to Icons.Default.LiveTv, "Episode board" to Icons.Default.PlayArrow) },
+    ) { Flow(tr(R.string.moon_dial, "Moon dial") to Icons.Default.Tune, tr(R.string.source_card, "Source card") to Icons.Default.LiveTv, tr(R.string.episode_board, "Episode board") to Icons.Default.PlayArrow) },
     GuideChapter(
         "hues", Icons.Default.Extension, tr(R.string.yumix_extensions, "Yumix (extensions)"),
         tr(R.string.yumix_extensions_are_cloudstream_compatible_exte, "Yumix extensions are CloudStream-compatible extensions that add online catalogues for anime, movies and shows."),
@@ -447,7 +447,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
             tr(R.string.yumeiro_picks_the_best_source_and, "Yumeiro picks the best source and automatically switches server if one fails."),
         ),
         tip = tr(R.string.only_install_extensions_for_content_you, "Only install extensions for content you have the right to watch."),
-    ) { Flow("Add repo" to Icons.Default.Link, "Install extension" to Icons.Default.Extension, "Pick title" to Icons.Default.Search, "Watch" to Icons.Default.PlayArrow) },
+    ) { Flow(tr(R.string.add_repo, "Add repo") to Icons.Default.Link, tr(R.string.install_extension, "Install extension") to Icons.Default.Extension, tr(R.string.pick_title, "Pick title") to Icons.Default.Search, tr(R.string.watch, "Watch") to Icons.Default.PlayArrow) },
     GuideChapter(
         "stream", Icons.Default.LiveTv, tr(R.string.live_tv_links_iptv, "Live TV: links & IPTV"),
         tr(R.string.paste_any_video_link_or_iptv, "Paste any video link or IPTV playlist. Yumeiro inspects it and plays it in a watch page with the channel list below."),
@@ -466,7 +466,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
             tr(R.string.tap_a_video_to_open_its, "Tap a video to open its watch page with related videos below the player."),
             tr(R.string.songs_from_youtube_music_play_in, "Songs from YouTube Music play in the music player, so the sleep timer and lyrics work too."),
         ),
-    ) { Flow("Search" to Icons.Default.Search, "Watch page" to Icons.Default.SmartDisplay, "Up next" to Icons.Default.PlayArrow) },
+    ) { Flow(tr(R.string.search, "Search") to Icons.Default.Search, tr(R.string.watch_page, "Watch page") to Icons.Default.SmartDisplay, tr(R.string.up_next, "Up next") to Icons.Default.PlayArrow) },
     GuideChapter(
         "errors", Icons.Default.Shield, tr(R.string.when_something_goes_wrong, "When something goes wrong"),
         tr(R.string.every_error_shows_what_happened_and, "Every error shows what happened and a short \"Try this\" list with the fixes that usually work."),
@@ -476,7 +476,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
             tr(R.string.check_your_connection_and_turn_off, "Check your connection and turn off VPN or data saver if streams keep failing."),
         ),
         tip = tr(R.string.yumeiro_never_bypasses_region_locks_or, "Yumeiro never bypasses region locks or logins — some content can only be played in its own app."),
-    ) { Flow("Error" to Icons.Default.Shield, "Try this tips" to Icons.Outlined.Lightbulb, "Retry" to Icons.Default.PlayArrow) },
+    ) { Flow(tr(R.string.error, "Error") to Icons.Default.Shield, tr(R.string.try_this_tips, "Try this tips") to Icons.Outlined.Lightbulb, tr(R.string.retry, "Retry") to Icons.Default.PlayArrow) },
     GuideChapter(
         "updates", Icons.Default.SystemUpdate, tr(R.string.updates, "Updates"),
         tr(R.string.yumeiro_updates_itself_from_github_releases, "Yumeiro updates itself from GitHub Releases. Every update is checked against the official signature."),
@@ -484,5 +484,5 @@ private fun guideChapters(): List<GuideChapter> = listOf(
             tr(R.string.when_an_update_is_ready_youll, "When an update is ready you'll see a card — tap Update and confirm the install."),
             tr(R.string.settings_app_updates_lets_you_check, "Settings → App Updates lets you check manually and choose the update channel."),
         ),
-    ) { Flow("New release" to Icons.Default.SystemUpdate, "Verify signature" to Icons.Default.Shield, "Install" to Icons.Default.PlayArrow) },
+    ) { Flow(tr(R.string.new_release, "New release") to Icons.Default.SystemUpdate, tr(R.string.verify_signature, "Verify signature") to Icons.Default.Shield, tr(R.string.install, "Install") to Icons.Default.PlayArrow) },
 )

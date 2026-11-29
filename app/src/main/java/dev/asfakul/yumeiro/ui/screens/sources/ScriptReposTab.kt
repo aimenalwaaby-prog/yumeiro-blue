@@ -144,7 +144,7 @@ internal fun ScriptReposTab() {
                 }
             }
             if (state.repos.isNotEmpty()) {
-                item("avail") { SectionTitle("Available", if (shown.size == available.size) "${available.size} providers" else "${shown.size} of ${available.size}", "Refresh" to { scope.launch { refresh() } }) }
+                item("avail") { SectionTitle(tr(R.string.available, "Available"), if (shown.size == available.size) "${available.size} providers" else "${shown.size} of ${available.size}", tr(R.string.refresh, "Refresh") to { scope.launch { refresh() } }) }
                 items(shown.take(400), key = { (r, e) -> "a" + r.url + "|" + e.id }) { (r, e) ->
                     val have = installed[r.url to e.id]
                     val upd = have != null && have.version != e.version

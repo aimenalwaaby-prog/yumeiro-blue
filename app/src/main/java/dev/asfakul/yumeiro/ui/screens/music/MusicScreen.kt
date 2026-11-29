@@ -130,7 +130,7 @@ fun MusicScreen(
     /** G6-SP1: music (audio) permission; null = not read yet. */
     audioAccess: Boolean? = null,
 ) {
-    val tabs = listOf("Tracks", "Albums", "Artists", "Folders", "Favorites")
+    val tabs = listOf(tr(R.string.tracks, "Tracks"), tr(R.string.albums, "Albums"), tr(R.string.artists, "Artists"), tr(R.string.folders, "Folders"), tr(R.string.favorites, "Favorites"))
     val noAudioAccess = audioAccess == false
     var showSortMenu by remember { mutableStateOf(false) }
 

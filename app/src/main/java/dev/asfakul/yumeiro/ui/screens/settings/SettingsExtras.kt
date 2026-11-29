@@ -433,7 +433,7 @@ internal fun LanguageRow() {
                 Column {
                     androidx.compose.material3.OutlinedTextField(
                         value = query, onValueChange = { query = it }, singleLine = true,
-                        placeholder = { Text(dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.l10n_search_languages, "Search languages")) },
+                        placeholder = { Text(dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.l10n_search_languages, tr(R.string.l10n_search_languages, "Search languages"))) },
                         modifier = Modifier.fillMaxWidth().testTag("language_search"),
                     )
                     Spacer(Modifier.height(8.dp))

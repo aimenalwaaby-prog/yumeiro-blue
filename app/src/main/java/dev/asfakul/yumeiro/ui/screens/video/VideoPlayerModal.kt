@@ -627,14 +627,14 @@ private fun VideoPlayerModalContent(
                     r.title ?: tr(R.string.this_is_a_web_page, "This is a web page"),
                     r.reason,
                     canRetry = false,
-                    action = "Find the video" to { pageFinder = r },
+                    action = tr(R.string.find_the_video, "Find the video") to { pageFinder = r },
                 )
             }
             is Resolution.Handoff -> showErrorCard(
                 "Open in ${r.platform}",
                 r.reason,
                 canRetry = false,
-                action = "Open in app" to {
+                action = tr(R.string.open_in_app, "Open in app") to {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(r.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         .onFailure { showToast(tr(R.string.no_app_can_open_this_link, "No app can open this link")) }
                     Unit
@@ -1291,7 +1291,7 @@ private fun VideoPlayerModalContent(
                     showErrorCard(
                         tr(R.string.this_video_is_slow_to_start, "This video is slow to start here"),
                         tr(R.string.yumeiros_player_got_no_picture_another, "Yumeiro's player got no picture. Another player on this phone may open it."),
-                        canRetry = true, action = "Play in another app" to { handOffExternal() },
+                        canRetry = true, action = tr(R.string.play_in_another_app, "Play in another app") to { handOffExternal() },
                     )
                     return@LaunchedEffect
                 }

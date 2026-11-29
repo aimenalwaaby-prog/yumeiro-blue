@@ -596,7 +596,7 @@ fun YouTubeWatchLayer(playerOpen: Boolean, onPlay: (YtItem) -> Unit, onOpenChann
         tag = "yt_watch_loading",
         screen = {
             val err = state.error
-            if (err != null) WatchScreenError("YouTube couldn't play this video: $err", onRetry = { onPlay(state.item) }, onClose = close)
+            if (err != null) WatchScreenError(tr(R.string.youtube_couldnt_play_this_video, "YouTube couldn't play this video: %1\$s", err), onRetry = { onPlay(state.item) }, onClose = close)
             else WatchScreenStatus(if (state.item.live) tr(R.string.joining_the_live_stream, "Joining the live stream…") else tr(R.string.loading_video, "Loading video…"), onCancel = close)
         },
     ) {

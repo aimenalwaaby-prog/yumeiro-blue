@@ -635,7 +635,7 @@ fun StreamScreen(
                             TextButton(
                                 onClick = {
                                     val u = url.trim()
-                                    if (!RX_STREAMSCREEN_2.matches(u)) error = "Enter a valid stream URL"
+                                    if (!RX_STREAMSCREEN_2.matches(u)) error = tr(R.string.enter_a_valid_stream_url, "Enter a valid stream URL")
                                     else addTarget = currentRequest().copy(title = guessTitle(u))
                                 },
                                 modifier = Modifier.testTag("stream_save"),

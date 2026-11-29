@@ -145,7 +145,7 @@ object SetupGuides {
             SetupGuide.Step("Or tap Add next to Your repositories and paste a link (usually ending in index.json). A mangayomi:// \"Add repo\" link works too."),
             SetupGuide.Step(tr(R.string.install_sources_from_available_manga_sources, "Install sources from Available. Manga sources show in Manga, and anime or video sources in Videos → Online.")),
         ),
-        tips = listOf("Only the JavaScript sources in a repository are used; Dart ones are skipped."),
+        tips = listOf(tr(R.string.only_the_javascript_sources_in_a, "Only the JavaScript sources in a repository are used; Dart ones are skipped.")),
     )
 
     val servers = SetupGuide(
@@ -175,7 +175,7 @@ object SetupGuides {
             SetupGuide.Step(tr(R.string.install_the_extensions_you_want_their, "Install the extensions you want. Their titles show in Videos → Online.")),
             SetupGuide.Step(tr(R.string.got_a_cs3_file_use_install, "Got a .cs3 file? Use ⋮ → Install from file instead.")),
         ),
-        tips = listOf("Only add repositories from people you trust. Extensions run code on your phone."),
+        tips = listOf(tr(R.string.only_add_repositories_from_people_you_2, "Only add repositories from people you trust. Extensions run code on your phone.")),
     )
 
     // endregion
@@ -194,7 +194,7 @@ object SetupGuides {
             SetupGuide.Step(tr(R.string.back_here_tap_set_up_on, "Back here, tap Set up on AniList and paste the ID.")),
             SetupGuide.Step(tr(R.string.tap_sign_in_then_approve_youll, "Tap Sign in, then Approve. You'll come back to Yumeiro signed in.")),
         ),
-        tips = listOf("Episodes are marked as watched after about 85% of an episode."),
+        tips = listOf(tr(R.string.episodes_are_marked_as_watched_after, "Episodes are marked as watched after about 85% of an episode.")),
     )
 
     val myAnimeList = SetupGuide(
@@ -222,7 +222,7 @@ object SetupGuides {
             SetupGuide.Step(tr(R.string.if_you_joined_with_a_social, "If you joined with a social login, set a password in Kitsu's account settings first.")),
             SetupGuide.Step(tr(R.string.back_here_tap_sign_in_on, "Back here, tap Sign in on Kitsu and enter the same e-mail and password.")),
         ),
-        tips = listOf("Your password goes to Kitsu once. Only the sign-in token is kept, encrypted."),
+        tips = listOf(tr(R.string.your_password_goes_to_kitsu_once_2, "Your password goes to Kitsu once. Only the sign-in token is kept, encrypted.")),
     )
 
     /** B19: SubDL as a linked account on the Tracking page. Links checked 2026-11-28; limits from subdl.com/api-doc. */

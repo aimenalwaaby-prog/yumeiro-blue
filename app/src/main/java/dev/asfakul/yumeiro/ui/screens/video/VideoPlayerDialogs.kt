@@ -893,11 +893,11 @@ internal fun videoDetailRows(
     ) else snap
     val audio = dev.asfakul.yumeiro.player.PlaybackFacts.audioName(audioSnap) ?: if (facts.pending) tr(R.string.reading_2, "Reading…") else tr(R.string.language_not_tagged_in_the_stream, "Language not tagged in the stream")
     return listOf(
-        "Title" to video.title,
-        "Resolution" to resolution,
-        "Duration" to duration,
-        "File size" to size,
-        "Audio" to audio,
+        tr(R.string.title, "Title") to video.title,
+        tr(R.string.resolution, "Resolution") to resolution,
+        tr(R.string.duration, "Duration") to duration,
+        tr(R.string.file_size, "File size") to size,
+        tr(R.string.audio, "Audio") to audio,
     )
 }
 

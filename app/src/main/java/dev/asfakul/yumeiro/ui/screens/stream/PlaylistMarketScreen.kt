@@ -219,7 +219,7 @@ fun PlaylistMarketScreen(
             is PlaylistMarket.State.Error -> StateMessage(
                 icon = Icons.Default.CloudOff, tint = MaterialTheme.colorScheme.error,
                 title = tr(R.string.market_unavailable, "Market unavailable"), message = s.message,
-                primary = "Retry" to { reload() }, secondary = "Back" to onBack, testTag = "market_error",
+                primary = tr(R.string.retry, "Retry") to { reload() }, secondary = tr(R.string.back, "Back") to onBack, testTag = "market_error",
             )
             is PlaylistMarket.State.Ready -> PullToRefreshBox(isRefreshing = s.refreshing, onRefresh = { reload() }, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
@@ -248,7 +248,7 @@ fun PlaylistMarketScreen(
                         StateMessage(
                             icon = Icons.Default.SearchOff, title = tr(R.string.no_playlists_found, "No playlists found"),
                             message = if (query.isNotBlank()) "Nothing matches “${query.trim()}”." else tr(R.string.nothing_in_this_section_yet, "Nothing in this section yet."),
-                            primary = "Clear filters" to { query = ""; filter = null }, testTag = "market_empty",
+                            primary = tr(R.string.dw_clear_filters, "Clear filters") to { query = ""; filter = null }, testTag = "market_empty",
                         )
                     } else items(visible, key = { "m_${it.id}" }, contentType = { "entry" }) { e ->
                         val installed = installedBy[e.id]

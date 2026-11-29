@@ -199,8 +199,8 @@ fun LazyGridScope.downloadSections(
             val paused = split.active.count { it.status == OnlineDownloads.Status.PAUSED }
             SectionHead(Icons.Default.Download, tr(R.string.in_progress, "In progress"), "${split.active.size} · newest first",
                 action = when {
-                    failed + paused > 0 -> "Resume all" to { split.active.filter { !it.active }.forEach { OnlineDownloads.start(context, it.id) } }
-                    else -> "Pause all" to { split.active.forEach { OnlineDownloads.pause(context, it.id) } }
+                    failed + paused > 0 -> tr(R.string.resume_all, "Resume all") to { split.active.filter { !it.active }.forEach { OnlineDownloads.start(context, it.id) } }
+                    else -> tr(R.string.pause_all, "Pause all") to { split.active.forEach { OnlineDownloads.pause(context, it.id) } }
                 })
         }
         items(split.active.take(if (limitFolders == Int.MAX_VALUE) Int.MAX_VALUE else 4), key = { "dl_a_" + it.id }, span = { GridItemSpan(maxLineSpan) }) { d -> DownloadRow(d, days, onPlayVideo) }

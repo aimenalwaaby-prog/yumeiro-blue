@@ -207,7 +207,7 @@ internal fun SourcesHome(lastOpened: SourcePage?, onOpenCloudStream: (() -> Unit
     fun tachiStatus(kind: TachiyomiExtensions.Kind): Pair<String, String?> {
         val inst = tachi.installed.filter { it.kind == kind }
         val repos = tachi.repos.count { it.kind == kind }
-        if (inst.isEmpty() && repos == 0) return "Not set up" to null
+        if (inst.isEmpty() && repos == 0) return tr(R.string.not_set_up, "Not set up") to null
         val untrusted = inst.count { !it.trusted || it.error != null }
         return "${count(inst.size, "extension")} · ${count(repos, "repository", "repositories")}" to (if (untrusted > 0) tr(R.string.to_check, "%1\$s to check", untrusted) else null)
     }

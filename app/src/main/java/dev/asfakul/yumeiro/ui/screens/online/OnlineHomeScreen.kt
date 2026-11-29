@@ -482,8 +482,8 @@ fun OnlineHomeScreen(
                 icon = Icons.Default.Extension,
                 title = tr(R.string.all_extensions_are_turned_off, "All extensions are turned off"),
                 message = tr(R.string.turn_an_extension_on_to_see, "Turn an extension on to see its videos here."),
-                primary = "Manage extensions" to onOpenExtensions,
-                secondary = "Open market" to onOpenMarket,
+                primary = tr(R.string.manage_extensions, "Manage extensions") to onOpenExtensions,
+                secondary = tr(R.string.open_market, "Open market") to onOpenMarket,
                 testTag = "online_empty",
             )
             else -> PullToRefreshBox(
