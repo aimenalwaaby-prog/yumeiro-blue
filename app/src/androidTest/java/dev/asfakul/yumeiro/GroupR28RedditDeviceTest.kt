@@ -41,7 +41,16 @@ import java.util.concurrent.atomic.AtomicInteger
 @RunWith(AndroidJUnit4::class)
 class GroupR28RedditDeviceTest {
     @get:Rule(order = 0) val hang = HangDumpRule()
-    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+    /**
+     * The Reddit shortcut is set before the activity starts and cleared after it has closed. Changing it while the
+     * screen was live (from the main thread in run 46251734041, from the test thread in run 46254007219) met the
+     * previous test's views and failed with "multithreaded access to SnapshotStateObserver".
+     */
+    @get:Rule(order = 1) val shortcut = object : org.junit.rules.ExternalResource() {
+        override fun before() { NavPrefs.init(InstrumentationRegistry.getInstrumentation().targetContext); NavPrefs.setShortcut(InstrumentationRegistry.getInstrumentation().targetContext, NavPrefs.Shortcut.valueOf("REDDIT"), true) }
+        override fun after() { runCatching { NavPrefs.setShortcut(InstrumentationRegistry.getInstrumentation().targetContext, NavPrefs.Shortcut.valueOf("REDDIT"), false) } }
+    }
+    @get:Rule(order = 2) val rule = createAndroidComposeRule<MainActivity>()
     private val inst get() = InstrumentationRegistry.getInstrumentation()
     private val ctx get() = inst.targetContext
     private val servers = mutableListOf<mockwebserver3.MockWebServer>()
@@ -89,7 +98,6 @@ class GroupR28RedditDeviceTest {
     @After fun tearDown() {
         runCatching { inst.runOnMainSync { PlaybackSession.releaseNow() } }
         runCatching { setBase("https://www.reddit.com") }
-        runCatching { inst.runOnMainSync { NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.valueOf("REDDIT"), false) } }
         runCatching { val c = Class.forName("dev.asfakul.yumeiro.online.reddit.RedditPrefs"); c.getMethod("reset", android.content.Context::class.java).invoke(c.getField("INSTANCE").get(null), ctx) }
         servers.forEach { runCatching { it.close() } }
     }
@@ -173,11 +181,6 @@ class GroupR28RedditDeviceTest {
         val base = serve()
         setBase(base)
         resetPrefs()
-        // Run 46251734041 (api33-lowram): a main-thread sync block here met the previous test's player view
-        // detaching and failed with "multithreaded access to SnapshotStateObserver". The setting is plain state:
-        // set it from the test thread and let the UI follow, as it does when Settings changes it.
-        rule.waitForIdle()
-        NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.valueOf("REDDIT"), true)
         rule.waitForIdle()
         val tags = listOf("nav_shortcut_reddit", "tv_nav_shortcut_reddit")
         wait("Reddit shortcut in the bar", 15_000) { tags.any { has(it) } }
