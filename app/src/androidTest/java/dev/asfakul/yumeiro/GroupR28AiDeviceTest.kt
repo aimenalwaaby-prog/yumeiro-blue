@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -88,7 +89,7 @@ class GroupR28AiDeviceTest {
     }
     /** The screens as the app shows them: its theme and page background (white-on-white text otherwise). */
     @androidx.compose.runtime.Composable
-    private fun themed(content: @androidx.compose.runtime.Composable () -> Unit) = dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
+    private fun themed(content: @androidx.compose.runtime.Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) = dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
         Box(Modifier.fillMaxSize().background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background)) { content() }
     }
     private fun dumpTags(n: androidx.compose.ui.semantics.SemanticsNode, depth: Int = 0) {
