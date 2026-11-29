@@ -33,7 +33,10 @@ ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "app/src/main/res"
 API = "https://generativelanguage.googleapis.com/v1beta"
 MODELS = [m for m in os.environ.get("L10N_MODELS", "auto").split(",") if m]
-BATCH_CHARS = int(os.environ.get("L10N_BATCH_CHARS", "9000"))
+BATCH_CHARS = int(os.environ.get("L10N_BATCH_CHARS", "3500"))
+THINKING = os.environ.get("L10N_THINKING", "low")
+# Free-tier keys allow 5 requests a minute per model: keep at least this many seconds between two requests.
+MIN_GAP = float(os.environ.get("L10N_MIN_GAP", "0"))
 
 APP = (
     "Yumeiro is an Android app (phones and Android TV) for watching anime, movies and TV, listening to music, "
@@ -175,14 +178,22 @@ class Quota(Exception):
 state = {"auth": 0, "model": 0, "save": lambda new: None}
 
 
-def ask(prompt, want_json=True, tries=6):
+def ask(prompt, want_json=True, tries=10):
     key = os.environ["GEMINI_API_KEY"].strip()
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json" if want_json else "text/plain"},
     }
+    # Gemini 3 models think at length by default: one 9000-character batch took over 10 minutes and came back cut off.
+    # A low thinking level answers the same batch shape in about 10 s with the same wording quality on spot checks.
+    if THINKING and MODELS[state["model"]].startswith("gemini-3"):
+        body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": THINKING}
     delay = 8
     for attempt in range(tries):
+        wait = state.get("last", 0) + MIN_GAP - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        state["last"] = time.time()
         model = MODELS[state["model"]]
         url = f"{API}/models/{model}:generateContent"
         headers = {"Content-Type": "application/json"}
@@ -202,7 +213,7 @@ def ask(prompt, want_json=True, tries=6):
             text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
             return json.loads(text) if want_json else text
         except urllib.error.HTTPError as e:
-            msg = e.read().decode("utf-8", "replace")[:400]
+            msg = e.read().decode("utf-8", "replace")[:4000]  # the quota id ("...PerDay...") sits past the first 400 chars
             if e.code in (400, 401, 403) and state["auth"] + 1 < len(AUTH) and ("API key" in msg or "UNAUTHENTICATED" in msg or "credential" in msg.lower()):
                 state["auth"] += 1
                 log(f"  credential not accepted as {how}, trying {AUTH[state['auth']]}")
@@ -211,6 +222,15 @@ def ask(prompt, want_json=True, tries=6):
                 state["model"] += 1
                 log(f"  daily quota of {model} used up, switching to {MODELS[state['model']]}")
                 continue
+            if e.code in (429, 500, 502, 503, 504) and len(MODELS) > 1 and attempt % 2 == 1:
+                # Busy or per-minute limit twice in a row: move to the next model (round robin) instead of giving up.
+                state["model"] = (state["model"] + 1) % len(MODELS)
+                log(f"  {model} HTTP {e.code} twice, rotating to {MODELS[state['model']]}")
+                if THINKING and MODELS[state["model"]].startswith("gemini-3"):
+                    body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": THINKING}
+                else:
+                    body["generationConfig"].pop("thinkingConfig", None)
+                time.sleep(4); continue
             if e.code in (429, 500, 502, 503, 504):
                 log(f"  {model} HTTP {e.code}, waiting {delay}s")
                 time.sleep(delay); delay = min(delay * 2, 120); continue
