@@ -164,7 +164,7 @@ object TgAccounts {
         // cancelDownloadFile for a file the player was still reading: the stream stopped for good.
         val key = PlayKey(session.client.id, video.fileId)
         published.firstOrNull { it.key == key && it.src.alive }?.let { e -> published.remove(e); published.addLast(e); return e.url }
-        val src = TdFileSource(session.client, video.fileId, video.size, video.mimeType)
+        val src = TdFileSource(session.client, video.fileId, video.size, video.mimeType, refresh = refreshOf(session, video))
         val url = server.publish(src)
         published.addLast(Published(key, url, src))
         // Keep the last few (player + its next item); older ones stop downloading and disappear.
@@ -176,6 +176,10 @@ object TgAccounts {
         }
         url
     }
+
+    /** R28 item 50: how a source mends a stale file reference — read its post again (none for unknown posts). */
+    private fun refreshOf(session: TgSession, video: TgVideo): (suspend () -> kotlinx.serialization.json.JsonObject?)? =
+        if (video.chatId == 0L || video.messageId == 0L) null else ({ TgLibrary(session.client).freshFile(video.chatId, video.messageId) })
 
     private data class PlayKey(val client: Int, val fileId: Int)
     private class Published(val key: PlayKey, val url: String, val src: TdFileSource)
@@ -189,7 +193,7 @@ object TgAccounts {
      */
     fun downloadUrl(session: TgSession, video: TgVideo): String {
         val key = "${session.client.id}:${video.fileId}"
-        return downloads.getOrPut(key) { server.publish(TdFileSource(session.client, video.fileId, video.size, video.mimeType)) } +
+        return downloads.getOrPut(key) { server.publish(TdFileSource(session.client, video.fileId, video.size, video.mimeType, refresh = refreshOf(session, video))) } +
             "/" + fileName(video)
     }
 

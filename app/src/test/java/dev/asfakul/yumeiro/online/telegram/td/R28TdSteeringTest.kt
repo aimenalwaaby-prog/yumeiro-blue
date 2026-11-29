@@ -45,6 +45,9 @@ class R28TdSteeringTest {
                 val now = fileObj(disk.path, off, 0)
                 thread { Thread.sleep(150); td.push(1, tdObject("updateFile") { put("file", fileObj(disk.path, off, 64 * 1024)) } as JsonObject) }
                 listOf(JsonObject(now + ("@extra" to req["@extra"]!!)))
+            } else if (req.type() == "getFileDownloadedPrefixSize") {
+                // Nothing at 500 000 is on disk yet; the tail arrives through updateFile.
+                listOf(tdObject("fileDownloadedPrefixSize") { put("size", 0); put("@extra", req["@extra"]!!) } as JsonObject)
             } else emptyList()
         }
         val client = TdHub(td, pollSeconds = 0.02).newClient()
