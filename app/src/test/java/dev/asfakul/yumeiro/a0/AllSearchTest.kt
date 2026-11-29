@@ -83,7 +83,7 @@ class AllSearchTest {
     }
 
     @Test fun waysAndWords() {
-        val nuvio = StreamLookupProvider("Nuvio", "nuvio", noCloud) { null }
+        val nuvio = StreamLookupProvider("Nuvio", "nuvio", noCloud, { null })
         assertEquals(SearchAdapters.Way.TITLE_LOOKUP, SearchAdapters.wayOf(nuvio))
         assertEquals(SearchAdapters.Way.NATIVE, SearchAdapters.wayOf(Site("x", 0)))
         assertNull(SearchAdapters.note(SearchAdapters.Way.NATIVE, "x"))
