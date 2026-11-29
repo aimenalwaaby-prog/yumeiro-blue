@@ -202,6 +202,12 @@ object SplashProbe {
     /** r28 item 10: frames the opening clip delivered to its view (0 = the clip did not play). */
     @Volatile var videoFrames = 0
     @Volatile internal var lastDrawn = -1f
+    /** Test failure text: where the opening is (ms since it showed, -1 = not yet). */
+    fun dump(): String {
+        fun ms(t: Long) = if (t == 0L || shownAtNs == 0L) -1L else (t - shownAtNs) / 1_000_000L
+        return "shown=${shownAtNs != 0L} motion=${ms(motionAtNs)} leave=${ms(leaveAtNs)} finished=${ms(finishedAtNs)} " +
+            "disposed=${ms(disposedAtNs)} moving=$movingFrames video=$videoFrames compositions=$compositions"
+    }
     fun reset() { shownAtNs = 0L; finishedAtNs = 0L; disposedAtNs = 0L; motionAtNs = 0L; leaveAtNs = 0L; movingFrames = 0; videoFrames = 0; lastDrawn = -1f }
 }
 

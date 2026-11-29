@@ -139,6 +139,10 @@ class GroupR28LooksDeviceTest {
     }
 
     private fun playsOn(case: String) {
+        // The test clip is 12 s and six looks take longer: start it over when it is near the end, so "stopped"
+        // means the look stopped it, not that the clip ran out (TV run 46239720186: 11886 of 12000 ms).
+        rule.runOnUiThread { PlaybackSession.playerForTest?.let { if (it.duration > 0 && it.currentPosition > it.duration - 4_000) { it.seekTo(0); it.playWhenReady = true } } }
+        pause(400)
         val p0 = onPlayer { it.currentPosition } ?: 0
         pause(2_500)
         val p1 = onPlayer { it.currentPosition } ?: 0

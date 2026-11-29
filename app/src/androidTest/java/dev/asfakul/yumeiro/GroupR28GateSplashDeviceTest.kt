@@ -47,7 +47,7 @@ class GroupR28GateSplashDeviceTest {
     private fun waitFor(what: String, ms: Long, ok: () -> Boolean) {
         val end = SystemClock.uptimeMillis() + ms
         while (SystemClock.uptimeMillis() < end) { if (ok()) return; Thread.sleep(50) }
-        if (!ok()) throw AssertionError("timed out after $ms ms: $what")
+        if (!ok()) throw AssertionError("timed out after $ms ms: $what · splash ${dev.asfakul.yumeiro.ui.screens.splash.SplashProbe.dump()} · splashUp=${has("splash_screen_root")}")
     }
 
     /** A new process starts with no gate passed and no logo played (each process is a cold start). */
@@ -85,11 +85,12 @@ class GroupR28GateSplashDeviceTest {
             if (g && gateAt < 0) gateAt = now
             // The gate composes only when the logo has finished (its page colour then fades over the gate).
             if (s && g && dev.asfakul.yumeiro.ui.screens.splash.SplashProbe.finishedAtNs == 0L) bothWhileLogoFull++
+            if (now / 1000 != (now - 40) / 1000) log("GATE_SPLASH_A t=$now s=$s g=$g ${dev.asfakul.yumeiro.ui.screens.splash.SplashProbe.dump()}")
             Thread.sleep(40)
         }
         log("GATE_SPLASH_A splashAt=$splashAt gateAt=$gateAt overlap=$bothWhileLogoFull")
         assertTrue("the logo never showed before Who's watching (splashAt=$splashAt gateAt=$gateAt)", splashAt >= 0)
-        assertTrue("Who's watching never came after the logo", gateAt >= 0)
+        assertTrue("Who's watching never came after the logo · ${dev.asfakul.yumeiro.ui.screens.splash.SplashProbe.dump()}", gateAt >= 0)
         assertTrue("Who's watching came before the logo (splashAt=$splashAt gateAt=$gateAt)", splashAt <= gateAt)
         assertEquals("the gate was composed under a playing logo", 0, bothWhileLogoFull)
         waitFor("the logo to go", 15_000) { !has("splash_screen_root") }

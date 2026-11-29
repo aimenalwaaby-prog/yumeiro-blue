@@ -157,7 +157,9 @@ class GroupR28ResumePillDeviceTest {
         watchTo9sAndClose()
         openClip()
         wait("resume notice shows", 15_000) { has("video_resume_pill") }
-        back()
+        // On a remote (TV) Back first hides the controls and leaves full screen (PlayerBackRule.step); keep pressing
+        // like a person would until the player floats.
+        repeat(4) { if (!has("video_floating_player")) { back(); pause(900) } }
         wait("floating player", 10_000) { has("video_floating_player") }
         pause(1_500)
         runCatching { rule.onAllNodesWithTag("video_floating_player", true)[0].performClick() }
