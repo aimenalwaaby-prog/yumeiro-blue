@@ -7,6 +7,7 @@
 
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -594,7 +595,7 @@ private fun VideoPlayerModalContent(
      * is *now*, and only a real failure says so (a Yumix source switch returns null on success).
      */
     fun switchToAlt(alt: dev.asfakul.yumeiro.player.QualityEngine.Alt, pos: Long) {
-        showToast("Quality: ${alt.label}")
+        showToast(tr(R.string.quality_2, "Quality: %1\$s", alt.label))
         qualitySwitchJob?.cancel()
         qualitySwitchJob = coroutineScope.launch {
             val r = runCatching { alt.open(context, pos) }
@@ -603,7 +604,7 @@ private fun VideoPlayerModalContent(
             when {
                 req != null -> startResolved(req, exoPlayer.currentPosition.takeIf { it > 0L } ?: pos)
                 alt.selfSwitch && r.isSuccess -> Unit
-                else -> showToast("Couldn't switch to ${alt.label} — still playing the current quality")
+                else -> showToast(tr(R.string.couldnt_switch_to_still_playing_the, "Couldn't switch to %1\$s — still playing the current quality", alt.label))
             }
         }
     }
@@ -615,7 +616,7 @@ private fun VideoPlayerModalContent(
                 StreamRepository.setPlaylist(r.name, r.channels)
                 showErrorCard(
                     tr(R.string.channel_list_opened, "Channel list opened"),
-                    "This link is an IPTV playlist with ${r.channels.size} channel${if (r.channels.size == 1) "" else "s"}, not a single stream. The channels are now listed in Videos → Live TV under Opened list — pick one there.",
+                    trPlural(R.plurals.this_link_is_an_iptv_playlist, r.channels.size, "This link is an IPTV playlist with %1\$d channel, not a single stream. The channels are now listed in Videos → Live TV under Opened list — pick one there.", "This link is an IPTV playlist with %1\$d channels, not a single stream. The channels are now listed in Videos → Live TV under Opened list — pick one there.", r.channels.size),
                     canRetry = false,
                 )
             }
@@ -631,7 +632,7 @@ private fun VideoPlayerModalContent(
                 )
             }
             is Resolution.Handoff -> showErrorCard(
-                "Open in ${r.platform}",
+                tr(R.string.open_in, "Open in %1\$s", r.platform),
                 r.reason,
                 canRetry = false,
                 action = tr(R.string.open_in_app, "Open in app") to {
@@ -800,7 +801,7 @@ private fun VideoPlayerModalContent(
                     error.errorCodeName.contains("FILE_NOT_FOUND") -> tr(R.string.this_file_was_moved_or_deleted, "This file was moved or deleted.")
                     error.errorCodeName.contains("NO_PERMISSION") -> tr(R.string.yumeiro_cant_read_this_file_allow, "Yumeiro can't read this file. Allow media access in Settings.")
                     error.errorCodeName.contains("DECOD") || error.errorCodeName.contains("FORMAT") -> tr(R.string.this_phone_cant_decode_this_videos, "This phone can't decode this video's format. It may play in another app or after converting to MP4.")
-                    else -> "This video couldn't play (${error.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')})."
+                    else -> tr(R.string.this_video_couldnt_play, "This video couldn't play (%1\$s).", error.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' '))
                 }
                 isBuffering = false
                 return
@@ -827,7 +828,7 @@ private fun VideoPlayerModalContent(
             is dev.asfakul.yumeiro.player.RecoveryRouter.Step.HeaderVariant -> {
                 // Header variants (browser fetch metadata, referer, player UA) before failing over.
                 val attempt = step.attempt
-                showToast("Access denied — ${attempt.step.label.lowercase()}")
+                showToast(tr(R.string.access_denied, "Access denied — %1\$s", attempt.step.label.lowercase()))
                 ladderStep = attempt.step
                 startResolved(attempt.request, pos0)
                 return
@@ -841,7 +842,7 @@ private fun VideoPlayerModalContent(
             is dev.asfakul.yumeiro.player.RecoveryRouter.Step.NextSource -> {
                 if (step.refused) {
                     if (onFatalError?.invoke(pos0) == true) return
-                    showErrorCard("Access denied (HTTP ${facts.httpStatus})", onlineRefusedDetail("Access denied (HTTP ${facts.httpStatus})"), canRetry = false)
+                    showErrorCard(tr(R.string.access_denied_http, "Access denied (HTTP %1\$s)", facts.httpStatus), onlineRefusedDetail(tr(R.string.access_denied_http, "Access denied (HTTP %1\$s)", facts.httpStatus)), canRetry = false)
                     return
                 }
                 showToast(tr(R.string.this_source_failed_trying_the_next, "This source failed — trying the next one"))
@@ -983,7 +984,7 @@ private fun VideoPlayerModalContent(
         val group = tracks.groups[groupIndex]
         val format = group.getTrackFormat(trackIndex)
         if (!group.isTrackSupported(trackIndex) && !dev.asfakul.yumeiro.stream.YumeiroRenderersFactory.ffmpegSupports(format.sampleMimeType)) {
-            showToast("This audio format (${format.sampleMimeType?.substringAfter('/') ?: "unknown"}) can't play on this phone")
+            showToast(tr(R.string.this_audio_format_cant_play_on, "This audio format (%1\$s) can't play on this phone", format.sampleMimeType?.substringAfter('/') ?: "unknown"))
             return
         }
         val previous = exoPlayer.trackSelectionParameters
@@ -1242,7 +1243,7 @@ private fun VideoPlayerModalContent(
         // VLC renamed its player activity once; fall back to the package without a component.
         if (!ok && app != null) ok = dev.asfakul.yumeiro.player.ExternalPlayerHost.launch(context, i.setComponent(null), null, onBack)
         if (!ok) { showToast(tr(R.string.no_other_video_player_is_installed, "No other video player is installed")); return }
-        if (headers.isNotEmpty() && !dev.asfakul.yumeiro.player.ExternalPlayers.passesHeaders(app)) showToast("${app?.label ?: "That app"} can't receive this link's headers; it may not play there")
+        if (headers.isNotEmpty() && !dev.asfakul.yumeiro.player.ExternalPlayers.passesHeaders(app)) showToast(tr(R.string.cant_receive_this_links_headers_it, "%1\$s can't receive this link's headers; it may not play there", app?.label ?: "That app"))
         exoPlayer.pause()
         closeNow()
     }
@@ -2232,7 +2233,7 @@ private fun VideoPlayerModalContent(
                         currentSpeed = next
                         exoPlayer.playbackParameters = PlaybackParameters(next)
                         haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                        showToast("Speed: ${next}x")
+                        showToast(tr(R.string.speed_x, "Speed: %1\$sx", next))
                     },
                     captionsOn = !isSubtitlesDisabled,
                     onCaptionsToggle = { setCaptionsEnabled(isSubtitlesDisabled) },
@@ -2250,7 +2251,7 @@ private fun VideoPlayerModalContent(
                     qualityLabel = run {
                         val h = activeVideoFormat?.let { f -> minOf(f.width, f.height).takeIf { f.width > 0 && f.height > 0 } }
                         when {
-                            qualityList.size > 1 -> selectedQuality?.label ?: h?.let { "Auto · ${it}p" } ?: "Auto"
+                            qualityList.size > 1 -> selectedQuality?.label ?: h?.let { tr(R.string.auto_p, "Auto · %1\$sp", it) } ?: tr(R.string.auto, "Auto")
                             altQualities.isNotEmpty() -> altQualities.firstOrNull { it.alt?.current == true }?.label ?: tr(R.string.quality, "Quality")
                             h != null -> dev.asfakul.yumeiro.player.QualityEngine.label(dev.asfakul.yumeiro.player.QualityEngine.snap(h))
                             else -> null
@@ -2450,7 +2451,7 @@ private fun VideoPlayerModalContent(
                         applyEngineLevel(exoPlayer, alt.engineHeight, alt.upscale)
                         engineHeight = alt.engineHeight
                         engineUpscale = alt.upscale
-                        showToast("Quality: ${alt.label}")
+                        showToast(tr(R.string.quality_2, "Quality: %1\$s", alt.label))
                         return@QualityDialog
                     }
                     switchToAlt(alt, pos)
@@ -2480,7 +2481,7 @@ private fun VideoPlayerModalContent(
                     }
                     exoPlayer.trackSelectionParameters = builder.build()
                     selectedQuality = if (group != null) option else null
-                    showToast("Quality: ${selectedQuality?.label ?: "Auto"}")
+                    showToast(tr(R.string.quality_2, "Quality: %1\$s", selectedQuality?.label ?: tr(R.string.auto, "Auto")))
                 },
                 onDismiss = { chrome.showQualityDialog = false },
             )
@@ -2558,7 +2559,7 @@ private fun VideoPlayerModalContent(
                 onSpeedSelect = { speed ->
                     currentSpeed = speed
                     exoPlayer.playbackParameters = PlaybackParameters(speed)
-                    showToast("Speed: ${speed}x")
+                    showToast(tr(R.string.speed_x, "Speed: %1\$sx", speed))
                 },
                 onDismiss = { chrome.showSpeedDialog = false }
             )
@@ -2570,7 +2571,7 @@ private fun VideoPlayerModalContent(
                 onResizeModeSelect = { mode, label ->
                     resizeMode = mode
                     videoZoom = dev.asfakul.yumeiro.player.VideoZoom.State()
-                    showToast("Aspect: $label")
+                    showToast(tr(R.string.aspect, "Aspect: %1\$s", label))
                 },
                 onDismiss = { chrome.showAspectRatioDialog = false },
                 zoomScale = videoZoom.scale,
@@ -2640,7 +2641,7 @@ private fun VideoPlayerModalContent(
                 onAdjustDelay = { newDelayMs ->
                     subtitleDelayMs = newDelayMs
                     applySubtitleDelay(newDelayMs)
-                    showToast("Subtitle delay: ${if (newDelayMs >= 0) "+$newDelayMs" else "$newDelayMs"} ms")
+                    showToast(tr(R.string.subtitle_delay_ms, "Subtitle delay: %1\$s ms", if (newDelayMs >= 0) "+$newDelayMs" else "$newDelayMs"))
                 },
                 onOpenStyle = { chrome.showSubtitleDialog = false; chrome.showSubtitleStyleDialog = true },
                 onDismiss = { chrome.showSubtitleDialog = false }
@@ -2658,7 +2659,7 @@ private fun VideoPlayerModalContent(
                 onLoaded = { sub ->
                     chrome.showOnlineSubtitleDialog = false
                     addExternalSubtitle(sub.uri, sub.mimeType, sub.language, sub.label)
-                    showToast("Subtitle loaded: ${sub.label}")
+                    showToast(tr(R.string.subtitle_loaded, "Subtitle loaded: %1\$s", sub.label))
                 },
                 onDismiss = { chrome.showOnlineSubtitleDialog = false }
             )

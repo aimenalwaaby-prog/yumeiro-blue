@@ -299,7 +299,7 @@ fun VideoScreen(
                 ) {
                     Icon(
                         imageVector = if (isGridView) Icons.AutoMirrored.Filled.List else Icons.Default.GridView,
-                        contentDescription = "Toggle Grid/List",
+                        contentDescription = tr(R.string.toggle_grid_list, "Toggle Grid/List"),
                         tint = TextSecondary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -334,7 +334,7 @@ fun VideoScreen(
                     }
                     if (folderVideos.isEmpty()) {
                         EmptyMediaView(
-                            title = "No videos in ${selectedFolder.name}",
+                            title = tr(R.string.no_videos_in, "No videos in %1\$s", selectedFolder.name),
                             subtitle = tr(R.string.nothing_in_this_folder_matches_try, "Nothing in this folder matches. Try another folder."),
                             buttonText = tr(R.string.back_to_folders, "Back to folders"),
                             onButtonClick = onBackFromFolder,

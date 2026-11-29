@@ -238,8 +238,8 @@ fun TelegramChatsPage(
                 Column(Modifier.padding(16.dp)) {
                     Text(
                         error ?: when {
-                            query.isNotBlank() -> "No chat matches \"${query.trim()}\". Try part of the name."
-                            kind != TelegramChatFilter.Kind.ALL -> "No ${kind.label.lowercase()} here."
+                            query.isNotBlank() -> tr(R.string.no_chat_matches_try_part_of, "No chat matches \"%1\$s\". Try part of the name.", query.trim())
+                            kind != TelegramChatFilter.Kind.ALL -> tr(R.string.no_here, "No %1\$s here.", kind.label.lowercase())
                             else -> tr(R.string.no_chats_yet, "No chats yet.")
                         },
                         color = p.textSecondary, modifier = Modifier.testTag("tg_chats_empty"),

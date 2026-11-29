@@ -568,7 +568,7 @@ fun MTPlayerApp(
                 addAll(dev.asfakul.yumeiro.ui.components.RecentSearches.asSuggestions(context, "library"))
                 filteredTracks.take(200).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.SONG, it.artist.takeIf { a -> a.isNotBlank() && !a.startsWith("<") })) }
                 artists.take(100).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.name, SuggestionKind.ARTIST, tr(R.string.artist, "Artist"))) }
-                albums.take(100).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.name, SuggestionKind.ALBUM, "Album · ${it.artist}")) }
+                albums.take(100).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.name, SuggestionKind.ALBUM, tr(R.string.album_2, "Album · %1\$s", it.artist))) }
                 filteredVideos.take(200).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.VIDEO, it.folderName.takeIf { f -> f.isNotBlank() })) }
             }
             dev.asfakul.yumeiro.ui.components.SearchSuggest.rank(searchQuery, c, limit = 7)
@@ -868,7 +868,7 @@ fun MTPlayerApp(
                                     )
                                     device != null && (online == null || device.lastWatchedTimestamp >= online.updatedAt) ->
                                         dev.asfakul.yumeiro.ui.screens.home.ResumeVideo(
-                                            title = device.title, subtitle = "On device · ${device.folderName}",
+                                            title = device.title, subtitle = tr(R.string.on_device_2, "On device · %1\$s", device.folderName),
                                             thumbnail = dev.asfakul.yumeiro.ui.image.VideoThumb(device.uri),
                                             progress = if (device.durationMs > 0) device.playbackPositionMs.toFloat() / device.durationMs else 0f,
                                             onClick = { viewModel.playVideo(device, continueWatchingVideos.ifEmpty { listOf(device) }) },

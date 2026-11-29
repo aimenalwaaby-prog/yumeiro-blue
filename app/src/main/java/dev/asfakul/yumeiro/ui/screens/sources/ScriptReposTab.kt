@@ -113,7 +113,7 @@ internal fun ScriptReposTab() {
                     items(types) { t -> dev.asfakul.yumeiro.ui.screens.online.OnlineChip(t, typeF == t, { typeF = if (typeF == t) null else t }, Modifier.testTag("script_type_" + t.lowercase())) }
                 }
                 if (cats.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    item { dev.asfakul.yumeiro.ui.screens.online.OnlineChip("All", catF == null, { catF = null }) }
+                    item { dev.asfakul.yumeiro.ui.screens.online.OnlineChip(tr(R.string.all, "All"), catF == null, { catF = null }) }
                     items(cats) { c -> dev.asfakul.yumeiro.ui.screens.online.OnlineChip(c, catF == c, { catF = if (catF == c) null else c }, Modifier.testTag("script_cat_" + c.lowercase())) }
                 }
             }
@@ -158,7 +158,7 @@ internal fun ScriptReposTab() {
                                     .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
                                 loading = false
                             }
-                        }) { Icon(if (upd) Icons.Default.Refresh else Icons.Default.Download, if (upd) "Update ${e.name}" else "Install ${e.name}", tint = SpotifyGreen) }
+                        }) { Icon(if (upd) Icons.Default.Refresh else Icons.Default.Download, if (upd) tr(R.string.update_3, "Update %1\$s", e.name) else tr(R.string.install_3, "Install %1\$s", e.name), tint = SpotifyGreen) }
                     }
                 }
             }

@@ -252,7 +252,7 @@ fun androidx.compose.foundation.layout.BoxScope.StreamPlayerOverlay(controlsVisi
             Modifier.statusBarsPadding().padding(top = 60.dp, start = 12.dp, end = 12.dp).testTag("stream_player_bar"),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            dev.asfakul.yumeiro.ui.screens.online.PlayerChip(Icons.Default.Download, "Download", "stream_watch_download") {
+            dev.asfakul.yumeiro.ui.screens.online.PlayerChip(Icons.Default.Download, tr(R.string.download, "Download"), "stream_watch_download") {
                 // OL-4: the same Offline / Permanent popup as every other download.
                 dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, base, base.pageUrl ?: currentUrl)
             }
@@ -301,7 +301,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
         onDismiss = { groupSheet = false }, onReset = if (group != null) ({ group = null }) else null, resultCount = list.size, tag = "stream_watch_filter_sheet",
     ) {
         dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.group, "Group"), "stream_watch_groups") {
-            dev.asfakul.yumeiro.ui.components.FilterPill("All", group == null, { group = null })
+            dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.all, "All"), group == null, { group = null })
             groups.take(80).forEach { g -> dev.asfakul.yumeiro.ui.components.FilterPill(g, group == g, { group = g }) }
         }
     }
@@ -327,7 +327,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                 if (on != null || next != null) {
                     val fmt = remember { java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT) }
                     Text(
-                        listOfNotNull(on?.let { "Now: ${it.title} (until ${fmt.format(java.util.Date(it.stop))})" }, next?.let { "Next ${fmt.format(java.util.Date(it.start))}: ${it.title}" }).joinToString("  ·  "),
+                        listOfNotNull(on?.let { tr(R.string.now_until, "Now: %1\$s (until %2\$s)", it.title, fmt.format(java.util.Date(it.stop))) }, next?.let { tr(R.string.next_3, "Next %1\$s: %2\$s", fmt.format(java.util.Date(it.start)), it.title) }).joinToString("  ·  "),
                         color = TextTertiary, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("stream_watch_guide"),
                     )
@@ -347,7 +347,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                     }
                     // BUG-7 7a: links and website videos can be saved from the player, as on the Play link page.
                     if (base != null && dev.asfakul.yumeiro.stream.StreamDownload.canSave(base)) {
-                        WatchAction(Icons.Default.Download, "Download", "stream_watch_download") {
+                        WatchAction(Icons.Default.Download, tr(R.string.download, "Download"), "stream_watch_download") {
                             // OL-4: the same Offline / Permanent popup as every other download.
                             dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, base, base.pageUrl ?: currentUrl)
                         }
@@ -363,7 +363,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                 val rows = buildList {
                     if (alternatives.size > 1) add(
                         WatchServerRow(tr(R.string.sources_for_this_channel, "Sources for this channel"), Icons.Default.LiveTv, alternatives.mapIndexed { i, alt ->
-                            WatchServer("Source ${i + 1}", alt.url == currentUrl, "stream_server_link",
+                            WatchServer(tr(R.string.source_3, "Source %1\$s", i + 1), alt.url == currentUrl, "stream_server_link",
                                 detail = listOfNotNull(alt.resolvedFormat().label, runCatching { android.net.Uri.parse(alt.url).host }.getOrNull()?.removePrefix("www.")).joinToString(" · ")) { StreamWatch.play(context, alt) }
                         })
                     )

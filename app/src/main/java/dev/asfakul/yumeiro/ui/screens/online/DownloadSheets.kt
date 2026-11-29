@@ -223,7 +223,7 @@ internal fun EpisodeRangePicker(list: List<IndexedValue<OnlineEpisode>>, have: S
     Text(
         when {
             from == null || to == null -> tr(R.string.type_both_episode_numbers, "Type both episode numbers")
-            inRange.isEmpty() -> "No episodes between E${minOf(from, to)} and E${maxOf(from, to)}"
+            inRange.isEmpty() -> tr(R.string.no_episodes_between_e_and_e, "No episodes between E%1\$s and E%2\$s", minOf(from, to), maxOf(from, to))
             skipped > 0 -> "${picked.size} to download · $skipped already saved or queued"
             else -> "${picked.size} episodes"
         },
@@ -321,9 +321,9 @@ fun YouTubeDownloadSheet(item: YtItem, onDismiss: () -> Unit) {
                                 onDismiss()
                                 DownloadPrompt.ask(context, DownloadPrompt.Request(
                                     type = if (c.audioOnly) DownloadPrompt.Type.YT_AUDIO else DownloadPrompt.Type.YT_VIDEO,
-                                    title = item.title, what = if (c.audioOnly) "audio (${c.label.removePrefix("Audio ")})" else "${c.label} video", count = 1,
+                                    title = item.title, what = if (c.audioOnly) tr(R.string.audio_2, "audio (%1\$s)", c.label.removePrefix("Audio ")) else tr(R.string.video_2, "%1\$s video", c.label), count = 1,
                                     folder = OnlineDownloads.youTubeFolder(c.audioOnly, item.music), quality = c.label + (c.detail.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
-                                    sizeBytes = c.sizeBytes, defaultKeep = true, facts = listOf("YouTube", if (c.audioOnly) "Audio only" else "Video + audio"),
+                                    sizeBytes = c.sizeBytes, defaultKeep = true, facts = listOf("YouTube", if (c.audioOnly) tr(R.string.audio_only, "Audio only") else tr(R.string.video_audio, "Video + audio")),
                                 ) { keep -> OnlineDownloads.enqueueYouTube(context, item.id, item.title, item.channel, item.thumbnail, item.music, c, keep) })
                             }
                         }
@@ -335,7 +335,7 @@ fun YouTubeDownloadSheet(item: YtItem, onDismiss: () -> Unit) {
                 Icon(Icons.Default.CheckCircle, null, tint = TextTertiary, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    if (toPhone) "Saved to your phone's ${if (audioTab) "Music" else "Movies"}/Yumeiro folder and to Downloads (Home or Library → Videos)."
+                    if (toPhone) tr(R.string.saved_to_your_phones_yumeiro_folder, "Saved to your phone's %1\$s/Yumeiro folder and to Downloads (Home or Library → Videos).", if (audioTab) "Music" else "Movies")
                     else tr(R.string.saved_in_downloads_home_or_library, "Saved in Downloads (Home or Library → Videos), app storage."),
                     color = TextTertiary, fontSize = 11.sp,
                 )
@@ -359,7 +359,7 @@ internal fun askYouTubeInSharedPopup(context: android.content.Context, item: YtI
         // OWN-18: the size follows the picked quality.
         sizeFor = { h -> one.choose(choices, item.music, dev.asfakul.yumeiro.online.download.DownloadTracks.Pick(maxHeight = h))?.sizeBytes?.takeIf { it > 0 }
             ?.let { dev.asfakul.yumeiro.online.download.DownloadSize.Size(it, exact = true) } },
-        facts = listOf("YouTube", if (best.audioOnly) "Audio only" else "Video + audio"),
+        facts = listOf("YouTube", if (best.audioOnly) tr(R.string.audio_only, "Audio only") else tr(R.string.video_audio, "Video + audio")),
         startWith = { keep, pick ->
             val c = one.choose(choices, item.music, pick)
             if (c == null) tr(R.string.no_downloadable_formats_for_this_video, "No downloadable formats for this video")

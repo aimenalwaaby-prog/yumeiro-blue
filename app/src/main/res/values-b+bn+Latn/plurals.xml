@@ -13,4 +13,28 @@
         <item quantity="one">%dti source paoya gechhe</item>
         <item quantity="other">%dti source paoya gechhe</item>
         </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">%1$dti extension install hoyechhe</item>
+        <item quantity="other">%1$dti extension install hoyechhe</item>
+        </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">Aro %1$dti extension lod hochchhe…</item>
+        <item quantity="other">Aro %1$dti extension lod hochchhe…</item>
+        </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">%1$s cholchhe · %2$dti source</item>
+        <item quantity="other">%1$s cholchhe · %2$dti source</item>
+        </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">Ei lingkoti %1$dti channel-er ekti IPTV playlist, ekok stream noy. Channel-gulo ekhon Video → laibh tibhi-r \"khola talika\"-y achhe — sekhan theke ekti bachhun.</item>
+        <item quantity="other">Ei lingkoti %1$dti channel-er ekti IPTV playlist, ekok stream noy. Channel-gulo ekhon Video → laibh tibhi-r \"khola talika\"-y achhe — sekhan theke ekti bachhun.</item>
+        </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">%1$dti playlist update hoyechhe</item>
+        <item quantity="other">%1$dti playlist update hoyechhe</item>
+        </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">Apnar %1$dti default extension, ek fide meshano</item>
+        <item quantity="other">Apnar %1$dti default extension, ek fide meshano</item>
+        </plurals>
     </resources>

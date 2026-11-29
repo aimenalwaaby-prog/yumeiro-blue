@@ -105,7 +105,7 @@ fun StatsScreen(onBack: () -> Unit) {
         }
         item("map") {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                SectionTitle("Activity")
+                SectionTitle(tr(R.string.activity, "Activity"))
                 ActivityMap(byDay, today, selected, onSelect = { selected = it })
                 val d = byDay[selected]
                 val label = LocalDate.ofEpochDay(selected).format(DateTimeFormatter.ofPattern("EEE d MMM", locale))

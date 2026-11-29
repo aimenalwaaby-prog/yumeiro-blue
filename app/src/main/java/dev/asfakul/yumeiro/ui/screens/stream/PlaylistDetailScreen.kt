@@ -259,7 +259,7 @@ fun PlaylistDetailScreen(
                                 launchSafe {
                                     val p = PlaylistStore.createLocal(app, repoName ?: tr(R.string.imported_playlist, "Imported playlist"), channels)
                                     StreamRepository.setPlaylist(p.name, channels, p.id)
-                                    AppMessages.success(context, "Saved as ${p.name}")
+                                    AppMessages.success(context, tr(R.string.saved_as, "Saved as %1\$s", p.name))
                                 }
                             },
                         )
@@ -304,7 +304,7 @@ fun PlaylistDetailScreen(
                 }
                 is LoadState.Failed -> StateMessage(
                     icon = Icons.Default.CloudOff, tint = MaterialTheme.colorScheme.error,
-                    title = "Couldn't load ${playlist?.name ?: "this playlist"}",
+                    title = tr(R.string.couldnt_load_2, "Couldn't load %1\$s", playlist?.name ?: "this playlist"),
                     message = if (s.network) "${s.message}. Check your connection; the mirror and the original source were both tried."
                         else "${s.message}. Your saved playlists are not changed.",
                     primary = tr(R.string.retry, "Retry") to { attempt++ },
@@ -334,13 +334,13 @@ fun PlaylistDetailScreen(
                             item(key = "filter") {
                                 // GROUP C: search and the group filter are icons; field and sheet open on demand.
                                 Column {
-                                    dev.asfakul.yumeiro.ui.components.YuSectionHeader("${channels.size} streams", group?.let { "Group: $it" }) {
+                                    dev.asfakul.yumeiro.ui.components.YuSectionHeader(tr(R.string.streams_2, "%1\$s streams", channels.size), group?.let { tr(R.string.group_2, "Group: %1\$s", it) }) {
                                         dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
                                             if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
                                         }, "channel_search_open", tr(R.string.search_streams, "Search streams"))
                                         if (groups.size > 1) dev.asfakul.yumeiro.ui.components.FilterIconButton(if (group != null) 1 else 0, { groupSheet = true }, "channel_group_filter", tr(R.string.groups, "Groups"))
                                     }
-                                    dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, "Search ${channels.size} streams", "channel_search", horizontalPadding = 0.dp)
+                                    dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, tr(R.string.search_streams_2, "Search %1\$s streams", channels.size), "channel_search", horizontalPadding = 0.dp)
                                 }
                                 if (groupSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(onDismiss = { groupSheet = false }, onReset = { group = null }, resultCount = null, tag = "channel_group_sheet") {
                                     dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.group, "Group")) {
@@ -363,7 +363,7 @@ fun PlaylistDetailScreen(
                             visible.isEmpty() -> item(key = "no_match") {
                                 StateMessage(
                                     icon = Icons.Default.SearchOff, title = tr(R.string.no_matching_streams, "No matching streams"),
-                                    message = "Nothing matches \"${query.trim()}\"${group?.let { " in $it" } ?: ""}.",
+                                    message = tr(R.string.nothing_matches_3, "Nothing matches \"%1\$s\"%2\$s.", query.trim(), group?.let { " in $it" } ?: ""),
                                     primary = tr(R.string.dw_clear_filters, "Clear filters") to { query = ""; group = null }, testTag = "playlist_no_match",
                                 )
                             }
@@ -371,7 +371,7 @@ fun PlaylistDetailScreen(
                                 val (index, ch) = v
                                 StreamRow(
                                     ch, subtitle = ch.group ?: ch.resolvedFormat().label,
-                                    onClick = { runCatching { IncomingMedia.open(context, ch, recent = IncomingMedia.Recent.LIVE) }.onFailure { fail("Can't play this stream. ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel.")}") } },
+                                    onClick = { runCatching { IncomingMedia.open(context, ch, recent = IncomingMedia.Recent.LIVE) }.onFailure { fail(tr(R.string.cant_play_this_stream, "Can't play this stream. %1\$s", dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel."))) } },
                                     onAdd = if (editable) null else ({ addTarget = ch }),
                                     onEditIcon = if (editable) ({ editChannel = index to ch }) else null,
                                     onDelete = if (editable) ({
@@ -415,15 +415,15 @@ fun PlaylistDetailScreen(
         ConfirmDeleteDialog(playlist, onDismiss = { deleting = false }) {
             deleting = false
             StreamRepository.setPlaylist(null, emptyList())
-            launchSafe { PlaylistStore.delete(app, playlist.id); AppMessages.show(context, "Deleted ${playlist.name}"); onBack() }
+            launchSafe { PlaylistStore.delete(app, playlist.id); AppMessages.show(context, tr(R.string.deleted, "Deleted %1\$s", playlist.name)); onBack() }
         }
     }
     addTarget?.let { item ->
         AddToPlaylistDialog(
             item = item, localPlaylists = playlists.filter { it.isLocal },
             onDismiss = { addTarget = null },
-            onPick = { p -> addTarget = null; launchSafe { PlaylistStore.addChannels(app, p.id, listOf(item.copy(title = item.displayTitle))); AppMessages.success(context, "Saved to ${p.name}") } },
-            onCreate = { name -> addTarget = null; launchSafe { val p = PlaylistStore.createLocal(app, name, listOf(item.copy(title = item.displayTitle))); AppMessages.success(context, "Saved to ${p.name}") } },
+            onPick = { p -> addTarget = null; launchSafe { PlaylistStore.addChannels(app, p.id, listOf(item.copy(title = item.displayTitle))); AppMessages.success(context, tr(R.string.saved_to_2, "Saved to %1\$s", p.name)) } },
+            onCreate = { name -> addTarget = null; launchSafe { val p = PlaylistStore.createLocal(app, name, listOf(item.copy(title = item.displayTitle))); AppMessages.success(context, tr(R.string.saved_to_2, "Saved to %1\$s", p.name)) } },
         )
     }
     editChannel?.let { (index, item) ->

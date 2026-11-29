@@ -97,7 +97,7 @@ fun ExtensionReviewHost() {
                 }, null, tint = levelColor(r.report.level), modifier = Modifier.size(32.dp),
             )
         },
-        title = { Text(if (r.isUpdate) "Update ${r.name}?" else "Install ${r.name}?") },
+        title = { Text(if (r.isUpdate) tr(R.string.update_2, "Update %1\$s?", r.name) else tr(R.string.install_2, "Install %1\$s?", r.name)) },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(

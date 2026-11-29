@@ -199,7 +199,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
     tab?.takeIf { tabs && it.visible }?.let { t -> androidx.compose.runtime.key(t.id) {
         PageStreamFinderDialog(
             pageUrl = t.keep.pageUrl,
-            reason = "Browsing ${t.name}. Press play on any video; Yumeiro plays the stream in its own player.",
+            reason = tr(R.string.browsing_press_play_on_any_video, "Browsing %1\$s. Press play on any video; Yumeiro plays the stream in its own player.", t.name),
             base = null,
             keep = t.keep,
             onMinimize = { WebsiteTab.minimize(byPlay = false) },
@@ -218,7 +218,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
     open?.let { site ->
         PageStreamFinderDialog(
             pageUrl = site.url,
-            reason = "Browsing ${site.name}. Press play on any video; Yumeiro plays the stream in its own player.",
+            reason = tr(R.string.browsing_press_play_on_any_video, "Browsing %1\$s. Press play on any video; Yumeiro plays the stream in its own player.", site.name),
             base = null,
             onPlay = { req -> open = null; IncomingMedia.open(context, req.copy(title = req.title.ifBlank { site.name })) },
             onDismiss = { open = null },
@@ -347,7 +347,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                         Icon(Icons.Default.Language, null, tint = p.accentBright, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(if (allTabs.size > 1) "${allTabs.size} open tabs · ${t.name}" else "Open tab · ${t.name}", color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(if (allTabs.size > 1) tr(R.string.open_tabs, "%1\$s open tabs · %2\$s", allTabs.size, t.name) else tr(R.string.open_tab, "Open tab · %1\$s", t.name), color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(t.keep.title.ifBlank { t.keep.address }, color = p.textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         androidx.compose.material3.TextButton(onClick = { WebsiteTab.resume() }, modifier = Modifier.testTag("website_tab_resume")) { Text(stringResource(R.string.widget_resume)) }
@@ -418,7 +418,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                         ) {
                             Icon(if (web) Icons.Default.Search else Icons.Default.Language, null, tint = p.accentBright, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text(if (web) "Search the web for \"${query.trim()}\"" else "Go to ${SavedSites.hostOf(url) ?: url}", color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(if (web) tr(R.string.search_the_web_for, "Search the web for \"%1\$s\"", query.trim()) else "Go to ${SavedSites.hostOf(url) ?: url}", color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -507,7 +507,7 @@ internal fun SiteRow(
     var menu by remember { mutableStateOf(false) }
     Row(
         modifier.fillMaxWidth().clip(yuRound(18)).background(p.surfaceContainerHigh)
-            .combinedClickable(onClickLabel = "Open ${site.name}", onLongClick = { menu = true }, onClick = onOpen)
+            .combinedClickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", site.name), onLongClick = { menu = true }, onClick = onOpen)
             .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp).testTag("site_row"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -530,7 +530,7 @@ internal fun SiteRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(site.name, color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (site.pinned) "Pinned · ${site.host}" else site.host, color = p.textTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (site.pinned) tr(R.string.pinned, "Pinned · %1\$s", site.host) else site.host, color = p.textTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box {
             IconButton(onClick = { menu = true }, modifier = Modifier.testTag("site_menu")) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_for, site.name), tint = p.textSecondary) }
@@ -571,7 +571,7 @@ private fun RecentRow(v: dev.asfakul.yumeiro.online.web.SiteHistory.Visit, onOpe
     val host = remember(v.url) { SavedSites.hostOf(v.url) ?: v.url }
     Row(
         modifier.fillMaxWidth().clip(yuRound(18)).background(p.surfaceContainerHigh.copy(alpha = 0.6f))
-            .combinedClickable(onClickLabel = "Open ${v.name}", onLongClick = onForget, onClick = onOpen)
+            .combinedClickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", v.name), onLongClick = onForget, onClick = onOpen)
             .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).testTag("recent_row"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

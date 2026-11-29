@@ -634,7 +634,7 @@ private fun QueuePanel(playbackState: PlaybackState, onPlayQueueIndex: (Int) -> 
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = playbackState.currentQueueIndex.coerceAtLeast(0))
     Column(Modifier.fillMaxSize()) {
         Text(
-            "Up next \u00B7 ${playbackState.queue.size} songs",
+            tr(R.string.up_next_songs, "Up next · %1\$s songs", playbackState.queue.size),
             style = MaterialTheme.typography.headlineSmall,
             color = TextPrimary,
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)

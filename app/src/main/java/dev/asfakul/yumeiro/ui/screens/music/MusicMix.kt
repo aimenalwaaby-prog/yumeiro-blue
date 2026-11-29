@@ -202,7 +202,7 @@ fun MusicMixScreen(
                     Text(stringResource(R.string.device_youtube_music), style = MaterialTheme.typography.titleMedium, color = p.textPrimary, fontWeight = FontWeight.Bold)
                     Text(
                         when {
-                            !online -> "Offline: your ${tracks.size} songs on this phone"
+                            !online -> tr(R.string.offline_your_songs_on_this_phone, "Offline: your %1\$s songs on this phone", tracks.size)
                             loading && onlinePool.isEmpty() -> tr(R.string.finding_online_picks, "Finding online picks…")
                             else -> "${woven.count { it is MixEntry.Device }} of yours, ${woven.count { it is MixEntry.Online }} from YouTube Music"
                         },

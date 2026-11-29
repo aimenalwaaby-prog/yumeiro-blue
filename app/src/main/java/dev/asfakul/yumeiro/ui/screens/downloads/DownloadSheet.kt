@@ -97,7 +97,7 @@ object DownloadSheet {
     /** The single line under the Offline / Permanent switch. */
     fun keepNote(keep: Boolean, days: Int): String = when {
         keep -> tr(R.string.kept_until_you_delete_it_the, "Kept until you delete it. The timer never touches it.")
-        days > 0 -> "Deleted by itself ${DownloadSettings.autoDeleteLabel(days)} after it finishes."
+        days > 0 -> tr(R.string.deleted_by_itself_after_it_finishes, "Deleted by itself %1\$s after it finishes.", DownloadSettings.autoDeleteLabel(days))
         else -> tr(R.string.stays_until_you_delete_it_pick, "Stays until you delete it. Pick a timer to clean it up by itself.")
     }
 
@@ -116,9 +116,9 @@ object DownloadSheet {
     fun sizeLine(state: SizeState, freeBytes: Long, note: String?): String {
         val free = if (freeBytes > 0) " · ${DownloadPrompt.sizeText(freeBytes)} free" else ""
         return when (state) {
-            is SizeState.Known -> "Size: ${dev.asfakul.yumeiro.online.download.DownloadSize.label(state.size)}$free"
-            SizeState.Checking -> "Size: checking…$free"
-            SizeState.Unknown -> "Size: ${note ?: "the server doesn't say; shown in Downloads once it starts"}$free"
+            is SizeState.Known -> tr(R.string.size_2, "Size: %1\$s%2\$s", dev.asfakul.yumeiro.online.download.DownloadSize.label(state.size), free)
+            SizeState.Checking -> tr(R.string.size_checking, "Size: checking…%1\$s", free)
+            SizeState.Unknown -> tr(R.string.size_2, "Size: %1\$s%2\$s", note ?: "the server doesn't say; shown in Downloads once it starts", free)
         }
     }
 
@@ -279,10 +279,10 @@ internal fun DownloadSheetContent(
                     .onSizeChanged { if (details && it.height > 0) scope.launch { reveal.bringIntoView() } },
             ) {
                 Column(Modifier.testTag("download_details_body")) {
-                    DetailLine(Icons.Default.Folder, "Downloads → ${req.folder}")
+                    DetailLine(Icons.Default.Folder, tr(R.string.downloads_2, "Downloads → %1\$s", req.folder))
                     DetailLine(Icons.Default.PhoneAndroid,
-                        if (yt && toPhone) "Phone: ${if (req.type == DownloadPrompt.Type.YT_AUDIO) "Music" else "Movies"}/Yumeiro (your gallery sees it)"
-                        else "Phone: ${phonePath ?: "app storage"} (private to Yumeiro)")
+                        if (yt && toPhone) tr(R.string.phone_yumeiro_your_gallery_sees_it, "Phone: %1\$s/Yumeiro (your gallery sees it)", if (req.type == DownloadPrompt.Type.YT_AUDIO) "Music" else "Movies")
+                        else tr(R.string.phone_private_to_yumeiro, "Phone: %1\$s (private to Yumeiro)", phonePath ?: "app storage"))
                     tipsFor(req.type).forEach { Text("• $it", color = p.textTertiary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp)) }
                 }
             }

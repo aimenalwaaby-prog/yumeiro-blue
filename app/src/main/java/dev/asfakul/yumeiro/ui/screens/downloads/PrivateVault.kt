@@ -68,7 +68,7 @@ internal fun VaultUnlock(onDismiss: () -> Unit, onOpen: () -> Unit) {
             when (Profiles.checkPin(context, profile.id, pin)) {
                 Profiles.PinCheck.OK, Profiles.PinCheck.NO_PIN -> onOpen()
                 Profiles.PinCheck.WRONG -> error = tr(R.string.wrong_pin, "Wrong PIN")
-                Profiles.PinCheck.LOCKED_OUT -> error = "Too many tries. Wait ${Profiles.waitText(Profiles.lockoutLeft(context, profile.id))}"
+                Profiles.PinCheck.LOCKED_OUT -> error = tr(R.string.too_many_tries_wait, "Too many tries. Wait %1\$s", Profiles.waitText(Profiles.lockoutLeft(context, profile.id)))
             }
         },
     )

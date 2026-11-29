@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.watch
 
+import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -217,7 +218,7 @@ object AudioSplit {
                 AL.ORIG -> Group(Kind.SUB, null, k, tr(R.string.sub_original_audio, "Sub · original audio"), idx)
                 AL.DUB_OTHER -> Group(Kind.DUB, null, k, tr(R.string.dub_other, "Dub · other"), idx)
                 "" -> Group(null, null, k, tr(R.string.more_sources, "More sources"), idx)
-                else -> Group(Kind.DUB, k, k, "Dub · ${AL.displayName(k)}", idx)
+                else -> Group(Kind.DUB, k, k, tr(R.string.dub, "Dub · %1\$s", AL.displayName(k)), idx)
             }
         }
     }
@@ -416,7 +417,7 @@ fun AudioFilterRow(options: List<AudioFilterOption>, selected: String?, onSelect
                     if (count != null) { Spacer(Modifier.width(5.dp)); Text("$count", color = if (sel) p.onAccent.copy(alpha = 0.8f) else ink.copy(alpha = 0.5f), fontSize = 11.sp, fontWeight = FontWeight.Bold) }
                 }
             }
-            chip(null, "All", options.sumOf { it.count }, null)
+            chip(null, tr(R.string.all, "All"), options.sumOf { it.count }, null)
             options.forEach { o ->
                 chip(o.key, o.label, o.count, when (o.key) { dev.asfakul.yumeiro.online.AudioLanguages.ORIG -> Icons.Default.ClosedCaption; "" -> null; else -> Icons.Default.Mic })
             }
@@ -445,7 +446,7 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clip(yuRound(14))
-                .clickable(onClickLabel = if (open) "Hide ${row.label} sources" else "Show ${row.label} sources") { open = !open }
+                .clickable(onClickLabel = if (open) tr(R.string.hide_sources, "Hide %1\$s sources", row.label) else tr(R.string.show_sources, "Show %1\$s sources", row.label)) { open = !open }
                 .semantics { stateDescription = if (open) tr(R.string.expanded, "Expanded") else tr(R.string.collapsed, "Collapsed") }
                 .padding(horizontal = 6.dp, vertical = 6.dp)
                 .testTag("watch_server_group_header"),
@@ -457,7 +458,7 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
                 Text(row.label, color = ink.copy(alpha = 0.88f), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val count = row.servers.size
                 val meta = when {
-                    !open && playing != null -> "Playing ${playing.label} · $count source${if (count == 1) "" else "s"}"
+                    !open && playing != null -> trPlural(R.plurals.playing_sources, count, "Playing %1\$s · %2\$d source", "Playing %1\$s · %2\$d sources", playing.label, count)
                     else -> "$count source${if (count == 1) "" else "s"}"
                 }
                 Text(meta, color = ink.copy(alpha = 0.5f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

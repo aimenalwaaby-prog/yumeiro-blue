@@ -228,7 +228,7 @@ fun MTTopBar(
             // no match nothing used to change, which read as "search is broken" (an empty TV library).
             if (searchQuery.isNotBlank() && searchQuery == committed && suggestions.isEmpty()) {
                 Text(
-                    if (onSearchOnline != null) "Nothing on this device matches \"${searchQuery.trim()}\"."
+                    if (onSearchOnline != null) tr(R.string.nothing_on_this_device_matches, "Nothing on this device matches \"%1\$s\".", searchQuery.trim())
                     else "Nothing on this device matches \"${searchQuery.trim()}\". This box searches your songs and videos; to search online, open Videos or Music and pick YouTube or Yumix.",
                     style = MaterialTheme.typography.bodySmall, color = TextSecondary,
                     modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp).testTag("topbar_search_empty"),

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -124,7 +125,7 @@ internal fun GetStarted(onOpenMarket: () -> Unit, onAddManually: () -> Unit) {
             for (r in list) runCatching { ExtensionManager.install(context, r, dev.asfakul.yumeiro.online.ExtensionReview.Mode.IF_RISKY) }.onSuccess { ok++ }.onFailure { failed += "${r.name}: ${OnlineErrors.friendly(it)}" }
             OnlineRepository.clearCaches()
             installing = false
-            if (failed.isEmpty()) AppMessages.success(context, "Installed $ok extension${if (ok == 1) "" else "s"}")
+            if (failed.isEmpty()) AppMessages.success(context, trPlural(R.plurals.installed_extensions, ok, "Installed %1\$d extension", "Installed %1\$d extensions", ok))
             else if (ok > 0) AppMessages.error(context, "Installed $ok of ${list.size}. Skipped ${failed.size}: ${failed.first()}${if (failed.size > 1) " (+${failed.size - 1} more)" else ""}")
             else AppMessages.error(context, "Couldn't add ${failed.first()}${if (failed.size > 1) " (+${failed.size - 1} more)" else ""}")
         }

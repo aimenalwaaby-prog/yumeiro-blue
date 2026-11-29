@@ -202,7 +202,7 @@ internal fun ChannelStrip(channels: List<String>, loading: Set<String>, selected
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier.testTag("online_channels"),
     ) {
-        item("mix") { ChannelChipItem("All", selected == null, mix = true, loading = false) { onSelect(null) } }
+        item("mix") { ChannelChipItem(tr(R.string.all, "All"), selected == null, mix = true, loading = false) { onSelect(null) } }
         itemsIndexed(channels, key = { i, n -> "ch_${i}_$n" }) { _, name ->
             ChannelChipItem(name, selected == name, mix = false, loading = name in loading) { onSelect(if (selected == name) null else name) }
         }

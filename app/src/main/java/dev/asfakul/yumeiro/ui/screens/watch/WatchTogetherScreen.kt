@@ -85,7 +85,7 @@ fun WatchTogetherScreen(onBack: () -> Unit) {
                             Text(status.code, color = TextPrimary, fontSize = 34.sp, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.address_watching, status.address, status.guests), color = TextSecondary, fontSize = 13.sp)
                             Text(if (status.state.title.isBlank()) tr(R.string.play_something_from_videos_online_everyone, "Play something from Videos → Online. Everyone in the room follows your title, episode, pause and seek.")
-                                else "Now: ${status.state.title}", color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                                else tr(R.string.now, "Now: %1\$s", status.state.title), color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
                             Spacer(Modifier.height(10.dp))
                             OutlinedButton(onClick = { WatchTogether.leave(context) }, shape = yuRound(20)) { Text(stringResource(R.string.close_room)) }
                         }
@@ -94,7 +94,7 @@ fun WatchTogetherScreen(onBack: () -> Unit) {
                 WatchTogether.Role.GUEST -> item("guest") {
                     Surface(shape = yuRound(18), color = GlassFill, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp)) {
-                            Text(if (status.connected) "In \"${status.roomName}\"" else "Connecting to \"${status.roomName}\"…", color = TextPrimary, fontWeight = FontWeight.Bold)
+                            Text(if (status.connected) "In \"${status.roomName}\"" else tr(R.string.connecting_to, "Connecting to \"%1\$s\"…", status.roomName), color = TextPrimary, fontWeight = FontWeight.Bold)
                             Text(status.state.title.ifBlank { tr(R.string.waiting_for_the_host_to_play, "Waiting for the host to play something") }, color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
                             status.message?.let { Text(it, color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp)) }
                             Text(stringResource(R.string.you_need_the_same_source_installed), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))

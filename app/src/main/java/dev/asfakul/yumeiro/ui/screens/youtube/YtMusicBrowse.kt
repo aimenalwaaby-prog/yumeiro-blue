@@ -478,7 +478,7 @@ private fun YmShelfHeader(title: String, strapline: String?, icon: androidx.comp
 @Composable
 private fun QuickPicks(shelf: YmShelf, onOpen: (YmBrowse) -> Unit, onSong: (YmItem.Song) -> Unit) {
     Column(Modifier.testTag("ytmusic_quick_picks")) {
-        YmShelfHeader(shelf.title.ifBlank { "Quick picks" }, shelf.strapline, null, shelf.more?.let { m -> { onOpen(m) } })
+        YmShelfHeader(shelf.title.ifBlank { tr(R.string.quick_picks, "Quick picks") }, shelf.strapline, null, shelf.more?.let { m -> { onOpen(m) } })
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val colW = maxWidth * 0.86f
             val st = rememberLazyListState()
@@ -750,16 +750,16 @@ private fun YmDetail(target: YmBrowse, onBack: () -> Unit, onOpen: (YmBrowse) ->
             batch = tracks.map { it.id }
             dev.asfakul.yumeiro.online.download.OnlineDownloads.ensureLoaded(context)
             val left = dev.asfakul.yumeiro.online.download.PlaylistDownload.toQueue(tracks, dev.asfakul.yumeiro.online.download.OnlineDownloads.items.value)
-            if (left.isEmpty()) { dev.asfakul.yumeiro.ui.components.AppMessages.showQuiet(context, "All ${tracks.size} songs are already downloaded or downloading"); return@launch }
+            if (left.isEmpty()) { dev.asfakul.yumeiro.ui.components.AppMessages.showQuiet(context, tr(R.string.all_songs_are_already_downloaded_or, "All %1\$s songs are already downloaded or downloading", tracks.size)); return@launch }
             dev.asfakul.yumeiro.ui.screens.downloads.DownloadPrompt.ask(context, dev.asfakul.yumeiro.ui.screens.downloads.DownloadPrompt.Request(
                 type = dev.asfakul.yumeiro.ui.screens.downloads.DownloadPrompt.Type.YT_AUDIO,
-                title = header?.title ?: "Playlist",
+                title = header?.title ?: tr(R.string.playlist, "Playlist"),
                 what = if (left.size == 1) "1 song" else "${left.size} songs" + if (left.size < tracks.size) " (${tracks.size - left.size} already saved)" else "",
                 count = left.size, folder = dev.asfakul.yumeiro.online.download.OnlineDownloads.youTubeFolder(true, true),
                 quality = tr(R.string.best_audio_m4a_when_offered, "Best audio (M4A when offered)"), defaultKeep = true,
                 // OWN-18: songs x their length at 128 kbps (YouTube Music's usual best audio).
                 sizeFor = { _ -> dev.asfakul.yumeiro.online.download.DownloadSize.songsEstimate(all.filter { s -> left.any { it.id == s.videoId } }.map { it.durationSec }) },
-                facts = listOf("YouTube Music", "Audio only"),
+                facts = listOf("YouTube Music", tr(R.string.audio_only, "Audio only")),
             ) { keep -> if (dev.asfakul.yumeiro.online.download.OnlineDownloads.enqueueYouTubeBatch(context, left, keep) == 0) tr(R.string.already_downloaded_or_queued, "Already downloaded or queued") else null })
         }
     }

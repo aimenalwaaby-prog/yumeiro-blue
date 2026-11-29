@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stream
 
+import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -234,7 +235,7 @@ fun StreamScreen(
 
     fun addToLocal(target: StreamPlaylist, item: StreamRequest) = launchSafe {
         PlaylistStore.addChannels(app, target.id, listOf(item.copy(title = item.displayTitle)))
-        toast("Saved to ${target.name}")
+        toast(tr(R.string.saved_to_2, "Saved to %1\$s", target.name))
         refreshOpenIfShown(target.id)
     }
 
@@ -243,7 +244,7 @@ fun StreamScreen(
         if (uri != null) launchSafe {
             if (id == null || id == TEMP_EXPORT) {
                 PlaylistStore.exportChannels(app, playlistName, StreamRepository.playlist.value, uri)
-                toast("Exported ${StreamRepository.playlist.value.size} streams")
+                toast(tr(R.string.exported_streams, "Exported %1\$s streams", StreamRepository.playlist.value.size))
             } else {
                 val n = PlaylistStore.export(app, id, uri)
                 toast(tr(R.string.exported_streams, "Exported %1\$s streams", n))
@@ -263,7 +264,7 @@ fun StreamScreen(
             try {
                 val r = PlaylistStore.sync(app)
                 toast(buildString {
-                    append("Updated ${r.updated} playlist${if (r.updated == 1) "" else "s"}")
+                    append(trPlural(R.plurals.updated_playlists, r.updated, "Updated %1\$d playlist", "Updated %1\$d playlists", r.updated))
                     if (r.added > 0) append(", ${r.added} new")
                     if (r.failed > 0) append(", ${r.failed} failed")
                 })
@@ -408,7 +409,7 @@ fun StreamScreen(
         // "Sources for this channel" keep working.
         StreamRepository.setPlaylist(p.name, list, p.id)
         runCatching { IncomingMedia.open(context, ch, recent = IncomingMedia.Recent.LIVE) }
-            .onFailure { toastError("Can't play this stream. ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel.")}") }
+            .onFailure { toastError(tr(R.string.cant_play_this_stream, "Can't play this stream. %1\$s", dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel."))) }
     }
     /**
      * NB15D-2: a recently played channel plays with its own playlist when that list is still loaded (so
@@ -418,7 +419,7 @@ fun StreamScreen(
         val hit = activePlaylists.firstNotNullOfOrNull { p -> loads[p.id]?.channels?.takeIf { l -> l.any { it.url == ch.url } }?.let { p to it } }
         if (hit != null) playLive(hit.first, hit.second, hit.second.first { it.url == ch.url })
         else runCatching { IncomingMedia.open(context, ch, recent = IncomingMedia.Recent.LIVE) }
-            .onFailure { toastError("Can't play this stream. ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel.")}") }
+            .onFailure { toastError(tr(R.string.cant_play_this_stream, "Can't play this stream. %1\$s", dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel."))) }
     }
     // NBUG-15 (ADR-028): one feed merged from every enabled playlist (pinned first), grouped by category,
     // built off the main thread whenever a playlist's channel list changes (keyed by list identity, so no
@@ -498,7 +499,7 @@ fun StreamScreen(
         val list = loads[e.playlistId]?.channels
         if (p != null && list != null) playLive(p, list, e.channel)
         else runCatching { IncomingMedia.open(context, e.channel, recent = IncomingMedia.Recent.LIVE) }
-            .onFailure { toastError("Can't play this stream. ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel.")}") }
+            .onFailure { toastError(tr(R.string.cant_play_this_stream, "Can't play this stream. %1\$s", dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel."))) }
     }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -601,7 +602,7 @@ fun StreamScreen(
                     handoff?.let { h ->
                         TextButton(onClick = {
                             runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(h.url))) }
-                                .onFailure { error = "No app on this device can open ${h.platform} links." }
+                                .onFailure { error = tr(R.string.no_app_on_this_device_can_2, "No app on this device can open %1\$s links.", h.platform) }
                         }) { Text(stringResource(R.string.open_in, h.platform), color = SpotifyGreen, fontWeight = FontWeight.SemiBold) }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -651,7 +652,7 @@ fun StreamScreen(
 
     // Round 8: the hub (channels first, tools as shortcuts) and the link player on its own page.
     val tools = listOf(
-        LiveTool("live_tool_playlists", "Playlists", "${playlists.size} lists", Icons.AutoMirrored.Filled.PlaylistPlay, liveHue("playlists")) { pane = "playlists" },
+        LiveTool("live_tool_playlists", "Playlists", tr(R.string.lists, "%1\$s lists", playlists.size), Icons.AutoMirrored.Filled.PlaylistPlay, liveHue("playlists")) { pane = "playlists" },
         LiveTool("live_tool_link", tr(R.string.play_link, "Play link"), tr(R.string.url_magnet, "URL · magnet"), Icons.Default.ContentPaste, liveHue("link")) { advanced = false; pane = "link" },
         LiveTool("live_tool_file", tr(R.string.m3u_file, "M3U file"), tr(R.string.from_storage, "From storage"), Icons.Default.FolderOpen, liveHue("file")) {
             runCatching { filePicker.launch(arrayOf("audio/x-mpegurl", "application/x-mpegurl", "audio/mpegurl", "application/vnd.apple.mpegurl", "text/plain", "*/*")) }
@@ -906,7 +907,7 @@ fun StreamScreen(
         onPick = { liveSel = it; filterOpen = false },
         onDismiss = { filterOpen = false },
         pins = pinIds,
-        onTogglePin = { id -> if (!PinnedPlaylists.toggle(app, id)) toast("You can pin up to ${PinnedPlaylists.MAX} playlists") },
+        onTogglePin = { id -> if (!PinnedPlaylists.toggle(app, id)) toast(tr(R.string.you_can_pin_up_to_playlists, "You can pin up to %1\$s playlists", PinnedPlaylists.MAX)) },
         texts = dev.asfakul.yumeiro.ui.screens.online.SourceFilterTexts.Playlists,
         label = { id -> playlists.firstOrNull { it.id == id }?.name ?: id },
     )
@@ -918,7 +919,7 @@ fun StreamScreen(
             onDismiss = { addingRemote = false; creatingLocal = false },
             onSave = { name, u ->
                 val p = if (remote) PlaylistStore.addRemote(app, name, u!!) else PlaylistStore.createLocal(app, name)
-                toast(if (remote) "Added ${p.name} (${p.channelCount} streams)" else "Created ${p.name}")
+                toast(if (remote) tr(R.string.added_streams, "Added %1\$s (%2\$s streams)", p.name, p.channelCount) else tr(R.string.created, "Created %1\$s", p.name))
             },
         )
     }
@@ -940,7 +941,7 @@ fun StreamScreen(
         ConfirmDeleteDialog(p, onDismiss = { deleting = null }) {
             deleting = null
             if (openPlaylistId == p.id) StreamRepository.setPlaylist(null, emptyList())
-            launchSafe { PlaylistStore.delete(app, p.id); toast("Deleted ${p.name}") }
+            launchSafe { PlaylistStore.delete(app, p.id); toast(tr(R.string.deleted, "Deleted %1\$s", p.name)) }
         }
     }
     addTarget?.let { item ->
@@ -950,7 +951,7 @@ fun StreamScreen(
             onPick = { p -> addTarget = null; addToLocal(p, item) },
             onCreate = { name ->
                 addTarget = null
-                launchSafe { val p = PlaylistStore.createLocal(app, name, listOf(item.copy(title = item.displayTitle))); toast("Saved to ${p.name}") }
+                launchSafe { val p = PlaylistStore.createLocal(app, name, listOf(item.copy(title = item.displayTitle))); toast(tr(R.string.saved_to_2, "Saved to %1\$s", p.name)) }
             },
         )
     }

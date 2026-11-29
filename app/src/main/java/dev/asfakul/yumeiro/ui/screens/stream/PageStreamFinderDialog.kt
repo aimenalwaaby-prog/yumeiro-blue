@@ -560,7 +560,7 @@ fun PageStreamFinderDialog(
                     is dev.asfakul.yumeiro.online.web.LinkChainPolicy.Action.Wait -> chainBanner = ChainBanner(title, act.text + hidden, ChainBanner.Kind.WORKING)
                     is dev.asfakul.yumeiro.online.web.LinkChainPolicy.Action.AskUser -> chainBanner = ChainBanner(title, act.text, ChainBanner.Kind.ASK)
                     is dev.asfakul.yumeiro.online.web.LinkChainPolicy.Action.Tap -> {
-                        chainBanner = ChainBanner(title, "Tapping “${act.label}” for you$hidden", ChainBanner.Kind.WORKING)
+                        chainBanner = ChainBanner(title, tr(R.string.tapping_for_you, "Tapping “%1\$s” for you%2\$s", act.label, hidden), ChainBanner.Kind.WORKING)
                         dev.asfakul.yumeiro.online.web.LinkChain.tap(wv, act.x, act.y, act.vw, act.vh)
                     }
                     is dev.asfakul.yumeiro.online.web.LinkChainPolicy.Action.Open -> {
@@ -759,13 +759,13 @@ fun PageStreamFinderDialog(
     var miniAsk by remember(pageUrl) { mutableStateOf<dev.asfakul.yumeiro.online.telegram.td.TgMiniApp.Link?>(null) }
     fun openMini(link: dev.asfakul.yumeiro.online.telegram.td.TgMiniApp.Link) {
         if (!dev.asfakul.yumeiro.online.telegram.td.TgMiniApp.consented(appContext)) { autoActive = false; miniAsk = link; return }
-        autoStep = "Opening @${link.bot} on Telegram"
+        autoStep = tr(R.string.opening_on_telegram, "Opening @%1\$s on Telegram", link.bot)
         scope.launch {
             val s = runCatching { dev.asfakul.yumeiro.online.telegram.td.TgAccounts.session(appContext) }.getOrNull()
             val st = s?.let { kotlinx.coroutines.withTimeoutOrNull(20_000L) { it.state.first { x -> x != dev.asfakul.yumeiro.online.telegram.td.TgAuthState.Starting } } }
             if (s == null || st != dev.asfakul.yumeiro.online.telegram.td.TgAuthState.Ready) {
                 autoActive = false
-                autoNote = "Sign in to Telegram (Websites > Telegram) to open @${link.bot} here."
+                autoNote = tr(R.string.sign_in_to_telegram_websites_telegram, "Sign in to Telegram (Websites > Telegram) to open @%1\$s here.", link.bot)
                 return@launch
             }
             when (val r = dev.asfakul.yumeiro.online.telegram.td.TgMiniApp.open(s, link)) {

@@ -124,7 +124,7 @@ fun Anime4kSheet(
                 }
                 Text(style.detail, color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             } else {
-                Section("Custom")
+                Section(tr(R.string.custom, "Custom"))
                 Level(tr(R.string.restore_strength, "Restore strength"), "a4k_custom_sharpen", custom.sharpen) { Anime4kV2.setCustom(context, custom.copy(sharpen = it)); onChanged(true) }
                 Level(tr(R.string.line_darkening, "Line darkening"), "a4k_custom_darken", custom.darken) { Anime4kV2.setCustom(context, custom.copy(darken = it)); onChanged(true) }
                 Level(tr(R.string.denoise, "Denoise"), "a4k_custom_denoise", custom.denoise) { Anime4kV2.setCustom(context, custom.copy(denoise = it)); onChanged(true) }

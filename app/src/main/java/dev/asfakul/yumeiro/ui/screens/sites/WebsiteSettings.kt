@@ -232,7 +232,7 @@ internal fun WebsiteTabsSheet(onDismiss: () -> Unit) {
                 Row(
                     Modifier.fillMaxWidth().clip(yuRound(16))
                         .background(if (isFront) p.accent.copy(alpha = 0.16f) else p.textPrimary.copy(alpha = 0.05f))
-                        .clickable(onClickLabel = "Show ${t.name}") { onDismiss(); WebsiteTab.switchTo(t.id) }
+                        .clickable(onClickLabel = tr(R.string.show_2, "Show %1\$s", t.name)) { onDismiss(); WebsiteTab.switchTo(t.id) }
                         .heightIn(min = 56.dp).padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp).testTag("browser_tab_row"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

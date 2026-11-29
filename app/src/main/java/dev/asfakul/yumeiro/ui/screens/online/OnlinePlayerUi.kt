@@ -163,11 +163,11 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
             val actions = buildList {
                 if (state.episodes.size > 1) add(PlayerAction(PlayerActions.EPISODES, Icons.AutoMirrored.Filled.List, state.episode?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString("").ifBlank { tr(R.string.episodes, "Episodes") } } ?: tr(R.string.episodes, "Episodes"), "online_player_episodes") { panel = Panel.EPISODES })
                 if (state.hasNext) add(PlayerAction(PlayerActions.NEXT, Icons.Default.SkipNext, tr(R.string.next, "Next"), "online_player_next") { OnlineSession.next(context) })
-                if (state.links.isNotEmpty()) add(PlayerAction(PlayerActions.SOURCES, Icons.Default.HighQuality, "Source ${state.linkIndex + 1}/${state.links.size}", "online_player_sources") { panel = Panel.SOURCES })
+                if (state.links.isNotEmpty()) add(PlayerAction(PlayerActions.SOURCES, Icons.Default.HighQuality, tr(R.string.source_2, "Source %1\$s/%2\$s", state.linkIndex + 1, state.links.size), "online_player_sources") { panel = Panel.SOURCES })
                 add(PlayerAction(PlayerActions.SUBTITLES, Icons.Default.ClosedCaption, tr(R.string.subtitles, "Subtitles"), "online_player_subtitles") { panel = Panel.SUBTITLES })
                 if (other != null) add(PlayerAction(PlayerActions.VERSION, Icons.Default.Translate, "${state.version.ifBlank { "Default" }} → ${other.ifBlank { "Default" }}", "online_player_version") { OnlineSession.switchVersion(context, other) })
-                if (castOk && state.link != null) add(PlayerAction(PlayerActions.CAST, Icons.Default.Cast, "Cast", "online_player_cast") { castCurrent(context, state, player) })
-                if (state.link != null && state.detail.kind != dev.asfakul.yumeiro.online.OnlineKind.LIVE) add(PlayerAction(PlayerActions.DOWNLOAD, Icons.Default.Download, "Download", "online_player_download") { askDownloadCurrent(context, state) })
+                if (castOk && state.link != null) add(PlayerAction(PlayerActions.CAST, Icons.Default.Cast, tr(R.string.cast, "Cast"), "online_player_cast") { castCurrent(context, state, player) })
+                if (state.link != null && state.detail.kind != dev.asfakul.yumeiro.online.OnlineKind.LIVE) add(PlayerAction(PlayerActions.DOWNLOAD, Icons.Default.Download, tr(R.string.download, "Download"), "online_player_download") { askDownloadCurrent(context, state) })
             }
             if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ESSENTIALS)) {
                 // OWN-19: Episodes and Next stay on screen; the rest is one tap away under More.
@@ -342,7 +342,7 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
         if (kind != null) item(key = "hdr_$gk") {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(12))
-                    .clickable(onClickLabel = if (isFolded) "Show ${g.label} sources" else "Hide ${g.label} sources") { if (gk in folded) folded.remove(gk) else folded.add(gk) }
+                    .clickable(onClickLabel = if (isFolded) tr(R.string.show_sources, "Show %1\$s sources", g.label) else tr(R.string.hide_sources, "Hide %1\$s sources", g.label)) { if (gk in folded) folded.remove(gk) else folded.add(gk) }
                     .padding(horizontal = 8.dp, vertical = 6.dp).testTag("online_player_source_group"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -651,7 +651,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                             when (g.kind) { dev.asfakul.yumeiro.ui.screens.watch.AudioSplit.Kind.DUB -> Icons.Default.Mic; dev.asfakul.yumeiro.ui.screens.watch.AudioSplit.Kind.SUB -> Icons.Default.ClosedCaption; else -> iconFor(v) },
                             g.indices.map { i ->
                                 val l = state.links[i]
-                                val name = l.name.ifBlank { l.source }.ifBlank { "Source ${i + 1}" }.let { if (it.length > 40) it.take(39) + "…" else it }
+                                val name = l.name.ifBlank { l.source }.ifBlank { tr(R.string.source_3, "Source %1\$s", i + 1) }.let { if (it.length > 40) it.take(39) + "…" else it }
                                 // Round 12: quality, release, format, size and audio under every source.
                                 val facts = dev.asfakul.yumeiro.online.SourceFacts.of(l, v)
                                 dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = listOfNotNull(facts.line.ifBlank { null }, l.via?.let { "from $it" }).joinToString(" · "), low = facts.low) { OnlineSession.switchSource(context, i, pos()) }
@@ -1063,7 +1063,7 @@ private fun castCurrent(context: android.content.Context, state: OnlineSession.S
                 subtitles = subs,
             ),
         )
-        if (ok) { player.pause(); dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "Casting ${state.detail.name}") }
+        if (ok) { player.pause(); dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.casting, "Casting %1\$s", state.detail.name)) }
         else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Couldn't start casting")
     } }
     if (dev.asfakul.yumeiro.cast.CastSupport.connected(context)) start()
@@ -1091,12 +1091,12 @@ internal fun pickAudio(context: android.content.Context, state: OnlineSession.St
     al.setPreferred(context, key)
     if (key == null) return
     if (selectAudio(key)) {
-        dev.asfakul.yumeiro.ui.components.AppMessages.show(context, "Audio: ${al.keyLabel(key)}", dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
+        dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.audio_3, "Audio: %1\$s", al.keyLabel(key)), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
         return
     }
     val current = state.links.getOrNull(state.linkIndex)
     if (current != null && al.filterKey(al.classify(current.name + " " + current.source, state.version)) == key) return
-    dev.asfakul.yumeiro.ui.components.AppMessages.show(context, "This video has no ${al.keyLabel(key)} audio track. Sources with it are listed first.", dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
+    dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.this_video_has_no_audio_track, "This video has no %1\$s audio track. Sources with it are listed first.", al.keyLabel(key)), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
 }
 
 internal fun askDownloadCurrent(context: android.content.Context, state: OnlineSession.State) {
@@ -1104,7 +1104,7 @@ internal fun askDownloadCurrent(context: android.content.Context, state: OnlineS
     val choice = s.downloader.value
     if (choice != dev.asfakul.yumeiro.online.download.ExternalDownloader.IN_APP) {
         val err = dev.asfakul.yumeiro.online.download.OnlineDownloads.sendCurrentToExternal(context)
-        if (err == null) { dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "Sent to ${dev.asfakul.yumeiro.online.download.ExternalDownloader.label(choice)}"); return }
+        if (err == null) { dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.sent_to, "Sent to %1\$s", dev.asfakul.yumeiro.online.download.ExternalDownloader.label(choice))); return }
         dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.using_yumeiros_downloader_instead, "%1\$s. Using Yumeiro's downloader instead", err))
     }
     dev.asfakul.yumeiro.ui.screens.downloads.DownloadPrompt.ask(context, dev.asfakul.yumeiro.ui.screens.downloads.DownloadPrompt.Request(
@@ -1125,5 +1125,5 @@ internal fun downloadFacts(version: String?, link: dev.asfakul.yumeiro.online.On
     version?.trim()?.takeIf { it.isNotEmpty() && !it.equals("default", true) },
     link?.let { if (it.isHls) tr(R.string.hls_stream, "HLS stream") else if (it.isDash) tr(R.string.dash_stream, "DASH stream") else tr(R.string.video_file, "Video file") },
     link?.audioTracks?.size?.takeIf { it > 0 }?.let { "+ $it audio ${if (it == 1) "track" else "tracks"}" },
-    link?.source?.trim()?.takeIf { it.isNotEmpty() }?.let { "Source: $it" },
+    link?.source?.trim()?.takeIf { it.isNotEmpty() }?.let { tr(R.string.source_4, "Source: %1\$s", it) },
 )

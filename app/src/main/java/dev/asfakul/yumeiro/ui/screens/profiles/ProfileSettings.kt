@@ -113,7 +113,7 @@ fun ProfilesSettings(activity: Activity?) {
     if (mainCheck && activity != null) Profiles.find(context, Profiles.DEFAULT)?.let { main ->
         UnlockProfileDialog(activity, main, title = "${main.name}'s lock is needed to add a profile", onDismiss = { mainCheck = false }, onUnlocked = { mainCheck = false; adding = true })
     }
-    unlocking?.let { p -> if (activity != null) UnlockProfileDialog(activity, p, title = "Edit ${p.name}", onDismiss = { unlocking = null }, onUnlocked = { unlocking = null; editing = p.id }) }
+    unlocking?.let { p -> if (activity != null) UnlockProfileDialog(activity, p, title = tr(R.string.edit_2, "Edit %1\$s", p.name), onDismiss = { unlocking = null }, onUnlocked = { unlocking = null; editing = p.id }) }
     editing?.let { id -> list.firstOrNull { it.id == id }?.let { p -> EditProfileDialog(activity, p, isCurrent = p.id == current, onDismiss = { editing = null }) } }
 }
 
@@ -172,7 +172,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                         else if (activity != null) Privacy.verify(activity, "Lock ${p.name}") { ok -> if (ok) Profiles.setBiometric(context, p.id, true) else AppMessages.error(context, "Not turned on") }
                     }, modifier = Modifier.testTag("profile_bio"))
                 }
-                if (!isCurrent && activity != null) ActionRow("Switch to ${p.name}", "profile_switch") { ProfileSession.open(activity, p.id) }
+                if (!isCurrent && activity != null) ActionRow(tr(R.string.switch_to, "Switch to %1\$s", p.name), "profile_switch") { ProfileSession.open(activity, p.id) }
                 if (p.id != Profiles.DEFAULT) ActionRow(tr(R.string.delete_profile, "Delete profile"), "profile_delete", danger = true) { confirmDelete = true }
             }
         },
@@ -189,13 +189,13 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
             else if (pin != firstPin) { pinError = tr(R.string.the_pins_dont_match, "The PINs don't match"); pinStep = 1 }
             else {
                 val askQuestions = ProfilePinGuard.askQuestionsAfterSet(settingFirst, p)
-                Profiles.setPin(context, p.id, pin); pinStep = 0; AppMessages.success(context, "PIN set for ${p.name}")
+                Profiles.setPin(context, p.id, pin); pinStep = 0; AppMessages.success(context, tr(R.string.pin_set_for, "PIN set for %1\$s", p.name))
                 if (askQuestions) questions = true
             }
         },
     )
     guard?.let { action ->
-        val title = "Current PIN for ${p.name}"
+        val title = tr(R.string.current_pin_for, "Current PIN for %1\$s", p.name)
         if (activity != null) UnlockProfileDialog(activity, p, title = title, onDismiss = { guard = null }, onUnlocked = { guard = null; action() })
         else {
             var err by remember { mutableStateOf<String?>(null) }
@@ -203,7 +203,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                 when (Profiles.checkPin(context, p.id, pin)) {
                     Profiles.PinCheck.OK, Profiles.PinCheck.NO_PIN -> { guard = null; action() }
                     Profiles.PinCheck.WRONG -> err = tr(R.string.wrong_pin, "Wrong PIN")
-                    Profiles.PinCheck.LOCKED_OUT -> err = "Too many tries. Wait ${Profiles.waitText(Profiles.lockoutLeft(context, p.id))}"
+                    Profiles.PinCheck.LOCKED_OUT -> err = tr(R.string.too_many_tries_wait, "Too many tries. Wait %1\$s", Profiles.waitText(Profiles.lockoutLeft(context, p.id)))
                 }
             })
         }

@@ -152,7 +152,7 @@ fun OnlineRowScreen(api: String, title: String, pageName: String, pageData: Stri
         if (items.isNotEmpty()) {
             dev.asfakul.yumeiro.ui.components.HeaderSearchField(
                 searchOpen || query.isNotEmpty(), query, { query = it.take(80) },
-                "Search ${items.size}${if (hasNext) "+" else ""} titles in $title", "online_row_search",
+                tr(R.string.search_titles_in, "Search %1\$s%2\$s titles in %3\$s", items.size, if (hasNext) "+" else "", title), "online_row_search",
             )
             if (query.isNotBlank()) Text(
                 "${shown.size} match${if (shown.size == 1) "" else "es"} in ${items.size} loaded" + if (loading) " · looking further…" else "",
@@ -245,7 +245,7 @@ fun OnlineHistoryScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit) {
                 }
             } else SubPageHeader(title = if (showAdult) "18+ history" else tr(R.string.widget_name, "Continue watching"), subtitle = "${entries.size} title${if (entries.size == 1) "" else "s"}", onBack = { if (showAdult) showAdult = false else onBack() }) {
                 if (adultCount > 0 && adultOn) TextButton(onClick = { showAdult = !showAdult }, modifier = Modifier.testTag("online_history_adult")) {
-                    Text(if (showAdult) "All" else "18+ ($adultCount)", color = TextSecondary, fontSize = 12.sp)
+                    Text(if (showAdult) tr(R.string.all, "All") else "18+ ($adultCount)", color = TextSecondary, fontSize = 12.sp)
                 }
                 if (entries.isNotEmpty()) {
                     IconButton(onClick = { selecting = true }, modifier = Modifier.testTag("history_select")) { Icon(Icons.Default.Checklist, stringResource(R.string.hx_select), tint = TextPrimary) }

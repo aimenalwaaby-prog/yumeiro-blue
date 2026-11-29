@@ -97,7 +97,7 @@ fun LazyListScope.trackGroupItems(
             val playing = selected in g.indices
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(12))
-                    .clickable(onClickLabel = if (open) "Hide ${g.label}" else "Show ${g.label}") { if (g.key in toggled) toggled.remove(g.key) else toggled.add(g.key) }
+                    .clickable(onClickLabel = if (open) tr(R.string.hide_2, "Hide %1\$s", g.label) else tr(R.string.show_2, "Show %1\$s", g.label)) { if (g.key in toggled) toggled.remove(g.key) else toggled.add(g.key) }
                     .semantics { stateDescription = if (open) tr(R.string.expanded, "Expanded") else tr(R.string.collapsed, "Collapsed") }
                     .padding(horizontal = 6.dp, vertical = 6.dp).testTag("${tag}_group"),
                 verticalAlignment = Alignment.CenterVertically,

@@ -97,7 +97,7 @@ internal fun liveHue(name: String): Color {
 @Composable
 internal fun LiveChannelTile(ch: StreamRequest, onClick: () -> Unit, modifier: Modifier = Modifier, tag: String = "live_channel") {
     Column(
-        modifier.clip(yuRound(16)).clickable(onClickLabel = "Play ${ch.displayTitle}", onClick = onClick)
+        modifier.clip(yuRound(16)).clickable(onClickLabel = tr(R.string.play_3, "Play %1\$s", ch.displayTitle), onClick = onClick)
             .padding(bottom = 6.dp).testTag(tag).feedCard("live", ch.url),
     ) {
         Box(

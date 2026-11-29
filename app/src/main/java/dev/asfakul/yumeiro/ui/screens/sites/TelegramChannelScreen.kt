@@ -176,7 +176,7 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
         val ok = runCatching {
             context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(post.link)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         }.isSuccess
-        if (!ok) note = "No app on this device can open Telegram links. The post is ${post.link}"
+        if (!ok) note = tr(R.string.no_app_on_this_device_can, "No app on this device can open Telegram links. The post is %1\$s", post.link)
     }
 
     /** A withheld post: play it with the account, or say what is needed. */
@@ -307,7 +307,7 @@ private fun TelegramChannelHeader(page: TelegramPublic.Page) {
 @Composable
 private fun TelegramPostRow(post: TelegramPublic.VideoPost, isNew: Boolean, signedIn: Boolean, opening: Boolean, onClick: () -> Unit) {
     val p = LocalMtPalette.current
-    val label = post.text.lineSequence().firstOrNull()?.ifBlank { null } ?: "Video ${post.id}"
+    val label = post.text.lineSequence().firstOrNull()?.ifBlank { null } ?: tr(R.string.video_3, "Video %1\$s", post.id)
     Row(
         Modifier.fillMaxWidth().clip(yuRound(16)).background(p.surfaceContainerHigh)
             .clickable(onClickLabel = if (post.playable || signedIn) tr(R.string.play, "Play") else tr(R.string.sign_in_to_play, "Sign in to play"), role = Role.Button, onClick = onClick)

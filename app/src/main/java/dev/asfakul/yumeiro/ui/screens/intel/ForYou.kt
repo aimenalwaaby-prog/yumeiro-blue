@@ -107,7 +107,7 @@ private fun MediaCategory.shelfTitle(): String = when (this) {
 }
 
 private fun MediaCategory.one(): String = when (this) {
-    MediaCategory.MOVIE -> "Movie"
+    MediaCategory.MOVIE -> tr(R.string.bs9_f_movie, "Movie")
     MediaCategory.NOVEL -> tr(R.string.novel, "Novel")
     else -> label
 }

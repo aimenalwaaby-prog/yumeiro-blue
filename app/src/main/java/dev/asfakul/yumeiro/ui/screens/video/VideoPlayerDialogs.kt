@@ -367,7 +367,7 @@ fun AudioTrackDialog(
                             runCatching { java.util.Locale.forLanguageTag(code).getDisplayLanguage(java.util.Locale.ENGLISH) }.getOrNull()
                                 ?.takeIf { it.isNotBlank() && !it.equals(code, true) } ?: code.uppercase()
                         }
-                        val title = track.label?.takeIf { it.isNotBlank() } ?: langName ?: "Track ${index + 1}"
+                        val title = track.label?.takeIf { it.isNotBlank() } ?: langName ?: tr(R.string.track_2, "Track %1\$s", index + 1)
                         val pick = { if (track.supported) { onSelectTrack(track.groupIndex, track.trackIndex); onDismiss() } }
                         Surface(
                             shape = yuRound(14),
@@ -635,7 +635,7 @@ fun SubtitleOptionsDialog(
                 trackGroupItems("subtitle_track", subtitleTracks.map { it.language }, if (isSubtitlesDisabled) -1 else subtitleTracks.indexOfFirst { it.isSelected }, subToggled, subPages) { index ->
                     val track = subtitleTracks[index]
                     val isSelected = !isSubtitlesDisabled && track.isSelected
-                    val label = track.label?.takeIf { it.isNotBlank() } ?: TrackGroups.languageName(track.language) ?: "Subtitle track ${index + 1}"
+                    val label = track.label?.takeIf { it.isNotBlank() } ?: TrackGroups.languageName(track.language) ?: tr(R.string.subtitle_track, "Subtitle track %1\$s", index + 1)
 
                     Surface(
                         shape = yuRound(10),
@@ -834,7 +834,7 @@ fun VideoInfoDialog(
                     }
                 }
 
-                if (video.folderName.isNotBlank()) InfoRow(label = "Folder", value = video.folderName)
+                if (video.folderName.isNotBlank()) InfoRow(label = tr(R.string.folder, "Folder"), value = video.folderName)
                 if (video.folderPath.isNotBlank()) {
                     InfoRow(label = tr(R.string.path, "Path"), value = video.folderPath)
                 }
@@ -1168,11 +1168,11 @@ fun qualityOptions(tracks: androidx.media3.common.Tracks): List<QualityOption> {
             val f = g.getTrackFormat(ti)
             val hgt = minOf(f.height, f.width).takeIf { f.width > 0 && f.height > 0 } ?: f.height
             val label = when {
-                hgt <= 0 -> if (f.bitrate > 0) "${f.bitrate / 1000} kbps" else "Track ${ti + 1}"
+                hgt <= 0 -> if (f.bitrate > 0) tr(R.string.kbps, "%1\$s kbps", f.bitrate / 1000) else tr(R.string.track_2, "Track %1\$s", ti + 1)
                 f.frameRate >= 49f -> "${hgt}p${f.frameRate.toInt()}"
                 else -> "${hgt}p"
             }
-            val note = if (supported) null else "Not playable on this device (no ${codecLabel(f.sampleMimeType ?: f.codecs)} decoder)"
+            val note = if (supported) null else tr(R.string.not_playable_on_this_device_no, "Not playable on this device (no %1\$s decoder)", codecLabel(f.sampleMimeType ?: f.codecs))
             all += QualityOption(label, gi, ti, hgt, f.bitrate, note = note, playable = supported)
         }
     }

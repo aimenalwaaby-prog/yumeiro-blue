@@ -205,7 +205,7 @@ fun DownloadPromptHost() {
         },
         confirmButton = {
             dev.asfakul.yumeiro.ui.components.DialogConfirmButton(
-                if (req.count > 1) "Download ${req.count}" else "Download",
+                if (req.count > 1) tr(R.string.download_2, "Download %1\$s", req.count) else "Download",
                 onClick = { start() },
                 modifier = Modifier.testTag("download_confirm_start"),
             )
@@ -281,7 +281,7 @@ internal fun DownloadConfirmBody(req: DownloadPrompt.Request, keep: Boolean, onK
 
         // What + space
         InfoLine(Icons.Default.SdStorage, listOfNotNull(
-            "Quality: ${req.quality}",
+            tr(R.string.quality_2, "Quality: %1\$s", req.quality),
             DownloadPrompt.sizeText(req.sizeBytes).takeIf { it.isNotBlank() }?.let { "about $it" },
             if (free > 0) "${DownloadPrompt.sizeText(free)} free" else null,
         ).joinToString(" · "))
@@ -292,9 +292,9 @@ internal fun DownloadConfirmBody(req: DownloadPrompt.Request, keep: Boolean, onK
         Spacer(Modifier.height(10.dp))
         Text(stringResource(R.string.where_it_goes), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
         Spacer(Modifier.height(4.dp))
-        InfoLine(Icons.Default.Folder, "Downloads → ${req.folder}  (open it from Home or Library → Videos)")
-        if (yt && toPhone) InfoLine(Icons.Default.PhoneAndroid, "Phone: ${if (audio) "Music" else "Movies"}/Yumeiro, so your gallery and other players see it too")
-        else InfoLine(Icons.Default.PhoneAndroid, "Phone: ${phonePath ?: "app storage"} (private to Yumeiro)", small = true)
+        InfoLine(Icons.Default.Folder, tr(R.string.downloads_open_it_from_home_or, "Downloads → %1\$s  (open it from Home or Library → Videos)", req.folder))
+        if (yt && toPhone) InfoLine(Icons.Default.PhoneAndroid, tr(R.string.phone_yumeiro_so_your_gallery_and, "Phone: %1\$s/Yumeiro, so your gallery and other players see it too", if (audio) "Music" else "Movies"))
+        else InfoLine(Icons.Default.PhoneAndroid, tr(R.string.phone_private_to_yumeiro, "Phone: %1\$s (private to Yumeiro)", phonePath ?: "app storage"), small = true)
 
         // Keep as
         Spacer(Modifier.height(12.dp))
@@ -302,7 +302,7 @@ internal fun DownloadConfirmBody(req: DownloadPrompt.Request, keep: Boolean, onK
         Spacer(Modifier.height(6.dp))
         KeepOption(
             selected = !keep, icon = Icons.Default.Schedule, title = tr(R.string.offline_copy, "Offline copy"),
-            body = if (days > 0) "Deleted automatically ${DownloadSettings.autoDeleteLabel(days)} after it finishes. Good for watch-once episodes."
+            body = if (days > 0) tr(R.string.deleted_automatically_after_it_finishes_good, "Deleted automatically %1\$s after it finishes. Good for watch-once episodes.", DownloadSettings.autoDeleteLabel(days))
             else tr(R.string.auto_delete_is_off_so_it, "Auto-delete is off, so it stays until you delete it. Pick a timer below."),
             tag = "download_mode_offline",
         ) { onKeep(false) }

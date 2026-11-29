@@ -599,7 +599,7 @@ private fun CategoryPage(
                 }
                 // Categories with their own screens never open here; offer the jump just in case.
                 else -> item("c") {
-                    SettingsCard { SettingsActionRow("Open ${c.title}", c.summary, "settings_open_${c.name.lowercase()}") { onOpenCategory(c) } }
+                    SettingsCard { SettingsActionRow(tr(R.string.dw_open, "Open %1\$s", c.title), c.summary, "settings_open_${c.name.lowercase()}") { onOpenCategory(c) } }
                 }
             }
         }

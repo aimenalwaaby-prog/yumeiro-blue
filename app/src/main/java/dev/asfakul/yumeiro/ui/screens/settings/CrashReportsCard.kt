@@ -92,7 +92,7 @@ internal fun CrashReportsCard() {
                 SettingsActionRow(r.headline.take(90), "${r.kind} · ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(r.time))}", "crash_item_$i") { open = r }
             }
             SettingsActionRow(tr(R.string.share_all, "Share all"), tr(R.string.every_report_attached_as_files, "Every report, attached as files"), "crash_share_all") {
-                share(reports.map { it.file }, "Yumeiro crash reports (${reports.size})")
+                share(reports.map { it.file }, tr(R.string.yumeiro_crash_reports, "Yumeiro crash reports (%1\$s)", reports.size))
             }
             // G12 X6: this used to delete at once, and said "from this phone" while the copies in
             // Download/Yumeiro/Crash reports stay. Now it asks first and says what it removes.

@@ -139,7 +139,7 @@ internal data class EpisodeCard(
         val n = bookmark.newEpisodes
         return when {
             n > 0 && total > 0 && n == 1 -> tr(R.string.episode_is_out, "Episode %1\$s is out", total)
-            n > 0 && total > 0 -> "Episodes ${total - n + 1}–$total are out"
+            n > 0 && total > 0 -> tr(R.string.episodes_are_out, "Episodes %1\$s–%2\$s are out", total - n + 1, total)
             n > 0 -> if (n == 1) "1 new episode" else tr(R.string.new_episodes_2, "%1\$s new episodes", n)
             total > 0 -> if (total == 1) "1 episode available" else tr(R.string.episodes_available, "%1\$s episodes available", total)
             else -> null
@@ -180,7 +180,7 @@ internal fun EpisodeCard.toSlide() = HeroSlide(
     key = bookmark.key, name = bookmark.name, poster = bookmark.posterUrl, headers = bookmark.posterHeaders,
     badge = if (fresh) (if (bookmark.newEpisodes == 1) tr(R.string.new_episode, "New episode") else "${bookmark.newEpisodes} new") else bookmark.status.label,
     fresh = fresh, line = episodeLine,
-    meta = listOfNotNull(foundAt?.let { "Found ${shortDate(it)}" }, bookmark.api).joinToString(" · "),
+    meta = listOfNotNull(foundAt?.let { tr(R.string.found, "Found %1\$s", shortDate(it)) }, bookmark.api).joinToString(" · "),
     cta = if (fresh) tr(R.string.watch_now, "Watch now") else tr(R.string.episodes, "Episodes"),
 )
 
@@ -287,7 +287,7 @@ private fun HeroSlideCard(s: HeroSlide, onClick: () -> Unit) {
         Modifier.fillMaxWidth().height(184.dp).clip(shape)
             .background(p.surfaceContainerHigh)
             .border(1.dp, p.textPrimary.copy(alpha = 0.06f), shape)
-            .clickable(role = Role.Button, onClickLabel = "Open ${s.name}", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = tr(R.string.dw_open, "Open %1\$s", s.name), onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(s.name, s.line, s.badge, s.meta).joinToString(", ") }
             .testTag("home_episode_${s.name}"),
     ) {

@@ -191,7 +191,7 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
             if (providers.isNotEmpty()) {
                 dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
                     if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
-                }, "manga_search_open", "Search ${provider?.name.orEmpty()}")
+                }, "manga_search_open", tr(R.string.search_2, "Search %1\$s", provider?.name.orEmpty()))
                 if (providers.size > 1) dev.asfakul.yumeiro.ui.components.FilterIconButton(0, { showSources = true }, "manga_source_pick", tr(R.string.change_source, "Change source"))
             }
             IconButton(onClick = onOpenSources, modifier = Modifier.testTag("manga_manage_sources")) { Icon(Icons.Default.Extension, stringResource(R.string.manage_sources), tint = TextPrimary) }
@@ -208,13 +208,13 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
         dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(Modifier.fillMaxSize(), state = barHide, enabled = query.isEmpty(), showKey = feed to savedOnly, header = {
                 Column {
                     dev.asfakul.yumeiro.ui.components.HeaderSearchField(
-                        searchOpen || query.isNotEmpty(), query, { query = it.take(80) }, "Search ${provider?.name.orEmpty()}", "manga_search",
+                        searchOpen || query.isNotEmpty(), query, { query = it.take(80) }, tr(R.string.search_2, "Search %1\$s", provider?.name.orEmpty()), "manga_search",
                     )
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (feed == Feed.SEARCH) item("f_search") { FilterPill("Results for \"${dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.oneLine(submitted)}\"", true, {}) }
+                        if (feed == Feed.SEARCH) item("f_search") { FilterPill(tr(R.string.results_for, "Results for \"%1\$s\"", dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.oneLine(submitted)), true, {}) }
                         item("f_pop") { FilterPill(tr(R.string.bs9_sort_popular, "Popular"), feed == Feed.POPULAR && !savedOnly, { query = ""; feed = Feed.POPULAR; savedOnly = false }) }
                         if (provider?.supportsLatest == true) item("f_new") { FilterPill(tr(R.string.latest, "Latest"), feed == Feed.LATEST && !savedOnly, { query = ""; feed = Feed.LATEST; savedOnly = false }) }
-                        item("f_saved") { FilterPill("Saved", savedOnly, { query = ""; savedOnly = true }) }
+                        item("f_saved") { FilterPill(tr(R.string.saved, "Saved"), savedOnly, { query = ""; savedOnly = true }) }
                     }
                 }
             }) {
@@ -271,7 +271,7 @@ private fun MangaSourceSheet(providers: List<MangaProvider>, selected: String?, 
                 Text(stringResource(R.string.manga_sources_installed, providers.size), color = pal.textSecondary, fontSize = 12.sp)
             }
             if (providers.size >= 6) dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
-                query = q, onQuery = { q = it.take(60) }, hint = "Search ${providers.size} sources",
+                query = q, onQuery = { q = it.take(60) }, hint = tr(R.string.search_sources, "Search %1\$s sources", providers.size),
                 tag = "manga_source_search", modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             )
             if (langs.size > 1) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -501,7 +501,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                             Text(ch.name, color = if (read) TextTertiary else TextPrimary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val meta = listOfNotNull(
                                 ch.dateUpload.takeIf { it > 0 }?.let { java.text.DateFormat.getDateInstance().format(java.util.Date(it)) },
-                                ch.scanlator, if (entry?.lastChapterUrl == ch.url) "Page ${entry.lastPage + 1}" else null,
+                                ch.scanlator, if (entry?.lastChapterUrl == ch.url) tr(R.string.page_2, "Page %1\$s", entry.lastPage + 1) else null,
                             )
                             if (meta.isNotEmpty()) Text(meta.joinToString(" · "), color = TextTertiary, fontSize = 11.sp)
                         }
@@ -879,7 +879,7 @@ private fun TlPill(state: TlPage, pageIndex: Int, modifier: Modifier, onRetry: (
     val text = when (state) {
         TlPage.Working -> tr(R.string.translating, "Translating…")
         TlPage.Failed -> tr(R.string.couldnt_translate_tap_to_retry, "Couldn't translate · tap to retry")
-        is TlPage.Same -> "Already in ${state.language}"
+        is TlPage.Same -> tr(R.string.already_in, "Already in %1\$s", state.language)
         else -> return
     }
     Text(text, color = Color.White, fontSize = 11.sp,
@@ -973,7 +973,7 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
         else -> {
             val p = r.getOrThrow()
             if (p.strips.size == 1) Box(if (fillWidth) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
-                Image(p.strips[0].asImageBitmap(), "Page ${page.index + 1}", contentScale = if (fillWidth) ContentScale.FillWidth else ContentScale.Fit,
+                Image(p.strips[0].asImageBitmap(), tr(R.string.page_2, "Page %1\$s", page.index + 1), contentScale = if (fillWidth) ContentScale.FillWidth else ContentScale.Fit,
                     modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
                 bubbles?.let { TlOverlay(it, page.index, p.width, p.height, fillWidth, Modifier.matchParentSize()) }
                 TlPill(tlState, page.index, Modifier.align(Alignment.TopEnd)) { tlTry++ }

@@ -182,7 +182,7 @@ fun NotificationSettingsCard() {
             SettingsToggleRow(
                 tr(R.string.instant_alerts, "Instant alerts"),
                 if (!instant) tr(R.string.off_news_updates_and_service_alerts, "Off. News, updates and service alerts still arrive with the background checks")
-                else "News, updates and service alerts the moment they're sent (Firebase Cloud Messaging) · ${pushStatus.label}",
+                else tr(R.string.news_updates_and_service_alerts_the, "News, updates and service alerts the moment they're sent (Firebase Cloud Messaging) · %1\$s", pushStatus.label),
                 instant, { ns.set(context, Key.FCM, it) }, "toggle_notify_instant",
             )
             val supportId = remember(pushStatus) { if (instant) dev.asfakul.yumeiro.notify.FcmPush.supportId() else null }
@@ -371,7 +371,7 @@ fun SocialMediaCard() {
     val more = androidx.compose.runtime.remember(context) { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.SOCIAL_LINKS) }
     SettingsCard {
         Text(
-            if (more) "Yumeiro has its own website (yumeiro.click), a Telegram channel and group, a Discord server, and is @${dev.asfakul.yumeiro.notify.SocialLinks.HANDLE} everywhere else."
+            if (more) tr(R.string.yumeiro_has_its_own_website_yumeiro_2, "Yumeiro has its own website (yumeiro.click), a Telegram channel and group, a Discord server, and is @%1\$s everywhere else.", dev.asfakul.yumeiro.notify.SocialLinks.HANDLE)
             else tr(R.string.yumeiro_has_its_own_website_yumeiro, "Yumeiro has its own website (yumeiro.click) and community on Telegram: news in the channel, help and ideas in the group."), color = TextSecondary,
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
         Reminders.Social.entries.forEachIndexed { i, s ->
@@ -411,7 +411,7 @@ internal fun SocialLinkRow(links: List<dev.asfakul.yumeiro.notify.SocialLinks.Li
         links.forEach { l ->
             Column(
                 Modifier.width(72.dp).clip(yuRound(12))
-                    .clickable(onClickLabel = "Open ${l.label}") { Links.open(context, l.url) }
+                    .clickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", l.label)) { Links.open(context, l.url) }
                     .padding(vertical = 6.dp).testTag(prefix + l.id),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

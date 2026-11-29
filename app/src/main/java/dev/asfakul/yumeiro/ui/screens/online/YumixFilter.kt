@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -185,12 +186,12 @@ internal fun SourceFilterSheet(
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
                 if (query.isBlank() && source == null) item("all") {
                     val mine = defaults?.count { it in names } ?: 0
-                    FilterRow(null, t.allTitle, if (mine > 0) "Your $mine default extension${if (mine == 1) "" else "s"}, mixed in one feed" else t.allSub, selected == null, tagPrefix = t.tag) { onPick(null) }
+                    FilterRow(null, t.allTitle, if (mine > 0) trPlural(R.plurals.your_default_extensions_mixed_in_one, mine, "Your %1\$d default extension, mixed in one feed", "Your %1\$d default extensions, mixed in one feed", mine) else t.allSub, selected == null, tagPrefix = t.tag) { onPick(null) }
                 }
                 if (shown.isEmpty()) item("none") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp).testTag("${t.tag}_empty")) {
                         Text(if (query.isBlank()) tr(R.string.nothing_from_this_source, "Nothing from this source") else "${t.noneCalled} \"${query.trim()}\"", color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text(if (query.isBlank()) "Pick another source, or show all ${names.size}." else "Check the spelling, or clear the search to see all ${names.size}.", color = p.textSecondary, fontSize = 12.sp)
+                        Text(if (query.isBlank()) tr(R.string.pick_another_source_or_show_all, "Pick another source, or show all %1\$s.", names.size) else tr(R.string.check_the_spelling_or_clear_the, "Check the spelling, or clear the search to see all %1\$s.", names.size), color = p.textSecondary, fontSize = 12.sp)
                         TextButton(onClick = { query = ""; source = null }, modifier = Modifier.testTag("${t.tag}_search_clear")) { Text(stringResource(R.string.clear_search), color = p.accent, fontWeight = FontWeight.SemiBold) }
                     }
                 }
@@ -457,7 +458,7 @@ internal fun CategoryBar(cats: List<Pair<YumixFeed.Category, List<OnlineItem>>>,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        item("all") { CategoryChip("All", current == null, "online_category_all") { onPick(null) } }
+        item("all") { CategoryChip(tr(R.string.all, "All"), current == null, "online_category_all") { onPick(null) } }
         items(cats, key = { it.first.name }) { (c, _) ->
             CategoryChip(c.label, c == current, "online_category_${c.name}") { onPick(if (c == current) null else c.name) }
         }

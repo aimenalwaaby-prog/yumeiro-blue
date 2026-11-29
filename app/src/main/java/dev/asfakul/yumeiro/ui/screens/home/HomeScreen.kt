@@ -824,7 +824,7 @@ fun HomeScreen(
                         }
                     }
                     item(key = "random_more", contentType = "more") {
-                        if (deviceShown < devicePool.size) MoreButton("Show ${minOf(6, devicePool.size - deviceShown)} more") { deviceShown += 6 }
+                        if (deviceShown < devicePool.size) MoreButton(tr(R.string.show_more_3, "Show %1\$s more", minOf(6, devicePool.size - deviceShown))) { deviceShown += 6 }
                         else EndNote(tr(R.string.thats_every_video_on_this_phone, "That's every video on this phone. Add a Yumix source for endless picks."))
                     }
                 }
@@ -1009,7 +1009,7 @@ private fun FeatureTile(f: Feature, modifier: Modifier) {
     Column(
         modifier
             .clip(yuRound(18))
-            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = "Open ${f.title}", onClick = f.onClick)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = tr(R.string.dw_open, "Open %1\$s", f.title), onClick = f.onClick)
             .semantics(mergeDescendants = true) { contentDescription = "${f.title}, ${f.status}" }
             .padding(vertical = 4.dp)
             .testTag(f.tag),

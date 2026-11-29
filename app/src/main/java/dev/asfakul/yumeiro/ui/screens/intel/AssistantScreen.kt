@@ -174,7 +174,7 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
             } catch (e: CancellationException) { throw e } catch (e: AiError) {
                 AssistantChats.Turn(false, e.message.orEmpty(), at = System.currentTimeMillis(), error = true)
             } catch (e: Exception) {
-                AssistantChats.Turn(false, "Something went wrong (${e.javaClass.simpleName}). Try again.", at = System.currentTimeMillis(), error = true)
+                AssistantChats.Turn(false, tr(R.string.something_went_wrong_try_again_2, "Something went wrong (%1\$s). Try again.", e.javaClass.simpleName), at = System.currentTimeMillis(), error = true)
             } finally { step = null; job = null }
             turns = asked + turn
             AssistantChats.put(context, AssistantChats.Chat(id, asked.first { it.user }.text.take(60), cat, turns, System.currentTimeMillis()))
@@ -218,9 +218,9 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
             itemsIndexed(turns, key = { i, t -> "$i-${t.at}" }) { i, t ->
                 if (t.user) UserBubble(t.text) else AnswerBlock(t, last = i == turns.lastIndex && job == null,
                     onOpen = { r -> Discovery.opened(context, r); onOpenRec(r) },
-                    onNotInterested = { r -> Discovery.dismiss(context, r); AppMessages.show(context, "You won't see ${r.title} in For You again") },
+                    onNotInterested = { r -> Discovery.dismiss(context, r); AppMessages.show(context, tr(R.string.you_wont_see_in_for_you, "You won't see %1\$s in For You again", r.title)) },
                     onRetry = { retryLast() }, onFollow = { send(it) },
-                    onSaveTerm = { term -> if (AiPersonal.addTerm(context, term.source, term.target, term.note)) AppMessages.show(context, "Added ${term.source} → ${term.target} to your glossary") })
+                    onSaveTerm = { term -> if (AiPersonal.addTerm(context, term.source, term.target, term.note)) AppMessages.show(context, tr(R.string.added_to_your_glossary, "Added %1\$s → %2\$s to your glossary", term.source, term.target)) })
             }
             step?.let { s ->
                 item("step") {
@@ -390,7 +390,7 @@ private fun AnswerBlock(t: AssistantChats.Turn, last: Boolean, onOpen: (Discover
 private fun PickCard(p: Assistant.Pick, onOpen: (Discovery.Rec) -> Unit, onNotInterested: (Discovery.Rec) -> Unit) {
     val rec = p.rec
     Row(Modifier.fillMaxWidth().clip(yuRound(14)).background(GlassFill)
-        .then(if (rec != null) Modifier.clickable(onClickLabel = "Open ${p.title}") { onOpen(rec) } else Modifier)
+        .then(if (rec != null) Modifier.clickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", p.title)) { onOpen(rec) } else Modifier)
         .padding(10.dp).testTag(if (p.verified) "assistant_pick" else "assistant_pick_unverified")) {
         if (rec?.cover != null) {
             Box(Modifier.width(64.dp).height(96.dp).clip(yuRound(10))) { PosterImage(rec.cover, emptyMap(), Modifier.fillMaxSize()) }

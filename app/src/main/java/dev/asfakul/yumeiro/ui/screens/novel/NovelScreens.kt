@@ -196,7 +196,7 @@ fun NovelHomeScreen(onBack: () -> Unit, onOpenNovel: (NovelItem) -> Unit, onOpen
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("novel_feeds")) {
                     item("f_pop") { FilterPill(tr(R.string.bs9_sort_popular, "Popular"), feed == Feed.POPULAR, { feed = Feed.POPULAR }, testTag = "novel_feed_popular") }
                     item("f_new") { FilterPill(tr(R.string.latest, "Latest"), feed == Feed.LATEST, { feed = Feed.LATEST }, testTag = "novel_feed_latest") }
-                    item("f_saved") { FilterPill("Saved", feed == Feed.SAVED, { feed = Feed.SAVED }, testTag = "novel_feed_saved") }
+                    item("f_saved") { FilterPill(tr(R.string.saved, "Saved"), feed == Feed.SAVED, { feed = Feed.SAVED }, testTag = "novel_feed_saved") }
                     item("f_hist") { FilterPill(tr(R.string.label_continue, "Continue"), feed == Feed.HISTORY, { feed = Feed.HISTORY }, testTag = "novel_feed_history") }
                 }
                 val from = fellBackFrom?.let { id -> state.installed.firstOrNull { it.id == id } }
@@ -257,8 +257,8 @@ private fun NovelError(pluginId: String, title: String, error: String, testTag: 
             primary = "Open ${p.name}" to {
                 dev.asfakul.yumeiro.online.web.BrowserCheck.openSite(p.site.trimEnd('/') + "/") { ok -> if (ok) onRetry() }
             },
-            secondary = "Try again" to onRetry, suggestions = false, testTag = "${testTag}_check")
-    } else StateMessage(Icons.Default.ErrorOutline, title, error, primary = "Try again" to onRetry, secondary = secondary, testTag = testTag)
+            secondary = tr(R.string.try_again, "Try again") to onRetry, suggestions = false, testTag = "${testTag}_check")
+    } else StateMessage(Icons.Default.ErrorOutline, title, error, primary = tr(R.string.try_again, "Try again") to onRetry, secondary = secondary, testTag = testTag)
 }
 
 @Composable
@@ -286,7 +286,7 @@ private fun BrowseGrid(plugin: NovelPlugin, latest: Boolean, onOpen: (NovelItem)
     val switchAway by rememberUpdatedState(onUnusable)
     LaunchedEffect(unusable) { if (unusable) switchAway?.invoke() }
     if (items.isEmpty() && error != null) {
-        NovelError(plugin.id, "Couldn't load ${plugin.name}", error!!, "novel_browse_error", onRetry = { attempt++ })
+        NovelError(plugin.id, tr(R.string.couldnt_load_2, "Couldn't load %1\$s", plugin.name), error!!, "novel_browse_error", onRetry = { attempt++ })
         return
     }
     if (items.isEmpty() && !loading && end) { StateMessage(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.nx_all_none_title, "Nothing here"), "${plugin.name} listed no novels.", testTag = "novel_browse_empty"); return }
@@ -547,7 +547,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
     val allForLang = available.orEmpty()
     if (langSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(onDismiss = { langSheet = false }, onReset = { lang = null }, resultCount = null, tag = "novel_lang_sheet") {
         dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.l10n_language, "Language")) {
-            FilterPill("All", lang == null, { lang = null }, testTag = "novel_lang_all")
+            FilterPill(tr(R.string.all, "All"), lang == null, { lang = null }, testTag = "novel_lang_all")
             allForLang.groupingBy { it.language }.eachCount().entries.sortedByDescending { it.value }.map { it.key }.forEach { l ->
                 FilterPill(l, lang == l, { lang = if (lang == l) null else l }, testTag = "novel_lang_$l")
             }

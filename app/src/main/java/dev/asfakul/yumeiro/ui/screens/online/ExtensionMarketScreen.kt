@@ -397,7 +397,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
             if (many && !showRepos && repoQuery.isBlank()) OnlineChip("+${repoFacets.size - REPO_CHIPS} more", false, { showRepos = true }, Modifier.testTag("market_repo_more"))
         }
         if (repoFacets.size > REPO_CHIPS) dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
-            repoQuery, { repoQuery = it }, "Search ${repoFacets.size} repositories", "market_repo_search",
+            repoQuery, { repoQuery = it }, tr(R.string.search_repositories_2, "Search %1\$s repositories", repoFacets.size), "market_repo_search",
             Modifier.fillMaxWidth().padding(top = 4.dp),
         )
     }
@@ -418,7 +418,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
                 .onSuccess { (repo, other) ->
                     done(null); showRepoDialog = false
                     if (repo != null) {
-                        AppMessages.success(context, "Added ${repo.name}")
+                        AppMessages.success(context, tr(R.string.added_2, "Added %1\$s", repo.name))
                         load(true); repoFilter = repo.url; tab = MarketTab.DISCOVER
                     } else { AppMessages.success(context, other?.message ?: tr(R.string.added, "Added")); load(true) }
                 }

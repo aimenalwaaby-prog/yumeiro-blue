@@ -94,9 +94,9 @@ internal fun RecoveryAnswerDialog(p: Profiles.Profile, onDismiss: () -> Unit, on
         confirmButton = {
             TextButton(onClick = {
                 when (Profiles.recoverWithAnswers(context, p.id, answers.toList())) {
-                    Profiles.PinCheck.OK, Profiles.PinCheck.NO_PIN -> { AppMessages.success(context, "PIN removed for ${p.name}"); onCleared() }
+                    Profiles.PinCheck.OK, Profiles.PinCheck.NO_PIN -> { AppMessages.success(context, tr(R.string.pin_removed_for, "PIN removed for %1\$s", p.name)); onCleared() }
                     Profiles.PinCheck.WRONG -> error = tr(R.string.the_answers_dont_match, "The answers don't match")
-                    Profiles.PinCheck.LOCKED_OUT -> error = "Too many tries. Wait ${Profiles.waitText(Profiles.lockoutLeft(context, p.id))}"
+                    Profiles.PinCheck.LOCKED_OUT -> error = tr(R.string.too_many_tries_wait, "Too many tries. Wait %1\$s", Profiles.waitText(Profiles.lockoutLeft(context, p.id)))
                 }
             }, modifier = Modifier.testTag("recovery_ok")) { Text(stringResource(R.string.remove_pin)) }
         },

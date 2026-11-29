@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -77,7 +79,7 @@ internal fun LazyListScope.titleFactsItems(
     }
     if (facts.cast.isNotEmpty()) item(key = "cast") {
         Column(Modifier.padding(bottom = 8.dp)) {
-            header("Cast", "${facts.cast.size}")
+            header(tr(R.string.cast, "Cast"), "${facts.cast.size}")
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.testTag("${tagPrefix}_cast"),
@@ -98,7 +100,7 @@ internal fun LazyListScope.titleFactsItems(
     }
     if (facts.trailers.isNotEmpty()) item(key = "trailers") {
         Column(Modifier.padding(bottom = 8.dp)) {
-            header(if (facts.trailers.size == 1) "Trailer" else "Trailers", null)
+            header(if (facts.trailers.size == 1) tr(R.string.trailer, "Trailer") else tr(R.string.trailers, "Trailers"), null)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.testTag("${tagPrefix}_trailers"),
@@ -108,7 +110,7 @@ internal fun LazyListScope.titleFactsItems(
                     Column(Modifier.width(220.dp)) {
                         Box(
                             Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(yuRound(12)).background(TextPrimary.copy(alpha = 0.08f))
-                                .clickable(onClickLabel = "Play ${t.name}") {
+                                .clickable(onClickLabel = tr(R.string.play_3, "Play %1\$s", t.name)) {
                                     // Trailers play in Yumeiro's own player (YouTube links go through the login-free extractor).
                                     dev.asfakul.yumeiro.stream.IncomingMedia.open(context, dev.asfakul.yumeiro.stream.StreamRequest(url = t.url, title = "${d.name} · ${t.name}"))
                                 },

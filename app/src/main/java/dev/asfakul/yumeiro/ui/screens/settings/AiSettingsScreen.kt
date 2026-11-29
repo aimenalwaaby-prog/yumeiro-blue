@@ -125,7 +125,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
     fun run(label: String, block: suspend () -> String) {
         busy = label; message = null
         scope.launch {
-            message = try { true to block() } catch (e: AiError) { false to e.message.orEmpty() } catch (e: Exception) { false to "Something went wrong (${e.javaClass.simpleName})." }
+            message = try { true to block() } catch (e: AiError) { false to e.message.orEmpty() } catch (e: Exception) { false to tr(R.string.something_went_wrong_2, "Something went wrong (%1\$s).", e.javaClass.simpleName) }
             busy = null
         }
     }
@@ -230,10 +230,10 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                             Icon(Icons.Filled.AutoAwesome, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.pick_for_me))
                         }
                         if (cfg.model.isNotBlank()) OutlinedButton(onClick = {
-                            run("Testing ${current?.name ?: cfg.model}…") {
+                            run(tr(R.string.testing, "Testing %1\$s…", current?.name ?: cfg.model)) {
                                 val r = AiSettings.test(context)
                                 AiSettings.putStatus(context, cfg.model, AiModelStatus(true, "", System.currentTimeMillis()))
-                                "Connected to ${r.model}."
+                                tr(R.string.connected_to, "Connected to %1\$s.", r.model)
                             }
                         }, enabled = busy == null && cfg.ready, modifier = Modifier.testTag("ai_test")) { Text(stringResource(R.string.ai_test_connection)) }
                     }
@@ -278,7 +278,7 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
     if (pickerOpen && list != null) ModelPickerDialog(cfg.preset, list, status, cfg.model, onDismiss = { pickerOpen = false }) { m ->
         pickerOpen = false
         AiSettings.setModel(context, m.id)
-        run("Trying ${m.name}…") {
+        run(tr(R.string.trying, "Trying %1\$s…", m.name)) {
             val s = AiSettings.probe(context, m.id)
             if (s.ok) { AiSettings.markTested(context, s.at); "${m.name} answers on this key." } else throw AiError.Failed("${m.name}: ${s.reason}. You can keep it or pick another.")
         }

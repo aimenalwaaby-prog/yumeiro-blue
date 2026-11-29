@@ -195,7 +195,7 @@ fun VaultScreen(onBack: () -> Unit) {
     page?.let { (e, s) ->
         PageStreamFinderDialog(
             pageUrl = s.url,
-            reason = "Opening ${s.name}. Press play; Yumeiro plays the stream in its own player.",
+            reason = tr(R.string.opening_press_play_yumeiro_plays_the, "Opening %1\$s. Press play; Yumeiro plays the stream in its own player.", s.name),
             base = StreamRequest(url = s.url, title = e.title, referer = s.referer),
             onPlay = { req -> page = null; IncomingMedia.open(context, req.copy(title = req.title.ifBlank { e.title })) },
             onDismiss = { page = null },

@@ -124,7 +124,7 @@ fun NetworkSettingsCard() {
             SettingsDivider()
             SettingsToggleRow(
                 title = tr(R.string.only_when_system_dns_fails, "Only when system DNS fails"),
-                subtitle = "Recommended. Lookups go to the system DNS first; ${config.provider.label} is asked only if a host can't be resolved. Off: ${config.provider.label} answers every lookup",
+                subtitle = tr(R.string.recommended_lookups_go_to_the_system, "Recommended. Lookups go to the system DNS first; %1\$s is asked only if a host can't be resolved. Off: %2\$s answers every lookup", config.provider.label, config.provider.label),
                 checked = config.mode == DnsMode.FALLBACK,
                 onCheckedChange = { NetworkSettings.setDns(context, config.copy(mode = if (it) DnsMode.FALLBACK else DnsMode.ALWAYS)) },
                 testTag = "toggle_dns_fallback",
@@ -148,7 +148,7 @@ fun NetworkSettingsCard() {
                         val r = withContext(Dispatchers.IO) { SmartDns.test("example.com", cfg) }
                         testResult = r.fold(
                             { (addrs, ms) -> "${cfg.provider.label}: example.com → ${addrs.firstOrNull()?.hostAddress ?: "?"} in $ms ms" },
-                            { "Failed · ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "no answer")}" },
+                            { tr(R.string.failed, "Failed · %1\$s", dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "no answer")) },
                         )
                         testing = false
                     }

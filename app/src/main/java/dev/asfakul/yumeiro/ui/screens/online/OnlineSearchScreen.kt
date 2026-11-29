@@ -285,7 +285,7 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
                 val c = buildList {
                     historyNow.forEach { add(S(it, SuggestionKind.RECENT, null)) }
                     bookmarks.forEach { add(S(it.name, SuggestionKind.TITLE, (if (it.listed) tr(R.string.my_list, "My List") else tr(R.string.favorites, "Favorites")) + " · ${it.api}")) }
-                    watched.forEach { add(S(it.name, SuggestionKind.TITLE, "Watched · ${it.api}")) }
+                    watched.forEach { add(S(it.name, SuggestionKind.TITLE, tr(R.string.watched_2, "Watched · %1\$s", it.api))) }
                     liveTitles.forEach { add(S(it.name, SuggestionKind.TITLE, it.api)) }
                     OnlineRepository.previews.values.take(300).forEach { add(S(it.name, SuggestionKind.TITLE, it.api)) }
                 }
@@ -398,7 +398,7 @@ private fun SearchResultsBody(
 ) {
     val names = results.keys.sorted()
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { OnlineChip("All (${all.size})", filter == null, { onFilter(null) }) }
+        item { OnlineChip(tr(R.string.all_3, "All (%1\$s)", all.size), filter == null, { onFilter(null) }) }
         items(names, key = { it }) { n ->
             val label = when (val r = results[n]) {
                 ProviderResult.Searching -> "$n …"

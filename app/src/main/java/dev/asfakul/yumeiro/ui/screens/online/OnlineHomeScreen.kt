@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -456,7 +457,7 @@ fun OnlineHomeScreen(
             group = sourceOf::get,
             onTogglePin = { n ->
                 if (!dev.asfakul.yumeiro.online.PinnedExtensions.toggle(context, n))
-                    dev.asfakul.yumeiro.ui.components.AppMessages.show(context, "You can pin up to ${dev.asfakul.yumeiro.online.PinnedExtensions.MAX} extensions. Unpin one first", dev.asfakul.yumeiro.ui.components.AppMessages.Kind.WARNING)
+                    dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.you_can_pin_up_to_extensions, "You can pin up to %1\$s extensions. Unpin one first", dev.asfakul.yumeiro.online.PinnedExtensions.MAX), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.WARNING)
             },
             status = { n -> when (val h = homes[n]) { is ProviderHome.Ready -> SourceStatus.Ready(h.rows.sumOf { it.items.size }); is ProviderHome.Failed -> SourceStatus.Failed; ProviderHome.NeedsSetup -> SourceStatus.NeedsSetup; else -> SourceStatus.Loading } },
             onPick = { selected = it; showFilter = false },
@@ -725,7 +726,7 @@ fun OnlineHomeScreen(
                             }
                         }
                         if (loadingNames.isNotEmpty()) st.item("feed_loading") {
-                            Column { SectionHeader("Loading ${loadingNames.size} more extension${if (loadingNames.size == 1) "" else "s"}…"); PosterGridSkeleton() }
+                            Column { SectionHeader(trPlural(R.plurals.loading_more_extensions, loadingNames.size, "Loading %1\$d more extension…", "Loading %1\$d more extensions…", loadingNames.size)); PosterGridSkeleton() }
                         }
                         val failed = mixProviders.filter { homes[it.name] is ProviderHome.Failed }
                         if (failed.isNotEmpty()) st.item("feed_failed") {
@@ -795,7 +796,7 @@ fun OnlineHomeScreen(
                                         }
                                         when {
                                             err != null -> dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "${inst.name} v${inst.version} installed but couldn't start: $err")
-                                            next != null -> { selected = next.name; dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "Showing ${next.name} (v${inst.version})") }
+                                            next != null -> { selected = next.name; dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.showing_v, "Showing %1\$s (v%2\$s)", next.name, inst.version)) }
                                             else -> dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "${inst.name} v${inst.version} from ${inst.repoName} installed")
                                         }
                                     }

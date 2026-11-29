@@ -12,4 +12,28 @@
         <item quantity="one">%dটি সোর্স পাওয়া গেছে</item>
         <item quantity="other">%dটি সোর্স পাওয়া গেছে</item>
     </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">%1$dটি এক্সটেনশন ইনস্টল হয়েছে</item>
+        <item quantity="other">%1$dটি এক্সটেনশন ইনস্টল হয়েছে</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">আরও %1$dটি এক্সটেনশন লোড হচ্ছে…</item>
+        <item quantity="other">আরও %1$dটি এক্সটেনশন লোড হচ্ছে…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">%1$s চলছে · %2$dটি সোর্স</item>
+        <item quantity="other">%1$s চলছে · %2$dটি সোর্স</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">এই লিংকটি %1$dটি চ্যানেলের একটি IPTV প্লেলিস্ট, একক স্ট্রিম নয়। চ্যানেলগুলো এখন ভিডিও → লাইভ টিভি-র \"খোলা তালিকা\"-য় আছে — সেখান থেকে একটি বাছুন।</item>
+        <item quantity="other">এই লিংকটি %1$dটি চ্যানেলের একটি IPTV প্লেলিস্ট, একক স্ট্রিম নয়। চ্যানেলগুলো এখন ভিডিও → লাইভ টিভি-র \"খোলা তালিকা\"-য় আছে — সেখান থেকে একটি বাছুন।</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">%1$dটি প্লেলিস্ট আপডেট হয়েছে</item>
+        <item quantity="other">%1$dটি প্লেলিস্ট আপডেট হয়েছে</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">আপনার %1$dটি ডিফল্ট এক্সটেনশন, এক ফিডে মেশানো</item>
+        <item quantity="other">আপনার %1$dটি ডিফল্ট এক্সটেনশন, এক ফিডে মেশানো</item>
+    </plurals>
 </resources>

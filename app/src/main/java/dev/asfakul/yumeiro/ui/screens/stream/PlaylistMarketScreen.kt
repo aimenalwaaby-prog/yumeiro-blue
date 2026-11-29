@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stream
 
+import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -153,7 +154,7 @@ fun PlaylistMarketScreen(
                 val r = PlaylistStore.applyMarketUpdates(app, cat, onlyAuto = false, ids = ids)
                 when {
                     r.updated.isEmpty() && r.failed.isEmpty() -> AppMessages.show(context, tr(R.string.everything_is_up_to_date, "Everything is up to date"))
-                    r.failed.isEmpty() -> AppMessages.success(context, "Updated ${r.updated.size} playlist${if (r.updated.size == 1) "" else "s"}")
+                    r.failed.isEmpty() -> AppMessages.success(context, trPlural(R.plurals.updated_playlists, r.updated.size, "Updated %1\$d playlist", "Updated %1\$d playlists", r.updated.size))
                     else -> AppMessages.error(context, "Updated ${r.updated.size}, failed: ${r.failed.joinToString()}", "Retry") { update(ids) }
                 }
             } catch (ex: CancellationException) { throw ex } catch (ex: Exception) {
@@ -183,8 +184,8 @@ fun PlaylistMarketScreen(
     ) {
         dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.show, "Show"), "market_filter_show") {
             dev.asfakul.yumeiro.ui.components.FilterPill("All", filter == null, { filter = null })
-            if (installedBy.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterPill("Installed (${installedBy.size})", filter == FILTER_INSTALLED, { filter = FILTER_INSTALLED })
-            if (updates.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterPill("Updates (${updates.size})", filter == FILTER_UPDATES, { filter = FILTER_UPDATES })
+            if (installedBy.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.installed_2, "Installed (%1\$s)", installedBy.size), filter == FILTER_INSTALLED, { filter = FILTER_INSTALLED })
+            if (updates.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.updates_2, "Updates (%1\$s)", updates.size), filter == FILTER_UPDATES, { filter = FILTER_UPDATES })
         }
         if (catalog.categories.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.category, "Category"), "market_filter_category") {
             catalog.categories.forEach { c -> dev.asfakul.yumeiro.ui.components.FilterPill(c, filter == c, { filter = if (filter == c) null else c }) }

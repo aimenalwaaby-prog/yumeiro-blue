@@ -334,8 +334,8 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
                 ).joinToString(" · ")
                 OnlineDownloads.Status.RUNNING -> if (d.stage == "convert") tr(R.string.converting_to_mp4, "Converting to MP4…") else if (d.total > 0) "${(d.fraction * 100).toInt()}% · ${DownloadPrompt.sizeText(d.bytes)} of ~${DownloadPrompt.sizeText(d.total)}" else "Downloading · ${DownloadPrompt.sizeText(d.bytes).ifBlank { "starting" }}"
                 OnlineDownloads.Status.QUEUED -> tr(R.string.waiting_for_a_free_slot, "Waiting for a free slot…")
-                OnlineDownloads.Status.PAUSED -> "Paused · ${DownloadPrompt.sizeText(d.bytes).ifBlank { "0 MB" }} · tap ↓ to resume"
-                OnlineDownloads.Status.FAILED -> d.error ?: "Failed"
+                OnlineDownloads.Status.PAUSED -> tr(R.string.paused_tap_to_resume, "Paused · %1\$s · tap ↓ to resume", DownloadPrompt.sizeText(d.bytes).ifBlank { "0 MB" })
+                OnlineDownloads.Status.FAILED -> d.error ?: tr(R.string.failed_2, "Failed")
             }
             Text(line, color = if (d.status == OnlineDownloads.Status.FAILED) dev.asfakul.yumeiro.ui.theme.DangerTone else TextTertiary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (d.status == OnlineDownloads.Status.RUNNING) {
@@ -363,7 +363,7 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
         }
         IconButton(onClick = {
             OnlineDownloads.setKeep(context, d.id, !d.keep)
-            AppMessages.success(context, if (!d.keep) "Permanent: kept forever" else "Offline: the auto-delete timer applies")
+            AppMessages.success(context, if (!d.keep) tr(R.string.permanent_kept_forever, "Permanent: kept forever") else tr(R.string.offline_the_auto_delete_timer_applies, "Offline: the auto-delete timer applies"))
         }, modifier = Modifier.testTag("library_download_keep")) {
             Icon(if (d.keep) Icons.Default.PushPin else Icons.Outlined.PushPin, if (d.keep) tr(R.string.permanent_tap_to_make_offline, "Permanent (tap to make offline)") else tr(R.string.offline_tap_to_keep_forever, "Offline (tap to keep forever)"), tint = if (d.keep) SpotifyGreen else TextTertiary)
         }

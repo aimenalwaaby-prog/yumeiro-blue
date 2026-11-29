@@ -303,8 +303,8 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
             when (part) { HubPart.BROWSE -> tr(R.string.browse, "Browse"); HubPart.REPOS -> tr(R.string.repositories, "Repositories"); else -> page },
             when (part) { HubPart.INSTALLED -> "${kind.label.replaceFirstChar { it.uppercase() }} extensions"; else -> page },
         ) {
-            dev.asfakul.yumeiro.ui.components.AddIconButton("Add a ${kind.label} repository", kTag + "_add_plus", { addOpen = true })
-            dev.asfakul.yumeiro.ui.components.HelpIconButton("About ${kind.label} extensions", help, kTag + "_help", guide = if (kind == TachiyomiExtensions.Kind.ANIME) dev.asfakul.yumeiro.ui.screens.settings.SetupGuides.aniyomi else dev.asfakul.yumeiro.ui.screens.settings.SetupGuides.mihon)
+            dev.asfakul.yumeiro.ui.components.AddIconButton(tr(R.string.add_a_repository_2, "Add a %1\$s repository", kind.label), kTag + "_add_plus", { addOpen = true })
+            dev.asfakul.yumeiro.ui.components.HelpIconButton(tr(R.string.about_extensions, "About %1\$s extensions", kind.label), help, kTag + "_help", guide = if (kind == TachiyomiExtensions.Kind.ANIME) dev.asfakul.yumeiro.ui.screens.settings.SetupGuides.aniyomi else dev.asfakul.yumeiro.ui.screens.settings.SetupGuides.mihon)
         }
         if (loading || busy != null) LinearProgressIndicator(color = SpotifyGreen, trackColor = GlassFill, modifier = Modifier.fillMaxWidth())
         LazyColumn(Modifier.fillMaxSize().testTag("hub_tachiyomi_${kind.name.lowercase()}"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("hub_tachiyomi_" + kind.name + part.tag), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

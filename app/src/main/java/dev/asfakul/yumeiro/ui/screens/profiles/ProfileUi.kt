@@ -198,7 +198,7 @@ fun WhoIsWatching(activity: Activity, onManage: (() -> Unit)?) {
                 Column(
                     Modifier.width(96.dp).clip(yuRound(16))
                         .then(if (i == 0) Modifier.focusRequester(first) else Modifier)
-                        .clickable(onClickLabel = "Open ${p.name}") { if (p.locked) unlocking = p else ProfileSession.open(activity, p.id) }
+                        .clickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", p.name)) { if (p.locked) unlocking = p else ProfileSession.open(activity, p.id) }
                         .padding(8.dp).testTag("profile_pick_${p.id}"),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -221,7 +221,7 @@ fun WhoIsWatching(activity: Activity, onManage: (() -> Unit)?) {
  * profile can not be opened here; its PIN can be set again from the default profile.
  */
 @Composable
-fun UnlockProfileDialog(activity: Activity, profile: Profiles.Profile, title: String = "Open ${profile.name}", onDismiss: () -> Unit, onUnlocked: () -> Unit) {
+fun UnlockProfileDialog(activity: Activity, profile: Profiles.Profile, title: String = tr(R.string.dw_open, "Open %1\$s", profile.name), onDismiss: () -> Unit, onUnlocked: () -> Unit) {
     val context = LocalContext.current
     var error by remember { mutableStateOf<String?>(null) }
     val bioOk = remember { profile.biometric && Privacy.canAuthenticate(activity) }
@@ -253,7 +253,7 @@ fun UnlockProfileDialog(activity: Activity, profile: Profiles.Profile, title: St
             when (Profiles.checkPin(context, profile.id, pin)) {
                 Profiles.PinCheck.OK, Profiles.PinCheck.NO_PIN -> { error = null; onUnlocked() }
                 Profiles.PinCheck.WRONG -> error = tr(R.string.wrong_pin, "Wrong PIN")
-                Profiles.PinCheck.LOCKED_OUT -> error = "Too many tries. Wait ${Profiles.waitText(Profiles.lockoutLeft(context, profile.id))}"
+                Profiles.PinCheck.LOCKED_OUT -> error = tr(R.string.too_many_tries_wait, "Too many tries. Wait %1\$s", Profiles.waitText(Profiles.lockoutLeft(context, profile.id)))
             }
         },
     )
@@ -275,16 +275,16 @@ private fun ForgotPinDialog(activity: Activity, profile: Profiles.Profile, allow
         title = { Text(stringResource(R.string.forgot_the_pin)) },
         text = {
             Text(
-                if (device) "Use this phone's screen lock to remove ${profile.name}'s PIN. Nothing else changes."
+                if (device) tr(R.string.use_this_phones_screen_lock_to, "Use this phone's screen lock to remove %1\$s's PIN. Nothing else changes.", profile.name)
                 else if (!allowDevice && profile.id == Profiles.DEFAULT) "Without the security answers, the PIN can only be removed together with ${profile.name}'s history, lists, YouTube history and private downloads. Extensions and settings stay."
-                else if (!allowDevice) "Without the security answers, the PIN can only be removed by deleting ${profile.name} with its history, lists and private downloads."
+                else if (!allowDevice) tr(R.string.without_the_security_answers_the_pin, "Without the security answers, the PIN can only be removed by deleting %1\$s with its history, lists and private downloads.", profile.name)
                 else if (profile.id == Profiles.DEFAULT) "This phone has no screen lock, so the PIN can only be removed together with ${profile.name}'s history, lists, YouTube history and private downloads. Extensions and settings stay."
-                else "This phone has no screen lock, so the PIN can only be removed by deleting ${profile.name} with its history, lists and private downloads.",
+                else tr(R.string.this_phone_has_no_screen_lock, "This phone has no screen lock, so the PIN can only be removed by deleting %1\$s with its history, lists and private downloads.", profile.name),
             )
         },
         confirmButton = {
             TextButton(onClick = {
-                if (device) Privacy.verify(activity, "Remove ${profile.name}'s PIN") { ok ->
+                if (device) Privacy.verify(activity, tr(R.string.remove_s_pin, "Remove %1\$s's PIN", profile.name)) { ok ->
                     if (ok) { Profiles.setPin(context, profile.id, null); onCleared() } else onDismiss()
                 } else {
                     Profiles.resetForgotten(context, profile.id)

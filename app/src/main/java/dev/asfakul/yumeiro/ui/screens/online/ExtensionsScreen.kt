@@ -486,7 +486,7 @@ private fun InstalledCard(
     }
     fun signOut() {
         apis.forEach { a -> siteHost(a.mainUrl)?.let { dev.asfakul.yumeiro.online.web.SiteLogins.remove(context, it) } }
-        signedIn = false; OnlineRepository.clearCaches(); AppMessages.show(context, "Signed out of ${ext.name}'s site")
+        signedIn = false; OnlineRepository.clearCaches(); AppMessages.show(context, tr(R.string.signed_out_of_s_site, "Signed out of %1\$s's site", ext.name))
     }
     report?.takeIf { showReport }?.let { rep ->
         TsukiDialog(
@@ -575,7 +575,7 @@ private fun InstalledCard(
                         }
                         apis.filter { api -> dev.asfakul.yumeiro.online.SiteClones.isClone(api.name) }.forEach { api ->
                             DropdownMenuItem(text = { Text(stringResource(R.string.remove_clone, api.name)) }, leadingIcon = { Icon(Icons.Default.Delete, null) },
-                                onClick = { menu = false; dev.asfakul.yumeiro.online.SiteClones.remove(context, api.name); AppMessages.info(context, "Removed ${api.name}") },
+                                onClick = { menu = false; dev.asfakul.yumeiro.online.SiteClones.remove(context, api.name); AppMessages.info(context, tr(R.string.removed_2, "Removed %1\$s", api.name)) },
                                 modifier = Modifier.testTag("extension_clone_remove_${api.name}"))
                         }
                         if (update != null) DropdownMenuItem(text = { Text(stringResource(R.string.update_to_v, update.version)) }, leadingIcon = { Icon(Icons.Default.SystemUpdate, null) }, onClick = { menu = false; onUpdate() })
@@ -602,9 +602,9 @@ private fun InstalledCard(
                     info.loaded -> Pill(if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.EXTENSION_LABELS)) "On" else "${info.providers.size} source${if (info.providers.size == 1) "" else "s"}")
                 }
                 if (!ext.manual) Pill(if (ext.autoUpdate) tr(R.string.auto_update, "Auto-update") else tr(R.string.manual_updates, "Manual updates"), TextSecondary)
-                if (update != null) Pill("Update v${update.version}", WarnColor)
+                if (update != null) Pill(tr(R.string.update_v, "Update v%1\$s", update.version), WarnColor)
                 report?.let { r -> androidx.compose.foundation.layout.Box(Modifier.clickable { showReport = true }) { Pill(levelLabel(r.level), levelColor(r.level)) } }
-                if (signedIn) Pill("Signed in", SpotifyGreen)
+                if (signedIn) Pill(tr(R.string.signed_in, "Signed in"), SpotifyGreen)
             }
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (update != null) Button(

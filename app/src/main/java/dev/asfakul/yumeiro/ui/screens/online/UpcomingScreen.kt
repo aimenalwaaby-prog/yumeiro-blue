@@ -164,7 +164,7 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
         // UP-FILTER-1 (owner list R21, item 16B): search, then three filter buttons (Category, Country, Date) that
         // open their own sheets. Every choice comes from what is loaded (genres, channel countries, days) or from
         // the platform's country list for TVmaze schedules; a button shows what is on.
-        dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, "Search ${kind.label.lowercase()} in the next two weeks", "upcoming_search")
+        dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, tr(R.string.search_in_the_next_two_weeks, "Search %1\$s in the next two weeks", kind.label.lowercase()), "upcoming_search")
         val v = UpcomingFilter.valid(choice, options)
         val scheduleOn = byCountry && (kind == Upcoming.Kind.SERIES || kind == Upcoming.Kind.MOVIES)
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -174,7 +174,7 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
             ) { sheet = "category" }
             UpcomingFilterButton(
                 androidx.compose.material.icons.Icons.Default.Public, tr(R.string.country, "Country"),
-                when { scheduleOn && source != null -> UpcomingCountries.label(source); v.country != null -> UpcomingCountries.label(v.country); else -> "All" },
+                when { scheduleOn && source != null -> UpcomingCountries.label(source); v.country != null -> UpcomingCountries.label(v.country); else -> tr(R.string.all, "All") },
                 on = (scheduleOn && source != null) || v.country != null, tag = "upcoming_country_button", modifier = Modifier.weight(1f),
             ) { sheet = "country" }
             UpcomingFilterButton(
@@ -236,7 +236,7 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
                 val name = UpcomingCountries.label(source)
                 val movies = kind == Upcoming.Kind.MOVIES
                 Text(
-                    if (from == dev.asfakul.yumeiro.online.upcoming.UpcomingHub.From.HUB) "No ${if (movies) "films" else "new series"} from $name are listed for the next two months."
+                    if (from == dev.asfakul.yumeiro.online.upcoming.UpcomingHub.From.HUB) tr(R.string.no_from_are_listed_for_the, "No %1\$s from %2\$s are listed for the next two months.", if (movies) "films" else "new series", name)
                     else if (movies) tr(R.string.wikidata_lists_no_films_from_in, "Wikidata lists no films from %1\$s in the next two weeks.", name) else tr(R.string.tvmaze_lists_no_tv_episodes_for, "TVmaze lists no TV episodes for %1\$s in the next two weeks. Many of its shows are on streaming services.", name),
                     color = TextSecondary, fontSize = 14.sp,
                 )
