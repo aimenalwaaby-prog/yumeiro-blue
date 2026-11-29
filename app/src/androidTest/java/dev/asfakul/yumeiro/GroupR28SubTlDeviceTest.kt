@@ -9,6 +9,7 @@ import android.content.Context
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -121,9 +122,12 @@ class GroupR28SubTlDeviceTest {
 
     private fun json(o: JSONObject) = MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(o.toString()).build()
 
+    private val systems = java.util.concurrent.CopyOnWriteArrayList<String>()
+
     private fun chatReply(req: JSONObject): JSONObject {
         val msgs = req.optJSONArray("messages") ?: JSONArray()
         val system = (0 until msgs.length()).map { msgs.getJSONObject(it) }.firstOrNull { it.optString("role") == "system" }?.optString("content").orEmpty()
+        if (system.contains("subtitles", true)) systems.add(system)
         val user = (0 until msgs.length()).map { msgs.getJSONObject(it) }.lastOrNull { it.optString("role") == "user" }?.optString("content").orEmpty()
         val lang = if (system.contains("Hindi", true) || user.contains("\"hi\"")) "hi" else "bn"
         val content = if (system.contains("subtitles", true) && user.startsWith("{")) {
@@ -211,6 +215,13 @@ class GroupR28SubTlDeviceTest {
             FirstRun.shot("gr28_sub_translate_lang_menu")
             uiTap("subtitle_translate_lang_bn")
             rule.waitUntil(10_000) { !uiHas("subtitle_translate_lang_menu") }
+            // Owner 2026-11-29: Banglish style (everyday English words in Bangla script) is offered and on for Bangla.
+            rule.waitUntil(10_000) { uiHas("subtitle_translate_everyday") }
+            val label = rule.onAllNodesWithText("Banglish", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size
+            log("GR28_SUB everyday row: Banglish labels=$label on=${SubtitleTranslate.everydayFor(ctx, "bn")}")
+            assertTrue("Banglish style row is shown for Bangla", label >= 1)
+            assertTrue("Banglish style is on by default for Bangla", SubtitleTranslate.everydayFor(ctx, "bn"))
+            FirstRun.shot("gr28_sub_banglish_switch")
             uiTap("subtitle_translate_start")
             runCatching { rule.waitUntil(150_000) { SubtitleTranslate.status.value.let { it is SubtitleTranslate.Status.Ready || it is SubtitleTranslate.Status.Failed } } }
             FirstRun.shot("gr28_sub_translate_ready")
@@ -220,6 +231,10 @@ class GroupR28SubTlDeviceTest {
         } else translate("bn")
         log("GR28_SUB bn: $bn")
         assertTrue("Bengali translation finished: $bn", bn is SubtitleTranslate.Status.Ready)
+        val banglish = systems.any { it.contains("ক্যাটাগরি") && it.contains("বিভাগ") }
+        log("GR28_SUB banglish prompt sent: $banglish (${systems.size} requests)")
+        assertTrue("the Bangla request asks for Banglish (ক্যাটাগরি, not বিভাগ)", banglish)
+        assertTrue("label says Banglish: $bn", (bn as SubtitleTranslate.Status.Ready).label.contains("Banglish"))
         waitText("the Bengali track is on") { it?.contains("translated") == true }
         keepsPlaying("after Bengali track", moveMs = 3_000L)
         FirstRun.shot("gr28_sub_bn_playing")

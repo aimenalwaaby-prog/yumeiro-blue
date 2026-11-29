@@ -399,9 +399,9 @@ private fun DevLink(vector: androidx.compose.ui.graphics.vector.ImageVector?, dr
 
 /**
  * F2 / R28-24: Settings › Appearance › Language. Follow the device, or pick a language and, where it has them, its
- * regional variant (English US/UK/Australia/Canada, Bangla Bangladesh/West Bengal/Banglish, Arabic MSA/Egypt/Gulf/
+ * regional variant (English US/UK/Australia/Canada, Bangla Bangladesh/West Bengal, Arabic MSA/Egypt/Gulf/
  * Maghreb, French France/Canada, Spanish Spain/Latin America, Portuguese Brazil/Portugal, Chinese Simplified/Taiwan/
- * Hong Kong, Hindi/Hinglish, Urdu Pakistan/India/Roman Urdu). Independent of the device language, kept across
+ * Hong Kong, Hindi, Urdu Pakistan/India). Independent of the device language, kept across
  * restarts, synced with Android 13+'s per-app language page. Only languages translated in full are offered.
  */
 @Composable

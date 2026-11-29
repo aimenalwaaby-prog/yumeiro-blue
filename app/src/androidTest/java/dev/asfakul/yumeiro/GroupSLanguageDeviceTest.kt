@@ -152,30 +152,6 @@ class GroupSLanguageDeviceTest {
         assertEquals("F2: Arabic dual plural", "مصدران", s.plural2)
     }
 
-    // r28 item 24: Banglish (Bangla written in Latin letters) is a third pick next to Bangla and English, and its
-    // text reads like typed Banglish: Bangla grammar, English loanwords kept ("source", not "উৎস" spelled out).
-    @Test fun b2_banglish() {
-        pick("language_bn-Latn", "bn-Latn")
-        val s = inApp()
-        var category = ""
-        ActivityScenario.launch(MainActivity::class.java).use { sc ->
-            sc.onActivity { a ->
-                val id = a.resources.getIdentifier("search_all_sources", "string", a.packageName)
-                category = if (id == 0) "<no string>" else a.getString(id)
-            }
-        }
-        val latin = s.close.all { it.code < 0x0980 || it.code > 0x09FF }
-        val ok = s.lang == "bn" && s.close == "Bondh korun" && latin && !s.rtl && s.plural2.endsWith("ti source")
-        log("GROUPS b2 lang=${s.lang} close=${s.close} plural2=${s.plural2} search=$category")
-        log("GROUPS_RESULT b2 ${if (ok) "PASS" else "FAIL"}")
-        assertEquals("r28-24: Banglish uses the Bangla locale", "bn", s.lang)
-        assertEquals("r28-24: Banglish text", "Bondh korun", s.close)
-        assertTrue("r28-24: Banglish is Latin letters only (${s.close})", latin)
-        assertTrue("r28-24: Banglish plural keeps the English word (${s.plural2})", s.plural2.endsWith("ti source"))
-        assertEquals("r28-24: Banglish keeps loanwords", "Sob source khujun", category)
-        assertTrue("r28-24: Banglish is left-to-right", !s.rtl)
-    }
-
     /**
      * R28-24: a regional variant is picked on its own (search by its English region name), keeps its region in the
      * app's locale (dates and numbers follow it), and shows its family's text where it words nothing differently.
@@ -203,12 +179,12 @@ class GroupSLanguageDeviceTest {
         rule.onNodeWithTag("settings_language", true).performScrollTo().performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("language_search", true).fetchSemanticsNodes().isNotEmpty() }
         val before = rule.onAllNodesWithTag("language_en", true).fetchSemanticsNodes().size
-        rule.onNodeWithTag("language_search", true).performTextInput("Banglish")
+        rule.onNodeWithTag("language_search", true).performTextInput("Egypt")
         rule.waitForIdle()
         val en = rule.onAllNodesWithTag("language_en", true).fetchSemanticsNodes().size
-        val bl = rule.onAllNodesWithTag("language_bn-Latn", true).fetchSemanticsNodes().size
+        val bl = rule.onAllNodesWithTag("language_ar-EG", true).fetchSemanticsNodes().size
         FirstRun.shot("groups_r28_24_search")
-        log("GROUPS b4 en before=$before after=$en banglish=$bl")
+        log("GROUPS b4 en before=$before after=$en egypt=$bl")
         log("GROUPS_RESULT b4 ${if (before == 1 && en == 0 && bl == 1) "PASS" else "FAIL"}")
         assertEquals("r28-24: English is listed before searching", 1, before)
         assertEquals("r28-24: English is filtered out by the search", 0, en)

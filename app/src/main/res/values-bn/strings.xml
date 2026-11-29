@@ -4555,4 +4555,8 @@
     <string name="pic_saturation_help">রং কতটা গাঢ় হবে। 0 মানে সাদা-কালো, 1 মানে ভিডিও যেমন এসেছে।</string>
     <string name="pic_gamma_help">সবচেয়ে উজ্জ্বল অংশ নষ্ট না করে ছায়া আর মাঝের টোন খোলে বা গভীর করে।</string>
     <string name="pic_hue_help">প্রতিটি রংকে কালার হুইলে ঘুরিয়ে দেয়। অল্প বদলালে সবুজ বা গোলাপি আভা ঠিক হয়।</string>
+    <string name="st_everyday_bn">বাংলিশ (চেনা ইংরেজি শব্দসহ)</string>
+    <string name="st_everyday_hi">হিংলিশ (চেনা ইংরেজি শব্দসহ)</string>
+    <string name="st_everyday">মানুষ যেভাবে কথা বলে</string>
+    <string name="st_everyday_needs_ai">এই স্টাইলের জন্য Yumeiro AI লাগবে। ফোনের অনুবাদ শব্দে শব্দে হয়।</string>
 </resources>

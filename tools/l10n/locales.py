@@ -3,7 +3,7 @@
 kind:
   full      every string written for this language (base of its family)
   variant   only the strings a speaker of this region words differently; the rest falls back to `base`
-  translit  the `base` language written in Latin letters (Banglish, Hinglish, Roman Urdu)
+  translit  the `base` language written in Latin letters (none shipped: owner 2026-11-29)
   spelling  English regional spelling, made by rules (tools/l10n/english_variants.py)
 
 Keep in sync with AppLanguage.SHIPPED (Kotlin) and res/xml/locales_config.xml; GroupSLocalizationTest checks all three.
@@ -18,7 +18,6 @@ LOCALES = [
     ("en-CA",       "values-en-rCA",      "spelling", "en",      "Canadian English"),
     ("bn",          "values-bn",          "full",     None,      "Bangla (Bangladesh, standard written Bangla)"),
     ("bn-IN",       "values-bn-rIN",      "variant",  "bn",      "Bangla as written in West Bengal, India"),
-    ("bn-Latn",     "values-b+bn+Latn",   "translit", "bn",      "Banglish"),
     ("ar",          "values-ar",          "full",     None,      "Modern Standard Arabic"),
     ("ar-EG",       "values-ar-rEG",      "variant",  "ar",      "Arabic as used in Egypt"),
     ("ar-SA",       "values-ar-rSA",      "variant",  "ar",      "Arabic as used in Saudi Arabia and the Gulf"),
@@ -26,10 +25,8 @@ LOCALES = [
     ("fr",          "values-fr",          "full",     None,      "French (France)"),
     ("fr-CA",       "values-fr-rCA",      "variant",  "fr",      "Canadian French (Quebec)"),
     ("hi",          "values-hi",          "full",     None,      "Hindi (Devanagari)"),
-    ("hi-Latn",     "values-b+hi+Latn",   "translit", "hi",      "Hinglish (Hindi in Latin letters)"),
     ("ur",          "values-ur",          "full",     None,      "Urdu (Pakistan, Nastaliq/Arabic script)"),
     ("ur-IN",       "values-ur-rIN",      "variant",  "ur",      "Urdu as used in India"),
-    ("ur-Latn",     "values-b+ur+Latn",   "translit", "ur",      "Roman Urdu (Urdu in Latin letters)"),
     ("es",          "values-es",          "full",     None,      "Spanish (Spain)"),
     ("es-419",      "values-b+es+419",    "variant",  "es",      "Latin American Spanish"),
     ("pt",          "values-pt",          "full",     None,      "Brazilian Portuguese"),

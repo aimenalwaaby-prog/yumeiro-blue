@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Modern Standard Arabic (ar). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <plurals name="vault_sources">
         <item quantity="zero">لا توجد مصادر</item>

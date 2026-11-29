@@ -70,7 +70,28 @@ object SubtitleTranslate {
         companion object { fun of(c: String?) = entries.firstOrNull { it.code == c } }
     }
 
-    data class Settings(val target: String, val mode: Mode, val engine: Engine?)
+    /**
+     * Owner 2026-11-29: "everyday English words" style (Banglish for Bangla, Hinglish for Hindi). Banglish is Bangla
+     * in Bangla script that keeps the English words people really say, written as they sound: "সব ক্যাটাগরি দেখুন",
+     * not "সব বিভাগ দেখুন" (বিভাগ is an administrative division such as Dhaka). It is not Bangla in Latin letters.
+     * Owner: "think like a human, all over the world": every language is written the way people in its country
+     * really talk, so the style is on by default for every language; off gives a plainer, more formal wording.
+     * Needs Yumeiro AI (on-device packs translate word for word).
+     */
+    data class Settings(val target: String, val mode: Mode, val engine: Engine?, val everyday: Boolean = target !in EVERYDAY_OFF)
+
+    /** Languages where the everyday style starts off: none; everywhere, people talk the everyday way. */
+    val EVERYDAY_OFF: Set<String> = emptySet()
+
+    /** The saved style choice for [target], or its default. */
+    fun everydayFor(c: Context, target: String): Boolean = prefs(c).getBoolean("everyday.$target", target !in EVERYDAY_OFF)
+
+    /** The name people use for the mixed style of [target]: Banglish, Hinglish, or a plain description. */
+    fun everydayName(target: String): String = when (target) {
+        "bn" -> tr(R.string.st_everyday_bn, "Banglish (everyday English words)")
+        "hi" -> tr(R.string.st_everyday_hi, "Hinglish (everyday English words)")
+        else -> tr(R.string.st_everyday, "Everyday speech, as people talk")
+    }
 
     /**
      * R28 item 6: what is being translated. An online episode (built from the session) or any other video the player
@@ -174,15 +195,18 @@ object SubtitleTranslate {
     fun settings(c: Context): Settings {
         val p = prefs(c)
         val device = java.util.Locale.getDefault().language
+        val target = p.getString("target", null)?.takeIf { it in MangaTlPlan.TARGETS && it != "en" } ?: device.takeIf { it in MangaTlPlan.TARGETS && it != "en" } ?: "bn"
         return Settings(
-            target = p.getString("target", null)?.takeIf { it in MangaTlPlan.TARGETS && it != "en" } ?: device.takeIf { it in MangaTlPlan.TARGETS && it != "en" } ?: "bn",
+            target = target,
             mode = Mode.of(p.getString("mode", null)),
             engine = Engine.of(p.getString("engine", null)),
+            everyday = p.getBoolean("everyday.$target", target !in EVERYDAY_OFF),
         )
     }
 
     fun save(c: Context, s: Settings) {
-        prefs(c).edit().putString("target", s.target).putString("mode", s.mode.code).putString("engine", s.engine?.code).apply()
+        prefs(c).edit().putString("target", s.target).putString("mode", s.mode.code).putString("engine", s.engine?.code)
+            .putBoolean("everyday.${s.target}", s.everyday).apply()
     }
 
     /** Engines usable now: ML Kit on phones (Google's terms exclude TVs), the AI when set up and allowed for subtitles. */
@@ -234,17 +258,36 @@ object SubtitleTranslate {
     }
 
     /** The AI prompt for one batch: numbered lines in, the same count out. */
-    internal fun aiRequest(lines: List<String>, target: String, title: String, personal: String = ""): AiRequest {
-        val name = MangaTlPlan.TARGETS[target] ?: target
+    internal fun aiRequest(lines: List<String>, target: String, title: String, personal: String = "", everyday: Boolean = false, country: String = ""): AiRequest {
+        val name = (MangaTlPlan.TARGETS[target] ?: target) + if (country.isNotBlank()) " as spoken in $country" else ""
         val system = """You translate film and TV subtitles from English into $name.
 Write natural, spoken $name as people really talk, keeping meaning, tone, jokes and politeness level.
 Keep names, places and made-up terms as they are (write them in $name script only when that is the usual way).
 Each input line is one subtitle; return exactly the same number of lines in the same order, never merge or split lines, never add notes.
 Answer with one JSON object: {"t": ["line 1", "line 2", ...]}.
-The show is: ${title.take(120)}.""" + personal
+The show is: ${title.take(120)}.""" + (if (everyday) everydayRule(target, name) else "") + personal
         val body = JSONObject().put("lines", JSONArray(lines)).toString()
         return AiRequest(model = "", system = system, messages = listOf(AiMessage(true, body)), json = true, maxTokens = 4096, temperature = 0.2)
     }
+
+    /**
+     * The mixed-speech rule. Bangla gets its own examples (the owner's: category is ক্যাটাগরি, never বিভাগ);
+     * other languages get the same rule in general words.
+     */
+    internal fun everydayRule(target: String, name: String): String = if (target == "bn") """
+Write Banglish as people in Bangladesh really talk and text: Bangla script and Bangla grammar, but the English words
+people normally say in English stay English, written in Bangla letters as they sound: category = ক্যাটাগরি,
+episode = এপিসোড, phone = ফোন, plan = প্ল্যান, sorry = সরি, okay = ওকে, office = অফিস, doctor = ডাক্তার,
+problem = প্রবলেম, actually = আসলে. Never swap such a word for a formal or bookish Bangla word people don't use for
+that meaning: "Show all categories" is "সব ক্যাটাগরি দেখুন", never "সব বিভাগ দেখুন" (বিভাগ means an administrative
+division, like Dhaka division). Keep plain Bangla words where people use them (ভাই, খাবার, বাড়ি, ঠিক আছে).
+Never write Bangla in Latin letters."""
+    else """
+Think like a native subtitler who grew up speaking $name: write each line the way people there really talk to each
+other today, in their own script, word order, slang and politeness levels, never as a word-for-word or dictionary
+translation. Where speakers normally use an English or other borrowed word (technology, school, office, film, sport),
+keep that word, written in $name script as they say it, instead of a formal or bookish native word nobody uses for
+that meaning. Keep native words where people use them. Short, easy to read at subtitle speed."""
 
     internal fun parseAi(text: String, expected: Int): List<String>? {
         val o = AiHttp.firstJson(text) ?: return null
@@ -307,7 +350,8 @@ The show is: ${title.take(120)}.""" + personal
         val cues = SubCues.parse(text)
         if (cues.isEmpty()) throw IllegalStateException("The English subtitle has no lines Yumeiro can read")
         val units = SubCues.units(cues)
-        var store = File(dir, "lines.${s.target}.${engine.code}.${sha(text)}.json")
+        val styleTag = if (s.everyday) ".everyday" else ""
+        var store = File(dir, "lines.${s.target}${if (engine == Engine.AI) styleTag else ""}.${engine.code}.${sha(text)}.json")
         val done = HashMap<Int, String>()
         runCatching { JSONObject(store.readText()) }.getOrNull()?.let { o -> o.keys().forEach { k -> k.toIntOrNull()?.let { done[it] = o.optString(k) } } }
         val start = startUnit(cues, units, positionMs)
@@ -324,7 +368,7 @@ The show is: ${title.take(120)}.""" + personal
                     engine = if (Engine.AI in engines(app)) Engine.AI
                     else throw IllegalStateException(tr(R.string.st_pack_failed, "The %1\$s language pack couldn't be downloaded. Check the connection, or add a free Yumeiro AI key in Settings", name))
                     // The AI's own saved lines (if any) from an earlier run of this episode.
-                    store = File(dir, "lines.${s.target}.${engine.code}.${sha(text)}.json")
+                    store = File(dir, "lines.${s.target}$styleTag.${engine.code}.${sha(text)}.json")
                     done.clear()
                     runCatching { JSONObject(store.readText()) }.getOrNull()?.let { o -> o.keys().forEach { k -> k.toIntOrNull()?.let { done[it] = o.optString(k) } } }
                 }
@@ -338,7 +382,7 @@ The show is: ${title.take(120)}.""" + personal
             val src = todo.map { units[it].text }
             val out = when (engine) {
                 Engine.DEVICE -> MangaTranslate.texts(app, src, "en", s.target, wifiOnly = false)
-                Engine.AI -> ai(app, src, s.target, state.title)
+                Engine.AI -> ai(app, src, s.target, state.title, s.everyday, countryFor(s.target).ifBlank { countryFor(s.target, dev.asfakul.yumeiro.l10n.AppLanguage.deviceLocale()) })
             }
             todo.forEachIndexed { i, u -> out.getOrNull(i)?.takeIf { it.isNotBlank() }?.let { done[u] = it } ?: failures++ }
             store.writeText(JSONObject().apply { done.forEach { (k, v) -> put(k.toString(), v) } }.toString())
@@ -355,8 +399,9 @@ The show is: ${title.take(120)}.""" + personal
             Mode.LATIN -> SubCues.apply(cues, units, translated.map { t -> t?.let { Romanize.text(it, s.target) } })
             Mode.BOTH -> SubCues.apply(cues, units, translated) { native -> Romanize.text(native, s.target) }
         }
-        val label = when (mode) { Mode.NATIVE -> "$name (translated)"; Mode.LATIN -> "$name (romanised)"; Mode.BOTH -> "$name + romanised" }
-        val file = File(dir, "translated.${s.target}.${mode.code}.vtt")
+        val shown = if (s.everyday && engine == Engine.AI) when (s.target) { "bn" -> "$name, Banglish"; "hi" -> "$name, Hinglish"; else -> name } else name
+        val label = when (mode) { Mode.NATIVE -> "$shown (translated)"; Mode.LATIN -> "$shown (romanised)"; Mode.BOTH -> "$shown + romanised" }
+        val file = File(dir, "translated.${s.target}${if (engine == Engine.AI) styleTag else ""}.${mode.code}.vtt")
         file.writeText(SubCues.toVtt(outCues), Charsets.UTF_8)
         // Still the same episode? Then the track goes in and is turned on.
         if (!state.isCurrent()) { _status.value = Status.Idle; return }
@@ -364,18 +409,25 @@ The show is: ${title.take(120)}.""" + personal
         _status.value = Status.Ready(label, sourceLabel, engine)
     }
 
-    private suspend fun ai(app: Context, lines: List<String>, target: String, title: String): List<String> {
+    /**
+     * The country whose way of speaking [target] fits this person: the app or device locale's region when it is the
+     * same language (pt with Brazil, es with Mexico, ar with Egypt), else "" (the language's most common form).
+     */
+    internal fun countryFor(target: String, locale: java.util.Locale = java.util.Locale.getDefault()): String =
+        if (locale.language == target && locale.country.isNotBlank()) locale.getDisplayCountry(java.util.Locale.ENGLISH) else ""
+
+    private suspend fun ai(app: Context, lines: List<String>, target: String, title: String, everyday: Boolean = false, country: String = ""): List<String> {
         // Two tries: models now and then return one line too few; the second try sends the same lines again.
         repeat(2) {
             // R28 item 31: the person's translation style and the glossary terms that appear in this batch.
             val personal = dev.asfakul.yumeiro.intel.ai.AiPersonal.block(dev.asfakul.yumeiro.intel.ai.AiPersonal.get(app), dev.asfakul.yumeiro.intel.ai.AiPersonal.Purpose.TRANSLATE, lines.joinToString("\n"))
-            val reply = AiSettings.chat(app, aiRequest(lines, target, title, personal))
+            val reply = AiSettings.chat(app, aiRequest(lines, target, title, personal, everyday, country))
             parseAi(reply.text, lines.size)?.let { return it }
         }
         // Halves, so one odd line doesn't cost the whole batch.
         if (lines.size > 1) {
             val mid = lines.size / 2
-            return ai(app, lines.take(mid), target, title) + ai(app, lines.drop(mid), target, title)
+            return ai(app, lines.take(mid), target, title, everyday, country) + ai(app, lines.drop(mid), target, title, everyday, country)
         }
         return listOf("")
     }

@@ -1114,6 +1114,10 @@
     <string name="ai_what_needs">• Assistant: needs a key.\n• Subtitle translation: works without a key on phones (on-device translator); AI is used when chosen or on TV.\n• For You, Similar by story, the why sheet and Not interested: never need AI.\nWhat is sent: your question, the taste summary of this profile for that kind of media (titles and tags, nothing else), and the facts Yumeiro found. Reddit and X can\'t be searched (no free API).</string>
     <string name="st_title">Translate subtitles</string>
     <string name="st_device">Uses this episode\'s English subtitles. Translated on this phone (the language pack downloads once).</string>
+    <string name="st_everyday_bn">Banglish (everyday English words)</string>
+    <string name="st_everyday_hi">Hinglish (everyday English words)</string>
+    <string name="st_everyday">Everyday speech, as people talk</string>
+    <string name="st_everyday_needs_ai">This style needs Yumeiro AI. On this phone translates word for word.</string>
     <string name="st_ai">Uses this episode\'s English subtitles. Translated by your Yumeiro AI provider; the lines are sent to it.</string>
     <string name="st_tv_needs_key">On TV, subtitles are translated by Yumeiro AI. Add a free key in Settings → Yumeiro AI.</string>
     <string name="st_progress">%1$d of %2$d lines · %3$s. Keep watching; the track turns on when it\'s done.</string>

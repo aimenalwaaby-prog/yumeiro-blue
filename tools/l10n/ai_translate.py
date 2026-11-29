@@ -111,6 +111,11 @@ def read_strings(path):
     return {e.get("name"): (e.text or "") for e in root.findall("string") if e.get("translatable") != "false"}
 
 
+def xml_text(v):
+    """A value read back by ElementTree, escaped again for writing (the inverse of what parsing undid)."""
+    return v.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def read_plurals(path):
     if not path.exists():
         return {}
@@ -412,10 +417,12 @@ def main():
     en_pl = read_plurals(RES / "values/plurals.xml")
     for tag in tags:
         tag, d, kind, base_tag, name = by_tag(tag)
-        if kind in ("source", "spelling") or tag == "bn-Latn":
+        if kind in ("source", "spelling"):
             log(f"{tag}: {kind}, nothing to ask"); continue
         folder = RES / d
-        have = read_strings(folder / "strings.xml")
+        # Kept strings go back into the file as they were in it: ElementTree hands back &, < and > unescaped,
+        # and writing those raw broke seven files (values-ar/strings.xml "Friends & Family", 2026-11-29).
+        have = {k: xml_text(v) for k, v in read_strings(folder / "strings.xml").items()}
         def save(new, folder=folder, have=have):
             have.update(new)
             write_strings(folder / "strings.xml", list(en), have, note)
@@ -439,7 +446,7 @@ def main():
             if have:
                 write_strings(folder / "strings.xml", list(en), have, note)
             if kind != "variant":
-                pl = translate_plurals(tag, name, en_pl, read_plurals(folder / "plurals.xml"))
+                pl = translate_plurals(tag, name, en_pl, {k: {q: xml_text(t) for q, t in v.items()} for k, v in read_plurals(folder / "plurals.xml").items()})
                 if pl:
                     write_plurals(folder / "plurals.xml", pl, note)
             log(f"{tag}: {len(have)} strings written ({len(en)} in English)")

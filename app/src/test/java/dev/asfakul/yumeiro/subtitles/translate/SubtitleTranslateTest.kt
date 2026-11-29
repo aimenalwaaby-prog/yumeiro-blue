@@ -267,5 +267,28 @@ Dialogue: 0,0:00:02.00,0:00:05.00,Sign,,0,0,0,,{\p1}m 0 0 l 100 0{\p0}
         } finally { SubDL.unlink(ctx); OnlineSettings.resetForTests() }
     }
 
+    /**
+     * Owner 2026-11-29: Banglish is Bangla script with the English words people really say ("সব ক্যাটাগরি দেখুন"),
+     * not Bangla in Latin letters and not bookish swaps ("সব বিভাগ দেখুন"). Subtitle translation asks for it, on by
+     * default for Bangla, and the plain prompt stays as it was when the style is off.
+     */
+    @Test fun owner_banglishStyleInSubtitleTranslation() {
+        val on = SubtitleTranslate.aiRequest(listOf("Show all categories."), "bn", "Some Show", everyday = true).system
+        assertTrue(on.contains("ক্যাটাগরি") && on.contains("never \"সব বিভাগ দেখুন\""))
+        assertTrue(on.contains("Never write Bangla in Latin letters"))
+        val off = SubtitleTranslate.aiRequest(listOf("Show all categories."), "bn", "Some Show").system
+        assertFalse(off.contains("ক্যাটাগরি"))
+        val hi = SubtitleTranslate.aiRequest(listOf("Hi."), "hi", "Some Show", everyday = true).system
+        assertTrue(hi.contains("native subtitler") && !hi.contains("ক্যাটাগরি"))
+        // Every language is written the way people there talk, by default.
+        assertTrue(SubtitleTranslate.Settings("bn", SubtitleTranslate.Mode.NATIVE, null).everyday)
+        assertTrue(SubtitleTranslate.Settings("ja", SubtitleTranslate.Mode.NATIVE, null).everyday)
+        // The person's own country shapes the wording (Brazilian, not European, Portuguese).
+        assertEquals("Brazil", SubtitleTranslate.countryFor("pt", java.util.Locale.forLanguageTag("pt-BR")))
+        assertEquals("", SubtitleTranslate.countryFor("pt", java.util.Locale.forLanguageTag("en-US")))
+        val br = SubtitleTranslate.aiRequest(listOf("Hi."), "pt", "Some Show", everyday = true, country = "Brazil").system
+        assertTrue(br.contains("as spoken in Brazil"))
+    }
+
     // endregion
 }

@@ -45,8 +45,6 @@ object AppLanguage {
         Lang("en-CA", "English (Canada)", "English (Canada)", "en"),
         Lang("bn", "বাংলা (বাংলাদেশ)", "Bangla (Bangladesh)", "bn"),
         Lang("bn-IN", "বাংলা (পশ্চিমবঙ্গ)", "Bangla (West Bengal)", "bn"),
-        // R28-24: Bangla in Latin letters, written out from the reviewed Bangla (tools/l10n/banglish.py).
-        Lang("bn-Latn", "Banglish", "Banglish", "bn"),
         Lang("ar", "العربية (الفصحى)", "Arabic (Modern Standard)", "ar", rtl = true),
         Lang("ar-EG", "العربية (مصر)", "Arabic (Egypt)", "ar", rtl = true),
         Lang("ar-SA", "العربية (السعودية والخليج)", "Arabic (Saudi Arabia, Gulf)", "ar", rtl = true),
@@ -54,10 +52,8 @@ object AppLanguage {
         Lang("fr", "Français (France)", "French (France)", "fr"),
         Lang("fr-CA", "Français (Canada)", "French (Canada)", "fr"),
         Lang("hi", "हिन्दी", "Hindi", "hi"),
-        Lang("hi-Latn", "Hinglish", "Hinglish (Hindi in Latin letters)", "hi"),
         Lang("ur", "اردو (پاکستان)", "Urdu (Pakistan)", "ur", rtl = true),
         Lang("ur-IN", "اردو (بھارت)", "Urdu (India)", "ur", rtl = true),
-        Lang("ur-Latn", "Roman Urdu", "Roman Urdu (Urdu in Latin letters)", "ur"),
         Lang("es", "Español (España)", "Spanish (Spain)", "es"),
         Lang("es-419", "Español (Latinoamérica)", "Spanish (Latin America)", "es"),
         Lang("pt", "Português (Brasil)", "Portuguese (Brazil)", "pt"),
@@ -103,7 +99,7 @@ object AppLanguage {
     /**
      * The shipped language closest to a BCP 47 [tag] (device or system per-app setting), or "" (follow the device).
      * Exact match first; then the region's usual variant (es-MX → es-419, zh-TW → zh-Hant, zh-HK → zh-Hant-HK,
-     * pt-AO → pt-PT, en-NZ → en-GB, ar-AE → ar-SA, ar-DZ → ar-MA); then the script (hi-Latn); then the language. Pure.
+     * pt-AO → pt-PT, en-NZ → en-GB, ar-AE → ar-SA, ar-DZ → ar-MA); then the language (a Latin-script tag such as hi-Latn lands on its language). Pure.
      */
     fun normalize(tag: String): String {
         if (tag.isBlank()) return ""
@@ -134,9 +130,8 @@ object AppLanguage {
                 "MA", "DZ", "TN", "LY", "MR" -> "ar-MA"
                 else -> "ar"
             }
-            "bn" -> if (script == "Latn") "bn-Latn" else if (region == "IN") "bn-IN" else "bn"
-            "hi" -> if (script == "Latn") "hi-Latn" else "hi"
-            "ur" -> if (script == "Latn") "ur-Latn" else if (region == "IN") "ur-IN" else "ur"
+            "bn" -> if (region == "IN") "bn-IN" else "bn"
+            "ur" -> if (region == "IN") "ur-IN" else "ur"
             else -> null
         }
         if (pick != null && has(pick)) return pick

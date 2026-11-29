@@ -87,8 +87,10 @@ class GroupSLocalizationTest {
         assertEquals("", AppLanguage.normalize("xx-YY"))
         assertTrue(AppLanguage.SHIPPED.single { it.tag == "ar" }.rtl)
         assertTrue(AppLanguage.SHIPPED.single { it.tag == "en" }.complete)
-        assertEquals("bn-Latn", AppLanguage.normalize("bn-Latn")) // R28-24: Banglish
-        assertEquals("bn-Latn", AppLanguage.normalize("bn_latn"))
+        // Owner 2026-11-29: no Latin-letter versions (Banglish, Hinglish, Roman Urdu); such tags land on the language.
+        assertEquals("bn", AppLanguage.normalize("bn-Latn"))
+        assertEquals("ur", AppLanguage.normalize("ur_latn"))
+        assertTrue(AppLanguage.SHIPPED.none { it.tag.contains("Latn") })
     }
 
     /** R28-24: a device or system setting in any region lands on the closest shipped variant. */
@@ -98,7 +100,7 @@ class GroupSLocalizationTest {
             "zh-CN" to "zh-Hans", "zh" to "zh-Hans", "zh-TW" to "zh-Hant", "zh-Hant" to "zh-Hant", "zh-HK" to "zh-Hant-HK",
             "zh-Hant-MO" to "zh-Hant-HK", "en-NZ" to "en-AU", "en-IE" to "en-GB", "en-US" to "en-US", "en-CA" to "en-CA",
             "fr-BE" to "fr", "fr-CA" to "fr-CA", "ar-AE" to "ar-SA", "ar-DZ" to "ar-MA", "ar-JO" to "ar",
-            "hi-Latn-IN" to "hi-Latn", "hi-IN" to "hi", "ur-IN" to "ur-IN", "ur-PK" to "ur", "in-ID" to "id", "id" to "id",
+            "hi-Latn-IN" to "hi", "hi-IN" to "hi", "ur-IN" to "ur-IN", "ur-PK" to "ur", "in-ID" to "id", "id" to "id",
             "de-AT" to "de", "ja-JP" to "ja", "ko-KR" to "ko",
         )
         for ((tag, exp) in want) assertEquals(tag, exp, AppLanguage.normalize(tag))

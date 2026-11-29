@@ -942,7 +942,7 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
         )
         // R28 item 25: one labelled dropdown per choice instead of rows of chips.
         PanelDropdown(tr(R.string.l10n_language, "Language"), tl.TARGETS[settings.target] ?: settings.target, tl.TARGETS.toList(), settings.target,
-            "subtitle_translate_lang", enabled = !busy) { settings = settings.copy(target = it) }
+            "subtitle_translate_lang", enabled = !busy) { settings = settings.copy(target = it, everyday = tl.everydayFor(context, it)) }
         if (latin) PanelDropdown(tr(R.string.style, "Style"), settings.mode.label,
             dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Mode.entries.map { it.code to it.label }, settings.mode.code,
             "subtitle_translate_mode", enabled = !busy) { c -> settings = settings.copy(mode = dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Mode.of(c)) }
@@ -951,6 +951,21 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
         if (models.size > 1) PanelDropdown(tr(R.string.ai_model, "AI model"), models.firstOrNull { it.id == aiCfg.model }?.name ?: aiCfg.model,
             models.map { it.id to it.name }, aiCfg.model, "subtitle_translate_model", enabled = !busy) { id ->
             dev.asfakul.yumeiro.intel.ai.AiSettings.setModel(context, id)
+        }
+        // Owner 2026-11-29: Banglish / Hinglish style (everyday English words kept, in the language's own script).
+        Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(yuRound(10))
+            .clickable(enabled = !busy, role = androidx.compose.ui.semantics.Role.Switch) {
+                settings = settings.copy(everyday = !settings.everyday); tl.save(context, settings)
+            }
+            .padding(horizontal = 4.dp).testTag("subtitle_translate_everyday"), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(tl.everydayName(settings.target), color = ink, fontSize = 12.sp)
+                if (settings.everyday && engine != dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.AI)
+                    Text(stringResource(R.string.st_everyday_needs_ai), color = ink.copy(alpha = 0.6f), fontSize = 11.sp,
+                        modifier = Modifier.testTag("subtitle_translate_everyday_note"))
+            }
+            androidx.compose.material3.Switch(settings.everyday, null, enabled = !busy,
+                colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = SpotifyGreen))
         }
         if (engine == dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.AI) {
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(yuRound(10))

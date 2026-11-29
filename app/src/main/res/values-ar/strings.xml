@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generated from tools/l10n/translations/ar.tsv by build_translations.py. Edit the table, not this file. -->
+<!-- R28-24: Modern Standard Arabic (ar). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
     <string name="widget_name">متابعة المشاهدة</string>
@@ -1102,6 +1102,7 @@
     <string name="as_open">فتح</string>
     <string name="as_not_interested">غير مهتم</string>
     <string name="tf_how_was_it">كيف كان؟</string>
+    <string name="tf_you_finished">أنهيت %1$s</string>
     <string name="ai_intro">لا شيء في Yumeiro يحتاج إلى الذكاء الاصطناعي. تأتي «لك» و«متشابه في القصة» وأسباب كل اقتراح من بيانات AniList وTMDB. بمفتاحك الخاص، يمكن لـ Yumeiro أيضًا الإجابة عن الأسئلة في المساعد وترجمة الترجمات النصية بالذكاء الاصطناعي. يُحفظ المفتاح على هذا الجهاز لهذا الملف الشخصي فقط، مختومًا بمخزن مفاتيح Android.</string>
     <string name="ai_get_free_key">احصل على مفتاح مجاني من %1$s</string>
     <string name="ai_save_address">حفظ العنوان</string>
@@ -1114,6 +1115,10 @@
     <string name="ai_what_needs">• المساعد: يحتاج إلى مفتاح.\n• ترجمة الترجمات النصية: تعمل دون مفتاح على الهواتف (مترجم على الجهاز)؛ ويُستخدم الذكاء الاصطناعي عند اختياره أو على التلفاز.\n• «لك» و«متشابه في القصة» ونافذة السبب و«غير مهتم»: لا تحتاج أبدًا إلى الذكاء الاصطناعي.\nما يُرسل: سؤالك، وملخص ذوق هذا الملف الشخصي لهذا النوع من الوسائط (العناوين والوسوم فقط)، والحقائق التي وجدها Yumeiro. لا يمكن البحث في Reddit وX (لا توجد واجهة برمجة مجانية).</string>
     <string name="st_title">ترجمة الترجمات النصية</string>
     <string name="st_device">يستخدم الترجمة الإنجليزية لهذه الحلقة. تتم الترجمة على هذا الهاتف (تُنزَّل حزمة اللغة مرة واحدة).</string>
+    <string name="st_everyday_bn">بانغليش (كلمات إنجليزية يومية)</string>
+    <string name="st_everyday_hi">هينغليش (كلمات إنجليزية يومية)</string>
+    <string name="st_everyday">لغة يومية طبيعية كما يتحدث الناس</string>
+    <string name="st_everyday_needs_ai">هذا النمط يحتاج إلى Yumeiro AI. الترجمة على هذا الهاتف حرفية.</string>
     <string name="st_ai">يستخدم الترجمة الإنجليزية لهذه الحلقة. يترجمها مزوّد Yumeiro AI الخاص بك؛ وتُرسل الأسطر إليه.</string>
     <string name="st_tv_needs_key">على التلفاز، يترجم Yumeiro AI الترجمات النصية. أضف مفتاحًا مجانيًا من الإعدادات ← Yumeiro AI.</string>
     <string name="st_progress">%1$d من %2$d سطر · %3$s. تابع المشاهدة؛ سيعمل المسار عند الانتهاء.</string>
@@ -3254,7 +3259,7 @@
     <string name="not_a_valid_http_s_url">ليس رابط http(s) صالحًا</string>
     <string name="diskwala_file">ملف DiskWala</string>
     <string name="opening_it_through_a_telegram_downloader">يُفتح عبر روبوت تنزيل في Telegram (طرف ثالث) باستخدام حسابك في Telegram.</string>
-    <string name="to_play_it_in_yumeiro_sign">لتشغيله في Yumeiro، سجّل الدخول إلى Telegram (المواقع &gt; Telegram)؛ ثم تُفتح روابط DiskWala عبر روبوت تنزيل في Telegram.</string>
+    <string name="to_play_it_in_yumeiro_sign">لتشغيله في Yumeiro، سجّل الدخول إلى Telegram (المواقع > Telegram)؛ ثم تُفتح روابط DiskWala عبر روبوت تنزيل في Telegram.</string>
     <string name="diskwala_only_plays_its_files_inside_2">لا يشغّل DiskWala ملفاته إلا داخل تطبيق DiskWala؛ يعرض موقعه صفحة تنزيل، لا الفيديو.</string>
     <string name="built_in_torrent_playback_isnt_available">تشغيل التورنت المدمج غير متاح لهذا الجهاز بعد.</string>
     <string name="the_torrent_engine_download_was_damaged">تلف تنزيل محرك التورنت فحُذف. حاول مرة أخرى.</string>
@@ -3455,7 +3460,6 @@
     <string name="checking_for_new_episodes">البحث عن حلقات جديدة</string>
     <string name="american_football">كرة القدم الأمريكية</string>
     <string name="ice_hockey">هوكي الجليد</string>
-    <string name="tf_you_finished">أنهيت %1$s</string>
     <string name="cast">إرسال إلى شاشة</string>
     <string name="keep_honorifics_san_senpai">الإبقاء على ألقاب التشريف (-san، senpai…)</string>
     <string name="sources">%1$s مصادر</string>
@@ -4118,7 +4122,6 @@
     <string name="size">الحجم</string>
     <string name="stretch">تمديد</string>
     <string name="stretches_the_video_picture_to_touch">يمدّ صورة الفيديو لتلامس كل حواف الشاشة</string>
-    <string name="t_100_original">‏100% أصلي</string>
     <string name="mono">أحادي</string>
     <string name="stereo">ستيريو</string>
     <string name="stereo_2_0">ستيريو (2.0)</string>
@@ -4225,7 +4228,6 @@
     <string name="waiting_for_to_hand_out_a">بانتظار أن يمنح %1$s عنوان إشعارات. افتح %2$s مرة واحدة إذا استمر ذلك</string>
     <string name="only_the_javascript_sources_in_a">تُستخدم مصادر JavaScript فقط في المستودع؛ ويتم تخطي مصادر Dart.</string>
     <string name="only_add_repositories_from_people_you_2">أضف المستودعات من أشخاص تثق بهم فقط. الإضافات تشغّل تعليمات برمجية على هاتفك.</string>
-    <string name="episodes_are_marked_as_watched_after">تُعلَّم الحلقة كمُشاهَدة بعد مشاهدة نحو 85% منها.</string>
     <string name="your_password_goes_to_kitsu_once_2">تُرسل كلمة المرور إلى Kitsu مرة واحدة فقط. ويُحفظ رمز تسجيل الدخول فقط، مشفّرًا.</string>
     <string name="pick_a_song">اختر أغنية</string>
     <string name="music_bar">شريط الموسيقى</string>
@@ -4498,6 +4500,8 @@
     <string name="remove_the_old_beta_app">أزل تطبيق Beta القديم</string>
     <string name="yumeiro_beta_is_now_part_of">أصبح Yumeiro Beta جزءًا من Yumeiro</string>
     <string name="bring_your_profiles_history_and_settings">انقل ملفاتك الشخصية وسجلك وإعداداتك من تطبيق Beta القديم من الإعدادات ← تحديثات التطبيق.</string>
+    <string name="t_100_original">‏100% أصلي</string>
+    <string name="episodes_are_marked_as_watched_after">تُعلَّم الحلقة كمُشاهَدة بعد مشاهدة نحو 85% منها.</string>
     <string name="popular_series">مسلسلات شائعة</string>
     <string name="novel_sources_counts">المثبتة: %1$d · المستودعات: %2$d</string>
     <string name="novel_sources_help_formats">تأتي مصادر الروايات من قائمة إضافات LNReader ‏(plugins.min.json) أو من مصادر كتب Legado ‏(JSON). أضف قائمة باستخدام +، ثم ثبّت المصادر التي تريدها. تظهر هنا أيضًا مصادر روايات Sora وMangayomi المثبتة في المصادر. المصادر من صنع آخرين، وYumeiro يشغّلها فقط.</string>
