@@ -91,6 +91,9 @@ class GroupR28AspectDeviceTest {
     }
 
     @Before fun setUp() {
+        // Run 46296390278: Android's own "Viewing full screen" prompt covered the full-screen Fit picture and was
+        // measured as picture. Mark it as seen (as RotationPlayerDeviceTest does) so only the player is on screen.
+        FirstRun.shell("settings put secure immersive_mode_confirmations confirmed")
         val files = inst.context.assets.list("reddit").orEmpty().associateWith { f -> inst.context.assets.open("reddit/$f").use { it.readBytes() } }
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {

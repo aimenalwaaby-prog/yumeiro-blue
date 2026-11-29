@@ -114,6 +114,7 @@ object VideoRotation {
          * Re-apply when the picture size becomes known or changes while nothing is laid out again (paused, or the
          * GPU path reporting the size late); removed when the player view leaves the screen.
          */
+        @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
         fun watch(player: androidx.media3.common.Player, box: androidx.media3.ui.PlayerView) {
             val again = Runnable { box.videoSurfaceView?.let { apply(it, box) } }
             val l = object : androidx.media3.common.Player.Listener {
