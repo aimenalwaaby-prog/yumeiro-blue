@@ -172,7 +172,7 @@ state = {"model": 0, "save": lambda new: None}
 
 
 def ask(prompt, want_json=True, tries=6):
-    key = os.environ["GEMINI_API_KEY"]
+    key = os.environ["GEMINI_API_KEY"].strip()
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json" if want_json else "text/plain"},
@@ -333,7 +333,15 @@ def translate_plurals(tag, name, en_pl, have):
     return out
 
 
+def key_shape():
+    """Logs only whether the secret looks like a Gemini API key (never any of its characters)."""
+    k = os.environ.get("GEMINI_API_KEY", "").strip()
+    log(f"key present: {bool(k)}, looks like an AI Studio key: {k.startswith('AIza') and len(k) == 39}, "
+        f"has spaces or line breaks inside: {any(c.isspace() for c in k)}")
+
+
 def main():
+    key_shape()
     tags = [t for a in sys.argv[1:] for t in a.split(",") if t]
     en = read_strings(RES / "values/strings.xml")
     en_pl = read_plurals(RES / "values/plurals.xml")
