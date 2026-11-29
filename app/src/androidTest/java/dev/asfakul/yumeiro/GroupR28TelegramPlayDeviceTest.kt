@@ -112,7 +112,8 @@ internal class TdLikeFiles(private val data: ByteArray, private val target: File
     private val raf = RandomAccessFile(target, "rw").apply { setLength(data.size.toLong()) }
     private val worker = Thread({ loop() }, "td-like").apply { isDaemon = true; start() }
 
-    fun stop() { running = false; synchronized(lock) { lock.notifyAll() }; runCatching { raf.close() }; target.delete() }
+    // The worker may be mid-part: close the file under the same lock its write takes, and it checks [running] first.
+    fun stop() { running = false; synchronized(lock) { lock.notifyAll(); runCatching { raf.close() } }; target.delete() }
 
     private fun loop() {
         val partMs = (PART * 1000L / bytesPerSecond).coerceAtLeast(1)
@@ -132,6 +133,7 @@ internal class TdLikeFiles(private val data: ByteArray, private val target: File
             val start = part.toLong() * PART
             val len = minOf(PART.toLong(), data.size - start).toInt()
             synchronized(lock) {
+                if (!running) return
                 raf.seek(start); raf.write(data, start.toInt(), len)
                 have[part] = true
                 if (have.all { it }) cursor = -1
