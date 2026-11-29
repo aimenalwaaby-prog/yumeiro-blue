@@ -25,12 +25,12 @@ object SettingsCatalog {
      * shared "Online videos", lyrics sat in Tracking and torrent streaming in Network.
      */
     enum class Group(val label: String) {
-        YOU("You"),
-        VIDEO("Video"),
-        MUSIC("Music"),
+        YOU(tr(R.string.you, "You")),
+        VIDEO(tr(R.string.video, "Video")),
+        MUSIC(tr(R.string.music, "Music")),
         DOWNLOADS(tr(R.string.downloads_library, "Downloads & library")),
         SOURCES(tr(R.string.sources_accounts, "Sources & accounts")),
-        SYSTEM("System"),
+        SYSTEM(tr(R.string.system, "System")),
         ABOUT(tr(R.string.help_about, "Help & about")),
     }
 
@@ -50,7 +50,7 @@ object SettingsCatalog {
          */
         val settings: List<String> = emptyList(),
     ) {
-        PROFILES(Group.YOU, "Profiles", "Who's watching? Own history and lists per person, a PIN or fingerprint, 18+ per profile",
+        PROFILES(Group.YOU, tr(R.string.profiles, "Profiles"), tr(R.string.whos_watching_own_history_and_lists, "Who's watching? Own history and lists per person, a PIN or fingerprint, 18+ per profile"),
             listOf("profile", "kids", "family", "child", "pin", "user", "switch", "people", "adult", "nsfw", "18"),
             settings = listOf("Add profile", "Show 18+ content", "Keep 18+ activity private")),
         STATS(Group.YOU, tr(R.string.your_statistics, "Your statistics"), tr(R.string.watch_and_listen_totals_streaks_and, "Watch and listen totals, streaks and the activity map"),
@@ -79,7 +79,7 @@ object SettingsCatalog {
                 "kbps", "bitrate", "data saver", "320", "lyrics", "lrclib", "scrobble", "gapless"),
             settings = listOf("Audio quality", "Equalizer & sound effects", "Find lyrics online", "Last.fm scrobbling")),
 
-        DOWNLOADS(Group.DOWNLOADS, "Downloads", "Quality, folders, clean-up and Private downloads",
+        DOWNLOADS(Group.DOWNLOADS, tr(R.string.downloads, "Downloads"), tr(R.string.quality_folders_clean_up_and_private, "Quality, folders, clean-up and Private downloads"),
             listOf("offline", "storage", "quality", "delete", "save", "1dm", "adm", "download manager", "external", "private", "vault", "hidden downloads"),
             settings = listOf("Ask before each download", "Permanent by default", "Save YouTube and link downloads to phone", "Show tips on the Downloads page",
                 tr(R.string.hide_the_private_entry, "Hide the Private entry"))),
@@ -87,17 +87,17 @@ object SettingsCatalog {
             listOf("scan", "rescan", "media", "files", "folder", "local"),
             settings = listOf("Rescan this device")),
 
-        SOURCES(Group.SOURCES, "Sources", "Aniyomi, Mihon, Stremio, script repos (Vega, Nuvio, SkyStream) and home servers",
+        SOURCES(Group.SOURCES, tr(R.string.as_sources, "Sources"), tr(R.string.aniyomi_mihon_stremio_script_repos_vega, "Aniyomi, Mihon, Stremio, script repos (Vega, Nuvio, SkyStream) and home servers"),
             listOf("extensions", "repo", "repository", "addon", "jellyfin", "plex", "emby", "dlna", "smb", "webdav", "mangayomi",
                 "script repos", "javascript", "cloudstream", "providers"), route = "sources"),
         SOURCE_STATUS(Group.SOURCES, tr(R.string.source_status, "Source status"), tr(R.string.see_which_installed_sources_respond_right, "See which installed sources respond right now"),
             listOf("health", "broken", "working", "check"), route = "health"),
         // F-02 split: Telegram and Websites are two pages, each with its own entry.
-        TELEGRAM(Group.SOURCES, "Telegram", "Public Telegram channels with no login, TeraBox and DiskWala links in posts",
+        TELEGRAM(Group.SOURCES, tr(R.string.telegram, "Telegram"), tr(R.string.public_telegram_channels_with_no_login, "Public Telegram channels with no login, TeraBox and DiskWala links in posts"),
             listOf("telegram", "t.me", "channel", "channels", "terabox", "diskwala"), route = "telegram"),
-        WEBSITES(Group.SOURCES, "Websites", "Saved video sites, the ad and pop-up filter, and opening the real link behind short links",
+        WEBSITES(Group.SOURCES, tr(R.string.websites, "Websites"), tr(R.string.saved_video_sites_the_ad_and, "Saved video sites, the ad and pop-up filter, and opening the real link behind short links"),
             listOf("websites", "sites", "browser", "web", "link", "ad block", "ads", "pop-up", "popup", "short link", "shortener"), route = "websites"),
-        TRACKING(Group.SOURCES, "Tracking", "AniList, MyAnimeList, Kitsu, Trakt, Simkl and Last.fm sign-in",
+        TRACKING(Group.SOURCES, tr(R.string.tracking, "Tracking"), tr(R.string.anilist_myanimelist_kitsu_trakt_simkl_and, "AniList, MyAnimeList, Kitsu, Trakt, Simkl and Last.fm sign-in"),
             listOf("anilist", "mal", "myanimelist", "kitsu", "trakt", "simkl", "sync", "list", "progress", "account", "scrobble"), route = "tracking",
             settings = listOf("Scrobble what I play", "Last.fm", "Tracking V2")),
         AI(Group.SOURCES, tr(R.string.yumeiro_ai, "Yumeiro AI"), "Optional: your own free Gemini, OpenRouter, Groq or Cloudflare key for the Assistant and subtitle translation",
@@ -108,13 +108,13 @@ object SettingsCatalog {
         TOGETHER(Group.SOURCES, tr(R.string.watch_together, "Watch together"), tr(R.string.sync_playback_with_people_on_the, "Sync playback with people on the same Wi-Fi"),
             listOf("party", "sync", "friends", "share"), route = "together"),
 
-        NOTIFICATIONS(Group.SYSTEM, "Notifications", "Inbox, alert types, on-time push alerts, chime and reminders",
+        NOTIFICATIONS(Group.SYSTEM, tr(R.string.notifications, "Notifications"), tr(R.string.inbox_alert_types_on_time_push, "Inbox, alert types, on-time push alerts, chime and reminders"),
             listOf("alerts", "inbox", "sound", "chime", "episodes", "news", "push", "test", "unifiedpush", "ntfy", "reliable", "late"),
             settings = listOf("Show notifications", "New episodes", "New extensions", "New stream playlists", "Yumeiro news", "Service alerts", "Suggestions", "Yumeiro chime", "Instant alerts", "In-app reminders", "Send a test notification", "Reliable alerts (UnifiedPush)")),
         BACKGROUND(Group.SYSTEM, tr(R.string.background_battery, "Background & battery"), tr(R.string.background_checks_wi_fi_only_battery, "Background checks, Wi-Fi only, battery optimisation"),
             listOf("battery", "doze", "worker", "auto start", "autostart", "killed", "optimisation", "optimization"),
             settings = listOf("Background checks", "Wi-Fi only")),
-        NETWORK(Group.SYSTEM, "Network", "Smart DNS, DNS fallback, proxy and VPN",
+        NETWORK(Group.SYSTEM, tr(R.string.network, "Network"), tr(R.string.smart_dns_dns_fallback_proxy_and, "Smart DNS, DNS fallback, proxy and VPN"),
             listOf("dns", "doh", "vpn", "blocked", "proxy", "socks", "cloudflare", "quad9", "internet"),
             settings = listOf("Get around blocked sites automatically", "Only when system DNS fails", "Automatic DNS fallback")),
         PRIVACY(Group.SYSTEM, tr(R.string.privacy_security, "Privacy & security"), tr(R.string.app_lock_incognito_hide_in_recents, "App lock, incognito, hide in recents, permissions and clearing history"),
