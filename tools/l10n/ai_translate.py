@@ -32,7 +32,7 @@ from locales import LOCALES, PLURALS, by_tag, lang_of  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "app/src/main/res"
 API = "https://generativelanguage.googleapis.com/v1beta"
-MODELS = [m for m in os.environ.get("L10N_MODELS", "gemini-2.5-pro,gemini-2.5-flash").split(",") if m]
+MODELS = [m for m in os.environ.get("L10N_MODELS", "auto").split(",") if m]
 BATCH_CHARS = int(os.environ.get("L10N_BATCH_CHARS", "9000"))
 
 APP = (
@@ -359,8 +359,34 @@ def key_shape():
         f"has spaces or line breaks inside: {any(c.isspace() for c in k)}")
 
 
+def pick_models():
+    """The newest Gemini text models this key may call: Pro first (best wording), then Flash as the fallback."""
+    k = os.environ.get("GEMINI_API_KEY", "").strip()
+    req = urllib.request.Request(f"{API}/models?pageSize=200", headers={"x-goog-api-key": k})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        log(f"listing models: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:300]}")
+        return ["gemini-2.5-flash"]
+    names = [m["name"].split("/")[-1] for m in data.get("models", [])
+             if "generateContent" in m.get("supportedGenerationMethods", [])]
+    log("models offered: " + ", ".join(n for n in names if n.startswith("gemini")))
+
+    def ver(n):
+        m = re.match(r"gemini-(\d+(?:\.\d+)?)-(pro|flash)(-preview)?(-\d\d-\d\d)?$", n)
+        return (float(m.group(1)), 0 if m.group(3) else 1) if m else None
+    pros = sorted((n for n in names if ver(n) and "-pro" in n), key=ver, reverse=True)
+    flashes = sorted((n for n in names if ver(n) and "-flash" in n), key=ver, reverse=True)
+    return (pros[:1] + flashes[:2]) or ["gemini-2.5-flash"]
+
+
 def main():
     key_shape()
+    global MODELS
+    if MODELS == ["auto"]:
+        MODELS[:] = pick_models()
+    log("using: " + ", ".join(MODELS))
     tags = [t for a in sys.argv[1:] for t in a.split(",") if t]
     en = read_strings(RES / "values/strings.xml")
     en_pl = read_plurals(RES / "values/plurals.xml")
