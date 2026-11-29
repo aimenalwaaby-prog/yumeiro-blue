@@ -44,10 +44,13 @@ class ProfileColdStartDeviceTest {
     private val added = mutableListOf<String>()
     private fun log(s: String) = Log.i("YuOwn15", s)
     private fun crashes(): Set<String> = File(ctx.filesDir, "crash").listFiles()?.map { it.name }?.toSet().orEmpty()
+    /** Real time passes on the device; the compose test clock (effects' delay, e.g. the still opening's hold with
+     *  animations off) follows it, as on a phone without a test rule. */
+    private fun sleep(ms: Long) { Thread.sleep(ms); runCatching { compose.mainClock.advanceTimeBy(ms) } }
     private fun has(tag: String) = runCatching { compose.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun waitFor(what: String, ms: Long, ok: () -> Boolean) {
         val end = android.os.SystemClock.uptimeMillis() + ms
-        while (android.os.SystemClock.uptimeMillis() < end) { if (ok()) return; Thread.sleep(150) }
+        while (android.os.SystemClock.uptimeMillis() < end) { if (ok()) return; sleep(150) }
         if (!ok()) throw AssertionError("timed out after $ms ms: $what")
     }
     private fun typePin(pin: String) {
@@ -81,7 +84,7 @@ class ProfileColdStartDeviceTest {
         typePin("1234")
         waitFor("the app after the PIN", 30_000) { !has("profile_gate") && !has("pin_pad") }
         waitFor("the logo to go", 15_000) { !has("splash_screen_root") }
-        Thread.sleep(8_000) // the start-up work that waited behind the gate runs now
+        sleep(8_000) // the start-up work that waited behind the gate runs now
         val state = scenario!!.state
         val after = crashes() - before
         log("OWN15_A state=$state chosen=${ProfileSession.chosen.value} newCrash=$after")

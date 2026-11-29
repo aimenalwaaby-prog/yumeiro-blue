@@ -141,8 +141,10 @@ class GroupR28LooksDeviceTest {
     private fun playsOn(case: String) {
         // The test clip is 12 s and six looks take longer: start it over when it is near the end, so "stopped"
         // means the look stopped it, not that the clip ran out (TV run 46239720186: 11886 of 12000 ms).
-        rule.runOnUiThread { PlaybackSession.playerForTest?.let { if (it.duration > 0 && it.currentPosition > it.duration - 4_000) { it.seekTo(0); it.playWhenReady = true } } }
-        pause(400)
+        var restarted = false
+        rule.runOnUiThread { PlaybackSession.playerForTest?.let { if (it.duration > 0 && it.currentPosition > it.duration - 4_000) { it.seekTo(0); it.playWhenReady = true; restarted = true } } }
+        // A seek buffers first (with a look on, the effect chain is rebuilt too); measure once it plays again.
+        if (restarted) wait("$case: the clip plays again from the start", 10_000) { onPlayer { it.isPlaying && it.currentPosition > 200 } == true }
         val p0 = onPlayer { it.currentPosition } ?: 0
         pause(2_500)
         val p1 = onPlayer { it.currentPosition } ?: 0

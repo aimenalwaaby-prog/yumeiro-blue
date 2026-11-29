@@ -43,10 +43,13 @@ class GroupR28GateSplashDeviceTest {
     private var scenario: ActivityScenario<MainActivity>? = null
     private val added = mutableListOf<String>()
     private fun log(s: String) = Log.i("YuGateSplash", s)
+    /** Real time passes on the device; the compose test clock (effects' delay, e.g. the still opening's hold with
+     *  animations off) follows it, as on a phone without a test rule. */
+    private fun sleep(ms: Long) { Thread.sleep(ms); runCatching { compose.mainClock.advanceTimeBy(ms) } }
     private fun has(tag: String) = runCatching { compose.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun waitFor(what: String, ms: Long, ok: () -> Boolean) {
         val end = SystemClock.uptimeMillis() + ms
-        while (SystemClock.uptimeMillis() < end) { if (ok()) return; Thread.sleep(50) }
+        while (SystemClock.uptimeMillis() < end) { if (ok()) return; sleep(50) }
         if (!ok()) throw AssertionError("timed out after $ms ms: $what · splash ${dev.asfakul.yumeiro.ui.screens.splash.SplashProbe.dump()} · splashUp=${has("splash_screen_root")}")
     }
 
@@ -86,7 +89,7 @@ class GroupR28GateSplashDeviceTest {
             // The gate composes only when the logo has finished (its page colour then fades over the gate).
             if (s && g && dev.asfakul.yumeiro.ui.screens.splash.SplashProbe.finishedAtNs == 0L) bothWhileLogoFull++
             if (now / 1000 != (now - 40) / 1000) log("GATE_SPLASH_A t=$now s=$s g=$g ${dev.asfakul.yumeiro.ui.screens.splash.SplashProbe.dump()}")
-            Thread.sleep(40)
+            sleep(40)
         }
         log("GATE_SPLASH_A splashAt=$splashAt gateAt=$gateAt overlap=$bothWhileLogoFull")
         assertTrue("the logo never showed before Who's watching (splashAt=$splashAt gateAt=$gateAt)", splashAt >= 0)
@@ -99,7 +102,7 @@ class GroupR28GateSplashDeviceTest {
         waitFor("the app after the pick", 30_000) { !has("profile_gate") }
         var second = false
         val until = SystemClock.uptimeMillis() + 5_000
-        while (SystemClock.uptimeMillis() < until) { if (has("splash_screen_root")) second = true; Thread.sleep(50) }
+        while (SystemClock.uptimeMillis() < until) { if (has("splash_screen_root")) second = true; sleep(50) }
         log("GATE_SPLASH_A second=$second")
         assertTrue("the logo played again after Who's watching", !second)
         log("GATE_SPLASH_A_RESULT PASS")
@@ -123,7 +126,7 @@ class GroupR28GateSplashDeviceTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         var logo = false; var gate = false
         val until = SystemClock.uptimeMillis() + 6_000
-        while (SystemClock.uptimeMillis() < until) { if (has("splash_screen_root")) logo = true; if (has("profile_gate")) gate = true; Thread.sleep(50) }
+        while (SystemClock.uptimeMillis() < until) { if (has("splash_screen_root")) logo = true; if (has("profile_gate")) gate = true; sleep(50) }
         log("GATE_SPLASH_B logo=$logo gate=$gate chosen=${ProfileSession.chosen.value}")
         assertTrue("the restart into the picked profile showed Who's watching again", !gate && ProfileSession.chosen.value)
         assertTrue("the restart into the picked profile played the logo again", !logo)

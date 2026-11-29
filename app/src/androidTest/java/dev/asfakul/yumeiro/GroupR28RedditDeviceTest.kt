@@ -6,14 +6,10 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToIndex
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.player.PlaybackDiagnostics
@@ -53,7 +49,7 @@ class GroupR28RedditDeviceTest {
     private val SUB = "yumeirotest"
 
     private fun log(s: String) = Log.i("YuR28Reddit", s)
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
+    private fun has(tag: String) = UiSemantics.has(tag)
     private fun wait(what: String, ms: Long = 30_000, cond: () -> Boolean) {
         val ok = runCatching { rule.waitUntil(ms) { runCatching(cond).getOrDefault(false) }; true }.getOrDefault(false)
         if (!ok) FirstRun.shot("gr28reddit_fail_" + what.filter { it.isLetterOrDigit() }.take(30))
@@ -175,24 +171,19 @@ class GroupR28RedditDeviceTest {
     }
 
     private fun count(): Int {
-        // Read on the UI thread: a merged config read on the test thread computes semantics there, and Compose then
-        // failed with "Detected multithreaded access to SnapshotStateObserver" (run 46229307906, api33 and api36).
-        val n = rule.onAllNodesWithTag("reddit_list", true).fetchSemanticsNodes().first()
-        val d = rule.runOnUiThread { n.config.getOrNull(SemanticsProperties.StateDescription).orEmpty() }
+        val d = UiSemantics.stateDescription("reddit_list").orEmpty()
         return Regex("\\d+").find(d)?.value?.toInt() ?: -1
     }
 
     /** Scrolls the list until [tag] is composed; false when the list holds no such item. */
     private fun scrollTo(tag: String): Boolean {
-        // Step through the list by index instead of performScrollToNode: that one matches the list's children on the
-        // test thread, which computes their semantics there, and Compose then threw "Detected multithreaded access to
-        // SnapshotStateObserver" on the main thread (runs 46233082492 and 46238104837, api36 and TV, this test a_).
+        // Steps through the list by index with its own scroll action, read and run on the main thread (UiSemantics).
         if (has(tag)) return true
-        val list = rule.onAllNodesWithTag("reddit_list", true).onFirst()
         for (i in 0 until 200) {
-            val moved = runCatching { list.performScrollToIndex(i); rule.waitForIdle(); true }.getOrDefault(false)
+            val moved = UiSemantics.scrollToIndex("reddit_list", i)
+            rule.waitForIdle()
             if (has(tag)) return true
-            if (!moved) return false // past the last item
+            if (!moved) return false
         }
         return false
     }
@@ -201,7 +192,7 @@ class GroupR28RedditDeviceTest {
     private fun tap(tag: String) {
         if (!dev.asfakul.yumeiro.Edition.isTv) { FirstRun.tapVisible(rule, tag); return }
         rule.waitUntil(30_000) { has(tag) }
-        rule.onAllNodesWithTag(tag, true)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertTrue("$tag has a click action", UiSemantics.click(tag))
         rule.waitForIdle()
     }
 
@@ -225,7 +216,7 @@ class GroupR28RedditDeviceTest {
         FirstRun.shot("gr28reddit_a_paged")
         checkStrict("after scrolling")
         val before = listingHits.get()
-        rule.onAllNodesWithTag("reddit_list", true).onFirst().performScrollToIndex(0)
+        UiSemantics.scrollToIndex("reddit_list", 0); rule.waitForIdle()
         tap("reddit_refresh")
         wait("refresh asks the subreddit again") { listingHits.get() > before && has("reddit_post_v1") }
         assertEquals("refresh starts from page one", own1.size, count())
@@ -236,7 +227,7 @@ class GroupR28RedditDeviceTest {
 
     private fun playClip(case: String, uriPart: String) {
         PlaybackDiagnostics.reset("")
-        rule.onAllNodesWithTag("reddit_list", true).onFirst().performScrollToIndex(0)
+        UiSemantics.scrollToIndex("reddit_list", 0); rule.waitForIdle()
         wait("clip v1 shown") { has("reddit_clip_v1") }
         tap("reddit_clip_v1")
         wait("$case: first frame", 90_000) { PlaybackDiagnostics.state.value.firstFrame }
