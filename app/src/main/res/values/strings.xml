@@ -4695,4 +4695,22 @@
     <string name="up_time_window">Time window</string>
     <string name="up_web_series_from">Web series from</string>
     <string name="up_loading">Loading upcoming titles</string>
+    <string name="dt_coming_soon">Coming soon</string>
+    <string name="dt_ongoing">Ongoing</string>
+    <string name="dt_completed">Completed</string>
+    <string name="dt_episode_at">Episode %1$s · %2$s</string>
+    <string name="dt_now">now</string>
+    <string name="dt_in_days">in %1$d days</string>
+    <string name="dt_in_hours">in %1$d h</string>
+    <string name="dt_in_minutes">in %1$d min</string>
+    <string name="dt_status">Status</string>
+    <string name="dt_next_episode">Next episode</string>
+    <string name="dt_also_known_as">Also known as</string>
+    <string name="dt_seasons">Seasons</string>
+    <string name="dt_listed_on">Listed on</string>
+    <string name="dt_source">Source</string>
+    <string name="dt_voice">Voice: %1$s</string>
+    <string name="dt_production">Production</string>
+    <string name="dt_network">Network</string>
+    <string name="dt_studio">Studio</string>
 </resources>

@@ -235,49 +235,40 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
 
     // META-1 (owner list 13): release date, IMDb rating and votes, country, language, director, writers, companies,
     // cast and trailers; the extension's own answer at once, the free sources (TitleFacts) when they arrive.
+    var factsReady by remember(d.api, d.url) { mutableStateOf(false) }
     val facts by androidx.compose.runtime.produceState(dev.asfakul.yumeiro.online.meta.TitleFacts.fromDetail(d), d.api, d.url) {
         value = dev.asfakul.yumeiro.online.meta.TitleFacts.load(ctx, d)
+        factsReady = true
     }
     val year = d.year ?: facts.released?.take(4)?.toIntOrNull()
     val runtime = d.durationMin ?: facts.runtimeMin
 
     LazyColumn(Modifier.fillMaxSize().testTag("online_detail_list"), contentPadding = PaddingValues(bottom = 48.dp)) {
         item("hero") {
-            Box(Modifier.fillMaxWidth()) {
-                Box(Modifier.fillMaxWidth().height(260.dp)) {
-                    PosterImage(d.backgroundUrl ?: d.posterUrl, d.posterHeaders, Modifier.fillMaxSize())
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, DarkBackground))))
-                }
-                Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.35f)).testTag("subpage_back")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White)
+            DetailHero(
+                name = d.name, api = d.api, poster = d.posterUrl, background = d.backgroundUrl ?: d.posterUrl, headers = d.posterHeaders,
+                logo = d.logoUrl, onBack = onBack,
+                pills = {
+                    Pill(d.type)
+                    year?.let { Pill("$it", TextSecondary) }
+                    runtime?.let { Pill(if (it >= 60) "${it / 60}h ${it % 60}m" else "${it}m", TextSecondary) }
+                    (d.contentRating ?: facts.certification)?.let { Pill(it, TextSecondary) }
+                    dev.asfakul.yumeiro.online.meta.DetailFacts.statusLabel(d)?.let { st ->
+                        Box(Modifier.testTag("online_detail_status")) { Pill(st, if (d.status.equals("Completed", true)) TextSecondary else SpotifyGreen) }
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Column(Modifier.clip(yuRound(14)).background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                        dev.asfakul.yumeiro.ui.components.YumeiroMark(light = true)
-                        Text(d.api, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    }
-                }
-                Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 170.dp), verticalAlignment = Alignment.Bottom) {
-                    Box(Modifier.width(110.dp).aspectRatio(2f / 3f).clip(yuRound(14))) {
-                        PosterImage(d.posterUrl, d.posterHeaders, Modifier.fillMaxSize())
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f).padding(bottom = 4.dp)) {
-                        Text(d.name, color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 25.sp, modifier = Modifier.testTag("online_detail_title"))
-                        Spacer(Modifier.height(6.dp))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Pill(d.type)
-                            year?.let { Pill("$it", TextSecondary) }
-                            runtime?.let { Pill(if (it >= 60) "${it / 60}h ${it % 60}m" else "${it}m", TextSecondary) }
-                            (d.contentRating ?: facts.certification)?.let { Pill(it, TextSecondary) }
-                        }
-                        // F8 (Group O): every real score, each named by who gives it.
-                        val ownSource = if (dev.asfakul.yumeiro.sources.hub.YumeiroCatalog.refOf(d.url) != null) "TMDB" else d.api
-                        val ratings = remember(d.score, ownSource, facts) { dev.asfakul.yumeiro.online.meta.TitleFacts.ratingChips(d.score, ownSource, facts) }
-                        if (ratings.isNotEmpty()) RatingChips(ratings)
-                        Text(d.api, color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
-                    }
+                },
+            ) {
+                if (d.altTitles.isNotEmpty()) Text(
+                    d.altTitles.take(3).joinToString(" · "), color = TextTertiary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp).testTag("online_detail_alt_titles"),
+                )
+                // F8 (Group O): every real score, each named by who gives it.
+                val ownSource = if (dev.asfakul.yumeiro.sources.hub.YumeiroCatalog.refOf(d.url) != null) "TMDB" else d.api
+                val ratings = remember(d.score, ownSource, facts) { dev.asfakul.yumeiro.online.meta.TitleFacts.ratingChips(d.score, ownSource, facts) }
+                if (ratings.isNotEmpty()) RatingChips(ratings)
+                val now = remember { System.currentTimeMillis() }
+                dev.asfakul.yumeiro.online.meta.DetailFacts.nextAiringText(d.nextAiring, now)?.let {
+                    Text(it, color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.padding(top = 4.dp).testTag("online_detail_next_airing"))
                 }
             }
         }
@@ -345,7 +336,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
             }
         }
 
-        titleFactsItems(ctx, d, facts, tagPrefix = "online_detail") { title, trailing -> SectionHeader(title, trailing) }
+        titleFactsItems(ctx, d, facts, tagPrefix = "online_detail", loading = !factsReady) { title, trailing -> SectionHeader(title, trailing) }
         if (versions.size > 1 || versions.firstOrNull()?.isNotEmpty() == true && versions.size == 1 && d.kind == OnlineKind.ANIME) {
             item("versions") {
                 Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -417,7 +408,12 @@ private fun EpisodeRow(e: OnlineEpisode, d: OnlineDetail, stills: Map<String, St
             Column(Modifier.weight(1f)) {
                 Text(e.label, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 e.description?.takeIf { it.isNotBlank() }?.let { Text(it, color = TextTertiary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp) }
-                val runtime = e.runtimeMin?.takeIf { it > 0 }?.let { "$it min" }
+                // R28-47: the air date and the episode's own score next to the length, when the source sends them.
+                val runtime = listOfNotNull(
+                    e.runtimeMin?.takeIf { it > 0 }?.let { "$it min" },
+                    e.date?.let { java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(it)) },
+                    e.score?.let { "★ " + String.format(java.util.Locale.ROOT, "%.1f", it) },
+                ).joinToString("  ·  ").ifBlank { null }
                 if (status != null) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(status.label, color = if (status is dev.asfakul.yumeiro.online.EpisodeStatus.InProgress) TextSecondary else SpotifyGreen, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("online_episode_status"))
                     if (runtime != null) Text("  ·  $runtime", color = TextTertiary, fontSize = 11.sp)
@@ -428,25 +424,74 @@ private fun EpisodeRow(e: OnlineEpisode, d: OnlineDetail, stills: Map<String, St
     }
 }
 
+/**
+ * R28-47 (owner: "the page and the stream details aren't in sync"): the hero is laid out exactly as on the loaded
+ * page, from the card that was tapped (poster, backdrop, name, type, year, score), so nothing moves when the
+ * details arrive; only the parts the card can't know (buttons, plot, episodes) wait as placeholders.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DetailSkeleton(preview: OnlineItem?, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().testTag("online_detail_loading")) {
-        Box(Modifier.fillMaxWidth().height(260.dp)) {
-            if (preview?.posterUrl != null) {
-                PosterImage(preview.posterUrl, preview.posterHeaders, Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.3f), DarkBackground))))
-            } else Box(Modifier.fillMaxSize().shimmer(yuRound(0)))
-            IconButton(onClick = onBack, modifier = Modifier.statusBarsPadding().padding(4.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.35f))) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White)
-            }
-            Text(preview?.name.orEmpty(), color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 2,
-                modifier = Modifier.align(Alignment.BottomStart).padding(16.dp))
-        }
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        DetailHero(
+            name = preview?.name.orEmpty(), api = preview?.api.orEmpty(), poster = preview?.posterUrl, background = preview?.posterUrl,
+            headers = preview?.posterHeaders.orEmpty(), logo = null, onBack = onBack,
+            pills = {
+                preview?.type?.let { Pill(dev.asfakul.yumeiro.online.OnlineRepository.typeLabel(it)) }
+                preview?.year?.let { Pill("$it", TextSecondary) }
+                preview?.quality?.let { Pill(it, TextSecondary) }
+                preview?.score?.takeIf { it > 0 }?.let { Pill("★ " + String.format(java.util.Locale.ROOT, "%.1f", it), TextSecondary) }
+            },
+        ) {}
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SkeletonBlock(null, 50.dp, shape = yuRound(24))
             SkeletonBlock(null, 12.dp); SkeletonBlock(null, 12.dp); SkeletonBlock(220.dp, 12.dp)
             Spacer(Modifier.height(8.dp))
-            repeat(4) { SkeletonBlock(null, 64.dp, shape = yuRound(16)) }
+            SkeletonBlock(null, 96.dp, shape = yuRound(16))
+            repeat(3) { SkeletonBlock(null, 64.dp, shape = yuRound(16)) }
+        }
+    }
+}
+
+/** The top of a title page — backdrop, poster, name and pills — shared by the loading and the loaded page. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DetailHero(
+    name: String, api: String, poster: String?, background: String?, headers: Map<String, String>, logo: String?, onBack: () -> Unit,
+    pills: @Composable () -> Unit, extra: @Composable () -> Unit,
+) {
+    Box(Modifier.fillMaxWidth().testTag("online_detail_hero")) {
+        Box(Modifier.fillMaxWidth().height(260.dp)) {
+            if (background != null) PosterImage(background, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(0)))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, DarkBackground))))
+        }
+        Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.35f)).testTag("subpage_back")) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White)
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.clip(yuRound(14)).background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                dev.asfakul.yumeiro.ui.components.YumeiroMark(light = true)
+                Text(api, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 170.dp), verticalAlignment = Alignment.Bottom) {
+            Box(Modifier.width(110.dp).aspectRatio(2f / 3f).clip(yuRound(14)).testTag("online_detail_poster")) {
+                if (poster != null) PosterImage(poster, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(14)))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f).padding(bottom = 4.dp)) {
+                if (logo != null) coil.compose.AsyncImage(
+                    model = logo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.CenterStart,
+                    modifier = Modifier.fillMaxWidth().height(44.dp).padding(bottom = 4.dp).testTag("online_detail_logo"),
+                )
+                if (name.isNotEmpty()) Text(name, color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 25.sp, modifier = Modifier.testTag("online_detail_title"))
+                else SkeletonBlock(180.dp, 22.dp)
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { pills() }
+                extra()
+                if (api.isNotEmpty()) Text(api, color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            }
         }
     }
 }

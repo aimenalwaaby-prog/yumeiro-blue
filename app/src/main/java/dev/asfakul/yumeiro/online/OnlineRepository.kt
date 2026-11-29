@@ -89,6 +89,9 @@ data class OnlineEpisode(
     val posterUrl: String?,
     val description: String?,
     val runtimeMin: Int?,
+    /** R28-47: air date (epoch ms) and the episode's own score out of 10, when the extension sends them. */
+    val date: Long? = null,
+    val score: Double? = null,
 ) {
     val label: String get() = buildString {
         if (episode != null) append("E").append(episode)
@@ -130,6 +133,13 @@ data class OnlineDetail(
     /** META-1: cast and trailer addresses the extension gave (CloudStream `actors` / `trailers`). */
     val cast: List<OnlineCast> = emptyList(),
     val trailers: List<String> = emptyList(),
+    /** R28-47: everything else a CloudStream answer carries, so the page can show all of it. */
+    val status: String? = null,
+    val nextAiring: OnlineNextAiring? = null,
+    val comingSoon: Boolean = false,
+    val altTitles: List<String> = emptyList(),
+    val logoUrl: String? = null,
+    val syncIds: Map<String, String> = emptyMap(),
 ) {
     val versions: List<String> get() = episodes.keys.toList()
     fun seasons(version: String): List<OnlineSeason> =
@@ -139,7 +149,10 @@ data class OnlineDetail(
 }
 
 /** META-1: one cast member: name, character (or role) and photo when the extension has them. */
-data class OnlineCast(val name: String, val role: String? = null, val image: String? = null)
+data class OnlineCast(val name: String, val role: String? = null, val image: String? = null, val voiceActor: String? = null, val voiceImage: String? = null)
+
+/** R28-47: the next episode the source knows of (CloudStream `nextAiring`). [unixTime] is in seconds. */
+data class OnlineNextAiring(val episode: Int, val season: Int?, val unixTime: Long)
 
 data class OnlineLink(
     val name: String,
@@ -634,12 +647,12 @@ object OnlineRepository {
         return OnlineDetail(
             api = api.name, url = r.url, name = r.name, kind = kind, type = typeLabel(r.type),
             posterUrl = r.posterUrl, backgroundUrl = r.backgroundPosterUrl, posterHeaders = r.posterHeaders.orEmpty(),
-            plot = r.plot?.let { cleanHtml(it) }, year = r.year, tags = r.tags.orEmpty().filter { it.isNotBlank() }.distinct().take(12),
+            plot = r.plot?.let { cleanHtml(it) }, year = r.year, tags = r.tags.orEmpty().filter { it.isNotBlank() }.distinct().take(MAX_TAGS),
             durationMin = r.duration?.takeIf { it > 0 }, score = runCatching { r.score?.toDouble(10) }.getOrNull(),
             contentRating = r.contentRating, playData = playData,
             episodes = episodes.mapValues { (_, l) -> l.sortedWith(compareBy({ it.season ?: 0 }, { it.episode ?: Int.MAX_VALUE })) },
             seasonNames = seasonNames,
-            recommendations = r.recommendations.orEmpty().mapNotNull { it.toItem(api.name, feed = true) }.distinctBy { it.url }.take(24),
+            recommendations = r.recommendations.orEmpty().mapNotNull { it.toItem(api.name, feed = true) }.distinctBy { it.url }.take(MAX_RECS),
             unsupportedReason = unsupported,
             malId = runCatching { with(LoadResponse) { r.getMalId() }?.toIntOrNull() }.getOrNull(),
             aniListId = runCatching { with(LoadResponse) { r.getAniListId() }?.toIntOrNull() }.getOrNull(),
@@ -647,12 +660,42 @@ object OnlineRepository {
             tmdbId = runCatching { with(LoadResponse) { r.getTMDbId() }?.toIntOrNull() }.getOrNull(),
             cast = runCatching {
                 r.actors.orEmpty().mapNotNull { a ->
-                    a.actor.name.trim().takeIf { it.isNotEmpty() }?.let { OnlineCast(it, a.roleString?.trim()?.ifBlank { null }, a.actor.image?.takeIf { u -> u.startsWith("http") }) }
-                }.distinctBy { it.name }.take(30)
+                    a.actor.name.trim().takeIf { it.isNotEmpty() }?.let {
+                        OnlineCast(
+                            it, a.roleString?.trim()?.ifBlank { null } ?: a.role?.let { role -> roleLabel(role.name) },
+                            a.actor.image?.takeIf { u -> u.startsWith("http") },
+                            voiceActor = a.voiceActor?.name?.trim()?.ifBlank { null },
+                            voiceImage = a.voiceActor?.image?.takeIf { u -> u.startsWith("http") },
+                        )
+                    }
+                }.distinctBy { it.name + "|" + it.role }.take(MAX_CAST)
             }.getOrDefault(emptyList()),
-            trailers = runCatching { r.trailers.map { it.extractorUrl.trim() }.filter { it.startsWith("http") }.distinct().take(6) }.getOrDefault(emptyList()),
+            trailers = runCatching { r.trailers.map { it.extractorUrl.trim() }.filter { it.startsWith("http") }.distinct().take(MAX_TRAILERS) }.getOrDefault(emptyList()),
+            status = runCatching { (r as? EpisodeResponse)?.showStatus?.name }.getOrNull(),
+            nextAiring = runCatching { (r as? EpisodeResponse)?.nextAiring?.takeIf { it.unixTime > 0 }?.let { OnlineNextAiring(it.episode, it.season, it.unixTime) } }.getOrNull(),
+            comingSoon = runCatching { r.comingSoon }.getOrDefault(false),
+            altTitles = runCatching { altTitles(r) }.getOrDefault(emptyList()),
+            logoUrl = runCatching { r.logoUrl?.takeIf { it.startsWith("http") } }.getOrNull(),
+            syncIds = runCatching { r.syncData.filter { (k, v) -> k.isNotBlank() && v.isNotBlank() && v.length <= 200 }.toMap() }.getOrDefault(emptyMap()),
         )
     }
+
+    /** R28-47 caps: wide enough for the richest extensions (Hikari-class pages), still bounded. */
+    internal const val MAX_TAGS = 48
+    internal const val MAX_RECS = 72
+    internal const val MAX_CAST = 96
+    internal const val MAX_TRAILERS = 16
+
+    /** Other names of the title (English, Japanese, synonyms), without the main name and repeats. */
+    internal fun altTitles(r: LoadResponse): List<String> {
+        val a = r as? AnimeLoadResponse ?: return emptyList()
+        val main = r.name.trim().lowercase()
+        return (listOfNotNull(a.engName, a.japName) + a.synonyms.orEmpty())
+            .map { it.trim() }.filter { it.isNotEmpty() && it.length <= 200 }
+            .distinctBy { it.lowercase() }.filter { it.lowercase() != main }.take(12)
+    }
+
+    private fun roleLabel(n: String) = when (n) { "Main" -> "Main"; "Supporting" -> "Supporting"; "Background" -> "Background"; else -> n }
 
     private fun versionLabel(s: DubStatus) = when (s) { DubStatus.Subbed -> "Sub"; DubStatus.Dubbed -> "Dub"; else -> "Original" }
 
@@ -772,6 +815,8 @@ object OnlineRepository {
     private fun com.lagradost.cloudstream3.Episode.toEpisode() = OnlineEpisode(
         data = data, name = name?.trim(), season = season, episode = episode, posterUrl = posterUrl,
         description = description?.let { cleanHtml(it) }, runtimeMin = runTime,
+        date = date?.takeIf { it > 0 }?.let { if (it < 100_000_000_000L) it * 1000 else it },
+        score = runCatching { score?.toDouble(10) }.getOrNull()?.takeIf { it > 0 },
     )
 
     fun typeLabel(t: TvType?): String = when (t) {

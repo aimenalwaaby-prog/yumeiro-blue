@@ -45,6 +45,12 @@ import java.util.Locale
 object TitleFacts {
     @Serializable data class Person(val name: String, val role: String? = null, val image: String? = null)
     @Serializable data class Trailer(val name: String, val url: String)
+    /**
+     * R28-47 (owner: "add production house details if they exist"): a production company, animation studio or
+     * TV network, with its logo when TMDB has one. Hikari's idea (a Production row of studio and network plates
+     * above the cast) re-made here; sources: TMDB through Yumeiro Cloud, AniList studios, Wikidata, Simkl.
+     */
+    @Serializable data class Studio(val name: String, val logo: String? = null, val network: Boolean = false, val main: Boolean = true)
     /** F8 (Group O): a score exactly as a provider gives it (out of [max]) with its vote count when it has one. */
     @Serializable data class Rating(val source: String, val value: Double, val max: Int = 10, val votes: Long? = null)
 
@@ -64,6 +70,10 @@ object TitleFacts {
         val trailers: List<Trailer> = emptyList(),
         /** F8: other providers' own scores (Simkl's community score, MyAnimeList for anime); IMDb stays in [rating]. */
         val ratings: List<Rating> = emptyList(),
+        /** R28-47: companies with logos (TMDB, AniList); [companies] keeps the plain names (Wikidata). */
+        val studios: List<Studio> = emptyList(),
+        /** R28-47: TMDB id Cinemeta gives (`moviedb_id`), so companies can be read for titles the extension gave none for. */
+        val tmdbId: Int? = null,
     ) {
         /** [this] first, [other] for anything [this] lacks. */
         fun or(other: Facts) = Facts(
@@ -74,6 +84,7 @@ object TitleFacts {
             directors.ifEmpty { other.directors }, writers.ifEmpty { other.writers }, companies.ifEmpty { other.companies },
             network ?: other.network, cast.ifEmpty { other.cast }, trailers.ifEmpty { other.trailers },
             (ratings + other.ratings).distinctBy { it.source },
+            mergeStudios(studios, other.studios), tmdbId ?: other.tmdbId,
         )
         val isEmpty get() = this == Facts()
     }
@@ -83,28 +94,128 @@ object TitleFacts {
     private const val CACHE_MS = 7L * 24 * 60 * 60 * 1000
     private val UA = "Yumeiro/" + BuildConfig.VERSION_NAME + " (https://yumeiro.click; title facts)"
 
+    /** Same studio from two sources ("Toho Co., Ltd." / "TOHO") is one plate; the first keeps its place, logos fill in. */
+    fun mergeStudios(a: List<Studio>, b: List<Studio>): List<Studio> {
+        val out = LinkedHashMap<String, Studio>()
+        for (s in a + b) {
+            val k = (if (s.network) "n|" else "c|") + (studioKey(s.name).takeIf { it.isNotEmpty() } ?: continue)
+            val have = out[k]
+            out[k] = if (have == null) s else have.copy(logo = have.logo ?: s.logo, main = have.main || s.main)
+        }
+        return out.values.toList()
+    }
+
+    /** Lower case, accents and company suffixes (Co., Ltd., Inc., Studio(s), Pictures …) removed. */
+    internal fun studioKey(name: String): String {
+        var n = norm(name)
+        for (w in SUFFIXES) n = n.removeSuffix(" $w")
+        return n.trim()
+    }
+    private val SUFFIXES = listOf("ltd", "co ltd", "inc", "llc", "corp", "corporation", "co", "company", "gmbh", "sa", "pvt ltd", "private limited", "limited", "plc")
+
+    /**
+     * Everything the Production row shows: [Facts.studios] first (they have logos), then Wikidata's names, then the
+     * network. Main studios before others.
+     */
+    fun production(f: Facts): List<Studio> = mergeStudios(
+        f.studios.sortedBy { if (it.main) 0 else 1 },
+        f.companies.map { Studio(it) } + listOfNotNull(f.network?.let { Studio(it, network = true) }),
+    ).take(24)
+
     /** What the extension itself gave. */
     fun fromDetail(d: OnlineDetail) = Facts(
         runtimeMin = d.durationMin,
-        cast = d.cast.map { Person(it.name, it.role, it.image) },
+        cast = d.cast.map { Person(it.name, listOfNotNull(it.role, it.voiceActor?.let { v -> tr(R.string.dt_voice, "Voice: %1\$s", v) }).joinToString(" · ").ifBlank { null }, it.image ?: it.voiceImage) },
         trailers = d.trailers.mapIndexed { i, u -> Trailer(if (d.trailers.size == 1) "Trailer" else "Trailer ${i + 1}", u) },
     )
 
-    /** Extension facts plus, with an IMDb id, the free sources above. Never throws; off the main thread. */
+    /** Extension facts plus, with an IMDb id, the free sources above; companies from TMDB / AniList. Never throws; off the main thread. */
     suspend fun load(context: Context, d: OnlineDetail): Facts = withContext(Dispatchers.IO) {
         val own = fromDetail(d)
-        // H-11 (owner item 11): many extensions give no IMDb id, so the page had no rating, cast or trailers.
-        // The id is then looked up by title and year on Cinemeta's public search (exact title only).
-        val imdb = d.imdbId?.takeIf { IMDB.matches(it) }
-            ?: (if (d.kind == OnlineKind.MOVIE || d.kind == OnlineKind.SERIES || d.kind == OnlineKind.ANIME) findImdb(NetworkClient.get(context), d.name, d.year, d.kind == OnlineKind.MOVIE) else null)
-            ?: return@withContext own
-        val cached = dev.asfakul.yumeiro.cache.DataCache.read(CACHE_NS, imdb, CACHE_MS)
-            ?.let { runCatching { json.decodeFromString(Facts.serializer(), it) }.getOrNull() }
-        val remote = cached ?: fetch(NetworkClient.get(context), imdb, d.kind == OnlineKind.MOVIE).also { f ->
-            if (!f.isEmpty) dev.asfakul.yumeiro.cache.DataCache.write(CACHE_NS, imdb, json.encodeToString(Facts.serializer(), f))
+        val client = NetworkClient.get(context)
+        coroutineScope {
+            // R28-47: anime studios from AniList by the source's AniList / MAL id (no IMDb id needed).
+            val anime = async { if (d.aniListId != null || d.malId != null) runCatching { aniListStudios(d.aniListId, d.malId) }.getOrNull().orEmpty() else emptyList() }
+            // H-11 (owner item 11): many extensions give no IMDb id, so the page had no rating, cast or trailers.
+            // The id is then looked up by title and year on Cinemeta's public search (exact title only).
+            val imdb = d.imdbId?.takeIf { IMDB.matches(it) }
+                ?: (if (d.kind == OnlineKind.MOVIE || d.kind == OnlineKind.SERIES || d.kind == OnlineKind.ANIME) runCatching { findImdb(client, d.name, d.year, d.kind == OnlineKind.MOVIE) }.getOrNull() else null)
+            val remote = if (imdb == null) Facts() else {
+                val cached = dev.asfakul.yumeiro.cache.DataCache.read(CACHE_NS, imdb, CACHE_MS)
+                    ?.let { runCatching { json.decodeFromString(Facts.serializer(), it) }.getOrNull() }
+                cached ?: fetch(client, imdb, d.kind == OnlineKind.MOVIE).also { f ->
+                    if (!f.isEmpty) dev.asfakul.yumeiro.cache.DataCache.write(CACHE_NS, imdb, json.encodeToString(Facts.serializer(), f))
+                }
+            }
+            val ref = dev.asfakul.yumeiro.sources.hub.YumeiroCatalog.refOf(d.url)
+            val tmdb = d.tmdbId ?: ref?.id?.toInt() ?: remote.tmdbId
+            val tv = ref?.let { it.kind == "tv" } ?: (d.kind != OnlineKind.MOVIE)
+            val hub = if (tmdb != null) runCatching { hubStudios(tmdb, tv) }.getOrNull().orEmpty() else emptyList()
+            own.or(remote).let { it.copy(studios = mergeStudios(hub + anime.await(), it.studios)) }
         }
-        own.or(remote)
     }
+
+    // region R28-47 companies
+
+    private const val STUDIO_NS = "facts_studios"
+
+    /** Yumeiro Cloud hub GET of a path such as `/title?type=tv&id=1`, or null. Tests replace it. */
+    @Volatile internal var hubGet: suspend (String) -> String? = { path ->
+        val host = BuildConfig.CLOUD_HOST
+        if (host.isBlank()) null
+        else dev.asfakul.yumeiro.sources.classics.YumeiroClassicsProvider.httpGet("https://$host/v1/hub$path", timeoutSec = 8)
+    }
+
+    /** AniList GraphQL (query, variables) → `data`, or null. Tests replace it. */
+    @Volatile internal var aniList: suspend (String, org.json.JSONObject) -> org.json.JSONObject? = { q, v ->
+        withContext(Dispatchers.IO) { dev.asfakul.yumeiro.online.anime.AniList.graphqlOrThrow(NetworkClient.get(), q, v, null) }
+    }
+
+    /** TMDB production companies and networks (with logos) from the hub's title answer, cached 7 days. */
+    internal suspend fun hubStudios(tmdb: Int, tv: Boolean): List<Studio> {
+        val key = "tm${if (tv) "t" else "m"}$tmdb"
+        val text = dev.asfakul.yumeiro.cache.DataCache.read(STUDIO_NS, key, CACHE_MS)
+            ?: hubGet("/title?type=${if (tv) "tv" else "movie"}&id=$tmdb")?.also { body ->
+                if (parseHubStudios(body).isNotEmpty()) dev.asfakul.yumeiro.cache.DataCache.write(STUDIO_NS, key, body)
+            }
+            ?: return emptyList()
+        return parseHubStudios(text)
+    }
+
+    /** `{"companies":[{"name":"A24","logo":"https://…","net":true}]}` → studios (pure). */
+    fun parseHubStudios(text: String): List<Studio> {
+        val a = root(text)?.get("companies") as? JsonArray ?: return emptyList()
+        return a.mapNotNull { el ->
+            val o = el as? JsonObject ?: return@mapNotNull null
+            val n = o.s("name") ?: return@mapNotNull null
+            Studio(n, o.s("logo")?.takeIf { it.startsWith("https://") }, network = o.s("net") == "true")
+        }.let { mergeStudios(it, emptyList()) }.take(24)
+    }
+
+    private const val AL_STUDIOS = "query(\$id:Int,\$mal:Int){Media(id:\$id,idMal:\$mal,type:ANIME){studios{edges{isMain node{name isAnimationStudio}}}}}"
+
+    /** AniList studios of an anime: animation studios marked main first, then producers (cached 7 days). */
+    internal suspend fun aniListStudios(aniListId: Int?, malId: Int?): List<Studio> {
+        val key = aniListId?.let { "al$it" } ?: malId?.let { "mal$it" } ?: return emptyList()
+        val text = dev.asfakul.yumeiro.cache.DataCache.read(STUDIO_NS, key, CACHE_MS) ?: run {
+            val v = org.json.JSONObject().apply { if (aniListId != null) put("id", aniListId) else put("mal", malId) }
+            aniList(AL_STUDIOS, v)?.toString()?.also { if (parseAniListStudios(it).isNotEmpty()) dev.asfakul.yumeiro.cache.DataCache.write(STUDIO_NS, key, it) }
+        } ?: return emptyList()
+        return parseAniListStudios(text)
+    }
+
+    /** AniList `data` → studios (pure). */
+    fun parseAniListStudios(text: String): List<Studio> {
+        val edges = ((((root(text)?.get("Media") as? JsonObject)?.get("studios") as? JsonObject)?.get("edges")) as? JsonArray) ?: return emptyList()
+        return edges.mapNotNull { el ->
+            val o = el as? JsonObject ?: return@mapNotNull null
+            val node = o["node"] as? JsonObject ?: return@mapNotNull null
+            val n = node.s("name") ?: return@mapNotNull null
+            Studio(n, null, network = false, main = o.s("isMain") == "true" || node.s("isAnimationStudio") == "true")
+        }.sortedBy { if (it.main) 0 else 1 }.let { mergeStudios(it, emptyList()) }.take(16)
+    }
+
+    // endregion
 
     internal suspend fun fetch(client: OkHttpClient, imdb: String, movie: Boolean): Facts = coroutineScope {
         val cine = async { get(client, "https://v3-cinemeta.strem.io/meta/${if (movie) "movie" else "series"}/$imdb.json")?.let(::parseCinemeta) }
@@ -221,8 +332,9 @@ object TitleFacts {
             countries = m.list("country"),
             directors = m.list("director"),
             writers = m.list("writer"),
-            cast = m.list("cast").take(20).map { Person(it) },
+            cast = m.list("cast").take(60).map { Person(it) },
             trailers = trailers.mapIndexed { i, id -> Trailer(if (trailers.size == 1) "Trailer" else "Trailer ${i + 1}", "https://www.youtube.com/watch?v=$id") },
+            tmdbId = m.s("moviedb_id")?.toIntOrNull()?.takeIf { it > 0 },
         )
     }
 
