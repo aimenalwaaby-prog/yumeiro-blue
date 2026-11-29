@@ -26,6 +26,7 @@
     <string name="cancel_download">ダウンロードをキャンセル</string>
     <string name="youll_get_a_notification_when_its">インストール準備が完了すると通知されます。</string>
     <string name="yumeiro_v_has_been_downloaded_and">Yumeiro v%1$s のダウンロードと検証が完了しました。</string>
+    <string name="android_will_ask_you_to_allow">AndroidからYumeiroによるアップデートのインストール許可を求められます。これは初回のみ必要です。</string>
     <string name="later">後で</string>
     <string name="update_didnt_finish">アップデートを完了できませんでした</string>
     <string name="close">閉じる</string>
@@ -292,6 +293,7 @@
     <string name="keep_the_files_own_colours">ファイル固有の色を維持</string>
     <string name="colours_and_positions_written_inside_srt">SRT、VTT、またはTTMLファイル内に記述された色と位置。ASS/SSAファイルは常に独自の見た目を維持します</string>
     <string name="reset_to_default">デフォルトに戻す</string>
+    <string name="subtitles_look_like_this">字幕はこのようになります</string>
     <string name="hidden_folder_s">%1$s個の隠しフォルダ</string>
     <string name="back_to_folders">フォルダに戻る</string>
     <string name="sort_videos">動画の並び替え</string>
@@ -390,6 +392,7 @@
     <string name="import_vault_files">保管庫ファイルをインポート</string>
     <string name="share_the_vault_file">保管庫ファイルを共有</string>
     <string name="more_for">%1$s のその他のアイテム</string>
+    <string name="play_a_song_or_a_video">音楽や動画を再生すると、ここにアクティビティが表示されます。</string>
     <string name="with_activity">アクティビティあり (%1$s)</string>
     <string name="statistics_stay_on_this_device_are">統計データはこの端末に保存され、シークレットモード中はカウントされず、ライブラリのバックアップに含まれます。</string>
     <string name="clear_statistics">統計をクリア</string>
@@ -861,6 +864,7 @@
     <string name="bs_checking">ソースを確認中… %1$d / %2$d</string>
     <string name="bs_found">AniListから %1$d 件のタイトルが見つかりました。ソースとの一致結果は各タイトルの下に表示されます</string>
     <string name="bs_no_sources">AniListから %1$d 件のタイトルが見つかりました。ソースから見つけるには、拡張機能をインストールするか有効にしてください。</string>
+    <string name="bs_episodes">%1$dエピソード</string>
     <string name="bs_search_sources">ソースを検索</string>
     <string name="bs_own_genres">ソース独自のジャンルによる検出</string>
     <string name="bs9_more">もっと見る</string>
@@ -987,6 +991,7 @@
     <string name="hx_by_source">これらのソースのみ</string>
     <string name="hx_by_type">これらのタイプのみ</string>
     <string name="hx_any">すべて</string>
+    <string name="hx_confirm_selected">履歴から %1$d 件のタイトルを削除しますか？</string>
     <string name="hx_confirm_selected_body">再生位置も削除されます。直後なら元に戻すことができます。</string>
     <string name="drc_saved_summary">マイプリセット · %1$s</string>
     <string name="drc_knee">ニー</string>
@@ -1397,9 +1402,11 @@
     <string name="nuvio_scrapers_repository">Nuvio スクレイパーリポジトリ</string>
     <string name="vega_providers_repository">Vega プロバイダーリポジトリ</string>
     <string name="couldnt_open_that_link">「リンクを開けませんでした: 」</string>
+    <string name="yumeiro_couldnt_find_an_extension_repository">Yumeiroでは、そのリンクから拡張機能、リポジトリ、アドオン、またはサーバーが見つかりませんでした</string>
     <string name="javascript_repository_added_sources">JavaScript リポジトリを追加しました（%1$s個のソース）</string>
     <string name="this_source_took_too_long_and">ソースの応答時間が長すぎたため、処理を停止しました</string>
     <string name="s_firewall_refused_yumeiros_request_so">%1$sのファイアウォールが Yumeiroからのリクエストを拒否したため、ノベルを取得できませんでした。後ほど別のネットワークで再試行するか、別のソースを選択してください。</string>
+    <string name="sent_yumeiro_to_another_site_instead">%1$s はノベルの代わりに別のサイト（%2$s）へ Yumeiro を遷移させました。サイトが移動または閉鎖された可能性があります。後で再試行するか、別のソースを選択してください。</string>
     <string name="cloudflare_check_just_a_moment">%1$s: Cloudflare による確認（少々お待ちください）</string>
     <string name="asks_for_a_quick_check_that">%1$s で人間かどうかの簡単な確認が必要です。%2$s を開き、ページ上で確認を完了すると、Yumeiro が自動的に再読み込みします。</string>
     <string name="yumeiro_classics">Yumeiro クラシック</string>
@@ -1652,6 +1659,7 @@
     <string name="added_it_searches_and_opens_like">%1$sを追加しました。他のソースと同様に検索およびオープンできます</string>
     <string name="couldnt_add_that_clone">そのクローンを追加できませんでした</string>
     <string name="website_address">ウェブサイトのアドレス</string>
+    <string name="turn_off_auto_update">自動アップデートをオフにする</string>
     <string name="turn_on_auto_update">自動アップデートをオン</string>
     <string name="off">オフ</string>
     <string name="error">エラー</string>
@@ -1769,6 +1777,7 @@
     <string name="not_checked">未確認</string>
     <string name="home_servers">ホームサーバー</string>
     <string name="script_repos">スクリプトリポジトリ</string>
+    <string name="cloudstream_extensions_for_movies_series_anime">• CloudStream: 映画、シリーズ、アニメ、ライブTV用の拡張機能\n</string>
     <string name="to_check">%1$sを確認</string>
     <string name="not_set_up">未設定</string>
     <string name="add_ons_and_scripts">アドオンとスクリプト</string>
@@ -1975,6 +1984,7 @@
     <string name="restarted_from_beginning">最初から再開しました</string>
     <string name="the_quality_this_stream_has">このストリームの画質</string>
     <string name="this_source_sends_one_quality_yumeiro">このソースは1つの画質のみ送信します。YumeiroがGPUで他の画質をレンダリングします。</string>
+    <string name="quality_options_appear_when_the_first">画質オプションは最初のフレームが表示されると利用可能になります。</string>
     <string name="another_stream_of_this_video">この動画の別のストリーム</string>
     <string name="anime4k_waits_until_the_phone_cools">端末が冷えるまでAnime4Kを待機します</string>
     <string name="selected_subtitle_track">選択した字幕トラック</string>
@@ -2048,6 +2058,7 @@
     <string name="results">結果 · 検索</string>
     <string name="no_results_for_2">「%1$s」のresultsはありません。</string>
     <string name="watch_again">もう一度見る</string>
+    <string name="play_a_few_things_and_this">いくつかの作品を再生すると、このページにお好みが学習されます</string>
     <string name="picked_from_what_you_play_your">あなたの再生履歴、トピック、今日のミックスから選択</string>
     <string name="listen_again">もう一度聴く</string>
     <string name="remove_topic">トピックを削除</string>
@@ -2212,6 +2223,7 @@
     <string name="type_a_little_more">もう少し入力してください</string>
     <string name="no_songs_found">曲が見つかりませんでした</string>
     <string name="finding_online_picks">オンラインのおすすめを検索中…</string>
+    <string name="add_songs_to_this_phone_or">このスマホに曲を追加するか、YouTube Musicで音楽を再生してください。</string>
     <string name="connect_to_the_internet_for_online">オンラインのおすすめを表示するにはインターネットに接続するか、このスマートフォンに曲を追加してください。</string>
     <string name="device_music">デバイスの音楽</string>
     <string name="online_music">オンラインの音楽</string>
@@ -2293,6 +2305,7 @@
     <string name="filter_playlists">プレイリストを絞り込み</string>
     <string name="search_playlists_countries_repos">プレイリスト、国、リポジトリを検索</string>
     <string name="no_playlists_found">プレイリストが見つかりません</string>
+    <string name="nothing_in_this_section_yet">このセクションにはまだ何もありません</string>
     <string name="playlists_are_collected_from_public_github">「プレイリストは公開GitHubリポジトリから収集され、3日ごとに修復・確認されています。」</string>
     <string name="responding_is_measured_from_githubs_servers">「「応答速度」はGitHubのサーバーから測定されているため、地域制限のあるリスト（BDIXなど）は該当国でのみ動作する場合があります。」</string>
     <string name="yumeiro_does_not_host_or_bypass">Yumeiroは、いかなるストリームのホスティングや保護のバイパスも行いません。</string>
@@ -2703,6 +2716,7 @@
     <string name="sharpens_and_darkens_line_art_on">GPUで線画をシャープにし、濃くします。クリーンな1080pアニメソースに最適です。次の動画から適用されます</string>
     <string name="anime4k_engine">Anime4Kエンジン</string>
     <string name="anime4k_gpu_tier">Anime4K GPUティア</string>
+    <string name="anime4k_preset">Anime4Kプリセット</string>
     <string name="anime4k_style">Anime4Kスタイル</string>
     <string name="default_player">デフォルトのプレーヤー</string>
     <string name="other_player_app">外部プレーヤーアプリ</string>
@@ -2903,6 +2917,7 @@
     <string name="adult_extensions_and_titles_for_the">使用中のプロフィール向けの成人向け拡張機能およびタイトル。デフォルトではオフです。</string>
     <string name="keep_18_activity_private">18禁のアクティビティを非公開にする</string>
     <string name="skip_intro_outro">イントロとアウトロをスキップ</string>
+    <string name="community_times_aniskip_for_anime_introdb">コミュニティのタイミング：アニメはAniSkip、番組と映画はIntroDB</string>
     <string name="skip_automatically">自動的にスキップ</string>
     <string name="jump_past_intros_and_outros_without">確認なしでイントロとアウトロをジャンプしてスキップ</string>
     <string name="subtitle_search_language">字幕検索言語</string>
@@ -3002,6 +3017,7 @@
     <string name="manga_comics">マンガとコミック</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Mihon、Aniyomi、およびJavaScriptソースから読む</string>
     <string name="your_photo">あなたの写真</string>
+    <string name="a_picture_of_yours_softly_blurred">あなた写る写真、柔らかくぼかして</string>
     <string name="this_pictures_format_isnt_supported_here_2">この画像の形式はここではサポートされていません</string>
     <string name="try_a_jpeg_or_png">JPEGまたはPNGをお試しください。</string>
     <string name="tsuki_gold">Tsukiゴールド</string>
@@ -3457,8 +3473,10 @@
     <string name="search_models">%1$s モデルを検索</string>
     <string name="subdl_daily_limit_reached_try_again">SubDLの1日の制限に達しました。後で再試行してください</string>
     <string name="couldnt_reach_subdl_check_the_connection">SubDLに接続できませんでした。接続を確認してください</string>
+    <string name="subdl_sent_an_answer_yumeiro_cant">SubDLから受け取ったデータをYumeiroで読み込めません</string>
     <string name="subdl_account">SubDLアカウント</string>
     <string name="yumeiro_ai">Yumeiro AI</string>
+    <string name="translation_needs_a_language_pack_or">翻訳には言語パックまたは Yumeiro AI が必要です</string>
     <string name="on_tv_subtitles_are_translated_by">テレビでは、字幕はYumeiro AIによって翻訳されます。設定 → Yumeiro AIで無料のキーを追加してください</string>
     <string name="finding_an_english_subtitle">英語の字幕を検索中</string>
     <string name="the_ai_couldnt_translate_this">AIはこのテキストを翻訳できませんでした</string>
@@ -3628,8 +3646,10 @@
     <string name="what_yumeiro_ai_can_do">Yumeiro AIができること</string>
     <string name="tell_me_what_youre_in_the">/recom の後に気分を伝えてください。例: /recom yandere female lead manhwa</string>
     <string name="add_the_text_after_translate_for">/translate の後にテキストを追加します。例: /translate 仲間を守る</string>
+    <string name="your_instructions_style_and_glossary_are">\nあなたの指示、スタイル、および用語集は設定 → Yumeiro AI → パーソナライズにあります。</string>
     <string name="you_havent_written_any_instructions_yet">指示がまだ記述されていません。「設定」→「Yumeiro AI」→「パーソナライズ」で追加してください（例: 「日本語で回答して」）。</string>
     <string name="nothing_remembered_yet_try_remember_i">何も記憶されていません。例: /remember 私はバングラ語字幕で視聴します</string>
+    <string name="i_remember">覚えています：\n</string>
     <string name="incognito_is_on_so_i_wont">シークレットモードがオンのため、記憶しません。</string>
     <string name="got_it_ill_keep_that_in">了解しました。今後のチャットで考慮に入れます。（/forget で削除できます。）</string>
     <string name="that_note_is_too_short_to">メモが短すぎるため記憶できません。</string>
@@ -3673,6 +3693,7 @@
     <string name="reddit_try_again">再試行</string>
     <string name="reddit_more">その他の投稿</string>
     <string name="reddit_count">r/%2$sの投稿 %1$d件</string>
+    <string name="reddit_end">r/%1$sのこのビューには、これですべてです。</string>
     <string name="reddit_bad_name">r/anime のようにサブレディット名を入力してください</string>
     <string name="reddit_add">追加</string>
     <string name="reddit_set_direct">直接ファイルからクリップを再生</string>
@@ -4176,6 +4197,7 @@
     <string name="use_new_address">新しいアドレスを使用</string>
     <string name="this_list_is_empty_right_now">このリストは現在空です。</string>
     <string name="titles_you_watch_online_show_up">オンラインで視聴したタイトルがここに表示され、中断したところから再開できます。</string>
+    <string name="try_another_spelling_or_a_shorter">別のキーワードや短いタイトルで試してください。</string>
     <string name="album_artist">アルバムアーティスト</string>
     <string name="composer">作曲者</string>
     <string name="year">年</string>
@@ -4411,6 +4433,8 @@
     <string name="guide_mihon_link">または、「あなたのリポジトリ」の横にある「追加」をタップしてリンクを貼り付けてください: repo.json、index.min.json、index.pb、GitHub のリポジトリページ、raw リンク、または tachiyomi:// / mihon:// の「リポジトリを追加」ボタン（長押ししてコピー）。</string>
     <string name="guide_mangayomi_link">または、「あなたのリポジトリ」の横にある「追加」をタップしてリンクを貼り付けてください（通常 index.json で終わります）。mangayomi:// の「リポジトリを追加」リンクも使用できます。</string>
     <string name="guide_yt_cookie_copy">robots.txt リクエストをクリックします。「Request Headers」の下にある「cookie」を見つけ、その値を右クリックしてコピーします。これは長く、VISITOR_INFO1_LIVE= や SID= などで始まります。</string>
+    <string name="guide_zone_volume">音量\n上下にスワイプ</string>
+    <string name="about_engine_privacy">エンジン: AndroidX Media3 (ExoPlayer) · Jetpack Compose\nプライバシー: 広告なし、トラッキングなし、アナリティクスなし</string>
     <string name="push_no_schedule">%1$s 経由で接続されていますが、このサーバーはウェイクアップのスケジュールを設定できません。ntfy を使用してください（ntfy.sh または独自のサーバー）</string>
     <string name="lyrics_synced_prefix">"同期済み · "</string>
     <string name="nothing_on_device_matches_long">このデバイス上の「%1$s」に一致するものはありません。このボックスは曲や動画を検索します。オンラインで検索するには、「動画」または「Music」を開いて YouTube または Yumix を選択してください。</string>
@@ -4435,6 +4459,7 @@
     <string name="look_replaces_restore">Anime4K の復元パスの代わりに使用されるため、画質が二重にシャープになることはありません</string>
     <string name="pixel_size">ピクセルサイズ</string>
     <string name="look_px">%1$s px</string>
+    <string name="this_is_the_last_version_of">これは独立したYumeiro Betaアプリの最終バージョンです。Yumeiroをインストールして開き、「データを引き継ぐ」を選択してください。ベータ版のアップデートはそちらで継続されます。</string>
     <string name="get_yumeiro">Yumeiro を入手</string>
     <string name="beta_updates">ベータ版アップデート</string>
     <string name="you_get_stable_and_beta_versions">安定版とベータ版の両方を受信します。これをオフにすると、安定版のみを受信するようになります。</string>
