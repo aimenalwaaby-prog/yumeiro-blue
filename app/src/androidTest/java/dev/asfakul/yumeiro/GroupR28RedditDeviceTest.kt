@@ -67,6 +67,11 @@ class GroupR28RedditDeviceTest {
             tag.startsWith("reddit_post_") -> tag.removePrefix("reddit_post_")
             else -> null
         }
+        // The poll card too (run 46256264809, api33-lowram: "performMeasureAndLayout called during measure layout"
+        // while its semantics were polled during scrolling).
+        if (tag.startsWith("reddit_unsupported_")) tag.removePrefix("reddit_unsupported_").let { id ->
+            return id in RedditProbe.composed && id in RedditProbe.unsupported
+        }
         return if (row != null) row in RedditProbe.composed
         else rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
     }

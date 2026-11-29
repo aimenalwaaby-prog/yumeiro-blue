@@ -119,7 +119,10 @@ fun RedditScreen(onBack: () -> Unit) {
     // feed without reading its semantics from the test thread (Compose threw "multithreaded access" on api36).
     androidx.compose.runtime.LaunchedEffect(list) {
         androidx.compose.runtime.snapshotFlow { list.layoutInfo.visibleItemsInfo.map { it.key.toString() } to posts.size }
-            .collect { (keys, n) -> RedditProbe.composed = keys.toSet(); RedditProbe.count = n }
+            .collect { (keys, n) ->
+                RedditProbe.unsupported = posts.filter { it.media is Media.Unsupported }.map { it.id }.toSet()
+                RedditProbe.composed = keys.toSet(); RedditProbe.count = n
+            }
     }
     androidx.compose.runtime.DisposableEffect(list) {
         RedditProbe.list = list
@@ -429,6 +432,8 @@ private fun androidx.compose.foundation.layout.BoxScope.Badge(text: String) {
 object RedditProbe {
     @Volatile var composed: Set<String> = emptySet()
     @Volatile var count = 0
+    /** Listed posts shown as an "Open on Reddit" card (polls, galleries the app can't show). */
+    @Volatile var unsupported: Set<String> = emptySet()
     @Volatile internal var list: androidx.compose.foundation.lazy.LazyListState? = null
     /** Main thread only: jumps the feed to [index] on its next layout; false when it has no such row. */
     fun scrollTo(index: Int): Boolean {
