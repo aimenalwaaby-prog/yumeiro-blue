@@ -178,7 +178,7 @@ internal fun SourceFilterSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SourceChip(tr(R.string.nx_all_sources, "All sources"), names.size, source == null, "${t.tag}-source-all") { source = null }
-                groups.forEach { (g, n) -> SourceChip(g, n, source == g, "${t.tag}-source-$g") { source = if (source == g) null else g } }
+                groups.forEach { (g, n) -> SourceChip(if (g == OTHER_SOURCE) tr(R.string.other, "Other") else g, n, source == g, "${t.tag}-source-$g") { source = if (source == g) null else g } }
             }
             val pinnedShown = remember(shown, pins) { shown.count { it in pins } }
             val sectioned = onTogglePin != null && pinnedShown > 0
@@ -267,7 +267,7 @@ internal fun filterBySource(names: List<String>, group: (String) -> String?, sou
     else -> names.filter { group(it)?.trim() == source }
 }
 
-internal const val OTHER_SOURCE = tr(R.string.other, "Other")
+internal const val OTHER_SOURCE = "Other"
 
 /**
  * NBUG-15 (ADR-028): the words of [SourceFilterSheet], so Live TV reuses the same sheet for playlists.
