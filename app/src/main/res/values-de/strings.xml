@@ -990,6 +990,7 @@
     <string name="hx_by_source">Nur diese Quellen</string>
     <string name="hx_by_type">Nur diese Typen</string>
     <string name="hx_any">Beliebig</string>
+    <string name="hx_confirm_selected">%1$d Titel aus Verlauf löschen?</string>
     <string name="hx_confirm_selected_body">Ihre Wiedergabepunkte gehen ebenfalls verloren. Du kannst dies direkt danach rückgängig machen.</string>
     <string name="drc_saved_summary">Dein Preset · %1$s</string>
     <string name="drc_knee">Knie</string>
@@ -999,6 +1000,7 @@
     <string name="drc_name">Name</string>
     <string name="drc_default_name">Mein Sound %1$d</string>
     <string name="drc_name_needed">Gib ihm einen Namen</string>
+    <string name="drc_full">Du kannst maximal %1$d Vorlagen behalten. Lösche zuerst eine.</string>
     <string name="drc_replaces">Ein Preset mit diesem Namen wird ersetzt</string>
     <string name="nav_edit_on_bar">In der Leiste</string>
     <string name="nav_edit_on_bar_hint">Ziehe einen Griff oder verwende die Pfeile, um die Reihenfolge zu ändern. Startseite bleibt an erster Stelle.</string>
@@ -1109,6 +1111,7 @@
     <string name="ai_find_model">Modell finden</string>
     <string name="ai_test_connection">Verbindung testen</string>
     <string name="ai_remove_profile">KI von diesem Profil entfernen</string>
+    <string name="ai_what_needs">• Assistent: Benötigt einen Schlüssel.\n• Untertitelübersetzung: Funktioniert auf Smartphones ohne Schlüssel (Geräteübersetzer); KI wird verwendet, wenn sie ausgewählt wurde oder auf dem Fernseher.\n• Für dich, Nach Handlung ähnlich, das Erklärungs-Infoblatt und Kein Interesse: Benötigen niemals KI.\nWas gesendet wird: Ihre Frage, die Geschmackszusammenfassung dieses Profils für diese Art von Medien (Titel und Tags, sonst nichts) und die von Yumeiro gefundenen Fakten. Reddit und X können nicht durchsucht werden (keine kostenlose API).</string>
     <string name="st_title">Untertitel übersetzen</string>
     <string name="st_device">Verwendet die englischen Untertitel dieser Folge. Übersetzung auf diesem Handy (das Sprachpaket wird einmalig heruntergeladen).</string>
     <string name="st_ai">Verwendet die englischen Untertitel dieser Folge. Übersetzt von deinem Yumeiro-KI-Anbieter; die Zeilen werden dorthin gesendet.</string>
@@ -1513,6 +1516,13 @@
     <string name="official_release">Offizielle Version</string>
     <string name="that_profile_no_longer_exists">Dieses Profil existiert nicht mehr.</string>
     <string name="thats_a_video_pick_a_photo">Das ist ein Video. Wähle stattdessen ein Foto.</string>
+    <string name="that_picture_is_over_60_mb">Dieses Bild ist über 60 MB groß. Wähle ein kleineres aus.</string>
+    <string name="this_pictures_format_isnt_supported_here">Dieses Bildformat wird hier nicht unterstützt. Probiere JPEG oder PNG.</string>
+    <string name="that_picture_is_too_small_use">Das Bild ist zu klein. Verwende eines mit mindestens 64 × 64 px.</string>
+    <string name="yumeiro_couldnt_read_that_picture_if">Yumeiro konnte dieses Bild nicht lesen. Wenn es sich nur in der Cloud befindet, lade es bitte zuerst auf das Gerät herunter.</string>
+    <string name="that_picture_is_too_large_to">Dieses Bild ist zu groß, um es auf diesem Gerät zu öffnen. Wähle ein kleineres aus.</string>
+    <string name="that_picture_couldnt_be_opened_the">Dieses Bild konnte nicht geöffnet werden: Die Datei ist beschädigt oder unvollständig. Versuche es mit einer anderen Kopie.</string>
+    <string name="that_picture_couldnt_be_opened_try">Das Bild konnte nicht geöffnet werden. Verwende ein JPEG oder PNG.</string>
     <string name="youtube_music">YouTube Music</string>
     <string name="songs_albums_and_artists_online">Songs, Alben und Künstler online</string>
     <string name="yt_music">YT Music</string>
@@ -1540,6 +1550,7 @@
     <string name="on_applied_to_everything_you_play">Ein · wird auf alles angewendet, was du abspielst</string>
     <string name="off_you_hear_the_original_sound">Aus · du hörst den Originalsound</string>
     <string name="bands_appear_once_a_song_starts">Bänder erscheinen, sobald ein Song abgespielt wird.</string>
+    <string name="this_phones_audio_driver_doesnt_offer">Der Audiotreiber dieses Geräts bietet keine Equalizer-Bänder. Voreinstellungen und Verbesserungen funktionieren weiterhin, sofern verfügbar.</string>
     <string name="bass_boost">Bassverstärkung</string>
     <string name="more_low_end_punch">Mehr Druck im Tieftonbereich</string>
     <string name="not_available_on_this_phone">Auf diesem Telefon nicht verfügbar</string>
@@ -1769,6 +1780,7 @@
     <string name="not_checked">Nicht überprüft</string>
     <string name="home_servers">Heim-Server</string>
     <string name="script_repos">Skript-Repos</string>
+    <string name="yumeiro_plays_from_many_kinds_of">Yumeiro unterstützt zahlreiche Quellentypen. Jede Zeile öffnet eine eigene Seite:\n\n</string>
     <string name="cloudstream_extensions_for_movies_series_anime">• CloudStream: Erweiterungen für Filme, Serien, Anime und Live-TV.\n</string>
     <string name="aniyomi_and_mihon_anime_and_manga">• Aniyomi und Mihon: Anime- und Manga-Erweiterungen aus von dir hinzugefügten Repositories.\n</string>
     <string name="stremio_add_ons_with_catalogs_and">• Stremio: Add-ons mit Katalogen und Streams.\n</string>
@@ -1968,6 +1980,7 @@
     <string name="couldnt_refresh_the_stream">Stream konnte nicht aktualisiert werden</string>
     <string name="the_videos_link_expired_and_a">Der Link des Videos ist abgelaufen und es konnte kein neuer abgerufen werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="this_source_failed_trying_the_next">Diese Quelle ist fehlgeschlagen — nächste wird versucht</string>
+    <string name="rejoining_the_live_stream">Livestream wird wieder beigetreten</string>
     <string name="no_captions_in_this_video_load">Keine Untertitel in diesem Video — lade eine Datei oder suche online</string>
     <string name="that_audio_track_didnt_load_switched">Diese Tonspur wurde nicht geladen — zurückgewechselt</string>
     <string name="switched_audio_track">Tonspur gewechselt</string>
@@ -2054,6 +2067,7 @@
     <string name="results">Ergebnisse · 検索</string>
     <string name="no_results_for_2">Keine Ergebnisse für „%1$s“.</string>
     <string name="watch_again">Erneut ansehen</string>
+    <string name="play_a_few_things_and_this">Spiele ein paar Inhalte ab und diese Seite lernt, was dir gefällt</string>
     <string name="picked_from_what_you_play_your">Aus deinen Wiedergaben, Themen und dem Mix des Tages ausgewählt</string>
     <string name="listen_again">Erneut anhören</string>
     <string name="remove_topic">Thema entfernen</string>
@@ -2273,6 +2287,7 @@
     <string name="open_the_real_link_behind_short">Echten Link hinter Kurzlinks öffnen</string>
     <string name="waits_out_the_timers_and_taps">Wartet Timer ab und tippt auf Link-Shortener-Seiten auf Weiter; Prüfungen, die dich erfordern, verbleiben bei dir.</string>
     <string name="stop_redirects">Weiterleitungen stoppen</string>
+    <string name="a_page_cant_send_you_to">Eine Seite kann dich nicht von allein zu einer anderen Website weiterleiten; eine Leiste lässt dich diese öffnen. App-Links verlassen Yumeiro niemals</string>
     <string name="parts_of_pages_you_hid_with">Teile von Seiten, die du mit „Element ausblenden“ versteckt hast</string>
     <string name="paste_links_one_per_line">Links einfügen, einen pro Zeile</string>
     <string name="send_your_website_list">Deine Website-Liste senden</string>
@@ -2385,6 +2400,7 @@
     <string name="this_page_uses_drm_it_plays">Diese Seite verwendet DRM (%1$s). Die Wiedergabe funktioniert hier nur, wenn der Lizenzserver der Website die App akzeptiert; Schutzmechanismen werden niemals umgangen.</string>
     <string name="that_part_cant_be_blocked">Dieser Teil kann nicht blockiert werden.</string>
     <string name="sign_in_or_finish_the_check">Melde dich an oder schließe die Überprüfung auf der Seite einmal ab; das Video wird dann hier abgespielt.</string>
+    <string name="tap_the_part_of_the_page">Tippe auf den auszublendenden Bereich der Seite. Tippe erneut auf den Blockieren-Button, um zu stoppen.</string>
     <string name="defaults_update_daily">Standards werden täglich aktualisiert</string>
     <string name="edit_playlist">Playlist bearbeiten</string>
     <string name="add_playlist_from_url">Playlist über URL hinzufügen</string>
@@ -2606,6 +2622,7 @@
     <string name="torrent_only_add_ons_are_skipped">Torrent-only-Add-ons werden übersprungen. Yumeiro spielt HTTP-Streams und Untertitel ab.</string>
     <string name="if_an_add_on_asks_for">Falls ein Add-on nach einem Debrid- oder Account-Schlüssel fragt, ist dieser Schlüssel in seinem Link enthalten. Behandle den Link wie ein Passwort.</string>
     <string name="how_to_add_javascript_sources">So fügst du JavaScript-Quellen hinzu</string>
+    <string name="javascript_sources_use_the_mangayomi_format">JavaScript-Quellen verwenden das Mangayomi-Format und laufen in einer isolierten Engine ohne Zugriff auf deine Dateien oder andere Apps.</string>
     <string name="open_discover_below_and_tap_add">Öffne unten Entdecken und tippe bei einem Mangayomi-Repository, dem du vertraust, auf Hinzufügen. Manga- und Anime-Indizes werden separat aufgelistet.</string>
     <string name="install_sources_from_available_manga_sources">Installiere Quellen aus Verfügbar. Manga-Quellen werden unter Manga angezeigt, Anime- oder Video-Quellen unter Videos → Online.</string>
     <string name="how_to_connect_your_home_server">So verbindest du deinen Heimserver</string>
@@ -2838,6 +2855,7 @@
     <string name="yumeiro_picks_the_best_source_and">Yumeiro wählt die beste Quelle und wechselt bei Ausfällen automatisch den Server.</string>
     <string name="only_install_extensions_for_content_you">Installiere nur Erweiterungen für Inhalte, deren Nutzungsrechte du besitzt.</string>
     <string name="paste_any_video_link_or_iptv">Füge einen beliebigen Videolink oder eine IPTV-Playlist ein. Yumeiro prüft sie und spielt sie mit der Kanalliste ab.</string>
+    <string name="yumeiro_checks_the_link_if_the">Yumeiro überprüft den Link. Wenn der Server ihn ablehnt, versucht die App es automatisch erneut – genau wie ein Browser, der eigene Player der Website oder VLC.</string>
     <string name="while_watching_switch_channels_from_the">Wechsle während des Wiedergabe Kanäle aus der Liste unter dem Player oder nutze Vorheriger/Nächster Kanal.</string>
     <string name="still_access_denied_refresh_the_playlist">Immer noch „Zugriff verweigerte“? Playlist aktualisieren (Token laufen ab) oder Referer/Cookie unter Header &amp; DRM hinzufügen.</string>
     <string name="no_account_needed_search_trending_live">Kein Konto erforderlich. Suche, Trends, Live-TV und Musik mit Hintergrundwiedergabe.</string>
@@ -3071,6 +3089,7 @@
     <string name="try_another_server_mirror_or_episode">Probiere einen anderen Server, Spiegelserver oder Episodenquell</string>
     <string name="the_server_is_rate_limiting_wait">Der Server limitiert die Anfragen — warte eine Minute und versuche es erneut</string>
     <string name="the_server_is_having_trouble_retry">Der Server hat Probleme — versuche es gleich noch einmal</string>
+    <string name="switch_to_another_server_or_source">Zu einem anderen Server oder einer anderen Quelle wechseln</string>
     <string name="the_connection_is_slow_retry_or">Die Verbindung ist langsam — versuche es erneut oder wechsle zwischen Wi-Fi und mobilen Daten</string>
     <string name="turn_off_any_vpn_or_data">Schalte VPNs oder den Dat Sparmodus aus, falls sie das Streaming blockieren</string>
     <string name="check_that_youre_online_wi_fi">Überprüfe, ob du online bist (Wi-Fi oder mobile Daten)</string>
@@ -3215,6 +3234,10 @@
     <string name="unavailable_here_http_451">Hier nicht verfügbar (HTTP 451)</string>
     <string name="the_provider_blocks_this_content_in">Der Anbieter blockiert diesen Inhalt in deiner Region aus rechtlichen oder Lizenzgründen. Yumeiro umgeht keine regionalen Beschränkungen.</string>
     <string name="had_an_internal_problem_try_again">%1$s hatte ein internes Problem. Versuche es gleich noch einmal.</string>
+    <string name="the_server_refused_this_link_even">Der Server hat diesen Link selbst nach automatischen Wiederholungsversuchen von Yumeiro abgelehnt – wie ein Browser, der eigene Webplayer des Hosts, VLC und ein Media-Player. Was normalerweise hilft:\n</string>
+    <string name="the_link_contains_a_token_that">• Der Link enthält ein abgelaufenes Token – bitte einen neuen Link anfordern oder die Playlist aktualisieren.\n</string>
+    <string name="the_host_only_accepts_its_own">• Der Host akzeptiert nur seinen eigenen Webplayer – füge den Referer / Origin unter Header &amp; DRM hinzu.\n</string>
+    <string name="a_session_cookie_is_required_add">• Ein Sitzungs-Cookie ist erforderlich – füge den Cookie-Header hinzu.\n</string>
     <string name="the_stream_is_limited_to_some">• Der Stream ist auf einige Länder beschränkt. Yumeiro umgeht keine Geoblocking- oder Zugriffskontrollen.</string>
     <string name="google_drive">Google Drive</string>
     <string name="terabox_only_gives_the_video_to">\"TeraBox gibt das Video nur an den eigenen Webplayer weiter. Yumeiro öffnet die Freigabe, startet diesen Player und spielt den Stream hier ab. \"</string>
@@ -3633,6 +3656,7 @@
     <string name="add_the_text_after_translate_for">Füge den Text nach /translate hinzu, zum Beispiel: /translate 仲間を守る</string>
     <string name="you_havent_written_any_instructions_yet">Du hast noch keine Anweisungen verfasst. Füge sie unter Einstellungen → Yumeiro AI → Personalisierung hinzu (zum Beispiel: „Antworte auf Deutsch“).</string>
     <string name="nothing_remembered_yet_try_remember_i">Noch nichts gemerkt. Versuche: /remember Ich schaue mit deutschen Untertiteln</string>
+    <string name="i_remember">Ich erinnere mich:\n</string>
     <string name="incognito_is_on_so_i_wont">Inkognito ist aktiv, daher merke ich mir das nicht.</string>
     <string name="got_it_ill_keep_that_in">Verstanden. Ich behalte das in späteren Chats im Hinterkopf. (/forget entfernt es wieder.)</string>
     <string name="that_note_is_too_short_to">Diese Notiz ist zu kurz, um sie sich zu merken.</string>
@@ -4215,6 +4239,7 @@
     <string name="enter_a_valid_stream_url">Gib eine gültige Stream-URL ein</string>
     <string name="couldnt_open_the_vault">Der Tresor konnte nicht geöffnet werden</string>
     <string name="no_sources_saved">Keine Quellen gespeichert</string>
+    <string name="open_the_page_again_and_save">Öffne die Seite erneut und speichere sie, sobald das Video abgespielt wird.</string>
     <string name="open_page">Seite öffnen</string>
     <string name="import_files">Dateien importieren</string>
     <string name="find_the_video">Video finden</string>
@@ -4466,6 +4491,7 @@
     <string name="yumeiro_beta_is_now_part_of">Yumeiro Beta ist jetzt Teil von Yumeiro</string>
     <string name="bring_your_profiles_history_and_settings">Übertrage deine Profile, deinen Verlauf und deine Einstellungen aus der alten Beta-App in den Einstellungen unter App-Updates.</string>
     <string name="t_100_original">100 % Original</string>
+    <string name="episodes_are_marked_as_watched_after">Folgen werden nach etwa 85 % als angesehen markiert.</string>
     <string name="popular_series">Beliebte Serien</string>
     <string name="novel_sources_counts">Installiert: %1$d · Repositories: %2$d</string>
     <string name="novel_sources_help_formats">Novel-Quellen stammen aus einer LNReader-Plugin-Liste (plugins.min.json) oder Legado-Buchquellen (JSON). Füge eine Liste mit + hinzu und installiere dann die gewünschten Quellen. Sora- und Mangayomi-Novel-Quellen aus Quellen werden hier ebenfalls angezeigt. Quellen werden von Dritten erstellt; Yumeiro führt sie lediglich aus.</string>
@@ -4479,6 +4505,7 @@
     <string name="hub_n_available">%1$s verfügbar</string>
     <string name="hub_n_javascript_sources">%1$s JavaScript-Quellen</string>
     <string name="ext_repos_added_tap_install">Hinzugefügte Repositories: %1$d. Zum Installieren der Anbieter tippen</string>
+    <string name="ext_and_n_more">und %1$d weitere</string>
     <string name="ext_nothing_installed_matches">Keine Installation entspricht \"%1$s\".</string>
     <string name="yumix_will_open_with_n">Yumix öffnet sich mit diesen Erweiterungen: %1$d</string>
     <string name="ua_kind_zangetsu">Zangetsu-Anbieter-Repository</string>
