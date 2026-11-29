@@ -205,6 +205,25 @@ object SplashProbe {
     fun reset() { shownAtNs = 0L; finishedAtNs = 0L; disposedAtNs = 0L; motionAtNs = 0L; leaveAtNs = 0L; movingFrames = 0; videoFrames = 0; lastDrawn = -1f }
 }
 
+/**
+ * R28 item 37: the opening above "Who's watching?" (several profiles or a locked one). It plays once per process
+ * ([SplashGate]) before the gate, with the same leave as the opening over Home; [onFinished] composes the gate under
+ * the fading page.
+ */
+@Composable
+fun GateSplash(show: Boolean, onFinished: () -> Unit) {
+    val still = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    androidx.compose.animation.AnimatedVisibility(
+        visible = show,
+        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(0)),
+        exit = if (still) androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(SplashTiming.EXIT_REDUCED_MS))
+        else androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(SplashTiming.EXIT_MS, easing = androidx.compose.animation.core.FastOutLinearInEasing)),
+        label = "gate_splash",
+    ) {
+        SplashScreen(onSplashFinished = { SplashGate.markPlayed(); onFinished() })
+    }
+}
+
 object SplashGate {
     @Volatile private var played = false
     fun shouldShow(wanted: Boolean): Boolean = wanted && !played

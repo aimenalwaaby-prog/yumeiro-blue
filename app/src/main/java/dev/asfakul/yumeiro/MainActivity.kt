@@ -15,6 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.asfakul.yumeiro.player.PipController
 import dev.asfakul.yumeiro.stream.IncomingMedia
@@ -73,6 +74,9 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
         }
         dev.asfakul.yumeiro.online.ExtensionPopups.init(this)
         enableEdgeToEdge()
+        // R28 item 37: who-is-watching is decided first, so the opening's window colour knows whether the logo plays
+        // (a restart into a just-picked profile does not play it again).
+        dev.asfakul.yumeiro.ui.screens.profiles.ProfileSession.decide(this)
         // SPLASH-2: the window is the saved theme's page colour from the first pixel (it was always black).
         dev.asfakul.yumeiro.ui.theme.LaunchLook.beforeFirstFrame(this)
         StreamRepository.init(this)
@@ -88,9 +92,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
         handleIntent(intent)
         dev.asfakul.yumeiro.ui.tv.TvMode.init(this)
 
-        // PR-1: decided before the first frame, so nothing of the app is drawn (or reachable with the
-        // remote) behind "Who's watching?" (Plex fixed exactly that bypass on Android TV).
-        dev.asfakul.yumeiro.ui.screens.profiles.ProfileSession.decide(this)
+        // PR-1: "Who's watching?" is decided before the first frame (above, R28 item 37), so nothing of the app is
+        // drawn (or reachable with the remote) behind it (Plex fixed exactly that bypass on Android TV).
         // A11Y-EXT-1: an extension's invisible 1 px WebView stays out of screen readers and remote focus.
         dev.asfakul.yumeiro.online.ForeignViewGuard.attach(this)
         setContent {
@@ -114,8 +117,17 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
                 MTPlayerTheme(palette = palette) {
                     val viewModel: MainViewModel = viewModel()
                     val profileChosen by dev.asfakul.yumeiro.ui.screens.profiles.ProfileSession.chosen.collectAsState()
+                    // R28 item 37: the opening plays first, then "Who's watching?". Before, the gate came first and the
+                    // logo only showed after a pick that restarted the app. Once per process (SplashGate), so the app
+                    // opened from the gate does not play it again. The gate is composed only when the logo leaves, so
+                    // no remote key or tap reaches a profile tile under the opening.
+                    var gateSplash by androidx.compose.runtime.saveable.rememberSaveable {
+                        androidx.compose.runtime.mutableStateOf(!profileChosen && dev.asfakul.yumeiro.ui.screens.splash.SplashGate.shouldShow(
+                            dev.asfakul.yumeiro.ui.screens.profiles.ProfileSession.showLogo()))
+                    }
                     if (profileChosen) MTPlayerApp(viewModel = viewModel)
-                    else dev.asfakul.yumeiro.ui.screens.profiles.ProfileGate(this@MainActivity) // PR-1
+                    else if (!gateSplash) dev.asfakul.yumeiro.ui.screens.profiles.ProfileGate(this@MainActivity) // PR-1
+                    dev.asfakul.yumeiro.ui.screens.splash.GateSplash(show = gateSplash && !profileChosen, onFinished = { gateSplash = false })
                     dev.asfakul.yumeiro.ui.screens.extras.AppLockGate(this@MainActivity)
                 }
             }

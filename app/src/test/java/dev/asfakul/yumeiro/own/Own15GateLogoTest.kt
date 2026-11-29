@@ -36,6 +36,24 @@ class Own15GateLogoTest {
         assertFalse("no second logo after the gate", ProfileSession.showLogo())
     }
 
+    /** R28 item 37: the restart into a just-picked profile counts as the gate passed, so no second logo. */
+    @Test fun restartIntoThePickedProfileSkipsTheLogo() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        ProfileSession.chosen.value = false
+        Profiles.passRestart(activity, Profiles.currentId(activity))
+        ProfileSession.decide(activity)
+        assertTrue("straight in", ProfileSession.chosen.value)
+        assertTrue(ProfileSession.passedGate)
+        assertFalse("no logo after the restart", ProfileSession.showLogo())
+    }
+
+    /** R28 item 37: the logo plays above "Who's watching?" before it, not after the pick. */
+    @Test fun theLogoPlaysBeforeTheGate() {
+        val main = File("src/main/java/dev/asfakul/yumeiro/MainActivity.kt").readText()
+        assertTrue(main.contains("else if (!gateSplash) dev.asfakul.yumeiro.ui.screens.profiles.ProfileGate(this@MainActivity)"))
+        assertTrue(main.indexOf("ProfileSession.decide(this)") < main.indexOf("LaunchLook.beforeFirstFrame(this)"))
+    }
+
     @Test fun theAppAsksTheSessionBeforeShowingTheLogo() {
         val app = File("src/main/java/dev/asfakul/yumeiro/ui/screens/MTPlayerApp.kt").readText()
         // B1 (Beta): also once per process (SplashGate).

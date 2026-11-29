@@ -136,13 +136,17 @@ object ProfileSession {
     /** MainActivity.onCreate, before the first frame. */
     fun decide(context: android.content.Context) {
         if (chosen.value) return
+        // R28 item 37: a restart into the profile just picked (or switched to) passed the gate in the process before,
+        // where the logo already played, so it does not play again in this one.
+        val pass = runCatching { Profiles.consumePass(context) }.getOrDefault(false)
+        if (pass) passedGate = true
         val need = runCatching {
-            FeatureFlags.on(context, FeatureFlags.Flag.PROFILES) && Profiles.askAtStart(context) && !Profiles.consumePass(context)
+            FeatureFlags.on(context, FeatureFlags.Flag.PROFILES) && Profiles.askAtStart(context) && !pass
         }.getOrElse { t ->
             // A broken profile file must never keep the app closed: ask, so a locked profile stays locked.
             dev.asfakul.yumeiro.diagnostics.CrashLog.nonFatal("ProfileSession.decide", t); true
         }
-        android.util.Log.i("YuProfile", "decide gate=$need")
+        android.util.Log.i("YuProfile", "decide gate=$need pass=$pass")
         chosen.value = !need
     }
 
