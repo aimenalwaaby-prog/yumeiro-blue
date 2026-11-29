@@ -119,12 +119,24 @@ class GroupR28ScrollDeviceTest {
         // left the app. Each Back now waits for the player to go before the next one.
         // Run 46181173901: one Back docks the player as the floating mini window (still tagged video_player_root), so
         // a second Back was a page Back and moved Videos → Home. One Back, then the mini window's close (X).
-        if (has("video_player_root")) {
+        // Run 46220677305 (tv-api34): a remote's Back steps (controls → full screen → leave), so one Back left the player
+        // on screen over Home, and releasing the player did not close its page ("Yumix did not open"). On TV, Back
+        // until it is gone (at most 3); on a phone one Back, then the mini window is closed.
+        val backs = if (dev.asfakul.yumeiro.Edition.isTv) 3 else 1
+        repeat(backs) {
+            if (!has("video_player_root")) return@repeat
             FirstRun.shell("input keyevent 4")
             runCatching { rule.waitUntil(4_000) { !has("video_player_root") } }
             rule.waitForIdle()
         }
-        if (has("video_player_root")) { log("GR28_SCROLL $name player docked; closing it"); rule.runOnUiThread { PlaybackSession.releaseNow() } }
+        if (has("video_player_root")) {
+            log("GR28_SCROLL $name player docked; closing it")
+            rule.runOnUiThread {
+                runCatching { androidx.lifecycle.ViewModelProvider(rule.activity)[dev.asfakul.yumeiro.ui.viewmodel.MainViewModel::class.java].closeVideoPlayer() }
+                PlaybackSession.releaseNow()
+            }
+            runCatching { rule.waitUntil(5_000) { !has("video_player_root") } }
+        }
         rule.waitForIdle()
     }
 

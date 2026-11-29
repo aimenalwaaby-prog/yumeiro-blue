@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.player.PlaybackDiagnostics
@@ -185,6 +186,14 @@ class GroupR28RedditDeviceTest {
         rule.onAllNodesWithTag("reddit_list", true).onFirst().performScrollToNode(hasTestTag(tag)); rule.waitForIdle(); has(tag)
     }.getOrDefault(false)
 
+    /** TV is driven by the remote: its OK key is the click action (run 46220677305, tv-api34: a touch on Refresh did nothing). */
+    private fun tap(tag: String) {
+        if (!dev.asfakul.yumeiro.Edition.isTv) { FirstRun.tapVisible(rule, tag); return }
+        rule.waitUntil(30_000) { has(tag) }
+        rule.onAllNodesWithTag(tag, true)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        rule.waitForIdle()
+    }
+
     private val own1 = listOf("v1", "poll1", "t1", "t2", "t3", "t4", "t5", "t6")
     private val own2 = listOf("b1", "b2")
     private val injected = listOf("x1", "ad1", "c1", "x2")
@@ -206,7 +215,7 @@ class GroupR28RedditDeviceTest {
         checkStrict("after scrolling")
         val before = listingHits.get()
         rule.onAllNodesWithTag("reddit_list", true).onFirst().performScrollToIndex(0)
-        FirstRun.tapVisible(rule, "reddit_refresh")
+        tap("reddit_refresh")
         wait("refresh asks the subreddit again") { listingHits.get() > before && has("reddit_post_v1") }
         assertEquals("refresh starts from page one", own1.size, count())
         wait("page two again on scroll") { scrollTo("reddit_post_t6"); scrollTo("reddit_post_b2") }
@@ -218,7 +227,7 @@ class GroupR28RedditDeviceTest {
         PlaybackDiagnostics.reset("")
         rule.onAllNodesWithTag("reddit_list", true).onFirst().performScrollToIndex(0)
         wait("clip v1 shown") { has("reddit_clip_v1") }
-        FirstRun.tapVisible(rule, "reddit_clip_v1")
+        tap("reddit_clip_v1")
         wait("$case: first frame", 90_000) { PlaybackDiagnostics.state.value.firstFrame }
         wait("$case: sound is present", 30_000) { PlaybackDiagnostics.state.value.let { it.audioTracks >= 1 && it.audioChannels > 0 } }
         var p0 = -1L; inst.runOnMainSync { p0 = PlaybackSession.playerForTest?.currentPosition ?: -1 }
@@ -240,10 +249,10 @@ class GroupR28RedditDeviceTest {
     @Test fun b_clipWithSeparateAudioPlaysWithSoundBothWays() {
         openReddit()
         playClip("hls", "HLSPlaylist.m3u8")
-        FirstRun.tapVisible(rule, "reddit_settings")
+        tap("reddit_settings")
         wait("Reddit settings") { has("reddit_set_direct") }
-        FirstRun.tapVisible(rule, "reddit_set_direct")
-        FirstRun.tapVisible(rule, "reddit_settings_done")
+        tap("reddit_set_direct")
+        tap("reddit_settings_done")
         wait("settings closed") { !has("reddit_set_direct") && has("reddit_post_v1") }
         playClip("file", "DASH_480.mp4")
         assertTrue("file + audio: Reddit's separate audio file was fetched (${audioHits.get()})", audioHits.get() >= 2)
