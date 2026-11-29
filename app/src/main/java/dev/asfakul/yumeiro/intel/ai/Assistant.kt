@@ -60,6 +60,8 @@ object Assistant {
         val offer: AiPersonal.Term? = null,
         /** R28 item 32: "recs" (research + picks), "chat" (plain conversation) or "local" (a command answered on the phone). */
         val kind: String = "recs",
+        /** R28 item 41: the model that was chosen but didn't answer ([model] answered instead); not saved. */
+        val switchedFrom: String? = null,
     ) {
         val picks: List<Pick> get() = sections.flatMap { it.picks }
     }
@@ -411,7 +413,7 @@ object Assistant {
         onStep(tr(R.string.checking_every_title, "Checking every title…"))
         val parsed = parse(reply.text, cat)
         val checked = verify(c, parsed, evidence, entries, wantsRewatch(q))
-        return checked.copy(sources = reply.sources, research = research.copy(web = web && reply.searched), model = reply.model)
+        return checked.copy(sources = reply.sources, research = research.copy(web = web && reply.searched), model = reply.model, switchedFrom = reply.switchedFrom)
     }
 
     // endregion

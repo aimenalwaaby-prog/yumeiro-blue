@@ -175,9 +175,10 @@ object AiSettings {
         val cfg = get(c)
         val p = provider(cfg) ?: throw AiError.NotSetUp()
         val s = try {
-            p.chat(key(c), AiRequest(model, "Reply with the single word: ready", listOf(AiMessage(true, "Are you there?")), maxTokens = 16, temperature = 0.0))
+            // R28 item 41: thinking models (Gemini 3.x) spent 16 tokens thinking and sent no text, so they "failed".
+            p.chat(key(c), AiRequest(model, "Reply with the single word: ready", listOf(AiMessage(true, "Are you there?")), maxTokens = 256, temperature = 0.0))
             AiModelStatus(true, "", now)
-        } catch (e: AiError.KeyRejected) { throw e } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+        } catch (e: AiError.EmptyAnswer) { AiModelStatus(true, "", now) } catch (e: AiError.KeyRejected) { throw e } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
             AiModelStatus(false, AiCatalog.reason(e), now)
         }
         putStatus(c, model, s)
@@ -191,7 +192,7 @@ object AiSettings {
      * [tries]) and select the first that answers. A model the person picked before and that still answers is kept.
      * [onStep] says what is happening in plain words. Throws [AiError] when the key or the provider fails outright.
      */
-    suspend fun autoSetup(c: Context, tries: Int = 4, onStep: (String) -> Unit = {}): AutoResult {
+    suspend fun autoSetup(c: Context, tries: Int = 6, onStep: (String) -> Unit = {}): AutoResult {
         onStep(tr(R.string.checking_the_key, "Checking the key…"))
         val list = models(c)
         val cfg = get(c)
@@ -228,7 +229,37 @@ object AiSettings {
         if (!cfg.ready) throw AiError.NotSetUp()
         val p = provider(cfg) ?: throw AiError.NotSetUp()
         val r = request.copy(model = request.model.ifBlank { cfg.model }, webSearch = request.webSearch && cfg.webSearch && cfg.preset?.webSearch == true)
-        return p.chat(key(c), r)
+        val k = key(c)
+        val first = try { return p.chat(k, r) } catch (e: AiError) { if (!AiCatalog.shouldRotate(e)) throw e; e }
+        return rotate(c, cfg, p, k, r, first)
+    }
+
+    /**
+     * R28 item 41: the chosen model is gone, busy or out of free use: try the key's other models (ones that answered
+     * first) and keep the one that answers as the selected model, so the next message goes straight to it. Throws the
+     * first error, in words that say every model was tried, when none answers.
+     */
+    private suspend fun rotate(c: Context, cfg: Config, p: AiProvider, k: String, r: AiRequest, first: AiError, maxTries: Int = 5): AiReply {
+        val now = System.currentTimeMillis()
+        putStatus(c, r.model, AiModelStatus(false, AiCatalog.reason(first), now))
+        val models = cachedModels(c).ifEmpty { runCatching { models(c) }.getOrDefault(emptyList()) }
+        val failed = linkedSetOf(r.model)
+        var last: AiError = first
+        for (m in AiCatalog.fallbacks(cfg.preset, models, loadStatus(c), failed, now).take(maxTries)) {
+            failed += m.id
+            try {
+                val reply = p.chat(k, r.copy(model = m.id))
+                putStatus(c, m.id, AiModelStatus(true, "", System.currentTimeMillis()))
+                if (r.model == cfg.model) setModel(c, m.id)
+                return reply.copy(switchedFrom = r.model)
+            } catch (e: AiError) {
+                if (!AiCatalog.shouldRotate(e)) throw e
+                putStatus(c, m.id, AiModelStatus(false, AiCatalog.reason(e), System.currentTimeMillis()))
+                last = e
+            }
+        }
+        if (failed.size <= 1) throw first
+        throw AiError.Failed(tr(R.string.ai_none_answered, "None of this key's models answered right now (%1\$s). Try again later, or pick another provider in Settings → Yumeiro AI.", AiCatalog.reason(last)))
     }
 
     // endregion

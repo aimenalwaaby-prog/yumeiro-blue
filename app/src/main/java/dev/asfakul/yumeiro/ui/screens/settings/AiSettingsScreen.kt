@@ -199,7 +199,11 @@ fun AiSettingsScreen(onBack: () -> Unit, onPersonal: () -> Unit = {}) {
                             }
                         }
                     }
-                    Button(onClick = { AiSettings.setKey(context, keyField); keyField = ""; hint = AiSettings.keyHint(context); autoSetup() },
+                    Button(onClick = {
+                        // R28 item 41: a key that clearly belongs to another provider sets that provider first, then the model by itself.
+                        (AiKeys.guess(keyField) as? AiKeys.Guess.Provider)?.preset?.takeIf { it != p && p != AiPreset.CUSTOM }?.let { AiSettings.setProvider(context, it); models = null }
+                        AiSettings.setKey(context, keyField); keyField = ""; hint = AiSettings.keyHint(context); autoSetup()
+                    },
                         enabled = keyField.isNotBlank() && busy == null && AiKeys.guess(keyField) != AiKeys.Guess.GoogleToken,
                         colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), modifier = Modifier.testTag("ai_key_save")) { Text(stringResource(R.string.save_and_set_up)) }
                 }
@@ -349,13 +353,15 @@ private fun ProviderDialog(current: AiPreset?, onDismiss: () -> Unit, onPick: (A
 }
 
 @Composable
-private fun ModelPickerDialog(preset: AiPreset?, models: List<AiModel>, status: Map<String, AiModelStatus>, selected: String, onDismiss: () -> Unit, onPick: (AiModel) -> Unit) {
+/** Also used by the chat screen (R28 item 41) with [note] saying Yumeiro switches models by itself. */
+internal fun ModelPickerDialog(preset: AiPreset?, models: List<AiModel>, status: Map<String, AiModelStatus>, selected: String, onDismiss: () -> Unit, note: String? = null, onPick: (AiModel) -> Unit) {
     var query by remember { mutableStateOf("") }
     val groups = remember(models, status, query) { AiCatalog.groups(preset, models, status, query) }
     TsukiDialog(onDismissRequest = onDismiss, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         title = { Text(stringResource(R.string.choose_a_model)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                note?.let { Text(it, color = TextSecondary, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.testTag("ai_model_note")) }
                 OutlinedTextField(query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Filled.Search, null) },
                     placeholder = { Text(stringResource(R.string.search_models, models.size)) }, modifier = Modifier.fillMaxWidth().testTag("ai_model_filter"))
                 if (groups.isEmpty()) Text(tr(R.string.l_no_model_matches, "No model matches \"%1\$s\".", query), color = TextTertiary, fontSize = 13.sp, modifier = Modifier.testTag("ai_model_none"))

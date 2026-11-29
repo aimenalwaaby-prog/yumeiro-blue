@@ -3547,7 +3547,6 @@ it_was_okay	মোটামুটি
 not_for_me	আমার জন্য না
 the_key_works_but_it_cant	কী কাজ করছে, কিন্তু কোনো মডেল ব্যবহার করতে পারে না।
 the_key_works_but_none_of	কী কাজ করছে, কিন্তু এর কোনো মডেল চ্যাট করতে পারে না।
-this_looks_like_a_google_cloud	এটি Gemini API কী নয়, Google Cloud সাইন-ইন টোকেন মনে হচ্ছে। Google AI Studio-র Gemini কী "AIza" দিয়ে শুরু হয়।
 other_chat_models	অন্য চ্যাট মডেল
 didnt_answer	উত্তর দেয়নি
 not_for_chat	চ্যাটের জন্য নয়

@@ -198,6 +198,7 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
             SetupCard(cfg.ready, onOpenSettings)
             return@Column
         }
+        AssistantModelRow(cfg)
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (turns.isEmpty()) item("intro") {
                 Column(Modifier.fillMaxWidth().padding(top = 12.dp).testTag("assistant_intro"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -380,6 +381,7 @@ private fun AnswerBlock(t: AssistantChats.Turn, last: Boolean, onOpen: (Discover
             if (last) IconButton(onClick = onRetry, modifier = Modifier.testTag("assistant_regen")) { Icon(Icons.Default.Refresh, stringResource(R.string.ask_again), tint = TextTertiary, modifier = Modifier.size(18.dp)) }
             if (a.model.isNotBlank()) Text(a.model, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        a.switchedFrom?.let { from -> Text(tr(R.string.ai_switched_model, "Switched to %1\$s: %2\$s didn't answer.", a.model, from), color = TextTertiary, fontSize = 11.5.sp, modifier = Modifier.testTag("assistant_switched")) }
         if (a.sources.isNotEmpty()) {
             Text(stringResource(R.string.as_sources), color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
             a.sources.take(8).forEach { src ->
@@ -421,3 +423,33 @@ private fun PickCard(p: Assistant.Pick, onOpen: (Discovery.Rec) -> Unit, onNotIn
     }
 }
 
+/**
+ * R28 item 41: the model in use, right in the chat, with the key's supported models one tap away (the same grouped
+ * list as Settings: working on this key, recommended, other chat models, didn't answer, not for chat).
+ */
+@Composable
+private fun AssistantModelRow(cfg: AiSettings.Config) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val status by AiSettings.status.collectAsState()
+    var models by remember(cfg.preset, cfg.hasKey) { mutableStateOf(AiSettings.cachedModels(context)) }
+    var open by remember { mutableStateOf(false) }
+    LaunchedEffect(cfg.preset, cfg.hasKey) {
+        withContext(Dispatchers.IO) { AiSettings.loadStatus(context) }
+        if (models.isEmpty()) models = withContext(Dispatchers.IO) { runCatching { AiSettings.models(context) }.getOrDefault(emptyList()) }
+    }
+    val name = models.firstOrNull { it.id == cfg.model }?.name ?: cfg.model
+    Row(Modifier.padding(horizontal = 16.dp).clip(yuRound(14)).background(GlassFill).clickable { open = true }
+        .heightIn(min = 36.dp).padding(horizontal = 12.dp, vertical = 6.dp).testTag("assistant_model"), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.AutoAwesome, null, tint = SpotifyGreen, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(tr(R.string.ai_chat_model, "Model: %1\$s", name), color = TextPrimary, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Icon(Icons.Default.ArrowDropDown, null, tint = TextTertiary, modifier = Modifier.size(18.dp))
+    }
+    if (open) dev.asfakul.yumeiro.ui.screens.settings.ModelPickerDialog(cfg.preset, models, status, cfg.model, onDismiss = { open = false },
+        note = tr(R.string.ai_auto_switch_note, "If a model is busy or out of free use, Yumeiro switches to another one that works on your key.")) { m ->
+        open = false
+        AiSettings.setModel(context, m.id)
+        scope.launch { runCatching { AiSettings.probe(context, m.id) } }
+    }
+}

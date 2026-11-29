@@ -42,7 +42,10 @@ object AiKeys {
         return when {
             k.isEmpty() -> Guess.Unknown
             k.startsWith("AIza") -> Guess.Provider(AiPreset.GEMINI)
-            k.startsWith("AQ.") || k.startsWith("ya29.") -> Guess.GoogleToken
+            // R28 item 41: Google AI Studio now issues keys starting "AQ." (checked live: they list and run Gemini
+            // models with x-goog-api-key). Only "ya29." is a sign-in (OAuth) token.
+            k.startsWith("AQ.") -> Guess.Provider(AiPreset.GEMINI)
+            k.startsWith("ya29.") -> Guess.GoogleToken
             k.startsWith("sk-or-") -> Guess.Provider(AiPreset.OPENROUTER)
             k.startsWith("sk-ant-") -> Guess.Provider(AiPreset.ANTHROPIC)
             k.startsWith("gsk_") -> Guess.Provider(AiPreset.GROQ)
@@ -62,21 +65,24 @@ object AiKeys {
 
     /** A plain-words warning when [key] clearly belongs to another provider than [chosen], else null. */
     fun mismatch(key: String, chosen: AiPreset?): String? = when (val g = guess(key)) {
-        is Guess.GoogleToken -> tr(R.string.this_looks_like_a_google_cloud, "This looks like a Google Cloud sign-in token, not a Gemini API key. Gemini keys from Google AI Studio start with \"AIza\".")
+        is Guess.GoogleToken -> tr(R.string.ai_token_not_key, "This looks like a Google sign-in token, not a Gemini API key. Gemini keys from Google AI Studio start with \"AIza\" or \"AQ.\".")
         is Guess.Provider -> if (chosen != null && chosen != AiPreset.CUSTOM && chosen != g.preset) "This looks like a ${g.preset.label} key, not a ${chosen.label} key." else null
         else -> null
     }
 }
 
 object AiCatalog {
-    private val NOT_CHAT = Regex("(?i)(embed|whisper|tts|-audio|audio-|transcri|speech|realtime|moderation|guard|dall-e|imagen|image-gen|-image|sora|veo|lyria|rerank|computer-use|aqa|search-preview|clip|stable-diffusion|flux|bge-|ocr)")
+    private val NOT_CHAT = Regex("(?i)(embed|whisper|tts|-audio|audio-|transcri|speech|realtime|moderation|guard|dall-e|imagen|image-gen|-image|sora|veo|lyria|rerank|computer-use|aqa|search-preview|clip|stable-diffusion|flux|bge-|ocr|robotics|antigravity|deep-research|customtools|nano-banana)")
 
     fun kindOf(id: String): AiModelKind = if (NOT_CHAT.containsMatchIn(id)) AiModelKind.UNSUPPORTED else AiModelKind.CHAT
     fun kindOf(m: AiModel): AiModelKind = if (!m.chat) AiModelKind.UNSUPPORTED else kindOf(m.id)
 
     /** Ids that are known to work well for chat on a free or low-cost key, best first, per provider (prefix match). */
     private val PREFERRED: Map<AiPreset, List<String>> = mapOf(
-        AiPreset.GEMINI to listOf("gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.5-pro", "gemini-pro-latest"),
+        // R28 item 41: the "-latest" aliases follow Google's current Flash; 2.5 models now answer 404 "no longer
+        // available to new users" on new keys, and Pro has no free quota (429), so they come last.
+        AiPreset.GEMINI to listOf("gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite",
+            "gemini-3-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-pro-latest", "gemini-2.5-pro"),
         AiPreset.OPENAI to listOf("gpt-5-mini", "gpt-4.1-mini", "gpt-4o-mini", "gpt-5", "gpt-4.1", "gpt-4o"),
         AiPreset.XAI to listOf("grok-4-fast", "grok-3-mini", "grok-4", "grok-3"),
         AiPreset.ANTHROPIC to listOf("claude-haiku", "claude-3-5-haiku", "claude-sonnet", "claude-3-7-sonnet"),
@@ -103,6 +109,7 @@ object AiCatalog {
             if (id.contains("preview") || id.contains("-exp") || id.contains("experimental")) s -= 8
             if (id.contains("vision") || id.contains("thinking") || id.contains("reasoner") || id.contains("deep-research")) s -= 5
             if (id.contains("nano") || id.contains("1b") || id.contains("3b")) s -= 10
+            if (preset == AiPreset.GEMINI && id.contains("pro")) s -= 30
             VERSION.find(id)?.groupValues?.get(1)?.toDoubleOrNull()?.let { s += it.coerceAtMost(9.0) }
             return s
         }
@@ -136,12 +143,27 @@ object AiCatalog {
         ).filter { it.models.isNotEmpty() }
     }
 
+    /** R28 item 41: errors where another model on the same key may well answer. */
+    fun shouldRotate(e: Throwable): Boolean = e is AiError.LimitReached || e is AiError.ModelGone || e is AiError.Busy || e is AiError.EmptyAnswer
+
+    /**
+     * Pure, R28 item 41: the models to try after [failed] didn't answer, best first: ones that answered on this key,
+     * then the ranked chat models that haven't failed in the last [quietMs] (a busy or limited model gets a rest).
+     */
+    fun fallbacks(preset: AiPreset?, models: List<AiModel>, status: Map<String, AiModelStatus>, failed: Set<String>, now: Long, quietMs: Long = 15 * 60_000L): List<AiModel> {
+        val chat = rank(preset, models).filter { it.id !in failed }
+        val resting = { m: AiModel -> status[m.id]?.let { !it.ok && now - it.at < quietMs } == true }
+        val working = chat.filter { status[it.id]?.ok == true }
+        return (working + chat.filterNot(resting)).distinctBy { it.id }
+    }
+
     /** Plain words for a failed probe. */
     fun reason(e: Throwable): String = when (e) {
         is AiError.LimitReached -> tr(R.string.free_limit_used_up_for_now, "Free limit used up for now")
         is AiError.ModelGone -> tr(R.string.not_available_on_this_key, "Not available on this key")
         is AiError.KeyRejected -> tr(R.string.key_rejected, "Key rejected")
         is AiError.Offline -> tr(R.string.couldnt_reach_the_provider, "Couldn't reach the provider")
+        is AiError.Busy -> tr(R.string.ai_busy_right_now, "Busy right now")
         is AiError -> e.message.orEmpty().take(80).ifBlank { tr(R.string.didnt_answer, "Didn't answer") }
         else -> tr(R.string.didnt_answer, "Didn't answer")
     }

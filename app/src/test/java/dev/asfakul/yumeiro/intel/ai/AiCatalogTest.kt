@@ -16,7 +16,7 @@ import org.junit.Test
 class AiCatalogTest {
     @Test fun keysAreRecognisedByTheirShape() {
         assertEquals(AiKeys.Guess.Provider(AiPreset.GEMINI), AiKeys.guess("AIzaSyExample000000000000000000000"))
-        assertEquals(AiKeys.Guess.GoogleToken, AiKeys.guess("AQ.Ab8RN6Example"))
+        assertEquals("R28 item 41: AI Studio keys now start AQ.", AiKeys.Guess.Provider(AiPreset.GEMINI), AiKeys.guess("AQ.TestKeyExample"))
         assertEquals(AiKeys.Guess.GoogleToken, AiKeys.guess("ya29.a0Example"))
         assertEquals(AiKeys.Guess.Provider(AiPreset.OPENROUTER), AiKeys.guess("sk-or-v1-abc"))
         assertEquals(AiKeys.Guess.Provider(AiPreset.ANTHROPIC), AiKeys.guess("sk-ant-api03-abc"))
@@ -30,7 +30,7 @@ class AiCatalogTest {
 
     @Test fun aMismatchedKeyIsSaidInPlainWords() {
         assertTrue(AiKeys.mismatch("gsk_abc", AiPreset.GEMINI)!!.contains("Groq"))
-        assertTrue(AiKeys.mismatch("AQ.token", AiPreset.GEMINI)!!.contains("AIza"))
+        assertTrue(AiKeys.mismatch("ya29.token", AiPreset.GEMINI)!!.contains("AIza"))
         assertNull(AiKeys.mismatch("AIzaKey", AiPreset.GEMINI))
         assertNull("a custom server accepts any key", AiKeys.mismatch("gsk_abc", AiPreset.CUSTOM))
         assertNull(AiKeys.mismatch("plain", AiPreset.GROQ))

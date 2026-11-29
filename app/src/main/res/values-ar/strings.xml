@@ -3623,7 +3623,6 @@
     <string name="not_for_me">ليس لي</string>
     <string name="the_key_works_but_it_cant">المفتاح يعمل، لكنه لا يستطيع استخدام أي نموذج.</string>
     <string name="the_key_works_but_none_of">المفتاح يعمل، لكن لا يمكن لأي من نماذجه المحادثة.</string>
-    <string name="this_looks_like_a_google_cloud">يبدو هذا رمز تسجيل دخول Google Cloud وليس مفتاح Gemini API. مفاتيح Gemini من Google AI Studio تبدأ بـ \"AIza\".</string>
     <string name="other_chat_models">نماذج محادثة أخرى</string>
     <string name="didnt_answer">لم يُجب</string>
     <string name="not_for_chat">ليس للمحادثة</string>
@@ -4539,4 +4538,12 @@
     <string name="script_repo_link">رابط المستودع أو الوحدة</string>
     <string name="script_repo_dialog_desc">مستودعات Vega أو Nuvio أو SkyStream أو Zangetsu أو Hikari ووحدات Sora. أضف الروابط التي تثق بها فقط.</string>
     <string name="settings_sources_summary_all">Aniyomi وMihon وStremio ومصادر السكربتات (Vega وNuvio وSkyStream وZangetsu وHikari وSora) والخوادم المنزلية</string>
+    <string name="ai_model_busy">هذا النموذج مشغول الآن. حاول مرة أخرى بعد قليل.</string>
+    <string name="ai_empty_answer">أرسل المزوّد إجابة فارغة.</string>
+    <string name="ai_busy_right_now">مشغول الآن</string>
+    <string name="ai_none_answered">لم يُجب أي نموذج من نماذج هذا المفتاح الآن (%1$s). حاول لاحقًا، أو اختر مزوّدًا آخر من الإعدادات ← Yumeiro AI.</string>
+    <string name="ai_switched_model">تم التبديل إلى %1$s: لم يُجب %2$s.</string>
+    <string name="ai_chat_model">النموذج: %1$s</string>
+    <string name="ai_auto_switch_note">إذا كان النموذج مشغولًا أو نفد استخدامه المجاني، ينتقل Yumeiro إلى نموذج آخر يعمل بمفتاحك.</string>
+    <string name="ai_token_not_key">يبدو هذا رمز تسجيل دخول من Google، وليس مفتاح Gemini API. مفاتيح Gemini من Google AI Studio تبدأ بـ \"AIza\" أو \"AQ.\".</string>
 </resources>

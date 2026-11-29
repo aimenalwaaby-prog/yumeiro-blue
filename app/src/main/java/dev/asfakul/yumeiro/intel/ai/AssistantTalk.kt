@@ -219,7 +219,7 @@ object AssistantTalk {
             AiSettings.chat(c, request.copy(messages = listOf(AiMessage(true, q.take(4_000)))))
         }
         val (text, follow, term) = parseChat(reply.text)
-        return Assistant.Answer(text, sources = reply.sources, model = reply.model, followUps = follow,
+        return Assistant.Answer(text, sources = reply.sources, model = reply.model, switchedFrom = reply.switchedFrom, followUps = follow,
             offer = term?.takeIf { t -> personal.glossary.none { it.source.equals(t.source, true) && it.target == t.target } }, kind = "chat")
     }
 }

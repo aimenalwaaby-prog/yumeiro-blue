@@ -209,8 +209,11 @@ class GroupR28AiDeviceTest {
         FirstRun.shot("r28ai_key_mismatch")
         tap("ai_key_switch")
         wait("switched to Groq") { AiSettings.get(ctx).preset == AiPreset.GROQ }
-        type("ai_key_field", "AQ.Ab8RN6" + "b".repeat(30))
-        wait("token warning") { has("ai_key_mismatch") }
+        // R28 item 41: "AQ." is a Gemini key now (Google AI Studio issues them): on Groq it is called out as Gemini.
+        type("ai_key_field", "AQ.TestKey" + "b".repeat(30))
+        wait("Gemini key called out on Groq") { has("ai_key_mismatch") && has("ai_key_switch") }
+        type("ai_key_field", "ya29.a0" + "b".repeat(30))
+        wait("sign-in token warning") { has("ai_key_mismatch") }
         log("R28AI_RESULT_B PASS")
     }
 
@@ -295,5 +298,30 @@ class GroupR28AiDeviceTest {
         assertTrue(req.system.contains("\"nakama\" → \"friend\""))
         assertFalse("a term absent from the batch is not sent", req.system.contains("\"senpai\" → "))
         log("R28AI_RESULT_D PASS")
+    }
+
+    /**
+     * R28 item 41: the chosen model is over its limit (429). A chat must move to a model that answers by itself,
+     * say so under the answer, keep the new model, and the chat page shows the model with the key's list one tap away.
+     */
+    @Test fun e_aLimitedModelInChatSwitchesByItselfAndTheListIsInTheChat() {
+        localServer()
+        runBlocking { AiSettings.models(ctx) }
+        AiSettings.setModel(ctx, "yu-busy-9")
+        compose.setContent { themed { AssistantScreen(initialCategory = null, onBack = {}, onOpenSettings = {}, onOpenRec = {}); AppMessageHost() } }
+        wait("the model in the chat") { has("assistant_model") }
+        if (tv) runBlocking { AssistantTalk.respond(ctx, "Why is Future Diary so tense?", null, emptyList(), emptyList()) }
+        else {
+            type("assistant_input", "Why is Future Diary so tense?")
+            tap("assistant_send")
+            wait("the answer says it switched", 45_000) { has("assistant_switched") }
+            FirstRun.shot("r28ai_switched")
+        }
+        wait("the model that answered is kept") { AiSettings.get(ctx).model == "yu-chat" }
+        assertTrue("the limited model was asked first", chatCalls().first().optString("model") == "yu-busy-9")
+        tap("assistant_model")
+        wait("the key's models listed in the chat") { has("ai_model_list") && has("ai_model_note") && has("ai_model_yu-chat") }
+        FirstRun.shot("r28ai_chat_models")
+        log("R28AI_RESULT_E PASS")
     }
 }

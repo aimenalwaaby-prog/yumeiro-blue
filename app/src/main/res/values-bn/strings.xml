@@ -3623,7 +3623,6 @@
     <string name="not_for_me">আমার জন্য না</string>
     <string name="the_key_works_but_it_cant">কী কাজ করছে, কিন্তু কোনো মডেল ব্যবহার করতে পারে না।</string>
     <string name="the_key_works_but_none_of">কী কাজ করছে, কিন্তু এর কোনো মডেল চ্যাট করতে পারে না।</string>
-    <string name="this_looks_like_a_google_cloud">এটি Gemini API কী নয়, Google Cloud সাইন-ইন টোকেন মনে হচ্ছে। Google AI Studio-র Gemini কী \"AIza\" দিয়ে শুরু হয়।</string>
     <string name="other_chat_models">অন্য চ্যাট মডেল</string>
     <string name="didnt_answer">উত্তর দেয়নি</string>
     <string name="not_for_chat">চ্যাটের জন্য নয়</string>
@@ -4539,4 +4538,12 @@
     <string name="script_repo_link">রিপোজিটরি বা মডিউলের লিংক</string>
     <string name="script_repo_dialog_desc">Vega, Nuvio, SkyStream, Zangetsu বা Hikari রিপোজিটরি এবং Sora মডিউল। শুধু বিশ্বস্ত লিংক যোগ করুন।</string>
     <string name="settings_sources_summary_all">Aniyomi, Mihon, Stremio, স্ক্রিপ্ট সোর্স (Vega, Nuvio, SkyStream, Zangetsu, Hikari, Sora) ও হোম সার্ভার</string>
+    <string name="ai_model_busy">এই মডেলটি এখন ব্যস্ত। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="ai_empty_answer">প্রোভাইডার একটি খালি উত্তর পাঠিয়েছে।</string>
+    <string name="ai_busy_right_now">এখন ব্যস্ত</string>
+    <string name="ai_none_answered">এই কী-এর কোনো মডেল এখন উত্তর দেয়নি (%1$s)। পরে আবার চেষ্টা করুন, অথবা সেটিংস → Yumeiro AI-তে অন্য প্রোভাইডার বেছে নিন।</string>
+    <string name="ai_switched_model">%1$s-এ বদলানো হয়েছে: %2$s উত্তর দেয়নি।</string>
+    <string name="ai_chat_model">মডেল: %1$s</string>
+    <string name="ai_auto_switch_note">কোনো মডেল ব্যস্ত থাকলে বা ফ্রি ব্যবহার শেষ হলে, Yumeiro নিজে থেকেই আপনার কী-তে চলে এমন অন্য মডেলে বদলে নেয়।</string>
+    <string name="ai_token_not_key">এটি দেখে Google সাইন-ইন টোকেন মনে হচ্ছে, Gemini API কী নয়। Google AI Studio-র Gemini কী \"AIza\" বা \"AQ.\" দিয়ে শুরু হয়।</string>
 </resources>

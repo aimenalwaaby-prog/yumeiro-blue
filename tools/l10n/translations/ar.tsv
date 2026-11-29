@@ -3547,7 +3547,6 @@ it_was_okay	كان مقبولًا
 not_for_me	ليس لي
 the_key_works_but_it_cant	المفتاح يعمل، لكنه لا يستطيع استخدام أي نموذج.
 the_key_works_but_none_of	المفتاح يعمل، لكن لا يمكن لأي من نماذجه المحادثة.
-this_looks_like_a_google_cloud	يبدو هذا رمز تسجيل دخول Google Cloud وليس مفتاح Gemini API. مفاتيح Gemini من Google AI Studio تبدأ بـ "AIza".
 other_chat_models	نماذج محادثة أخرى
 didnt_answer	لم يُجب
 not_for_chat	ليس للمحادثة

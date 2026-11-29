@@ -3623,7 +3623,6 @@
     <string name="not_for_me">Amar jony na</string>
     <string name="the_key_works_but_it_cant">Ki kaj korchhe, kintu kono model byobhar korte pare na.</string>
     <string name="the_key_works_but_none_of">Ki kaj korchhe, kintu er kono model chat korte pare na.</string>
-    <string name="this_looks_like_a_google_cloud">Eti Gemini API ki noy, Google Cloud sain-in token mone hochchhe. Google AI Studio-r Gemini ki \"AIza\" diye shuru hoy.</string>
     <string name="other_chat_models">Ony chat model</string>
     <string name="didnt_answer">Uttor deyni</string>
     <string name="not_for_chat">Chat-er jony noy</string>
@@ -4539,4 +4538,12 @@
     <string name="script_repo_link">Repository ba module-er link</string>
     <string name="script_repo_dialog_desc">Vega, Nuvio, SkyStream, Zangetsu ba Hikari repository ar Sora module. Shudhu bishwosto link jog korun.</string>
     <string name="settings_sources_summary_all">Aniyomi, Mihon, Stremio, script source (Vega, Nuvio, SkyStream, Zangetsu, Hikari, Sora) ar home server</string>
+    <string name="ai_model_busy">Ei model ta ekhon busy. Ektu pore abar try korun.</string>
+    <string name="ai_empty_answer">Provider ekta khali uttor pathiyeche.</string>
+    <string name="ai_busy_right_now">Ekhon busy</string>
+    <string name="ai_none_answered">Ei key-er kono model ekhon uttor deyni (%1$s). Pore abar try korun, ba Settings → Yumeiro AI-te onno provider bechhe nin.</string>
+    <string name="ai_switched_model">%1$s-e bodlano hoyeche: %2$s uttor deyni.</string>
+    <string name="ai_chat_model">Model: %1$s</string>
+    <string name="ai_auto_switch_note">Kono model busy thakle ba free use shesh hole, Yumeiro nije thekei apnar key-te chole emon onno model-e bodle ney.</string>
+    <string name="ai_token_not_key">Eta dekhe Google sign-in token mone hocche, Gemini API key na. Google AI Studio-r Gemini key \"AIza\" ba \"AQ.\" diye shuru hoy.</string>
 </resources>

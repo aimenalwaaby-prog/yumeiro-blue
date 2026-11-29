@@ -3622,7 +3622,6 @@
     <string name="not_for_me">Not for me</string>
     <string name="the_key_works_but_it_cant">The key works, but it can\'t use any model.</string>
     <string name="the_key_works_but_none_of">The key works, but none of its models can chat.</string>
-    <string name="this_looks_like_a_google_cloud">This looks like a Google Cloud sign-in token, not a Gemini API key. Gemini keys from Google AI Studio start with \"AIza\".</string>
     <string name="other_chat_models">Other chat models</string>
     <string name="didnt_answer">Didn\'t answer</string>
     <string name="not_for_chat">Not for chat</string>
@@ -4538,4 +4537,12 @@
     <string name="script_repo_link">Repository or module link</string>
     <string name="script_repo_dialog_desc">Vega, Nuvio, SkyStream, Zangetsu or Hikari repositories and Sora modules. Only add links you trust.</string>
     <string name="settings_sources_summary_all">Aniyomi, Mihon, Stremio, script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari, Sora) and home servers</string>
+    <string name="ai_model_busy">This model is busy right now. Try again in a moment.</string>
+    <string name="ai_empty_answer">The provider sent an empty answer.</string>
+    <string name="ai_busy_right_now">Busy right now</string>
+    <string name="ai_none_answered">None of this key\'s models answered right now (%1$s). Try again later, or pick another provider in Settings → Yumeiro AI.</string>
+    <string name="ai_switched_model">Switched to %1$s: %2$s didn\'t answer.</string>
+    <string name="ai_chat_model">Model: %1$s</string>
+    <string name="ai_auto_switch_note">If a model is busy or out of free use, Yumeiro switches to another one that works on your key.</string>
+    <string name="ai_token_not_key">This looks like a Google sign-in token, not a Gemini API key. Gemini keys from Google AI Studio start with \"AIza\" or \"AQ.\".</string>
 </resources>

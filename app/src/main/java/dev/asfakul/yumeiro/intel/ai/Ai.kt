@@ -46,13 +46,18 @@ data class AiRequest(
 
 data class AiSource(val title: String, val url: String)
 
-data class AiReply(val text: String, val model: String, val sources: List<AiSource> = emptyList(), val searched: Boolean = false)
+/** [switchedFrom]: R28 item 41, the chosen model didn't answer (gone, busy, out of free use) and [model] answered instead. */
+data class AiReply(val text: String, val model: String, val sources: List<AiSource> = emptyList(), val searched: Boolean = false, val switchedFrom: String? = null)
 
 /** What went wrong, in words the user can act on. */
 sealed class AiError(message: String) : Exception(message) {
     class KeyRejected : AiError("The provider rejected this key. Check it in Settings → Yumeiro AI.")
     class LimitReached : AiError("This key's free limit is used up for now. Try again later.")
     class ModelGone(model: String) : AiError("The model \"$model\" isn't available any more. Pick another in Settings → Yumeiro AI.")
+    /** R28 item 41: the provider is overloaded for this model (503 "high demand"); another model may answer. */
+    class Busy : AiError(tr(R.string.ai_model_busy, "This model is busy right now. Try again in a moment."))
+    /** The model answered with no text (a thinking model that used its whole allowance thinking, for one). */
+    class EmptyAnswer : AiError(tr(R.string.ai_empty_answer, "The provider sent an empty answer."))
     class Offline : AiError("Couldn't reach the AI provider. Check your connection.")
     class NotSetUp : AiError("Add an AI key in Settings → Yumeiro AI to use this.")
     /** The conversation is longer than the model can read at once. */
@@ -154,6 +159,8 @@ internal object AiHttp {
             code == 413 || lower.contains("context length") || lower.contains("context_length") || lower.contains("maximum context") || lower.contains("too many tokens") || lower.contains("too long") -> AiError.TooLong()
             code == 429 || lower.contains("quota") || lower.contains("rate limit") -> AiError.LimitReached()
             code == 404 && model != null -> AiError.ModelGone(model)
+            // R28 item 41: Gemini answers 503 "This model is currently experiencing high demand" per model.
+            code == 503 || code == 529 || lower.contains("high demand") || lower.contains("overloaded") -> AiError.Busy()
             code >= 500 -> AiError.Failed(tr(R.string.the_ai_provider_had_a_problem, "The AI provider had a problem (%1\$s). Try again in a moment.", code))
             else -> AiError.Failed(msg.take(160).replace(SECRET_IN_TEXT, "$1=…").ifBlank { tr(R.string.the_ai_provider_refused_the_request, "The AI provider refused the request (%1\$s).", code) })
         }
@@ -237,7 +244,7 @@ class GeminiProvider(private val base: String = AiPreset.GEMINI.base) : AiProvid
             }
             val parts = c.optJSONObject("content")?.optJSONArray("parts")
             val text = parts?.let { p -> (0 until p.length()).mapNotNull { p.optJSONObject(it) }.filter { !it.optBoolean("thought") }.joinToString("") { it.optString("text") } }.orEmpty()
-            if (text.isBlank()) throw AiError.Failed(if (c.optString("finishReason") == "SAFETY") "The provider declined to answer this." else "The provider sent an empty answer.")
+            if (text.isBlank()) { if (c.optString("finishReason") == "SAFETY") throw AiError.Failed("The provider declined to answer this.") else throw AiError.EmptyAnswer() }
             val g = c.optJSONObject("groundingMetadata")
             val sources = g?.optJSONArray("groundingChunks")?.let { a ->
                 (0 until a.length()).mapNotNull { a.optJSONObject(it)?.optJSONObject("web") }.mapNotNull { w ->
@@ -319,7 +326,7 @@ class OpenAiCompatProvider(override val preset: AiPreset, private val base: Stri
         internal fun parseReply(o: JSONObject, model: String): AiReply {
             o.optJSONObject("error")?.let { throw AiError.Failed(it.optString("message").take(160).ifBlank { "The provider refused the request." }) }
             val msg = o.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message") ?: throw AiError.Failed("The provider sent no answer.")
-            val text = msg.optString("content").takeIf { it.isNotBlank() && it != "null" } ?: throw AiError.Failed("The provider sent an empty answer.")
+            val text = msg.optString("content").takeIf { it.isNotBlank() && it != "null" } ?: throw AiError.EmptyAnswer()
             // Reasoning models may put their thinking in <think>…</think> before the answer.
             return AiReply(AiHttp.withoutThinking(text), o.optString("model").ifBlank { model })
         }
