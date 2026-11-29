@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">隐藏机器翻译</string>
     <string name="sf_shown">%1$d / %2$d 个字幕</string>
     <string name="sf_machine">机器翻译</string>
+    <string name="seek_repair_started">正在使视频可随意跳转 — 播放将继续</string>
+    <string name="seek_repair_progress">正在使视频可随意跳转… %1$d%%</string>
+    <string name="seek_repair_done">准备就绪 — 现在可跳至视频任意位置</string>
+    <string name="seek_switching_server">此服务器无法跳转 — 正在切换至支持跳转的服务器：%1$s</string>
 </resources>

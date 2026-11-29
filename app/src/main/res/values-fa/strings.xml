@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">پنهان کردن ترجمه ماشینی</string>
     <string name="sf_shown">%1$d از %2$d زیرنویس</string>
     <string name="sf_machine">ترجمه ماشینی</string>
+    <string name="seek_repair_started">در حال آماده‌سازی برای جابه‌جایی در ویدیو — پخش ادامه دارد</string>
+    <string name="seek_repair_progress">در حال آماده‌سازی برای جابه‌جایی... %1$d%%</string>
+    <string name="seek_repair_done">آماده شد — اکنون می‌توانید در هر جای ویدیو جابه‌جا شوید</string>
+    <string name="seek_switching_server">این سرور امکان جابه‌جایی ندارد — در حال انتقال به سروری دیگر در %1$s</string>
 </resources>

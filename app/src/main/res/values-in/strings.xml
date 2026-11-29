@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Sembunyikan terjemahan mesin</string>
     <string name="sf_shown">%1$d dari %2$d subtitel</string>
     <string name="sf_machine">terjemahan mesin</string>
+    <string name="seek_repair_started">Membuat video ini dapat dilewati — pemutaran tetap berjalan</string>
+    <string name="seek_repair_progress">Membuat video ini dapat dilewati… %1$d%%</string>
+    <string name="seek_repair_done">Siap — Anda kini dapat melewati bagian mana pun dalam video ini</string>
+    <string name="seek_switching_server">Server ini tidak dapat dilewati — beralih ke server yang mendukung, pada %1$s</string>
 </resources>

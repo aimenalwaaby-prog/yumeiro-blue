@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">機械翻訳を非表示</string>
     <string name="sf_shown">%2$d件中%1$d件の字幕</string>
     <string name="sf_machine">機械翻訳</string>
+    <string name="seek_repair_started">スキップできるように調整中 — 再生は継続されます</string>
+    <string name="seek_repair_progress">スキップできるように調整中… %1$d%%</string>
+    <string name="seek_repair_done">準備完了 — このビデオ内のどこへでもスキップできるようになりました</string>
+    <string name="seek_switching_server">このサーバーではスキップできません — スキップ可能なサーバー（%1$s）に切り替えています</string>
 </resources>

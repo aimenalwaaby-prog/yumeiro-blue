@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Hide machine-translated</string>
     <string name="sf_shown">%1$d of %2$d subtitles</string>
     <string name="sf_machine">machine-translated</string>
+    <string name="seek_repair_started">Making this video skippable — keeps playing meanwhile</string>
+    <string name="seek_repair_progress">Making this video skippable… %1$d%%</string>
+    <string name="seek_repair_done">Ready — you can skip anywhere in this video now</string>
+    <string name="seek_switching_server">This server can\'t skip — moving to one that can, at %1$s</string>
 </resources>

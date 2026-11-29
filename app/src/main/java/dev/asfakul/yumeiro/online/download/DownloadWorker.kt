@@ -95,15 +95,19 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }
             val bytes = when (item.kind) {
                 OnlineDownloads.Kind.YT_VIDEO, OnlineDownloads.Kind.YT_AUDIO -> YtDownloads.download(applicationContext, client, item, part, onProgress)
-                else -> forced(client, item, part, onProgress) { ext ->
-                    // A DASH stream whose tracks are both WebM is saved as .webm. G8-6: an fMP4 or joined
-                    // HLS stream is an MP4 file; it was named .ts and published as video/mp2t. NF-2b-4: HLS is
-                    // named .mp4 up front and goes back to .ts when the TS file could not be remuxed.
-                    if (!out.extension.equals(ext, true) && out.extension.lowercase() in RENAMEABLE) {
-                        val renamed = File(out.parentFile, out.nameWithoutExtension + "." + ext)
-                        OnlineDownloads.resolved(id) { it.copy(fileName = it.fileName.substringBeforeLast('.') + "." + ext) }
-                        out = renamed
+                else -> {
+                    val onExt: (String) -> Unit = { ext ->
+                        // A DASH stream whose tracks are both WebM is saved as .webm. G8-6: an fMP4 or joined
+                        // HLS stream is an MP4 file; it was named .ts and published as video/mp2t. NF-2b-4: HLS is
+                        // named .mp4 up front and goes back to .ts when the TS file could not be remuxed.
+                        if (!out.extension.equals(ext, true) && out.extension.lowercase() in RENAMEABLE) {
+                            val renamed = File(out.parentFile, out.nameWithoutExtension + "." + ext)
+                            OnlineDownloads.resolved(id) { it.copy(fileName = it.fileName.substringBeforeLast('.') + "." + ext) }
+                            out = renamed
+                        }
                     }
+                    val n = forced(client, item, part, onProgress, onExt)
+                    indexForSeeking(id, part, n, onExt)
                 }
             }
             // G8 (R17): deleted while the last bytes came in: don't leave an untracked file behind.
@@ -195,6 +199,28 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 subs = subs.distinctBy { s -> s.second }.take(40).ifEmpty { it.subs })
         }
         return OnlineDownloads.get(item.id) ?: throw NoLink("Removed")
+    }
+
+    /**
+     * R29 (seek bug, offline): a file saved as fMP4 fragments (HLS with EXT-X-MAP, one-track DASH, a fragmented
+     * direct file) has no seek index, so the player could not jump in it even offline. It is rewritten once as a
+     * normal MP4 here ("Converting…" in the list). A direct .ts file gets the same treatment (HLS TS was already
+     * handled). On any failure the file stays as it was. Returns the byte count to record.
+     */
+    private suspend fun indexForSeeking(id: String, part: File, bytes: Long, onExt: (String) -> Unit): Long {
+        if (!DownloadSettings.tsRemux || !part.isFile) return bytes
+        val kind = SeekIndex.probe(part)
+        val tsToo = kind == SeekIndex.Kind.MPEG_TS && OnlineDownloads.get(id)?.isHls != true
+        if (kind != SeekIndex.Kind.FRAGMENTED && !tsToo) return bytes
+        OnlineDownloads.stage(id, "convert")
+        val job = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]
+        val result = try {
+            SeekIndex.ensure(part, OnlineDownloads.freeBytes(applicationContext), tsToo) { job?.isActive != false }
+        } finally { OnlineDownloads.stage(id, null) }
+        if (result == null) return bytes
+        OnlineDownloads.removeSideFiles(part)
+        onExt(result)
+        return part.length()
     }
 
     /**

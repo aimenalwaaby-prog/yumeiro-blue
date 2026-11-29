@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Ẩn bản dịch máy</string>
     <string name="sf_shown">%1$d trên %2$d phụ đề</string>
     <string name="sf_machine">dịch máy</string>
+    <string name="seek_repair_started">Đang làm cho video này có thể tua — tiếp tục phát trong lúc chờ</string>
+    <string name="seek_repair_progress">Đang làm cho video này có thể tua… %1$d%%</string>
+    <string name="seek_repair_done">Đã sẵn sàng — giờ bạn có thể tua đến bất kỳ đâu trong video này</string>
+    <string name="seek_switching_server">Máy chủ này không thể tua — đang chuyển sang máy chủ khác hỗ trợ tại %1$s</string>
 </resources>

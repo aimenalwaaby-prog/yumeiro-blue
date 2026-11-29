@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">মেশিন-অনুবাদ লুকান</string>
     <string name="sf_shown">%2$d-এর মধ্যে %1$dটি সাবটাইটেল</string>
     <string name="sf_machine">মেশিন-অনুবাদ</string>
+    <string name="seek_repair_started">এই ভিডিওটি স্কিপ করার উপযোগী করা হচ্ছে — ইতিমধ্যে প্লে হচ্ছে</string>
+    <string name="seek_repair_progress">ভিডিওটি স্কিপ করার উপযোগী করা হচ্ছে… %1$d%%</string>
+    <string name="seek_repair_done">প্রস্তুত — আপনি এখন এই ভিডিওর যেকোনো জায়গায় স্কিপ করতে পারবেন</string>
+    <string name="seek_switching_server">এই সার্ভারটি স্কিপ করতে পারছে না — %1$s-এ এমন একটি সার্ভারে যাওয়া হচ্ছে যা পারে</string>
 </resources>

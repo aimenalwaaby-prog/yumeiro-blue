@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Nascondi traduzione automatica</string>
     <string name="sf_shown">%1$d su %2$d sottotitoli</string>
     <string name="sf_machine">traduzione automatica</string>
+    <string name="seek_repair_started">Rendo il video saltabile — la riproduzione continua nel frattempo</string>
+    <string name="seek_repair_progress">Rendo il video saltabile… %1$d%%</string>
+    <string name="seek_repair_done">Pronto — ora puoi saltare in qualsiasi punto del video</string>
+    <string name="seek_switching_server">Questo server non consente i salti — passaggio a uno compatibile a %1$s</string>
 </resources>

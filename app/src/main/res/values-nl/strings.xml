@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Verberg machinevertaling</string>
     <string name="sf_shown">%1$d van %2$d ondertitels</string>
     <string name="sf_machine">machinevertaling</string>
+    <string name="seek_repair_started">Deze video doorspoelbaar maken — wordt ondertussen afgespeeld</string>
+    <string name="seek_repair_progress">Deze video doorspoelbaar maken… %1$d%%</string>
+    <string name="seek_repair_done">Klaar — je kunt nu overal in deze video doorspoelen</string>
+    <string name="seek_switching_server">Deze server kan niet doorspoelen — we schakelen over naar een server die dat wel kan op %1$s</string>
 </resources>

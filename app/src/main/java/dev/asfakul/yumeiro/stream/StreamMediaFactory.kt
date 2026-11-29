@@ -207,6 +207,13 @@ object StreamMediaFactory {
         val request = StreamRepository.requestFor(uri)
         // A link resolved from a page / redirect plays from its resolved URL but stays keyed by the original.
         subtitles.forEach { SafeSubtitleDataSource.register(it.uri) }
+        // R29 (seek): a device file that had no seek index plays from its indexed copy (SeekRepair). It is an MP4
+        // now, so the original's MIME hint (e.g. video/mp2t) must not come along.
+        dev.asfakul.yumeiro.player.SeekRepair.redirectFor(uri)?.let { fixed ->
+            val b = MediaItem.Builder().setUri(Uri.fromFile(java.io.File(fixed))).setSubtitleConfigurations(subtitles)
+            if (!title.isNullOrBlank()) b.setMediaMetadata(androidx.media3.common.MediaMetadata.Builder().setTitle(title).setDisplayTitle(title).build())
+            return b.build()
+        }
         val builder = MediaItem.Builder().setUri(Uri.parse(request?.url ?: uri)).setSubtitleConfigurations(subtitles)
         if (isNetworkUri(request?.url ?: uri)) {
             // Applies only when the stream turns out to be live: keep close to the edge, adjust gently.

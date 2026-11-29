@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Скрыть машинный перевод</string>
     <string name="sf_shown">%1$d из %2$d субтитров</string>
     <string name="sf_machine">машинный перевод</string>
+    <string name="seek_repair_started">Делаем видео перематываемым — воспроизведение продолжается</string>
+    <string name="seek_repair_progress">Делаем видео перематываемым… %1$d%%</string>
+    <string name="seek_repair_done">Готово — теперь можно перематывать видео</string>
+    <string name="seek_switching_server">Этот сервер не поддерживает перемотку — переключаемся на %1$s</string>
 </resources>

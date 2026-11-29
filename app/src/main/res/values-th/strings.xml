@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">ซ่อนการแปลด้วยเครื่อง</string>
     <string name="sf_shown">คำบรรยาย %1$d จาก %2$d รายการ</string>
     <string name="sf_machine">แปลด้วยเครื่อง</string>
+    <string name="seek_repair_started">กำลังทำให้วิดีโอนี้ข้ามได้ — เล่นต่อได้ระหว่างรอ</string>
+    <string name="seek_repair_progress">กำลังทำให้วิดีโอนี้ข้ามได้… %1$d%%</string>
+    <string name="seek_repair_done">พร้อมแล้ว — คุณสามารถข้ามไปส่วนไหนของวิดีโอก็ได้แล้ว</string>
+    <string name="seek_switching_server">เซิร์ฟเวอร์นี้ไม่สามารถข้ามได้ — กำลังย้ายไปยังเซิร์ฟเวอร์ที่รองรับที่ %1$s</string>
 </resources>

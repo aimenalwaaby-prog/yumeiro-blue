@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Ukryj tłumaczenia maszynowe</string>
     <string name="sf_shown">%1$d z %2$d napisów</string>
     <string name="sf_machine">tłumaczenie maszynowe</string>
+    <string name="seek_repair_started">Tworzenie wideo z możliwością przewijania — odtwarzanie trwa</string>
+    <string name="seek_repair_progress">Tworzenie możliwości przewijania… %1$d%%</string>
+    <string name="seek_repair_done">Gotowe — teraz możesz przewijać ten film w dowolne miejsce</string>
+    <string name="seek_switching_server">Ten serwer nie obsługuje przewijania — przechodzę do innego pod adresem %1$s</string>
 </resources>

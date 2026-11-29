@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">隱藏機器翻譯</string>
     <string name="sf_shown">%1$d / %2$d 個字幕</string>
     <string name="sf_machine">機器翻譯</string>
+    <string name="seek_repair_started">正在讓此影片可快轉 — 同時繼續播放</string>
+    <string name="seek_repair_progress">正在讓此影片可快轉… %1$d%%</string>
+    <string name="seek_repair_done">準備就緒 — 現在您可以跳至此影片的任意位置</string>
+    <string name="seek_switching_server">此伺服器無法快轉 — 正在切換至支援快轉的來源：%1$s</string>
 </resources>

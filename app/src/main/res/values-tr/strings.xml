@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Makine çevirisini gizle</string>
     <string name="sf_shown">%2$d altyazıdan %1$d tanesi</string>
     <string name="sf_machine">makine çevirisi</string>
+    <string name="seek_repair_started">Bu video atlanabilir yapılıyor — bu sırada oynatılmaya devam ediyor</string>
+    <string name="seek_repair_progress">Bu video atlanabilir yapılıyor… %1$d%%</string>
+    <string name="seek_repair_done">Hazır — artık bu videoda istediğiniz yere atlayabilirsiniz</string>
+    <string name="seek_switching_server">Bu sunucu atlamayı desteklemiyor — atlayabilen bir sunucuya geçiliyor: %1$s</string>
 </resources>

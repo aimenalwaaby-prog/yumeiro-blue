@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">مشینی ترجمہ چھپائیں</string>
     <string name="sf_shown">%2$d میں سے %1$d سب ٹائٹلز</string>
     <string name="sf_machine">مشینی ترجمہ</string>
+    <string name="seek_repair_started">اس ویڈیو کو سکپ ایبل بنایا جا رہا ہے — اس دوران پلے بیک جاری رہے گا</string>
+    <string name="seek_repair_progress">ویڈیو کو سکپ ایبل بنایا جا رہا ہے… %1$d%%</string>
+    <string name="seek_repair_done">تیار — اب آپ اس ویڈیو میں کہیں بھی سکپ کر سکتے ہیں</string>
+    <string name="seek_switching_server">یہ سرور سکپ کی اجازت نہیں دیتا — ایسے سرور پر جا رہے ہیں جو دیتا ہے، برائے %1$s</string>
 </resources>

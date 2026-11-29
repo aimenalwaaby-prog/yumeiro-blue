@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Ocultar tradução automática</string>
     <string name="sf_shown">%1$d de %2$d legendas</string>
     <string name="sf_machine">tradução automática</string>
+    <string name="seek_repair_started">Habilitando a navegação no vídeo — a reprodução continua</string>
+    <string name="seek_repair_progress">Habilitando a navegação… %1$d%%</string>
+    <string name="seek_repair_done">Pronto — agora você pode avançar para qualquer ponto</string>
+    <string name="seek_switching_server">Este servidor não permite avançar — trocando para outro em %1$s</string>
 </resources>

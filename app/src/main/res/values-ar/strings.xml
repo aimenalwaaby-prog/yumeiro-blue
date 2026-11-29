@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">إخفاء الترجمة الآلية</string>
     <string name="sf_shown">%1$d من أصل %2$d ترجمة</string>
     <string name="sf_machine">مترجم آلياً</string>
+    <string name="seek_repair_started">جعل هذا الفيديو قابلاً للتقديم — يستمر التشغيل في نفس الوقت</string>
+    <string name="seek_repair_progress">جعل هذا الفيديو قابلاً للتقديم… %1$d%%</string>
+    <string name="seek_repair_done">جاهز — يمكنك تخطي أي جزء في هذا الفيديو الآن</string>
+    <string name="seek_switching_server">هذا الخادم لا يدعم التخطي — جاري الانتقال إلى خادم يدعم ذلك، عند %1$s</string>
 </resources>

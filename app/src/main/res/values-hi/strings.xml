@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">मशीन अनुवाद छिपाएं</string>
     <string name="sf_shown">%2$d में से %1$d सबटाइटल्स</string>
     <string name="sf_machine">मशीन अनुवाद</string>
+    <string name="seek_repair_started">इस वीडियो को स्किप करने योग्य बनाया जा रहा है — इस बीच प्लेबैक जारी है</string>
+    <string name="seek_repair_progress">वीडियो को स्किप करने योग्य बनाया जा रहा है… %1$d%%</string>
+    <string name="seek_repair_done">तैयार — अब आप इस वीडियो में कहीं भी स्किप कर सकते हैं</string>
+    <string name="seek_switching_server">यह सर्वर स्किप नहीं कर सकता — ऐसे सर्वर पर जा रहे हैं जो कर सके, %1$s पर</string>
 </resources>

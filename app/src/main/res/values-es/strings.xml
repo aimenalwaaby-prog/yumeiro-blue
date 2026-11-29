@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Ocultar traducción automática</string>
     <string name="sf_shown">%1$d de %2$d subtítulos</string>
     <string name="sf_machine">traducción automática</string>
+    <string name="seek_repair_started">Preparando el vídeo para avanzar — la reproducción continúa</string>
+    <string name="seek_repair_progress">Preparando el vídeo para avanzar… %1$d%%</string>
+    <string name="seek_repair_done">Hecho — ya puedes avanzar a cualquier punto del vídeo</string>
+    <string name="seek_switching_server">Este servidor no permite avanzar — cambiando a uno que sí, en %1$s</string>
 </resources>

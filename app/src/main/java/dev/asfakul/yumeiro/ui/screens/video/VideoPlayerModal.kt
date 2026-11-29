@@ -486,6 +486,8 @@ private fun VideoPlayerModalContent(
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
             }
             if (!needsResolve) {
+                // R29: a device file made skippable in an earlier session plays from its indexed copy.
+                if (!isNetworkStream) dev.asfakul.yumeiro.player.SeekRepair.restore(context, video.uri)
                 // Same media as every other path: the source's subtitles and separate audio come along.
                 StreamMediaFactory.setMedia(this, video.uri, externalSubs, video.title)
                 prepare()
@@ -528,24 +530,81 @@ private fun VideoPlayerModalContent(
         onDispose { dev.asfakul.yumeiro.player.VideoSleepTimer.detach(exoPlayer) }
     }
     /**
-     * Every user seek goes through here. A source ExoPlayer reports as unseekable (a progressive
-     * file without any seek index) restarts at 0:00 on any seekTo — that was the "jump 10 min
-     * forward and it plays from 00" bug — so such a seek is refused with a hint instead. While the
-     * stream is still opening the target is kept and applied once the player knows the media.
+     * Every user seek goes through here.
+     *
+     * R29 (seek bug): the player used to refuse a jump whenever ExoPlayer called the media unseekable, also while the
+     * stream was still opening (its first timeline is a placeholder that is never seekable) and also for files on
+     * the device. Now, like the best players do it, a jump is never thrown away:
+     * - while the timeline is a placeholder or not ready yet, the target is held and applied the moment it can land;
+     * - a file on this device with no seek index is rewritten once with one ([SeekRepair], lossless, keeps playing)
+     *   and the held target is applied when it is ready (downloads are fixed for good);
+     * - a network server that can't seek at all hands over to another source at the target time (same flow as a
+     *   failed source), and only when there is none does the hint appear.
      */
     var queuedSeekMs by remember(video.id) { mutableStateOf<Long?>(null) }
-    fun seekPlayer(target: Long) {
-        val t = target.coerceAtLeast(0L)
-        val prepared = !exoPlayer.currentTimeline.isEmpty && exoPlayer.playbackState != Player.STATE_IDLE
-        if (!prepared) {
-            queuedSeekMs = t; currentPositionMs = t
-            pendingSeekMs = t; pendingSeekAt = System.currentTimeMillis()
-            return
+    var repairing by remember(video.id) { mutableStateOf(false) }
+    var repairFailed by remember(video.id) { mutableStateOf(false) }
+    fun seekReady(): Boolean? {
+        // null = not known yet (hold), true = can land now, false = this media can't seek.
+        val tl = exoPlayer.currentTimeline
+        if (tl.isEmpty || exoPlayer.playbackState == Player.STATE_IDLE) return null
+        val w = tl.getWindow(exoPlayer.currentMediaItemIndex.coerceIn(0, tl.windowCount - 1), androidx.media3.common.Timeline.Window())
+        if (w.isSeekable || w.isLive()) return true
+        if (w.isPlaceholder || exoPlayer.playbackState != Player.STATE_READY) return null
+        return false
+    }
+    fun holdSeek(t: Long) {
+        queuedSeekMs = t; currentPositionMs = t
+        pendingSeekMs = t; pendingSeekAt = System.currentTimeMillis()
+    }
+    fun startSeekRepair() {
+        if (repairing || repairFailed || isNetworkStream || !dev.asfakul.yumeiro.player.SeekRepair.isLocal(video.uri)) return
+        repairing = true
+        showToast(tr(R.string.seek_repair_started, "Making this video skippable — keeps playing meanwhile"))
+        coroutineScope.launch {
+            var shown = 0
+            val result = runCatching {
+                dev.asfakul.yumeiro.player.SeekRepair.repair(context, video.uri) { f ->
+                    val pct = (f * 100).toInt()
+                    if (pct >= shown + 25 && pct < 100) { shown = pct - pct % 25; coroutineScope.launch { showToast(tr(R.string.seek_repair_progress, "Making this video skippable… %1\$d%%", shown)) } }
+                }
+            }
+            repairing = false
+            result.onSuccess {
+                val target = queuedSeekMs ?: exoPlayer.currentPosition
+                queuedSeekMs = null
+                val playing = exoPlayer.playWhenReady
+                StreamMediaFactory.setMedia(exoPlayer, video.uri, externalSubs, video.title, startPositionMs = target)
+                exoPlayer.prepare()
+                exoPlayer.playWhenReady = playing
+                currentPositionMs = target
+                showToast(tr(R.string.seek_repair_done, "Ready — you can skip anywhere in this video now"))
+            }.onFailure { e ->
+                repairFailed = true
+                queuedSeekMs = null
+                currentPositionMs = exoPlayer.currentPosition
+                android.util.Log.w("SeekRepair", "repair failed: ${e.message}")
+                showToast(e.message?.takeIf { e is java.io.IOException && it.length < 90 } ?: tr(R.string.this_source_cant_skip_ahead_try, "This source can't skip ahead — try another source to jump"))
+            }
         }
-        if (!exoPlayer.isCurrentMediaItemSeekable && !exoPlayer.isCurrentMediaItemLive) {
-            showToast(tr(R.string.this_source_cant_skip_ahead_try, "This source can't skip ahead — try another source to jump"))
-            currentPositionMs = exoPlayer.currentPosition
-            return
+    }
+    fun seekPlayer(target: Long, allowSwitch: Boolean = true) {
+        val t = target.coerceAtLeast(0L)
+        when (seekReady()) {
+            null -> { holdSeek(t); return }
+            true -> Unit
+            false -> {
+                if (!isNetworkStream) {
+                    // A device file: hold the jump and give the file a seek index (lands when ready).
+                    if (!repairFailed) { holdSeek(t); startSeekRepair(); return }
+                } else if (allowSwitch && onFatalError != null) {
+                    showToast(tr(R.string.seek_switching_server, "This server can't skip — moving to one that can, at %1\$s", dev.asfakul.yumeiro.ui.components.formatDuration(t)))
+                    if (onFatalError.invoke(t)) return
+                }
+                showToast(tr(R.string.this_source_cant_skip_ahead_try, "This source can't skip ahead — try another source to jump"))
+                currentPositionMs = exoPlayer.currentPosition
+                return
+            }
         }
         exoPlayer.seekTo(t)
         currentPositionMs = t
@@ -1377,7 +1436,9 @@ private fun VideoPlayerModalContent(
                     if (exoPlayer.duration > 0) {
                         durationMs = exoPlayer.duration
                     }
-                    queuedSeekMs?.let { q -> queuedSeekMs = null; seekPlayer(q) }
+                    if (!repairing) queuedSeekMs?.let { q -> queuedSeekMs = null; seekPlayer(q) }
+                    // R29: a device file the player can't seek in gets its index right away, before the first jump.
+                    if (!isNetworkStream && seekReady() == false) startSeekRepair()
                 }
             }
 
@@ -1385,6 +1446,8 @@ private fun VideoPlayerModalContent(
             // shows the real length instead of a placeholder while the first frames buffer.
             override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
                 if (exoPlayer.duration > 0) durationMs = exoPlayer.duration
+                // R29: a jump held while the timeline was a placeholder lands as soon as it turns seekable.
+                if (!repairing && seekReady() == true) queuedSeekMs?.let { q -> queuedSeekMs = null; seekPlayer(q) }
                 isLiveStream = exoPlayer.isCurrentMediaItemLive
                 dev.asfakul.yumeiro.player.PlaybackDiagnostics.update {
                     it.copy(durationMs = exoPlayer.duration.takeIf { d -> d > 0 && d != C.TIME_UNSET } ?: it.durationMs, live = exoPlayer.isCurrentMediaItemLive)
@@ -2392,7 +2455,7 @@ private fun VideoPlayerModalContent(
         }
 
         val handle = remember(lease) {
-            PlayerHandle(positionMs = { exoPlayer.currentPosition }, durationMs = { exoPlayer.duration.takeIf { it > 0 } ?: 0L }, seekTo = { exoPlayer.seekTo(it) }, pause = { exoPlayer.pause() }, selectAudio = { k -> selectAudioByKey(k) })
+            PlayerHandle(positionMs = { exoPlayer.currentPosition }, durationMs = { exoPlayer.duration.takeIf { it > 0 } ?: 0L }, seekTo = { seekPlayer(it, allowSwitch = false) }, pause = { exoPlayer.pause() }, selectAudio = { k -> selectAudioByKey(k) })
         }
         androidx.compose.runtime.CompositionLocalProvider(LocalPlayerDocked provides docked) {
             overlay?.invoke(this, isControlsVisible && !isScreenLocked && !hideChrome, handle)
@@ -2738,7 +2801,7 @@ private fun VideoPlayerModalContent(
     playerSurface()
     if (docked) {
         val dockHandle = remember(lease) {
-            PlayerHandle(positionMs = { exoPlayer.currentPosition }, durationMs = { exoPlayer.duration.takeIf { it > 0 } ?: 0L }, seekTo = { exoPlayer.seekTo(it) }, pause = { exoPlayer.pause() }, selectAudio = { k -> selectAudioByKey(k) })
+            PlayerHandle(positionMs = { exoPlayer.currentPosition }, durationMs = { exoPlayer.duration.takeIf { it > 0 } ?: 0L }, seekTo = { seekPlayer(it, allowSwitch = false) }, pause = { exoPlayer.pause() }, selectAudio = { k -> selectAudioByKey(k) })
         }
         Column(Modifier.fillMaxWidth().weight(1f).testTag("watch_page")) {
             dev.asfakul.yumeiro.ui.theme.AppThemeLayer {

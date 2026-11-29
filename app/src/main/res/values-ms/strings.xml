@@ -4734,4 +4734,8 @@
     <string name="sf_hide_machine">Sembunyikan terjemahan mesin</string>
     <string name="sf_shown">%1$d daripada %2$d sari kata</string>
     <string name="sf_machine">terjemahan mesin</string>
+    <string name="seek_repair_started">Menjadikan video ini boleh dilangkau — teruskan main sementara itu</string>
+    <string name="seek_repair_progress">Menjadikan video ini boleh dilangkau… %1$d%%</string>
+    <string name="seek_repair_done">Bersedia — anda kini boleh melangkau ke mana-mana bahagian video ini</string>
+    <string name="seek_switching_server">Pelayan ini tidak boleh melangkau — beralih ke pelayan yang menyokongnya pada %1$s</string>
 </resources>
