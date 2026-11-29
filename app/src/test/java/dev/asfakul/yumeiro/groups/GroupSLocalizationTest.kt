@@ -159,7 +159,8 @@ class GroupSLocalizationTest {
     }
 
     @Test fun f2_spacesAtTheEdgesAreQuotedSoAndroidKeepsThem() {
-        for (dir in listOf("values") + translated.map { "values-$it" }) {
+        // A regional variant with no folder of its own (bn-IN) uses its language's file, checked here already.
+        for (dir in (listOf("values") + translated.map { "values-$it" }).distinct().filter { File(res, "$it/strings.xml").isFile }) {
             val raw = File(res, "$dir/strings.xml").readText()
             val bad = Regex("<string name=\"([^\"]+)\">([^\"<][^<]*)</string>").findAll(raw)
                 .filter { it.groupValues[2] != it.groupValues[2].trim() }.map { it.groupValues[1] }.toList()
