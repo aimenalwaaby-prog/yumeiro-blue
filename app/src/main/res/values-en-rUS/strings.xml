@@ -50,4 +50,5 @@
     <string name="sf_catalogue_loading">Asking the catalogs with your filters…</string>
     <string name="sf_catalogue_hint">AniList and the Yumeiro catalog, asked with your filters. Tap a title to find it in your sources.</string>
     <string name="sf_skip_tmdb_anime">Movies and series: these filters are anime-only, so the Yumeiro catalog sits out.</string>
+    <string name="novel_page_colour">Page color</string>
 </resources>

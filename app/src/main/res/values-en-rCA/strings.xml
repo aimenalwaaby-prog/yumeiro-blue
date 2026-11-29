@@ -46,4 +46,5 @@
     <string name="favorite">Favourite</string>
     <string name="optimised">Optimized</string>
     <string name="favorites">Favourites</string>
+    <string name="reader_bg_gray">Grey</string>
 </resources>
