@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Psychology
 import dev.asfakul.yumeiro.ui.theme.legibleOnTheme
@@ -203,6 +204,7 @@ internal fun Category.look(): CategoryLook = when (this) {
     Category.DOWNLOADS -> CategoryLook(Icons.Default.Download, Teal)
     Category.LIBRARY -> CategoryLook(Icons.Default.Folder, Mint)
     Category.SOURCES -> CategoryLook(Icons.Default.Extension, Violet)
+    Category.ADDONS -> CategoryLook(Icons.Default.Widgets, Sky)
     Category.SOURCE_STATUS -> CategoryLook(Icons.Default.MonitorHeart, Mint)
     Category.TRACKING -> CategoryLook(Icons.Default.SyncAlt, Sky)
     Category.AI -> CategoryLook(Icons.Default.Psychology, Violet)
@@ -225,7 +227,7 @@ internal fun Category.look(): CategoryLook = when (this) {
 /** The page's Japanese name, shown as a watermark on its banner. */
 internal fun Category.kana(): String = when (this) {
     Category.APPEARANCE -> "彩"; Category.NAVIGATION -> "道"; Category.PROFILES -> "人"; Category.STATS -> "数"; Category.TELEGRAM -> "電報"; Category.WEBSITES -> "網"; Category.PLAYER -> "映"; Category.VIDEO_QUALITY -> "画"; Category.SUBTITLES -> "字幕"; Category.MUSIC -> "音"
-    Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.SOURCES -> "源"
+    Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.SOURCES -> "源"; Category.ADDONS -> "拡張"
     Category.SOURCE_STATUS -> "診"; Category.TRACKING -> "記録"; Category.AI -> "知"; Category.YOUTUBE -> "動画"; Category.TOGETHER -> "共"
     Category.NOTIFICATIONS -> "通知"; Category.BACKGROUND -> "電池"; Category.NETWORK -> "接続"; Category.PRIVACY -> "鍵"
     Category.BACKUP -> "控"; Category.UPDATES -> "新"; Category.SETUP -> "始"; Category.GUIDE -> "案内"; Category.CRASHES -> "記録"; Category.ABOUT -> "夢色"
@@ -590,6 +592,7 @@ private fun CategoryPage(
                     item("data") { GroupLabel(tr(R.string.clear_data, "Clear data")); PrivacyDataCard(onClearWatchHistory = onClearWatchHistory, onClearListeningHistory = onClearListeningHistory) }
                 }
                 Category.UPDATES -> item("c") { UpdateSettingsCard() }
+                Category.ADDONS -> item("c") { AddonManagerPage() }
                 Category.CRASHES -> item("c") { CrashReportsCard() }
                 Category.ABOUT -> {
                     item("dev") { DeveloperCard() }

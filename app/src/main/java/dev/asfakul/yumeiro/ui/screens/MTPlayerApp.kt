@@ -473,7 +473,7 @@ fun MTPlayerApp(
     // front (each keeps its 6 h gate), not only once per activity creation (a TV keeps it for days).
     suspend fun backgroundUpdates() {
         val o = dev.asfakul.yumeiro.online.BackgroundUpdates.run(context.applicationContext) ?: return
-        if (o.extensions.installed.isNotEmpty() || o.extensions.updated.isNotEmpty()) dev.asfakul.yumeiro.online.OnlineRepository.refreshAfterExtensionChange()
+        if (o.extensions.installed.isNotEmpty() || o.extensions.updated.isNotEmpty() || o.addonsUpdated.isNotEmpty()) dev.asfakul.yumeiro.online.OnlineRepository.refreshAfterExtensionChange()
         // B11: successful updates are filed quietly in the inbox; only a refused or repeatedly failing update speaks up.
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.online.BackgroundUpdates.fileQuietly(context.applicationContext, o) }
         val lines = dev.asfakul.yumeiro.online.BackgroundUpdates.messages(o)

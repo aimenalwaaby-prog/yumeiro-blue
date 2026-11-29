@@ -417,7 +417,7 @@ object ExtensionManager {
             // Never below the listing: a file older than its listing would otherwise be flagged (and
             // downloaded again) on every sync.
             val version = maxOf(readManifest(bytes)?.version ?: remote.version, remote.version)
-            gate(review, remote.name, version, remote.repoName, isUpdate, bytes)
+            gate(review, remote.name, version, remote.repoName, isUpdate, bytes, context, _state.value.installed.firstOrNull { it.key == remote.key })
             mutex.withLock {
                 val previous = _state.value.installed.firstOrNull { it.key == remote.key }
                 val ext = InstalledExtension(
@@ -480,9 +480,15 @@ object ExtensionManager {
     }
 
     /** Runs the safety check and asks the user (see [ExtensionReview]); throws when not approved. */
-    private suspend fun gate(mode: ExtensionReview.Mode, name: String, version: Int?, source: String, isUpdate: Boolean, bytes: ByteArray) {
+    private suspend fun gate(
+        mode: ExtensionReview.Mode, name: String, version: Int?, source: String, isUpdate: Boolean, bytes: ByteArray,
+        context: Context? = null, previous: InstalledExtension? = null,
+    ) {
         val report = ExtensionScanner.scan(bytes)
         lastReports[name] = report
+        // R28 item 43: a background update that adds no new danger to what the user already installed goes ahead.
+        if (mode == ExtensionReview.Mode.AUTO && isUpdate && context != null && previous != null &&
+            ExtensionReview.sameRisk(report, runCatching { reportFor(context, previous) }.getOrNull())) return
         if (!ExtensionReview.decide(mode, name, version, source, isUpdate, report)) {
             if (mode == ExtensionReview.Mode.AUTO || !ExtensionReview.hostAttached) {
                 throw HeldBack(name, report.findings.firstOrNull()?.title ?: report.summary)
@@ -564,7 +570,13 @@ object ExtensionManager {
             } else if (previous == null) deleteIfUnused(context, file, ext.key)
             throw ExtensionException("${ext.name} can't run in this app: ${info.error ?: "unknown error"}")
         }
-        if (previous != null && previous.fileName != file.name) deleteIfUnused(context, File(pluginDir(context), previous.fileName), previous.key)
+        if (previous != null && previous.fileName != file.name) {
+            // R28 item 44: the replaced version is kept (file and record) so it can be rolled back.
+            File(pluginDir(context), previous.fileName).takeIf { it.isFile }?.let { f ->
+                runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, previous.key, previous.version.toString(), previous.toJson().toString(), f) }
+            }
+            deleteIfUnused(context, File(pluginDir(context), previous.fileName), previous.key)
+        }
         // F-19-EXT: another profile's copy of the same entry is now this one (shared, newest file).
         otherInstalled.firstOrNull { it.key == installed.key }?.let { theirs ->
             otherInstalled = otherInstalled - theirs
@@ -584,6 +596,28 @@ object ExtensionManager {
         writeState(context)
         return installed
     }
+
+    const val BACKUP_CAT = "cloudstream"
+
+    fun previous(context: Context, key: String) = dev.asfakul.yumeiro.addons.AddonBackups.read(context, BACKUP_CAT, key)
+
+    /**
+     * R28 item 44: puts the kept earlier version back (the current one is kept instead, so this can be undone) and
+     * turns automatic updates off for it, so the next background check doesn't undo the user's choice.
+     */
+    suspend fun rollback(context: Context, key: String): InstalledExtension = withContext(Dispatchers.IO) {
+        ensureLoaded(context)
+        val saved = previous(context, key) ?: throw ExtensionException("No earlier version is kept for this extension")
+        val old = runCatching { InstalledExtension.fromJson(JSONObject(saved.meta)) }.getOrNull() ?: throw ExtensionException("The kept copy is damaged")
+        val bytes = dev.asfakul.yumeiro.addons.AddonBackups.payload(context, BACKUP_CAT, key).readBytes()
+        mutex.withLock {
+            val current = _state.value.installed.firstOrNull { it.key == key } ?: throw ExtensionException("This extension isn't installed")
+            installBytes(context, old.copy(fileName = "", enabled = current.enabled, autoUpdate = false, updatedAt = System.currentTimeMillis(), sha256 = sha256(bytes)), bytes, current)
+        }
+    }
+
+    /** R28 item 44: bytes on disk for the extension's file. */
+    fun sizeOf(context: Context, ext: InstalledExtension): Long = File(pluginDir(context), ext.fileName).takeIf { it.isFile }?.length() ?: 0L
 
     suspend fun uninstall(context: Context, key: String) = withContext(Dispatchers.IO) {
         ensureLoaded(context)
@@ -695,7 +729,8 @@ object ExtensionManager {
         val failed = mutableListOf<String>()
         val heldBack = mutableListOf<String>()
         for ((ext, remote) in updatesFrom(available.items)) {
-            if (!ext.autoUpdate) continue
+            // R28 item 43: Settings → Add-ons & libraries → "Update add-ons automatically" covers CloudStream too.
+            if (!ext.autoUpdate || !dev.asfakul.yumeiro.addons.AddonManager.autoAll(context)) continue
             runCatching { install(context, remote, ExtensionReview.Mode.AUTO) }.onSuccess { updated += it.name }.onFailure {
                 // NBUG-16 NB16-6: a refused update used to vanish into `failed`, which nothing showed.
                 // Reported once per extension version per app run; the Update button stays.

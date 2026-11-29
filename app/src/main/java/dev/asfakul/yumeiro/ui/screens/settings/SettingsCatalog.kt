@@ -90,6 +90,12 @@ object SettingsCatalog {
         SOURCES(Group.SOURCES, tr(R.string.as_sources, "Sources"), tr(R.string.settings_sources_summary_all, "Aniyomi, Mihon, Stremio, script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari, Sora) and home servers"),
             listOf("extensions", "repo", "repository", "addon", "jellyfin", "plex", "emby", "dlna", "smb", "webdav", "mangayomi",
                 "script repos", "javascript", "cloudstream", "providers"), route = "sources"),
+        // R28 item 44: one page for every plugin, add-on, filter list, engine and built-in library.
+        ADDONS(Group.SOURCES, tr(R.string.am_title, "Add-ons & libraries"), tr(R.string.am_summary, "Update, roll back, delete or clear the data of extensions, add-ons, engines and filter lists"),
+            listOf("addons", "add-ons", "plugins", "extensions", "update", "auto update", "rollback", "roll back", "downgrade", "clear data", "cache",
+                "libraries", "tdlib", "libtorrent", "torrent engine", "filter list", "easylist", "ublock"),
+            settings = listOf(tr(R.string.am_auto_all, "Update add-ons automatically"), tr(R.string.am_check, "Check add-ons for updates"), tr(R.string.am_update_all, "Update all add-ons"),
+                tr(R.string.am_clear_cache, "Clear source caches"), tr(R.string.am_free_rollback, "Free the rollback space"))),
         SOURCE_STATUS(Group.SOURCES, tr(R.string.source_status, "Source status"), tr(R.string.see_which_installed_sources_respond_right, "See which installed sources respond right now"),
             listOf("health", "broken", "working", "check"), route = "health"),
         // F-02 split: Telegram and Websites are two pages, each with its own entry.

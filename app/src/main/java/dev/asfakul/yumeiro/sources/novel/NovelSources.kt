@@ -182,12 +182,50 @@ object NovelSources {
                 r.body.string()
             }
             require("exports" in code) { "This file isn't an LNReader plugin" }
-            codeFile(context, p.id).writeText(code)
+            // R28 item 44: the version being replaced is kept so it can be rolled back.
+            val file = codeFile(context, p.id)
+            _state.value.installed.firstOrNull { it.id == p.id && it.owner == null }?.let { old ->
+                if (file.isFile && file.readText() != code) runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, old.id, old.version, old.toJson().toString(), file) }
+            }
+            file.writeText(code)
             synchronized(engines) { engines.remove(p.id)?.close() }
             change(context) { otherInstalled = otherInstalled.filterNot { x -> x.id == p.id }; it.copy(installed = it.installed.filterNot { x -> x.id == p.id } + p) }
             ProfileScope.claim(context, ProfileScope.NOVEL_PLUGINS, p.id)
         }
     }
+
+    const val BACKUP_CAT = "novel"
+
+    /** R28 item 43: Novels' own plugins whose repository lists a newer version. */
+    suspend fun updates(context: Context): List<Pair<NovelPlugin, NovelPlugin>> = withContext(Dispatchers.IO) {
+        ensureLoaded(context)
+        updatesFrom(_state.value.installed, available(context))
+    }
+
+    /** Pure: installed (Novels' own, not ones another screen manages) → newer offer with the same id. Unit-tested. */
+    fun updatesFrom(installed: List<NovelPlugin>, offered: List<NovelPlugin>): List<Pair<NovelPlugin, NovelPlugin>> {
+        val byId = offered.associateBy { it.id }
+        return installed.filter { it.owner == null }.mapNotNull { i -> byId[i.id]?.takeIf { dev.asfakul.yumeiro.addons.AddonVersions.newer(it.version, i.version) }?.let { i to it } }
+    }
+
+    fun previous(context: Context, id: String) = dev.asfakul.yumeiro.addons.AddonBackups.read(context, BACKUP_CAT, id)
+
+    /** R28 item 44: puts the kept earlier version back; the current one is kept instead, so this can be undone. */
+    suspend fun rollback(context: Context, id: String): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val saved = previous(context, id) ?: error("No earlier version is kept for this plugin")
+            val old = (Json.parseToJsonElement(saved.meta) as? JsonObject)?.let(NovelPlugin::from) ?: error("The kept copy is damaged")
+            val current = plugin(id)?.takeIf { it.owner == null } ?: error("This plugin isn't installed")
+            val file = codeFile(context, id)
+            val code = dev.asfakul.yumeiro.addons.AddonBackups.payload(context, BACKUP_CAT, id).readText()
+            runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, id, current.version, current.toJson().toString(), file) }
+            file.writeText(code)
+            synchronized(engines) { engines.remove(id)?.close() }
+            change(context) { it.copy(installed = it.installed.map { x -> if (x.id == id) old else x }) }
+        }
+    }
+
+    fun sizeOf(context: Context, id: String): Long = codeFile(context, id).takeIf { it.isFile }?.length() ?: 0L
 
     fun uninstall(context: Context, id: String) {
         if (plugin(id)?.owner != null) return // removed where it was installed (Script sources / Mangayomi sources)

@@ -283,6 +283,10 @@ object EcosystemRegistry {
                 }
                 val missing = adapter.required(entry) - hashes.keys
                 require(missing.isEmpty()) { "This plugin is missing ${missing.joinToString()}" }
+                // R28 item 44: the version being replaced is kept (code and record) so it can be rolled back.
+                _state.value.installed.firstOrNull { it.key == base.key }?.let { old ->
+                    if (dir.isDirectory) runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, old.key, old.version, encodeOne(old).toString(), dir) }
+                }
                 dir.deleteRecursively()
                 require(staging.renameTo(dir)) { "Couldn't save the plugin" }
             } finally { staging.deleteRecursively() }
@@ -320,6 +324,60 @@ object EcosystemRegistry {
         }
         publish(context)
     }
+
+    const val BACKUP_CAT = "script"
+
+    /** R28 item 43: installed plugins whose repository lists a newer version. */
+    suspend fun updates(context: Context): List<Pair<Installed, Pair<Repo, PluginEntry>>> = withContext(Dispatchers.IO) {
+        ensureLoaded(context)
+        updatesFrom(_state.value.installed, available(context))
+    }
+
+    /** Pure: installed plugin → the newer offer from its own repository. Unit-tested. */
+    fun updatesFrom(installed: List<Installed>, offered: List<Pair<Repo, PluginEntry>>): List<Pair<Installed, Pair<Repo, PluginEntry>>> =
+        installed.mapNotNull { p ->
+            offered.firstOrNull { (r, e) -> r.url == p.repoUrl && r.ecosystem == p.ecosystem && RepoFormats.safeId(e.id) == p.id }
+                ?.takeIf { (_, e) -> dev.asfakul.yumeiro.addons.AddonVersions.newer(e.version, p.version) }
+                ?.let { p to it }
+        }
+
+    fun previous(context: Context, key: String) = dev.asfakul.yumeiro.addons.AddonBackups.read(context, BACKUP_CAT, key)
+
+    /** R28 item 44: puts the kept earlier version back; the current one is kept instead, so this can be undone. */
+    suspend fun rollback(context: Context, key: String): Result<Installed> = withContext(Dispatchers.IO) {
+        runCatching {
+            val saved = previous(context, key) ?: error("No earlier version is kept for this plugin")
+            val old = decode(buildJsonObject { put("installed", JsonArray(listOf(RepoFormats.json.parseToJsonElement(saved.meta)))) }).installed.firstOrNull()
+                ?: error("The kept copy is damaged")
+            val current = _state.value.installed.firstOrNull { it.key == key } ?: error("This plugin isn't installed")
+            val dir = dirOf(context, current)
+            val kept = dev.asfakul.yumeiro.addons.AddonBackups.payload(context, BACKUP_CAT, key)
+            val staging = File(dir.parentFile, dir.name + ".back").apply { deleteRecursively() }
+            try {
+                kept.copyRecursively(staging, overwrite = true)
+                runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, key, current.version, encodeOne(current).toString(), dir) }
+                dir.deleteRecursively()
+                require(staging.renameTo(dir)) { "Couldn't restore the plugin" }
+            } finally { staging.deleteRecursively() }
+            change(context) { s -> s.copy(installed = s.installed.map { if (it.key == key) old else it }) }
+            publish(context)
+            old
+        }
+    }
+
+    /** R28 item 44: forgets what the plugin saved for itself (its key-value store). The code stays. */
+    fun clearData(context: Context, key: String): Boolean {
+        val p = _state.value.installed.firstOrNull { it.key == key } ?: return false
+        val name = "script_kv_${p.storeName}"
+        context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
+        runCatching { context.deleteSharedPreferences(name) }
+        publish(context)
+        return true
+    }
+
+    fun sizeOf(context: Context, p: Installed): Long = dirOf(context, p).walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+    internal fun encodeOne(p: Installed): JsonObject = (encode(State(installed = listOf(p)))["installed"] as JsonArray).first() as JsonObject
 
     /** True when the saved code still matches the hashes recorded at install. */
     fun intact(context: Context, p: Installed): Boolean = p.hashes.all { (name, h) -> File(dirOf(context, p), name).let { it.isFile && sha256(it.readBytes()) == h } }
