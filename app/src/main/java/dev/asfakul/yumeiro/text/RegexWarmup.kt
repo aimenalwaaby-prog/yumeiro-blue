@@ -43,6 +43,11 @@ object RegexWarmup {
 
     /** JVM names of the classes whose static initialiser compiles patterns. */
     val CLASSES: List<String> = listOf(
+        "dev.asfakul.yumeiro.online.upcoming.UpcomingQuery", // R28 item 48 Upcoming filter
+        "dev.asfakul.yumeiro.online.upcoming.UpcomingSources", // R28 item 48 Upcoming sources
+        "dev.asfakul.yumeiro.online.web.BrowseShieldKt", // R28 item 45 browser ad shield
+        "dev.asfakul.yumeiro.addons.AddonBackupsKt", // R28 item 44 add-on backups
+        "dev.asfakul.yumeiro.addons.AddonVersionsKt", // R28 item 44 add-on versions
         "dev.asfakul.yumeiro.sources.novel.LegadoRules", // R28 item 39 Legado rules
         "dev.asfakul.yumeiro.sources.novel.NovelBackends", // R28 item 39 novel text check
         "dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter", // R28 item 39 Sora module scripts
