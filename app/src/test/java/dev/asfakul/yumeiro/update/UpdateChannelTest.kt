@@ -83,10 +83,16 @@ class UpdateChannelTest {
         assertTrue(22L < stable(23)); assertTrue(230_004L < stable(23))
         // This build sits on the line: a normal build (version.properties VERSION_CODE=N) in the Stable slot, a Beta
         // release build (release-beta.yml writes N*10000+run and a "-beta.<run>" name) in a Beta slot below it.
+        // The run number is the digits right after "-beta."; build types add a suffix ("2.4.0-beta.7-debug").
+        fun betaRun(name: String): Int? =
+            if ("-beta." in name) name.substringAfterLast("-beta.").takeWhile { it.isDigit() }.toIntOrNull() else null
+        assertEquals(7, betaRun("2.4.0-beta.7-debug")); assertEquals(7, betaRun("2.4.0-beta.7"))
+        assertEquals(123, betaRun("2.4.0-beta.123-preview")); assertEquals(null, betaRun("2.4.0-debug"))
         val slot = BuildConfig.VERSION_CODE % 10_000
-        if (BuildConfig.VERSION_NAME.contains("-beta.")) {
+        val run = betaRun(BuildConfig.VERSION_NAME)
+        if (run != null) {
             assertTrue("Beta slot $slot", slot in 1 until 9_000)
-            assertEquals(BuildConfig.VERSION_NAME.substringAfterLast("-beta.").toInt(), slot)
+            assertEquals(run, slot)
         } else {
             assertEquals(9_000, slot)
         }
