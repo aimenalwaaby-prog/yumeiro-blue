@@ -94,6 +94,9 @@ object HikariHost {
                     main.post {
                         val wv = runCatching { WebView(ctx) }.getOrNull() ?: run { if (cont.isActive) cont.resume(null); return@post }
                         view = wv
+                        // The page is remote and untrusted: no file:// or content:// access (code scanning, r30).
+                        wv.settings.allowFileAccess = false
+                        wv.settings.allowContentAccess = false
                         wv.settings.javaScriptEnabled = true
                         wv.settings.domStorageEnabled = true
                         wv.settings.userAgentString = UA

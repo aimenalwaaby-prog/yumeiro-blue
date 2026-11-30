@@ -9,7 +9,8 @@ name: Release Beta
 #     Nothing is committed back; version.properties on beta-main stays as it is.
 #   * Tag beta-v<version> and a GitHub *pre-release*: it never becomes "latest", so the Stable updater
 #     (/releases/latest) and compute-version.sh (tags v[0-9]*) never see it. Files: Yumeiro-v….apk, Yumeiro-TV-v….tv.apk.
-#   * Bridge (input legacy_bridge, on by default): the same code also built as the last update of the old separate Beta
+#   * Bridge (owner's switch: repository variable YUMEIRO_BETA_BRIDGE=true for pushes, or the legacy_bridge box on a
+#     manual run; off by default because it reaches old Beta users, item 36): the same code also built as the last update of the old separate Beta
 #     app (dev.asfakul.yumeiro.beta, -Pyumeiro.legacyBetaBridge=true), attached as release-Yumeiro-Beta-bridge-….apk
 #     (the old app's updater takes "release-" files first). It hands the old app's data to the one app.
 #   * Publishing needs the repository variable YUMEIRO_BETA_PUBLISH=true (owner's switch). Without it the run still
@@ -30,7 +31,7 @@ on:
       legacy_bridge:
         description: "Also build the bridge update for the old separate Beta app (dev.asfakul.yumeiro.beta)"
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -43,8 +44,9 @@ env:
   APP_NAME: Yumeiro
   BETA_PACKAGE: dev.asfakul.yumeiro
   LEGACY_PACKAGE: dev.asfakul.yumeiro.beta
-  # Pushes have no inputs: the bridge is built then too, until the owner retires the old Beta app.
-  LEGACY_BRIDGE: ${{ github.event_name != 'workflow_dispatch' || inputs.legacy_bridge }}
+  # Item 36: the bridge reaches old Beta users, so it needs the owner's approval. Pushes build it only when the owner
+  # sets the repository variable YUMEIRO_BETA_BRIDGE=true; a manual run builds it only when its box is ticked.
+  LEGACY_BRIDGE: ${{ (github.event_name == 'workflow_dispatch' && inputs.legacy_bridge) || (github.event_name != 'workflow_dispatch' && vars.YUMEIRO_BETA_BRIDGE == 'true') }}
   TZ: UTC
   LC_ALL: C.UTF-8
 
@@ -93,7 +95,7 @@ jobs:
           base=$(grep -E '^VERSION_NAME=' version.properties | cut -d= -f2 | tr -d '[:space:]')
           code=$(grep -E '^VERSION_CODE=' version.properties | cut -d= -f2 | tr -d '[:space:]')
           n=${{ github.run_number }}
-          [ "$n" -lt 10000 ] || { echo "::error::run number $n does not fit the Beta versionCode scheme"; exit 1; }
+          [ "$n" -lt 9000 ] || { echo "::error::run number $n does not fit the Beta versionCode scheme (must stay below the Stable slot 9000)"; exit 1; }
           name="${base}-beta.${n}"
           bcode=$(( code * 10000 + n ))
           sed -i -E "s/^VERSION_NAME=.*/VERSION_NAME=$name/; s/^VERSION_CODE=.*/VERSION_CODE=$bcode/" version.properties
@@ -241,6 +243,9 @@ jobs:
             sed -E "s/^## Yumeiro v/## Yumeiro Beta v/; s#\.\.\.v${{ steps.version.outputs.version_name }}#...${TAG}#; s#^\*\*Install:\*\*.*#**Install:** \`${{ steps.apk.outputs.name }}\` for phones and tablets, \`${APP_NAME}-TV-v${{ steps.version.outputs.version_name }}.tv.apk\` for Android TV and Fire TV. Android 9 (phones) or Android 7.0 (TV) or newer. It installs over Yumeiro (Stable) and keeps your data.#" "$RUNNER_TEMP/notes.md"
           } > dist/RELEASE_NOTES.md
           cat dist/RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Malware scan (ClamAV) of the APKs to publish
+        run: bash .github/scripts/malware_scan.sh dist
 
       - name: Keep the Beta APKs (workflow artifact)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -49,7 +49,7 @@ data class LegadoSource(
     /** True when searching, the chapter list or the text needs JavaScript (see class note). */
     val needsJs: Boolean get() = listOfNotNull(searchUrl, search["bookList"], toc["chapterList"], content["content"]).any(LegadoRules::isJs)
 
-    val id: String get() = "legado_" + MessageDigest.getInstance("SHA-1").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }.take(16)
+    val id: String get() = "legado_" + MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }.take(16)
 
     fun plugin(repoUrl: String, raw: JsonObject) = NovelPlugin(
         id, name, url, group?.substringBefore(',')?.trim().orEmpty(), version, repoUrl, "",

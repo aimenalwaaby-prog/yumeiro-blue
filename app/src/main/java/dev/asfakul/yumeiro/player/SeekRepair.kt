@@ -72,7 +72,7 @@ object SeekRepair {
                     if (c.moveToFirst()) c.getLong(0) to 0L else null
                 }
             }.getOrNull() ?: return null
-        val d = MessageDigest.getInstance("SHA-1").digest("$uri|$size|$stamp".toByteArray())
+        val d = MessageDigest.getInstance("SHA-256").digest("$uri|$size|$stamp".toByteArray())
         return d.joinToString("") { "%02x".format(it) }.take(24)
     }
 
