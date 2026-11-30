@@ -11,6 +11,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -189,9 +192,12 @@ class GroupR28AspectDeviceTest {
         // a 100% Original picture lay between the bands that avoid the controls).
         var clear = !has("video_more_btn")
         if (!clear) {
-            runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
+            // Tap an empty edge of the picture: the centre is the play/pause button (run 46328008084 resumed
+            // playback there, so "the paused picture is steady" compared two different frames).
+            runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performTouchInput { click(Offset(width * 0.06f, height * 0.5f)) } }
             clear = runCatching { rule.waitUntil(4_000) { !has("video_more_btn") }; true }.getOrDefault(false)
-            if (clear) pause(900)
+            rule.runOnUiThread { PlaybackSession.playerForTest?.pause() }
+            pause(900)
         }
         val loc = IntArray(2); var w = 0; var h = 0
         rule.runOnUiThread {

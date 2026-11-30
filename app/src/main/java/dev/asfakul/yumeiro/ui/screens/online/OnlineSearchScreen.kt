@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -332,13 +334,21 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
             )
             submitted.isBlank() && sf.active -> CatalogueBrowse(catalogue, onOpenTitle, searchWords) { filtersOpen = true }
             submitted.isBlank() -> RecentSearches(history, onClear = { SearchHistory.clear(context); history.clear() }) { h -> text = h; submitted = h }
-            else -> Column(Modifier.fillMaxSize()) {
-                CatalogueRow(catalogue, onOpenTitle, searchWords)
-                if (sf.narrows) UnknownNote(applied.unknown, sf.showUnknown) { SearchFilterStore.set(context, sf.copy(showUnknown = !sf.showUnknown)) }
-                SearchResultsBody(
-                results = shownResults, all = all, rankingBehind = rankingBehind, filter = filter, onFilter = { filter = it },
-                searching = searching, ways = ways, submitted = submitted, onRetry = { attempt++ }, onOpenTitle = onOpenTitle,
-                )
+            else -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                // On a short screen (a TV, a phone on its side) the catalogue row and the hidden-results note used
+                // to take the whole height, leaving the source results no room at all. There they get smaller
+                // posters and at most 40 % of the height, scrolling on their own; the results keep the rest.
+                val short = maxHeight < 600.dp
+                Column(Modifier.fillMaxSize()) {
+                    Column(if (short) Modifier.fillMaxWidth().heightIn(max = maxHeight * 0.4f).verticalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) {
+                        CatalogueRow(catalogue, onOpenTitle, searchWords, posterWidth = if (short) 84.dp else 116.dp)
+                        if (sf.narrows) UnknownNote(applied.unknown, sf.showUnknown) { SearchFilterStore.set(context, sf.copy(showUnknown = !sf.showUnknown)) }
+                    }
+                    SearchResultsBody(
+                    results = shownResults, all = all, rankingBehind = rankingBehind, filter = filter, onFilter = { filter = it },
+                    searching = searching, ways = ways, submitted = submitted, onRetry = { attempt++ }, onOpenTitle = onOpenTitle,
+                    )
+                }
             }
         }
     }

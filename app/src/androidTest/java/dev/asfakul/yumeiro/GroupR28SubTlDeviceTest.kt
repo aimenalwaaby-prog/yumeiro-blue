@@ -218,6 +218,14 @@ class GroupR28SubTlDeviceTest {
             rule.waitUntil(10_000) { uiHas("lang_pick_bn") }
             uiTap("lang_pick_bn")
             rule.waitUntil(10_000) { !uiHas("lang_picker") }
+            // Banglish is written by Yumeiro AI; a phone also offers the on-device engine and starts on it
+            // (run 46328008084: engine=DEVICE, 0 AI requests). Pick Yumeiro AI as a user would.
+            if (uiHas("subtitle_translate_engine")) {
+                uiTap("subtitle_translate_engine")
+                rule.waitUntil(5_000) { uiHas("subtitle_translate_engine_ai") }
+                uiTap("subtitle_translate_engine_ai")
+                rule.waitUntil(5_000) { !uiHas("subtitle_translate_engine_menu") }
+            }
             // Owner 2026-11-29: Banglish style (everyday English words in Bangla script) is offered and on for Bangla.
             rule.waitUntil(10_000) { uiHas("subtitle_translate_everyday") }
             val label = rule.onAllNodesWithText("Banglish", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size

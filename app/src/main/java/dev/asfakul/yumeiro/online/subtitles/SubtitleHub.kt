@@ -75,7 +75,10 @@ object SubtitleHub {
     }
 
     /** R28 item 51: every site searched now: the keyless ones always, the keyed ones when set up. */
-    fun all(): List<String> = FreeSubtitles.NAMES + configured()
+    fun all(): List<String> = (keylessForTest ?: FreeSubtitles.NAMES) + configured()
+
+    /** Device tests that serve their own subtitle site set this to emptyList() so the public keyless sites stay out. */
+    @Volatile internal var keylessForTest: List<String>? = null
 
     /** Pass as `language` to get every language the sites have. */
     const val ALL_LANGUAGES = "all"

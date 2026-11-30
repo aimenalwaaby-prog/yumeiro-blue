@@ -144,6 +144,7 @@ class GroupR28OtherSubsDeviceTest {
         runCatching { AiSettings.clear(ctx) }
         runCatching { dev.asfakul.yumeiro.online.subtitles.SubDL.unlink(ctx) }
         dev.asfakul.yumeiro.online.subtitles.SubDL.baseForTest = null
+        dev.asfakul.yumeiro.online.subtitles.SubtitleHub.keylessForTest = null
         setDl(null)
         runCatching { server.close() }
     }
@@ -272,6 +273,9 @@ class GroupR28OtherSubsDeviceTest {
     @Test fun b_telegramPostWithoutSubtitlesUsesTheFinder() {
         OnlineSettings.init(ctx)
         dev.asfakul.yumeiro.online.subtitles.SubDL.baseForTest = "$base/subdl"
+        // Item 51 searches the public keyless sites too; run 46328008084 took a real SubtitleCat file instead of
+        // the local one. Only the local site answers here.
+        dev.asfakul.yumeiro.online.subtitles.SubtitleHub.keylessForTest = emptyList()
         log("download host hook=${setDl(base)}")
         OnlineSettings.setSubdlKey(ctx, "r28-local-key-$tag")
         playTelegram("🔥 Solo Leveling S01E03 English Sub #SoloLeveling", emptyList())

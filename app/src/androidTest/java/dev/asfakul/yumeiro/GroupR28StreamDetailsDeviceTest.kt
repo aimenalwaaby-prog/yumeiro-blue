@@ -143,7 +143,12 @@ class GroupR28StreamDetailsDeviceTest {
         check("production", prod)
         scrollTo("online_detail_cast")
         check("voice_actor", hasText("Yu Voice $show"))
-        if (has("online_episode_layout")) { scrollTo("online_episode_layout"); runCatching { FirstRun.tapVisible(rule, "online_episode_layout") }; rule.waitForIdle() }
+        // The layout button cycles the episode views; the score and date show on the list rows. Tap until the
+        // list is up (run 46328012858: the TV already started on the list, one tap turned it into number tiles).
+        repeat(4) {
+            if (!has("online_episode_layout") || scrollToText("Ep 1")) return@repeat
+            scrollTo("online_episode_layout"); runCatching { FirstRun.tapVisible(rule, "online_episode_layout") }; rule.waitForIdle()
+        }
         scrollToText("Ep 1")
         FirstRun.shot("details_episodes")
         check("episode_score_date", hasText("★ 8.7"))

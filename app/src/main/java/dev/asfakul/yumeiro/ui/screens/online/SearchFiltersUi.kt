@@ -312,7 +312,7 @@ private fun rememberOpen(onOpenTitle: (OnlineItem) -> Unit, onSearchWords: (Stri
 
 /** The catalogue results as one row above the extension results (words typed). */
 @Composable
-internal fun CatalogueRow(state: CatalogueState, onOpenTitle: (OnlineItem) -> Unit, onSearchWords: (String) -> Unit) {
+internal fun CatalogueRow(state: CatalogueState, onOpenTitle: (OnlineItem) -> Unit, onSearchWords: (String) -> Unit, posterWidth: androidx.compose.ui.unit.Dp = 116.dp) {
     val open = rememberOpen(onOpenTitle, onSearchWords)
     when (state) {
         CatalogueState.Off -> return
@@ -325,7 +325,7 @@ internal fun CatalogueRow(state: CatalogueState, onOpenTitle: (OnlineItem) -> Un
                 CatalogueNotes(r)
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(r.hits, key = { it.item.key }) { h ->
-                        PosterCard(h.item, onClick = { open(h) }, modifier = Modifier.width(116.dp).testTag("sf_catalogue_hit"), showSource = false, actions = false)
+                        PosterCard(h.item, onClick = { open(h) }, modifier = Modifier.width(posterWidth).testTag("sf_catalogue_hit"), showSource = false, actions = false)
                     }
                 }
             }
