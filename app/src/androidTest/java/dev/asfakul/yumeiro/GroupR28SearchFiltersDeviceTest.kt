@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -64,6 +65,13 @@ class GroupR28SearchFiltersDeviceTest {
     private fun top(text: String): Float = rule.onAllNodesWithText(text, substring = true, useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot.top
     /** Reading order in the results grid: row first, then left to right (one row holds several cards). */
     private fun before(a: String, b: String): Boolean {
+        // On TV the catalogue row pushes the source results below the fold, so the lazy list has not
+        // composed them yet: scroll the results to the first card before comparing positions.
+        for (list in listOf("online_search_results", "online_search_groups")) {
+            if (rule.onAllNodesWithText(a, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) break
+            runCatching { rule.onAllNodesWithTag(list, true).onFirst().performScrollToNode(androidx.compose.ui.test.hasText(a, substring = true)) }
+            rule.waitForIdle()
+        }
         fun at(t: String) = rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
         val ra = at(a); val rb = at(b)
         return if (kotlin.math.abs(ra.top - rb.top) < 8f) ra.left < rb.left else ra.top < rb.top

@@ -184,6 +184,15 @@ class GroupR28AspectDeviceTest {
     private fun lum(p: Int) = (((p shr 16) and 0xff) * 299 + ((p shr 8) and 0xff) * 587 + (p and 0xff) * 114) / 1000
 
     private fun shot(name: String): Shot {
+        // The paused player keeps its controls; one tap on the picture hides them, so the whole picture can be
+        // measured (runs 46324975692 / 46324977589: the full-screen time labels at 78 % were counted as picture, and
+        // a 100% Original picture lay between the bands that avoid the controls).
+        var clear = !has("video_more_btn")
+        if (!clear) {
+            runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
+            clear = runCatching { rule.waitUntil(4_000) { !has("video_more_btn") }; true }.getOrDefault(false)
+            if (clear) pause(900)
+        }
         val loc = IntArray(2); var w = 0; var h = 0
         rule.runOnUiThread {
             val pv = findPlayerView(rule.activity.window.decorView) ?: return@runOnUiThread
@@ -203,14 +212,15 @@ class GroupR28AspectDeviceTest {
         // (22-36 % and 64-78 %) and the height only on the middle columns (46-54 %), between title and chip.
         var l = cw; var t = ch; var r = -1; var b = -1
         val mx = cw / 100; val my = ch / 100
-        val rows = (ch * 22 / 100 until ch * 36 / 100) + (ch * 64 / 100 until ch * 78 / 100)
+        val rows = if (clear) (my until ch - my).toList() else (ch * 22 / 100 until ch * 36 / 100) + (ch * 64 / 100 until ch * 74 / 100)
         for (y in rows) for (x in mx until cw - mx) if (lum(px[y * cw + x]) > 24) { if (x < l) l = x; if (x > r) r = x }
-        for (y in my until ch - my) for (x in cw * 46 / 100 until cw * 54 / 100) if (lum(px[y * cw + x]) > 24) { if (y < t) t = y; if (y > b) b = y }
+        val cols = if (clear) (mx until cw - mx) else (cw * 46 / 100 until cw * 54 / 100)
+        for (y in my until ch - my) for (x in cols) if (lum(px[y * cw + x]) > 24) { if (y < t) t = y; if (y > b) b = y }
         fun strip(from: Int, to: Int): Double { var s = 0L; var n = 0; for (y in ch / 4 until ch * 3 / 4) for (x in from until to) { s += lum(px[y * cw + x]); n++ }; return if (n == 0) 0.0 else s.toDouble() / n }
         val bar = maxOf(2, cw / 40)
         val small = Bitmap.createScaledBitmap(box, 48, 27, true)
         val thumb = IntArray(48 * 27).also { small.getPixels(it, 0, 48, 0, 0, 48, 27) }.map { lum(it) }.toIntArray()
-        return Shot(cw, ch, thumb, l, t, r, b, strip(mx, mx + bar), strip(cw - mx - bar, cw - mx)).also { log("$name $it") }
+        return Shot(cw, ch, thumb, l, t, r, b, strip(mx, mx + bar), strip(cw - mx - bar, cw - mx)).also { log("$name $it controlsHidden=$clear") }
     }
 
     private fun diff(a: Shot, b: Shot) = a.thumb.indices.sumOf { abs(a.thumb[it] - b.thumb[it]) }.toDouble() / a.thumb.size

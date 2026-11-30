@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -233,9 +234,12 @@ class GroupR28OtherSubsDeviceTest {
         tap("translate_subtitle_btn")
         rule.waitUntil(10_000) { has("player_translate_dialog") && has("subtitle_translate_lang") }
         tap("subtitle_translate_lang")
-        rule.waitUntil(10_000) { has("subtitle_translate_lang_bn") }
-        tap("subtitle_translate_lang_bn")
-        rule.waitUntil(10_000) { !has("subtitle_translate_lang_menu") }
+        // R28 item 51: the language is picked in the searchable world-language picker (it was a dropdown).
+        rule.waitUntil(10_000) { has("lang_picker_search") }
+        rule.onAllNodesWithTag("lang_picker_search", true)[0].performTextInput("bn") // the code matches whether the name reads Bangla or Bengali
+        rule.waitUntil(10_000) { has("lang_pick_bn") }
+        tap("lang_pick_bn")
+        rule.waitUntil(10_000) { !has("lang_picker") }
         FirstRun.shot("${shot}_card")
         tap("subtitle_translate_start")
         runCatching { rule.waitUntil(150_000) { SubtitleTranslate.status.value.let { it is SubtitleTranslate.Status.Ready || it is SubtitleTranslate.Status.Failed } } }

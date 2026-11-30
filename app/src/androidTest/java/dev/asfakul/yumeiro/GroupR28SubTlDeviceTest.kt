@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -211,10 +212,12 @@ class GroupR28SubTlDeviceTest {
             rule.waitUntil(15_000) { uiHas("subtitle_translate_lang") }
             FirstRun.shot("gr28_sub_translate_card")
             uiTap("subtitle_translate_lang")
-            rule.waitUntil(10_000) { uiHas("subtitle_translate_lang_bn") }
-            FirstRun.shot("gr28_sub_translate_lang_menu")
-            uiTap("subtitle_translate_lang_bn")
-            rule.waitUntil(10_000) { !uiHas("subtitle_translate_lang_menu") }
+            // R28 item 51: the language is picked in the searchable world-language picker (it was a dropdown).
+            rule.waitUntil(10_000) { uiHas("lang_picker_search") }
+            rule.onAllNodesWithTag("lang_picker_search", true)[0].performTextInput("bn") // the code matches whether the name reads Bangla or Bengali
+            rule.waitUntil(10_000) { uiHas("lang_pick_bn") }
+            uiTap("lang_pick_bn")
+            rule.waitUntil(10_000) { !uiHas("lang_picker") }
             // Owner 2026-11-29: Banglish style (everyday English words in Bangla script) is offered and on for Bangla.
             rule.waitUntil(10_000) { uiHas("subtitle_translate_everyday") }
             val label = rule.onAllNodesWithText("Banglish", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size

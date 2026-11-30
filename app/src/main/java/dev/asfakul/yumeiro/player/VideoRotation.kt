@@ -189,7 +189,11 @@ object VideoRotation {
             // the picture inside the surface. A buffer of the picture's own shape (the Fit size) is drawn by the
             // system compositor stretched over the view, which is the Stretch picture with or without the effects.
             val holder = (surface as android.view.SurfaceView).holder
-            val fit = if (stretch) fitSize(videoW, videoH, box.width, box.height) else null
+            // Crop: the frame is laid out bigger than the box (ExoPlayer's ZOOM). With the GPU effects on, the effect
+            // output kept the old (Fit) buffer size while paused, so Crop showed the picture clipped into the top-left
+            // three quarters (TV run 46324977589). A buffer of the picture's shape scaled up by the compositor is the
+            // same Crop picture and never changes size between Fit, Crop and Stretch.
+            val fit = if (stretch || (cover && !z.zoomed && !nat)) fitSize(videoW, videoH, box.width, box.height) else null
             if (fit != null) { holder.setFixedSize(fit.first, fit.second); fixedBuffer = true }
             else if (fixedBuffer) { holder.setSizeFromLayout(); fixedBuffer = false }
         }
