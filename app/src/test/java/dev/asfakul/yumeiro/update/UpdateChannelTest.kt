@@ -81,8 +81,15 @@ class UpdateChannelTest {
         assertTrue(stable(23) < beta(24, 1))
         // The installed old Stable 2.3.0 (versionCode 22) and the old Beta app (230004) both sit below the new line.
         assertTrue(22L < stable(23)); assertTrue(230_004L < stable(23))
-        // This build (version.properties VERSION_CODE=N) sits in the Stable slot of the line.
-        assertEquals(9_000, BuildConfig.VERSION_CODE % 10_000)
+        // This build sits on the line: a normal build (version.properties VERSION_CODE=N) in the Stable slot, a Beta
+        // release build (release-beta.yml writes N*10000+run and a "-beta.<run>" name) in a Beta slot below it.
+        val slot = BuildConfig.VERSION_CODE % 10_000
+        if (BuildConfig.VERSION_NAME.contains("-beta.")) {
+            assertTrue("Beta slot $slot", slot in 1 until 9_000)
+            assertEquals(BuildConfig.VERSION_NAME.substringAfterLast("-beta.").toInt(), slot)
+        } else {
+            assertEquals(9_000, slot)
+        }
     }
 
     @Test fun `Beta off - only Stable, never a beta tag`() {

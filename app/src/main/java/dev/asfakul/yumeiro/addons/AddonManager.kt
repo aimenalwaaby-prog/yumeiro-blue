@@ -404,7 +404,13 @@ object AddonManager {
     /** Clears the source caches (network responses, pages, images, WebView). Returns the bytes freed. */
     suspend fun clearCaches(c: Context): Long = withContext(Dispatchers.IO) {
         runCatching { dev.asfakul.yumeiro.online.OnlineRepository.clearCaches() }
-        runCatching { android.os.Handler(android.os.Looper.getMainLooper()).post { runCatching { android.webkit.WebView(c.applicationContext).clearCache(true) } } }
+        runCatching { android.os.Handler(android.os.Looper.getMainLooper()).post { runCatching {
+            val w = android.webkit.WebView(c.applicationContext)
+            w.settings.allowFileAccess = false
+            w.settings.allowContentAccess = false
+            w.clearCache(true)
+            w.destroy()
+        } } }
         dev.asfakul.yumeiro.backup.ResetCenter.clearCache(c)
     }
 

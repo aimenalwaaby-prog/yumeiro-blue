@@ -154,6 +154,31 @@ jobs:
             app/build/test-results/
           retention-days: 7
 
+  malware-scan:
+    name: Malware scan (ClamAV)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the debug APKs from the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Yumeiro-debug-apk
+          path: scan-apks
+      - name: Scanner self-check (the standard EICAR test file must be caught)
+        run: |
+          # EICAR is the industry-standard harmless test file; it is built here at run time and never committed.
+          mkdir -p eicar-selftest
+          printf '%s%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-' 'ANTIVIRUS-TEST-FILE!$H+H*' > eicar-selftest/test.txt
+          if bash .github/scripts/malware_scan.sh eicar-selftest; then echo "::error::the scanner missed the EICAR test file"; exit 1; fi
+          rm -rf eicar-selftest
+          echo "Self-check passed: the scanner detects a known test signature."
+      - name: Scan source tree and APKs
+        run: bash .github/scripts/malware_scan.sh . scan-apks
+
   secrets-scan:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest

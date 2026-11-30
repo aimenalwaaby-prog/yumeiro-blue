@@ -216,6 +216,9 @@ jobs:
           python3 -m pip install --quiet "androguard==4.1.4"
           for F in dist/*.apk; do python3 scripts/dex_register_budget.py "$F" 224; done
 
+      - name: Malware scan (ClamAV) of the APKs to publish
+        run: bash .github/scripts/malware_scan.sh dist
+
       - name: Commit version bump
         id: commit
         if: steps.version.outputs.changed == 'true'
