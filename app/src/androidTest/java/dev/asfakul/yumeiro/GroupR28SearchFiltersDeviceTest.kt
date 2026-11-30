@@ -68,7 +68,8 @@ class GroupR28SearchFiltersDeviceTest {
         // On TV the catalogue row pushes the source results below the fold, so the lazy list has not
         // composed them yet: scroll the results to the first card before comparing positions.
         for (list in listOf("online_search_results", "online_search_groups", "online_search_combined")) {
-            if (rule.onAllNodesWithText(a, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) break
+            // Present is not enough: a title below the visible area has empty bounds (run 46333692917).
+            if (rule.onAllNodesWithText(a, substring = true, useUnmergedTree = true).fetchSemanticsNodes().any { it.boundsInRoot.height > 0f }) break
             runCatching { rule.onAllNodesWithTag(list, true).onFirst().performScrollToNode(androidx.compose.ui.test.hasText(a, substring = true)) }
             rule.waitForIdle()
         }

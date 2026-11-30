@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
@@ -143,12 +144,15 @@ class GroupR28StreamDetailsDeviceTest {
         check("production", prod)
         scrollTo("online_detail_cast")
         check("voice_actor", hasText("Yu Voice $show"))
-        // The score and date show on the list rows (tag online_episode), not on the number tiles the page starts
-        // with. Tap the layout button until a list row is there (runs 46328012858 / 46331594200 looked for the
-        // text "Ep 1", which a list row does not show, so the taps kept toggling back to tiles).
-        repeat(4) {
-            if (!has("online_episode_layout") || scrollTo("online_episode")) return@repeat
-            scrollTo("online_episode_layout"); runCatching { FirstRun.tapVisible(rule, "online_episode_layout") }; rule.waitForIdle()
+        // The score and date show on the list rows, not on the number tiles the page starts with. The layout
+        // button says what it switches to ("Show as list" on tiles), so tap it once only when it offers the list
+        // (runs 46328012858 / 46331594200 / 46333687540 toggled it blindly and ended on tiles).
+        fun desc(t: String) = rule.onAllNodesWithContentDescription(t, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        scrollTo("online_episode_layout")
+        if (desc("Show as list")) {
+            runCatching { FirstRun.tapVisible(rule, "online_episode_layout") }
+            runCatching { rule.waitUntil(5_000) { desc("Show as grid") } }
+            rule.waitForIdle()
         }
         if (!scrollTo("online_episode")) scrollToText("Ep 1")
         FirstRun.shot("details_episodes")
