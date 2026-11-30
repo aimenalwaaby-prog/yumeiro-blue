@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R28-24: fills the interface translations of every shipped language (tools/l10n/locales.py).
 
-Runs on GitHub Actions only (.github/workflows/l10n-translate.yml) with the GEMINI_API_KEY secret; the key is read
+Runs on GitHub Actions only (.github/workflows/l10n-translate.yml) with the GEMINI_API_KEYS (several, comma separated) or GEMINI_API_KEY secret; the key is read
 from the environment and never printed or written. Incremental: strings a language already has are kept as they are
 (reviewed text is never overwritten); only missing ones are asked for.
 
@@ -180,11 +180,26 @@ class Quota(Exception):
     pass
 
 
-state = {"auth": 0, "model": 0, "save": lambda new: None}
+state = {"auth": 0, "model": 0, "key": 0, "save": lambda new: None}
+
+
+def keys():
+    """Every Gemini key given: GEMINI_API_KEYS (comma or line separated) first, then GEMINI_API_KEY; each asked once.
+    A key that is refused or out of quota hands the work to the next one, so one dead key never stops a run."""
+    raw = os.environ.get("GEMINI_API_KEYS", "") + "," + os.environ.get("GEMINI_API_KEY", "")
+    return list(dict.fromkeys(k.strip() for k in raw.replace("\n", ",").split(",") if k.strip()))
+
+
+def next_key(why):
+    """Moves to the next key (fresh auth form). False when this was the last one."""
+    if state["key"] + 1 >= len(keys()):
+        return False
+    state["key"] += 1; state["auth"] = 0
+    log(f"  key {state['key']} {why}, trying key {state['key'] + 1} of {len(keys())}")
+    return True
 
 
 def ask(prompt, want_json=True, tries=10):
-    key = os.environ["GEMINI_API_KEY"].strip()
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json" if want_json else "text/plain"},
@@ -199,6 +214,7 @@ def ask(prompt, want_json=True, tries=10):
         if wait > 0:
             time.sleep(wait)
         state["last"] = time.time()
+        key = keys()[state["key"]]
         model = MODELS[state["model"]]
         url = f"{API}/models/{model}:generateContent"
         headers = {"Content-Type": "application/json"}
@@ -222,6 +238,10 @@ def ask(prompt, want_json=True, tries=10):
             if e.code in (400, 401, 403) and state["auth"] + 1 < len(AUTH) and ("API key" in msg or "UNAUTHENTICATED" in msg or "credential" in msg.lower()):
                 state["auth"] += 1
                 log(f"  credential not accepted as {how}, trying {AUTH[state['auth']]}")
+                continue
+            if e.code in (400, 401, 403) and ("API key" in msg or "UNAUTHENTICATED" in msg or "credential" in msg.lower()) and next_key("not accepted"):
+                continue
+            if e.code == 429 and ("PerDay" in msg or "per day" in msg.lower()) and next_key(f"used up its daily {model} quota"):
                 continue
             if e.code == 429 and ("PerDay" in msg or "per day" in msg.lower()) and state["model"] + 1 < len(MODELS):
                 state["model"] += 1
@@ -379,7 +399,8 @@ def translate_plurals(tag, name, en_pl, have):
 
 def key_shape():
     """Logs only whether the secret looks like a Gemini API key (never any of its characters)."""
-    k = os.environ.get("GEMINI_API_KEY", "").strip()
+    log(f"keys given: {len(keys())}")
+    k = (keys() or [""])[0]
     kind = "AI Studio (AIza)" if k.startswith("AIza") else "auth key (AQ.)" if k.startswith("AQ.") else "OAuth token" if k.startswith("ya29.") else "other"
     log(f"credential form: {kind}")
     log(f"key present: {bool(k)}, looks like an AI Studio key: {k.startswith('AIza') and len(k) == 39}, "
@@ -388,13 +409,17 @@ def key_shape():
 
 def pick_models():
     """The newest Gemini text models this key may call: Pro first (best wording), then Flash as the fallback."""
-    k = os.environ.get("GEMINI_API_KEY", "").strip()
-    req = urllib.request.Request(f"{API}/models?pageSize=200", headers={"x-goog-api-key": k})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        log(f"listing models: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:300]}")
+    data = None
+    for i, k in enumerate(keys()):
+        req = urllib.request.Request(f"{API}/models?pageSize=200", headers={"x-goog-api-key": k})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = json.loads(r.read())
+            state["key"] = i  # start the run on the first key that is accepted
+            break
+        except urllib.error.HTTPError as e:
+            log(f"listing models with key {i + 1}: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:300]}")
+    if data is None:
         return ["gemini-2.5-flash"]
     names = [m["name"].split("/")[-1] for m in data.get("models", [])
              if "generateContent" in m.get("supportedGenerationMethods", [])]

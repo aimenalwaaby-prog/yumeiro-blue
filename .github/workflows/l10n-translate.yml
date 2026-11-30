@@ -23,6 +23,7 @@ jobs:
       - name: Translate
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
         run: |
           tags=$(sed -n 1p tools/l10n/RUN_TAGS)
           models=$(sed -n 2p tools/l10n/RUN_TAGS)
