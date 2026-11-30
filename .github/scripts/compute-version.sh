@@ -64,12 +64,16 @@ if [ "$new_name" != "$file_name" ] || [ "$new_code" != "$file_code" ]; then
 fi
 
 echo "Previous tag : ${prev_tag:-<none>}"
-echo "Version      : $new_name ($new_code)  changed=$changed"
+# R28 item 36: the app's real versionCode (app/build.gradle.kts effectiveVersionCode): Stable N -> N*10000+9000,
+# Betas of that version N*10000+run, so Stable and Beta share one line and switching never needs a downgrade.
+if [ "$new_code" -lt 10000 ]; then app_code=$(( new_code * 10000 + 9000 )); else app_code=$new_code; fi
+echo "Version      : $new_name ($new_code, app versionCode $app_code)  changed=$changed"
 
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
   {
     echo "version_name=$new_name"
     echo "version_code=$new_code"
+    echo "app_version_code=$app_code"
     echo "tag=v$new_name"
     echo "previous_tag=$prev_tag"
     echo "changed=$changed"

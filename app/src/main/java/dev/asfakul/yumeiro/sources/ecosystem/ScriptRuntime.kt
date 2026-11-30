@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.ecosystem
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.sources.js.QuickJsGuard
 import android.content.Context
 import android.content.pm.PackageManager
@@ -84,7 +86,7 @@ object ScriptRuntime {
         /** F-05-S (ADR-058): extra runtime files from assets/js, run after provider_runtime.js (`sky_runtime.js`). */
         preludes: List<String> = emptyList(),
     ): JsonElement {
-        require(invoker == "__invoke" || invoker == "__invokePositional" || invoker == "__invokeSky") { "Unknown invoker" }
+        require(invoker == "__invoke" || invoker == "__invokePositional" || invoker == "__invokeSky" || invoker == "__invokeZan" || invoker == "__invokeSora") { "Unknown invoker" }
         require(preludes.all { it in PRELUDES }) { "Unknown runtime file" }
         val app = context.applicationContext
         return gate(app).withPermit {
@@ -129,7 +131,7 @@ object ScriptRuntime {
                         }
                         q.evaluationTimeoutMillis = left()
                         // __invokeSky looks the function up among the globals: no module name.
-                        val call = if (invoker == "__invokeSky") "$invoker(${quote(fn)}, ${quote(argsJson)})"
+                        val call = if (invoker == "__invokeSky" || invoker == "__invokeZan" || invoker == "__invokeSora") "$invoker(${quote(fn)}, ${quote(argsJson)})"
                             else "$invoker(${quote(entry)}, ${quote(fn)}, ${quote(argsJson)})"
                         q.evaluate<Any?>(call, "call.js", false)
                         var spins = 0
@@ -154,7 +156,7 @@ object ScriptRuntime {
         ?: context.assets.open("js/provider_runtime.js").bufferedReader().use { it.readText() }.also { runtimeJs = it }
 
     /** F-05-S: runtime files a call may add, read once each. */
-    val PRELUDES = setOf("sky_runtime.js")
+    val PRELUDES = setOf("sky_runtime.js", "zangetsu_runtime.js", "sora_runtime.js")
     private val preludeJs = java.util.concurrent.ConcurrentHashMap<String, String>()
     private fun asset(context: Context, name: String): String =
         preludeJs.getOrPut(name) { context.assets.open("js/$name").bufferedReader().use { it.readText() } }
@@ -164,5 +166,5 @@ object ScriptRuntime {
 
     class ScriptException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
 
-    const val STOPPED = "This source took too long and was stopped"
+    val STOPPED: String get() = tr(R.string.this_source_took_too_long_and, "This source took too long and was stopped")
 }

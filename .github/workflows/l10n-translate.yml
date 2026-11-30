@@ -1,0 +1,43 @@
+# R28-24: fills missing interface translations (tools/l10n/ai_translate.py). Manual only; the result is an artifact
+# that is checked and committed by hand (nothing is pushed from here). GEMINI_API_KEY stays a repository secret.
+# Started by pushing a throwaway branch l10n-run/<name> whose tools/l10n/RUN_TAGS holds the tags (one line, comma
+# separated) and optionally a second line with the models to try.
+name: l10n-translate
+on:
+  push:
+    branches: ["l10n-run/**"]
+permissions:
+  contents: read
+concurrency:
+  group: l10n-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Translate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+        run: |
+          tags=$(sed -n 1p tools/l10n/RUN_TAGS)
+          models=$(sed -n 2p tools/l10n/RUN_TAGS)
+          [ -n "$models" ] && export L10N_MODELS="$models"
+          python3 tools/l10n/ai_translate.py "$tags"
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p out
+          git status --porcelain --untracked-files=all | awk '{print $2}' | grep -E '^(app/src/main/res/values-|tools/l10n/glossary/)' > files.txt || true
+          cat files.txt
+          tar czf out/l10n.tgz -T files.txt 2>/dev/null || tar czf out/l10n.tgz --files-from /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l10n-${{ github.run_id }}
+          path: out/l10n.tgz

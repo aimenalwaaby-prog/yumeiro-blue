@@ -179,3 +179,40 @@ class JsMangaProvider(private val entry: JsSources.Entry) : MangaProvider {
         }
     }
 }
+
+/**
+ * R28 item 39: a Mangayomi novel JavaScript source (itemType 2) for Novels. Same calls as a manga source
+ * (getPopular, getLatestUpdates, search, getDetail) and `getHtmlContent(name, url)` for a chapter's text,
+ * then `cleanHtmlContent(html)` when the source has it, as Mangayomi's novel reader does.
+ */
+class JsNovelBackend(private val entry: JsSources.Entry) : dev.asfakul.yumeiro.sources.novel.NovelBackend {
+    private val pid = "js:" + entry.id
+    private val engine get() = JsSources.engine(entry)
+    private fun items(e: JsonElement) = JsShapes.pages(e).first.map { dev.asfakul.yumeiro.sources.novel.NovelItem(pid, it.name.ifBlank { it.link }, it.link, it.image) }
+
+    override suspend fun popular(page: Int, latest: Boolean) = items(engine.call(if (latest) "getLatestUpdates($page)" else "getPopular($page)"))
+    override suspend fun search(query: String, page: Int) = items(engine.call("search(${q(query)}, $page, extention.getFilterList() || [])"))
+
+    override suspend fun details(path: String): dev.asfakul.yumeiro.sources.novel.NovelDetails {
+        val d = JsShapes.detail(engine.call("getDetail(${q(path)})"))
+        // Mangayomi lists chapters newest first.
+        val chapters = d.chapters.mapNotNull { c -> c.s("url")?.let { u -> dev.asfakul.yumeiro.sources.novel.NovelChapter(c.s("name") ?: u, u, null, null) } }.asReversed()
+        return dev.asfakul.yumeiro.sources.novel.NovelDetails(pid, path, d.name ?: path, d.image, d.author, JsShapes.status(d.status), d.description, d.genres,
+            dev.asfakul.yumeiro.sources.novel.NovelParse.readingOrder(chapters))
+    }
+
+    override suspend fun chapterHtml(path: String): String {
+        val html = (engine.call("getHtmlContent(${q(entry.name)}, ${q(path)})") as? JsonPrimitive)?.contentOrNull ?: error("${entry.name} returned no text for this chapter")
+        val cleaned = runCatching { (engine.call("cleanHtmlContent(${q(html)})") as? JsonPrimitive)?.contentOrNull }.getOrNull()
+        return cleaned?.takeIf { it.isNotBlank() } ?: html
+    }
+
+    override fun webUrl(path: String): String? = if (path.startsWith("http")) path else entry.raw.s("baseUrl")?.let { it.trimEnd('/') + "/" + path.trimStart('/') }
+
+    companion object {
+        fun pluginOf(e: JsSources.Entry) = dev.asfakul.yumeiro.sources.novel.NovelPlugin(
+            "js:" + e.id, e.name, e.raw.s("baseUrl").orEmpty(), e.lang, e.version, e.codeUrl, e.iconUrl.orEmpty(),
+            format = dev.asfakul.yumeiro.sources.novel.NovelBackends.MANGAYOMI,
+        )
+    }
+}

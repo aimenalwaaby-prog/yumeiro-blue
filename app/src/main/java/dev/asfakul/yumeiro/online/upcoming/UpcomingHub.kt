@@ -45,7 +45,7 @@ object UpcomingHub {
     }
 
     /** Pure: hub items → entries in [today, today + days), most popular first (hub order) for [max]. */
-    fun entries(items: List<HubDiscover.Item>, country: String, today: LocalDate, days: Int = DAYS, max: Int = Upcoming.MAX): List<Upcoming.Entry> {
+    fun entries(items: List<HubDiscover.Item>, country: String?, today: LocalDate, days: Int = DAYS, max: Int = Upcoming.MAX): List<Upcoming.Entry> {
         val end = today.plusDays(days.toLong())
         val seen = HashSet<String>()
         return items.withIndex().mapNotNull { (i, it) ->
@@ -55,10 +55,41 @@ object UpcomingHub {
             Upcoming.Entry(
                 title = it.title, day = day, rank = i + 1, posterUrl = it.poster,
                 season = null, firstEpisode = null, lastEpisode = null, simklId = it.id,
-                country = country, genres = it.genres.take(4),
+                country = country, genres = it.genres.take(4), lang = it.lang,
             )
         }.take(max).sortedWith(compareBy<Upcoming.Entry> { it.day }.thenBy { it.rank }.thenBy { it.title })
     }
+
+    // region R28 item 48: any filter combination (country, industry, language, genres, platform)
+
+    private fun queryFile(context: Context, key: String) = File(context.cacheDir, "upcoming_hubq_$key.json")
+
+    fun cachedQuery(context: Context, q: HubDiscover.Query, today: LocalDate): List<Upcoming.Entry>? = runCatching {
+        val f = queryFile(context, UpcomingQuery.hubKey(q)).takeIf { it.isFile } ?: return null
+        f.inputStream().buffered().use { Upcoming.decodeCache(it) }.filter { !it.day.isBefore(today) }
+    }.getOrNull()
+
+    fun isFreshQuery(context: Context, q: HubDiscover.Query): Boolean =
+        queryFile(context, UpcomingQuery.hubKey(q)).let { it.isFile && System.currentTimeMillis() - it.lastModified() < TTL_MS }
+
+    /** Asks the hub for [q] (up to [pages] pages); throws when it does not answer. */
+    suspend fun refreshQuery(context: Context, q: HubDiscover.Query, today: LocalDate, pages: Int = 5): List<Upcoming.Entry> {
+        val all = ArrayList<HubDiscover.Item>()
+        for (p in 1..pages) {
+            val page = HubDiscover.page(q, p) ?: if (p == 1) throw java.io.IOException("hub did not answer") else break
+            all += page.items
+            if (!page.hasNext) break
+        }
+        val list = entries(all, q.origin, today, max = Upcoming.MAX * 2)
+        runCatching {
+            val f = queryFile(context, UpcomingQuery.hubKey(q))
+            val tmp = File(f.parentFile, f.name + ".tmp")
+            tmp.writeText(Upcoming.encodeCache(list)); tmp.renameTo(f)
+        }
+        return list
+    }
+
+    // endregion
 
     private fun cacheFile(context: Context, kind: Upcoming.Kind, country: String) =
         File(context.cacheDir, "upcoming_hub_${kind.file}_${country.lowercase()}.json")

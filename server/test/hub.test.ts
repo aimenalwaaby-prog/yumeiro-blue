@@ -204,3 +204,11 @@ test("B20: title pages ask TMDB for keywords and pass their names on (films and 
   assert.deepEqual(show?.keywords, ["death game"]);
   assert.equal(title({ id: 3, title: "C", genres: [] }, "movie")?.keywords, undefined);
 });
+
+test("R28-47: title pages pass production companies and series networks on, with logos", () => {
+  const film = title({ id: 1, title: "A", genres: [], production_companies: [{ id: 41077, name: "A24", logo_path: "/a24.png" }, { id: 2, name: "Tiny Co" }, { id: 3 }] }, "movie");
+  assert.deepEqual(film?.companies, [{ name: "A24", logo: "https://image.tmdb.org/t/p/w185/a24.png" }, { name: "Tiny Co" }]);
+  const show = title({ id: 2, name: "B", genres: [], production_companies: [{ name: "Toho" }], networks: [{ name: "TV Tokyo", logo_path: "/tx.png" }] }, "tv");
+  assert.deepEqual(show?.companies, [{ name: "Toho" }, { name: "TV Tokyo", logo: "https://image.tmdb.org/t/p/w185/tx.png", net: true }]);
+  assert.equal(title({ id: 3, title: "C", genres: [] }, "movie")?.companies, undefined);
+});

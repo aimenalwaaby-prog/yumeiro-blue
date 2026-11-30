@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.feed.feedCard
@@ -68,7 +69,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
-import dev.asfakul.yumeiro.ui.theme.Unbounded
+import dev.asfakul.yumeiro.ui.theme.DisplayFace
 import dev.asfakul.yumeiro.ui.theme.artGradientFor
 import dev.asfakul.yumeiro.ui.theme.rememberGlassBorder
 import dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush
@@ -154,8 +155,8 @@ fun mixGroups(channels: List<Pair<String, List<OnlineRow>>>, maxGroups: Int, row
 @Composable
 internal fun ChannelSectionHeader(name: String, titles: Int, onOpen: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 10.dp, top = 22.dp, bottom = 0.dp)
-            .clip(yuRound(14)).clickable(onClickLabel = "Open $name", onClick = onOpen)
+        Modifier.fillMaxWidth().padding(start = dev.asfakul.yumeiro.ui.components.YuSpacing.Gutter, end = 8.dp, top = dev.asfakul.yumeiro.ui.components.YuSpacing.SectionTop - 4.dp, bottom = 0.dp)
+            .clip(yuRound(14)).clickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", name), onClick = onOpen)
             .padding(vertical = 4.dp).testTag("online_group_header"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -201,7 +202,7 @@ internal fun ChannelStrip(channels: List<String>, loading: Set<String>, selected
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier.testTag("online_channels"),
     ) {
-        item("mix") { ChannelChipItem("All", selected == null, mix = true, loading = false) { onSelect(null) } }
+        item("mix") { ChannelChipItem(tr(R.string.all, "All"), selected == null, mix = true, loading = false) { onSelect(null) } }
         itemsIndexed(channels, key = { i, n -> "ch_${i}_$n" }) { _, name ->
             ChannelChipItem(name, selected == name, mix = false, loading = name in loading) { onSelect(if (selected == name) null else name) }
         }
@@ -320,7 +321,7 @@ internal fun ChannelHeader(name: String, rows: Int, titles: Int, onChange: (() -
 /** Small section label used between feed blocks ("Mixed for you"). */
 @Composable
 internal fun FeedLabel(title: String, subtitle: String? = null) {
-    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = dev.asfakul.yumeiro.ui.components.YuSpacing.Gutter).padding(top = 14.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(width = 4.dp, height = 18.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(SpotifyGreen, AccentSecondary))))
         Spacer(Modifier.width(10.dp))
         Text(title, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.Bold, fontSize = 16.sp)

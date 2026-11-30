@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
@@ -44,9 +45,9 @@ internal fun TrackingV2Card() {
     Card(Modifier.fillMaxWidth().testTag("tracking_v2_card"), shape = yuRound(14), colors = CardDefaults.cardColors(containerColor = GlassFill)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SettingsToggleRow(
-                "Tracking V2",
-                if (on) "Episodes and manga / novel chapters are queued and sent until every tracker has them, even after being offline"
-                else "Off: episodes are sent once while you watch (classic tracking)",
+                tr(R.string.tracking_v2, "Tracking V2"),
+                if (on) tr(R.string.episodes_and_manga_novel_chapters_are, "Episodes and manga / novel chapters are queued and sent until every tracker has them, even after being offline")
+                else tr(R.string.off_episodes_are_sent_once_while, "Off: episodes are sent once while you watch (classic tracking)"),
                 on, { TrackV2.setEnabled(context, it) }, "tracking_v2_toggle",
             )
             if (on) {
@@ -56,7 +57,7 @@ internal fun TrackingV2Card() {
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (queue.isEmpty()) "Nothing waiting" else "${queue.size} waiting to sync",
+                        if (queue.isEmpty()) tr(R.string.nothing_waiting, "Nothing waiting") else "${queue.size} waiting to sync",
                         color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
                         modifier = Modifier.weight(1f).testTag("tracking_v2_waiting"),
                     )
@@ -67,7 +68,7 @@ internal fun TrackingV2Card() {
                         (q.lastError?.let { " (retrying: $it)" } ?: ""), color = TextSecondary, fontSize = 12.sp, maxLines = 2)
                 }
                 log.take(4).forEach { l ->
-                    Text("${if (l.ok) "Sent" else "Failed"} · ${l.title} ${l.unit} · ${l.note}", color = if (l.ok) TextSecondary else TextTertiary, fontSize = 12.sp, maxLines = 2)
+                    Text("${if (l.ok) tr(R.string.sent, "Sent") else tr(R.string.failed_2, "Failed")} · ${l.title} ${l.unit} · ${l.note}", color = if (l.ok) TextSecondary else TextTertiary, fontSize = 12.sp, maxLines = 2)
                 }
             }
         }

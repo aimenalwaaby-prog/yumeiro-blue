@@ -34,8 +34,21 @@ val Unbounded = FontFamily(
 // "夢色 editorial" type system (R5). Unbounded — the wide wordmark face — sets page titles and
 // section headings so Yumeiro reads like a magazine masthead; Manrope carries everything you
 // read. The scale is deliberately compact (phone-first, 8dp rhythm): 26 / 22 / 18 / 16 / 14 / 13 / 12.
+/**
+ * R28-24: Unbounded draws Latin letters only for Western European languages (no Cyrillic, no Vietnamese tones, no
+ * Turkish ğ/ş, no Polish ą/ł). Headings in those languages use Manrope, which has them, so a title never mixes two
+ * faces letter by letter. Other scripts (Bangla, Arabic, CJK...) come from the system fonts in either case. The
+ * language is fixed for the life of the process (a language change restarts the app), so this is read once.
+ */
+internal fun displayFaceFor(language: String): FontFamily =
+    if (language in setOf("ru", "uk", "be", "bg", "sr", "mk", "kk", "ky", "tr", "az", "pl", "cs", "sk", "ro", "hu", "hr", "sl", "lt", "lv", "vi"))
+        Manrope else Unbounded
+
+/** The heading face for this process's language (see [displayFaceFor]). */
+val DisplayFace: FontFamily by lazy { displayFaceFor(java.util.Locale.getDefault().language) }
+
 private fun u(size: Int, line: Int, weight: FontWeight, tracking: Float = 0f) = TextStyle(
-    fontFamily = Unbounded, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp,
+    fontFamily = DisplayFace, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp,
     letterSpacing = tracking.em,
 )
 

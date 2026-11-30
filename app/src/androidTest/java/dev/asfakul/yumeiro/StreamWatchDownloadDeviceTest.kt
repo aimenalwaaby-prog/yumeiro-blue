@@ -118,4 +118,26 @@ class StreamWatchDownloadDeviceTest {
             assertTrue("7b: a download now in the gallery must be Permanent (no auto-delete)", item?.keep == true)
         }
     }
+
+    /** R28 item 7: Share, Copy link and Download sit right under the title (above the source box), visible without scrolling. */
+    @Test fun b_actionsSitUnderTheTitle() {
+        PlaybackDiagnostics.reset("")
+        val media = server.url("/media/site-clip-b.mp4").toString()
+        val page = server.url("/watch/page-b.html").toString()
+        rule.runOnUiThread { IncomingMedia.open(ctx, StreamRequest(url = media, title = "Site clip b", referer = page, pageUrl = page)) }
+        runCatching { rule.waitUntil(25_000) { PlaybackDiagnostics.state.value.firstFrame } }
+        val docked = runCatching { rule.waitUntil(10_000) { has("stream_watch_panel") }; true }.getOrDefault(false)
+        if (!docked) { log("WDL_CASE b no docked watch page here (TV / landscape): actions live in the player bar"); return }
+        rule.waitForIdle()
+        FirstRun.shot("wdl_b_actions")
+        fun top(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top
+        val panel = rule.onAllNodesWithTag("stream_watch_panel", true).fetchSemanticsNodes().first().boundsInRoot
+        val share = top("stream_watch_share"); val copy = top("stream_watch_copy"); val dl = top("stream_watch_download"); val box = top("watch_server_box")
+        log("WDL_CASE b panel=$panel share=$share copy=$copy download=$dl serverBox=$box")
+        assertTrue("Share must be on screen without scrolling (share=$share panel=$panel)", share != null && share < panel.bottom)
+        assertTrue("Copy link must be on screen", copy != null && copy < panel.bottom)
+        assertTrue("Download must be on screen", dl != null && dl < panel.bottom)
+        if (box != null) assertTrue("actions above the source box (share=$share box=$box)", share!! < box)
+        log("WDL_RESULT PASS b")
+    }
 }

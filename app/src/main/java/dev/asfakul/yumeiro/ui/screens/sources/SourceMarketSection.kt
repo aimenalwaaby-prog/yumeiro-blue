@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sources
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
@@ -66,13 +67,13 @@ private fun MarketFrame(
         dev.asfakul.yumeiro.ui.components.YuSectionHeader(title, hint) {
             if (expanded && state is SourceMarket.State.Ready) dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
                 if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
-            }, tag + "_search_open", "Search $title")
-            TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Hide" else "Show", color = SpotifyGreen) }
+            }, tag + "_search_open", tr(R.string.search_2, "Search %1\$s", title))
+            TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) tr(R.string.hide, "Hide") else tr(R.string.show, "Show"), color = SpotifyGreen) }
         }
         if (!expanded) return@Column
         when (val s = state) {
             is SourceMarket.State.Ready -> {
-                dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, "Name, language or source", tag + "_search", horizontalPadding = 0.dp)
+                dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, tr(R.string.name_language_or_source, "Name, language or source"), tag + "_search", horizontalPadding = 0.dp)
                 controls()
                 content(s.catalog, query, expanded)
                 Text(stringResource(R.string.listed_automatically_from_github_and_public),
@@ -100,8 +101,8 @@ internal fun RepoMarket(
     var sort by rememberSaveable(kind.key + "_sort") { mutableStateOf(SourceMarket.Sort.TOP) }
     var limit by remember(kind) { mutableIntStateOf(PAGE) }
     MarketFrame(
-        title = "Discover",
-        hint = "$label repositories found on GitHub, ranked by stars, updates and size",
+        title = tr(R.string.discover, "Discover"),
+        hint = tr(R.string.repositories_found_on_github_ranked_by, "%1\$s repositories found on GitHub, ranked by stars, updates and size", label),
         tag = "market_${kind.key}",
         startExpanded = startExpanded,
         controls = {
@@ -125,9 +126,9 @@ internal fun RepoMarket(
                     if (r.sample.isNotEmpty()) append("\n").append(r.sample.take(4).joinToString(", "))
                 }
                 // Mangayomi repos publish separate manga and anime indexes; tell them apart.
-                val title = if (kind == SourceMarket.Kind.MANGAYOMI) r.name + if (r.url.endsWith("anime_index.json")) " · Anime" else " · Manga" else r.name
+                val title = if (kind == SourceMarket.Kind.MANGAYOMI) r.name + if (r.url.endsWith("anime_index.json")) tr(R.string.anime, " · Anime") else tr(R.string.manga_2, " · Manga") else r.name
                 HubCard(title, meta, badge = r.owner.takeIf { it.isNotBlank() }) {
-                    TextButton(onClick = { onAdd(r.url) }, enabled = !added) { Text(if (added) "Added" else "Add", color = if (added) TextTertiary else SpotifyGreen) }
+                    TextButton(onClick = { onAdd(r.url) }, enabled = !added) { Text(if (added) tr(R.string.added, "Added") else tr(R.string.add, "Add"), color = if (added) TextTertiary else SpotifyGreen) }
                 }
             }
             if (list.size > limit) TextButton(onClick = { limit += PAGE * 2 }) { Text(stringResource(R.string.show_more, list.size - limit), color = SpotifyGreen) }
@@ -143,8 +144,8 @@ internal fun AddonMarket(isAdded: (String) -> Boolean, startExpanded: Boolean, o
     var type by rememberSaveable { mutableStateOf("") }
     var limit by remember { mutableIntStateOf(PAGE) }
     MarketFrame(
-        title = "Discover",
-        hint = "Add-ons from Stremio's official and community catalogs, each one checked",
+        title = tr(R.string.discover, "Discover"),
+        hint = tr(R.string.add_ons_from_stremios_official_and, "Add-ons from Stremio's official and community catalogs, each one checked"),
         tag = "market_stremio",
         startExpanded = startExpanded,
         controls = {
@@ -169,8 +170,8 @@ internal fun AddonMarket(isAdded: (String) -> Boolean, startExpanded: Boolean, o
                     append(a.types.joinToString()).append(" · ").append(a.resources.joinToString(" · "))
                     if (a.description.isNotBlank()) append("\n").append(a.description)
                 }
-                HubCard(a.name, meta, badge = if (a.featured) "Featured" else null) {
-                    TextButton(onClick = { onAdd(a.url) }, enabled = !added) { Text(if (added) "Added" else "Add", color = if (added) TextTertiary else SpotifyGreen) }
+                HubCard(a.name, meta, badge = if (a.featured) tr(R.string.featured, "Featured") else null) {
+                    TextButton(onClick = { onAdd(a.url) }, enabled = !added) { Text(if (added) tr(R.string.added, "Added") else tr(R.string.add, "Add"), color = if (added) TextTertiary else SpotifyGreen) }
                 }
             }
             if (list.size > limit) TextButton(onClick = { limit += PAGE * 2 }) { Text(stringResource(R.string.show_more, list.size - limit), color = SpotifyGreen) }

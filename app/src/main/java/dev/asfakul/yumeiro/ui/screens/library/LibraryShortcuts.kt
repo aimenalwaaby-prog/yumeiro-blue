@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.library
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -89,9 +91,6 @@ internal fun LibraryShortcutGrid(shortcuts: List<LibraryShortcut>, modifier: Mod
 @Composable
 private fun ShortcutTile(s: LibraryShortcut, modifier: Modifier) {
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.88f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "sc_scale")
-    val shape = yuRound(17)
     Column(
         modifier.clip(yuRound(16))
             .clickable(interactionSource = source, indication = null, enabled = s.enabled && !s.busy, role = Role.Button, onClickLabel = s.label, onClick = s.onClick)
@@ -99,23 +98,11 @@ private fun ShortcutTile(s: LibraryShortcut, modifier: Modifier) {
             .testTag(s.testTag),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.size(52.dp)
-                .graphicsLayer { scaleX = scale; scaleY = scale }
-                .shadow(10.dp, shape, ambientColor = s.to, spotColor = s.to)
-                .clip(shape)
-                .background(Brush.linearGradient(listOf(s.from, s.to)))
-                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.05f))), shape),
-            contentAlignment = Alignment.Center,
-        ) {
-            // Soft top sheen: reads as a glossy, tappable object rather than a flat swatch.
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.26f), 0.5f to Color.White.copy(alpha = 0f))))
-            if (s.busy) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.5.dp)
-            else Icon(s.icon, null, tint = Color.White, modifier = Modifier.size(25.dp))
-        }
+        // R28 item 30: the Home › Spaces seal, so Library's buttons look like the rest of the app.
+        dev.asfakul.yumeiro.ui.components.SpaceSeal(s.icon, androidx.compose.ui.graphics.lerp(s.from, s.to, 0.5f), source, size = 54.dp, busy = s.busy)
         Spacer(Modifier.height(7.dp))
         Text(
-            if (s.busy) "Scanning…" else s.label, color = TextPrimary, fontSize = 11.5.sp, lineHeight = 14.sp,
+            if (s.busy) tr(R.string.scanning, "Scanning…") else s.label, color = TextPrimary, fontSize = 12.sp, lineHeight = 15.sp,
             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
         )
@@ -128,12 +115,12 @@ internal fun libraryShortcuts(
     onVideos: () -> Unit, onReading: () -> Unit, onEqualizer: () -> Unit, onNewPlaylist: () -> Unit,
     onRescan: () -> Unit, onHistory: () -> Unit, onDownloads: () -> Unit, onTogether: () -> Unit,
 ): List<LibraryShortcut> = listOf(
-    LibraryShortcut("Videos", Icons.Default.VideoLibrary, Color(0xFFFF5F6D), Color(0xFFFF9A44), "lib_sc_videos", onClick = onVideos),
-    LibraryShortcut("Reading", Icons.AutoMirrored.Filled.MenuBook, Color(0xFF8E5CFF), Color(0xFFC77DFF), "lib_sc_reading", onClick = onReading),
-    LibraryShortcut("Equalizer", Icons.Default.Equalizer, Color(0xFF00B89C), Color(0xFF43E3A5), "lib_eq_card", onClick = onEqualizer),
-    LibraryShortcut("New playlist", Icons.Default.Add, Color(0xFFFFA41B), Color(0xFFFFD43B), "add_playlist_button", onClick = onNewPlaylist),
-    LibraryShortcut("Rescan", Icons.Default.Refresh, Color(0xFF2D7BFF), Color(0xFF5CC8FF), "banner_rescan_button", busy = scanning, onClick = onRescan),
-    LibraryShortcut("History", Icons.Default.History, Color(0xFFFF3D8B), Color(0xFFFF7EB6), "lib_sc_history", onClick = onHistory),
-    LibraryShortcut("Downloads", Icons.Default.CloudDownload, Color(0xFF4F46E5), Color(0xFF7C8CFF), "lib_sc_downloads", onClick = onDownloads),
-    LibraryShortcut("Together", Icons.Default.Groups, Color(0xFF22B455), Color(0xFF9BE15D), "lib_sc_together", onClick = onTogether),
+    LibraryShortcut(tr(R.string.videos, "Videos"), Icons.Default.VideoLibrary, Color(0xFFFF5F6D), Color(0xFFFF9A44), "lib_sc_videos", onClick = onVideos),
+    LibraryShortcut(tr(R.string.reading, "Reading"), Icons.AutoMirrored.Filled.MenuBook, Color(0xFF8E5CFF), Color(0xFFC77DFF), "lib_sc_reading", onClick = onReading),
+    LibraryShortcut(tr(R.string.equalizer, "Equalizer"), Icons.Default.Equalizer, Color(0xFF00B89C), Color(0xFF43E3A5), "lib_eq_card", onClick = onEqualizer),
+    LibraryShortcut(tr(R.string.new_playlist, "New playlist"), Icons.Default.Add, Color(0xFFFFA41B), Color(0xFFFFD43B), "add_playlist_button", onClick = onNewPlaylist),
+    LibraryShortcut(tr(R.string.rescan, "Rescan"), Icons.Default.Refresh, Color(0xFF2D7BFF), Color(0xFF5CC8FF), "banner_rescan_button", busy = scanning, onClick = onRescan),
+    LibraryShortcut(tr(R.string.history, "History"), Icons.Default.History, Color(0xFFFF3D8B), Color(0xFFFF7EB6), "lib_sc_history", onClick = onHistory),
+    LibraryShortcut(tr(R.string.downloads, "Downloads"), Icons.Default.CloudDownload, Color(0xFF4F46E5), Color(0xFF7C8CFF), "lib_sc_downloads", onClick = onDownloads),
+    LibraryShortcut(tr(R.string.together, "Together"), Icons.Default.Groups, Color(0xFF22B455), Color(0xFF9BE15D), "lib_sc_together", onClick = onTogether),
 )

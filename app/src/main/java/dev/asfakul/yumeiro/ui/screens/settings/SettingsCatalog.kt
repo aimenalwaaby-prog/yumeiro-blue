@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
+
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_SETTINGSCATALOG_1 = Regex("\\s+")
 
@@ -22,13 +25,13 @@ object SettingsCatalog {
      * shared "Online videos", lyrics sat in Tracking and torrent streaming in Network.
      */
     enum class Group(val label: String) {
-        YOU("You"),
-        VIDEO("Video"),
-        MUSIC("Music"),
-        DOWNLOADS("Downloads & library"),
-        SOURCES("Sources & accounts"),
-        SYSTEM("System"),
-        ABOUT("Help & about"),
+        YOU(tr(R.string.you, "You")),
+        VIDEO(tr(R.string.video, "Video")),
+        MUSIC(tr(R.string.music, "Music")),
+        DOWNLOADS(tr(R.string.downloads_library, "Downloads & library")),
+        SOURCES(tr(R.string.sources_accounts, "Sources & accounts")),
+        SYSTEM(tr(R.string.system, "System")),
+        ABOUT(tr(R.string.help_about, "Help & about")),
     }
 
     enum class Category(
@@ -47,89 +50,95 @@ object SettingsCatalog {
          */
         val settings: List<String> = emptyList(),
     ) {
-        PROFILES(Group.YOU, "Profiles", "Who's watching? Own history and lists per person, a PIN or fingerprint, 18+ per profile",
+        PROFILES(Group.YOU, tr(R.string.profiles, "Profiles"), tr(R.string.whos_watching_own_history_and_lists, "Who's watching? Own history and lists per person, a PIN or fingerprint, 18+ per profile"),
             listOf("profile", "kids", "family", "child", "pin", "user", "switch", "people", "adult", "nsfw", "18"),
-            settings = listOf("Add profile", "Show 18+ content", "Keep 18+ activity private")),
-        STATS(Group.YOU, "Your statistics", "Watch and listen totals, streaks and the activity map",
+            settings = listOf(tr(R.string.add_profile, "Add profile"), tr(R.string.show_18_content_2, "Show 18+ content"), tr(R.string.keep_18_activity_private, "Keep 18+ activity private"))),
+        STATS(Group.YOU, tr(R.string.your_statistics, "Your statistics"), tr(R.string.watch_and_listen_totals_streaks_and, "Watch and listen totals, streaks and the activity map"),
             listOf("stats", "streak", "activity", "totals", "milestones", "insights", "wrapped", "top artists"), route = "stats"),
-        APPEARANCE(Group.YOU, "Look & feel", "Theme, accent colour, time-of-day colours, pure black, backdrop",
+        APPEARANCE(Group.YOU, tr(R.string.look_feel, "Look & feel"), tr(R.string.theme_accent_colour_time_of_day, "Theme, accent colour, time-of-day colours, pure black, backdrop"),
             listOf("theme", "dark", "light", "amoled", "colour", "color", "accent", "ambient", "appearance"),
-            settings = listOf("Pure black (AMOLED)", "Ambient colour from artwork", "Compact text and corners", "Japanese accents", "Backdrop", "Your photo", "Intensity")),
-        NAVIGATION(Group.YOU, "Navigation bar", "Choose the tabs and add up to two shortcuts",
+            settings = listOf(tr(R.string.pure_black_amoled, "Pure black (AMOLED)"), tr(R.string.ambient_colour_from_artwork, "Ambient colour from artwork"), tr(R.string.compact_text_and_corners, "Compact text and corners"), tr(R.string.japanese_accents, "Japanese accents"), tr(R.string.backdrop, "Backdrop"), tr(R.string.your_photo, "Your photo"), tr(R.string.intensity, "Intensity"))),
+        NAVIGATION(Group.YOU, tr(R.string.navigation_bar, "Navigation bar"), tr(R.string.choose_the_tabs_and_add_up, "Choose the tabs and add up to two shortcuts"),
             listOf("bottom bar", "tabs", "taskbar", "nav", "shortcut", "menu", "dock"),
-            settings = listOf("Reset to default")),
+            settings = listOf(tr(R.string.reset_to_default, "Reset to default"))),
 
-        PLAYER(Group.VIDEO, "Video player", "Background play, picture-in-picture, volume boost, compressor, Back button, info overlay",
+        PLAYER(Group.VIDEO, tr(R.string.video_player, "Video player"), tr(R.string.background_play_picture_in_picture_volume, "Background play, picture-in-picture, volume boost, compressor, Back button, info overlay"),
             listOf("video", "pip", "floating", "minimize", "background", "volume", "boost", "louder", "compressor", "drc", "night mode", "dynamic range", "dialogue", "stats for nerds", "controls", "buttons", "customize"),
-            settings = listOf("Background play", "Picture-in-picture", "Volume boost up to 200 %", "Dynamic range compressor", "Back button while a video plays", "Player info overlay",
-                "Player controls", "Buttons on the bar", "Previous and next video", "Rewind and forward 10 s", "Fullscreen button")),
-        VIDEO_QUALITY(Group.VIDEO, "Video quality & playback", "Default quality, Sub or Dub, speed, decoder, Anime4K, default player, torrents",
+            settings = listOf(tr(R.string.background_play, "Background play"), tr(R.string.picture_in_picture_2, "Picture-in-picture"), tr(R.string.volume_boost_up_to_200, "Volume boost up to 200 %"), tr(R.string.dynamic_range_compressor, "Dynamic range compressor"), tr(R.string.back_button_while_a_video_plays, "Back button while a video plays"), tr(R.string.player_info_overlay, "Player info overlay"),
+                tr(R.string.player_controls, "Player controls"), tr(R.string.buttons_on_the_bar, "Buttons on the bar"), tr(R.string.previous_and_next_video, "Previous and next video"), tr(R.string.rewind_and_forward_10_s, "Rewind and forward 10 s"), tr(R.string.fullscreen_button, "Fullscreen button"))),
+        VIDEO_QUALITY(Group.VIDEO, tr(R.string.video_quality_playback, "Video quality & playback"), tr(R.string.default_quality_sub_or_dub_speed, "Default quality, Sub or Dub, speed, decoder, Anime4K, default player, torrents"),
             listOf("video", "resolution", "1080p", "720p", "dub", "sub", "renderer", "external player", "vlc", "mx player", "upscale", "torrent", "magnet", "denoise", "de-blur", "sharpen"),
-            settings = listOf("Default quality", "Default audio", "Default speed", "Resume playback", "Video decoder", "Video renderer", "Anime4K enhancement", "Anime4K preset",
-                "Default player", "Torrent streaming", "TorrServer", "Prepare upcoming episodes", "Ask before playing from another source")),
-        SUBTITLES(Group.VIDEO, "Subtitles & intros", "Captions, subtitle style and search, skip intro and outro",
+            settings = listOf(tr(R.string.default_quality, "Default quality"), tr(R.string.default_audio, "Default audio"), tr(R.string.default_speed, "Default speed"), tr(R.string.resume_playback, "Resume playback"), tr(R.string.video_decoder, "Video decoder"), tr(R.string.video_renderer, "Video renderer"), tr(R.string.anime4k_enhancement, "Anime4K enhancement"), tr(R.string.anime4k_preset, "Anime4K preset"),
+                tr(R.string.default_player, "Default player"), tr(R.string.torrent_streaming, "Torrent streaming"), "TorrServer", tr(R.string.prepare_upcoming_episodes, "Prepare upcoming episodes"), tr(R.string.ask_before_playing_from_another_source, "Ask before playing from another source"))),
+        SUBTITLES(Group.VIDEO, tr(R.string.subtitles_intros, "Subtitles & intros"), tr(R.string.captions_subtitle_style_and_search_skip, "Captions, subtitle style and search, skip intro and outro"),
             listOf("cc", "captions", "subs", "opensubtitles", "subdl", "subsource", "language", "aniskip", "introdb", "intro", "outro", "opening", "ending"),
-            settings = listOf("Captions on by default", "Subtitle style", "Subtitle search language", "Skip intro & outro", "Skip automatically")),
+            settings = listOf(tr(R.string.captions_on_by_default, "Captions on by default"), tr(R.string.subtitle_style, "Subtitle style"), tr(R.string.subtitle_search_language, "Subtitle search language"), tr(R.string.skip_intros_outros, "Skip intros & outros"), tr(R.string.skip_automatically, "Skip automatically"))),
 
-        MUSIC(Group.MUSIC, "Music & sound", "Hi-Res, lossless or data saver for Wi-Fi and mobile, equalizer, lyrics, Last.fm",
+        MUSIC(Group.MUSIC, tr(R.string.music_sound, "Music & sound"), tr(R.string.hi_res_lossless_or_data_saver, "Hi-Res, lossless or data saver for Wi-Fi and mobile, equalizer, lyrics, Last.fm"),
             listOf("audio", "sound", "eq", "bass", "3d", "virtualizer", "quality", "flac", "lossless", "hi-res", "hires", "dolby", "atmos",
                 "kbps", "bitrate", "data saver", "320", "lyrics", "lrclib", "scrobble", "gapless"),
-            settings = listOf("Audio quality", "Equalizer & sound effects", "Find lyrics online", "Last.fm scrobbling")),
+            settings = listOf(tr(R.string.audio_quality, "Audio quality"), tr(R.string.equalizer_sound_effects, "Equalizer & sound effects"), tr(R.string.find_lyrics_online, "Find lyrics online"), tr(R.string.last_fm_scrobbling, "Last.fm scrobbling"))),
 
-        DOWNLOADS(Group.DOWNLOADS, "Downloads", "Quality, folders, clean-up and Private downloads",
+        DOWNLOADS(Group.DOWNLOADS, tr(R.string.downloads, "Downloads"), tr(R.string.quality_folders_clean_up_and_private, "Quality, folders, clean-up and Private downloads"),
             listOf("offline", "storage", "quality", "delete", "save", "1dm", "adm", "download manager", "external", "private", "vault", "hidden downloads"),
-            settings = listOf("Ask before each download", "Permanent by default", "Save YouTube and link downloads to phone", "Show tips on the Downloads page",
-                "Hide the Private entry")),
-        LIBRARY(Group.DOWNLOADS, "Library & storage", "Scan this device for music and videos",
+            settings = listOf(tr(R.string.ask_before_each_download, "Ask before each download"), tr(R.string.permanent_by_default, "Permanent by default"), tr(R.string.save_youtube_and_link_downloads_to, "Save YouTube and link downloads to phone"), tr(R.string.show_tips_on_the_downloads_page, "Show tips on the Downloads page"),
+                tr(R.string.hide_the_private_entry, "Hide the Private entry"))),
+        LIBRARY(Group.DOWNLOADS, tr(R.string.library_storage, "Library & storage"), tr(R.string.scan_this_device_for_music_and, "Scan this device for music and videos"),
             listOf("scan", "rescan", "media", "files", "folder", "local"),
-            settings = listOf("Rescan this device")),
+            settings = listOf(tr(R.string.rescan_this_device, "Rescan this device"))),
 
-        SOURCES(Group.SOURCES, "Sources", "Aniyomi, Mihon, Stremio, script repos (Vega, Nuvio, SkyStream) and home servers",
+        SOURCES(Group.SOURCES, tr(R.string.as_sources, "Sources"), tr(R.string.settings_sources_summary_all, "Aniyomi, Mihon, Stremio, script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari, Sora) and home servers"),
             listOf("extensions", "repo", "repository", "addon", "jellyfin", "plex", "emby", "dlna", "smb", "webdav", "mangayomi",
                 "script repos", "javascript", "cloudstream", "providers"), route = "sources"),
-        SOURCE_STATUS(Group.SOURCES, "Source status", "See which installed sources respond right now",
+        // R28 item 44: one page for every plugin, add-on, filter list, engine and built-in library.
+        ADDONS(Group.SOURCES, tr(R.string.am_title, "Add-ons & libraries"), tr(R.string.am_summary, "Update, roll back, delete or clear the data of extensions, add-ons, engines and filter lists"),
+            listOf("addons", "add-ons", "plugins", "extensions", "update", "auto update", "rollback", "roll back", "downgrade", "clear data", "cache",
+                "libraries", "tdlib", "libtorrent", "torrent engine", "filter list", "easylist", "ublock"),
+            settings = listOf(tr(R.string.am_auto_all, "Update add-ons automatically"), tr(R.string.am_check, "Check add-ons for updates"), tr(R.string.am_update_all, "Update all add-ons"),
+                tr(R.string.am_clear_cache, "Clear source caches"), tr(R.string.am_free_rollback, "Free the rollback space"))),
+        SOURCE_STATUS(Group.SOURCES, tr(R.string.source_status, "Source status"), tr(R.string.see_which_installed_sources_respond_right, "See which installed sources respond right now"),
             listOf("health", "broken", "working", "check"), route = "health"),
         // F-02 split: Telegram and Websites are two pages, each with its own entry.
-        TELEGRAM(Group.SOURCES, "Telegram", "Public Telegram channels with no login, TeraBox and DiskWala links in posts",
+        TELEGRAM(Group.SOURCES, tr(R.string.telegram, "Telegram"), tr(R.string.public_telegram_channels_with_no_login, "Public Telegram channels with no login, TeraBox and DiskWala links in posts"),
             listOf("telegram", "t.me", "channel", "channels", "terabox", "diskwala"), route = "telegram"),
-        WEBSITES(Group.SOURCES, "Websites", "Saved video sites, the ad and pop-up filter, and opening the real link behind short links",
+        WEBSITES(Group.SOURCES, tr(R.string.websites, "Websites"), tr(R.string.saved_video_sites_the_ad_and, "Saved video sites, the ad and pop-up filter, and opening the real link behind short links"),
             listOf("websites", "sites", "browser", "web", "link", "ad block", "ads", "pop-up", "popup", "short link", "shortener"), route = "websites"),
-        TRACKING(Group.SOURCES, "Tracking", "AniList, MyAnimeList, Kitsu, Trakt, Simkl and Last.fm sign-in",
+        TRACKING(Group.SOURCES, tr(R.string.tracking, "Tracking"), tr(R.string.anilist_myanimelist_kitsu_trakt_simkl_and, "AniList, MyAnimeList, Kitsu, Trakt, Simkl and Last.fm sign-in"),
             listOf("anilist", "mal", "myanimelist", "kitsu", "trakt", "simkl", "sync", "list", "progress", "account", "scrobble"), route = "tracking",
-            settings = listOf("Scrobble what I play", "Last.fm", "Tracking V2")),
-        AI(Group.SOURCES, "Yumeiro AI", "Optional: your own free Gemini, OpenRouter, Groq or Cloudflare key for the Assistant and subtitle translation",
+            settings = listOf(tr(R.string.scrobble_what_i_play, "Scrobble what I play"), "Last.fm", tr(R.string.tracking_v2, "Tracking V2"))),
+        AI(Group.SOURCES, tr(R.string.yumeiro_ai, "Yumeiro AI"), "Optional: your own free Gemini, OpenRouter, Groq or Cloudflare key for the Assistant and subtitle translation",
             listOf("ai", "assistant", "gemini", "openrouter", "groq", "cloudflare", "ollama", "llm", "chatgpt", "api key", "translate", "recommend"), route = "ai",
-            settings = listOf("Assistant", "Subtitle translation", "Search the web")),
-        YOUTUBE(Group.SOURCES, "YouTube account", "Optional sign-in for blocked or age-restricted videos",
+            settings = listOf(tr(R.string.assistant, "Assistant"), tr(R.string.subtitle_translation, "Subtitle translation"), tr(R.string.search_the_web, "Search the web"), tr(R.string.chat, "Chat"), tr(R.string.recommendations, "Recommendations"), tr(R.string.keep_honorifics, "Keep honorifics"))),
+        YOUTUBE(Group.SOURCES, tr(R.string.youtube_account, "YouTube account"), tr(R.string.optional_sign_in_for_blocked_or, "Optional sign-in for blocked or age-restricted videos"),
             listOf("google", "login", "sign in", "bot", "age", "cookies", "cookie", "paste", "token", "youtube music"), route = "youtube"),
-        TOGETHER(Group.SOURCES, "Watch together", "Sync playback with people on the same Wi-Fi",
+        TOGETHER(Group.SOURCES, tr(R.string.watch_together, "Watch together"), tr(R.string.sync_playback_with_people_on_the, "Sync playback with people on the same Wi-Fi"),
             listOf("party", "sync", "friends", "share"), route = "together"),
 
-        NOTIFICATIONS(Group.SYSTEM, "Notifications", "Inbox, alert types, on-time push alerts, chime and reminders",
+        NOTIFICATIONS(Group.SYSTEM, tr(R.string.notifications, "Notifications"), tr(R.string.inbox_alert_types_on_time_push, "Inbox, alert types, on-time push alerts, chime and reminders"),
             listOf("alerts", "inbox", "sound", "chime", "episodes", "news", "push", "test", "unifiedpush", "ntfy", "reliable", "late"),
-            settings = listOf("Show notifications", "New episodes", "New extensions", "New stream playlists", "Yumeiro news", "Service alerts", "Suggestions", "Yumeiro chime", "Instant alerts", "In-app reminders", "Send a test notification", "Reliable alerts (UnifiedPush)")),
-        BACKGROUND(Group.SYSTEM, "Background & battery", "Background checks, Wi-Fi only, battery optimisation",
+            settings = listOf(tr(R.string.show_notifications, "Show notifications"), tr(R.string.new_episodes, "New episodes"), tr(R.string.new_extensions, "New extensions"), tr(R.string.new_stream_playlists, "New stream playlists"), tr(R.string.yumeiro_news, "Yumeiro news"), tr(R.string.service_alerts, "Service alerts"), tr(R.string.suggestions, "Suggestions"), tr(R.string.yumeiro_chime, "Yumeiro chime"), tr(R.string.instant_alerts, "Instant alerts"), tr(R.string.in_app_reminders, "In-app reminders"), tr(R.string.send_a_test_notification, "Send a test notification"), tr(R.string.reliable_alerts_unifiedpush, "Reliable alerts (UnifiedPush)"))),
+        BACKGROUND(Group.SYSTEM, tr(R.string.background_battery, "Background & battery"), tr(R.string.background_checks_wi_fi_only_battery, "Background checks, Wi-Fi only, battery optimisation"),
             listOf("battery", "doze", "worker", "auto start", "autostart", "killed", "optimisation", "optimization"),
-            settings = listOf("Background checks", "Wi-Fi only")),
-        NETWORK(Group.SYSTEM, "Network", "Smart DNS, DNS fallback, proxy and VPN",
+            settings = listOf(tr(R.string.background_checks, "Background checks"), tr(R.string.wi_fi_only, "Wi-Fi only"))),
+        NETWORK(Group.SYSTEM, tr(R.string.network, "Network"), tr(R.string.smart_dns_dns_fallback_proxy_and, "Smart DNS, DNS fallback, proxy and VPN"),
             listOf("dns", "doh", "vpn", "blocked", "proxy", "socks", "cloudflare", "quad9", "internet"),
-            settings = listOf("Get around blocked sites automatically", "Only when system DNS fails", "Automatic DNS fallback")),
-        PRIVACY(Group.SYSTEM, "Privacy & security", "App lock, incognito, hide in recents, permissions and clearing history",
+            settings = listOf(tr(R.string.get_around_blocked_sites_automatically, "Get around blocked sites automatically"), tr(R.string.only_when_system_dns_fails, "Only when system DNS fails"), tr(R.string.automatic_dns_fallback, "Automatic DNS fallback"))),
+        PRIVACY(Group.SYSTEM, tr(R.string.privacy_security, "Privacy & security"), tr(R.string.app_lock_incognito_hide_in_recents, "App lock, incognito, hide in recents, permissions and clearing history"),
             listOf("lock", "fingerprint", "biometric", "incognito", "history", "clear", "cache", "permissions", "recents"),
-            settings = listOf("Incognito", "Lock Yumeiro", "Hide content in recents", "Clear watch history", "Clear 18+ history", "Clear listening history", "Clear search history", "Clear notifications", "Clear cache", "All app permissions")),
-        BACKUP(Group.SYSTEM, "Backup & restore", "Save everything to a file you control",
+            settings = listOf(tr(R.string.incognito, "Incognito"), tr(R.string.lock_yumeiro, "Lock Yumeiro"), tr(R.string.hide_content_in_recents, "Hide content in recents"), tr(R.string.clear_watch_history, "Clear watch history"), tr(R.string.clear_18_history, "Clear 18+ history"), tr(R.string.clear_listening_history, "Clear listening history"), tr(R.string.clear_search_history, "Clear search history"), tr(R.string.clear_notifications, "Clear notifications"), tr(R.string.clear_cache, "Clear cache"), tr(R.string.all_app_permissions, "All app permissions"))),
+        BACKUP(Group.SYSTEM, tr(R.string.backup_restore, "Backup & restore"), tr(R.string.save_everything_to_a_file_you, "Save everything to a file you control"),
             listOf("export", "import", "restore", "transfer", "phone"), route = "backup",
-            settings = listOf("Back up automatically", "Save loaded pages on the phone", "Reset settings", "Erase everything")),
+            settings = listOf(tr(R.string.back_up_automatically, "Back up automatically"), tr(R.string.save_loaded_pages_on_the_phone, "Save loaded pages on the phone"), tr(R.string.reset_settings, "Reset settings"), tr(R.string.erase_everything_2, "Erase everything"))),
 
-        UPDATES(Group.ABOUT, "App updates", "Check for new versions and see what changed",
+        UPDATES(Group.ABOUT, tr(R.string.app_updates, "App updates"), tr(R.string.check_for_new_versions_and_see, "Check for new versions and see what changed"),
             listOf("update", "version", "release", "changelog", "beta")),
-        SETUP(Group.ABOUT, "Setup guide", "Explore Yumeiro again, or open the quick-setup checklist",
+        SETUP(Group.ABOUT, tr(R.string.setup_guide, "Setup guide"), tr(R.string.explore_yumeiro_again_or_open_the, "Explore Yumeiro again, or open the quick-setup checklist"),
             listOf("onboarding", "tour", "explore", "welcome", "start", "checklist", "getting started"), route = "setup"),
-        GUIDE(Group.ABOUT, "User guide", "How every part of Yumeiro works",
+        GUIDE(Group.ABOUT, tr(R.string.user_guide, "User guide"), tr(R.string.how_every_part_of_yumeiro_works, "How every part of Yumeiro works"),
             listOf("help", "how to", "tutorial", "faq", "manual"), route = "guide"),
-        CRASHES(Group.ABOUT, "Crash reports", "Saved on this phone. Read, copy or share one with the developer",
+        CRASHES(Group.ABOUT, tr(R.string.crash_reports, "Crash reports"), tr(R.string.saved_on_this_phone_read_copy, "Saved on this phone. Read, copy or share one with the developer"),
             listOf("crash", "log", "logs", "bug", "error", "freeze", "anr", "report", "diagnostics")),
-        ABOUT(Group.ABOUT, "About & developer", "Version, source code, the developer and support",
+        ABOUT(Group.ABOUT, tr(R.string.about_developer, "About & developer"), tr(R.string.version_source_code_the_developer_and, "Version, source code, the developer and support"),
             listOf("github", "license", "credits", "donate", "support", "social", "contact")),
     }
 
@@ -161,4 +170,30 @@ object SettingsCatalog {
     }
 
     fun fromName(name: String?): Category? = Category.entries.firstOrNull { it.name == name }
+
+    /** R28 item 17: one search result: a page, or one setting on a page ([setting] is its row title). */
+    data class Hit(val category: Category, val setting: String? = null)
+
+    /**
+     * R28 item 17: results name the setting itself ("Subtitle style · Subtitles & intros"), and opening one shows
+     * that row on its page. Settings whose own name holds every word come first (whole-name matches, then
+     * name-starts, then contains), then the pages from [search] that no setting hit already covers. At most 24.
+     */
+    fun searchSettings(query: String): List<Hit> {
+        val words = query.trim().lowercase().split(RX_SETTINGSCATALOG_1).filter { it.isNotBlank() }
+        if (words.isEmpty()) return emptyList()
+        val q = words.joinToString(" ")
+        val leaves = Category.entries.flatMap { c -> c.settings.map { c to it } }
+            .filter { (_, name) -> val n = name.lowercase(); words.all { n.contains(it) } }
+            .sortedWith(compareBy<Pair<Category, String>> { (_, name) ->
+                val n = name.lowercase()
+                when { n == q -> 0; n.startsWith(q) -> 1; else -> 2 }
+            }.thenBy { it.second.length })
+            .map { (c, name) -> Hit(c, name) }
+        val pages = search(query).filter { c -> leaves.none { it.category == c } || c.title.lowercase().contains(q) }.map { Hit(it) }
+        return (leaves + pages).distinct().take(24)
+    }
+
+    /** R28 item 17: where each group starts on the Settings home (for the group bar). */
+    fun groupOf(c: Category): Group = c.group
 }

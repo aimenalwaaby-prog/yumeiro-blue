@@ -5,10 +5,13 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Psychology
 import dev.asfakul.yumeiro.ui.theme.legibleOnTheme
 import dev.asfakul.yumeiro.ui.theme.pageBackground
@@ -80,6 +83,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -126,6 +134,8 @@ fun SettingsScreen(
     onClearWatchHistory: () -> Unit = {},
     onClearListeningHistory: () -> Unit = {},
     onOpenPage: (String) -> Unit = {},
+    /** R28 item 28: straight back to Home (TV has no dock on sub-pages, so the header carries it). */
+    onHome: (() -> Unit)? = null,
 ) {
     // A category requested from elsewhere (setup guide → Network / Notifications) opens directly.
     var openName by rememberSaveable { mutableStateOf<String?>(SettingsLaunch.take()) }
@@ -133,6 +143,8 @@ fun SettingsScreen(
     LaunchedEffect(launchRequest) { launchRequest?.let { openName = it; SettingsLaunch.consume(it) } }
     var showGuide by rememberSaveable { mutableStateOf(false) }
     val open = SettingsCatalog.fromName(openName)
+    // R28 item 17: the setting a search result named; its page scrolls to that row and lights it up.
+    var focusName by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun go(c: Category) {
         when (val r = c.route) {
@@ -155,9 +167,10 @@ fun SettingsScreen(
             // (only dimmed to 55 %, not hidden) showed under it. Each page now draws its own opaque background,
             // like every NavHost destination (OpaquePage).
             Box(Modifier.fillMaxSize().pageBackground().testTag(if (page == null) "settings_layer_home" else "settings_layer_page")) {
-                if (page == null) SettingsHome(onBack = onBackClick, onOpen = ::go)
+                if (page == null) SettingsHome(onBack = onBackClick, onOpen = { focusName = null; go(it) }, onHome = onHome,
+                    onOpenSetting = { c, name -> focusName = name; go(c) })
                 else CategoryPage(
-                    page, onBack = { openName = null },
+                    page, onBack = { openName = null; focusName = null }, focus = focusName,
                     onRescanClick = onRescanClick, onNavigateToEqualizer = onNavigateToEqualizer,
                     onClearWatchHistory = onClearWatchHistory, onClearListeningHistory = onClearListeningHistory,
                     onOpenPage = onOpenPage, onOpenCategory = ::go,
@@ -191,6 +204,7 @@ internal fun Category.look(): CategoryLook = when (this) {
     Category.DOWNLOADS -> CategoryLook(Icons.Default.Download, Teal)
     Category.LIBRARY -> CategoryLook(Icons.Default.Folder, Mint)
     Category.SOURCES -> CategoryLook(Icons.Default.Extension, Violet)
+    Category.ADDONS -> CategoryLook(Icons.Default.Widgets, Sky)
     Category.SOURCE_STATUS -> CategoryLook(Icons.Default.MonitorHeart, Mint)
     Category.TRACKING -> CategoryLook(Icons.Default.SyncAlt, Sky)
     Category.AI -> CategoryLook(Icons.Default.Psychology, Violet)
@@ -213,7 +227,7 @@ internal fun Category.look(): CategoryLook = when (this) {
 /** The page's Japanese name, shown as a watermark on its banner. */
 internal fun Category.kana(): String = when (this) {
     Category.APPEARANCE -> "彩"; Category.NAVIGATION -> "道"; Category.PROFILES -> "人"; Category.STATS -> "数"; Category.TELEGRAM -> "電報"; Category.WEBSITES -> "網"; Category.PLAYER -> "映"; Category.VIDEO_QUALITY -> "画"; Category.SUBTITLES -> "字幕"; Category.MUSIC -> "音"
-    Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.SOURCES -> "源"
+    Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.SOURCES -> "源"; Category.ADDONS -> "拡張"
     Category.SOURCE_STATUS -> "診"; Category.TRACKING -> "記録"; Category.AI -> "知"; Category.YOUTUBE -> "動画"; Category.TOGETHER -> "共"
     Category.NOTIFICATIONS -> "通知"; Category.BACKGROUND -> "電池"; Category.NETWORK -> "接続"; Category.PRIVACY -> "鍵"
     Category.BACKUP -> "控"; Category.UPDATES -> "新"; Category.SETUP -> "始"; Category.GUIDE -> "案内"; Category.CRASHES -> "記録"; Category.ABOUT -> "夢色"
@@ -237,13 +251,13 @@ private fun rememberStatuses(): Map<Category, Status> {
         val battery = PermissionCenter.batteryUnrestricted(context)
         val linked = listOf(AniList.signedIn, MyAnimeList.signedIn, Kitsu.signedIn, Trakt.signedIn).count { it }
         buildMap {
-            put(Category.NOTIFICATIONS, if (notif) Status("On", true) else Status("Off", false))
-            put(Category.BACKGROUND, if (battery) Status("Unrestricted", true) else Status("Optimised", false))
-            put(Category.NETWORK, Status(if (dns.usesAlternative) dns.provider.label else if (dns.auto) "Auto" else "System", if (dns.auto || dns.usesAlternative) true else null))
+            put(Category.NOTIFICATIONS, if (notif) Status("On", true) else Status(tr(R.string.off, "Off"), false))
+            put(Category.BACKGROUND, if (battery) Status("Unrestricted", true) else Status(tr(R.string.optimised, "Optimised"), false))
+            put(Category.NETWORK, Status(if (dns.usesAlternative) dns.provider.label else if (dns.auto) "Auto" else tr(R.string.system, "System"), if (dns.auto || dns.usesAlternative) true else null))
             if (linked > 0) put(Category.TRACKING, Status("$linked linked", true))
             dev.asfakul.yumeiro.intel.ai.AiSettings.get(context).takeIf { it.ready }?.preset?.let { put(Category.AI, Status(it.label.substringBefore(" ("), true)) }
-            if (yt.signedIn) put(Category.YOUTUBE, Status("Signed in", true))
-            listOfNotNull(if (lock) "Locked" else null, if (incognito) "Incognito" else null).takeIf { it.isNotEmpty() }
+            if (yt.signedIn) put(Category.YOUTUBE, Status(tr(R.string.signed_in, "Signed in"), true))
+            listOfNotNull(if (lock) tr(R.string.locked, "Locked") else null, if (incognito) tr(R.string.incognito, "Incognito") else null).takeIf { it.isNotEmpty() }
                 ?.let { put(Category.PRIVACY, Status(it.joinToString(" · "), true)) }
         }
     }
@@ -254,26 +268,36 @@ private fun rememberStatuses(): Map<Category, Status> {
 // region home
 
 @Composable
-private fun SettingsHome(onBack: () -> Unit, onOpen: (Category) -> Unit) {
+private fun SettingsHome(
+    onBack: () -> Unit, onOpen: (Category) -> Unit, onHome: (() -> Unit)? = null,
+    onOpenSetting: (Category, String) -> Unit = { c, _ -> onOpen(c) },
+) {
     BackHandler(onBack = onBack)
     var query by rememberSaveable { mutableStateOf("") }
     // GROUP C catch-all: search is a header icon; the field slides in under the header only when asked for.
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     val statuses = rememberStatuses()
-    val results = remember(query) { SettingsCatalog.search(query) }
+    val results = remember(query) { SettingsCatalog.searchSettings(query) }
+    val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("settings_home")
+    val groups = remember { SettingsCatalog.byGroup().map { it.first } }
 
     Column(Modifier.fillMaxSize()) {
         SubPageHeader(title = "Settings", onBack = onBack, subtitle = "Yumeiro ${BuildConfig.VERSION_NAME}", handleBack = false, modifier = Modifier.testTag("settings_back_button")) {
             dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
                 if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
-            }, "settings_search_open", "Search settings")
+            }, "settings_search_open", tr(R.string.search_settings, "Search settings"))
+            if (onHome != null && dev.asfakul.yumeiro.ui.tv.LocalTvMode.current) IconButton(onClick = onHome, modifier = Modifier.testTag("settings_home_button")) {
+                Icon(Icons.Default.Home, stringResource(R.string.home), tint = TextPrimary)
+            }
             IconButton(onClick = { onOpen(Category.GUIDE) }, modifier = Modifier.testTag("open_user_guide")) {
                 Icon(Icons.AutoMirrored.Filled.MenuBook, stringResource(R.string.user_guide), tint = BrandGold)
             }
         }
-        dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, "Search settings", "settings_search")
+        dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, tr(R.string.search_settings, "Search settings"), "settings_search")
+        // R28 item 17: a group bar under the header jumps straight to a group and shows which one you are in.
+        if (query.isBlank()) SettingsGroupBar(groups, listState)
         LazyColumn(
-            Modifier.fillMaxSize().testTag("settings_home"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("settings_home"),
+            Modifier.fillMaxSize().testTag("settings_home"), state = listState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -282,7 +306,7 @@ private fun SettingsHome(onBack: () -> Unit, onOpen: (Category) -> Unit) {
             if (query.isNotBlank()) {
                 item("results") {
                     if (results.isEmpty()) Text(stringResource(R.string.no_settings_match_try_a_shorter, query), color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("settings_no_results"))
-                    else GlassGroup(Modifier.testTag("settings_results")) { CategoryList(results, statuses, onOpen) }
+                    else GlassGroup(Modifier.testTag("settings_results")) { ResultList(results, statuses, onOpen, onOpenSetting) }
                 }
                 return@LazyColumn
             }
@@ -322,11 +346,101 @@ private fun SettingsHero() {
             YumeiroMark(Modifier.size(40.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(dev.asfakul.yumeiro.ui.components.kanaOverline("設定", "Settings"), style = dev.asfakul.yumeiro.ui.theme.OverlineStyle, maxLines = 1)
+                Text(dev.asfakul.yumeiro.ui.components.kanaOverline("設定", tr(R.string.settings, "Settings")), style = dev.asfakul.yumeiro.ui.theme.OverlineStyle, maxLines = 1)
                 Text(stringResource(R.string.make_yumeiro_yours), color = TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
+}
+
+/**
+ * R28 item 17: search results. A setting hit reads as the setting ("Subtitle style") with its page under it
+ * ("Subtitles & intros · Video") and opens that page at the row; a page hit opens the page.
+ */
+@Composable
+private fun ResultList(hits: List<SettingsCatalog.Hit>, statuses: Map<Category, Status>, onOpen: (Category) -> Unit, onOpenSetting: (Category, String) -> Unit) {
+    hits.forEachIndexed { i, h ->
+        if (i > 0) RowDivider()
+        val c = h.category
+        val look = c.look()
+        if (h.setting == null) {
+            val st = statuses[c]
+            CategoryRow(look.icon, look.tint.legibleOnTheme(), c.title, c.summary, "settings_cat_${c.name.lowercase()}", st?.text, st?.ok) { onOpen(c) }
+        } else CategoryRow(
+            look.icon, look.tint.legibleOnTheme(), h.setting, "${c.title} · ${c.group.label}",
+            "settings_hit_${c.name.lowercase()}_$i",
+        ) { if (c.route == null) onOpenSetting(c, h.setting) else onOpen(c) }
+    }
+}
+
+/**
+ * R28 item 17: one chip per group. Tapping scrolls the home list to that group; the chip of the group at the top
+ * of the list is filled (active state), so the bar doubles as "where am I". D-pad reachable on TV (each chip is a
+ * focusable button with a 48 dp target).
+ */
+@Composable
+private fun SettingsGroupBar(groups: List<SettingsCatalog.Group>, listState: androidx.compose.foundation.lazy.LazyListState) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    val active by remember(listState) {
+        androidx.compose.runtime.derivedStateOf {
+            val info = listState.layoutInfo
+            val firstKey = info.visibleItemsInfo.firstOrNull { it.offset + it.size / 3 >= 0 }?.key as? String
+            val atEnd = info.visibleItemsInfo.lastOrNull()?.index == info.totalItemsCount - 1 && listState.firstVisibleItemIndex > 0
+            when {
+                atEnd -> groups.lastOrNull()
+                firstKey?.startsWith("g_") == true -> groups.firstOrNull { "g_${it.name}" == firstKey }
+                firstKey == "support" -> SettingsCatalog.Group.DOWNLOADS
+                else -> groups.firstOrNull { g -> info.visibleItemsInfo.any { it.key == "g_${g.name}" } }
+            }
+        }
+    }
+    val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+    // R28 item 17: the chip of the group in view stays in sight; on a phone the later chips start off-screen.
+    val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+    androidx.compose.runtime.LaunchedEffect(active) {
+        val i = groups.indexOf(active ?: return@LaunchedEffect)
+        val seen = rowState.layoutInfo.visibleItemsInfo
+        val fully = seen.any { it.index == i && it.offset >= 0 && it.offset + it.size <= rowState.layoutInfo.viewportEndOffset }
+        if (i >= 0 && !fully) { if (reduced) rowState.scrollToItem(i) else rowState.animateScrollToItem(i) }
+    }
+    androidx.compose.foundation.lazy.LazyRow(
+        Modifier.fillMaxWidth().testTag("settings_group_bar"),
+        state = rowState,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(groups.size, key = { groups[it].name }) { i ->
+            val g = groups[i]
+            val on = g == active
+            val bg by androidx.compose.animation.animateColorAsState(if (on) p.accent else GlassFill, androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "groupChip")
+            Box(
+                Modifier.heightIn(min = 48.dp).padding(vertical = 6.dp).clip(yuRound(18))
+                    .drawBehind { drawRect(bg) }
+                    .border(1.dp, if (on) Color.Transparent else BrandGold.copy(alpha = 0.22f), yuRound(18))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) {
+                        scope.launch {
+                            val idx = listState.layoutInfo.totalItemsCount.let { _ -> groupIndex(g) }
+                            if (reduced) listState.scrollToItem(idx) else listState.animateScrollToItem(idx)
+                        }
+                    }
+                    .semantics { selected = on }
+                    .padding(horizontal = 14.dp, vertical = 8.dp).testTag("settings_jump_${g.name.lowercase()}"),
+                contentAlignment = Alignment.Center,
+            ) { Text(g.label, color = if (on) OnAccent else TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+        }
+    }
+}
+
+/** Index of a group's item in the home list: hero, health, then one item per group with "support" after Downloads. */
+private fun groupIndex(g: SettingsCatalog.Group): Int {
+    val groups = SettingsCatalog.byGroup().map { it.first }
+    var idx = 2
+    for (x in groups) {
+        if (x == g) return idx
+        idx += 1 + if (x == SettingsCatalog.Group.DOWNLOADS) 1 else 0
+    }
+    return 0
 }
 
 @Composable
@@ -356,7 +470,7 @@ private fun HealthStrip(statuses: Map<Category, Status>, onOpen: (Category) -> U
             ) {
                 Icon(look.icon, null, tint = if (warn) warnColor else look.tint.legibleOnTheme(), modifier = Modifier.size(20.dp))
                 Spacer(Modifier.height(6.dp))
-                Text(when (c) { Category.BACKGROUND -> "Battery"; else -> c.title }, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
+                Text(when (c) { Category.BACKGROUND -> tr(R.string.battery, "Battery"); else -> c.title }, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
                 Text(s?.text ?: "—", color = if (warn) warnColor else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
@@ -373,13 +487,29 @@ private fun CategoryPage(
     onRescanClick: () -> Unit, onNavigateToEqualizer: () -> Unit,
     onClearWatchHistory: () -> Unit, onClearListeningHistory: () -> Unit,
     onOpenPage: (String) -> Unit, onOpenCategory: (Category) -> Unit,
+    focus: String? = null,
 ) {
     val look = c.look()
     val context = LocalContext.current
+    val pageList = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("settings_" + c.name)
+    val settingFocus = remember(c, focus) { focus?.let { SettingFocus(it) } }
+    // R28 item 17: a search hit names a row that may sit below the fold (not composed yet). Start at the top and
+    // step down a screen at a time until the row reports itself; it then brings itself fully into view.
+    if (settingFocus != null) LaunchedEffect(settingFocus) {
+        pageList.scrollToItem(0)
+        repeat(16) {
+            kotlinx.coroutines.delay(140)
+            if (settingFocus.found.value || !pageList.canScrollForward) return@LaunchedEffect
+            pageList.animateScrollBy(pageList.layoutInfo.viewportSize.height * 0.7f)
+        }
+        // Drawn by a custom control we can't mark: land on the top of the page rather than its end.
+        if (!settingFocus.found.value) pageList.scrollToItem(0)
+    }
+    androidx.compose.runtime.CompositionLocalProvider(LocalSettingFocus provides settingFocus) {
     Column(Modifier.fillMaxSize().testTag("settings_page_${c.name.lowercase()}")) {
         SubPageHeader(title = c.title, onBack = onBack, subtitle = c.group.label)
         LazyColumn(
-            Modifier.fillMaxSize(), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("settings_" + c.name),
+            Modifier.fillMaxSize(), state = pageList,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -389,52 +519,52 @@ private fun CategoryPage(
                 Category.PLAYER -> {
                     item("c") { VideoPlayerSettingsCard() }
                     // PC-1 (owner list 11): the player's buttons are set where the player is (was under Video quality).
-                    item("controls") { GroupLabel("Player controls"); SettingsCard { PlayerControlsCard() } }
-                    item("info") { GroupLabel("Player info overlay"); PlayerInfoOverlayCard() }
+                    item("controls") { GroupLabel(tr(R.string.player_controls, "Player controls")); SettingsCard { PlayerControlsCard() } }
+                    item("info") { GroupLabel(tr(R.string.player_info_overlay, "Player info overlay")); PlayerInfoOverlayCard() }
                 }
                 Category.NAVIGATION -> item("c") { NavigationBarSettingsCard() }
                 Category.PROFILES -> {
                     item("p") {
-                        GroupLabel("Who's watching")
+                        GroupLabel(tr(R.string.whos_watching_2, "Who's watching"))
                         SettingsCard { dev.asfakul.yumeiro.ui.screens.profiles.ProfilesSettings(context as? android.app.Activity) }
                     }
-                    item("adult") { GroupLabel("18+ content (this profile)"); OnlineSettingsCard(OnlinePart.ADULT) }
+                    item("adult") { GroupLabel(tr(R.string.t_18_content_this_profile, "18+ content (this profile)")); OnlineSettingsCard(OnlinePart.ADULT) }
                 }
                 Category.VIDEO_QUALITY -> {
                     item("q") { QualityAndAudioCard() }
-                    item("torrent") { GroupLabel("Torrent streaming"); TorrServerCard() }
+                    item("torrent") { GroupLabel(tr(R.string.torrent_streaming, "Torrent streaming")); TorrServerCard() }
                 }
                 Category.SUBTITLES -> {
-                    item("cc") { GroupLabel("Captions"); SubtitleDisplayCard() }
-                    item("search") { GroupLabel("Subtitle search"); OnlineSettingsCard(OnlinePart.SUBTITLES) }
-                    item("skip") { GroupLabel("Intros and outros"); OnlineSettingsCard(OnlinePart.SKIP) }
+                    item("cc") { GroupLabel(tr(R.string.captions, "Captions")); SubtitleDisplayCard() }
+                    item("search") { GroupLabel(tr(R.string.subtitle_search, "Subtitle search")); OnlineSettingsCard(OnlinePart.SUBTITLES) }
+                    item("skip") { GroupLabel(tr(R.string.intros_and_outros, "Intros and outros")); OnlineSettingsCard(OnlinePart.SKIP) }
                 }
                 Category.MUSIC -> {
-                    item("q") { GroupLabel("Quality"); AudioQualityCard() }
+                    item("q") { GroupLabel(tr(R.string.quality, "Quality")); AudioQualityCard() }
                     item("c") {
-                        GroupLabel("Sound")
+                        GroupLabel(tr(R.string.sound, "Sound"))
                         SettingsCard {
-                        SettingsActionRow("Equalizer & sound effects", "5 bands, presets, bass boost and 3D virtualizer", "setting_equalizer_selector") { onNavigateToEqualizer() }
+                        SettingsActionRow(tr(R.string.equalizer_sound_effects, "Equalizer & sound effects"), "5 bands, presets, bass boost and 3D virtualizer", "setting_equalizer_selector") { onNavigateToEqualizer() }
                         Text(stringResource(R.string.songs_already_play_back_to_back),
                             color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
                         }
                     }
                     item("lyrics") {
-                        GroupLabel("Lyrics and scrobbling")
+                        GroupLabel(tr(R.string.lyrics_and_scrobbling, "Lyrics and scrobbling"))
                         SettingsCard {
                             LyricsOnlineRow()
                             SettingsDivider()
-                            SettingsActionRow("Last.fm scrobbling", "Sign in to Last.fm in Tracking", "music_open_lastfm") { onOpenPage("tracking") }
+                            SettingsActionRow(tr(R.string.last_fm_scrobbling, "Last.fm scrobbling"), tr(R.string.sign_in_to_last_fm_in, "Sign in to Last.fm in Tracking"), "music_open_lastfm") { onOpenPage("tracking") }
                         }
                     }
                 }
                 Category.DOWNLOADS -> {
                     item("c") { DownloadSettingsCard() }
-                    item("v") { GroupLabel("Private downloads"); SettingsCard { PrivateDownloadsRows() } }
+                    item("v") { GroupLabel(tr(R.string.private_downloads, "Private downloads")); SettingsCard { PrivateDownloadsRows() } }
                 }
                 Category.LIBRARY -> item("c") {
                     SettingsCard {
-                        SettingsActionRow("Rescan this device", "Look for new music and videos right now", "setting_manual_rescan") { onRescanClick() }
+                        SettingsActionRow(tr(R.string.rescan_this_device, "Rescan this device"), tr(R.string.look_for_new_music_and_videos, "Look for new music and videos right now"), "setting_manual_rescan") { onRescanClick() }
                         Text(stringResource(R.string.yumeiro_reads_androids_media_index_every),
                             color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
                     }
@@ -444,7 +574,7 @@ private fun CategoryPage(
                     item("push") {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.weight(1f)) { GroupLabel("On-time alerts") }
+                                Box(Modifier.weight(1f)) { GroupLabel(tr(R.string.on_time_alerts, "On-time alerts")) }
                                 GuideHelpButton(SetupGuides.unifiedPush)
                             }
                             PushAlertsCard()
@@ -454,27 +584,29 @@ private fun CategoryPage(
                 Category.BACKGROUND -> item("c") { BackgroundActivityCard() }
                 Category.NETWORK -> {
                     item("c") { NetworkSettingsCard() }
-                    if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.APP_PROXY)) item("proxy") { GroupLabel("Proxy"); ProxySettingsCard() }
+                    if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.APP_PROXY)) item("proxy") { GroupLabel(tr(R.string.proxy, "Proxy")); ProxySettingsCard() }
                 }
                 Category.PRIVACY -> {
                     item("lock") { PrivacyLockSections() }
-                    item("perm") { GroupLabel("Permissions"); PermissionsCard(onMediaGranted = onRescanClick) }
-                    item("data") { GroupLabel("Clear data"); PrivacyDataCard(onClearWatchHistory = onClearWatchHistory, onClearListeningHistory = onClearListeningHistory) }
+                    item("perm") { GroupLabel(tr(R.string.permissions, "Permissions")); PermissionsCard(onMediaGranted = onRescanClick) }
+                    item("data") { GroupLabel(tr(R.string.clear_data, "Clear data")); PrivacyDataCard(onClearWatchHistory = onClearWatchHistory, onClearListeningHistory = onClearListeningHistory) }
                 }
                 Category.UPDATES -> item("c") { UpdateSettingsCard() }
+                Category.ADDONS -> item("c") { AddonManagerPage() }
                 Category.CRASHES -> item("c") { CrashReportsCard() }
                 Category.ABOUT -> {
                     item("dev") { DeveloperCard() }
-                    item("social") { GroupLabel("Community"); SocialMediaCard() }
-                    item("support") { GroupLabel("Support Yumeiro"); dev.asfakul.yumeiro.ui.screens.extras.SupportYumeiroCard(full = true) }
+                    item("social") { GroupLabel(tr(R.string.community, "Community")); SocialMediaCard() }
+                    item("support") { GroupLabel(tr(R.string.support_yumeiro, "Support Yumeiro")); dev.asfakul.yumeiro.ui.screens.extras.SupportYumeiroCard(full = true) }
                     item("guide") { UserGuideEntryCard(onOpen = { onOpenCategory(Category.GUIDE) }) }
                 }
                 // Categories with their own screens never open here; offer the jump just in case.
                 else -> item("c") {
-                    SettingsCard { SettingsActionRow("Open ${c.title}", c.summary, "settings_open_${c.name.lowercase()}") { onOpenCategory(c) } }
+                    SettingsCard { SettingsActionRow(tr(R.string.dw_open, "Open %1\$s", c.title), c.summary, "settings_open_${c.name.lowercase()}") { onOpenCategory(c) } }
                 }
             }
         }
+    }
     }
 }
 
@@ -492,7 +624,7 @@ fun SettingsToggleRow(
     enabled: Boolean = true,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(yuRound(12))
+        modifier = Modifier.fillMaxWidth().settingFocus(title).heightIn(min = 56.dp).clip(yuRound(12))
             .clickable(enabled = enabled) { onCheckedChange(!checked) }.padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,

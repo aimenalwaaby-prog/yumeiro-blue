@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stream
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import android.content.Context
@@ -73,6 +74,8 @@ internal fun BrowserBar(
     accent: Color,
     filterOn: Boolean = true, onFilter: (() -> Unit)? = null, onManageAds: (() -> Unit)? = null,
     tabCount: Int = 0, onTabs: (() -> Unit)? = null, onCloseTab: (() -> Unit)? = null,
+    /** R28 item 45: Strict shield for this site (null = filter off, no choice). */
+    strictOn: Boolean = false, onStrict: (() -> Unit)? = null,
     /** F1: keep this title and its sources in the Vault. */
     onSaveVault: (() -> Unit)? = null,
 ) {
@@ -110,15 +113,21 @@ internal fun BrowserBar(
                 if (onSaveVault != null) DropdownMenuItem(text = { Text(stringResource(R.string.save_to_vault)) }, leadingIcon = { Icon(Icons.Default.Inventory2, null, tint = accent) }, onClick = { menu = false; onSaveVault() }, modifier = Modifier.testTag("browser_save_vault"))
                 DropdownMenuItem(text = { Text(stringResource(R.string.reload)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onReload() }, modifier = Modifier.testTag("browser_reload"))
                 if (onTabs != null) DropdownMenuItem(
-                    text = { Text(if (tabCount == 1) "Tabs (1 open)" else "Tabs ($tabCount open)") },
+                    text = { Text(if (tabCount == 1) tr(R.string.tabs_1_open, "Tabs (1 open)") else tr(R.string.tabs_open, "Tabs (%1\$s open)", tabCount)) },
                     leadingIcon = { Icon(Icons.Default.Tab, null) },
                     onClick = { menu = false; onTabs() }, modifier = Modifier.testTag("browser_menu_tabs"),
                 )
                 if (onFilter != null) DropdownMenuItem(
-                    text = { Text(if (filterOn) "Ad filter on for this page" else "Ad filter off for this page") },
+                    text = { Text(if (filterOn) tr(R.string.ad_filter_on_for_this_page, "Ad filter on for this page") else tr(R.string.ad_filter_off_for_this_page, "Ad filter off for this page")) },
                     leadingIcon = { Icon(if (filterOn) Icons.Default.Shield else Icons.Default.RemoveModerator, null, tint = if (filterOn) accent else TextTertiary) },
                     trailingIcon = { Switch(filterOn, null) },
                     onClick = { menu = false; onFilter() }, modifier = Modifier.testTag("browser_menu_filter").semantics { stateDescription = if (filterOn) "On" else "Off" },
+                )
+                if (onStrict != null) DropdownMenuItem(
+                    text = { Text(tr(R.string.lm_strict, "Strict shield on this site")) },
+                    leadingIcon = { Icon(Icons.Default.Shield, null, tint = if (strictOn) accent else TextTertiary) },
+                    trailingIcon = { Switch(strictOn, null) },
+                    onClick = { menu = false; onStrict() }, modifier = Modifier.testTag("browser_menu_strict").semantics { stateDescription = if (strictOn) "On" else "Off" },
                 )
                 DropdownMenuItem(text = { Text(if (picking) "Stop hiding parts" else "Hide an element") }, leadingIcon = { Icon(Icons.Default.Block, null) }, onClick = { menu = false; onBlock() }, modifier = Modifier.testTag("browser_block"))
                 if (onManageAds != null) DropdownMenuItem(text = { Text(stringResource(R.string.manage_ads)) }, leadingIcon = { Icon(Icons.Default.VisibilityOff, null) }, onClick = { menu = false; onManageAds() }, modifier = Modifier.testTag("browser_manage_ads"))

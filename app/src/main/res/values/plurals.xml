@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- F2: counted text. Every language gives its own forms (Arabic has six, Bangla two). -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <plurals name="vault_sources">
         <item quantity="one">%d source</item>
         <item quantity="other">%d sources</item>
@@ -12,5 +12,29 @@
     <plurals name="vault_sources_found">
         <item quantity="one">%d source found</item>
         <item quantity="other">%d sources found</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">Installed %1$d extension</item>
+        <item quantity="other">Installed %1$d extensions</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">Loading %1$d more extension…</item>
+        <item quantity="other">Loading %1$d more extensions…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">Playing %1$s · %2$d source</item>
+        <item quantity="other">Playing %1$s · %2$d sources</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">This link is an IPTV playlist with %1$d channel, not a single stream. The channels are now listed in Videos → Live TV under Opened list — pick one there.</item>
+        <item quantity="other">This link is an IPTV playlist with %1$d channels, not a single stream. The channels are now listed in Videos → Live TV under Opened list — pick one there.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">Updated %1$d playlist</item>
+        <item quantity="other">Updated %1$d playlists</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">Your %1$d default extension, mixed in one feed</item>
+        <item quantity="other">Your %1$d default extensions, mixed in one feed</item>
     </plurals>
 </resources>

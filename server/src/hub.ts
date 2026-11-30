@@ -41,6 +41,8 @@ export interface HubTitle extends HubItem {
   seasons?: { n: number; count: number; name?: string }[];
   /** B20 (taste): TMDB keywords (themes such as "time travel", "revenge"), names only, at most 20. */
   keywords?: string[];
+  /** R28-47: production companies (and, for series, networks) with TMDB logos, at most 16. */
+  companies?: { name: string; logo?: string; net?: boolean }[];
 }
 
 /** Home shelves: key -> [TMDB path, query]. The app shows them in this order. */
@@ -152,6 +154,16 @@ export function title(r: Raw, t: Kind): HubTitle | null {
   const kwList = (Array.isArray(kw.keywords) ? kw.keywords : Array.isArray(kw.results) ? kw.results : []) as Raw[];
   const keywords = [...new Set(kwList.map((k) => str(k.name)).filter((k): k is string => !!k && k.length <= 60))].slice(0, 20);
   if (keywords.length) out.keywords = keywords;
+  const co = (list: unknown, net: boolean) => (Array.isArray(list) ? (list as Raw[]) : [])
+    .map((c) => {
+      const name = str(c.name);
+      if (!name) return null;
+      const lp = str(c.logo_path);
+      return { name: name.slice(0, 120), ...(lp ? { logo: `${IMG}/w185${lp}` } : {}), ...(net ? { net: true } : {}) };
+    })
+    .filter((c): c is { name: string; logo?: string; net?: boolean } => !!c);
+  const companies = [...co(r.production_companies, false), ...(t === "tv" ? co(r.networks, true) : [])].slice(0, 16);
+  if (companies.length) out.companies = companies;
   return out;
 }
 

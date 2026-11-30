@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stream
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.TsukiDialog
@@ -152,7 +153,7 @@ internal fun PlaylistCard(
                         )
                     }
                 }
-                val count = if (playlist.channelCount > 0) "${playlist.channelCount} streams" else if (playlist.isLocal) "Empty" else "Tap to load"
+                val count = if (playlist.channelCount > 0) "${playlist.channelCount} streams" else if (playlist.isLocal) tr(R.string.empty, "Empty") else tr(R.string.tap_to_load, "Tap to load")
                 val parts = listOfNotNull(
                     playlist.category, count,
                     when {
@@ -182,7 +183,7 @@ internal fun PlaylistCard(
                     DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onEdit() }, modifier = Modifier.testTag("playlist_edit"))
                     DropdownMenuItem(text = { Text(stringResource(R.string.export_as_m3u)) }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
                     DropdownMenuItem(
-                        text = { Text(if (playlist.enabled) "Disable" else "Enable") },
+                        text = { Text(if (playlist.enabled) tr(R.string.disable, "Disable") else tr(R.string.enable, "Enable")) },
                         leadingIcon = { Icon(if (playlist.enabled) Icons.Default.VisibilityOff else Icons.Default.Visibility, null) },
                         onClick = { menu = false; onToggle(!playlist.enabled) },
                     )
@@ -219,9 +220,9 @@ internal fun PlaylistsHeader(
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.playlists), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Text(if (lastSync > 0) "Synced ${relativeTime(lastSync)}" else "Defaults update daily", color = TextTertiary, fontSize = 11.sp)
+                Text(if (lastSync > 0) "Synced ${relativeTime(lastSync)}" else tr(R.string.defaults_update_daily, "Defaults update daily"), color = TextTertiary, fontSize = 11.sp)
             }
-            if (searchOpen != null) dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen, onToggleSearch, "playlists_search_open", "Search playlists")
+            if (searchOpen != null) dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen, onToggleSearch, "playlists_search_open", tr(R.string.search_playlists, "Search playlists"))
             Box {
                 IconButton(onClick = { menu = true }, modifier = Modifier.testTag("playlists_more")) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_playlist_actions), tint = TextSecondary) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DarkSurface) {
@@ -269,12 +270,12 @@ internal fun PlaylistEditDialog(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val colors = streamFieldColors()
-    val title = when { playlist != null -> "Edit playlist"; remote -> "Add playlist from URL"; else -> "New playlist" }
+    val title = when { playlist != null -> tr(R.string.edit_playlist, "Edit playlist"); remote -> tr(R.string.add_playlist_from_url, "Add playlist from URL"); else -> tr(R.string.new_playlist, "New playlist") }
 
     fun run(block: suspend () -> Unit) {
         busy = true; error = null
         scope.launch {
-            try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { error = dev.asfakul.yumeiro.online.OnlineErrors.friendly(e, "Something went wrong. Try again.") }
+            try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { error = dev.asfakul.yumeiro.online.OnlineErrors.friendly(e, tr(R.string.something_went_wrong_try_again, "Something went wrong. Try again.")) }
             busy = false
         }
     }
@@ -306,11 +307,11 @@ internal fun PlaylistEditDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    if (remote && !isHttpUrl(url)) { error = "Enter a valid http(s):// link"; return@TextButton }
+                    if (remote && !isHttpUrl(url)) { error = tr(R.string.enter_a_valid_http_s_link, "Enter a valid http(s):// link"); return@TextButton }
                     run { onSave(name.trim(), if (remote) url.trim() else null); onDismiss() }
                 },
                 enabled = !busy, modifier = Modifier.testTag("playlist_save"),
-            ) { Text(if (playlist == null) (if (remote) "Add" else "Create") else "Save", color = SpotifyGreen) }
+            ) { Text(if (playlist == null) (if (remote) tr(R.string.add, "Add") else tr(R.string.create, "Create")) else tr(R.string.save, "Save"), color = SpotifyGreen) }
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
     )
@@ -321,13 +322,13 @@ private fun AnalysisSummary(a: PlaylistAnalysis) {
     Surface(shape = yuRound(14), color = GlassFill) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             fun kb(b: Int) = if (b > 1_048_576) "%.1f MB".format(b / 1_048_576f) else "${b / 1024} KB"
-            Line("Result", if (a.isHls) "Single HLS stream (not a channel list)" else "${a.channels} streams in ${a.groups.size}${if (a.groups.size >= 12) "+" else ""} groups")
+            Line(tr(R.string.result, "Result"), if (a.isHls) tr(R.string.single_hls_stream_not_a_channel, "Single HLS stream (not a channel list)") else "${a.channels} streams in ${a.groups.size}${if (a.groups.size >= 12) "+" else ""} groups")
             Line("HTTP", "${a.status} · ${a.contentType ?: "unknown type"} · ${kb(a.bytes)}")
-            Line("Redirects", if (a.redirects.isEmpty()) "none (direct)" else "${a.redirects.size} → ${a.finalUrl}")
-            if (a.drmChannels > 0 || a.headerChannels > 0) Line("Extras", "${a.drmChannels} DRM · ${a.headerChannels} with custom headers")
-            a.lastUpdatedNote?.let { Line("Source", it) }
+            Line(tr(R.string.redirects, "Redirects"), if (a.redirects.isEmpty()) "none (direct)" else "${a.redirects.size} → ${a.finalUrl}")
+            if (a.drmChannels > 0 || a.headerChannels > 0) Line(tr(R.string.extras, "Extras"), "${a.drmChannels} DRM · ${a.headerChannels} with custom headers")
+            a.lastUpdatedNote?.let { Line(tr(R.string.source, "Source"), it) }
             a.epgUrl?.let { Line("EPG", it) }
-            if (a.groups.isNotEmpty()) Line("Top groups", a.groups.take(6).joinToString(", ") { "${it.first} (${it.second})" })
+            if (a.groups.isNotEmpty()) Line(tr(R.string.top_groups, "Top groups"), a.groups.take(6).joinToString(", ") { "${it.first} (${it.second})" })
         }
     }
 }
@@ -407,7 +408,7 @@ internal fun ChannelEditDialog(item: StreamRequest, onDismiss: () -> Unit, onSav
         },
         confirmButton = {
             TextButton(onClick = {
-                if (!RX_STREAMPLAYLISTUI_2.matches(url.trim())) { error = "Enter a valid stream URL"; return@TextButton }
+                if (!RX_STREAMPLAYLISTUI_2.matches(url.trim())) { error = tr(R.string.enter_a_valid_stream_url, "Enter a valid stream URL"); return@TextButton }
                 onSave(item.copy(title = title.trim(), url = url.trim(), group = group.trim().ifBlank { null }, logoUrl = logo.trim().ifBlank { null }))
             }) { Text(stringResource(R.string.save), color = SpotifyGreen) }
         },
@@ -424,8 +425,8 @@ internal fun ConfirmDeleteDialog(playlist: StreamPlaylist, onDismiss: () -> Unit
         title = { Text(stringResource(R.string.delete_2, playlist.name), color = TextPrimary) },
         text = {
             Text(
-                if (playlist.isDefault) "This default playlist will be removed. You can bring it back with Restore default playlist."
-                else "The playlist and its saved streams will be removed from this device.",
+                if (playlist.isDefault) tr(R.string.this_default_playlist_will_be_removed, "This default playlist will be removed. You can bring it back with Restore default playlist.")
+                else tr(R.string.the_playlist_and_its_saved_streams, "The playlist and its saved streams will be removed from this device."),
                 color = TextSecondary,
             )
         },
@@ -449,7 +450,7 @@ internal fun MarketEntryCard(installed: Int, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.playlist_market), color = TextPrimary, fontWeight = FontWeight.Bold)
                 Text(
-                    if (installed > 0) "$installed installed · find more IPTV playlists from GitHub" else "Install IPTV playlists collected from GitHub",
+                    if (installed > 0) tr(R.string.installed_find_more_iptv_playlists_from, "%1\$s installed · find more IPTV playlists from GitHub", installed) else tr(R.string.install_iptv_playlists_collected_from_github, "Install IPTV playlists collected from GitHub"),
                     color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -468,7 +469,7 @@ internal fun OpenedListCard(name: String?, count: Int, onOpen: () -> Unit, onClo
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(name ?: "Opened list", color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name ?: tr(R.string.opened_list, "Opened list"), color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.streams_opened_not_saved, count), color = TextTertiary, fontSize = 12.sp)
             }
             IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(R.string.close_list), tint = TextSecondary) }

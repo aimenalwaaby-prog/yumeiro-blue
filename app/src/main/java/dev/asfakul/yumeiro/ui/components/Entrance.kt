@@ -19,6 +19,9 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.findRootCoordinates
 
 /**
  * B2 (Group B): feed cards rise in once, in a short stagger, the first time they appear.
@@ -31,6 +34,9 @@ import androidx.compose.ui.unit.dp
  * - Draw-phase only (alpha + translation in a graphics layer): no relayout, nothing for the GPU
  *   beyond one layer, so it stays inside a 16 ms frame on weak phones.
  * - Off with reduced motion and on low-RAM devices (cards simply appear).
+ * - R28 item 49 (owner: "both-sides stagger"): where a card sits decides where it comes from. In the left third of
+ *   the screen it slides in from the left, in the right third from the right, in the middle it rises ([side]). Read
+ *   from the card's first placement, so a grid row splits outwards-in and a carousel's edge cards come from their edge.
  */
 object Entrance {
     const val BURST_MS = 120L
@@ -38,6 +44,15 @@ object Entrance {
     const val MAX_STEPS = 8
     const val DURATION_MS = 320
     const val RISE_DP = 12
+    const val SLIDE_DP = 28
+
+    /** R28-49: -1 = from the left, 0 = rises, 1 = from the right, by the card's centre [centerX] on a [width] screen. */
+    fun side(centerX: Float, width: Float): Int = when {
+        width <= 0f -> 0
+        centerX < width / 3f -> -1
+        centerX > width * 2f / 3f -> 1
+        else -> 0
+    }
     private const val MEMORY = 4000
 
     private val seen = object : LinkedHashMap<Any, Unit>(256, 0.75f, false) {
@@ -90,10 +105,19 @@ fun Modifier.yuEntrance(key: Any): Modifier = composed {
     val delayMs = remember(key) { Entrance.nextDelay(android.os.SystemClock.uptimeMillis()) }
     val t = remember(key) { Animatable(0f) }
     LaunchedEffect(key) { t.animateTo(1f, tween(Entrance.DURATION_MS, delayMs, YuMotion.EmphasizedDecelerate)) }
-    Modifier.graphicsLayer {
+    // R28-49: set at the first placement (before the first frame is drawn); a plain holder, no recomposition.
+    val side = remember(key) { intArrayOf(Int.MIN_VALUE) }
+    Modifier.onPlaced { c ->
+        if (side[0] == Int.MIN_VALUE) {
+            val root = c.findRootCoordinates().size.width.toFloat()
+            side[0] = Entrance.side(c.positionInRoot().x + c.size.width / 2f, root)
+        }
+    }.graphicsLayer {
         val v = t.value
+        val from = side[0].takeIf { it != Int.MIN_VALUE } ?: 0
         alpha = v
-        translationY = (1f - v) * Entrance.RISE_DP.dp.toPx()
+        translationX = (1f - v) * from * Entrance.SLIDE_DP.dp.toPx()
+        translationY = if (from == 0) (1f - v) * Entrance.RISE_DP.dp.toPx() else 0f
     }
 }
 

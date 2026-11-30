@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online.telegram.td
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
@@ -49,7 +51,7 @@ data class TgCounts(val videos: Int, val photos: Int, val audio: Int) {
             .map { (n, w) -> "%,d".format(n) + " " + if (n == 1 || w == "audio") w else w + "s" }
         return when {
             parts.isNotEmpty() -> parts.joinToString(" · ")
-            videos == 0 && photos == 0 && audio == 0 -> "No videos, photos or audio"
+            videos == 0 && photos == 0 && audio == 0 -> tr(R.string.no_videos_photos_or_audio, "No videos, photos or audio")
             else -> ""
         }
     }
@@ -81,7 +83,7 @@ class TgLibrary(private val client: TdClient) {
      * Videos of [chatId], newest first. No [query]: the chat's history; with a query: Telegram's search in that
      * chat. Videos, video files, music, voice notes and audio files are kept; everything else is skipped. [from] is the previous page's `next`.
      */
-    suspend fun videos(chatId: Long, query: String = "", from: Long = 0, pageSize: Int = 50): TgVideoPage {
+    suspend fun videos(chatId: Long, query: String = "", from: Long = 0, pageSize: Int = PAGE_SIZE): TgVideoPage {
         val q = query.trim()
         val answer = if (q.isEmpty()) {
             client.call("getChatHistory") { put("chat_id", chatId); put("from_message_id", from); put("offset", 0); put("limit", pageSize); put("only_local", false) }
@@ -106,8 +108,24 @@ class TgLibrary(private val client: TdClient) {
     suspend fun postVideo(channel: String, id: Int): TgVideo? {
         val info = client.call("getMessageLinkInfo") { put("url", postLink(channel, id)) }
         val m = info.obj("message") ?: return null
-        return parseVideo(m)?.also { fileOf(m)?.let(client::remember) }
+        parseVideo(m)?.let { v -> fileOf(m)?.let(client::remember); return v }
+        // R28 item 50: a link to an album's caption, or to a "here is episode 5" text right before the file. The
+        // video is one of the next few messages; read them (newest first from TDLib) and take the nearest one.
+        val chatId = info.long("chat_id").takeIf { it != 0L } ?: m.long("chat_id")
+        if (chatId == 0L) return null
+        val after = runCatching {
+            client.call("getChatHistory") {
+                put("chat_id", chatId); put("from_message_id", m.long("id")); put("offset", -(LINK_TAIL - 1)); put("limit", LINK_TAIL); put("only_local", false)
+            }
+        }.getOrNull() ?: return null
+        val next = nextVideoAfter(m, (after["messages"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }) ?: return null
+        return parseVideo(next)?.also { fileOf(next)?.let(client::remember) }
     }
+
+    /** R28 item 50: the post again, for a fresh file reference when TDLib refuses the old one. Null when gone. */
+    suspend fun freshFile(chatId: Long, messageId: Long): JsonObject? = runCatching {
+        fileOf(client.call("getMessage") { put("chat_id", chatId); put("message_id", messageId) })
+    }.getOrNull()
 
     /** TG-ME-1: the signed-in user (getMe). Null when TDLib can't answer. */
     suspend fun me(): TgMe? = runCatching { parseMe(client.call("getMe")) }.getOrNull()
@@ -153,7 +171,7 @@ class TgLibrary(private val client: TdClient) {
             if (o.type() != "user") return null
             val name = listOf(o.str("first_name"), o.str("last_name")).filter { it.isNotBlank() }.joinToString(" ")
             val username = (o.obj("usernames")?.get("active_usernames") as? JsonArray)?.firstOrNull()?.jsonPrimitive?.content.orEmpty()
-            return TgMe(name.ifBlank { username.ifBlank { "Telegram user" } }, username, o.obj("profile_photo")?.obj("small")?.int("id") ?: 0)
+            return TgMe(name.ifBlank { username.ifBlank { tr(R.string.telegram_user, "Telegram user") } }, username, o.obj("profile_photo")?.obj("small")?.int("id") ?: 0)
         }
 
         fun parseChat(o: JsonObject): TgChat? {
@@ -171,6 +189,23 @@ class TgLibrary(private val client: TdClient) {
         private val AUDIO_EXT = setOf("mp3", "m4a", "aac", "flac", "ogg", "oga", "opus", "wav", "wma", "alac", "ape")
 
         private val VIDEO_EXT = dev.asfakul.yumeiro.online.telegram.TelegramPublic.VIDEO_FILE_EXT
+
+        /** Search and chat pages: TDLib's largest page (fewer round trips on big channels). */
+        const val PAGE_SIZE = 100
+
+        /** How many messages after a linked post may hold its video (an album's file follows its caption). */
+        const val LINK_TAIL = 10
+
+        /**
+         * The video nearest after [anchor] in [page] (TDLib order: newest first). A message of the same album wins;
+         * otherwise the first later message with a video, within [LINK_TAIL].
+         */
+        fun nextVideoAfter(anchor: JsonObject, page: List<JsonObject>): JsonObject? {
+            val id = anchor.long("id")
+            val later = page.filter { it.long("id") > id && parseVideo(it) != null }.sortedBy { it.long("id") }.take(LINK_TAIL)
+            val album = anchor.long("media_album_id")
+            return later.firstOrNull { album != 0L && it.long("media_album_id") == album } ?: later.firstOrNull()
+        }
 
         private fun fileOf(m: JsonObject): JsonObject? {
             val c = m.obj("content") ?: return null

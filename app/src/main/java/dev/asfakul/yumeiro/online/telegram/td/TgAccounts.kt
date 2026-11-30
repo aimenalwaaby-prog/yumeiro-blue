@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online.telegram.td
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.os.Build
 import dev.asfakul.yumeiro.BuildConfig
@@ -49,9 +51,9 @@ object TgAccounts {
 
     /** TG-PAGE-1: why sign-in can't be offered on this phone, or null when it can. */
     fun unavailableReason(context: Context): String? = when {
-        !FeatureFlags.on(context, FeatureFlags.Flag.TELEGRAM_LOGIN) -> "Telegram sign-in is turned off in this build."
-        !TdEngine.available() -> "Telegram sign-in needs Telegram's own library (TDLib), and there is no copy for this phone's processor (" +
-            Build.SUPPORTED_ABIS.firstOrNull().orEmpty() + "). Public channels still work."
+        !FeatureFlags.on(context, FeatureFlags.Flag.TELEGRAM_LOGIN) -> tr(R.string.telegram_sign_in_is_turned_off, "Telegram sign-in is turned off in this build.")
+        !TdEngine.available() -> tr(R.string.telegram_sign_in_needs_telegrams_own, "Telegram sign-in needs Telegram's own library (TDLib), and there is no copy for this phone's processor (") +
+            Build.SUPPORTED_ABIS.firstOrNull().orEmpty() + tr(R.string.public_channels_still_work, "). Public channels still work.")
         else -> null
     }
 
@@ -157,15 +159,31 @@ object TgAccounts {
 
     /** Plays [video] through the local server; returns the URL to hand to the player. */
     fun streamUrl(session: TgSession, video: TgVideo): String = synchronized(published) {
-        val src = TdFileSource(session.client, video.fileId, video.size, video.mimeType)
+        // R28-05: the same video asked again (Play after the page prepared it, a retry, the player's own reopen)
+        // reuses its link. Before, each call made a new source and dropping the 4th-oldest one sent
+        // cancelDownloadFile for a file the player was still reading: the stream stopped for good.
+        val key = PlayKey(session.client.id, video.fileId)
+        published.firstOrNull { it.key == key && it.src.alive }?.let { e -> published.remove(e); published.addLast(e); return e.url }
+        val src = TdFileSource(session.client, video.fileId, video.size, video.mimeType, refresh = refreshOf(session, video))
         val url = server.publish(src)
-        published.addLast(url to src)
+        published.addLast(Published(key, url, src))
         // Keep the last few (player + its next item); older ones stop downloading and disappear.
-        while (published.size > 3) { val (u, s) = published.removeFirst(); server.unpublish(u); s.close() }
+        while (published.size > 3) {
+            val old = published.removeFirst()
+            server.unpublish(old.url)
+            // A download link for the same file keeps TDLib fetching it; only cancel when nothing else uses it.
+            if (downloads.keys.none { it == "${old.key.client}:${old.key.fileId}" }) old.src.close() else old.src.closeQuietly()
+        }
         url
     }
 
-    private val published = ArrayDeque<Pair<String, TdFileSource>>()
+    /** R28 item 50: how a source mends a stale file reference — read its post again (none for unknown posts). */
+    private fun refreshOf(session: TgSession, video: TgVideo): (suspend () -> kotlinx.serialization.json.JsonObject?)? =
+        if (video.chatId == 0L || video.messageId == 0L) null else ({ TgLibrary(session.client).freshFile(video.chatId, video.messageId) })
+
+    private data class PlayKey(val client: Int, val fileId: Int)
+    private class Published(val key: PlayKey, val url: String, val src: TdFileSource)
+    private val published = ArrayDeque<Published>()
     private val downloads = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /**
@@ -175,7 +193,7 @@ object TgAccounts {
      */
     fun downloadUrl(session: TgSession, video: TgVideo): String {
         val key = "${session.client.id}:${video.fileId}"
-        return downloads.getOrPut(key) { server.publish(TdFileSource(session.client, video.fileId, video.size, video.mimeType)) } +
+        return downloads.getOrPut(key) { server.publish(TdFileSource(session.client, video.fileId, video.size, video.mimeType, refresh = refreshOf(session, video))) } +
             "/" + fileName(video)
     }
 

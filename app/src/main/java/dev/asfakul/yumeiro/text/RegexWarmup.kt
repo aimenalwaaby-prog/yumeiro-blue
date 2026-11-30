@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.text
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
+
 /**
  * R15: the pattern tables live in objects, and an object's patterns compile on first touch. The
  * first touch used to be a card being composed (release tags under a poster, audio-language
@@ -33,18 +36,36 @@ object RegexWarmup {
         val loader = RegexWarmup::class.java.classLoader
         for (name in CLASSES) runCatching { Class.forName(name, true, loader) }
         // A real parse, so lazily built members are ready too.
-        runCatching { dev.asfakul.yumeiro.online.ReleaseTags.parse("Show S01E01 1080p WEB-DL HEVC x265 DDP5.1 Dual Audio") }
+        runCatching { dev.asfakul.yumeiro.online.ReleaseTags.parse(tr(R.string.show_s01e01_1080p_web_dl_hevc, "Show S01E01 1080p WEB-DL HEVC x265 DDP5.1 Dual Audio")) }
         runCatching { dev.asfakul.yumeiro.ui.components.Kana.forTitle("Home") }
         done = true
     }
 
     /** JVM names of the classes whose static initialiser compiles patterns. */
     val CLASSES: List<String> = listOf(
+        "dev.asfakul.yumeiro.online.subtitles.FreeSubtitlesKt", // R28 item 51 keyless subtitle sites
+        "dev.asfakul.yumeiro.online.upcoming.UpcomingQuery", // R28 item 48 Upcoming filter
+        "dev.asfakul.yumeiro.online.upcoming.UpcomingSources", // R28 item 48 Upcoming sources
+        "dev.asfakul.yumeiro.online.web.BrowseShieldKt", // R28 item 45 browser ad shield
+        "dev.asfakul.yumeiro.addons.AddonBackupsKt", // R28 item 44 add-on backups
+        "dev.asfakul.yumeiro.addons.AddonVersionsKt", // R28 item 44 add-on versions
+        "dev.asfakul.yumeiro.sources.novel.LegadoRules", // R28 item 39 Legado rules
+        "dev.asfakul.yumeiro.sources.novel.NovelBackends", // R28 item 39 novel text check
+        "dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter", // R28 item 39 Sora module scripts
         "dev.asfakul.yumeiro.intel.Tag", // B20 tag names
         "dev.asfakul.yumeiro.intel.MetaCache", // B20 description clean-up
         "dev.asfakul.yumeiro.intel.ai.AiHttp", // B21 AI replies
         "dev.asfakul.yumeiro.intel.ai.AiSettings", // B21 Cloudflare account id
         "dev.asfakul.yumeiro.intel.ai.Assistant", // B21 question parsing
+        "dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate", // r28 subtitle translation
+        "dev.asfakul.yumeiro.online.ServerMemory", // r28 item 26 server names
+        "dev.asfakul.yumeiro.online.reddit.RedditFeed", // r28 item 23 subreddit names
+        "dev.asfakul.yumeiro.intel.ai.AiPersonal", // r28 item 31 instructions
+        "dev.asfakul.yumeiro.intel.ai.AiKeys", // r28 item 15 key shapes
+        "dev.asfakul.yumeiro.intel.ai.AiCatalog", // r28 item 15 model names
+        "dev.asfakul.yumeiro.intel.ai.AssistantTalk", // r28 item 32 chat parsing
+        "dev.asfakul.yumeiro.sources.ecosystem.HikariRepoParser", // r28 item 19 Hikari repo
+        "dev.asfakul.yumeiro.sources.ecosystem.ZangetsuAdapter", // r28 item 19 Zangetsu details
         "dev.asfakul.yumeiro.subtitles.translate.SubCues", // B20 S6 subtitle parsing
         "dev.asfakul.yumeiro.sports.SportsScores",
         "dev.asfakul.yumeiro.tracking.Trakt",

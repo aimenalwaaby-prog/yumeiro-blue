@@ -30,7 +30,9 @@ jobs:
   build:
     name: Build, test & lint
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # 40 was hit on 46323695435 (build 11 min, unit 13 min, phone lint 10 min, TV lint cut at 4 min); the last
+    # green run took 39m22s (46269011108), so the job had no headroom left.
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

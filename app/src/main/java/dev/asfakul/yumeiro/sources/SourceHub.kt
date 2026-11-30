@@ -31,6 +31,12 @@ object SourceHub {
         SMB("SMB share"), WEBDAV("WebDAV"), YUMEIRO("Yumeiro"),
         // ADR-047: script ecosystems run through sources/ecosystem (one registry, one adapter each).
         VEGA("Vega"), NUVIO("Nuvio"), SKYSTREAM("SkyStream"),
+        // R28 item 19: Zangetsu provider repositories (index.json + one .js per source).
+        ZANGETSU("Zangetsu"),
+        // R28 item 19: Hikari extension repositories (.hiki files on the com.hikari.ext interface).
+        HIKARI("Hikari"),
+        // R28 item 39: Sora (Sulfur) modules (one JSON manifest + one script; video, manga or novel).
+        SORA("Sora"),
     }
 
     data class State(

@@ -117,6 +117,13 @@ object PageMotion {
         if (reduced) fadeOut(tween(REDUCED_MS, easing = LinearEasing))
         else slideOutHorizontally(tween(POP_MS, easing = LinearEasing)) { it }
 
+    // ---- Bar items that are NavHost pages (r28 item 9) ------------------------------------------
+    // A pinned shortcut moves like a tab of the pager: both pages slide the full width, side by side, towards the
+    // side the item sits on in the bar ([dir] +1 = it is to the right), with the pager's length and curve
+    // (MTPlayerApp navigateTop: tween(360, Emphasized)). Offsets only (no alpha), so no offscreen layer per frame.
+    fun lateralIn(dir: Int): EnterTransition = slideInHorizontally(tween(PUSH_MS, easing = YuMotion.Emphasized)) { w -> dir * w }
+    fun lateralOut(dir: Int): ExitTransition = slideOutHorizontally(tween(PUSH_MS, easing = YuMotion.Emphasized)) { w -> -dir * w }
+
     /** Reduced motion: the same short cross-fade both ways. */
     const val REDUCED_MS = 150
 

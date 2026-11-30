@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.trPlural
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -112,7 +114,7 @@ private sealed interface ProviderHome {
  */
 /** One line about every extension's section state, for logs and device tests. */
 internal fun yumixDebugSummary(): String = YumixMemory.homes.entries.joinToString(", ") { (k, v) ->
-    k + "=" + when (v) { is ProviderHome.Ready -> "Ready(${v.rows.size} rows, ${v.rows.sumOf { it.items.size }} items)"; is ProviderHome.Failed -> "Failed"; ProviderHome.Loading -> "Loading"; ProviderHome.NeedsSetup -> "NeedsSetup" }
+    k + "=" + when (v) { is ProviderHome.Ready -> "Ready(${v.rows.size} rows, ${v.rows.sumOf { it.items.size }} items)"; is ProviderHome.Failed -> "Failed"; ProviderHome.Loading -> tr(R.string.loading, "Loading"); ProviderHome.NeedsSetup -> "NeedsSetup" }
 }.ifEmpty { "(no sections)" } + " · explore ${YumixMemory.exploreShown.size}"
 
 /** H-5: the extensions the mixed feed ("All") uses right now, for device tests. */
@@ -327,7 +329,7 @@ fun OnlineHomeScreen(
             homes[name] = if (rows != null) ProviderHome.Ready(rows)
                 else if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.EXT_NEEDS_SETUP) &&
                     dev.asfakul.yumeiro.online.ExtensionSetup.needsSetup(api, result.exceptionOrNull())) ProviderHome.NeedsSetup
-                else ProviderHome.Failed(diagnosis?.message ?: result.exceptionOrNull()?.let { OnlineErrors.friendly(it, "Couldn't load") } ?: "Nothing came back from this extension", diagnosis)
+                else ProviderHome.Failed(diagnosis?.message ?: result.exceptionOrNull()?.let { OnlineErrors.friendly(it, tr(R.string.couldnt_load, "Couldn't load")) } ?: tr(R.string.nothing_came_back_from_this_extension, "Nothing came back from this extension"), diagnosis)
             // R15: an old saved copy was shown; fetch the live page now and merge it in.
             if (!force && !fresh.isNullOrEmpty() && OnlineRepository.takeStaleHome(name)) refreshStale(api)
             YumixFeed.broughtNew(prev, fresh)
@@ -415,9 +417,9 @@ fun OnlineHomeScreen(
         // page and keeps the market / extension manager one tap away.
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 2.dp).testTag("online_extension_bar"), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                dev.asfakul.yumeiro.ui.components.Kana.overline("拡張", if (providers.isEmpty()) (if (engine.installed.isEmpty()) "No extensions yet" else "All extensions off") else "${providers.size} source${if (providers.size == 1) "" else "s"} on", dev.asfakul.yumeiro.ui.components.kanaEnabled()).orEmpty(),
+                dev.asfakul.yumeiro.ui.components.Kana.overline("拡張", if (providers.isEmpty()) (if (engine.installed.isEmpty()) tr(R.string.no_extensions_yet, "No extensions yet") else tr(R.string.all_extensions_off, "All extensions off")) else "${providers.size} source${if (providers.size == 1) "" else "s"} on", dev.asfakul.yumeiro.ui.components.kanaEnabled()).orEmpty(),
                 style = dev.asfakul.yumeiro.ui.theme.OverlineStyle, color = TextTertiary, maxLines = 1,
-                modifier = Modifier.weight(1f).clickable(onClickLabel = "Manage extensions", onClick = onOpenExtensions).padding(vertical = 12.dp),
+                modifier = Modifier.weight(1f).clickable(onClickLabel = tr(R.string.manage_extensions, "Manage extensions"), onClick = onOpenExtensions).padding(vertical = 12.dp),
             )
             Row(Modifier.tourTarget("yumix_sources")) {
             IconButton(onClick = onOpenMarket, modifier = Modifier.testTag("online_market")) {
@@ -433,7 +435,7 @@ fun OnlineHomeScreen(
             // sheet listing every extension that's on; a dot shows when the feed is narrowed to one.
             if (providers.size > 1) IconButton(onClick = { showFilter = true }, modifier = Modifier.testTag("online_filter")) {
                 BadgedBox(badge = { if (selected != null) Badge(containerColor = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent) }) {
-                    Icon(Icons.Default.FilterList, if (selected != null) "Filter: $selected" else "Filter by extension", tint = if (selected != null) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent else TextPrimary)
+                    Icon(Icons.Default.FilterList, if (selected != null) "Filter: $selected" else tr(R.string.filter_by_extension, "Filter by extension"), tint = if (selected != null) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent else TextPrimary)
                 }
             }
             }
@@ -455,7 +457,7 @@ fun OnlineHomeScreen(
             group = sourceOf::get,
             onTogglePin = { n ->
                 if (!dev.asfakul.yumeiro.online.PinnedExtensions.toggle(context, n))
-                    dev.asfakul.yumeiro.ui.components.AppMessages.show(context, "You can pin up to ${dev.asfakul.yumeiro.online.PinnedExtensions.MAX} extensions. Unpin one first", dev.asfakul.yumeiro.ui.components.AppMessages.Kind.WARNING)
+                    dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.you_can_pin_up_to_extensions, "You can pin up to %1\$s extensions. Unpin one first", dev.asfakul.yumeiro.online.PinnedExtensions.MAX), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.WARNING)
             },
             status = { n -> when (val h = homes[n]) { is ProviderHome.Ready -> SourceStatus.Ready(h.rows.sumOf { it.items.size }); is ProviderHome.Failed -> SourceStatus.Failed; ProviderHome.NeedsSetup -> SourceStatus.NeedsSetup; else -> SourceStatus.Loading } },
             onPick = { selected = it; showFilter = false },
@@ -466,7 +468,7 @@ fun OnlineHomeScreen(
                 // B18: a changed default takes effect now: one default opens on its own page, several open the mix.
                 selected = picked.singleOrNull()
                 android.util.Log.i("YuYumix", "default extensions: ${if (picked.isEmpty()) "every extension" else picked.sorted().joinToString()}")
-                dev.asfakul.yumeiro.ui.components.AppMessages.success(context, if (picked.isEmpty()) "Yumix will mix every extension" else "Yumix will open with ${picked.size} extension${if (picked.size == 1) "" else "s"}")
+                dev.asfakul.yumeiro.ui.components.AppMessages.success(context, if (picked.isEmpty()) tr(R.string.yumix_will_mix_every_extension, "Yumix will mix every extension") else tr(R.string.yumix_will_open_with_n, "Yumix will open with these extensions: %1\$d", picked.size))
             },
         )
 
@@ -479,10 +481,10 @@ fun OnlineHomeScreen(
             engine.installed.isEmpty() && providers.isEmpty() -> GetStarted(onOpenMarket = onOpenMarket, onAddManually = onOpenExtensions)
             providers.isEmpty() -> StateMessage(
                 icon = Icons.Default.Extension,
-                title = "All extensions are turned off",
-                message = "Turn an extension on to see its videos here.",
-                primary = "Manage extensions" to onOpenExtensions,
-                secondary = "Open market" to onOpenMarket,
+                title = tr(R.string.all_extensions_are_turned_off, "All extensions are turned off"),
+                message = tr(R.string.turn_an_extension_on_to_see, "Turn an extension on to see its videos here."),
+                primary = tr(R.string.manage_extensions, "Manage extensions") to onOpenExtensions,
+                secondary = tr(R.string.open_market, "Open market") to onOpenMarket,
                 testTag = "online_empty",
             )
             else -> PullToRefreshBox(
@@ -501,12 +503,12 @@ fun OnlineHomeScreen(
                     when (YumixFeed.afterRefresh(answered, dev.asfakul.yumeiro.network.Connectivity.isOnline(context))) {
                         YumixFeed.AfterRefresh.START_OVER -> { YumixMemory.resetExplore(); YumixMemory.syncExplore(readyNow()) }
                         YumixFeed.AfterRefresh.NOTHING_NEW -> dev.asfakul.yumeiro.ui.components.AppMessages.show(
-                            context, "Nothing new yet. Showing what was already loaded.", dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
+                            context, tr(R.string.nothing_new_yet_showing_what_was, "Nothing new yet. Showing what was already loaded."), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
                         YumixFeed.AfterRefresh.OFFLINE -> {
                             // X9-8: a first fill from a saved copy is added, never a start-over.
                             if (answered > 0) YumixMemory.syncExplore(readyNow())
                             dev.asfakul.yumeiro.ui.components.AppMessages.show(
-                                context, "Couldn't refresh: you're offline. Showing what was already loaded.", dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
+                                context, tr(R.string.couldnt_refresh_youre_offline_showing_what, "Couldn't refresh: you're offline. Showing what was already loaded."), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
                         }
                     }
                 } },
@@ -679,10 +681,10 @@ fun OnlineHomeScreen(
                         val mine = saved.filter { it.listed }
                         val favorites = saved.filter { it.favorite }
                         if (mine.isNotEmpty()) st.item("mylist") {
-                            PosterShelf("My List", null, mine.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
+                            PosterShelf(tr(R.string.my_list, "My List"), null, mine.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
                         }
                         if (favorites.isNotEmpty()) st.item("favorites") {
-                            PosterShelf("Favorites", null, favorites.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
+                            PosterShelf(tr(R.string.favorites, "Favorites"), null, favorites.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
                         }
                         // F-08: one compact entry to the release calendar (kill switch FeatureFlags.UPCOMING).
                         if (onOpenUpcoming != null && upcomingOn) st.item("upcoming_entry") {
@@ -690,10 +692,10 @@ fun OnlineHomeScreen(
                             UpcomingBanner(onOpenUpcoming, onSearch = { q -> OnlineSearchPending.query = q; onOpenSearch() })
                         }
                         if (picks.isNotEmpty()) st.item("feed_label") {
-                            PosterShelf("Fresh from your sources", "Mixed from ${ready.size} of ${providers.size} sources", picks, horizontal = false, onClick = openInfo, onSeeAll = null)
+                            PosterShelf(tr(R.string.fresh_from_your_sources, "Fresh from your sources"), "Mixed from ${ready.size} of ${providers.size} sources", picks, horizontal = false, onClick = openInfo, onSeeAll = null)
                         }
                         if (latest.isNotEmpty()) st.item("latest") {
-                            PosterShelf("Latest episodes", "New from ${ready.count { (_, rows) -> rows.any { YumixFeed.isLatestRow(it.title) } }} extension(s)", latest, horizontal = false, onClick = openInfo, onSeeAll = null)
+                            PosterShelf(tr(R.string.latest_episodes, "Latest episodes"), "New from ${ready.count { (_, rows) -> rows.any { YumixFeed.isLatestRow(it.title) } }} extension(s)", latest, horizontal = false, onClick = openInfo, onSeeAll = null)
                         }
                         groups.forEach { g ->
                             // Round 2, order 4: no "extension name + View" header between sections; the
@@ -724,7 +726,7 @@ fun OnlineHomeScreen(
                             }
                         }
                         if (loadingNames.isNotEmpty()) st.item("feed_loading") {
-                            Column { SectionHeader("Loading ${loadingNames.size} more extension${if (loadingNames.size == 1) "" else "s"}…"); PosterGridSkeleton() }
+                            Column { SectionHeader(trPlural(R.plurals.loading_more_extensions, loadingNames.size, "Loading %1\$d more extension…", "Loading %1\$d more extensions…", loadingNames.size)); PosterGridSkeleton() }
                         }
                         val failed = mixProviders.filter { homes[it.name] is ProviderHome.Failed }
                         if (failed.isNotEmpty()) st.item("feed_failed") {
@@ -794,7 +796,7 @@ fun OnlineHomeScreen(
                                         }
                                         when {
                                             err != null -> dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "${inst.name} v${inst.version} installed but couldn't start: $err")
-                                            next != null -> { selected = next.name; dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "Showing ${next.name} (v${inst.version})") }
+                                            next != null -> { selected = next.name; dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.showing_v, "Showing %1\$s (v%2\$s)", next.name, inst.version)) }
                                             else -> dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "${inst.name} v${inst.version} from ${inst.repoName} installed")
                                         }
                                     }
@@ -854,7 +856,7 @@ private fun SearchOnlyCard(name: String, onSearch: () -> Unit) {
 
 /** Where the Videos tab gets its videos from. */
 enum class VideoSource(val label: String, val tag: String) {
-    ONLINE("Yumix", "online"), YOUTUBE("YouTube", "youtube"), DEVICE("Device", "device"), LIVE("Live TV", "live");
+    ONLINE(tr(R.string.yumix, "Yumix"), "online"), YOUTUBE("YouTube", "youtube"), DEVICE(tr(R.string.device, "Device"), "device"), LIVE(tr(R.string.live_tv, "Live TV"), "live");
 
     companion object {
         /** Yumix when a network is up, device videos when offline. */
@@ -867,21 +869,21 @@ fun videoSourceOptions(extensionCount: Int, deviceCount: Int, online: Boolean): 
     VideoSource.entries.map { v ->
         when (v) {
             VideoSource.ONLINE -> dev.asfakul.yumeiro.ui.components.SourceOption(
-                v.tag, "Yumix", "Anime, movies and shows from your extensions",
-                when { extensionCount == 0 -> "Add sources"; !online -> "Needs internet"; else -> "$extensionCount sources" },
+                v.tag, tr(R.string.yumix, "Yumix"), tr(R.string.anime_movies_and_shows_from_your, "Anime, movies and shows from your extensions"),
+                when { extensionCount == 0 -> tr(R.string.add_sources, "Add sources"); !online -> tr(R.string.needs_internet, "Needs internet"); else -> "$extensionCount sources" },
                 dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "video_source_" + v.tag, attention = extensionCount == 0 || !online,
             )
             VideoSource.YOUTUBE -> dev.asfakul.yumeiro.ui.components.SourceOption(
-                v.tag, "YouTube", "Watch YouTube without signing in",
-                if (online) "No login" else "Needs internet", Icons.Default.SmartDisplay, "video_source_" + v.tag, attention = !online,
+                v.tag, "YouTube", tr(R.string.watch_youtube_without_signing_in, "Watch YouTube without signing in"),
+                if (online) tr(R.string.no_login, "No login") else tr(R.string.needs_internet, "Needs internet"), Icons.Default.SmartDisplay, "video_source_" + v.tag, attention = !online,
             )
             VideoSource.DEVICE -> dev.asfakul.yumeiro.ui.components.SourceOption(
-                v.tag, "Device", "Videos and folders on this phone",
+                v.tag, tr(R.string.device, "Device"), tr(R.string.videos_and_folders_on_this_phone, "Videos and folders on this phone"),
                 if (deviceCount == 1) "1 file" else "$deviceCount files", Icons.Default.VideoLibrary, "video_source_" + v.tag,
             )
             VideoSource.LIVE -> dev.asfakul.yumeiro.ui.components.SourceOption(
-                v.tag, "Live TV", "IPTV channels from M3U playlists",
-                if (online) "IPTV · M3U" else "Needs internet", Icons.Default.LiveTv, "video_source_" + v.tag, attention = !online,
+                v.tag, tr(R.string.live_tv, "Live TV"), tr(R.string.iptv_channels_from_m3u_playlists, "IPTV channels from M3U playlists"),
+                if (online) tr(R.string.iptv_m3u, "IPTV · M3U") else tr(R.string.needs_internet, "Needs internet"), Icons.Default.LiveTv, "video_source_" + v.tag, attention = !online,
             )
         }
     }
@@ -898,10 +900,10 @@ fun VideoSourceSwitch(
     ModeSwitcher(
         options = VideoSource.entries.map { v ->
             when (v) {
-                VideoSource.ONLINE -> ModeOption(v.tag, "Yumix", if (extensionCount == 0) "Add sources" else "$extensionCount sources", dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "video_source_" + v.tag)
-                VideoSource.YOUTUBE -> ModeOption(v.tag, "YouTube", "No login", Icons.Default.SmartDisplay, "video_source_" + v.tag)
-                VideoSource.DEVICE -> ModeOption(v.tag, "Device", "$deviceCount files", Icons.Default.VideoLibrary, "video_source_" + v.tag)
-                VideoSource.LIVE -> ModeOption(v.tag, "Live TV", "IPTV · M3U", Icons.Default.LiveTv, "video_source_" + v.tag)
+                VideoSource.ONLINE -> ModeOption(v.tag, tr(R.string.yumix, "Yumix"), if (extensionCount == 0) tr(R.string.add_sources, "Add sources") else "$extensionCount sources", dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "video_source_" + v.tag)
+                VideoSource.YOUTUBE -> ModeOption(v.tag, "YouTube", tr(R.string.no_login, "No login"), Icons.Default.SmartDisplay, "video_source_" + v.tag)
+                VideoSource.DEVICE -> ModeOption(v.tag, tr(R.string.device, "Device"), "$deviceCount files", Icons.Default.VideoLibrary, "video_source_" + v.tag)
+                VideoSource.LIVE -> ModeOption(v.tag, tr(R.string.live_tv, "Live TV"), tr(R.string.iptv_m3u, "IPTV · M3U"), Icons.Default.LiveTv, "video_source_" + v.tag)
             }
         },
         selectedKey = source.tag,

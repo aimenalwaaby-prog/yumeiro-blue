@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online.subtitles
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.online.OnlineSettings
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -29,7 +31,10 @@ object SubDL {
     /** B19: where the user gets the free key (checked 2026-11-28: subdl.com/panel/api is the API page). */
     const val KEY_PAGE = "https://subdl.com/panel/api"
     const val REGISTER_PAGE = "https://subdl.com/panel/register"
-    private const val DL = "https://dl.subdl.com"
+    private const val DL_DEFAULT = "https://dl.subdl.com"
+    /** R28 item 6 device test: the ZIP host (a local server). */
+    @Volatile internal var dlForTest: String? = null
+    private val DL: String get() = dlForTest ?: DL_DEFAULT
     private const val MAX_ZIP = 12L * 1024 * 1024
 
     fun available(): Boolean = OnlineSettings.subdlKey.value.isNotBlank()
@@ -58,7 +63,7 @@ object SubDL {
             val me = get("$BASE/me".toHttpUrl().newBuilder().addQueryParameter("api_key", k).build())
             when {
                 me.first == 401 || me.first == 403 -> KeyCheck.Rejected
-                me.first == 429 -> KeyCheck.Unreachable("SubDL daily limit reached, try again later")
+                me.first == 429 -> KeyCheck.Unreachable(tr(R.string.subdl_daily_limit_reached_try_again, "SubDL daily limit reached, try again later"))
                 me.first in 200..299 && JSONObject(me.second).optBoolean("status", true) -> KeyCheck.Valid(parseAccount(me.second))
                 me.first in 200..299 -> KeyCheck.Rejected
                 me.first == 404 -> {
@@ -74,9 +79,9 @@ object SubDL {
                 else -> KeyCheck.Unreachable("SubDL answered HTTP ${me.first}")
             }
         } catch (e: java.io.IOException) {
-            KeyCheck.Unreachable("Couldn't reach SubDL. Check the connection")
+            KeyCheck.Unreachable(tr(R.string.couldnt_reach_subdl_check_the_connection, "Couldn't reach SubDL. Check the connection"))
         } catch (e: org.json.JSONException) {
-            KeyCheck.Unreachable("SubDL sent an answer Yumeiro can't read")
+            KeyCheck.Unreachable(tr(R.string.subdl_sent_an_answer_yumeiro_cant, "SubDL sent an answer Yumeiro can't read"))
         }
     }
 
@@ -99,7 +104,7 @@ object SubDL {
         val r = checkKey(client, key)
         if (r is KeyCheck.Valid) {
             OnlineSettings.setSubdlKey(context, key.trim())
-            OnlineSettings.setSecret(context, "subdl_user", r.account ?: "SubDL account")
+            OnlineSettings.setSecret(context, "subdl_user", r.account ?: tr(R.string.subdl_account, "SubDL account"))
         }
         return r
     }

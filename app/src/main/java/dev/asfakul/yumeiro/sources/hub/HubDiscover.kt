@@ -45,6 +45,8 @@ object HubDiscover {
         val title: String, val kind: String, val id: Long, val poster: String?, val year: Int?, val date: LocalDate?,
         val rating: Double?, val votes: Int?, val genres: List<String>, val anime: Boolean,
         val backdrop: String? = null,
+        /** R28 item 48: original language (ISO 639-1) as the hub gives it. */
+        val lang: String? = null,
     ) {
         val url: String get() = "${YumeiroCatalog.PART}:$kind:$id"
     }
@@ -114,6 +116,7 @@ object HubDiscover {
                 genres = r.optJSONArray("genres").strings(),
                 anime = r.optBoolean("anime"),
                 backdrop = r.optString("backdrop").takeIf { it.startsWith("https://") },
+                lang = r.optString("lang").takeIf { LANG.matches(it) },
             )
         }
         return Page(out, o.optBoolean("hasNext"))
@@ -137,7 +140,7 @@ object HubDiscover {
     fun Item.toOnlineItem(): OnlineItem = OnlineItem(
         name = title, url = url, api = YumeiroHub.NAME, posterUrl = poster,
         type = when { anime -> "Anime"; kind == "tv" -> "TV series"; else -> "Movie" },
-        score = rating,
+        score = rating, year = year,
     )
 
     // region network (suspend; IO inside the fetch)
@@ -160,10 +163,21 @@ object HubDiscover {
         get.httpGet(url, timeoutSec = 8) ?: get.httpGet(url, timeoutSec = 8)
     }
 
+    /**
+     * R28 item 8: the second host asked when the main one fails. Found on real phones: the live Worker was older than
+     * the app and answered `/discover`, `/providers` and the `hot_today` shelf with 404/400, so Hot right now, Streaming
+     * services, Genres and All-Time Greats showed "didn't answer" forever. Tests set it; null = the build's fallback.
+     */
+    @Volatile internal var fallbackForTest: String? = null
+    private val fallback: String? get() = if (baseForTest != null) fallbackForTest
+        else BuildConfig.CLOUD_HUB_FALLBACK.takeIf { it.isNotBlank() && it != BuildConfig.CLOUD_HOST }?.let { "https://$it/v1/hub" }
+
     private suspend fun get(path: String): String? {
         val url = base + path
         synchronized(memo) { memo[url] }?.let { return it }
-        val body = withTimeoutOrNull(20_000) { fetch(url) } ?: return null
+        val body = withTimeoutOrNull(20_000) { fetch(url) }
+            ?: fallback?.let { f -> withTimeoutOrNull(20_000) { fetch(f + path) } }
+            ?: return null
         synchronized(memo) { memo[url] = body }
         return body
     }

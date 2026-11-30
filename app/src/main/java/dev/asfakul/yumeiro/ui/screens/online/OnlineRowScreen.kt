@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
@@ -118,12 +119,12 @@ fun OnlineRowScreen(api: String, title: String, pageName: String, pageData: Stri
                 hasNext = r.hasNext && fresh.isNotEmpty()
             } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
                 OnlineRowDiag.lastError = e
-                error = OnlineErrors.friendly(e, "Couldn't load more")
+                error = OnlineErrors.friendly(e, tr(R.string.couldnt_load_more, "Couldn't load more"))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 OnlineRowDiag.lastError = e
-                error = OnlineErrors.friendly(e, "Couldn't load more")
+                error = OnlineErrors.friendly(e, tr(R.string.couldnt_load_more, "Couldn't load more"))
             } finally { loading = false }
         }
     }
@@ -146,12 +147,12 @@ fun OnlineRowScreen(api: String, title: String, pageName: String, pageData: Stri
             // GROUP C catch-all: the section search is a header icon, not a box pinned over the grid.
             if (items.isNotEmpty()) dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
                 if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
-            }, "online_row_search_open", "Search $title")
+            }, "online_row_search_open", tr(R.string.search_2, "Search %1\$s", title))
         }
         if (items.isNotEmpty()) {
             dev.asfakul.yumeiro.ui.components.HeaderSearchField(
                 searchOpen || query.isNotEmpty(), query, { query = it.take(80) },
-                "Search ${items.size}${if (hasNext) "+" else ""} titles in $title", "online_row_search",
+                tr(R.string.search_titles_in, "Search %1\$s%2\$s titles in %3\$s", items.size, if (hasNext) "+" else "", title), "online_row_search",
             )
             if (query.isNotBlank()) Text(
                 "${shown.size} match${if (shown.size == 1) "" else "es"} in ${items.size} loaded" + if (loading) " · looking further…" else "",
@@ -159,12 +160,12 @@ fun OnlineRowScreen(api: String, title: String, pageName: String, pageData: Stri
             )
         }
         when {
-            missing -> StateMessage(Icons.Default.Extension, "Source not available", "The extension that provides “$api” isn't installed or is turned off.",
-                primary = "Manage extensions" to onOpenExtensions, secondary = "Go back" to onBack, testTag = "online_row_missing")
+            missing -> StateMessage(Icons.Default.Extension, tr(R.string.source_not_available, "Source not available"), tr(R.string.the_extension_that_provides_isnt_installed, "The extension that provides “%1\$s” isn't installed or is turned off.", api),
+                primary = tr(R.string.manage_extensions, "Manage extensions") to onOpenExtensions, secondary = tr(R.string.go_back, "Go back") to onBack, testTag = "online_row_missing")
             items.isEmpty() && loading -> PosterGridSkeleton(rows = 4)
-            items.isEmpty() && error != null -> StateMessage(Icons.Default.ErrorOutline, "Couldn't load", error.orEmpty(), tint = ErrorColor,
-                primary = "Retry" to { error = null; request++ }, secondary = "Go back" to onBack, testTag = "online_row_error")
-            items.isEmpty() && !hasNext -> StateMessage(Icons.Default.ErrorOutline, "Nothing here", "This list is empty right now.", tint = TextSecondary, testTag = "online_row_empty")
+            items.isEmpty() && error != null -> StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_load, "Couldn't load"), error.orEmpty(), tint = ErrorColor,
+                primary = tr(R.string.retry, "Retry") to { error = null; request++ }, secondary = tr(R.string.go_back, "Go back") to onBack, testTag = "online_row_error")
+            items.isEmpty() && !hasNext -> StateMessage(Icons.Default.ErrorOutline, tr(R.string.nx_all_none_title, "Nothing here"), tr(R.string.this_list_is_empty_right_now, "This list is empty right now."), tint = TextSecondary, testTag = "online_row_empty")
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(gridColumns()), state = grid,
                 contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp),
@@ -242,16 +243,16 @@ fun OnlineHistoryScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit) {
                 IconButton(onClick = { confirmSelected = true }, enabled = selected.isNotEmpty(), modifier = Modifier.testTag("history_delete_selected")) {
                     Icon(Icons.Default.Delete, stringResource(R.string.hx_delete_selected), tint = if (selected.isNotEmpty()) ErrorColor else TextTertiary)
                 }
-            } else SubPageHeader(title = if (showAdult) "18+ history" else "Continue watching", subtitle = "${entries.size} title${if (entries.size == 1) "" else "s"}", onBack = { if (showAdult) showAdult = false else onBack() }) {
+            } else SubPageHeader(title = if (showAdult) "18+ history" else tr(R.string.widget_name, "Continue watching"), subtitle = "${entries.size} title${if (entries.size == 1) "" else "s"}", onBack = { if (showAdult) showAdult = false else onBack() }) {
                 if (adultCount > 0 && adultOn) TextButton(onClick = { showAdult = !showAdult }, modifier = Modifier.testTag("online_history_adult")) {
-                    Text(if (showAdult) "All" else "18+ ($adultCount)", color = TextSecondary, fontSize = 12.sp)
+                    Text(if (showAdult) tr(R.string.all, "All") else "18+ ($adultCount)", color = TextSecondary, fontSize = 12.sp)
                 }
                 if (entries.isNotEmpty()) {
                     IconButton(onClick = { selecting = true }, modifier = Modifier.testTag("history_select")) { Icon(Icons.Default.Checklist, stringResource(R.string.hx_select), tint = TextPrimary) }
                     IconButton(onClick = { sheet = true }, modifier = Modifier.testTag("online_history_clear")) { Icon(Icons.Default.DeleteSweep, stringResource(R.string.hx_delete_history), tint = TextPrimary) }
                 }
             }
-            if (entries.isEmpty()) StateMessage(Icons.Default.History, "Nothing yet", "Titles you watch online show up here so you can pick up where you left off.", tint = TextSecondary, testTag = "online_history_empty")
+            if (entries.isEmpty()) StateMessage(Icons.Default.History, tr(R.string.nothing_yet, "Nothing yet"), tr(R.string.titles_you_watch_online_show_up, "Titles you watch online show up here so you can pick up where you left off."), tint = TextSecondary, testTag = "online_history_empty")
             else LazyVerticalGrid(
                 columns = GridCells.Fixed(gridColumns()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 96.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxSize().testTag("history_grid"),

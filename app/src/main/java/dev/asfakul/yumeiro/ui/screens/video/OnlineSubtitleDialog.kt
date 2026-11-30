@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.TsukiDialog
@@ -103,6 +104,7 @@ fun OnlineSubtitleDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var results by remember { mutableStateOf<List<OnlineSubtitle>>(emptyList()) }
     var searched by remember { mutableStateOf(false) }
+    var pickMore by remember { mutableStateOf(false) }
 
     fun search() {
         if (loading) return
@@ -120,7 +122,7 @@ fun OnlineSubtitleDialog(
                 val merged = mutableListOf<OnlineSubtitle>()
                 for (i in 0 until (all.maxOfOrNull { it.size } ?: 0)) all.forEach { l -> l.getOrNull(i)?.let(merged::add) }
                 merged.sortedByDescending { it.hashMatch }
-            }.onSuccess { results = it }.onFailure { error = dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Subtitle search failed. Try again.") }
+            }.onSuccess { results = it }.onFailure { error = dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, tr(R.string.subtitle_search_failed_try_again, "Subtitle search failed. Try again.")) }
             loading = false; searched = true
         }
     }
@@ -152,8 +154,27 @@ fun OnlineSubtitleDialog(
                     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = SpotifyGreen, focusedLabelColor = SpotifyGreen),
                     modifier = Modifier.fillMaxWidth().testTag("subtitle_query"),
                 )
+                // R28 item 51: the common languages as chips, every other language through the picker.
+                val quick = remember(language) {
+                    val known = SUBTITLE_LANGUAGES.any { it.code3 == language }
+                    if (known) SUBTITLE_LANGUAGES
+                    else listOf(dev.asfakul.yumeiro.subtitles.SubtitleLanguage(language, dev.asfakul.yumeiro.l10n.WorldLanguages.name(dev.asfakul.yumeiro.l10n.WorldLanguages.fromIso3(language)))) + SUBTITLE_LANGUAGES
+                }
+                if (pickMore) dev.asfakul.yumeiro.ui.components.LanguagePickerDialog(
+                    title = tr(R.string.sf_language, "Subtitle language"), selected = dev.asfakul.yumeiro.l10n.WorldLanguages.fromIso3(language),
+                    onDismiss = { pickMore = false },
+                ) { code ->
+                    pickMore = false
+                    language = dev.asfakul.yumeiro.l10n.WorldLanguages.iso3(code)
+                    PlayerSettings.setSubtitleLanguage(context, language)
+                    search()
+                }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(SUBTITLE_LANGUAGES, key = { it.code3 }) { lang ->
+                    item(key = "more") {
+                        FilterChip(selected = false, onClick = { pickMore = true }, label = { Text(tr(R.string.lp_more_languages, "More languages…"), fontSize = 12.sp) },
+                            modifier = Modifier.testTag("subtitle_lang_more"))
+                    }
+                    items(quick, key = { it.code3 }) { lang ->
                         FilterChip(
                             selected = lang.code3 == language,
                             onClick = {
@@ -170,7 +191,7 @@ fun OnlineSubtitleDialog(
                 }
                 Box(Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 340.dp)) {
                     when {
-                        loading -> dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.align(Alignment.Center), size = 48.dp, label = "Looking for subtitles")
+                        loading -> dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.align(Alignment.Center), size = 48.dp, label = tr(R.string.looking_for_subtitles, "Looking for subtitles"))
                         error != null -> Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center))
                         searched && results.isEmpty() -> Text(
                             stringResource(R.string.no_subtitles_found_try_a_shorter),
@@ -184,7 +205,7 @@ fun OnlineSubtitleDialog(
                                     scope.launch {
                                         runCatching { (sites.firstOrNull { it.name == sub.provider } ?: provider).download(context, sub) }
                                             .onSuccess { onLoaded(it) }
-                                            .onFailure { error = dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Couldn't download that subtitle.") }
+                                            .onFailure { error = dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, tr(R.string.couldnt_download_that_subtitle, "Couldn't download that subtitle.")) }
                                         downloadingId = null
                                     }
                                 }
@@ -192,7 +213,7 @@ fun OnlineSubtitleDialog(
                         }
                     }
                 }
-                Text("Sources: " + (listOf("OpenSubtitles.org") + sites.map { it.name }).joinToString(", ") +
+                Text(tr(R.string.l_sources_prefix, "Sources: ") + (listOf("OpenSubtitles.org") + sites.map { it.name }).joinToString(", ") +
                     if (sites.isEmpty()) " (add free SubDL / SubSource keys in Settings for more)" else "", color = TextSecondary, fontSize = 11.sp)
             }
         },

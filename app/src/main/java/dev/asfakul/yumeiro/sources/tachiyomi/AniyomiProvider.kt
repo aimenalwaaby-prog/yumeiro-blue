@@ -65,7 +65,9 @@ class AniyomiProvider(val source: AnimeCatalogueSource, displayName: String) : M
     }
 
     override suspend fun search(query: String, page: Int): SearchResponseList = io {
-        val res = source.getSearchAnime(page, query, source.getFilterList())
+        // R28 item 42: the search screen's filters set this extension's own filters by name (NativeFilters).
+        val filters = source.getFilterList().also { runCatching { dev.asfakul.yumeiro.online.search.NativeFilters.applyAnime(it.list) } }
+        val res = source.getSearchAnime(page, query, filters)
         newSearchResponseList(res.toResults(), res.hasNextPage)
     }
 
@@ -146,6 +148,12 @@ class AniyomiProvider(val source: AnimeCatalogueSource, displayName: String) : M
     }
 
     private fun AnimesPage.toResults(): List<SearchResponse> = animes.map { a ->
+        // R28 item 42: status and genres, when the extension gives them with the result, feed the search filters.
+        runCatching {
+            dev.asfakul.yumeiro.online.search.SearchMeta.put(name, a.url, dev.asfakul.yumeiro.online.search.SearchMeta.Meta(
+                status = dev.asfakul.yumeiro.online.search.SearchMeta.statusOf(a.status),
+                genres = dev.asfakul.yumeiro.online.search.SearchMeta.genresOf(a.genre)))
+        }
         // N4-2: fix = false, the source wants its own relative url back (baseUrl + anime.url).
         newAnimeSearchResponse(a.title, a.url, TvType.Anime, fix = false) {
             posterUrl = a.thumbnail_url

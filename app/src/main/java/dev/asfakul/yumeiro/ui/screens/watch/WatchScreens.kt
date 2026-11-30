@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.watch
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -93,7 +94,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
-import dev.asfakul.yumeiro.ui.theme.Unbounded
+import dev.asfakul.yumeiro.ui.theme.DisplayFace
 import dev.asfakul.yumeiro.youtube.YtItem
 import dev.asfakul.yumeiro.youtube.YtWatch
 import dev.asfakul.yumeiro.youtube.formatYtDuration
@@ -128,7 +129,7 @@ fun WatchScaffold(
             .testTag(tag)
     ) {
         // Same app bar as the docked player, so nothing jumps when the stream starts.
-        dev.asfakul.yumeiro.ui.theme.AppThemeLayer { PlayerBrandBar(onMinimize = onBack, onClose = onBack, minimizeLabel = "Back") }
+        dev.asfakul.yumeiro.ui.theme.AppThemeLayer { PlayerBrandBar(onMinimize = onBack, onClose = onBack, minimizeLabel = tr(R.string.back, "Back")) }
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
             if (backdrop != null) {
                 dev.asfakul.yumeiro.ui.screens.online.SoftBackdrop(backdrop, backdropHeaders, Modifier.fillMaxSize(), landscape = true)
@@ -158,7 +159,7 @@ fun PlayerBrandBar(
     onMinimize: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    minimizeLabel: String = "Minimize player",
+    minimizeLabel: String = tr(R.string.minimize_player, "Minimize player"),
 ) {
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
     val brush = remember(p.textPrimary, p.accentBright) { Brush.linearGradient(listOf(p.textPrimary, p.accentBright)) }
@@ -391,7 +392,17 @@ fun WatchTitle(title: String, overline: String? = null, meta: String? = null) {
             Text(overline.uppercase(), color = SpotifyGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, maxLines = 1)
             Spacer(Modifier.height(4.dp))
         }
-        Text(title, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 24.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("watch_title"))
+        // R28 item 29: one line with an ellipsis, so the actions and sources below never move with the title's
+        // length; a tap shows the whole title (and folds it again). The full text stays in the semantics for TalkBack.
+        var expanded by remember(title) { mutableStateOf(false) }
+        Text(
+            title, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 24.sp,
+            maxLines = if (expanded) 6 else 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth()
+                .clickable(onClickLabel = if (expanded) tr(R.string.show_less, "Show less") else tr(R.string.show_the_whole_title, "Show the whole title")) { expanded = !expanded }
+                .animateContentSize(dev.asfakul.yumeiro.ui.components.YuMotion.move(dev.asfakul.yumeiro.ui.components.reducedMotion()))
+                .testTag("watch_title"),
+        )
         if (!meta.isNullOrBlank()) {
             Spacer(Modifier.height(4.dp))
             Text(meta, color = TextTertiary, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -441,7 +452,7 @@ fun WatchDescription(text: String, header: String? = null) {
                 Text(text, color = TextSecondary, fontSize = 13.sp, lineHeight = 19.sp, maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
             }
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-                Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (open) "Less" else "More", tint = TextTertiary, modifier = Modifier.size(18.dp))
+                Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (open) tr(R.string.less, "Less") else tr(R.string.more, "More"), tint = TextTertiary, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -477,7 +488,7 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
             val views = (info?.views ?: item.views).takeIf { it >= 0 }?.let { formatYtViews(it) }
             WatchTitle(
                 title = info?.title ?: item.title,
-                overline = if (item.music) "YouTube Music" else if (item.live) "Live" else "YouTube",
+                overline = if (item.music) tr(R.string.youtube_music, "YouTube Music") else if (item.live) tr(R.string.sports_live, "Live") else "YouTube",
                 meta = listOfNotNull(views, info?.uploaded ?: item.uploaded, item.durationSec.takeIf { it > 0 }?.let { formatYtDuration(it) }, info?.category).joinToString(" · "),
             )
             PlaybackFactsRow()
@@ -486,7 +497,7 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
             // BUG-2 (E1): the channel row opens the channel (it had no click).
             val chUrl = info?.channelUrl ?: item.channelUrl
             val chName = info?.channel ?: item.channel
-            val open = if (chUrl != null && onOpenChannel != null) Modifier.clickable(onClickLabel = "Open channel") { onOpenChannel(chUrl, chName) } else Modifier
+            val open = if (chUrl != null && onOpenChannel != null) Modifier.clickable(onClickLabel = tr(R.string.open_channel, "Open channel")) { onOpenChannel(chUrl, chName) } else Modifier
             Row(Modifier.fillMaxWidth().then(open).testTag("yt_watch_channel").padding(start = 16.dp, end = 16.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 val avatar = info?.channelAvatar ?: item.channelAvatar
                 Box(
@@ -509,17 +520,17 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
             WatchActionsRow {
                 val likes = info?.likes?.takeIf { it >= 0 }
                 if (likes != null) WatchAction(Icons.Default.ThumbUp, formatYtViews(likes).removeSuffix(" views"), "yt_watch_likes") {}
-                if (!item.live) WatchAction(Icons.Default.Download, "Download", "yt_watch_download") { ytDownload = true }
-                WatchAction(Icons.Default.Share, "Share", "yt_watch_share") {
+                if (!item.live) WatchAction(Icons.Default.Download, tr(R.string.download, "Download"), "yt_watch_download") { ytDownload = true }
+                WatchAction(Icons.Default.Share, tr(R.string.share, "Share"), "yt_watch_share") {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${item.title}\n${item.url}")
-                    runCatching { context.startActivity(Intent.createChooser(send, "Share video").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    runCatching { context.startActivity(Intent.createChooser(send, tr(R.string.share_video, "Share video")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
-                WatchAction(Icons.Default.ContentCopy, "Copy link", "yt_watch_copy") {
+                WatchAction(Icons.Default.ContentCopy, tr(R.string.copy_link, "Copy link"), "yt_watch_copy") {
                     val cm = context.getSystemService(android.content.ClipboardManager::class.java)
-                    cm?.setPrimaryClip(android.content.ClipData.newPlainText("YouTube link", item.url))
-                    dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "Link copied")
+                    cm?.setPrimaryClip(android.content.ClipData.newPlainText(tr(R.string.youtube_link, "YouTube link"), item.url))
+                    dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.link_copied, "Link copied"))
                 }
-                WatchAction(Icons.AutoMirrored.Filled.OpenInNew, "Open in browser", "yt_watch_open") {
+                WatchAction(Icons.AutoMirrored.Filled.OpenInNew, tr(R.string.open_in_browser, "Open in browser"), "yt_watch_open") {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(item.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
             }
@@ -534,7 +545,7 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
                 WatchDescription(info.description, header = watchTags.takeIf { it.isNotEmpty() }?.joinToString("  ") { "#" + it.replace(" ", "") })
             }
         }
-        item(key = "upnext") { WatchSectionLabel("Up next", if (state.related.isNotEmpty()) "${state.related.size} videos" else null) }
+        item(key = "upnext") { WatchSectionLabel(tr(R.string.up_next, "Up next"), if (state.related.isNotEmpty()) "${state.related.size} videos" else null) }
         if (state.loading) {
             items(6, key = { "yt_sk_$it" }) { Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { WatchRowSkeleton() } }
         } else if (state.related.isEmpty()) {
@@ -585,8 +596,8 @@ fun YouTubeWatchLayer(playerOpen: Boolean, onPlay: (YtItem) -> Unit, onOpenChann
         tag = "yt_watch_loading",
         screen = {
             val err = state.error
-            if (err != null) WatchScreenError("YouTube couldn't play this video: $err", onRetry = { onPlay(state.item) }, onClose = close)
-            else WatchScreenStatus(if (state.item.live) "Joining the live stream…" else "Loading video…", onCancel = close)
+            if (err != null) WatchScreenError(tr(R.string.youtube_couldnt_play_this_video, "YouTube couldn't play this video: %1\$s", err), onRetry = { onPlay(state.item) }, onClose = close)
+            else WatchScreenStatus(if (state.item.live) tr(R.string.joining_the_live_stream, "Joining the live stream…") else tr(R.string.loading_video, "Loading video…"), onCancel = close)
         },
     ) {
         // BUG-2 (E6): the channel row works here too (loading or failed page), not only once the player opened.
@@ -640,7 +651,7 @@ fun PlaybackFactsRow(modifier: Modifier = Modifier, sourceAudio: String? = null,
                 Icon(androidx.compose.material.icons.Icons.Outlined.VisibilityOff, null, tint = TextTertiary, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    "This source doesn't share its " + joinNatural(f.missing) + ".",
+                    tr(R.string.this_source_doesnt_share_its_x, "This source doesn't share its %1\$s.", joinNatural(f.missing)),
                     color = TextTertiary, fontSize = 11.sp, lineHeight = 14.sp,
                 )
             }

@@ -36,7 +36,9 @@ object OnlineSettings {
     /** Offer "Skip intro / outro" on anime (AniSkip). */
     val skipIntro: StateFlow<Boolean> = _skipIntro.asStateFlow()
 
-    private val _autoSkip = MutableStateFlow(false)
+    // R28 item 1: on by default. Before, "Skip intro & outro" (on) only offered a button and "Skip automatically"
+    // was off, so the player's "Skip intros" read on in Settings while every intro still played.
+    private val _autoSkip = MutableStateFlow(true)
     /** Skip intros/outros without asking. */
     val autoSkip: StateFlow<Boolean> = _autoSkip.asStateFlow()
 
@@ -79,7 +81,7 @@ object OnlineSettings {
         _adult.value = a.getBoolean("adult", false)
         _adultPrivate.value = a.getBoolean("adult_private", true)
         _skipIntro.value = p.getBoolean("skip_intro", true)
-        _autoSkip.value = p.getBoolean("auto_skip", false)
+        _autoSkip.value = p.getBoolean("auto_skip", true)
         _subtitleLang.value = p.getString("subtitle_lang", null) ?: java.util.Locale.getDefault().language.ifBlank { "en" }
         _openSubtitlesKey.value = readSecret("os_key").orEmpty()
         _subdlKey.value = readSecret("subdl_key").orEmpty()
@@ -90,7 +92,11 @@ object OnlineSettings {
     fun setAdult(context: Context, v: Boolean) { init(context); _adult.value = v; adultPrefs?.edit()?.putBoolean("adult", v)?.apply(); OnlineRepository.clearCaches() }
     fun setAdultPrivate(context: Context, v: Boolean) { init(context); _adultPrivate.value = v; adultPrefs?.edit()?.putBoolean("adult_private", v)?.apply() }
     fun setSkipIntro(context: Context, v: Boolean) { init(context); _skipIntro.value = v; prefs?.edit()?.putBoolean("skip_intro", v)?.apply() }
-    fun setAutoSkip(context: Context, v: Boolean) { init(context); _autoSkip.value = v; prefs?.edit()?.putBoolean("auto_skip", v)?.apply() }
+    /** R28 item 1: turning automatic skipping on also turns on loading the skip times (without them nothing is skipped). */
+    fun setAutoSkip(context: Context, v: Boolean) {
+        init(context); _autoSkip.value = v; prefs?.edit()?.putBoolean("auto_skip", v)?.apply()
+        if (v && !_skipIntro.value) setSkipIntro(context, true)
+    }
     fun setSubtitleLang(context: Context, v: String) { init(context); _subtitleLang.value = v; prefs?.edit()?.putString("subtitle_lang", v)?.apply() }
     fun setOpenSubtitlesKey(context: Context, v: String) { init(context); _openSubtitlesKey.value = v.trim(); writeSecret("os_key", v.trim()) }
     fun setSubdlKey(context: Context, v: String) { init(context); _subdlKey.value = v.trim(); writeSecret("subdl_key", v.trim()) }

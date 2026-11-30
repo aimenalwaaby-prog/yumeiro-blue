@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.home
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import androidx.compose.ui.focus.onFocusChanged
 import android.content.Context
 import androidx.compose.animation.core.animateDpAsState
@@ -93,15 +95,15 @@ object HomeLayout {
 
     /** The sections that can be switched off, in page order: key to label. */
     val sections = listOf(
-        "episodes" to "New episodes",
-        "spaces" to "Your spaces",
-        "foryou" to "For you",
-        "moods" to "Mood of the hour",
-        "discover" to "Discover",
-        "new" to "New arrivals",
+        "episodes" to tr(R.string.new_episodes, "New episodes"),
+        "spaces" to tr(R.string.your_spaces, "Your spaces"),
+        "foryou" to tr(R.string.for_you_2, "For you"),
+        "moods" to tr(R.string.mood_of_the_hour, "Mood of the hour"),
+        "discover" to tr(R.string.discover, "Discover"),
+        "new" to tr(R.string.new_arrivals, "New arrivals"),
         "most" to "Most played",
-        "yt" to "On YouTube for you",
-        "random" to "Yumix random",
+        "yt" to tr(R.string.on_youtube_for_you, "On YouTube for you"),
+        "random" to tr(R.string.yumix_random, "Yumix random"),
     )
 
     fun load(c: Context) {
@@ -136,10 +138,10 @@ internal data class EpisodeCard(
         val total = bookmark.episodes
         val n = bookmark.newEpisodes
         return when {
-            n > 0 && total > 0 && n == 1 -> "Episode $total is out"
-            n > 0 && total > 0 -> "Episodes ${total - n + 1}–$total are out"
-            n > 0 -> if (n == 1) "1 new episode" else "$n new episodes"
-            total > 0 -> if (total == 1) "1 episode available" else "$total episodes available"
+            n > 0 && total > 0 && n == 1 -> tr(R.string.episode_is_out, "Episode %1\$s is out", total)
+            n > 0 && total > 0 -> tr(R.string.episodes_are_out, "Episodes %1\$s–%2\$s are out", total - n + 1, total)
+            n > 0 -> if (n == 1) "1 new episode" else tr(R.string.new_episodes_2, "%1\$s new episodes", n)
+            total > 0 -> if (total == 1) "1 episode available" else tr(R.string.episodes_available, "%1\$s episodes available", total)
             else -> null
         }
     }
@@ -176,10 +178,10 @@ internal data class HeroSlide(
 
 internal fun EpisodeCard.toSlide() = HeroSlide(
     key = bookmark.key, name = bookmark.name, poster = bookmark.posterUrl, headers = bookmark.posterHeaders,
-    badge = if (fresh) (if (bookmark.newEpisodes == 1) "New episode" else "${bookmark.newEpisodes} new") else bookmark.status.label,
+    badge = if (fresh) (if (bookmark.newEpisodes == 1) tr(R.string.new_episode, "New episode") else "${bookmark.newEpisodes} new") else bookmark.status.label,
     fresh = fresh, line = episodeLine,
-    meta = listOfNotNull(foundAt?.let { "Found ${shortDate(it)}" }, bookmark.api).joinToString(" · "),
-    cta = if (fresh) "Watch now" else "Episodes",
+    meta = listOfNotNull(foundAt?.let { tr(R.string.found, "Found %1\$s", shortDate(it)) }, bookmark.api).joinToString(" · "),
+    cta = if (fresh) tr(R.string.watch_now, "Watch now") else tr(R.string.episodes, "Episodes"),
 )
 
 /** Series with new or next episodes, as an auto-advancing hero carousel. */
@@ -285,7 +287,7 @@ private fun HeroSlideCard(s: HeroSlide, onClick: () -> Unit) {
         Modifier.fillMaxWidth().height(184.dp).clip(shape)
             .background(p.surfaceContainerHigh)
             .border(1.dp, p.textPrimary.copy(alpha = 0.06f), shape)
-            .clickable(role = Role.Button, onClickLabel = "Open ${s.name}", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = tr(R.string.dw_open, "Open %1\$s", s.name), onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(s.name, s.line, s.badge, s.meta).joinToString(", ") }
             .testTag("home_episode_${s.name}"),
     ) {
@@ -350,12 +352,12 @@ internal fun EpisodesEmpty(hasSources: Boolean, onFind: () -> Unit, onAddSources
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                if (hasSources) "No episode reminders yet" else "Add a Yumix source first",
+                if (hasSources) tr(R.string.no_episode_reminders_yet, "No episode reminders yet") else tr(R.string.add_a_yumix_source_first, "Add a Yumix source first"),
                 style = MaterialTheme.typography.titleSmall, color = p.textPrimary,
             )
             Text(
-                if (hasSources) "Follow a series with reminders on. New episodes land here."
-                else "Episodes come from the extensions you install.",
+                if (hasSources) tr(R.string.follow_a_series_with_reminders_on_2, "Follow a series with reminders on. New episodes land here.")
+                else tr(R.string.episodes_come_from_the_extensions_you, "Episodes come from the extensions you install."),
                 style = MaterialTheme.typography.bodySmall, color = p.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -369,7 +371,7 @@ internal fun EpisodesEmpty(hasSources: Boolean, onFind: () -> Unit, onAddSources
         ) {
             Icon(if (hasSources) Icons.Default.AutoAwesome else Icons.Default.Storefront, null, tint = p.onAccent, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text(if (hasSources) "Find" else "Add", color = p.onAccent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            Text(if (hasSources) tr(R.string.find, "Find") else tr(R.string.add, "Add"), color = p.onAccent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
         }
     }
 }

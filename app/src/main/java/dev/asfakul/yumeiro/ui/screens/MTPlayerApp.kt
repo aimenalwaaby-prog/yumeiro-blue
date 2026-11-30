@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.screens.watch.StreamPlayerOverlay
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
@@ -187,6 +189,9 @@ fun MTPlayerApp(
     }
     val navigateTop: (String) -> Unit = remember(navController, tabPager, tabFade, tabShift, tabJumpHold) {
         { route ->
+            // r28 item 9: coming back to Home from a page, Home itself slides in; the pager is set to the tab while it
+            // is still off screen instead of also sliding / fading (two motions at once read as a stutter).
+            val fromPage = navController.currentDestination?.route != Screen.Home.route
             runCatching {
                 if (navController.currentDestination?.route != Screen.Home.route &&
                     !navController.popBackStack(Screen.Home.route, inclusive = false)
@@ -197,7 +202,11 @@ fun MTPlayerApp(
             val page = pageItemsNow.indexOfFirst { it.route == route }
             android.util.Log.i("YuGateTab", "navigateTop $route → page $page (now ${tabPager.currentPage})")
             if (page >= 0 && page != tabPager.currentPage) tabJump.value?.cancel()
-            if (page >= 0 && page != tabPager.currentPage) tabJump.value = tabScope.launch {
+            if (fromPage && page >= 0 && page != tabPager.currentPage) {
+                tabFade.let { f -> tabScope.launch { f.snapTo(1f); tabShift.snapTo(0f) } }
+                tabJump.value = null
+                tabPager.requestScrollToPage(page)
+            } else if (page >= 0 && page != tabPager.currentPage) tabJump.value = tabScope.launch {
                 // Neighbouring tab: the pager slides. Far tab (Home → Videos / Library, Spaces and
                 // dock shortcuts): this used to be scrollToPage, an instant cut with no motion at all,
                 // which is why Yumix, YouTube, Live TV and Library felt like "click and load" when
@@ -415,7 +424,7 @@ fun MTPlayerApp(
         val audioPerm = dev.asfakul.yumeiro.ui.screens.extras.PermissionCenter.audioPermission()
         if (musicAccessAsked && audioPerm in results) {
             musicAccessAsked = false
-            if (results[audioPerm] != true) dev.asfakul.yumeiro.ui.screens.extras.PermissionCenter.explainDenied(context, audioPerm, "Music access")
+            if (results[audioPerm] != true) dev.asfakul.yumeiro.ui.screens.extras.PermissionCenter.explainDenied(context, audioPerm, tr(R.string.music_access, "Music access"))
         }
     }
 
@@ -464,7 +473,7 @@ fun MTPlayerApp(
     // front (each keeps its 6 h gate), not only once per activity creation (a TV keeps it for days).
     suspend fun backgroundUpdates() {
         val o = dev.asfakul.yumeiro.online.BackgroundUpdates.run(context.applicationContext) ?: return
-        if (o.extensions.installed.isNotEmpty() || o.extensions.updated.isNotEmpty()) dev.asfakul.yumeiro.online.OnlineRepository.refreshAfterExtensionChange()
+        if (o.extensions.installed.isNotEmpty() || o.extensions.updated.isNotEmpty() || o.addonsUpdated.isNotEmpty()) dev.asfakul.yumeiro.online.OnlineRepository.refreshAfterExtensionChange()
         // B11: successful updates are filed quietly in the inbox; only a refused or repeatedly failing update speaks up.
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.online.BackgroundUpdates.fileQuietly(context.applicationContext, o) }
         val lines = dev.asfakul.yumeiro.online.BackgroundUpdates.messages(o)
@@ -535,14 +544,14 @@ fun MTPlayerApp(
     val isSubpage = isSettings || isEqualizer || isSubRoute(currentRoute)
 
     val topBarTitle = when (currentRoute) {
-        Screen.Home.route -> "Yumeiro"
-        Screen.Music.route -> "Music"
-        Screen.Videos.route -> "Videos"
-        Screen.Library.route -> "Library"
-        Screen.Stream.route -> "Stream"
-        Screen.Settings.route -> "Settings"
-        Screen.Equalizer.route -> "Equalizer"
-        else -> "Yumeiro"
+        Screen.Home.route -> tr(R.string.app_name, "Yumeiro")
+        Screen.Music.route -> tr(R.string.music, "Music")
+        Screen.Videos.route -> tr(R.string.videos, "Videos")
+        Screen.Library.route -> tr(R.string.library, "Library")
+        Screen.Stream.route -> tr(R.string.stream, "Stream")
+        Screen.Settings.route -> tr(R.string.settings, "Settings")
+        Screen.Equalizer.route -> tr(R.string.equalizer, "Equalizer")
+        else -> tr(R.string.app_name, "Yumeiro")
     }
 
     // Typeahead for the top-bar search: recent searches plus matching songs, artists, albums and videos.
@@ -558,8 +567,8 @@ fun MTPlayerApp(
             val c = buildList {
                 addAll(dev.asfakul.yumeiro.ui.components.RecentSearches.asSuggestions(context, "library"))
                 filteredTracks.take(200).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.SONG, it.artist.takeIf { a -> a.isNotBlank() && !a.startsWith("<") })) }
-                artists.take(100).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.name, SuggestionKind.ARTIST, "Artist")) }
-                albums.take(100).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.name, SuggestionKind.ALBUM, "Album · ${it.artist}")) }
+                artists.take(100).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.name, SuggestionKind.ARTIST, tr(R.string.artist, "Artist"))) }
+                albums.take(100).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.name, SuggestionKind.ALBUM, tr(R.string.album_2, "Album · %1\$s", it.artist))) }
                 filteredVideos.take(200).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.VIDEO, it.folderName.takeIf { f -> f.isNotBlank() })) }
             }
             dev.asfakul.yumeiro.ui.components.SearchSuggest.rank(searchQuery, c, limit = 7)
@@ -608,8 +617,8 @@ fun MTPlayerApp(
                         // Home keeps the signature mark; Music and Videos show their source as the title.
                         title = when (tabRoute) {
                             Screen.Home.route -> greetingForNow()
-                            Screen.Music.route -> "Music"
-                            Screen.Videos.route -> "Videos"
+                            Screen.Music.route -> tr(R.string.music, "Music")
+                            Screen.Videos.route -> tr(R.string.videos, "Videos")
                             else -> topBarTitle
                         },
                         sourceLabel = when (tabRoute) {
@@ -618,7 +627,7 @@ fun MTPlayerApp(
                             else -> null
                         },
                         overline = when (tabRoute) {
-                            Screen.Home.route -> "夢色 · YUMEIRO"
+                            Screen.Home.route -> tr(R.string.yumeiro_4, "夢色 · YUMEIRO")
                             Screen.Music.route -> dev.asfakul.yumeiro.ui.components.Kana.overline("音楽", "LISTEN", kanaOn)
                             Screen.Videos.route -> dev.asfakul.yumeiro.ui.components.Kana.overline("映像", "WATCH", kanaOn)
                             else -> dev.asfakul.yumeiro.ui.components.Kana.overline(androidx.compose.runtime.remember(topBarTitle) { dev.asfakul.yumeiro.ui.components.Kana.forTitle(topBarTitle) }, null, kanaOn)
@@ -653,12 +662,12 @@ fun MTPlayerApp(
                             else -> null
                         },
                         searchDescription = when {
-                            tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE -> "Search every extension"
-                            tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE -> "Search YouTube"
-                            tabRoute == Screen.Music.route && musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE -> "Search YouTube Music"
-                            tabRoute == Screen.Music.route && musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX -> "Search your songs and YouTube Music"
-                            tabRoute == Screen.Videos.route -> "Search videos on this phone"
-                            else -> "Search your library"
+                            tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE -> tr(R.string.search_every_extension, "Search every extension")
+                            tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE -> tr(R.string.search_youtube, "Search YouTube")
+                            tabRoute == Screen.Music.route && musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE -> tr(R.string.search_youtube_music, "Search YouTube Music")
+                            tabRoute == Screen.Music.route && musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX -> tr(R.string.search_your_songs_and_youtube_music, "Search your songs and YouTube Music")
+                            tabRoute == Screen.Videos.route -> tr(R.string.search_videos_on_this_phone, "Search videos on this phone")
+                            else -> tr(R.string.search_your_library, "Search your library")
                         },
                         offline = !isOnline,
                         // B21: once the assistant is set up, one tap from every tab (Home has its Spaces tile instead).
@@ -690,9 +699,31 @@ fun MTPlayerApp(
                 }
             }
     }
+    val barLayoutRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val onBarNavigate: (String) -> Unit = { route ->
+        // r28 item 9: which side the tapped item sits on, from the item lit now (before barIntent changes).
+        val barSide = dev.asfakul.yumeiro.ui.navigation.BarMotion.direction(
+            barItems.map { it.route }, barActive.ifEmpty { null }, route, barLayoutRtl,
+        )
+        // Reduced motion changes how it moves (no slide), never where it goes (still replaces, like a tab).
+        val barDir = if (reducedMotionOn) 0 else barSide
+        val fromDest = navController.currentDestination?.route
+        // A tab (or a shortcut that opens a tab) from a NavHost page: Home comes back sliding from the item's side.
+        if (fromDest != Screen.Home.route) dev.asfakul.yumeiro.ui.navigation.BarMotion.arm(fromDest, Screen.Home.route, barDir)
+        // A shortcut page from the bar replaces the bar page shown now (Home, then at most one bar page), like a
+        // tab, and slides in from its side. Tapping the page already shown keeps the old behaviour (scroll-to-top etc.).
+        val barSub: (String) -> Unit = { sub ->
+            if (dev.asfakul.yumeiro.ui.navigation.BarMotion.key(fromDest) == dev.asfakul.yumeiro.ui.navigation.BarMotion.key(sub) || barSide == 0) navigateSub(sub)
+            else {
+                dev.asfakul.yumeiro.ui.navigation.BarMotion.arm(fromDest, sub, barDir)
+                runCatching {
+                    navController.navigate(sub) { popUpTo(Screen.Home.route) { inclusive = false }; launchSingleTop = true }
+                }.onFailure { navigateSub(sub) }
+            }
+        }
         barIntent = route
         val shortcut = dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.of(route.removePrefix(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX))
+        val navigateSub = barSub
         when (if (route.startsWith(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX)) shortcut else null) {
             null -> navigateTop(route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.MANGA -> navigateSub(Screen.Manga.route)
@@ -705,6 +736,7 @@ fun MTPlayerApp(
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.SEARCH -> navigateSub(Screen.OnlineSearch.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.WEBSITES -> navigateSub(Screen.WebSites.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.TELEGRAM -> navigateSub(Screen.Telegram.route)
+            dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.REDDIT -> navigateSub(Screen.Reddit.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.SPORTS -> navigateSub(Screen.Sports.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.YUMIX -> openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.YTMUSIC -> openMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE)
@@ -759,6 +791,9 @@ fun MTPlayerApp(
                             items = barItems,
                             onNavigateToRoute = onBarNavigate,
                             joinedWithMiniPlayer = dockJoined,
+                            // R28 item 28: Home (or the tab a sub-page came from) takes you back there.
+                            // A pinned shortcut lit for this very sub-page stays a no-op.
+                            onSubPage = isSubpage && !barActive.startsWith(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX),
                         )
                     }
                     }
@@ -833,7 +868,7 @@ fun MTPlayerApp(
                                     )
                                     device != null && (online == null || device.lastWatchedTimestamp >= online.updatedAt) ->
                                         dev.asfakul.yumeiro.ui.screens.home.ResumeVideo(
-                                            title = device.title, subtitle = "On device · ${device.folderName}",
+                                            title = device.title, subtitle = tr(R.string.on_device_2, "On device · %1\$s", device.folderName),
                                             thumbnail = dev.asfakul.yumeiro.ui.image.VideoThumb(device.uri),
                                             progress = if (device.durationMs > 0) device.playbackPositionMs.toFloat() / device.durationMs else 0f,
                                             onClick = { viewModel.playVideo(device, continueWatchingVideos.ifEmpty { listOf(device) }) },
@@ -974,7 +1009,7 @@ fun MTPlayerApp(
                                 )
                             } else if (mm == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE) {
                                 Column(Modifier.fillMaxSize()) {
-                                if (!isOnline) dev.asfakul.yumeiro.ui.components.OfflineNotice("YouTube Music", tag = "offline_notice_music")
+                                if (!isOnline) dev.asfakul.yumeiro.ui.components.OfflineNotice(tr(R.string.youtube_music, "YouTube Music"), tag = "offline_notice_music")
                                 dev.asfakul.yumeiro.ui.screens.youtube.YouTubeMusicScreen(onPlay = { item, list ->
                                     dev.asfakul.yumeiro.youtube.YtHistory.record(context, item.copy(music = true))
                                     val queue = list.map { dev.asfakul.yumeiro.youtube.YouTubePlayback.toTrack(it) }
@@ -1030,9 +1065,9 @@ fun MTPlayerApp(
                             if (!isOnline && videoSource != dev.asfakul.yumeiro.ui.screens.online.VideoSource.DEVICE) {
                                 dev.asfakul.yumeiro.ui.components.OfflineNotice(
                                     when (videoSource) {
-                                        dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE -> "Live TV"
+                                        dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE -> tr(R.string.live_tv, "Live TV")
                                         dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE -> "YouTube"
-                                        else -> "Yumix"
+                                        else -> tr(R.string.yumix, "Yumix")
                                     },
                                     tag = "offline_notice_videos",
                                 )
@@ -1045,6 +1080,7 @@ fun MTPlayerApp(
                                     onOpenMarket = { navigateSub(Screen.Market.route) },
                                     onOpenWebsites = { navigateSub(Screen.WebSites.route) },
                                     onOpenTelegram = { navigateSub(Screen.Telegram.route) },
+                                    onOpenReddit = { navigateSub(Screen.Reddit.route) },
                                     onOpenSports = { navigateSub(Screen.Sports.route) },
                                 )
                             } else if (vs == dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE) {
@@ -1142,10 +1178,23 @@ fun MTPlayerApp(
                     // tabs happens inside the pager, so it never runs these.
                     // Round 8: shared push / pop motion (PageMotion). 360 ms emphasized push (B3) with the page
                     // underneath drifting a little (no dim layer since B3); Back is the same motion reversed (OWN-14).
-                    enterTransition = { dev.asfakul.yumeiro.ui.components.PageMotion.push(reducedMotionOn) },
-                    exitTransition = { dev.asfakul.yumeiro.ui.components.PageMotion.pushExit(reducedMotionOn) },
-                    popEnterTransition = { dev.asfakul.yumeiro.ui.components.PageMotion.popEnter(reducedMotionOn) },
-                    popExitTransition = { dev.asfakul.yumeiro.ui.components.PageMotion.popExit(reducedMotionOn) },
+                    // r28 item 9: a bar tap (BarMotion armed for exactly this from → to pair) slides like a tab instead.
+                    enterTransition = {
+                        val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
+                        if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralIn(d) else dev.asfakul.yumeiro.ui.components.PageMotion.push(reducedMotionOn)
+                    },
+                    exitTransition = {
+                        val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
+                        if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralOut(d) else dev.asfakul.yumeiro.ui.components.PageMotion.pushExit(reducedMotionOn)
+                    },
+                    popEnterTransition = {
+                        val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
+                        if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralIn(d) else dev.asfakul.yumeiro.ui.components.PageMotion.popEnter(reducedMotionOn)
+                    },
+                    popExitTransition = {
+                        val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
+                        if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralOut(d) else dev.asfakul.yumeiro.ui.components.PageMotion.popExit(reducedMotionOn)
+                    },
                     // R19 NAV-1: the system Back gesture runs these, not popEnter / popExit (library default: scale-down).
                     predictivePopEnterTransition = { _ -> dev.asfakul.yumeiro.ui.components.PageMotion.predictivePopEnter(reducedMotionOn) },
                     predictivePopExitTransition = { _ -> dev.asfakul.yumeiro.ui.components.PageMotion.predictivePopExit(reducedMotionOn) },
@@ -1328,7 +1377,7 @@ fun MTPlayerApp(
                     }
                     page(subPad, Screen.ExtensionMarket.route) {
                         OpaquePage {
-                        ExtensionMarketScreen(onBack = popSub, onOpenExtensions = { navigateSub(Screen.Extensions.route) })
+                        ExtensionMarketScreen(onBack = popSub, onOpenExtensions = { navigateSub(Screen.Extensions.route) }, onOpenScriptRepos = { navigateSub(Screen.SourcesHub.route(5)) })
                         }
                     }
 
@@ -1398,6 +1447,9 @@ fun MTPlayerApp(
                     page(subPad, Screen.Telegram.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.sites.WebSitesScreen(onBack = popSub, only = dev.asfakul.yumeiro.online.web.SavedSites.Kind.TELEGRAM) }
                     }
+                    page(subPad, Screen.Reddit.route) {
+                        OpaquePage { dev.asfakul.yumeiro.ui.screens.sites.RedditScreen(onBack = popSub) }
+                    }
                     page(subPad, Screen.MangaTitle.route, arguments = listOf("p", "u", "t", "i").map { a -> navArgument(a) { type = NavType.StringType; defaultValue = "" } }) { entry ->
                         val a = entry.arguments
                         androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener provides openRec) {
@@ -1427,7 +1479,10 @@ fun MTPlayerApp(
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.settings.TrackingScreen(onBack = popSub) }
                     }
                     page(subPad, Screen.AiSettings.route) {
-                        OpaquePage { dev.asfakul.yumeiro.ui.screens.settings.AiSettingsScreen(onBack = popSub) }
+                        OpaquePage { dev.asfakul.yumeiro.ui.screens.settings.AiSettingsScreen(onBack = popSub, onPersonal = { navigateSub(Screen.AiPersonal.route) }) }
+                    }
+                    page(subPad, Screen.AiPersonal.route) {
+                        OpaquePage { dev.asfakul.yumeiro.ui.screens.settings.AiPersonalScreen(onBack = popSub) }
                     }
                     page(subPad, Screen.Assistant.route, arguments = listOf(navArgument(Screen.Assistant.ARG) { type = NavType.StringType; defaultValue = "" })) { entry ->
                         OpaquePage {
@@ -1460,7 +1515,7 @@ fun MTPlayerApp(
                     page(subPad, Screen.OnlineLibrary.route) {
                         OpaquePage {
                             Column(Modifier.fillMaxSize()) {
-                                dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar("My videos", onBack = popSub)
+                                dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar(tr(R.string.my_videos, "My videos"), onBack = popSub)
                                 dev.asfakul.yumeiro.ui.screens.library.VideoLibraryContent(
                                     deviceContinue = continueWatchingVideos,
                                     onOpenTitle = openOnline,
@@ -1490,7 +1545,7 @@ fun MTPlayerApp(
                     page(subPad, Screen.ReadingLibrary.route) {
                         OpaquePage {
                             Column(Modifier.fillMaxSize()) {
-                                dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar("Reading", onBack = popSub)
+                                dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar(tr(R.string.reading, "Reading"), onBack = popSub)
                                 dev.asfakul.yumeiro.ui.screens.library.ReadingLibraryContent(
                                     onBrowse = { navigateSub(Screen.Manga.route) },
                                     onOpenTitle = { navigateSub(Screen.MangaTitle.route(it.providerId, it.url, it.title, it.cover)) },
@@ -1528,6 +1583,7 @@ fun MTPlayerApp(
                         OpaquePage {
                         SettingsScreen(
                             onBackClick = popSub,
+                            onHome = { navigateTop(Screen.Home.route) },
                             onRescanClick = viewModel::scanMedia,
                             onNavigateToEqualizer = { navigateSub(Screen.Equalizer.route) },
                             onClearWatchHistory = viewModel::clearWatchHistory,
@@ -1572,7 +1628,7 @@ fun MTPlayerApp(
                 Box(Modifier.fillMaxSize().padding(tabPad.value)) {
                 dev.asfakul.yumeiro.ui.components.SourceMenu(
                     visible = menuOpen,
-                    heading = if (musicMenu) "Listen from" else "Watch from",
+                    heading = if (musicMenu) tr(R.string.listen_from, "Listen from") else tr(R.string.watch_from, "Watch from"),
                     // R16 (ST-7): rebuilt only when its inputs change. It ran in every recomposition of the
                     // shell, menu hidden or not, and the first call built the menu icons on main (run 43671209244).
                     options = remember(musicMenu, stats.audioCount, stats.videoCount, sourceExtCount, isOnline) {
@@ -1686,6 +1742,9 @@ fun MTPlayerApp(
                 onUnhideAll = viewModel::unhideAllVideoFolders
             )
         }
+
+        // R28 item 13: "How was it?" once, as a modal, after a title is finished and the player is closed.
+        dev.asfakul.yumeiro.ui.screens.intel.FinishedRatingHost(playerOpen = activePlayingVideo != null)
 
         // Full-screen Video Player Modal
         // Media opened from the Stream tab or from other apps ("Open with" / "Share")
@@ -1831,6 +1890,8 @@ fun MTPlayerApp(
                 "downloads" -> dev.asfakul.yumeiro.ui.screens.downloads.DownloadsNav.open()
                 "inbox" -> dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX)
                 "support" -> dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.SUPPORT)
+                // F19: back on Settings after the restart a language change makes.
+                "settings" -> navigateSub(Screen.Settings.route)
             }
         }
         val pendingAction by dev.asfakul.yumeiro.ui.screens.extras.AppPages.action.collectAsState()
@@ -1901,6 +1962,8 @@ fun MTPlayerApp(
 
         // Styled in-app messages (falls back to system toasts when no host is attached).
         dev.asfakul.yumeiro.ui.screens.online.ExtensionReviewHost()
+        // R28 item 3: install the extension that just found the episode.
+        dev.asfakul.yumeiro.ui.screens.online.ExtensionSuggestHost()
         dev.asfakul.yumeiro.ui.screens.downloads.DownloadPromptHost()
         // G15-3 (TV-A11Y-1): 150 dp clears the phone's nav bar + mini player. The TV layout has neither
         // (the rail is on the left), so the pill floated at 72 % of a 540 dp screen, over the Home cards
@@ -2013,7 +2076,7 @@ fun MTPlayerApp(
             } else {
                 exitArmed = true
                 android.util.Log.i("YuBack", "home back: exit armed for ${EXIT_WINDOW_MS} ms")
-                dev.asfakul.yumeiro.ui.components.AppMessages.show(context, "Press back again to exit")
+                dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.press_back_again_to_exit, "Press back again to exit"))
             }
         }
     }

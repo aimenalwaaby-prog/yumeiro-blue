@@ -1,5 +1,6 @@
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import android.content.Context
@@ -88,12 +89,12 @@ internal fun PictureScope(d: PictureDraft, onRebuild: () -> Unit, onPreview: () 
     val p = LocalMtPalette.current
     var confirmReset by remember { mutableStateOf(false) }
     Spacer(Modifier.padding(top = 8.dp))
-    Text("Now: " + PictureLook.label(d.profile), color = p.textSecondary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("pic_active"))
+    Text(tr(R.string.l_now_prefix, "Now: ") + PictureLook.label(d.profile), color = p.textSecondary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("pic_active"))
     if (d.titleKey != null) {
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.this_title_only), color = p.textPrimary)
-                Text(if (d.perTitle) "Saved for this show; other videos keep the main settings" else "Changes apply to all videos",
+                Text(if (d.perTitle) tr(R.string.saved_for_this_show_other_videos, "Saved for this show; other videos keep the main settings") else tr(R.string.changes_apply_to_all_videos, "Changes apply to all videos"),
                     color = p.textSecondary, style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = d.perTitle, modifier = Modifier.testTag("pic_scope"), onCheckedChange = { only ->
@@ -130,7 +131,7 @@ internal fun PictureScope(d: PictureDraft, onRebuild: () -> Unit, onPreview: () 
 @Composable
 internal fun PicturePresets(d: PictureDraft, onPreview: () -> Unit) {
     val p = LocalMtPalette.current
-    Section("Preset")
+    Section(tr(R.string.preset, "Preset"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PictureLook.Look.entries.forEach { look ->
             Pill(look.label, "pic_look_${look.name}", look == d.profile.look) {
@@ -148,25 +149,36 @@ internal fun PicturePresets(d: PictureDraft, onPreview: () -> Unit) {
 @Composable
 internal fun PictureControls(d: PictureDraft, onPreview: () -> Unit) {
     val p = LocalMtPalette.current
-    Section("Picture controls")
+    Section(tr(R.string.picture_controls, "Picture controls"))
     val c = d.profile.controls
     fun set(n: PictureLook.Controls, save: Boolean) {
         // Moving a control away from a named preset turns it into "Custom (based on …)" (label only).
         val next = d.profile.copy(controls = n)
         if (save) { d.commit(next); onPreview() } else d.preview(next)
     }
-    ValueSlider("Brightness", "pic_brightness", c.brightness, -0.5f..0.5f, 0f, Kind.SIGNED, 0.02f, help = null,
-        onChange = { v, s -> set(c.copy(brightness = v), s) })
-    ValueSlider("Saturation", "pic_saturation", c.saturation, 0f..2f, 1f, Kind.FACTOR, 0.05f, help = null,
-        onChange = { v, s -> set(c.copy(saturation = v), s) })
-    ValueSlider("Contrast", "pic_contrast", c.contrast, 0.5f..1.5f, 1f, Kind.FACTOR, 0.02f, help = null,
-        onChange = { v, s -> set(c.copy(contrast = v), s) })
-    ValueSlider("Gamma", "pic_gamma", c.gamma, 0.5f..2f, 1f, Kind.FACTOR, 0.05f, help = null,
-        onChange = { v, s -> set(c.copy(gamma = v), s) })
-    ValueSlider("Hue", "pic_hue", c.hue, -180f..180f, 0f, Kind.DEGREES, 5f, help = null,
-        onChange = { v, s -> set(c.copy(hue = v), s) })
-    ValueSlider("Sharpness", "pic_sharpness", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f, help = null,
+    // R28-27: every control the grade pass supports is offered and each one is measured on real playback by
+    // GroupR28ClarityDeviceTest (a control that does not move the picture fails there). Clarity first (what the
+    // owner looks for), then light and colour, then the colour filters.
+    Text(tr(R.string.clarity, "Clarity"), color = p.textSecondary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+    ValueSlider(tr(R.string.depth, "Depth"), "pic_depth", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f,
+        help = tr(R.string.brings_out_detail_and_texture_edges, "Brings out detail and texture: edges get crisper and mid-tones gain a little contrast and colour. 0 is the video as sent."),
         onChange = { v, s -> set(c.copy(sharpness = v), s) })
+    ValueSlider(tr(R.string.contrast, "Contrast"), "pic_contrast", c.contrast, 0.5f..1.5f, 1f, Kind.FACTOR, 0.02f,
+        help = tr(R.string.distance_between_dark_and_bright_parts, "Distance between dark and bright parts of the picture. Above 1 is punchier, below 1 is softer."),
+        onChange = { v, s -> set(c.copy(contrast = v), s) })
+    Text(tr(R.string.light_and_colour, "Light and colour"), color = p.textSecondary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
+    ValueSlider(tr(R.string.brightness, "Brightness"), "pic_brightness", c.brightness, -0.5f..0.5f, 0f, Kind.SIGNED, 0.02f,
+        help = tr(R.string.pic_brightness_help, "Lifts or lowers the whole picture. Use it for videos that are too dark or washed out."),
+        onChange = { v, s -> set(c.copy(brightness = v), s) })
+    ValueSlider(tr(R.string.saturation, "Saturation"), "pic_saturation", c.saturation, 0f..2f, 1f, Kind.FACTOR, 0.05f,
+        help = tr(R.string.pic_saturation_help, "How strong the colours are. 0 is black and white, 1 is the video as sent."),
+        onChange = { v, s -> set(c.copy(saturation = v), s) })
+    ValueSlider(tr(R.string.gamma, "Gamma"), "pic_gamma", c.gamma, 0.5f..2f, 1f, Kind.FACTOR, 0.05f,
+        help = tr(R.string.pic_gamma_help, "Opens up or deepens the shadows and mid-tones without clipping the brightest parts."),
+        onChange = { v, s -> set(c.copy(gamma = v), s) })
+    ValueSlider(tr(R.string.hue, "Hue"), "pic_hue", c.hue, -180f..180f, 0f, Kind.DEGREES, 5f,
+        help = tr(R.string.pic_hue_help, "Turns every colour around the colour wheel. Small steps fix a green or magenta cast."),
+        onChange = { v, s -> set(c.copy(hue = v), s) })
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.video_filter), color = p.textPrimary, modifier = Modifier.weight(1f))
         Text(c.filter.label, color = p.textSecondary, style = MaterialTheme.typography.labelMedium)
@@ -181,31 +193,31 @@ internal fun PictureControls(d: PictureDraft, onPreview: () -> Unit) {
 internal fun Anime4kFilters(d: PictureDraft, tier: VideoPrefs.GpuTier, onRebuild: () -> Unit, onPreview: () -> Unit) {
     val p = LocalMtPalette.current
     val heat by HeatGuard.level.collectAsState()
-    Section("Filter")
+    Section(tr(R.string.filter, "Filter"))
     val t = d.profile.tuning
     val allowed = PictureLook.allowedIterations(t.iterations, tier, heat)
-    ValueSlider("Iterations", "a4k_iterations", t.iterations.toFloat(), 1f..PictureLook.MAX_ITERATIONS.toFloat(), 1f, null, 1f,
+    ValueSlider(tr(R.string.iterations, "Iterations"), "a4k_iterations", t.iterations.toFloat(), 1f..PictureLook.MAX_ITERATIONS.toFloat(), 1f, null, 1f,
         steps = PictureLook.MAX_ITERATIONS - 2,
-        help = "How many times the Anime4K pass runs on each frame. More passes give cleaner, sharper lines but use more GPU power " +
+        help = tr(R.string.how_many_times_the_anime4k_pass, "How many times the Anime4K pass runs on each frame. More passes give cleaner, sharper lines but use more GPU power ") +
             "and battery. Default 1. Weaker or hot devices run fewer passes automatically.",
         onChange = { v, s ->
             val next = d.profile.copy(tuning = t.copy(iterations = v.roundToInt()))
             if (s) { d.commit(next); onRebuild(); onPreview() } else d.preview(next)
         })
     if (allowed < t.iterations) {
-        Text(if (allowed == 0) "Paused while the device is hot." else "This device runs $allowed now to keep playback smooth.",
+        Text(if (allowed == 0) tr(R.string.paused_while_the_device_is_hot, "Paused while the device is hot.") else tr(R.string.this_device_runs_now_to_keep, "This device runs %1\$s now to keep playback smooth.", allowed),
             color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("a4k_iterations_capped"))
     }
-    ValueSlider("Threshold", "a4k_threshold", t.threshold, 0f..1f, 0.2f, Kind.PERCENT, 0.05f,
-        help = "How strong an edge must be before Anime4K touches it. Lower sharpens fainter lines (and more noise); higher only " +
+    ValueSlider(tr(R.string.threshold, "Threshold"), "a4k_threshold", t.threshold, 0f..1f, 0.2f, Kind.PERCENT, 0.05f,
+        help = tr(R.string.how_strong_an_edge_must_be, "How strong an edge must be before Anime4K touches it. Lower sharpens fainter lines (and more noise); higher only ") +
             "sharpens clear outlines. Default 20%.",
         onChange = { v, s -> tune(d, t.copy(threshold = v), s, onPreview) })
-    ValueSlider("Range", "a4k_range", t.range, 0f..1f, 0.3f, Kind.PERCENT, 0.05f,
-        help = "How far a sharpened pixel may move beyond its neighbours. Low keeps it clean with no halos; high gives crisper lines " +
+    ValueSlider(tr(R.string.range, "Range"), "a4k_range", t.range, 0f..1f, 0.3f, Kind.PERCENT, 0.05f,
+        help = tr(R.string.how_far_a_sharpened_pixel_may, "How far a sharpened pixel may move beyond its neighbours. Low keeps it clean with no halos; high gives crisper lines ") +
             "but can add a thin bright edge. Default 30%.",
         onChange = { v, s -> tune(d, t.copy(range = v), s, onPreview) })
-    ValueSlider("Grain", "a4k_grain", t.grain, 0f..1f, 0f, Kind.PERCENT, 0.05f,
-        help = "Adds fine film grain after the filter. A little grain hides banding in dark scenes and makes heavy sharpening look " +
+    ValueSlider(tr(R.string.grain, "Grain"), "a4k_grain", t.grain, 0f..1f, 0f, Kind.PERCENT, 0.05f,
+        help = tr(R.string.adds_fine_film_grain_after_the, "Adds fine film grain after the filter. A little grain hides banding in dark scenes and makes heavy sharpening look ") +
             "more natural. Default 0% (off).",
         onChange = { v, s -> tune(d, t.copy(grain = v), s, onPreview) })
 }

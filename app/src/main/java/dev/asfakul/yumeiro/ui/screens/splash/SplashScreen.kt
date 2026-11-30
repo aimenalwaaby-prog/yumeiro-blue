@@ -199,8 +199,35 @@ object SplashProbe {
     @Volatile var leaveAtNs = 0L
     /** Frames the splash drew with a new motion value (arrival or leave): proof the motion ran, not a still. */
     @Volatile var movingFrames = 0
+    /** r28 item 10: frames the opening clip delivered to its view (0 = the clip did not play). */
+    @Volatile var videoFrames = 0
     @Volatile internal var lastDrawn = -1f
-    fun reset() { shownAtNs = 0L; finishedAtNs = 0L; disposedAtNs = 0L; motionAtNs = 0L; leaveAtNs = 0L; movingFrames = 0; lastDrawn = -1f }
+    /** Test failure text: where the opening is (ms since it showed, -1 = not yet). */
+    fun dump(): String {
+        fun ms(t: Long) = if (t == 0L || shownAtNs == 0L) -1L else (t - shownAtNs) / 1_000_000L
+        return "shown=${shownAtNs != 0L} motion=${ms(motionAtNs)} leave=${ms(leaveAtNs)} finished=${ms(finishedAtNs)} " +
+            "disposed=${ms(disposedAtNs)} moving=$movingFrames video=$videoFrames compositions=$compositions"
+    }
+    fun reset() { shownAtNs = 0L; finishedAtNs = 0L; disposedAtNs = 0L; motionAtNs = 0L; leaveAtNs = 0L; movingFrames = 0; videoFrames = 0; lastDrawn = -1f }
+}
+
+/**
+ * R28 item 37: the opening above "Who's watching?" (several profiles or a locked one). It plays once per process
+ * ([SplashGate]) before the gate, with the same leave as the opening over Home; [onFinished] composes the gate under
+ * the fading page.
+ */
+@Composable
+fun GateSplash(show: Boolean, onFinished: () -> Unit) {
+    val still = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    androidx.compose.animation.AnimatedVisibility(
+        visible = show,
+        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(0)),
+        exit = if (still) androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(SplashTiming.EXIT_REDUCED_MS))
+        else androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(SplashTiming.EXIT_MS, easing = androidx.compose.animation.core.FastOutLinearInEasing)),
+        label = "gate_splash",
+    ) {
+        SplashScreen(onSplashFinished = { SplashGate.markPlayed(); onFinished() })
+    }
 }
 
 object SplashGate {
@@ -210,87 +237,116 @@ object SplashGate {
     fun resetForTest() { played = false }
 }
 
+/**
+ * r28 item 10: the opening is a short video now (res/raw/yumeiro_splash.mp4, rendered by tools/splash/render_splash.py
+ * from the logo's own geometry and the B17 motion above), on one fixed night sky in every theme.
+ *
+ * - The clip plays through the platform MediaPlayer into a TextureView: the decode is the phone's video hardware, off
+ *   the main thread, and nothing new is loaded (no ExoPlayer at start-up). It has no sound track, so it never asks
+ *   for audio focus or interrupts music.
+ * - Until the first video frame arrives, the still mark (the clip's frame 0, which is the Android 12+ system splash)
+ *   is drawn underneath, so a slow decoder start shows the logo, never an empty page.
+ * - The words are app text (translated) in fixed colours over the clip, fading in with it and out with its leave.
+ * - Hand-over rules are unchanged (B17): at least 1.5 s, a tap skips through a short leave, the logo is gone before
+ *   Home takes over, once per process. Reduced motion / Remove animations: no video, the still mark, then a fade.
+ * - If the clip cannot play (no decoder, error, timeout), the still mark stays for the normal time and fades out.
+ */
+object SplashLook {
+    /** The sky: pure black survives video encoding exactly, so the clip's square never shows on the page. */
+    val Sky = Color(0xFF000000)
+    val Kana = Color(0xFFF0B455)
+    val Title = Color(0xFFF4F1EA)
+    val Tagline = Color(0xFFB9B4AA)
+    val Byline = Color(0xFF8A857C)
+    /** The clip's square and the mark inside it (the 288 dp system splash icon). */
+    const val VIEW_DP = 360
+    const val MARK_DP = 288
+    /** The clip lasts ANIM_MS + LEAVE_MS; a clip that has not finished this long after it started is given up. */
+    const val VIDEO_SLACK_MS = 1200L
+}
+
 @Composable
 fun SplashScreen(
     onSplashFinished: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val p = LocalMtPalette.current
     val context = LocalContext.current
     val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion() ||
         remember { dev.asfakul.yumeiro.ui.components.isReducedMotion(context) }
-    val fromSystem = remember { SplashTiming.startsFromSystemMark() }
-    // B17: the one clock. Animatable (not a target-state API) because it is a single imperative timeline.
+    // The words' clock (0..1 over ANIM_MS) and their leave; read only in graphicsLayer blocks.
     val clock = remember { Animatable(if (reduced) 1f else 0f) }
     val leaving = remember { Animatable(0f) }
     val opening = stringResource(R.string.splash_opening)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val video = remember { SplashVideo() }
+    // Draw-phase state: the still mark shows until the clip draws its first frame (or always, without the clip).
+    val stillMark = remember { androidx.compose.runtime.mutableFloatStateOf(1f) }
 
     val finish = androidx.compose.runtime.rememberUpdatedState {
         if (SplashProbe.finishedAtNs == 0L) SplashProbe.finishedAtNs = System.nanoTime()
         onSplashFinished()
     }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SplashProbe.disposedAtNs = System.nanoTime() } }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { SplashProbe.disposedAtNs = System.nanoTime(); video.release() }
+    }
     LaunchedEffect(Unit) {
-        // B17 (run 46105382358, tv-api24): the effect starts before the first frame reaches the screen; on a slow
-        // device the page stayed blank for ~0.5 s of the hold. The hold starts once the first frame is drawn.
         withFrameNanos { }
         withFrameNanos { }
         SplashProbe.shownAtNs = System.nanoTime()
-        if (!reduced) {
-            val gaps = ArrayList<Long>()
-            var last = withFrameNanos { it }
-            val until = last + SplashTiming.SETTLE_MAX_MS * 1_000_000L
-            while (!SplashTiming.calm(gaps) && last < until) {
-                val t = withFrameNanos { it }
-                gaps += t - last; last = t
-            }
+        if (reduced) {
+            SplashProbe.motionAtNs = System.nanoTime()
+            delay(SplashTiming.hold(true))
+            finish.value(); return@LaunchedEffect
         }
+        // B17: start once start-up work calms down (the clip would otherwise run while frames are not drawn).
+        val gaps = ArrayList<Long>()
+        var last = withFrameNanos { it }
+        val until = last + SplashTiming.SETTLE_MAX_MS * 1_000_000L
+        while (!SplashTiming.calm(gaps) && last < until) {
+            val t = withFrameNanos { it }
+            gaps += t - last; last = t
+        }
+        // The clip's surface exists from the first drawn frame (two frames plus the calm frames above), so there is
+        // no extra wait here: without a surface the still mark carries the opening on its own and the hold stays
+        // 1.7 s (an extra surface wait pushed the hand-over past it, CI 46194660911).
+        val playing = video.start(context)
         SplashProbe.motionAtNs = System.nanoTime()
-        if (reduced) delay(SplashTiming.hold(true))
-        else {
-            // Arrival, then the leave: both on the frame clock, so the hand-over always comes after the frame
-            // where the logo is gone (frame-based, not a timer that can fire while a frame is still pending).
-            // On the frame clock itself, not a tween: a tween follows the process's animator duration scale, which
-            // on Android 7 is not refreshed in a running process (run 46105382358: the arrival ran in ~0 ms and
-            // the splash held 555 ms). Whether to animate at all is decided above from the user's setting.
-            clock.runOnFrames(SplashTiming.ANIM_MS)
-            SplashProbe.leaveAtNs = System.nanoTime()
-            leaving.runOnFrames(SplashTiming.LEAVE_MS)
-            withFrameNanos { }
+        if (playing) {
+            // The clip's own first frame replaces the still mark (it is the same picture).
+            kotlinx.coroutines.withTimeoutOrNull(800) { video.firstFrame.await() }
+            stillMark.floatValue = 0f
         }
+        clock.runOnFrames(SplashTiming.ANIM_MS)
+        SplashProbe.leaveAtNs = System.nanoTime()
+        if (!playing || video.failed) stillMark.floatValue = 1f
+        leaving.runOnFrames(SplashTiming.LEAVE_MS)
+        // The clip ends on an empty sky; wait for its last frame so the hand-over never cuts the leave short.
+        if (playing && !video.failed) kotlinx.coroutines.withTimeoutOrNull(SplashLook.VIDEO_SLACK_MS) { video.done.await() }
+        // A slow decoder (low-RAM phones) can still be showing the mark here: the clip's surface fades out itself, so
+        // the logo is gone before Home takes over (B17), whatever frame the clip reached.
+        // Only a clip that is really playing needs it; without one the still mark has already dissolved with the leave.
+        if (playing && !video.failed && !video.done.isCompleted) video.fadeOut(SplashTiming.SKIP_LEAVE_MS)
+        video.hide()
+        withFrameNanos { }
         finish.value()
     }
-    fun frame() = if (reduced) SplashMotion.Still else SplashMotion.leave(SplashMotion.at(clock.value, fromSystem), leaving.value)
     androidx.compose.runtime.SideEffect { SplashProbe.compositions++ }
-
-    val accent = p.accent
-    val wash = remember(accent) { Brush.verticalGradient(0f to Color.Transparent, 0.55f to Color.Transparent, 1f to accent.copy(alpha = 0.22f)) }
-    val starColor = remember(p.isDark, accent) { if (p.isDark) dev.asfakul.yumeiro.ui.components.YuMarkGeometry.moonColors[0] else accent }
+    fun words() = if (reduced) SplashMotion.Still else SplashMotion.leave(SplashMotion.at(clock.value, true), leaving.value)
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            // Page colour (the system splash's colour) with the twilight wash and the stars on top.
-            .background(p.background)
+            .background(SplashLook.Sky)
             .drawBehind {
-                val t = clock.value
-                val f = frame()
-                val v = t + leaving.value
+                val v = clock.value + leaving.value
                 if (v != SplashProbe.lastDrawn) { if (SplashProbe.lastDrawn >= 0f) SplashProbe.movingFrames++; SplashProbe.lastDrawn = v }
-                if (f.wash > 0f && f.sky > 0f) drawRect(wash, alpha = f.wash * f.sky)
-                val rise = 10.dp.toPx()
-                for (s in SplashMotion.stars) {
-                    val a = if (reduced) 0.3f else SplashMotion.starAlpha(s, t) * f.sky
-                    if (a <= 0f) continue
-                    drawCircle(starColor, radius = s.r.dp.toPx(), center = Offset(s.x * size.width, s.y * size.height - rise * t), alpha = a)
-                }
             }
             // A tap skips the rest, but still through a short leave, so the logo never stays behind.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                 if (reduced) finish.value()
                 else scope.launch {
                     clock.snapTo(1f)
+                    video.stop(); stillMark.floatValue = 1f
                     leaving.runOnFrames(SplashTiming.SKIP_LEAVE_MS)
                     withFrameNanos { }
                     finish.value()
@@ -300,41 +356,140 @@ fun SplashScreen(
             .testTag("splash_screen_root"),
         contentAlignment = Alignment.Center,
     ) {
-        // F4: the mark in motion (same geometry, colours, size and place as the system splash icon).
+        // The still mark: shown before the clip's first frame, with Remove animations, and if the clip fails. It
+        // dissolves with the leave like the clip's mark does.
         dev.asfakul.yumeiro.ui.components.YuMark(
             Modifier
-                .size(288.dp)
-                .graphicsLayer { val f = frame(); translationY = -f.markRiseDp.dp.toPx(); scaleX = f.markScale; scaleY = f.markScale }
+                .size(SplashLook.MARK_DP.dp)
+                .graphicsLayer { alpha = stillMark.floatValue * (if (reduced) 1f else 1f - leaving.value) }
                 .testTag("splash_logo_icon"),
-            glowColor = accent,
-        ) { frame().mark }
+            glowColor = SplashLook.Kana,
+        ) { dev.asfakul.yumeiro.ui.components.YuMarkFrame.Full }
+        if (!reduced) androidx.compose.ui.viewinterop.AndroidView(
+            factory = { c -> video.view(c) },
+            modifier = Modifier.size(SplashLook.VIEW_DP.dp).testTag("splash_video"),
+        )
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.offset(y = 112.dp).testTag("splash_wordmark"),
         ) {
             Text(
-                stringResource(R.string.text_2), color = accent, fontSize = 13.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Medium,
-                modifier = Modifier.graphicsLayer { val v = frame().title; alpha = v; translationY = (1f - v) * 14.dp.toPx() },
+                stringResource(R.string.text_2), color = SplashLook.Kana, fontSize = 13.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Medium,
+                modifier = Modifier.graphicsLayer { val v = words().title; alpha = v; translationY = (1f - v) * 14.dp.toPx() },
             )
             Text(
-                stringResource(R.string.app_name), color = p.textPrimary, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
-                modifier = Modifier.graphicsLayer { val v = frame().title; alpha = v; translationY = (1f - v) * 14.dp.toPx() },
+                stringResource(R.string.app_name), color = SplashLook.Title, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
+                modifier = Modifier.graphicsLayer { val v = words().title; alpha = v; translationY = (1f - v) * 14.dp.toPx() },
             )
             Text(
-                stringResource(R.string.music_video_streams), color = p.textSecondary, fontSize = 13.sp,
-                modifier = Modifier.padding(top = 2.dp).graphicsLayer { val v = frame().tagline; alpha = v; translationY = (1f - v) * 10.dp.toPx() },
+                stringResource(R.string.music_video_streams), color = SplashLook.Tagline, fontSize = 13.sp,
+                modifier = Modifier.padding(top = 2.dp).graphicsLayer { val v = words().tagline; alpha = v; translationY = (1f - v) * 10.dp.toPx() },
             )
         }
         Text(
             text = stringResource(R.string.by_asfakul_siam),
-            color = p.textTertiary,
+            color = SplashLook.Byline,
             fontSize = 11.sp,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .padding(bottom = 24.dp)
-                .graphicsLayer { alpha = frame().byline },
+                .graphicsLayer { alpha = words().byline },
         )
+    }
+}
+
+/**
+ * The opening clip: MediaPlayer into a non-opaque TextureView (transparent until the first frame, so the still mark
+ * under it shows). Every call is on the main thread; [release] is safe to repeat.
+ */
+internal class SplashVideo {
+    val firstFrame = kotlinx.coroutines.CompletableDeferred<Unit>()
+    val done = kotlinx.coroutines.CompletableDeferred<Unit>()
+    @Volatile var failed = false; private set
+    private var player: android.media.MediaPlayer? = null
+    private var surface: android.view.Surface? = null
+    private var texture: android.view.TextureView? = null
+    private var wantStart = false
+    private var released = false
+
+    fun view(c: android.content.Context): android.view.View = android.view.TextureView(c).also { tv ->
+        texture = tv
+        tv.isOpaque = false
+        tv.surfaceTextureListener = object : android.view.TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(st: android.graphics.SurfaceTexture, w: Int, h: Int) {
+                surface = android.view.Surface(st)
+            }
+            override fun onSurfaceTextureSizeChanged(st: android.graphics.SurfaceTexture, w: Int, h: Int) {}
+            override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean { release(); return true }
+            override fun onSurfaceTextureUpdated(st: android.graphics.SurfaceTexture) {
+                SplashProbe.videoFrames++
+                if (!firstFrame.isCompleted) firstFrame.complete(Unit)
+            }
+        }
+    }
+
+    val hasSurface: Boolean get() = surface != null
+
+    /** Starts the clip. False when it cannot play (no surface yet, no decoder, released): the still mark is used. */
+    fun start(c: android.content.Context): Boolean {
+        if (released || surface == null) { texture?.alpha = 0f; return false }
+        wantStart = true
+        open(c)
+        return !failed
+    }
+
+    private fun open(c: android.content.Context) {
+        if (player != null || released) return
+        runCatching {
+            val afd = c.resources.openRawResourceFd(R.raw.yumeiro_splash) ?: error("no clip")
+            val mp = android.media.MediaPlayer()
+            player = mp
+            afd.use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            mp.setSurface(surface)
+            mp.setVolume(0f, 0f)
+            mp.setOnPreparedListener { if (!released) it.start() }
+            mp.setOnCompletionListener { done.complete(Unit) }
+            mp.setOnErrorListener { _, what, extra ->
+                android.util.Log.w("YuSplash", "clip error $what/$extra: still mark instead")
+                fail(); true
+            }
+            mp.prepareAsync()
+        }.onFailure { android.util.Log.w("YuSplash", "clip unavailable: ${it.javaClass.simpleName}"); fail() }
+    }
+
+    private fun fail() {
+        failed = true
+        texture?.alpha = 0f
+        firstFrame.complete(Unit); done.complete(Unit)
+    }
+
+    fun stop() { runCatching { player?.pause() }; texture?.alpha = 0f; done.complete(Unit) }
+
+    /** The clip's surface goes from its alpha to clear over [ms] of frame time (the clip keeps decoding). */
+    suspend fun fadeOut(ms: Int) {
+        val tv = texture ?: return
+        val from = tv.alpha
+        val start = withFrameNanos { it }
+        while (true) {
+            val t = withFrameNanos { it }
+            val f = ((t - start) / 1_000_000.0 / ms).coerceIn(0.0, 1.0).toFloat()
+            tv.alpha = from * (1f - f)
+            if (f >= 1f) break
+        }
+    }
+
+    /** Nothing of the clip stays on screen after this (its last frame included), until the view is gone. */
+    fun hide() { texture?.alpha = 0f }
+
+    fun release() {
+        if (released) return
+        released = true
+        runCatching { player?.release() }
+        player = null
+        runCatching { surface?.release() }
+        surface = null
+        firstFrame.complete(Unit); done.complete(Unit)
     }
 }
 

@@ -75,13 +75,30 @@ object BrowserFilters {
      */
     fun setPage(view: android.webkit.WebView, on: Boolean) {
         pages[view] = on
-        if (on) { if (shields[view] == null) SafeWebView.addAdShield(view)?.let { shields[view] = it } }
+        if (on) { if (shields[view] == null) add(view)?.let { shields[view] = it } }
         else shields.remove(view)?.let { h -> runCatching { h.remove() } }
     }
 
-    /** Adds the shield to a new web view when the filter is on for it. Main thread. */
-    fun shield(view: android.webkit.WebView) {
-        if (pageOn(view) && shields[view] == null) SafeWebView.addAdShield(view)?.let { shields[view] = it }
+    /** R28 item 45: web views of the Websites browser, which get [BrowseShield]'s tap shield instead of the plain one. */
+    private val browse = java.util.Collections.synchronizedMap(java.util.WeakHashMap<android.webkit.WebView, Boolean>())
+
+    private fun add(view: android.webkit.WebView): androidx.webkit.ScriptHandler? =
+        if (browse[view] == true) SafeWebView.addDocumentStart(view, BrowseShield.script(BrowseShield.strictSites(view.context)))
+        else SafeWebView.addAdShield(view)
+
+    /**
+     * Adds the shield to a new web view when the filter is on for it. [browser]: the Websites browser (R28 item 45:
+     * the page's own new-tab links and windows work, ad windows and tap hijacks don't). Main thread.
+     */
+    fun shield(view: android.webkit.WebView, browser: Boolean = false) {
+        if (browser) browse[view] = true
+        if (pageOn(view) && shields[view] == null) add(view)?.let { shields[view] = it }
+    }
+
+    /** The site's shield level changed: the script is put on again (it takes effect on the next load). Main thread. */
+    fun reshield(view: android.webkit.WebView) {
+        shields.remove(view)?.let { h -> runCatching { h.remove() } }
+        if (pageOn(view)) add(view)?.let { shields[view] = it }
     }
 }
 

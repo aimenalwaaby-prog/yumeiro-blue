@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.util.Log
 import com.lagradost.cloudstream3.MainAPI
@@ -47,8 +49,8 @@ object OtherSources {
     private const val PREFS = "yu_other_sources"
 
     enum class Mode(val label: String, val detail: String) {
-        PARALLEL("At the same time", "Other extensions are searched while the title's own one loads. The first working source plays"),
-        WHEN_NEEDED("When needed", "Other extensions are searched only when the title's own one is slow, empty or fails"),
+        PARALLEL(tr(R.string.at_the_same_time, "At the same time"), tr(R.string.other_extensions_are_searched_while_the, "Other extensions are searched while the title's own one loads. The first working source plays")),
+        WHEN_NEEDED(tr(R.string.when_needed, "When needed"), tr(R.string.other_extensions_are_searched_only_when, "Other extensions are searched only when the title's own one is slow, empty or fails")),
         OFF("Off", "Only the title's own extension is used"),
     }
 
@@ -177,16 +179,34 @@ object OtherSources {
             OnlineRepository.search(q, apis, lane = lane).collect { u ->
                 val api = byName[u.api] ?: return@collect
                 val m = pick(detail.name, detail.year, series, u.items)
-                if (m == null) { Log.i(TAG, "${u.api}: no match in ${u.items.size} (${u.error ?: "ok"})"); return@collect }
-                launch {
-                    val other = loads.withPermit { withTimeoutOrNull(LOAD_MS) { runCatching { OnlineRepository.load(api, m.url) }.getOrNull() } }
-                    val data = other?.let { dataFor(it, version, episode) }
-                    if (data == null) { Log.i(TAG, "${u.api}: \"${m.name}\" has no matching episode"); return@launch }
-                    Log.i(TAG, "${u.api}: matched \"${m.name}\"")
-                    send(Hit.Matched(u.api, m.name, m.url))
-                    OnlineRepository.links(api, data).collect { send(Hit.Event(u.api, it)) }
+                if (m == null) {
+                    Log.i(TAG, "${u.api}: no match in ${u.items.size} (${u.error ?: "ok"}): ${u.items.take(6).joinToString(" | ") { it.name.take(40) }}")
+                    // R28-3 (device run 46220674418: Internet Archive had the film, but ranked it past its first page):
+                    // a full first page with no match asks for the second page once before giving up on that site.
+                    if (u.error != null || u.items.size < FULL_PAGE) return@collect
+                    launch {
+                        val more = OnlineRepository.searchPage(api, q, 2)
+                        val m2 = pick(detail.name, detail.year, series, more)
+                        if (m2 == null) { Log.i(TAG, "${u.api}: no match on page 2 either (${more.size})"); return@launch }
+                        follow(api, u.api, m2, detail, version, episode, loads)
+                    }
+                    return@collect
                 }
+                launch { follow(api, u.api, m, detail, version, episode, loads) }
             }
         }
     }
+
+    /** Loads the matching title [m] of [apiName] and streams its links, or logs why it cannot play [episode]. */
+    private suspend fun kotlinx.coroutines.channels.ProducerScope<Hit>.follow(api: MainAPI, apiName: String, m: OnlineItem, detail: OnlineDetail, version: String, episode: OnlineEpisode?, loads: Semaphore) {
+        val other = loads.withPermit { withTimeoutOrNull(LOAD_MS) { runCatching { OnlineRepository.load(api, m.url) }.getOrNull() } }
+        val data = other?.let { dataFor(it, version, episode) }
+        if (data == null) { Log.i(TAG, "$apiName: \"${m.name}\" has no matching episode"); return }
+        Log.i(TAG, "$apiName: matched \"${m.name}\"")
+        send(Hit.Matched(apiName, m.name, m.url))
+        OnlineRepository.links(api, data).collect { send(Hit.Event(apiName, it)) }
+    }
+
+    /** A search page this size or larger may have more on the next page. */
+    private const val FULL_PAGE = 20
 }

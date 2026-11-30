@@ -74,6 +74,34 @@ object TitleDedupe {
         }
     }
 
+    /** R28 item 4: one title found by several extensions; [lead] is the best-ranked copy, [also] the others. */
+    data class Combined(val lead: OnlineItem, val also: List<OnlineItem>) {
+        val all: List<OnlineItem> get() = listOf(lead) + also
+        val key: String get() = lead.key
+    }
+
+    /**
+     * R28 item 4 (Combined search view): [ranked] (already in match order) folded so a title that several
+     * extensions return shows once. A copy joins the first earlier card whose key is compatible (same base name,
+     * no clashing year or series/movie) and that does not already hold a copy from the same extension (two
+     * results of one extension are two different titles, e.g. a show and its film). Order follows the lead.
+     */
+    fun combine(ranked: List<OnlineItem>): List<Combined> {
+        val leads = ArrayList<Pair<OnlineItem, MutableList<OnlineItem>>>()
+        val byBase = HashMap<String, MutableList<Int>>()
+        for (item in ranked) {
+            val k = key(item)
+            val slot = byBase[k.base]?.firstOrNull { i ->
+                val (lead, also) = leads[i]
+                compatible(key(lead), k) && also.none { key(it).let { o -> !compatible(o, k) } } &&
+                    lead.api != item.api && also.none { it.api == item.api }
+            }
+            if (slot != null) leads[slot].second += item
+            else { byBase.getOrPut(k.base) { ArrayList(1) } += leads.size; leads += item to ArrayList(1) }
+        }
+        return leads.map { (lead, also) -> Combined(lead, also) }
+    }
+
     private fun compatible(a: Key, b: Key): Boolean =
         (a.year == null || b.year == null || a.year == b.year) &&
             (a.series == null || b.series == null || a.series == b.series)

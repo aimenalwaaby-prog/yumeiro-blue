@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.downloads
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.TsukiDialog
@@ -150,8 +151,8 @@ object DownloadPrompt {
             else -> r.start(keep)
         }
         if (err != null) { AppMessages.error(context, err); return }
-        val mode = if (keep) "Permanent" else "Offline"
-        AppMessages.show(context, "Downloading ${r.what} · $mode", AppMessages.Kind.SUCCESS, "View downloads") { DownloadsNav.open() }
+        val mode = if (keep) tr(R.string.permanent, "Permanent") else tr(R.string.offline, "Offline")
+        AppMessages.show(context, "Downloading ${r.what} · $mode", AppMessages.Kind.SUCCESS, tr(R.string.view_downloads, "View downloads")) { DownloadsNav.open() }
     }
 
     fun sizeText(b: Long): String = when {
@@ -195,7 +196,7 @@ fun DownloadPromptHost() {
         title = { Text(stringResource(R.string.download_3, req.what), fontWeight = FontWeight.Bold) },
         text = {
             Column {
-                if (offer != null && offer.heights.size > 1) TrackChips("Quality for this download", "download_track_quality", listOf(0 to "Best") + offer.heights.map { it to "${it}p" }, height) { height = it }
+                if (offer != null && offer.heights.size > 1) TrackChips(tr(R.string.quality_for_this_download, "Quality for this download"), "download_track_quality", listOf(0 to tr(R.string.best, "Best")) + offer.heights.map { it to "${it}p" }, height) { height = it }
                 else if (req.startAt != null || req.startWith != null) QualityPicker(height) { height = it }
                 // OL-5: many tracks scroll in their own box so the Offline / Permanent choice stays in view.
                 if (offer != null) Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) { TrackPicker(offer, audio, { audio = it }, subs, { subs = it }) }
@@ -204,7 +205,7 @@ fun DownloadPromptHost() {
         },
         confirmButton = {
             dev.asfakul.yumeiro.ui.components.DialogConfirmButton(
-                if (req.count > 1) "Download ${req.count}" else "Download",
+                if (req.count > 1) tr(R.string.download_2, "Download %1\$s", req.count) else "Download",
                 onClick = { start() },
                 modifier = Modifier.testTag("download_confirm_start"),
             )
@@ -240,10 +241,10 @@ internal fun TrackPicker(
 ) {
     val T = dev.asfakul.yumeiro.online.download.DownloadTracks
     T.audioRow(offer)?.let { (title, chips) -> TrackChips(title, "download_track_audio", chips, audio, onAudio) }
-    if (offer.subtitles.isNotEmpty()) TrackChips("Subtitles", "download_track_subs",
-        listOf(T.SUBS_NONE to "None") + offer.subtitles.map { it to it } + if (offer.subtitles.size > 1) listOf(T.SUBS_ALL to "All") else emptyList(), subs, onSubs)
-    else if (offer.subtitlesLater) TrackChips("Subtitles", "download_track_subs",
-        listOf(T.SUBS_NONE to "None") + offer.subtitleLanguages.map { it to it } + listOf(T.SUBS_ALL to "Save all the source has"), subs, onSubs)
+    if (offer.subtitles.isNotEmpty()) TrackChips(tr(R.string.subtitles, "Subtitles"), "download_track_subs",
+        listOf(T.SUBS_NONE to tr(R.string.none, "None")) + offer.subtitles.map { it to it } + if (offer.subtitles.size > 1) listOf(T.SUBS_ALL to "All") else emptyList(), subs, onSubs)
+    else if (offer.subtitlesLater) TrackChips(tr(R.string.subtitles, "Subtitles"), "download_track_subs",
+        listOf(T.SUBS_NONE to tr(R.string.none, "None")) + offer.subtitleLanguages.map { it to it } + listOf(T.SUBS_ALL to tr(R.string.save_all_the_source_has, "Save all the source has")), subs, onSubs)
 }
 
 /** NF-2b: quality for this download only (Settings → Downloads → Quality stays the default). */
@@ -255,7 +256,7 @@ internal fun QualityPicker(selected: Int, onPick: (Int) -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (h in DownloadSettings.QUALITY_CHOICES) FilterChip(
                 selected = selected == h, onClick = { onPick(h) },
-                label = { Text(if (h == 0) "Best" else "Up to ${h}p") },
+                label = { Text(if (h == 0) tr(R.string.best, "Best") else "Up to ${h}p") },
                 modifier = Modifier.testTag("download_quality_$h"),
             )
         }
@@ -280,7 +281,7 @@ internal fun DownloadConfirmBody(req: DownloadPrompt.Request, keep: Boolean, onK
 
         // What + space
         InfoLine(Icons.Default.SdStorage, listOfNotNull(
-            "Quality: ${req.quality}",
+            tr(R.string.quality_2, "Quality: %1\$s", req.quality),
             DownloadPrompt.sizeText(req.sizeBytes).takeIf { it.isNotBlank() }?.let { "about $it" },
             if (free > 0) "${DownloadPrompt.sizeText(free)} free" else null,
         ).joinToString(" · "))
@@ -291,29 +292,29 @@ internal fun DownloadConfirmBody(req: DownloadPrompt.Request, keep: Boolean, onK
         Spacer(Modifier.height(10.dp))
         Text(stringResource(R.string.where_it_goes), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
         Spacer(Modifier.height(4.dp))
-        InfoLine(Icons.Default.Folder, "Downloads → ${req.folder}  (open it from Home or Library → Videos)")
-        if (yt && toPhone) InfoLine(Icons.Default.PhoneAndroid, "Phone: ${if (audio) "Music" else "Movies"}/Yumeiro, so your gallery and other players see it too")
-        else InfoLine(Icons.Default.PhoneAndroid, "Phone: ${phonePath ?: "app storage"} (private to Yumeiro)", small = true)
+        InfoLine(Icons.Default.Folder, tr(R.string.downloads_open_it_from_home_or, "Downloads → %1\$s  (open it from Home or Library → Videos)", req.folder))
+        if (yt && toPhone) InfoLine(Icons.Default.PhoneAndroid, tr(R.string.phone_yumeiro_so_your_gallery_and, "Phone: %1\$s/Yumeiro, so your gallery and other players see it too", if (audio) "Music" else "Movies"))
+        else InfoLine(Icons.Default.PhoneAndroid, tr(R.string.phone_private_to_yumeiro, "Phone: %1\$s (private to Yumeiro)", phonePath ?: "app storage"), small = true)
 
         // Keep as
         Spacer(Modifier.height(12.dp))
         Text(stringResource(R.string.keep_as), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
         Spacer(Modifier.height(6.dp))
         KeepOption(
-            selected = !keep, icon = Icons.Default.Schedule, title = "Offline copy",
-            body = if (days > 0) "Deleted automatically ${DownloadSettings.autoDeleteLabel(days)} after it finishes. Good for watch-once episodes."
-            else "Auto-delete is off, so it stays until you delete it. Pick a timer below.",
+            selected = !keep, icon = Icons.Default.Schedule, title = tr(R.string.offline_copy, "Offline copy"),
+            body = if (days > 0) tr(R.string.deleted_automatically_after_it_finishes_good, "Deleted automatically %1\$s after it finishes. Good for watch-once episodes.", DownloadSettings.autoDeleteLabel(days))
+            else tr(R.string.auto_delete_is_off_so_it, "Auto-delete is off, so it stays until you delete it. Pick a timer below."),
             tag = "download_mode_offline",
         ) { onKeep(false) }
         if (!keep) FlowRow(Modifier.padding(start = 8.dp, top = 2.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DownloadSettings.AUTO_DELETE_CHOICES.forEach { d ->
                 FilterChip(selected = d == days, onClick = { DownloadSettings.setAutoDeleteDays(context, d) },
-                    label = { Text(if (d == 0) "Never" else DownloadSettings.autoDeleteLabel(d), fontSize = 12.sp) })
+                    label = { Text(if (d == 0) tr(R.string.never, "Never") else DownloadSettings.autoDeleteLabel(d), fontSize = 12.sp) })
             }
         }
         KeepOption(
-            selected = keep, icon = Icons.Default.PushPin, title = "Permanent",
-            body = "Kept forever, the timer never touches it. You can switch any time in Downloads.",
+            selected = keep, icon = Icons.Default.PushPin, title = tr(R.string.permanent, "Permanent"),
+            body = tr(R.string.kept_forever_the_timer_never_touches, "Kept forever, the timer never touches it. You can switch any time in Downloads."),
             tag = "download_mode_permanent",
         ) { onKeep(true) }
 
@@ -338,17 +339,17 @@ internal fun DownloadConfirmBody(req: DownloadPrompt.Request, keep: Boolean, onK
 }
 
 internal fun tipsFor(type: DownloadPrompt.Type): List<String> = buildList {
-    add("Downloads keep going in the background. Progress shows in your notifications and in Downloads.")
+    add(tr(R.string.downloads_keep_going_in_the_background, "Downloads keep going in the background. Progress shows in your notifications and in Downloads."))
     when (type) {
         DownloadPrompt.Type.EPISODES, DownloadPrompt.Type.MOVIE, DownloadPrompt.Type.CURRENT -> {
-            add("One episode per extension downloads at a time, so the site doesn't block you.")
-            add("A fresh link is found when each episode starts, so long queues don't expire.")
+            add(tr(R.string.one_episode_per_extension_downloads_at, "One episode per extension downloads at a time, so the site doesn't block you."))
+            add(tr(R.string.a_fresh_link_is_found_when, "A fresh link is found when each episode starts, so long queues don't expire."))
         }
-        DownloadPrompt.Type.YT_VIDEO -> add("HD video and its sound download separately and are joined on your phone.")
-        DownloadPrompt.Type.YT_AUDIO -> add("Audio only is the smallest download and plays like any song.")
-        DownloadPrompt.Type.LINK -> add("Saved as one video file. Streams (HLS, DASH) are fetched piece by piece and joined on your phone.")
+        DownloadPrompt.Type.YT_VIDEO -> add(tr(R.string.hd_video_and_its_sound_download, "HD video and its sound download separately and are joined on your phone."))
+        DownloadPrompt.Type.YT_AUDIO -> add(tr(R.string.audio_only_is_the_smallest_download, "Audio only is the smallest download and plays like any song."))
+        DownloadPrompt.Type.LINK -> add(tr(R.string.saved_as_one_video_file_streams, "Saved as one video file. Streams (HLS, DASH) are fetched piece by piece and joined on your phone."))
     }
-    add("Uses mobile data when Wi-Fi is off. Quality and parallel downloads are in Settings → Downloads.")
+    add(tr(R.string.uses_mobile_data_when_wi_fi, "Uses mobile data when Wi-Fi is off. Quality and parallel downloads are in Settings → Downloads."))
 }
 
 @Composable

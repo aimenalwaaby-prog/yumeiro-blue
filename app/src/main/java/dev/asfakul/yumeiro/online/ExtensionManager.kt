@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.content.res.AssetManager
 import android.content.res.Resources
@@ -384,8 +386,8 @@ object ExtensionManager {
         val norm = name.trim().lowercase()
         val same = installed.filter { it.name.trim().lowercase() == norm }
         if (same.size < MAX_SAME_NAME) return null
-        val from = same.joinToString(" and ") { it.repoName.ifBlank { "Added manually" } }
-        return "$name is already installed $MAX_SAME_NAME times (from $from). Remove one first"
+        val from = same.joinToString(" and ") { it.repoName.ifBlank { tr(R.string.added_manually, "Added manually") } }
+        return tr(R.string.is_already_installed_times_from_remove, "%1\$s is already installed %2\$s times (from %3\$s). Remove one first", name, MAX_SAME_NAME, from)
     }
 
     private fun checkDuplicateCap(name: String, key: String) {
@@ -415,7 +417,7 @@ object ExtensionManager {
             // Never below the listing: a file older than its listing would otherwise be flagged (and
             // downloaded again) on every sync.
             val version = maxOf(readManifest(bytes)?.version ?: remote.version, remote.version)
-            gate(review, remote.name, version, remote.repoName, isUpdate, bytes)
+            gate(review, remote.name, version, remote.repoName, isUpdate, bytes, context, _state.value.installed.firstOrNull { it.key == remote.key })
             mutex.withLock {
                 val previous = _state.value.installed.firstOrNull { it.key == remote.key }
                 val ext = InstalledExtension(
@@ -469,7 +471,7 @@ object ExtensionManager {
         return mutex.withLock {
             val previous = _state.value.installed.firstOrNull { it.key == RemoteExtension.keyOf(repoUrl, internal) }
             val ext = InstalledExtension(
-                internalName = internal, name = name, version = manifest.version ?: 0, repoUrl = repoUrl, repoName = "Added manually",
+                internalName = internal, name = name, version = manifest.version ?: 0, repoUrl = repoUrl, repoName = tr(R.string.added_manually, "Added manually"),
                 fileName = "", sourceUrl = source, sha256 = sha256(bytes), manual = true, autoUpdate = false,
                 installedAt = previous?.installedAt ?: System.currentTimeMillis(),
             )
@@ -478,9 +480,15 @@ object ExtensionManager {
     }
 
     /** Runs the safety check and asks the user (see [ExtensionReview]); throws when not approved. */
-    private suspend fun gate(mode: ExtensionReview.Mode, name: String, version: Int?, source: String, isUpdate: Boolean, bytes: ByteArray) {
+    private suspend fun gate(
+        mode: ExtensionReview.Mode, name: String, version: Int?, source: String, isUpdate: Boolean, bytes: ByteArray,
+        context: Context? = null, previous: InstalledExtension? = null,
+    ) {
         val report = ExtensionScanner.scan(bytes)
         lastReports[name] = report
+        // R28 item 43: a background update that adds no new danger to what the user already installed goes ahead.
+        if (mode == ExtensionReview.Mode.AUTO && isUpdate && context != null && previous != null &&
+            ExtensionReview.sameRisk(report, runCatching { reportFor(context, previous) }.getOrNull())) return
         if (!ExtensionReview.decide(mode, name, version, source, isUpdate, report)) {
             if (mode == ExtensionReview.Mode.AUTO || !ExtensionReview.hostAttached) {
                 throw HeldBack(name, report.findings.firstOrNull()?.title ?: report.summary)
@@ -512,10 +520,10 @@ object ExtensionManager {
      */
     suspend fun checkUpdate(context: Context, ext: InstalledExtension): UpdateCheck = withContext(Dispatchers.IO) {
         if (ext.manual) {
-            val src = ext.sourceUrl.takeIf { it.startsWith("http") } ?: return@withContext UpdateCheck.Unavailable("Added from a file — install a newer file to update it")
+            val src = ext.sourceUrl.takeIf { it.startsWith("http") } ?: return@withContext UpdateCheck.Unavailable(tr(R.string.added_from_a_file_install_a, "Added from a file — install a newer file to update it"))
             val bytes = runCatching { downloadFirst(listOf(src)) }.getOrElse { return@withContext UpdateCheck.Unavailable(OnlineErrors.friendly(it)) }
             if (sha256(bytes) == ext.sha256) return@withContext UpdateCheck.UpToDate
-            val m = readManifest(bytes) ?: return@withContext UpdateCheck.Unavailable("The link no longer points to an extension")
+            val m = readManifest(bytes) ?: return@withContext UpdateCheck.Unavailable(tr(R.string.the_link_no_longer_points_to, "The link no longer points to an extension"))
             return@withContext UpdateCheck.Available(RemoteExtension(
                 internalName = ext.internalName, name = m.name ?: ext.name, url = src, version = m.version ?: ext.version,
                 repoUrl = ext.repoUrl, repoName = ext.repoName, origin = "manual",
@@ -526,7 +534,7 @@ object ExtensionManager {
         val pool = fresh.ifEmpty {
             runCatching { ExtensionSources.all(context, force = true).items }.getOrDefault(emptyList()).filter { it.key == ext.key }
         }
-        if (pool.isEmpty()) return@withContext UpdateCheck.Unavailable("Its repository didn't answer or no longer lists it")
+        if (pool.isEmpty()) return@withContext UpdateCheck.Unavailable(tr(R.string.its_repository_didnt_answer_or_no, "Its repository didn't answer or no longer lists it"))
         val newer = updatesForTests(listOf(ext), pool.map { it.copy(repoUrl = ext.repoUrl) }).firstOrNull()?.second
         if (newer != null) UpdateCheck.Available(newer) else UpdateCheck.UpToDate
     }
@@ -562,7 +570,13 @@ object ExtensionManager {
             } else if (previous == null) deleteIfUnused(context, file, ext.key)
             throw ExtensionException("${ext.name} can't run in this app: ${info.error ?: "unknown error"}")
         }
-        if (previous != null && previous.fileName != file.name) deleteIfUnused(context, File(pluginDir(context), previous.fileName), previous.key)
+        if (previous != null && previous.fileName != file.name) {
+            // R28 item 44: the replaced version is kept (file and record) so it can be rolled back.
+            File(pluginDir(context), previous.fileName).takeIf { it.isFile }?.let { f ->
+                runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, previous.key, previous.version.toString(), previous.toJson().toString(), f) }
+            }
+            deleteIfUnused(context, File(pluginDir(context), previous.fileName), previous.key)
+        }
         // F-19-EXT: another profile's copy of the same entry is now this one (shared, newest file).
         otherInstalled.firstOrNull { it.key == installed.key }?.let { theirs ->
             otherInstalled = otherInstalled - theirs
@@ -582,6 +596,28 @@ object ExtensionManager {
         writeState(context)
         return installed
     }
+
+    const val BACKUP_CAT = "cloudstream"
+
+    fun previous(context: Context, key: String) = dev.asfakul.yumeiro.addons.AddonBackups.read(context, BACKUP_CAT, key)
+
+    /**
+     * R28 item 44: puts the kept earlier version back (the current one is kept instead, so this can be undone) and
+     * turns automatic updates off for it, so the next background check doesn't undo the user's choice.
+     */
+    suspend fun rollback(context: Context, key: String): InstalledExtension = withContext(Dispatchers.IO) {
+        ensureLoaded(context)
+        val saved = previous(context, key) ?: throw ExtensionException("No earlier version is kept for this extension")
+        val old = runCatching { InstalledExtension.fromJson(JSONObject(saved.meta)) }.getOrNull() ?: throw ExtensionException("The kept copy is damaged")
+        val bytes = dev.asfakul.yumeiro.addons.AddonBackups.payload(context, BACKUP_CAT, key).readBytes()
+        mutex.withLock {
+            val current = _state.value.installed.firstOrNull { it.key == key } ?: throw ExtensionException("This extension isn't installed")
+            installBytes(context, old.copy(fileName = "", enabled = current.enabled, autoUpdate = false, updatedAt = System.currentTimeMillis(), sha256 = sha256(bytes)), bytes, current)
+        }
+    }
+
+    /** R28 item 44: bytes on disk for the extension's file. */
+    fun sizeOf(context: Context, ext: InstalledExtension): Long = File(pluginDir(context), ext.fileName).takeIf { it.isFile }?.length() ?: 0L
 
     suspend fun uninstall(context: Context, key: String) = withContext(Dispatchers.IO) {
         ensureLoaded(context)
@@ -630,7 +666,7 @@ object ExtensionManager {
         val url = normalizeRepoUrl(input)
         if (!url.startsWith("https://") && !url.startsWith("http://")) throw ExtensionException("Enter the repository link (https://…/repo.json)")
         val repo = try { ExtensionSources.fetchRepo(url) } catch (e: ExtensionException) { throw e } catch (e: Exception) {
-            throw ExtensionException(OnlineErrors.friendly(e, "Could not read this repository"))
+            throw ExtensionException(OnlineErrors.friendly(e, tr(R.string.could_not_read_this_repository, "Could not read this repository")))
         }
         mutex.withLock {
             _state.update { s ->
@@ -693,7 +729,8 @@ object ExtensionManager {
         val failed = mutableListOf<String>()
         val heldBack = mutableListOf<String>()
         for ((ext, remote) in updatesFrom(available.items)) {
-            if (!ext.autoUpdate) continue
+            // R28 item 43: Settings → Add-ons & libraries → "Update add-ons automatically" covers CloudStream too.
+            if (!ext.autoUpdate || !dev.asfakul.yumeiro.addons.AddonManager.autoAll(context)) continue
             runCatching { install(context, remote, ExtensionReview.Mode.AUTO) }.onSuccess { updated += it.name }.onFailure {
                 // NBUG-16 NB16-6: a refused update used to vanish into `failed`, which nothing showed.
                 // Reported once per extension version per app run; the Update button stays.
@@ -739,7 +776,7 @@ object ExtensionManager {
 
     private fun loadInternal(context: Context, ext: InstalledExtension, opened: ClassLoader? = null): LoadInfo {
         val file = File(pluginDir(context), ext.fileName)
-        if (!file.exists()) return LoadInfo(error = "File missing — reinstall it")
+        if (!file.exists()) return LoadInfo(error = tr(R.string.file_missing_reinstall_it, "File missing — reinstall it"))
         synchronized(plugins) { plugins[ext.key] }?.let { p ->
             return LoadInfo(providersOf(p.filename), loaded = true)
         }
@@ -747,7 +784,7 @@ object ExtensionManager {
             runCatching { file.setReadOnly() }
             val loader = opened ?: loaderFactory(file, context.classLoader)
             val manifestText = loader.getResourceAsStream("manifest.json")?.use { it.readBytes().decodeToString() }
-                ?: return LoadInfo(error = "No manifest in the extension")
+                ?: return LoadInfo(error = tr(R.string.no_manifest_in_the_extension, "No manifest in the extension"))
             val manifest = JSONObject(manifestText)
             val className = manifest.optString("pluginClassName").ifBlank { return LoadInfo(error = "Manifest has no plugin class") }
             val instance = loader.loadClass(className).getDeclaredConstructor().newInstance() as BasePlugin
@@ -778,6 +815,58 @@ object ExtensionManager {
             LoadInfo(error = describeLoadError(t))
         }
     }
+
+    /**
+     * R28 item 3: an extension from the market loaded for one search only, never installed. Its providers are not in
+     * [providers] (that list is built from installed, enabled entries), so nothing else in the app sees it; [release]
+     * unloads it and deletes its file. [report] is the same safety check an install runs.
+     */
+    class Probe internal constructor(val remote: RemoteExtension, val report: ExtensionScanner.Report, val apis: List<MainAPI>, internal val plugin: BasePlugin, internal val file: File)
+
+    private val probes = java.util.concurrent.ConcurrentHashMap<String, Probe>()
+
+    /** Downloads [remote] into the cache and loads it without installing it. Null when it is unsafe, too new, or can't load. */
+    suspend fun probe(context: Context, remote: RemoteExtension): Probe? = withContext(Dispatchers.IO) {
+        probes[remote.key]?.let { return@withContext it }
+        if (remote.apiVersion > OnlineRuntime.API_VERSION) return@withContext null
+        val bytes = runCatching { downloadFirst(listOfNotNull(remote.url, remote.sourceUrl).distinct()) }.getOrNull() ?: return@withContext null
+        if (bytes.size < 64 || readManifest(bytes) == null) return@withContext null
+        val report = ExtensionScanner.scan(bytes)
+        // Only a file the scanner calls safe (or worth-knowing) is run; a possibly harmful one is never loaded.
+        if (!report.readable || report.level == ExtensionScanner.Level.DANGER) { Log.w(TAG, "probe ${remote.name}: not run (${report.summary})"); return@withContext null }
+        val dir = File(context.cacheDir, "ext-probe").apply { mkdirs() }
+        val file = File(dir, "${remote.internalName.replace(RX_EXTENSIONMANAGER_1, "_")}-${sha256(bytes).take(12)}.cs3")
+        runCatching { if (!file.exists()) { file.writeBytes(bytes) }; file.setReadOnly() }
+        try {
+            val loader = loaderFactory(file, context.classLoader)
+            val manifest = JSONObject(loader.getResourceAsStream("manifest.json")?.use { it.readBytes().decodeToString() } ?: return@withContext null)
+            val instance = loader.loadClass(manifest.optString("pluginClassName")).getDeclaredConstructor().newInstance() as BasePlugin
+            instance.filename = file.absolutePath
+            PluginManagerHook.currentlyLoading(file.absolutePath)
+            try { if (instance is Plugin) instance.load(com.lagradost.cloudstream3.CommonActivity.activity ?: context) else instance.load() }
+            finally { PluginManagerHook.currentlyLoading(null) }
+            val mine = APIHolder.allProviders.toList().filter { it.sourcePlugin == file.absolutePath }
+            mine.forEach { api -> runCatching { api.init() } }
+            if (mine.isEmpty()) { removeRegistrations(file.absolutePath); deleteFile(file); return@withContext null }
+            Log.i(TAG, "probe ${remote.name}: loaded ${mine.map { it.name }} (${report.level})")
+            Probe(remote, report, mine, instance, file).also { probes[remote.key] = it }
+        } catch (t: Throwable) {
+            Log.w(TAG, "probe ${remote.name}: ${t.javaClass.simpleName}")
+            removeRegistrations(file.absolutePath); deleteFile(file); null
+        }
+    }
+
+    /** Unloads a [probe] and deletes its file (a playing link it gave keeps working: links are plain URLs). */
+    fun release(probe: Probe) {
+        if (probes.remove(probe.remote.key) == null) return
+        runCatching { probe.plugin.beforeUnload() }
+        removeRegistrations(probe.file.absolutePath)
+        keepClassesOnN(probe.plugin)
+        deleteFile(probe.file)
+        Log.i(TAG, "probe ${probe.remote.name}: released")
+    }
+
+    fun releaseProbes(keep: String? = null) { probes.values.filter { it.remote.key != keep }.forEach { release(it) } }
 
     private fun providersOf(filename: String?): List<String> =
         APIHolder.allProviders.toList().filter { it.sourcePlugin == filename }.map { it.name }
@@ -868,12 +957,12 @@ object ExtensionManager {
     private fun shortSymbol(s: String): String = s.split('.').takeLast(2).joinToString(".").take(80)
 
     internal fun libraryOf(symbol: String): String? = when {
-        symbol.startsWith("com.lagradost.nicehttp") -> "NiceHttp, CloudStream's web library"
-        symbol.startsWith("com.lagradost.") -> "CloudStream extension API"
+        symbol.startsWith("com.lagradost.nicehttp") -> tr(R.string.nicehttp_cloudstreams_web_library, "NiceHttp, CloudStream's web library")
+        symbol.startsWith("com.lagradost.") -> tr(R.string.cloudstream_extension_api, "CloudStream extension API")
         symbol.startsWith("org.mozilla.javascript") -> "Rhino JavaScript engine"
-        symbol.startsWith("com.fasterxml.jackson") -> "Jackson JSON"
-        symbol.startsWith("kotlinx.coroutines") -> "Kotlin coroutines"
-        symbol.startsWith("kotlin.") -> "Kotlin runtime"
+        symbol.startsWith("com.fasterxml.jackson") -> tr(R.string.jackson_json, "Jackson JSON")
+        symbol.startsWith("kotlinx.coroutines") -> tr(R.string.kotlin_coroutines, "Kotlin coroutines")
+        symbol.startsWith("kotlin.") -> tr(R.string.kotlin_runtime, "Kotlin runtime")
         symbol.startsWith("org.jsoup") -> "Jsoup"
         symbol.startsWith("okhttp3") -> "OkHttp"
         symbol.startsWith("com.google.gson") -> "Gson"
@@ -939,7 +1028,7 @@ object ExtensionManager {
             } catch (e: Exception) { last = e }
         }
         val e = last ?: ExtensionException("Nothing to download")
-        throw if (e is ExtensionException) e else ExtensionException(OnlineErrors.friendly(e, "Download failed"), e)
+        throw if (e is ExtensionException) e else ExtensionException(OnlineErrors.friendly(e, tr(R.string.download_failed, "Download failed")), e)
     }
 
     private fun deleteFile(f: File) { runCatching { f.setWritable(true); f.delete() } }

@@ -8,6 +8,7 @@ package dev.asfakul.yumeiro.ui.components
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
@@ -174,7 +175,7 @@ fun AddLinkSheet(
                 val m = kotlinx.coroutines.withTimeoutOrNull(1_500) {
                     AppMessages.current.first { it != null && it.id > before && it.kind == AppMessages.Kind.ERROR }
                 } ?: AppMessages.current.value?.takeIf { it.kind == AppMessages.Kind.ERROR && it.id > before }
-                error = m?.text ?: "Couldn't add this link."
+                error = m?.text ?: tr(R.string.couldnt_add_this_link, "Couldn't add this link.")
                 m?.let { AppMessages.dismiss(it.id) }
             }
         }
@@ -206,7 +207,7 @@ fun AddLinkSheet(
                 onClick = { submit() }, enabled = !busy && text.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent), shape = yuRound(24),
                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag(tag + "_add"),
-            ) { Text(if (busy) "Adding…" else "Add", fontWeight = FontWeight.Bold) }
+            ) { Text(if (busy) tr(R.string.adding, "Adding…") else tr(R.string.add, "Add"), fontWeight = FontWeight.Bold) }
             extra?.invoke(this)
         }
     }

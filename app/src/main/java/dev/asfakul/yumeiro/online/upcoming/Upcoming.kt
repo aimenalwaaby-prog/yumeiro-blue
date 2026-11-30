@@ -53,6 +53,13 @@ object Upcoming {
         /** F-22-C: ISO country of the channel and the show's genres (TVmaze lists only; Simkl has neither). */
         val country: String? = null,
         val genres: List<String> = emptyList(),
+        /** R28 item 48: original language (ISO 639-1), channel or platform name, streamed on a web channel. */
+        val lang: String? = null,
+        val network: String? = null,
+        val web: Boolean = false,
+        /** R28 item 48: "SUB" / "DUB" as your own sources list this title; how many of your sources have it. */
+        val audio: Set<String> = emptySet(),
+        val onSources: Int = 0,
     ) {
         val episodeLabel: String? get() = firstEpisode?.let { f ->
             val eps = if (lastEpisode != null && lastEpisode != f) "E$f–$lastEpisode" else "E$f"
@@ -62,6 +69,8 @@ object Upcoming {
 
     const val DAYS = 14
     const val MAX = 150
+    /** R28 item 48: days kept from the Simkl calendar files (the longest Upcoming window). */
+    const val WINDOW_DAYS = 90
     private const val TTL_MS = 6 * 60 * 60 * 1000L
     private const val BASE = "https://data.simkl.in/calendar/"
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -180,7 +189,8 @@ object Upcoming {
         val list = client.newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
             val body = r.body ?: throw java.io.IOException("empty")
-            parse(body.byteStream(), kind, today, zone)
+            // R28 item 48: the page has a window up to three months, so the whole calendar is kept (bounded).
+            parse(body.byteStream(), kind, today, zone, days = WINDOW_DAYS, max = MAX * 2)
         }
         runCatching {
             val f = cacheFile(context, kind)
@@ -200,6 +210,9 @@ object Upcoming {
                 put("h", kotlinx.serialization.json.JsonPrimitive(e.time?.toString()))
                 if (e.country != null) put("c", kotlinx.serialization.json.JsonPrimitive(e.country))
                 if (e.genres.isNotEmpty()) put("g", kotlinx.serialization.json.JsonArray(e.genres.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+                if (e.lang != null) put("l", kotlinx.serialization.json.JsonPrimitive(e.lang))
+                if (e.network != null) put("n", kotlinx.serialization.json.JsonPrimitive(e.network))
+                if (e.web) put("w", kotlinx.serialization.json.JsonPrimitive(true))
             })
         }
     }.toString()
@@ -217,6 +230,9 @@ object Upcoming {
                     time = o["h"]?.jsonPrimitive?.contentOrNull?.let { runCatching { java.time.LocalTime.parse(it) }.getOrNull() },
                     country = o["c"]?.jsonPrimitive?.contentOrNull,
                     genres = (o["g"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty(),
+                    lang = o["l"]?.jsonPrimitive?.contentOrNull,
+                    network = o["n"]?.jsonPrimitive?.contentOrNull,
+                    web = o["w"]?.jsonPrimitive?.contentOrNull == "true",
                 )
             }.getOrNull()
         }.toList()

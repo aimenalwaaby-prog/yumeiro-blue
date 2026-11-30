@@ -7,6 +7,7 @@
 
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.TsukiDialog
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -215,10 +217,10 @@ fun AspectRatioDialog(
     onZoom: ((Int) -> Unit)? = null,
 ) {
     val modes = listOf(
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_FIT, "Fit (Letterbox)", "Maintains original aspect ratio with black bars if necessary"),
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, "Crop / Fill", "Zooms video to fill the entire screen (eliminates black bars)"),
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_FILL, "Stretch", "Stretches the video picture to touch all display borders"),
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH, "100% Original", "Renders without scaling at native pixel size")
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_FIT, tr(R.string.fit_letterbox, "Fit (Letterbox)"), tr(R.string.maintains_original_aspect_ratio_with_black, "Maintains original aspect ratio with black bars if necessary")),
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, tr(R.string.crop_fill, "Crop / Fill"), tr(R.string.zooms_video_to_fill_the_entire, "Zooms video to fill the entire screen (eliminates black bars)")),
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_FILL, tr(R.string.stretch, "Stretch"), tr(R.string.stretches_the_video_picture_to_touch, "Stretches the video picture to touch all display borders")),
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH, tr(R.string.t_100_original, "100% Original"), tr(R.string.renders_without_scaling_at_native_pixel, "Renders without scaling at native pixel size"))
     )
 
     TsukiDialog(
@@ -326,7 +328,7 @@ fun AudioTrackDialog(
             Column {
                 Text(stringResource(R.string.audio), style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
                 Text(
-                    if (audioTracks.size > 1) "${audioTracks.size} tracks · tap one to switch" else "Language and sound of this video",
+                    if (audioTracks.size > 1) "${audioTracks.size} tracks · tap one to switch" else tr(R.string.language_and_sound_of_this_video, "Language and sound of this video"),
                     color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Normal,
                 )
             }
@@ -355,8 +357,8 @@ fun AudioTrackDialog(
                         val track = audioTracks[index]
                         val isSelected = track.isSelected
                         val channelStr = when (track.channels) {
-                            1 -> "Mono"
-                            2 -> "Stereo"
+                            1 -> tr(R.string.mono, "Mono")
+                            2 -> tr(R.string.stereo, "Stereo")
                             6 -> "5.1 surround"
                             8 -> "7.1 surround"
                             else -> if (track.channels > 0) "${track.channels} ch" else null
@@ -365,7 +367,7 @@ fun AudioTrackDialog(
                             runCatching { java.util.Locale.forLanguageTag(code).getDisplayLanguage(java.util.Locale.ENGLISH) }.getOrNull()
                                 ?.takeIf { it.isNotBlank() && !it.equals(code, true) } ?: code.uppercase()
                         }
-                        val title = track.label?.takeIf { it.isNotBlank() } ?: langName ?: "Track ${index + 1}"
+                        val title = track.label?.takeIf { it.isNotBlank() } ?: langName ?: tr(R.string.track_2, "Track %1\$s", index + 1)
                         val pick = { if (track.supported) { onSelectTrack(track.groupIndex, track.trackIndex); onDismiss() } }
                         Surface(
                             shape = yuRound(14),
@@ -375,7 +377,7 @@ fun AudioTrackDialog(
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)
                                 .clip(yuRound(14))
-                                .clickable(enabled = track.supported, onClickLabel = "Play $title") { pick() }
+                                .clickable(enabled = track.supported, onClickLabel = tr(R.string.play_3, "Play %1\$s", title)) { pick() }
                                 .testTag("audio_track_item_$index")
                         ) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -426,6 +428,8 @@ fun SubtitleOptionsDialog(
     subtitleDelayMs: Long,
     onPickExternalFile: () -> Unit,
     onSearchOnline: () -> Unit = {},
+    /** R28 item 6: opens the subtitle translation for this video (null: not offered). */
+    onTranslate: (() -> Unit)? = null,
     onSelectInternalTrack: (groupIndex: Int, trackIndex: Int) -> Unit,
     onDisableSubtitles: () -> Unit,
     onAdjustDelay: (Long) -> Unit,
@@ -503,6 +507,20 @@ fun SubtitleOptionsDialog(
                         Icon(imageVector = Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(text = stringResource(R.string.search_subtitles_online), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    if (onTranslate != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = onTranslate,
+                            shape = yuRound(10),
+                            border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.6f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = SpotifyGreen),
+                            modifier = Modifier.fillMaxWidth().testTag("translate_subtitle_btn"),
+                        ) {
+                            Icon(imageVector = Icons.Default.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(text = stringResource(R.string.st_title), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
                     }
 
                     if (externalSubtitleName != null) {
@@ -617,7 +635,7 @@ fun SubtitleOptionsDialog(
                 trackGroupItems("subtitle_track", subtitleTracks.map { it.language }, if (isSubtitlesDisabled) -1 else subtitleTracks.indexOfFirst { it.isSelected }, subToggled, subPages) { index ->
                     val track = subtitleTracks[index]
                     val isSelected = !isSubtitlesDisabled && track.isSelected
-                    val label = track.label?.takeIf { it.isNotBlank() } ?: TrackGroups.languageName(track.language) ?: "Subtitle track ${index + 1}"
+                    val label = track.label?.takeIf { it.isNotBlank() } ?: TrackGroups.languageName(track.language) ?: tr(R.string.subtitle_track, "Subtitle track %1\$s", index + 1)
 
                     Surface(
                         shape = yuRound(10),
@@ -794,31 +812,31 @@ fun VideoInfoDialog(
                 rows.forEach { (label, value) -> InfoRow(label = label, value = value) }
 
                 videoFormat?.let { vf ->
-                    InfoRow(label = "Video codec", value = vf.sampleMimeType ?: "Hardware H.264/HEVC")
+                    InfoRow(label = tr(R.string.video_codec, "Video codec"), value = vf.sampleMimeType ?: tr(R.string.hardware_h_264_hevc, "Hardware H.264/HEVC"))
                     if (vf.frameRate > 0) {
-                        InfoRow(label = "Frame rate", value = "%.2f fps".format(vf.frameRate))
+                        InfoRow(label = tr(R.string.frame_rate, "Frame rate"), value = "%.2f fps".format(vf.frameRate))
                     }
                     if (vf.bitrate > 0) {
-                        InfoRow(label = "Bitrate", value = "${vf.bitrate / 1000} kbps")
+                        InfoRow(label = tr(R.string.bitrate, "Bitrate"), value = "${vf.bitrate / 1000} kbps")
                     }
                 }
 
                 audioFormat?.let { af ->
-                    InfoRow(label = "Audio codec", value = af.sampleMimeType ?: "AAC / PCM")
+                    InfoRow(label = tr(R.string.audio_codec, "Audio codec"), value = af.sampleMimeType ?: tr(R.string.aac_pcm, "AAC / PCM"))
                     if (af.channelCount > 0) {
                         val ch = when (af.channelCount) {
-                            1 -> "Mono"
-                            2 -> "Stereo (2.0)"
-                            6 -> "5.1 Surround"
+                            1 -> tr(R.string.mono, "Mono")
+                            2 -> tr(R.string.stereo_2_0, "Stereo (2.0)")
+                            6 -> tr(R.string.t_5_1_surround, "5.1 Surround")
                             else -> "${af.channelCount} channels"
                         }
-                        InfoRow(label = "Channels", value = ch)
+                        InfoRow(label = tr(R.string.channels_2, "Channels"), value = ch)
                     }
                 }
 
-                if (video.folderName.isNotBlank()) InfoRow(label = "Folder", value = video.folderName)
+                if (video.folderName.isNotBlank()) InfoRow(label = tr(R.string.folder, "Folder"), value = video.folderName)
                 if (video.folderPath.isNotBlank()) {
-                    InfoRow(label = "Path", value = video.folderPath)
+                    InfoRow(label = tr(R.string.path, "Path"), value = video.folderPath)
                 }
                 healthNow?.let { h -> StreamHealthSection(h, dnsSource) }
             }
@@ -848,7 +866,7 @@ internal fun videoDetailRows(
     audioFormat: Format? = null,
 ): List<Pair<String, String>> {
     val facts = dev.asfakul.yumeiro.player.PlaybackFacts.of(snap)
-    val notProvided = if (facts.pending) "Reading…" else "Not provided by the source"
+    val notProvided = if (facts.pending) tr(R.string.reading_2, "Reading…") else tr(R.string.not_provided_by_the_source, "Not provided by the source")
     val w = video.width.takeIf { it > 0 } ?: snap.width.takeIf { it > 0 } ?: videoFormat?.width?.takeIf { it > 0 } ?: 0
     val h = video.height.takeIf { it > 0 } ?: snap.height.takeIf { it > 0 } ?: videoFormat?.height?.takeIf { it > 0 } ?: 0
     val resolution = when {
@@ -857,14 +875,14 @@ internal fun videoDetailRows(
         else -> notProvided
     }
     val duration = when {
-        snap.live -> "Live"
+        snap.live -> tr(R.string.sports_live, "Live")
         video.durationMs > 0 -> formatDuration(video.durationMs)
         snap.durationMs > 0 -> formatDuration(snap.durationMs)
         else -> notProvided
     }
     val size = when {
         video.sizeBytes > 0 -> formatFileSize(video.sizeBytes)
-        snap.live -> "Live stream"
+        snap.live -> tr(R.string.live_stream, "Live stream")
         facts.size != null -> if (facts.sizeEstimated) "${facts.size} (estimated from bitrate)" else facts.size
         else -> notProvided
     }
@@ -873,13 +891,13 @@ internal fun videoDetailRows(
         audioLabel = audioFormat.label,
         audioChannels = audioFormat.channelCount.coerceAtLeast(0),
     ) else snap
-    val audio = dev.asfakul.yumeiro.player.PlaybackFacts.audioName(audioSnap) ?: if (facts.pending) "Reading…" else "Language not tagged in the stream"
+    val audio = dev.asfakul.yumeiro.player.PlaybackFacts.audioName(audioSnap) ?: if (facts.pending) tr(R.string.reading_2, "Reading…") else tr(R.string.language_not_tagged_in_the_stream, "Language not tagged in the stream")
     return listOf(
-        "Title" to video.title,
-        "Resolution" to resolution,
-        "Duration" to duration,
-        "File size" to size,
-        "Audio" to audio,
+        tr(R.string.title, "Title") to video.title,
+        tr(R.string.resolution, "Resolution") to resolution,
+        tr(R.string.duration, "Duration") to duration,
+        tr(R.string.file_size, "File size") to size,
+        tr(R.string.audio, "Audio") to audio,
     )
 }
 
@@ -913,7 +931,7 @@ fun PlaybackErrorOverlay(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     onNextVideo: (() -> Unit)? = null,
-    title: String = "Can't play this video",
+    title: String = tr(R.string.cant_play_this_video, "Can't play this video"),
     /** Full explanation; when null the generic decoder text is shown with [errorMessage] appended. */
     detail: String? = null,
     actionLabel: String? = null,
@@ -971,7 +989,7 @@ fun PlaybackErrorOverlay(
                 }
                 val parsed = remember(detail, errorMessage, title) {
                     dev.asfakul.yumeiro.ui.components.ErrorHelp.parse(
-                        detail ?: errorMessage.ifBlank { "This phone's decoders couldn't play this file, or the file is damaged." }
+                        detail ?: errorMessage.ifBlank { tr(R.string.this_phones_decoders_couldnt_play_this, "This phone's decoders couldn't play this file, or the file is damaged.") }
                     ).let { if (it.tips.isEmpty()) it.copy(tips = dev.asfakul.yumeiro.ui.components.ErrorHelp.suggestionsFor("$title $errorMessage")) else it }
                 }
                 Column(
@@ -1062,16 +1080,16 @@ fun PlaybackErrorOverlay(
 private fun StreamHealthSection(h: dev.asfakul.yumeiro.player.PlaybackHealth, dnsSource: ((String) -> String?)?) {
     Spacer(modifier = Modifier.height(4.dp))
     Text(stringResource(R.string.stream_health), style = MaterialTheme.typography.titleSmall, color = SpotifyGreen, fontWeight = FontWeight.Bold)
-    if (h.height > 0) InfoRow(label = "Playing", value = "${h.width} × ${h.height}" + if (h.videoBitrate > 0) " · ${h.videoBitrate / 1000} kbps" else "")
-    InfoRow(label = "Bandwidth", value = if (h.bandwidthBps > 0) "%.1f Mbps (estimated)".format(h.bandwidthBps / 1_000_000.0) else "Measuring…")
-    InfoRow(label = "Buffer", value = "%.1f s ahead".format(h.bufferedMs / 1000.0))
-    h.liveOffsetMs?.let { InfoRow(label = "Live latency", value = "%.1f s behind live".format(it / 1000.0)) }
-    InfoRow(label = "Rebuffers", value = h.rebuffers.toString())
-    InfoRow(label = "Dropped frames", value = h.droppedFrames.toString())
-    if (h.qualitySwitches > 0) InfoRow(label = "Quality changes", value = h.qualitySwitches.toString())
-    if (h.loadErrors > 0) InfoRow(label = "Load retries", value = h.loadErrors.toString())
+    if (h.height > 0) InfoRow(label = tr(R.string.playing, "Playing"), value = "${h.width} × ${h.height}" + if (h.videoBitrate > 0) " · ${h.videoBitrate / 1000} kbps" else "")
+    InfoRow(label = tr(R.string.bandwidth, "Bandwidth"), value = if (h.bandwidthBps > 0) "%.1f Mbps (estimated)".format(h.bandwidthBps / 1_000_000.0) else tr(R.string.measuring, "Measuring…"))
+    InfoRow(label = tr(R.string.buffer, "Buffer"), value = "%.1f s ahead".format(h.bufferedMs / 1000.0))
+    h.liveOffsetMs?.let { InfoRow(label = tr(R.string.live_latency, "Live latency"), value = "%.1f s behind live".format(it / 1000.0)) }
+    InfoRow(label = tr(R.string.rebuffers, "Rebuffers"), value = h.rebuffers.toString())
+    InfoRow(label = tr(R.string.dropped_frames, "Dropped frames"), value = h.droppedFrames.toString())
+    if (h.qualitySwitches > 0) InfoRow(label = tr(R.string.quality_changes, "Quality changes"), value = h.qualitySwitches.toString())
+    if (h.loadErrors > 0) InfoRow(label = tr(R.string.load_retries, "Load retries"), value = h.loadErrors.toString())
     h.host?.let { host ->
-        InfoRow(label = "Server", value = host)
+        InfoRow(label = tr(R.string.server, "Server"), value = host)
         dnsSource?.invoke(host)?.let { InfoRow(label = "DNS", value = it) }
     }
 }
@@ -1104,7 +1122,7 @@ fun QualityDialog(
         text = {
             LazyColumn {
                 if (autoLabel != null) item {
-                    QualityRow(autoLabel, "Adapts to your connection", selected == null) { onSelect(null); onDismiss() }
+                    QualityRow(autoLabel, tr(R.string.adapts_to_your_connection, "Adapts to your connection"), selected == null) { onSelect(null); onDismiss() }
                 }
                 itemsIndexed(options) { _, o ->
                     val sub = o.note ?: if (o.bitrate > 0) "${o.bitrate / 1000} kbps" else null
@@ -1150,11 +1168,11 @@ fun qualityOptions(tracks: androidx.media3.common.Tracks): List<QualityOption> {
             val f = g.getTrackFormat(ti)
             val hgt = minOf(f.height, f.width).takeIf { f.width > 0 && f.height > 0 } ?: f.height
             val label = when {
-                hgt <= 0 -> if (f.bitrate > 0) "${f.bitrate / 1000} kbps" else "Track ${ti + 1}"
+                hgt <= 0 -> if (f.bitrate > 0) tr(R.string.kbps, "%1\$s kbps", f.bitrate / 1000) else tr(R.string.track_2, "Track %1\$s", ti + 1)
                 f.frameRate >= 49f -> "${hgt}p${f.frameRate.toInt()}"
                 else -> "${hgt}p"
             }
-            val note = if (supported) null else "Not playable on this device (no ${codecLabel(f.sampleMimeType ?: f.codecs)} decoder)"
+            val note = if (supported) null else tr(R.string.not_playable_on_this_device_no, "Not playable on this device (no %1\$s decoder)", codecLabel(f.sampleMimeType ?: f.codecs))
             all += QualityOption(label, gi, ti, hgt, f.bitrate, note = note, playable = supported)
         }
     }
@@ -1172,7 +1190,7 @@ internal fun codecLabel(mime: String?): String {
         m.startsWith("av01") || m == "av1" -> "AV1"
         m.startsWith("x-vnd.on2.vp9") || m.startsWith("vp9") || m.startsWith("vp09") -> "VP9"
         m.startsWith("avc") -> "H.264"
-        m.startsWith("dolby-vision") -> "Dolby Vision"
+        m.startsWith("dolby-vision") -> tr(R.string.dolby_vision, "Dolby Vision")
         else -> m.uppercase()
     }
 }

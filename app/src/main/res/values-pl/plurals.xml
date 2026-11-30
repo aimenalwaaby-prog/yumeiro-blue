@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Polish (pl). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d źródło</item>
+        <item quantity="few">%d źródła</item>
+        <item quantity="many">%d źródeł</item>
+        <item quantity="other">%d źródła</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d tytuł</item>
+        <item quantity="few">%d tytuły</item>
+        <item quantity="many">%d tytułów</item>
+        <item quantity="other">%d tytułu</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">Znaleziono %d źródło</item>
+        <item quantity="few">Znaleziono %d źródła</item>
+        <item quantity="many">Znaleziono %d źródeł</item>
+        <item quantity="other">Znaleziono %d źródła</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">Zainstalowano %1$d rozszerzenie</item>
+        <item quantity="few">Zainstalowano %1$d rozszerzenia</item>
+        <item quantity="many">Zainstalowano %1$d rozszerzeń</item>
+        <item quantity="other">Zainstalowano %1$d rozszerzeń</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">Wczytywanie %1$d kolejnego rozszerzenia…</item>
+        <item quantity="few">Wczytywanie %1$d kolejnych rozszerzeń…</item>
+        <item quantity="many">Wczytywanie %1$d kolejnych rozszerzeń…</item>
+        <item quantity="other">Wczytywanie %1$d kolejnych rozszerzeń…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">Odtwarzanie: %1$s · %2$d źródło</item>
+        <item quantity="few">Odtwarzanie: %1$s · %2$d źródła</item>
+        <item quantity="many">Odtwarzanie: %1$s · %2$d źródeł</item>
+        <item quantity="other">Odtwarzanie: %1$s · %2$d źródeł</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">Ten link to lista odtwarzania IPTV z %1$d kanałem, a nie pojedynczy strumień. Kanały są teraz na liście Wideo → Telewizja na żywo w sekcji Otwarto — wybierz jeden z nich.</item>
+        <item quantity="few">Ten link to lista odtwarzania IPTV z %1$d kanałami, a nie pojedynczy strumień. Kanały są teraz na liście Wideo → Telewizja na żywo w sekcji Otwarto — wybierz jeden z nich.</item>
+        <item quantity="many">Ten link to lista odtwarzania IPTV z %1$d kanałami, a nie pojedynczy strumień. Kanały są teraz na liście Wideo → Telewizja na żywo w sekcji Otwarto — wybierz jeden z nich.</item>
+        <item quantity="other">Ten link to lista odtwarzania IPTV z %1$d kanałami, a nie pojedynczy strumień. Kanały są teraz na liście Wideo → Telewizja na żywo w sekcji Otwarto — wybierz jeden z nich.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">Zaktualizowano %1$d listę odtwarzania</item>
+        <item quantity="few">Zaktualizowano %1$d listy odtwarzania</item>
+        <item quantity="many">Zaktualizowano %1$d list odtwarzania</item>
+        <item quantity="other">Zaktualizowano %1$d list odtwarzania</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">Twoje %1$d domyślne rozszerzenie, połączone w jeden kanał</item>
+        <item quantity="few">Twoje %1$d domyślne rozszerzenia, połączone w jeden kanał</item>
+        <item quantity="many">Twoich %1$d domyślnych rozszerzeń, połączonych w jeden kanał</item>
+        <item quantity="other">Twoich %1$d domyślnych rozszerzeń, połączonych w jeden kanał</item>
+    </plurals>
+</resources>

@@ -5,12 +5,16 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.Suggestion.Kind as SuggestionKind
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +22,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -67,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.online.ExtensionManager
 import dev.asfakul.yumeiro.online.OnlineItem
+import dev.asfakul.yumeiro.online.search.SearchFilters
 import kotlinx.coroutines.flow.collectLatest
 import dev.asfakul.yumeiro.online.OnlineRepository
 import dev.asfakul.yumeiro.ui.components.StateMessage
@@ -104,6 +111,11 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
     val engine by ExtensionManager.state.collectAsState()
     LaunchedEffect(Unit) { ExtensionManager.start(context) }
     LaunchedEffect(Unit) { SearchView.load(context) }
+    // R28 item 42: advanced filters (per profile); the native lane reads NativeFilters.current while searching.
+    LaunchedEffect(Unit) { SearchFilterStore.load(context) }
+    val sf = SearchFilterStore.current
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    val nativeKey = remember(sf) { dev.asfakul.yumeiro.online.search.NativeFilters.key(sf) }
     // 18+ off: adult-only extensions that are still installed (18+ was on earlier) are not searched,
     // and NSFW-typed items from mixed sources are dropped. With 18+ on (private or not) search finds them.
     val adultOn by dev.asfakul.yumeiro.online.OnlineSettings.adult.collectAsState()
@@ -111,7 +123,9 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
     // every installed extension to load (engine.ready).
     val providers = remember(engine.generation, engine.usable, adultOn) {
         if (!engine.usable) emptyList()
-        else ExtensionManager.providers().filter { adultOn || !dev.asfakul.yumeiro.online.AdultContent.isAdultApi(it.name) }
+        // R28 item 39: stream-only scrapers are one source each in Yumix, but they look titles up the same way: one per family is asked.
+        else dev.asfakul.yumeiro.sources.lookup.StreamLookup.oneLookupPerFamily(
+            ExtensionManager.providers().filter { adultOn || !dev.asfakul.yumeiro.online.AdultContent.isAdultApi(it.name) })
     }
 
     // F-08: a search started from Upcoming arrives with its title already typed and submitted.
@@ -172,8 +186,8 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
     // SPEED-4: the search is keyed on the words only. Extensions that finish loading during a search join it
     // (SearchJoin.plan); before, every newly loaded extension cancelled the whole search and started it again.
     val latestProviders = androidx.compose.runtime.rememberUpdatedState(providers)
-    LaunchedEffect(submitted, attempt, providerNames.isEmpty()) {
-        val key = "$submitted|" + providerNames.joinToString(",")
+    LaunchedEffect(submitted, attempt, providerNames.isEmpty(), nativeKey) {
+        val key = "$submitted|$nativeKey|" + providerNames.joinToString(",")
         // Retry always asks again; otherwise a finished search for the same words is reused.
         if (attempt == 0 && submitted.isNotBlank() && OnlineSearchMemory.key == key && OnlineSearchMemory.results.values.none { it is ProviderResult.Searching }) {
             if (results.isEmpty()) results.putAll(OnlineSearchMemory.results)
@@ -198,7 +212,7 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
                         results[u.api] = if (u.error != null) ProviderResult.Failed(u.error)
                             else ProviderResult.Done(if (adultOn) u.items else u.items.filterNot { dev.asfakul.yumeiro.online.AdultContent.isAdultType(it.type) })
                         if (results.values.none { it is ProviderResult.Searching }) {
-                            OnlineSearchMemory.key = "$q|" + results.keys.sorted().joinToString(",")
+                            OnlineSearchMemory.key = "$q|$nativeKey|" + results.keys.sorted().joinToString(",")
                             OnlineSearchMemory.results = results.toMap()
                         }
                     }
@@ -222,8 +236,12 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
 
     Column(Modifier.fillMaxSize().imePadding().testTag("online_search_screen")) {
         SubPageHeader(
-            title = "Search online", onBack = onBack, subtitle = if (providers.isEmpty()) null else "${providers.size} source${if (providers.size == 1) "" else "s"}",
+            title = tr(R.string.search_online, "Search online"), onBack = onBack, subtitle = if (providers.isEmpty()) null else "${providers.size} source${if (providers.size == 1) "" else "s"}",
             actions = {
+                TextButton(onClick = { filtersOpen = true }, modifier = Modifier.testTag("online_search_filters")) {
+                    Text(if (sf.count > 0) stringResource(R.string.sf_filters_n, sf.count) else stringResource(R.string.filters),
+                        color = SpotifyGreen, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                }
                 TextButton(onClick = { blackSource = true }, modifier = Modifier.testTag("online_search_blacksource")) {
                     Text(stringResource(R.string.bs_open), color = SpotifyGreen, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
@@ -249,6 +267,11 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
             SearchLinkCard(busy = linkBusy, error = linkError, onPlay = { playLink(link) })
             return@Column
         }
+        if (filtersOpen) SearchFiltersSheet(sf, providers.map { it.name }.sorted(), onDismiss = { filtersOpen = false },
+            onApply = { SearchFilterStore.set(context, it); filtersOpen = false })
+        ActiveFiltersBar(sf, onOpen = { filtersOpen = true }, onClear = { SearchFilterStore.set(context, SearchFilters(showUnknown = sf.showUnknown)) })
+        val catalogue = rememberCatalogue(submitted, sf)
+        val searchWords: (String) -> Unit = { w -> text = w; submitted = w; typing = false }
 
         val searching = results.values.count { it is ProviderResult.Searching }
         // SEARCH-CAP-1 (A0): how each source is searched (its own search, a title lookup, or its catalog here).
@@ -258,16 +281,23 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
         // FE-S2 (docs/FEED-ENGINE-2.1.md FE-6): the ranking (Unicode normalize + regex per title, every result of every
         // extension) ran in composition on the main thread, again on each extension's answer. It now runs on
         // Dispatchers.Default; a newer answer replaces an older ranking (collectLatest).
-        val ranked by androidx.compose.runtime.produceState(0 to emptyList<OnlineItem>(), submitted, order) {
+        val ranked by androidx.compose.runtime.produceState(0 to SearchFilters.Applied(emptyList(), 0, 0), submitted, order, sf) {
             androidx.compose.runtime.snapshotFlow {
                 results.entries.mapNotNull { (n, r) -> (r as? ProviderResult.Done)?.let { n to it.items } }.toMap()
             }.collectLatest { done ->
                 value = done.size to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    dev.asfakul.yumeiro.online.SearchRanker.rank(submitted, done, order).map { it.item }
+                    // R28 item 42: the extension lane, filtered and sorted after the match ranking.
+                    sf.applyTo(dev.asfakul.yumeiro.online.SearchRanker.rank(submitted, done, order).map { it.item }, dev.asfakul.yumeiro.online.search.SearchMeta::of)
                 }
             }
         }
-        val all = ranked.second
+        val applied = ranked.second
+        val all = applied.items
+        val shownResults: Map<String, ProviderResult> = if (!sf.active) results else {
+            val keep = all.groupBy { it.api }
+            results.mapValues { (n, r) -> if (r is ProviderResult.Done) ProviderResult.Done(keep[n].orEmpty()) else r }
+                .filterKeys { sf.extensions.isEmpty() || it in sf.extensions }
+        }
         // Answers that arrived but are not ranked yet: never say "No results" in that gap.
         val rankingBehind = ranked.first != results.values.count { it is ProviderResult.Done }
         // Typeahead: recent searches, My List, watched titles, titles seen while browsing and the live results.
@@ -280,8 +310,8 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
                 fun S(t: String, k: SuggestionKind, d: String?) = dev.asfakul.yumeiro.ui.components.Suggestion(t, k, d)
                 val c = buildList {
                     historyNow.forEach { add(S(it, SuggestionKind.RECENT, null)) }
-                    bookmarks.forEach { add(S(it.name, SuggestionKind.TITLE, (if (it.listed) "My List" else "Favorites") + " · ${it.api}")) }
-                    watched.forEach { add(S(it.name, SuggestionKind.TITLE, "Watched · ${it.api}")) }
+                    bookmarks.forEach { add(S(it.name, SuggestionKind.TITLE, (if (it.listed) tr(R.string.my_list, "My List") else tr(R.string.favorites, "Favorites")) + " · ${it.api}")) }
+                    watched.forEach { add(S(it.name, SuggestionKind.TITLE, tr(R.string.watched_2, "Watched · %1\$s", it.api))) }
                     liveTitles.forEach { add(S(it.name, SuggestionKind.TITLE, it.api)) }
                     OnlineRepository.previews.values.take(300).forEach { add(S(it.name, SuggestionKind.TITLE, it.api)) }
                 }
@@ -299,14 +329,29 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
         when {
             !engine.ready -> PosterGridSkeleton(rows = 3)
             providers.isEmpty() -> StateMessage(
-                Icons.Default.Extension, "No sources to search", "Install or turn on an extension first.",
-                primary = "Extensions" to onOpenExtensions, testTag = "online_search_no_sources",
+                Icons.Default.Extension, tr(R.string.no_sources_to_search, "No sources to search"), tr(R.string.install_or_turn_on_an_extension, "Install or turn on an extension first."),
+                primary = tr(R.string.extensions, "Extensions") to onOpenExtensions, testTag = "online_search_no_sources",
             )
+            submitted.isBlank() && sf.active -> CatalogueBrowse(catalogue, onOpenTitle, searchWords) { filtersOpen = true }
             submitted.isBlank() -> RecentSearches(history, onClear = { SearchHistory.clear(context); history.clear() }) { h -> text = h; submitted = h }
-            else -> SearchResultsBody(
-                results = results, all = all, rankingBehind = rankingBehind, filter = filter, onFilter = { filter = it },
-                searching = searching, ways = ways, submitted = submitted, onRetry = { attempt++ }, onOpenTitle = onOpenTitle,
-            )
+            else -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                // On a short screen (a TV, a phone on its side) the catalogue row and the hidden-results note used
+                // to take the whole height, leaving the source results no room at all. There the catalogue row
+                // starts folded (one header line, opens on tap/OK) with smaller posters, and the block takes at
+                // most 40 % of the height, scrolling on its own; the results keep the rest.
+                val short = maxHeight < 600.dp
+                val topCap = maxHeight * 0.4f
+                Column(Modifier.fillMaxSize()) {
+                    Column(if (short) Modifier.fillMaxWidth().heightIn(max = topCap).verticalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) {
+                        CatalogueRow(catalogue, onOpenTitle, searchWords, posterWidth = if (short) 84.dp else 116.dp, collapsible = short)
+                        if (sf.narrows) UnknownNote(applied.unknown, sf.showUnknown) { SearchFilterStore.set(context, sf.copy(showUnknown = !sf.showUnknown)) }
+                    }
+                    SearchResultsBody(
+                    results = shownResults, all = all, rankingBehind = rankingBehind, filter = filter, onFilter = { filter = it },
+                    searching = searching, ways = ways, submitted = submitted, onRetry = { attempt++ }, onOpenTitle = onOpenTitle,
+                    )
+                }
+            }
         }
     }
 }
@@ -394,7 +439,7 @@ private fun SearchResultsBody(
 ) {
     val names = results.keys.sorted()
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { OnlineChip("All (${all.size})", filter == null, { onFilter(null) }) }
+        item { OnlineChip(tr(R.string.all_3, "All (%1\$s)", all.size), filter == null, { onFilter(null) }) }
         items(names, key = { it }) { n ->
             val label = when (val r = results[n]) {
                 ProviderResult.Searching -> "$n …"
@@ -420,21 +465,25 @@ private fun SearchResultsBody(
     when {
         shown.isEmpty() && (rankingBehind || searching > 0 && (filter == null || results[filter] is ProviderResult.Searching)) ->
             Column(Modifier.fillMaxWidth()) {
-                if (searching > 0) Text("Searching $searching extension${if (searching == 1) "" else "s"}…", color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+                if (searching > 0) Text(if (searching == 1) tr(R.string.l_searching_one_ext, "Searching 1 extension…") else tr(R.string.l_searching_exts, "Searching %1\$d extensions…", searching), color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
                 PosterGridSkeleton(rows = 3)
             }
-        failed != null -> StateMessage(Icons.Default.SearchOff, "$filter couldn't search", failed, tint = WarnColor,
-            primary = "Retry" to onRetry, testTag = "online_search_failed")
-        shown.isEmpty() && filter != null -> StateMessage(Icons.Default.SearchOff, "No results for “$submitted”",
+        failed != null -> StateMessage(Icons.Default.SearchOff, tr(R.string.couldnt_search, "%1\$s couldn't search", filter), failed, tint = WarnColor,
+            primary = tr(R.string.retry, "Retry") to onRetry, testTag = "online_search_failed")
+        shown.isEmpty() && filter != null -> StateMessage(Icons.Default.SearchOff, tr(R.string.no_results_for, "No results for “%1\$s”", submitted),
             dev.asfakul.yumeiro.online.SearchAdapters.emptyReason(way, filter!!, submitted), testTag = "online_search_empty")
-        shown.isEmpty() -> StateMessage(Icons.Default.SearchOff, "No results for “$submitted”", "Try another spelling or a shorter title.", testTag = "online_search_empty")
-        filter == null && names.size > 1 && SearchView.grouped -> {
+        shown.isEmpty() -> StateMessage(Icons.Default.SearchOff, tr(R.string.no_results_for, "No results for “%1\$s”", submitted), tr(R.string.try_another_spelling_or_a_shorter, "Try another spelling or a shorter title."), testTag = "online_search_empty")
+        filter == null && names.size > 1 -> {
+            // R28 item 4: Individual (one row per extension) or Combined (one card per title, every extension that
+            // has it inside). The bar stays put; the body cross-fades so switching never jumps or reloads.
             SearchViewBar()
-            GroupedResults(results, all, onFilter, onRetry, onOpenTitle)
+            androidx.compose.animation.Crossfade(SearchView.grouped, animationSpec = androidx.compose.animation.core.tween(180), label = "search_view") { grouped ->
+                if (grouped) GroupedResults(results, all, onFilter, onRetry, onOpenTitle)
+                else CombinedResults(all, searching, onOpenTitle)
+            }
         }
         else -> {
-            if (filter == null && names.size > 1) SearchViewBar()
-            if (searching > 0) Text("Still searching $searching source${if (searching == 1) "" else "s"}…", color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+            if (searching > 0) Text(if (searching == 1) tr(R.string.l_still_one_source, "Still searching 1 source…") else tr(R.string.l_still_sources, "Still searching %1\$d sources…", searching), color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
             LazyVerticalGrid(
                 columns = GridCells.Fixed(gridColumns()),
                 contentPadding = PaddingValues(16.dp),
@@ -443,7 +492,64 @@ private fun SearchResultsBody(
                 modifier = Modifier.fillMaxSize().testTag("online_search_results"),
             ) {
                 items(shown, key = { it.key }) { item ->
-                    PosterCard(item, onClick = { OnlineRepository.previews[item.key] = item; onOpenTitle(item) }, modifier = Modifier.fillMaxWidth(), showSource = filter == null && names.size > 1)
+                    PosterCard(item, onClick = { OnlineRepository.previews[item.key] = item; onOpenTitle(item) }, modifier = Modifier.fillMaxWidth(), showSource = false)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * R28 item 4: Combined view. Results of every extension merged and de-duplicated ([dev.asfakul.yumeiro.online.TitleDedupe.combine]),
+ * still in match order. A card found by several extensions says how many; tapping it asks which one to open.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun CombinedResults(all: List<OnlineItem>, searching: Int, onOpenTitle: (OnlineItem) -> Unit) {
+    val combined by androidx.compose.runtime.produceState(emptyList<dev.asfakul.yumeiro.online.TitleDedupe.Combined>(), all) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { dev.asfakul.yumeiro.online.TitleDedupe.combine(all) }
+    }
+    var picking by remember { mutableStateOf<dev.asfakul.yumeiro.online.TitleDedupe.Combined?>(null) }
+    fun open(item: OnlineItem) { OnlineRepository.previews[item.key] = item; onOpenTitle(item) }
+    Column(Modifier.fillMaxSize()) {
+        if (searching > 0) Text(if (searching == 1) tr(R.string.l_still_one_source, "Still searching 1 source…") else tr(R.string.l_still_sources, "Still searching %1\$d sources…", searching), color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(gridColumns()),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.fillMaxSize().testTag("online_search_combined"),
+        ) {
+            items(combined, key = { it.key }) { c ->
+                Column(Modifier.testTag("online_search_combined_card")) {
+                    PosterCard(c.lead, onClick = { if (c.also.isEmpty()) open(c.lead) else picking = c }, modifier = Modifier.fillMaxWidth(), showSource = c.also.isEmpty())
+                    if (c.also.isNotEmpty()) Text(
+                        stringResource(R.string.sources, c.all.size), color = SpotifyGreen, fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1,
+                        // The "N sources" line opens the same picker as the poster.
+                        modifier = Modifier.clickable { picking = c }.padding(top = 2.dp).testTag("online_search_combined_count"),
+                    )
+                }
+            }
+        }
+    }
+    picking?.let { c ->
+        val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { picking = null }, containerColor = p.surfaceContainerHigh,
+            dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), modifier = Modifier.testTag("online_search_combined_sheet")) {
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(c.lead.name, style = dev.asfakul.yumeiro.ui.theme.SectionTitleStyle, color = p.textPrimary, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(stringResource(R.string.found_on_extensions_pick_one_to, c.all.size), color = p.textTertiary, fontSize = 12.sp)
+                c.all.forEach { item ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(yuRound(12)).clickable { picking = null; open(item) }.padding(vertical = 12.dp, horizontal = 4.dp).testTag("online_search_combined_pick_${item.api}"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(item.api, color = p.textPrimary, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
+                            val facts = listOfNotNull(item.name.takeIf { it != c.lead.name }, item.type, item.quality).joinToString(" · ")
+                            if (facts.isNotBlank()) Text(facts, color = p.textTertiary, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         }
@@ -476,8 +582,8 @@ internal object SearchView {
 private fun SearchViewBar() {
     val c = androidx.compose.ui.platform.LocalContext.current
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("online_search_view")) {
-        item { OnlineChip("Grouped", SearchView.grouped, { SearchView.grouped = true; SearchView.save(c) }, Modifier.testTag("online_search_mode_grouped")) }
-        item { OnlineChip("Mixed", !SearchView.grouped, { SearchView.grouped = false; SearchView.save(c) }, Modifier.testTag("online_search_mode_mixed")) }
+        item { OnlineChip("Individual", SearchView.grouped, { SearchView.grouped = true; SearchView.save(c) }, Modifier.testTag("online_search_mode_grouped")) }
+        item { OnlineChip("Combined", !SearchView.grouped, { SearchView.grouped = false; SearchView.save(c) }, Modifier.testTag("online_search_mode_mixed")) }
         if (SearchView.grouped) items(dev.asfakul.yumeiro.online.SearchGroups.Sort.entries, key = { it.name }) { s ->
             OnlineChip(s.label, SearchView.sort == s, { SearchView.sort = s; SearchView.save(c) }, Modifier.testTag("online_search_sort_${s.name.lowercase()}"))
         }
@@ -517,14 +623,14 @@ private fun GroupedResults(
             }
         }
         if (plan.searching.isNotEmpty()) item("g_searching") {
-            Text("Still searching: " + plan.searching.joinToString(", "), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_search_group_searching"))
+            Text(tr(R.string.l_still_searching_prefix, "Still searching: ") + plan.searching.joinToString(", "), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_search_group_searching"))
         }
         if (plan.empty.isNotEmpty()) item("g_empty") {
-            Text("Nothing found in: " + plan.empty.joinToString(", "), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_search_group_none"))
+            Text(tr(R.string.l_nothing_found_prefix, "Nothing found in: ") + plan.empty.joinToString(", "), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_search_group_none"))
         }
         if (plan.failed.isNotEmpty()) item("g_failed") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("online_search_group_failed"), verticalAlignment = Alignment.CenterVertically) {
-                Text("Couldn't search: " + plan.failed.joinToString(", "), color = WarnColor, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                Text(tr(R.string.couldnt_search_2, "Couldn't search: ") + plan.failed.joinToString(", "), color = WarnColor, fontSize = 12.sp, modifier = Modifier.weight(1f))
                 TextButton(onClick = onRetry, modifier = Modifier.testTag("online_search_group_retry")) { Text(stringResource(R.string.retry), color = SpotifyGreen) }
             }
         }

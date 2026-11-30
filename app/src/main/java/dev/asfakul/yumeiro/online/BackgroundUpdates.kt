@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import dev.asfakul.yumeiro.stream.PlaylistStore
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +26,8 @@ object BackgroundUpdates {
         val playlistsUpdated: List<String> = emptyList(),
         /** B11: extensions whose automatic update failed [FAIL_STREAK] checks in a row (not a one-off network blip). */
         val stuck: List<String> = emptyList(),
+        /** R28 item 43: Aniyomi, Mihon, script, Mangayomi and novel plugins updated automatically. */
+        val addonsUpdated: List<String> = emptyList(),
     )
 
     private val running = Mutex()
@@ -46,7 +50,9 @@ object BackgroundUpdates {
             val ext = runCatching { ExtensionManager.sync(context) }.getOrDefault(ExtensionManager.SyncResult())
             val lists = runCatching { PlaylistStore.init(context); PlaylistStore.autoUpdateMarket(context) }.getOrNull()
             val stuck = runCatching { trackStreaks(context, ext) }.getOrDefault(emptyList())
-            Outcome(ext, lists?.updated.orEmpty(), stuck)
+            // R28 item 43: every other ecosystem updates automatically too (before, only CloudStream did).
+            val addons = runCatching { dev.asfakul.yumeiro.addons.AddonManager.autoUpdate(context) }.getOrNull()?.first.orEmpty()
+            Outcome(ext, lists?.updated.orEmpty(), stuck, addons)
         } finally { running.unlock() }
     }
 
@@ -90,7 +96,7 @@ object BackgroundUpdates {
         val s = o.stuck
         if (s.isNotEmpty()) add(
             (if (s.size == 1) "${s[0]} couldn't update after $FAIL_STREAK tries" else "${s.size} extensions couldn't update after $FAIL_STREAK tries") +
-                ". Open Extensions to update or reinstall",
+                tr(R.string.open_extensions_to_update_or_reinstall, ". Open Extensions to update or reinstall"),
         )
     }
 
@@ -99,6 +105,8 @@ object BackgroundUpdates {
         val u = o.extensions.updated
         if (u.isNotEmpty()) add(if (u.size == 1) "${u[0]} extension updated" else "${u.size} extensions updated: ${u.joinToString()}")
         if (o.playlistsUpdated.isNotEmpty()) add("Updated ${o.playlistsUpdated.joinToString()}")
+        val a = o.addonsUpdated
+        if (a.isNotEmpty()) add(if (a.size == 1) "${a[0]} updated" else "${a.size} add-ons updated: ${a.joinToString()}")
     }
 
     /** B11: files the quiet notes in the inbox, already read, one entry per check. */

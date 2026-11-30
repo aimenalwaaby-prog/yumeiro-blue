@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
@@ -87,8 +88,8 @@ import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.launch
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
-private enum class MarketTab(val label: String) { DISCOVER("Discover"), REPOS("Repositories"), INSTALLED("Installed") }
-private enum class MarketSort(val label: String) { TOP("Top"), UPDATED("Recently updated"), NAME("A–Z") }
+private enum class MarketTab(val label: String) { DISCOVER(tr(R.string.discover, "Discover")), REPOS(tr(R.string.repositories, "Repositories")), INSTALLED(tr(R.string.installed, "Installed")) }
+private enum class MarketSort(val label: String) { TOP(tr(R.string.reddit_sort_top, "Top")), UPDATED(tr(R.string.recently_updated, "Recently updated")), NAME("A–Z") }
 
 /**
  * Videos → Online → Market. Every extension the market workflow found (curated, CloudStream's
@@ -97,7 +98,7 @@ private enum class MarketSort(val label: String) { TOP("Top"), UPDATED("Recently
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
+fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOpenScriptRepos: () -> Unit = onOpenExtensions) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val engine by ExtensionManager.state.collectAsState()
@@ -121,6 +122,11 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
     var showLanguages by remember { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var showFilters by remember { mutableStateOf(false) }
+    // R28 item 18: the Repos tab gets its own search and type / origin filters.
+    var repoSearch by rememberSaveable { mutableStateOf("") }
+    var repoType by rememberSaveable { mutableStateOf<String?>(null) }
+    var repoOrigin by rememberSaveable { mutableStateOf<String?>(null) }
+    val scripts by dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.state.collectAsState()
 
     suspend fun load(force: Boolean) {
         refreshing = true
@@ -174,7 +180,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
                     OnlineRepository.clearCaches()
                     val err = ExtensionManager.state.value.info(it.key).error
                     if (err != null) AppMessages.error(context, "${it.name} installed but couldn't start: $err")
-                    else AppMessages.show(context, "${it.name} installed", AppMessages.Kind.SUCCESS, "Manage") { onOpenExtensions() }
+                    else AppMessages.show(context, "${it.name} installed", AppMessages.Kind.SUCCESS, tr(R.string.manage, "Manage")) { onOpenExtensions() }
                 }
                 .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined) AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { install(remote) } }
         }
@@ -185,25 +191,31 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
             // R16 Group 2: failures were counted silently ("Updated 3 of 5", always a success toast).
             val o = dev.asfakul.yumeiro.online.ExtensionBulk.runEach(list, { it.name }) { r -> ExtensionManager.install(context, r, dev.asfakul.yumeiro.online.ExtensionReview.Mode.IF_RISKY) }
             OnlineRepository.clearCaches()
-            val msg = dev.asfakul.yumeiro.online.ExtensionBulk.summary("Updated", o)
+            val msg = dev.asfakul.yumeiro.online.ExtensionBulk.summary(tr(R.string.updated_2, "Updated"), o)
             if (o.failed.isEmpty()) AppMessages.success(context, msg) else AppMessages.error(context, msg)
         }
     }
 
     Column(Modifier.fillMaxSize().testTag("market_screen")) {
         SubPageHeader(
-            title = "Extension market", onBack = onBack,
-            subtitle = data?.let { d -> "${safe.count { it.primary }} extensions · ${d.repos.size} repositories" } ?: "Loading…",
+            title = tr(R.string.extension_market, "Extension market"), onBack = onBack,
+            subtitle = data?.let { d -> "${safe.count { it.primary }} extensions · ${d.repos.size} repositories" } ?: tr(R.string.loading_2, "Loading…"),
         ) {
             if (tab != MarketTab.REPOS) {
-                dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), { if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true }, "market_search_toggle", "Search the market")
+                dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), { if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true }, "market_search_toggle", tr(R.string.search_the_market, "Search the market"))
+            } else {
+                dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || repoSearch.isNotEmpty(), { if (searchOpen || repoSearch.isNotEmpty()) { searchOpen = false; repoSearch = "" } else searchOpen = true }, "market_repo_search_toggle", tr(R.string.search_repositories, "Search repositories"))
             }
             if (tab == MarketTab.DISCOVER) dev.asfakul.yumeiro.ui.components.FilterIconButton(activeFilters, { showFilters = true }, "market_filter")
             IconButton(onClick = { showRepoDialog = true }, modifier = Modifier.testTag("market_add_repo")) { Icon(Icons.Default.Add, stringResource(R.string.add_repository), tint = TextPrimary) }
         }
         dev.asfakul.yumeiro.ui.components.HeaderSearchField(
             open = tab != MarketTab.REPOS && (searchOpen || query.isNotEmpty()), query = query, onQuery = { query = it },
-            placeholder = "Name, site, author or repository", tag = "market_search",
+            placeholder = tr(R.string.name_site_author_or_repository, "Name, site, author or repository"), tag = "market_search",
+        )
+        dev.asfakul.yumeiro.ui.components.HeaderSearchField(
+            open = tab == MarketTab.REPOS && (searchOpen || repoSearch.isNotEmpty()), query = repoSearch, onQuery = { repoSearch = it },
+            placeholder = tr(R.string.repository_name_link_or_github, "Repository name, link or GitHub"), tag = "market_repo_search",
         )
         // B2: the tab switch and the applied-filter chips slide away on scroll down, back on scroll up.
         dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(showKey = tab, header = {
@@ -212,8 +224,8 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
             MarketTab.entries.forEach { t ->
                 val sel = t == tab
                 val label = when (t) {
-                    MarketTab.INSTALLED -> "Installed" + if (updates.isNotEmpty()) " · ${updates.size}" else ""
-                    MarketTab.REPOS -> "Repos"
+                    MarketTab.INSTALLED -> tr(R.string.installed, "Installed") + if (updates.isNotEmpty()) " · ${updates.size}" else ""
+                    MarketTab.REPOS -> tr(R.string.repos, "Repos")
                     else -> t.label
                 }
                 Box(
@@ -251,9 +263,9 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
         when {
             data == null && error == null -> Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { repeat(6) { SkeletonRow(trailing = true) } }
             data == null || (data?.items?.isEmpty() == true && error != null && tab != MarketTab.REPOS) -> StateMessage(
-                Icons.Default.CloudOff, "Market unavailable", error ?: "Check your connection and try again.", tint = ErrorColor,
-                primary = "Retry" to { scope.launch { error = null; data = null; load(true) } },
-                secondary = "Add a repository" to { showRepoDialog = true }, testTag = "market_error",
+                Icons.Default.CloudOff, tr(R.string.market_unavailable, "Market unavailable"), error ?: tr(R.string.check_your_connection_and_try_again, "Check your connection and try again."), tint = ErrorColor,
+                primary = tr(R.string.retry, "Retry") to { scope.launch { error = null; data = null; load(true) } },
+                secondary = tr(R.string.add_a_repository, "Add a repository") to { showRepoDialog = true }, testTag = "market_error",
                 modifier = Modifier.padding(top = 32.dp),
             )
             tab == MarketTab.REPOS -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { scope.launch { load(true) } }, modifier = Modifier.fillMaxSize()) {
@@ -261,15 +273,43 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
                     item("repo_note") {
                         Text(stringResource(R.string.found_automatically_from_cloudstreams_community), color = TextTertiary, fontSize = 11.sp, lineHeight = 15.sp)
                     }
-                    items(repos, key = { "r_" + it.url }) { r ->
-                        RepoCard(r) { repoFilter = r.url; category = "All"; language = null; tab = MarketTab.DISCOVER }
+                    // CloudStream repositories from the market plus the script repositories (Vega, Nuvio, SkyStream) the user
+                    // added, each with the type detected from its manifest.
+                    val rows = repos.map { dev.asfakul.yumeiro.online.RepoBrowse.Row(it.url, it.name, "CloudStream", it.origin, it.description, it.github, it.count, it.stars ?: 0) } +
+                        scripts.repos.map { dev.asfakul.yumeiro.online.RepoBrowse.Row(it.url, it.name, it.ecosystem.label, "user") }
+                    val types = dev.asfakul.yumeiro.online.RepoBrowse.types(rows.map { it.type })
+                    val originsHere = rows.map { it.origin }.distinct()
+                    val shown = dev.asfakul.yumeiro.online.RepoBrowse.repos(rows, repoSearch, repoType, repoOrigin)
+                    if (types.size > 1 || originsHere.size > 1) item("repo_filters") {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("market_repo_filters")) {
+                            if (types.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                item { OnlineChip("All types", repoType == null, { repoType = null }, Modifier.testTag("market_repo_type_all")) }
+                                items(types) { t -> OnlineChip(t, repoType == t, { repoType = if (repoType == t) null else t }, Modifier.testTag("market_repo_type_" + t.lowercase())) }
+                            }
+                            if (originsHere.size > 1) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                item { OnlineChip("Anyone", repoOrigin == null, { repoOrigin = null }, Modifier.testTag("market_repo_origin_all")) }
+                                items(originsHere) { o ->
+                                    val label = if (o == "user") tr(R.string.added_by_you, "Added by you") else dev.asfakul.yumeiro.online.MarketFacets.originLabel(o)
+                                    OnlineChip(label, repoOrigin == o, { repoOrigin = if (repoOrigin == o) null else o }, Modifier.testTag("market_repo_origin_$o"))
+                                }
+                            }
+                        }
+                    }
+                    if (shown.isEmpty()) item("repo_none") {
+                        Text(if (repoSearch.isNotBlank()) tr(R.string.no_repository_matches, "No repository matches \"%1\$s\".", repoSearch) else tr(R.string.no_repository_of_this_kind_yet, "No repository of this kind yet."),
+                            color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(vertical = 12.dp).testTag("market_repo_none"))
+                    }
+                    items(shown, key = { "r_" + it.type + it.url }) { row ->
+                        val r = repos.firstOrNull { it.url == row.url && row.type == "CloudStream" }
+                        if (r != null) RepoCard(r) { repoFilter = r.url; category = "All"; language = null; tab = MarketTab.DISCOVER }
+                        else ScriptRepoCard(row) { onOpenScriptRepos() }
                     }
                 }
             }
             else -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { scope.launch { load(true) } }, modifier = Modifier.fillMaxSize()) {
                 if (visible.isEmpty() && !(tab == MarketTab.DISCOVER && category == "Short drama")) StateMessage(
-                    Icons.Default.SearchOff, "Nothing here",
-                    when { query.isNotBlank() -> "No extension matches \"$query\"."; tab == MarketTab.INSTALLED -> "You haven't installed any extension yet."; else -> "No extensions in this list yet." },
+                    Icons.Default.SearchOff, tr(R.string.nx_all_none_title, "Nothing here"),
+                    when { query.isNotBlank() -> tr(R.string.no_extension_matches, "No extension matches \"%1\$s\".", query); tab == MarketTab.INSTALLED -> tr(R.string.you_havent_installed_any_extension_yet, "You haven't installed any extension yet."); else -> tr(R.string.no_extensions_in_this_list_yet, "No extensions in this list yet.") },
                     tint = TextSecondary, testTag = "market_empty", modifier = Modifier.padding(top = 32.dp),
                 )
                 else LazyColumn(Modifier.fillMaxSize().testTag("market_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("market_list"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -321,19 +361,19 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
         onReset = if (activeFilters > 0) ({ category = "All"; language = null; sort = MarketSort.TOP; repoFilter = null; originFilter = null; repoQuery = "" }) else null,
         resultCount = visible.size, tag = "market_filter_sheet",
     ) {
-        dev.asfakul.yumeiro.ui.components.FilterGroup("Sort by") {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.sort_by, "Sort by")) {
             MarketSort.entries.forEach { s2 -> OnlineChip(s2.label, s2 == sort, { sort = s2 }, Modifier.testTag("market_sort_${s2.name.lowercase()}")) }
         }
-        dev.asfakul.yumeiro.ui.components.FilterGroup("Category") {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.category, "Category")) {
             categories.forEach { c -> OnlineChip(c, c == category, { category = c }, Modifier.testTag("market_cat_$c")) }
         }
-        if (languages.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup("Language") {
+        if (languages.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.l10n_language, "Language")) {
             OnlineChip("Any", language == null, { language = null }, Modifier.testTag("market_language"))
             languages.take(if (showLanguages) 60 else 11).forEach { l -> OnlineChip(languageName(l), l == language, { language = l }, Modifier.testTag("market_lang_$l")) }
             if (!showLanguages && languages.size > 11) OnlineChip("+${languages.size - 11} more", false, { showLanguages = true }, Modifier.testTag("market_lang_more"))
         }
         // MKT-FILTER-1 (owner list 9): Source and Repository come from the loaded listing, with counts.
-        if (origins.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup("Source") {
+        if (origins.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.source, "Source")) {
             OnlineChip("Any", originFilter == null, { originFilter = null }, Modifier.testTag("market_source_any"))
             origins.forEach { o ->
                 OnlineChip("${o.label} · ${o.count}", o.key == originFilter, {
@@ -343,7 +383,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
                 }, Modifier.testTag("market_source_${o.key}"))
             }
         }
-        if (repoFacets.size > 1 || repoFilter != null) dev.asfakul.yumeiro.ui.components.FilterGroup("Repository") {
+        if (repoFacets.size > 1 || repoFilter != null) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.repository, "Repository")) {
             val many = repoFacets.size > REPO_CHIPS
             val shown = if (repoQuery.isNotBlank()) dev.asfakul.yumeiro.online.MarketFacets.search(repoFacets, repoQuery) else if (showRepos || !many) repoFacets else repoFacets.take(REPO_CHIPS)
             OnlineChip("Any", repoFilter == null, { repoFilter = null }, Modifier.testTag("market_repo_any"))
@@ -357,7 +397,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
             if (many && !showRepos && repoQuery.isBlank()) OnlineChip("+${repoFacets.size - REPO_CHIPS} more", false, { showRepos = true }, Modifier.testTag("market_repo_more"))
         }
         if (repoFacets.size > REPO_CHIPS) dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
-            repoQuery, { repoQuery = it }, "Search ${repoFacets.size} repositories", "market_repo_search",
+            repoQuery, { repoQuery = it }, tr(R.string.search_repositories_2, "Search %1\$s repositories", repoFacets.size), "market_repo_search",
             Modifier.fillMaxWidth().padding(top = 4.dp),
         )
     }
@@ -369,8 +409,8 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
         )
     }
     if (showRepoDialog) InputDialog(
-        title = "Add repository", label = "Repository link", hint = "https://…/repo.json or a GitHub repo",
-        confirm = "Add", onDismiss = { showRepoDialog = false },
+        title = tr(R.string.add_repository, "Add repository"), label = tr(R.string.repository_link, "Repository link"), hint = "https://…/repo.json or a GitHub repo",
+        confirm = tr(R.string.add, "Add"), onDismiss = { showRepoDialog = false },
     ) { text, done ->
         scope.launch {
             // OWN-4: a Vega, SkyStream, Stremio, Aniyomi/Mihon or single-extension link works here too.
@@ -378,9 +418,9 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit) {
                 .onSuccess { (repo, other) ->
                     done(null); showRepoDialog = false
                     if (repo != null) {
-                        AppMessages.success(context, "Added ${repo.name}")
+                        AppMessages.success(context, tr(R.string.added_2, "Added %1\$s", repo.name))
                         load(true); repoFilter = repo.url; tab = MarketTab.DISCOVER
-                    } else { AppMessages.success(context, other?.message ?: "Added"); load(true) }
+                    } else { AppMessages.success(context, other?.message ?: tr(R.string.added, "Added")); load(true) }
                 }
                 .onFailure { if (it is dev.asfakul.yumeiro.online.ExtensionReview.Declined) { done(null); showRepoDialog = false } else done(OnlineErrors.friendly(it)) }
         }
@@ -411,13 +451,30 @@ private fun RepoCard(r: ExtensionSources.RepoListing, onOpen: () -> Unit) {
     }
 }
 
+/** A script repository (Vega, Nuvio, SkyStream) in the Repos list; its providers are managed in Sources. */
+@Composable
+private fun ScriptRepoCard(r: dev.asfakul.yumeiro.online.RepoBrowse.Row, onOpen: () -> Unit) {
+    Surface(shape = yuRound(18), color = GlassFill, modifier = Modifier.fillMaxWidth().clip(yuRound(18)).clickable(onClick = onOpen).testTag("market_script_repo")) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(r.name, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Spacer(Modifier.width(6.dp))
+                    Pill(r.type, SpotifyGreen)
+                }
+                Text(r.url, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
 @Composable
 private fun OriginPill(origin: String, verified: Boolean) {
     when {
-        origin == "curated" || (verified && origin != "user") -> Pill("Curated", SpotifyGreen)
-        origin == "community" -> Pill("Community", TextSecondary)
-        origin == "discovered" -> Pill("Discovered", WarnColor)
-        else -> Pill("Added by you", TextSecondary)
+        origin == "curated" || (verified && origin != "user") -> Pill(tr(R.string.curated, "Curated"), SpotifyGreen)
+        origin == "community" -> Pill(tr(R.string.community, "Community"), TextSecondary)
+        origin == "discovered" -> Pill(tr(R.string.discovered, "Discovered"), WarnColor)
+        else -> Pill(tr(R.string.added_by_you, "Added by you"), TextSecondary)
     }
 }
 
@@ -474,7 +531,7 @@ private fun MarketCard(
                         onClick = onInstall, enabled = !ext.isDown && ext.apiVersion <= OnlineRuntime.API_VERSION,
                         colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), shape = yuRound(20),
                         modifier = Modifier.testTag("market_install_${ext.internalName}"),
-                    ) { Text(if (ext.isDown) "Down" else "Install") }
+                    ) { Text(if (ext.isDown) tr(R.string.down, "Down") else tr(R.string.install, "Install")) }
                 }
             }
             ext.description?.takeIf { it.isNotBlank() }?.let {
@@ -488,8 +545,8 @@ private fun MarketCard(
                 ext.language?.takeIf { it.isNotBlank() && (!rich || dev.asfakul.yumeiro.online.ExtensionLabels.langCode(it) == null) }?.let { Pill(it.uppercase(), TextSecondary) }
                 ext.categories.take(3).forEach { Pill(it, TextSecondary) }
                 if (ext.origin != "curated") OriginPill(ext.origin, ext.verified)
-                if (ext.apiVersion > OnlineRuntime.API_VERSION) Pill("Needs app update", ErrorColor)
-                if (ext.compatNote != null) Pill("May not work", WarnColor)
+                if (ext.apiVersion > OnlineRuntime.API_VERSION) Pill(tr(R.string.needs_app_update, "Needs app update"), ErrorColor)
+                if (ext.compatNote != null) Pill(tr(R.string.may_not_work, "May not work"), WarnColor)
             }
             ext.compatNote?.let {
                 Spacer(Modifier.height(6.dp))

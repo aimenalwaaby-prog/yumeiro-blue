@@ -31,7 +31,7 @@ class SettingsSearchCoverageTest {
             "Anime4K enhancement", "Anime4K preset", "Default player", "Torrent streaming",
             // B23: the Anticipation Engine.
             "Prepare upcoming episodes", "Ask before playing from another source")
-        put(Category.SUBTITLES, "Captions on by default", "Subtitle style", "Subtitle search language", "Skip intro & outro", "Skip automatically")
+        put(Category.SUBTITLES, "Captions on by default", "Subtitle style", "Subtitle search language", "Skip intros & outros", "Skip automatically")
         put(Category.MUSIC, "Audio quality", "Equalizer & sound effects", "Find lyrics online")
         put(Category.DOWNLOADS, "Ask before each download", "Permanent by default", "Save YouTube and link downloads to phone", "Show tips on the Downloads page",
             "Hide the Private entry")
@@ -45,7 +45,9 @@ class SettingsSearchCoverageTest {
         put(Category.PRIVACY, "Incognito", "Lock Yumeiro", "Hide content in recents", "Clear watch history",
             "Clear 18+ history", "Clear listening history", "Clear search history", "Clear notifications",
             "Clear cache", "All app permissions")
-        put(Category.AI, "Assistant", "Subtitle translation", "Search the web")
+        put(Category.AI, "Assistant", "Subtitle translation", "Search the web", "Chat", "Recommendations", "Keep honorifics")
+        // R28 item 43: extensions never update unless this is on.
+        put(Category.ADDONS, "Update add-ons automatically")
         put(Category.BACKUP, "Back up automatically", "Save loaded pages on the phone", "Erase everything")
     }
 
@@ -83,6 +85,6 @@ class SettingsSearchCoverageTest {
     }
 
     private companion object {
-        val TOGGLE = Regex("""SettingsToggleRow\(\s*(?:title\s*=\s*)?"([^"$]+)"""")
+        val TOGGLE = Regex("""SettingsToggleRow\(\s*(?:title\s*=\s*)?(?:tr\(R\.string\.\w+,\s*)?"([^"$]+)"""")
     }
 }

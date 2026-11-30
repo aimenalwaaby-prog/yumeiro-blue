@@ -5,10 +5,12 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import android.content.Intent
 import android.net.Uri
@@ -84,7 +86,7 @@ import dev.asfakul.yumeiro.ui.theme.palette
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
 object DeveloperInfo {
-    const val NAME = "Asfakul Siam"
+    val NAME: String get() = tr(R.string.asfakul_siam, "Asfakul Siam")
     const val HANDLE = "siamform"
     const val WEBSITE = dev.asfakul.yumeiro.notify.Reminders.WEBSITE_URL
     const val GITHUB = "https://github.com/siamform"
@@ -159,16 +161,16 @@ fun AppearanceSettingsCard() {
         BackdropSettingsSection()
         SettingsDivider()
         SettingsToggleRow(
-            title = "Pure black (AMOLED)",
-            subtitle = "Use true black backgrounds in dark themes",
+            title = tr(R.string.pure_black_amoled, "Pure black (AMOLED)"),
+            subtitle = tr(R.string.use_true_black_backgrounds_in_dark, "Use true black backgrounds in dark themes"),
             checked = amoled,
             onCheckedChange = { ThemeSettings.setAmoled(context, it) },
             testTag = "toggle_amoled",
         )
         SettingsDivider()
         SettingsToggleRow(
-            title = "Ambient colour from artwork",
-            subtitle = "Tint the background glow with the colour of what's playing",
+            title = tr(R.string.ambient_colour_from_artwork, "Ambient colour from artwork"),
+            subtitle = tr(R.string.tint_the_background_glow_with_the, "Tint the background glow with the colour of what's playing"),
             checked = ambient,
             onCheckedChange = { ThemeSettings.setAmbient(context, it) },
             testTag = "toggle_ambient",
@@ -177,8 +179,8 @@ fun AppearanceSettingsCard() {
         LanguageRow()
         SettingsDivider()
         SettingsToggleRow(
-            title = "Compact text and corners",
-            subtitle = "Slightly smaller text and softer, tighter corners across Yumeiro. Off: the larger standard size. If you chose large text in Android settings, your size is kept",
+            title = tr(R.string.compact_text_and_corners, "Compact text and corners"),
+            subtitle = tr(R.string.slightly_smaller_text_and_softer_tighter, "Slightly smaller text and softer, tighter corners across Yumeiro. Off: the larger standard size. If you chose large text in Android settings, your size is kept"),
             checked = dev.asfakul.yumeiro.ui.theme.UiScale.compact,
             onCheckedChange = { on ->
                 dev.asfakul.yumeiro.ui.theme.UiScale.set(context, on)
@@ -191,8 +193,8 @@ fun AppearanceSettingsCard() {
         )
         SettingsDivider()
         SettingsToggleRow(
-            title = "Japanese accents",
-            subtitle = "Small kana labels such as 設定 and 音楽 above page titles. Off: English only",
+            title = tr(R.string.japanese_accents, "Japanese accents"),
+            subtitle = tr(R.string.small_kana_labels_such_as_and, "Small kana labels such as 設定 and 音楽 above page titles. Off: English only"),
             checked = kana,
             onCheckedChange = { ThemeSettings.setKana(context, it) },
             testTag = "toggle_kana",
@@ -207,8 +209,8 @@ private fun AccentToneSection(mode: ThemeMode) {
     val accent by ThemeSettings.accent.collectAsState()
     Text(stringResource(R.string.accent_colour), color = TextPrimary, style = MaterialTheme.typography.titleMedium)
     Text(
-        if (mode == ThemeMode.DYNAMIC) "Material You uses your wallpaper colours; the accent applies to the other themes"
-        else "Buttons, highlights and the selected tab",
+        if (mode == ThemeMode.DYNAMIC) tr(R.string.material_you_uses_your_wallpaper_colours, "Material You uses your wallpaper colours; the accent applies to the other themes")
+        else tr(R.string.buttons_highlights_and_the_selected_tab, "Buttons, highlights and the selected tab"),
         color = TextSecondary, style = MaterialTheme.typography.bodySmall,
     )
     Spacer(Modifier.height(10.dp))
@@ -242,7 +244,7 @@ fun SubtitleDisplayCard() {
     remember(context) { PlayerSettings.init(context); PlayerSettings }
     val cc by PlayerSettings.captionsDefault.collectAsState()
     SettingsCard {
-        SettingsToggleRow("Captions on by default", "Show embedded or loaded subtitles automatically (CC)", cc,
+        SettingsToggleRow(tr(R.string.captions_on_by_default, "Captions on by default"), tr(R.string.show_embedded_or_loaded_subtitles_automatically, "Show embedded or loaded subtitles automatically (CC)"), cc,
             { PlayerSettings.setCaptionsDefault(context, it) }, "toggle_cc_default")
         SettingsDivider()
         var subStyleOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -266,15 +268,15 @@ fun VideoPlayerSettingsCard() {
     val bg by PlayerSettings.backgroundPlay.collectAsState()
     val pip by PlayerSettings.autoPip.collectAsState()
     SettingsCard {
-        SettingsToggleRow("Background play", "Keep videos playing with the screen off or in other apps, with controls in the notification. Off: the video pauses when you leave the app", bg,
+        SettingsToggleRow(tr(R.string.background_play, "Background play"), tr(R.string.keep_videos_playing_with_the_screen, "Keep videos playing with the screen off or in other apps, with controls in the notification. Off: the video pauses when you leave the app"), bg,
             { PlayerSettings.setBackgroundPlay(context, it) }, "toggle_bg_play")
         SettingsDivider()
-        SettingsToggleRow("Picture-in-picture", "Show the PiP button and shrink the video into a floating window when you leave the app. Off: PiP is disabled", pip,
+        SettingsToggleRow(tr(R.string.picture_in_picture_2, "Picture-in-picture"), tr(R.string.show_the_pip_button_and_shrink, "Show the PiP button and shrink the video into a floating window when you leave the app. Off: PiP is disabled"), pip,
             { PlayerSettings.setAutoPip(context, it) }, "toggle_auto_pip")
         SettingsDivider()
         if (!dev.asfakul.yumeiro.Edition.isTv) {
             val boostOn by PlayerSettings.volumeBoost.collectAsState()
-            SettingsToggleRow("Volume boost up to 200 %", "Swipe up past full volume to make quiet videos louder. It resets for every video. Loud sound can damage your hearing and small speakers", boostOn,
+            SettingsToggleRow(tr(R.string.volume_boost_up_to_200, "Volume boost up to 200 %"), tr(R.string.swipe_up_past_full_volume_to, "Swipe up past full volume to make quiet videos louder. It resets for every video. Loud sound can damage your hearing and small speakers"), boostOn,
                 { PlayerSettings.setVolumeBoost(context, it) }, "toggle_volume_boost")
             SettingsDivider()
         }
@@ -350,14 +352,14 @@ fun DeveloperCard() {
         val more = remember(context) { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.SOCIAL_LINKS) }
         // Wraps on narrow phones (5 links with OL-13).
         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DevLink(Icons.Default.Language, null, "Website", "dev_website") { open(DeveloperInfo.WEBSITE) }
+            DevLink(Icons.Default.Language, null, tr(R.string.website, "Website"), "dev_website") { open(DeveloperInfo.WEBSITE) }
             DevLink(null, R.drawable.ic_brand_github, "GitHub", "dev_github") { open(DeveloperInfo.GITHUB) }
             // OL-13: the developer's own Facebook, Instagram and Telegram.
             if (more) dev.asfakul.yumeiro.notify.SocialLinks.developer.forEach { l -> DevLink(null, l.icon, l.label + " " + l.handle, "dev_" + l.id) { open(l.url) } }
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            "Engine: AndroidX Media3 (ExoPlayer) · Jetpack Compose\nPrivacy: no ads, no tracking, no analytics",
+            tr(R.string.about_engine_privacy, "Engine: AndroidX Media3 (ExoPlayer) · Jetpack Compose\nPrivacy: no ads, no tracking, no analytics"),
             color = TextTertiary, fontSize = 11.sp, lineHeight = 16.sp,
         )
         Spacer(Modifier.height(10.dp))
@@ -395,7 +397,13 @@ private fun DevLink(vector: androidx.compose.ui.graphics.vector.ImageVector?, dr
     }
 }
 
-/** F2: Settings › Appearance › Language: follow the device or pick a shipped language (kept; Android 13+ syncs it). */
+/**
+ * F2 / R28-24: Settings › Appearance › Language. Follow the device, or pick a language and, where it has them, its
+ * regional variant (English US/UK/Australia/Canada, Bangla Bangladesh/West Bengal, Arabic MSA/Egypt/Gulf/
+ * Maghreb, French France/Canada, Spanish Spain/Latin America, Portuguese Brazil/Portugal, Chinese Simplified/Taiwan/
+ * Hong Kong, Hindi, Urdu Pakistan/India). Independent of the device language, kept across
+ * restarts, synced with Android 13+'s per-app language page. Only languages translated in full are offered.
+ */
 @Composable
 internal fun LanguageRow() {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -407,21 +415,56 @@ internal fun LanguageRow() {
         title = androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_language),
         subtitle = now, testTag = "settings_language", onClick = { open = true },
     )
-    if (open) dev.asfakul.yumeiro.ui.components.TsukiDialog(
-        onDismissRequest = { open = false },
-        modifier = Modifier.testTag("language_dialog"),
-        title = { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_language)) },
-        text = {
-            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-                LanguageOption(device, null, saved.isEmpty(), "language_device") { open = false; dev.asfakul.yumeiro.l10n.AppLanguage.set(context, "") }
-                for (l in dev.asfakul.yumeiro.l10n.AppLanguage.SHIPPED) LanguageOption(
-                    l.native, if (l.complete) null else androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_preview, l.english),
-                    saved == l.tag, "language_${l.tag}",
-                ) { open = false; dev.asfakul.yumeiro.l10n.AppLanguage.set(context, l.tag) }
+    if (open) {
+        var query by remember { mutableStateOf("") }
+        val all = remember { dev.asfakul.yumeiro.l10n.AppLanguage.available() }
+        val shown = remember(query) {
+            val q = query.trim()
+            if (q.isEmpty()) all else all.filter {
+                it.native.contains(q, true) || it.english.contains(q, true) || it.tag.startsWith(q, true)
             }
-        },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)) } },
-    )
+        }
+        val pick: (String) -> Unit = { t -> open = false; dev.asfakul.yumeiro.l10n.AppLanguage.set(context, t) }
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
+            onDismissRequest = { open = false },
+            modifier = Modifier.testTag("language_dialog"),
+            title = { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_language)) },
+            text = {
+                Column {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = query, onValueChange = { query = it }, singleLine = true,
+                        placeholder = { Text(dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.l10n_search_languages, tr(R.string.l10n_search_languages, "Search languages"))) },
+                        modifier = Modifier.fillMaxWidth().testTag("language_search"),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 420.dp).testTag("language_list")) {
+                        if (query.isBlank()) item(key = "device") {
+                            LanguageOption(device, null, saved.isEmpty(), "language_device") { pick("") }
+                        }
+                        val families = shown.groupBy { it.family }
+                        for ((family, members) in families) {
+                            // A language with variants gets its own heading (in its own script), then one row per variant.
+                            if (members.size > 1) item(key = "h_$family") {
+                                Text(
+                                    dev.asfakul.yumeiro.l10n.AppLanguage.SHIPPED.first { it.family == family }.native.substringBefore(" ("),
+                                    color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 2.dp).semantics { heading() },
+                                )
+                            }
+                            items(members.size, key = { members[it].tag }) { i ->
+                                val l = members[i]
+                                val pct = dev.asfakul.yumeiro.l10n.Coverage.percent(l.tag)
+                                val note = if (pct < 100) androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_preview, l.english)
+                                    else l.english.takeIf { it != l.native }
+                                LanguageOption(l.native, note, saved == l.tag, "language_${l.tag}") { pick(l.tag) }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)) } },
+        )
+    }
 }
 
 @Composable

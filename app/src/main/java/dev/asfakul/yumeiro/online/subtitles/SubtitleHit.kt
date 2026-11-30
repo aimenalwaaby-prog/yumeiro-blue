@@ -19,6 +19,12 @@ data class SubtitleHit(
     /** True when the site says this archive covers a whole season (we pick the episode inside). */
     val seasonPack: Boolean = false,
     val uploader: String? = null,
+    /** R28 item 51: a direct https subtitle file (keyless sites); null when the site needs a download step. */
+    val url: String? = null,
+    /** File format when the site says ("srt", "ass", "vtt"). */
+    val format: String = "",
+    /** True for a machine translation of another language's file (SubtitleCat). */
+    val machine: Boolean = false,
 ) {
     val key: String get() = "$provider:$id"
 }

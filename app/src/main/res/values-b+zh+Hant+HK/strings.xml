@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Traditional Chinese as used in Hong Kong (zh-Hant-HK). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <string name="couldnt_load_the_calendar_check_your">無法載入行事曆。請檢查您的網絡連線。</string>
+    <string name="checks_run_on_your_phone_and">檢查是在您的裝置與網絡上進行。若您所在地點封鎖了該網站，來源可能會在其他地方正常但在這裡失效。</string>
+    <string name="lp_search">搜尋語言或國家/地區</string>
+    <string name="lp_languages">語言</string>
+    <string name="lp_by_country">按國家/地區</string>
+    <string name="lp_no_match">沒有符合「%1$s」的語言</string>
+    <string name="lp_search_country">搜尋國家/地區</string>
+    <string name="lp_all_languages">所有語言</string>
+    <string name="lp_more_languages">更多語言…</string>
+    <string name="st_translate_into">翻譯成</string>
+    <string name="st_needs_ai">裝置上的翻譯器不支援%1$s。在設定中加入免費的 Yumeiro AI 金鑰即可翻譯成該語言</string>
+    <string name="sf_language">字幕語言</string>
+    <string name="sf_language_short">語言</string>
+    <string name="sf_country">國家/地區</string>
+    <string name="sf_country_languages">%1$s的語言</string>
+    <string name="sf_any_country">任何國家/地區</string>
+    <string name="sf_site">網站</string>
+    <string name="sf_all_sites">所有網站</string>
+    <string name="sf_hide_hi">隱藏聽障字幕</string>
+    <string name="sf_hide_machine">隱藏機器翻譯</string>
+    <string name="sf_shown">%1$d / %2$d 個字幕</string>
+    <string name="sf_machine">機器翻譯</string>
+</resources>

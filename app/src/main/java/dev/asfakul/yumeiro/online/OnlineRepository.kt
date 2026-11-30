@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.util.Log
 import com.lagradost.cloudstream3.AnimeLoadResponse
 import com.lagradost.cloudstream3.DubStatus
@@ -55,6 +57,9 @@ data class OnlineItem(
     val score: Double? = null,
     /** Anime dub / sub status names from the extension ("Dubbed", "Subbed"). */
     val dub: Set<String> = emptySet(),
+    /** R28 item 42: release year and episode count when the extension gives them with the result (search filters). */
+    val year: Int? = null,
+    val episodes: Int? = null,
 ) {
     val key: String get() = "$api|$url"
     /** Poster tags (language, release source, resolution, kind) — see [ReleaseTags]. */
@@ -84,6 +89,9 @@ data class OnlineEpisode(
     val posterUrl: String?,
     val description: String?,
     val runtimeMin: Int?,
+    /** R28-47: air date (epoch ms) and the episode's own score out of 10, when the extension sends them. */
+    val date: Long? = null,
+    val score: Double? = null,
 ) {
     val label: String get() = buildString {
         if (episode != null) append("E").append(episode)
@@ -125,6 +133,13 @@ data class OnlineDetail(
     /** META-1: cast and trailer addresses the extension gave (CloudStream `actors` / `trailers`). */
     val cast: List<OnlineCast> = emptyList(),
     val trailers: List<String> = emptyList(),
+    /** R28-47: everything else a CloudStream answer carries, so the page can show all of it. */
+    val status: String? = null,
+    val nextAiring: OnlineNextAiring? = null,
+    val comingSoon: Boolean = false,
+    val altTitles: List<String> = emptyList(),
+    val logoUrl: String? = null,
+    val syncIds: Map<String, String> = emptyMap(),
 ) {
     val versions: List<String> get() = episodes.keys.toList()
     fun seasons(version: String): List<OnlineSeason> =
@@ -134,7 +149,10 @@ data class OnlineDetail(
 }
 
 /** META-1: one cast member: name, character (or role) and photo when the extension has them. */
-data class OnlineCast(val name: String, val role: String? = null, val image: String? = null)
+data class OnlineCast(val name: String, val role: String? = null, val image: String? = null, val voiceActor: String? = null, val voiceImage: String? = null)
+
+/** R28-47: the next episode the source knows of (CloudStream `nextAiring`). [unixTime] is in seconds. */
+data class OnlineNextAiring(val episode: Int, val season: Int?, val unixTime: Long)
 
 data class OnlineLink(
     val name: String,
@@ -434,7 +452,7 @@ object OnlineRepository {
                 cachedSearch(api, q)?.let { send(SearchUpdate(api.name, it)); return@launch }
                 // FE-S3 (lowram run 44884969625: a repeated search waited 15 s for a site that had just timed out): a site
                 // that failed this query in the last 2 minutes answers with that failure at once; Retry asks again.
-                val failKey = "${api.name}|${q.lowercase()}"
+                val failKey = "${api.name}|${searchQueryKey(api, q)}"
                 if (failMemory && !retry) searchFails[failKey]?.takeIf { System.currentTimeMillis() - it.at < SEARCH_FAIL_MS }
                     ?.let { send(SearchUpdate(api.name, emptyList(), it.value)); return@launch }
                 val update = parallel.withPermit {
@@ -467,10 +485,21 @@ object OnlineRepository {
     private fun searchKey(api: String) = "search|$api"
 
     /** SPEED-2: this query's results for [api] from memory or the phone (fresh enough), or null. Disk read: call off main. */
+    /**
+     * R28 item 42: the cache key's query part. An extension that applies its own filters (Aniyomi, via NativeFilters)
+     * answers differently with them, so their key carries the filters; everyone else's key is the words alone.
+     */
+    internal fun searchQueryKey(api: MainAPI, q: String): String {
+        val base = q.lowercase()
+        if (api !is dev.asfakul.yumeiro.sources.tachiyomi.AniyomiProvider) return base
+        val k = dev.asfakul.yumeiro.online.search.NativeFilters.key()
+        return if (k.isEmpty()) base else "$base#f=$k"
+    }
+
     fun cachedSearch(api: MainAPI, q: String): List<OnlineItem>? {
-        val key = "${api.name}|${q.lowercase()}"
+        val key = "${api.name}|${searchQueryKey(api, q)}"
         searchCache[key]?.takeIf { System.currentTimeMillis() - it.at < SEARCH_CACHE_MS }?.let { return it.value }
-        val dk = diskKey(api, "search", q.lowercase())
+        val dk = diskKey(api, "search", searchQueryKey(api, q))
         return dev.asfakul.yumeiro.cache.DataCache.read("search", dk, maxAgeMs = minOf(dev.asfakul.yumeiro.cache.DataCache.Settings.freshMs, SEARCH_DISK_MS))
             // FE-S1: an empty answer is saved too (a site that has nothing for this query), so it isn't asked again.
             ?.let { raw -> runCatching { dev.asfakul.yumeiro.cache.OnlineCodec.items(raw) }.getOrNull() }?.also { saved ->
@@ -519,11 +548,20 @@ object OnlineRepository {
         names.forEach { ExtensionSpeed.forgive(it); ExtensionSpeed.forgive(searchKey(it)) }
     }
 
+    /** R28-3: one more page of [api]'s results for [q] (not cached; empty on any failure, never throws). */
+    suspend fun searchPage(api: MainAPI, q: String, page: Int): List<OnlineItem> = withContext(Dispatchers.IO) {
+        runCatching {
+            withContext(ProviderBase(runCatching { api.mainUrl }.getOrDefault(""))) {
+                ExtensionCall.bounded(SEARCH_TIMEOUT) { api.search(q, page)?.items }
+            }.orEmpty().mapNotNull { runCatching { it.toItem(api.name) }.getOrNull() }.distinctBy { it.url }
+        }.getOrElse { if (it is kotlinx.coroutines.CancellationException && it !is kotlinx.coroutines.TimeoutCancellationException) throw it; emptyList() }
+    }
+
     /** Live search of [api]; the caller already checked [cachedSearch] (FE-S1: the second disk read on a miss is gone). */
     private suspend fun searchOne(api: MainAPI, q: String): List<OnlineItem> {
         warmCheck(api)
-        val key = "${api.name}|${q.lowercase()}"
-        val dk = diskKey(api, "search", q.lowercase())
+        val key = "${api.name}|${searchQueryKey(api, q)}"
+        val dk = diskKey(api, "search", searchQueryKey(api, q))
         val asked = System.currentTimeMillis()
         val results = try {
             api.search(q, 1)?.items
@@ -596,8 +634,8 @@ object OnlineRepository {
                 .filter { it.value.isNotEmpty() }
                 .sortedBy { when (it.key) { DubStatus.Subbed -> 0; DubStatus.Dubbed -> 1; else -> 2 } }
                 .associate { (status, list) -> versionLabel(status) to list.map { it.toEpisode() } }
-            is TorrentLoadResponse -> { unsupported = "Torrent sources aren't supported"; emptyMap() }
-            else -> { unsupported = "This kind of title isn't supported yet"; emptyMap() }
+            is TorrentLoadResponse -> { unsupported = tr(R.string.torrent_sources_arent_supported, "Torrent sources aren't supported"); emptyMap() }
+            else -> { unsupported = tr(R.string.this_kind_of_title_isnt_supported, "This kind of title isn't supported yet"); emptyMap() }
         }
         val kind = when {
             r is LiveStreamLoadResponse || r.type == TvType.Live -> OnlineKind.LIVE
@@ -609,12 +647,12 @@ object OnlineRepository {
         return OnlineDetail(
             api = api.name, url = r.url, name = r.name, kind = kind, type = typeLabel(r.type),
             posterUrl = r.posterUrl, backgroundUrl = r.backgroundPosterUrl, posterHeaders = r.posterHeaders.orEmpty(),
-            plot = r.plot?.let { cleanHtml(it) }, year = r.year, tags = r.tags.orEmpty().filter { it.isNotBlank() }.distinct().take(12),
+            plot = r.plot?.let { cleanHtml(it) }, year = r.year, tags = r.tags.orEmpty().filter { it.isNotBlank() }.distinct().take(MAX_TAGS),
             durationMin = r.duration?.takeIf { it > 0 }, score = runCatching { r.score?.toDouble(10) }.getOrNull(),
             contentRating = r.contentRating, playData = playData,
             episodes = episodes.mapValues { (_, l) -> l.sortedWith(compareBy({ it.season ?: 0 }, { it.episode ?: Int.MAX_VALUE })) },
             seasonNames = seasonNames,
-            recommendations = r.recommendations.orEmpty().mapNotNull { it.toItem(api.name, feed = true) }.distinctBy { it.url }.take(24),
+            recommendations = r.recommendations.orEmpty().mapNotNull { it.toItem(api.name, feed = true) }.distinctBy { it.url }.take(MAX_RECS),
             unsupportedReason = unsupported,
             malId = runCatching { with(LoadResponse) { r.getMalId() }?.toIntOrNull() }.getOrNull(),
             aniListId = runCatching { with(LoadResponse) { r.getAniListId() }?.toIntOrNull() }.getOrNull(),
@@ -622,12 +660,42 @@ object OnlineRepository {
             tmdbId = runCatching { with(LoadResponse) { r.getTMDbId() }?.toIntOrNull() }.getOrNull(),
             cast = runCatching {
                 r.actors.orEmpty().mapNotNull { a ->
-                    a.actor.name.trim().takeIf { it.isNotEmpty() }?.let { OnlineCast(it, a.roleString?.trim()?.ifBlank { null }, a.actor.image?.takeIf { u -> u.startsWith("http") }) }
-                }.distinctBy { it.name }.take(30)
+                    a.actor.name.trim().takeIf { it.isNotEmpty() }?.let {
+                        OnlineCast(
+                            it, a.roleString?.trim()?.ifBlank { null } ?: a.role?.let { role -> roleLabel(role.name) },
+                            a.actor.image?.takeIf { u -> u.startsWith("http") },
+                            voiceActor = a.voiceActor?.name?.trim()?.ifBlank { null },
+                            voiceImage = a.voiceActor?.image?.takeIf { u -> u.startsWith("http") },
+                        )
+                    }
+                }.distinctBy { it.name + "|" + it.role }.take(MAX_CAST)
             }.getOrDefault(emptyList()),
-            trailers = runCatching { r.trailers.map { it.extractorUrl.trim() }.filter { it.startsWith("http") }.distinct().take(6) }.getOrDefault(emptyList()),
+            trailers = runCatching { r.trailers.map { it.extractorUrl.trim() }.filter { it.startsWith("http") }.distinct().take(MAX_TRAILERS) }.getOrDefault(emptyList()),
+            status = runCatching { (r as? EpisodeResponse)?.showStatus?.name }.getOrNull(),
+            nextAiring = runCatching { (r as? EpisodeResponse)?.nextAiring?.takeIf { it.unixTime > 0 }?.let { OnlineNextAiring(it.episode, it.season, it.unixTime) } }.getOrNull(),
+            comingSoon = runCatching { r.comingSoon }.getOrDefault(false),
+            altTitles = runCatching { altTitles(r) }.getOrDefault(emptyList()),
+            logoUrl = runCatching { r.logoUrl?.takeIf { it.startsWith("http") } }.getOrNull(),
+            syncIds = runCatching { r.syncData.filter { (k, v) -> k.isNotBlank() && v.isNotBlank() && v.length <= 200 }.toMap() }.getOrDefault(emptyMap()),
         )
     }
+
+    /** R28-47 caps: wide enough for the richest extensions (Hikari-class pages), still bounded. */
+    internal const val MAX_TAGS = 48
+    internal const val MAX_RECS = 72
+    internal const val MAX_CAST = 96
+    internal const val MAX_TRAILERS = 16
+
+    /** Other names of the title (English, Japanese, synonyms), without the main name and repeats. */
+    internal fun altTitles(r: LoadResponse): List<String> {
+        val a = r as? AnimeLoadResponse ?: return emptyList()
+        val main = r.name.trim().lowercase()
+        return (listOfNotNull(a.engName, a.japName) + a.synonyms.orEmpty())
+            .map { it.trim() }.filter { it.isNotEmpty() && it.length <= 200 }
+            .distinctBy { it.lowercase() }.filter { it.lowercase() != main }.take(12)
+    }
+
+    private fun roleLabel(n: String) = when (n) { "Main" -> "Main"; "Supporting" -> "Supporting"; "Background" -> "Background"; else -> n }
 
     private fun versionLabel(s: DubStatus) = when (s) { DubStatus.Subbed -> "Sub"; DubStatus.Dubbed -> "Dub"; else -> "Original" }
 
@@ -667,9 +735,9 @@ object OnlineRepository {
 
     private fun mapLinkFixed(link: ExtractorLink, url: String): LinkEvent = when {
         // Protected streams aren't played: this app doesn't bypass DRM.
-        link is DrmExtractorLink -> LinkEvent.Skipped("DRM-protected source skipped")
-        link.type == ExtractorLinkType.TORRENT || link.type == ExtractorLinkType.MAGNET -> LinkEvent.Skipped("Torrent source skipped", link.url)
-        !UrlFix.isHttp(url) -> LinkEvent.Skipped("Unsupported link")
+        link is DrmExtractorLink -> LinkEvent.Skipped(tr(R.string.drm_protected_source_skipped, "DRM-protected source skipped"))
+        link.type == ExtractorLinkType.TORRENT || link.type == ExtractorLinkType.MAGNET -> LinkEvent.Skipped(tr(R.string.torrent_source_skipped, "Torrent source skipped"), link.url)
+        !UrlFix.isHttp(url) -> LinkEvent.Skipped(tr(R.string.unsupported_link, "Unsupported link"))
         else -> LinkEvent.Link(
             OnlineLink(
                 name = link.name.ifBlank { link.source }, source = link.source, url = url,
@@ -687,7 +755,7 @@ object OnlineRepository {
      * Best first: real video before audio-only files, then quality (CloudStream's "unknown" is 400
      * or 0 — ranked like a typical 720p), adaptive formats, MP4 before other containers, then name.
      */
-    fun sortLinks(links: List<OnlineLink>, preferAudio: String? = null, version: String = "", maxHeight: Int = 0): List<OnlineLink> {
+    fun sortLinks(links: List<OnlineLink>, preferAudio: String? = null, version: String = "", maxHeight: Int = 0, memoryApi: String? = null): List<OnlineLink> {
         // Round 13: the audio key is worked out once per link, not inside the comparator (which
         // ran the language regexes thousands of times per re-sort).
         val unique = links.distinctBy { it.url }
@@ -699,6 +767,8 @@ object OnlineRepository {
                 // Round 13: Settings → Quality and audio → Default quality. Links above it go last
                 // (a link with no known quality is never pushed down).
                 .thenBy { if (maxHeight > 0 && it.quality > maxHeight) 1 else 0 }
+                // R28-26: a server of this extension that played before goes first, one that failed goes last.
+                .thenByDescending { if (memoryApi == null) 0 else ServerMemory.bucket(memoryApi, it) }
                 .thenByDescending { it.rank }
                 .thenByDescending { it.isHls || it.isDash }
                 .thenBy { if (it.container == "mp4" || it.container == "m3u8" || it.container == "mpd") 0 else 1 }
@@ -724,12 +794,29 @@ object OnlineRepository {
             quality = quality?.name, score = runCatching { score?.toDouble(10) }.getOrNull(),
             dub = (this as? com.lagradost.cloudstream3.AnimeSearchResponse)?.dubStatus.orEmpty()
                 .filter { it != DubStatus.None }.mapTo(HashSet()) { it.name },
+            year = yearOf(this), episodes = episodesOf(this),
         ).also { it.tags } // R15: poster tags are computed here (extension thread), never while a card composes.
     }
+
+    /** R28 item 42: the year / episode count CloudStream search results can carry (null when the extension left them out). */
+    private fun yearOf(r: SearchResponse): Int? = when (r) {
+        is com.lagradost.cloudstream3.MovieSearchResponse -> r.year
+        is com.lagradost.cloudstream3.TvSeriesSearchResponse -> r.year
+        is com.lagradost.cloudstream3.AnimeSearchResponse -> r.year
+        else -> null
+    }?.takeIf { it in 1880..2100 }
+
+    private fun episodesOf(r: SearchResponse): Int? = when (r) {
+        is com.lagradost.cloudstream3.TvSeriesSearchResponse -> r.episodes
+        is com.lagradost.cloudstream3.AnimeSearchResponse -> r.episodes.values.maxOrNull()
+        else -> null
+    }?.takeIf { it in 1..20000 }
 
     private fun com.lagradost.cloudstream3.Episode.toEpisode() = OnlineEpisode(
         data = data, name = name?.trim(), season = season, episode = episode, posterUrl = posterUrl,
         description = description?.let { cleanHtml(it) }, runtimeMin = runTime,
+        date = date?.takeIf { it > 0 }?.let { if (it < 100_000_000_000L) it * 1000 else it },
+        score = runCatching { score?.toDouble(10) }.getOrNull()?.takeIf { it > 0 },
     )
 
     fun typeLabel(t: TvType?): String = when (t) {

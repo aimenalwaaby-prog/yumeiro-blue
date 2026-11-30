@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stream
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.online.web.SafeWebView
@@ -87,7 +88,7 @@ internal const val DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Apple
 private fun AutoFindCard(host: String, step: String, onShowPage: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.background(DarkSurface).testTag("page_finder_auto"), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(32.dp)) {
-            dev.asfakul.yumeiro.ui.components.YuLoader(size = 56.dp, label = "Looking for streams")
+            dev.asfakul.yumeiro.ui.components.YuLoader(size = 56.dp, label = tr(R.string.looking_for_streams, "Looking for streams"))
             Text(stringResource(R.string.finding_the_video_on, host), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
             androidx.compose.animation.AnimatedContent(step, label = "autoStep") { Text("$it…", color = TextSecondary, fontSize = 13.sp) }
             androidx.compose.material3.TextButton(onClick = onShowPage, modifier = Modifier.testTag("page_finder_show_page")) {
@@ -461,17 +462,22 @@ fun PageStreamFinderDialog(
     tabCount: Int = 0,
     onTabs: (() -> Unit)? = null,
     onNewTab: ((String) -> Unit)? = null,
+    /** R28 item 45: long press → Open in background (a new tab that stays behind this one). */
+    onBackgroundTab: ((String) -> Unit)? = null,
     onCloseTab: (() -> Unit)? = null,
     /** GROUP E2: drawn inside the page's window (the tab switcher), so it sits above the page, not under it. */
     overlay: @Composable () -> Unit = {},
 ) {
     val newTabNow = androidx.compose.runtime.rememberUpdatedState(onNewTab)
+    val backgroundTabNow = androidx.compose.runtime.rememberUpdatedState(onBackgroundTab)
+    // R28 item 45: the long-press menu on a link or image (null = closed).
+    var linkMenu by remember { mutableStateOf<LinkMenu?>(null) }
     var manageAds by remember { mutableStateOf(false) }
     var vaultDraft by remember { mutableStateOf<dev.asfakul.yumeiro.ui.screens.vault.VaultDraft?>(null) }
     val capture = keep?.capture ?: remember(pageUrl) { PageStreamCapture() }
     // Auto mode: the page works behind a "finding the video" card and only shows when it needs the user.
     var autoActive by remember(pageUrl) { mutableStateOf(auto) }
-    var autoStep by remember(pageUrl) { mutableStateOf("Opening the link") }
+    var autoStep by remember(pageUrl) { mutableStateOf(tr(R.string.opening_the_link, "Opening the link")) }
     var autoNote by remember(pageUrl) { mutableStateOf<String?>(null) }
     var played by remember(pageUrl) { mutableStateOf(false) }
     val found = keep?.found ?: remember(pageUrl) { mutableStateListOf<CapturedStream>() }
@@ -559,7 +565,7 @@ fun PageStreamFinderDialog(
                     is dev.asfakul.yumeiro.online.web.LinkChainPolicy.Action.Wait -> chainBanner = ChainBanner(title, act.text + hidden, ChainBanner.Kind.WORKING)
                     is dev.asfakul.yumeiro.online.web.LinkChainPolicy.Action.AskUser -> chainBanner = ChainBanner(title, act.text, ChainBanner.Kind.ASK)
                     is dev.asfakul.yumeiro.online.web.LinkChainPolicy.Action.Tap -> {
-                        chainBanner = ChainBanner(title, "Tapping “${act.label}” for you$hidden", ChainBanner.Kind.WORKING)
+                        chainBanner = ChainBanner(title, tr(R.string.tapping_for_you, "Tapping “%1\$s” for you%2\$s", act.label, hidden), ChainBanner.Kind.WORKING)
                         dev.asfakul.yumeiro.online.web.LinkChain.tap(wv, act.x, act.y, act.vw, act.vh)
                     }
                     is dev.asfakul.yumeiro.online.web.LinkChainPolicy.Action.Open -> {
@@ -581,7 +587,7 @@ fun PageStreamFinderDialog(
                                 val label: String
                                 if (dest is dev.asfakul.yumeiro.online.web.ChainDestination.Kind.Media) { u = dest.url; label = dest.label }
                                 else { val fh = dest as dev.asfakul.yumeiro.online.web.ChainDestination.Kind.FileHost; u = fh.url; label = fh.label }
-                                chainBanner = ChainBanner("Link reached", "$label · playing in Yumeiro", ChainBanner.Kind.DONE)
+                                chainBanner = ChainBanner(tr(R.string.link_reached, "Link reached"), tr(R.string.playing_in_yumeiro, "%1\$s · playing in Yumeiro", label), ChainBanner.Kind.DONE)
                                 if (!played) {
                                     played = true
                                     val req = StreamRequest(
@@ -595,7 +601,7 @@ fun PageStreamFinderDialog(
                                 }
                             }
                             is dev.asfakul.yumeiro.online.web.ChainDestination.Kind.HostPage -> {
-                                chainBanner = ChainBanner("Link reached", "${dest.label} · starting its player", ChainBanner.Kind.DONE)
+                                chainBanner = ChainBanner(tr(R.string.link_reached, "Link reached"), "${dest.label} · starting its player", ChainBanner.Kind.DONE)
                                 // Hosts like Gofile hand the file only to their own page: start its player, play what it loads.
                                 chainAutoPick = true
                                 repeat(6) {
@@ -603,7 +609,7 @@ fun PageStreamFinderDialog(
                                     kotlinx.coroutines.delay(2_000L)
                                 }
                             }
-                            dev.asfakul.yumeiro.online.web.ChainDestination.Kind.Page -> chainBanner = ChainBanner("Link reached", act.host, ChainBanner.Kind.DONE)
+                            dev.asfakul.yumeiro.online.web.ChainDestination.Kind.Page -> chainBanner = ChainBanner(tr(R.string.link_reached, "Link reached"), act.host, ChainBanner.Kind.DONE)
                         }
                         kotlinx.coroutines.delay(5_000L)
                         chainBanner = null
@@ -626,7 +632,66 @@ fun PageStreamFinderDialog(
         view.evaluateJavascript(dev.asfakul.yumeiro.online.web.ElementBlocker.styleJs(dev.asfakul.yumeiro.online.web.ElementBlocker.css(dev.asfakul.yumeiro.online.web.ElementBlocker.rulesFor(appContext, url))), null)
         // GROUP E3: see-through click-catchers, anti-ad-blocker walls and the scroll lock they leave.
         view.evaluateJavascript(dev.asfakul.yumeiro.online.web.PageAnnoyances.CLEAN_JS, null)
+        // R28 item 45: the filter lists' element rules for this site (read off the main thread; lists are large).
+        val host = dev.asfakul.yumeiro.online.web.AdShield.hostOf(url) ?: return
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val sel = dev.asfakul.yumeiro.addons.AdFilterLists.selectorsFor(dev.asfakul.yumeiro.addons.AdFilterLists.rules(appContext), host)
+            if (sel.isEmpty()) return@launch
+            // One rule per selector: a selector this WebView doesn't know would void a combined rule.
+            val css = sel.joinToString("\n") { "$it { display: none !important; }" }
+            main.post { runCatching { view.evaluateJavascript(cosmeticJs(css), null) } }
+        }
     }
+
+    /** ADCHAIN-2: a pop-up the filter held back; the person can still open it. */
+    fun popupHeld(target: String?) = main.post {
+        barNote = BarNote(tr(R.string.pop_up_blocked, "Pop-up blocked"), if (target != null) tr(R.string.widget_open, "Open") else null, target?.let { t -> { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, t, emptyMap()) }; Unit } })
+    }
+
+    /** R28 item 45: where the page's tap shield sends new tabs and held windows, and the long-press menu. Main thread. */
+    /** B12: Stop redirects held the page's own jump to another site; the person can still go there. */
+    fun redirectHeld(target: String) = main.post {
+        barNote = BarNote(tr(R.string.redirect_stopped, "Redirect stopped"), tr(R.string.widget_open, "Open"), { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, target, emptyMap()) }; Unit })
+    }
+
+    /** R28 item 45: an ad address by the built-in filter, a pop-under loader or a filter list. */
+    fun isAdNow(u: String): Boolean = dev.asfakul.yumeiro.online.web.AdFilter.isAd(u) || dev.asfakul.yumeiro.online.web.BrowseShield.popunderLoader(u) ||
+        (dev.asfakul.yumeiro.online.web.AdShield.hostOf(u)?.let { h -> dev.asfakul.yumeiro.addons.AdFilterLists.isBlocked(appContext, h) } ?: false)
+    fun bindShield(v: WebView) {
+        if (!browser) return
+        dev.asfakul.yumeiro.online.web.BrowseShield.bind(v, object : dev.asfakul.yumeiro.online.web.BrowseShield.Host {
+            override fun openTab(url: String, background: Boolean) {
+                main.post {
+                    val bg = backgroundTabNow.value
+                    val nt = newTabNow.value
+                    when {
+                        background && bg != null -> bg(url)
+                        nt != null -> nt(url)
+                        else -> webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, url, emptyMap()) }
+                    }
+                }
+            }
+            override fun held(url: String) { popupHeld(url) }
+            override fun hijackHeld(url: String) { if (isAdNow(url)) popupHeld(null) else redirectHeld(url) }
+        })
+        v.setOnLongClickListener { view ->
+            val w = view as? WebView ?: return@setOnLongClickListener false
+            val hit = runCatching { w.hitTestResult }.getOrNull() ?: return@setOnLongClickListener false
+            val extra = hit.extra?.takeIf { it.startsWith("http", true) }
+            val menu = when (hit.type) {
+                WebView.HitTestResult.SRC_ANCHOR_TYPE -> extra?.let { LinkMenu(it, null) }
+                // An image inside a link: the link is the one the page script saw under the finger.
+                WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> (dev.asfakul.yumeiro.online.web.BrowseShield.lastPress(w) ?: extra)?.let { LinkMenu(it, extra) }
+                WebView.HitTestResult.IMAGE_TYPE -> extra?.let { LinkMenu(null, it) }
+                else -> null
+            } ?: return@setOnLongClickListener false
+            linkMenu = menu
+            true
+        }
+    }
+
+    /** R28 item 45: an ad address by the built-in filter, a pop-under loader or a filter list. */
+    fun adTarget(u: String): Boolean = isAdNow(u)
     // TB-PREVIEW-1 (owner list 19): TeraBox captures that turned out to be the 30-second preview (never auto-played again),
     // and the TeraBox share this page belongs to (resolved through TeraBox's API once the user has signed in here).
     val rejected = remember(pageUrl) { HashSet<String>() }
@@ -634,24 +699,29 @@ fun PageStreamFinderDialog(
     var teraResumed by remember(pageUrl) { mutableStateOf(false) }
     val teraSignedInAtOpen = remember(pageUrl) { teraShare != null && dev.asfakul.yumeiro.stream.TeraBoxApi.signedIn(teraCookies()) }
 
+    // R28 item 45: Strict shield for this site (saved per site; Standard is the default).
+    var strictOn by remember(currentUrl.let { dev.asfakul.yumeiro.online.web.AdShield.hostOf(it) }) {
+        mutableStateOf(dev.asfakul.yumeiro.online.web.BrowseShield.level(appContext, currentUrl) == dev.asfakul.yumeiro.online.web.BrowseShield.Level.STRICT)
+    }
+    fun toggleStrict() {
+        val wv = webViewRef ?: return
+        val next = !strictOn
+        dev.asfakul.yumeiro.online.web.BrowseShield.setLevel(appContext, currentUrl,
+            if (next) dev.asfakul.yumeiro.online.web.BrowseShield.Level.STRICT else dev.asfakul.yumeiro.online.web.BrowseShield.Level.STANDARD)
+        strictOn = next
+        dev.asfakul.yumeiro.online.web.BrowserFilters.reshield(wv)
+        wv.reload()
+        barNote = BarNote(if (next) tr(R.string.lm_strict_on, "Strict shield on for this site") else tr(R.string.lm_strict_off, "Standard shield for this site"), null, null)
+    }
+
     /** ADCHAIN-2: this page's Filter button. Only this page changes; cookies and sign-ins stay. */
     fun togglePageFilter() {
         val wv = webViewRef ?: return
         val on = !filterOn
         pageFilter = on
         dev.asfakul.yumeiro.online.web.BrowserFilters.setPage(wv, on)
-        barNote = BarNote(if (on) "Ad filter on for this page" else "Ad filter off for this page. Pop-ups and ads can show", null, null)
+        barNote = BarNote(if (on) tr(R.string.ad_filter_on_for_this_page, "Ad filter on for this page") else tr(R.string.ad_filter_off_for_this_page_2, "Ad filter off for this page. Pop-ups and ads can show"), null, null)
         wv.reload()
-    }
-
-    /** ADCHAIN-2: a pop-up the filter held back; the person can still open it. */
-    fun popupHeld(target: String?) = main.post {
-        barNote = BarNote("Pop-up blocked", if (target != null) "Open" else null, target?.let { t -> { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, t, emptyMap()) }; Unit } })
-    }
-
-    /** B12: Stop redirects held the page's own jump to another site; the person can still go there. */
-    fun redirectHeld(target: String) = main.post {
-        barNote = BarNote("Redirect stopped", "Open", { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, target, emptyMap()) }; Unit })
     }
 
     fun refresh() = main.post { found.clear(); found.addAll(synchronized(capture) { capture.all() }) }
@@ -719,7 +789,7 @@ fun PageStreamFinderDialog(
         }
         if (dev.asfakul.yumeiro.stream.TeraBoxApi.isWebStream(c.url)) {
             // TB-PREVIEW-1: TeraBox's page player may hold only the 30-second preview; check it before playing.
-            autoStep = "Checking the TeraBox stream"
+            autoStep = tr(R.string.checking_the_terabox_stream, "Checking the TeraBox stream")
             val share = teraShare ?: currentUrl
             scope.launch {
                 val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -746,7 +816,7 @@ fun PageStreamFinderDialog(
         if (!dev.asfakul.yumeiro.stream.TeraBoxApi.signedIn(teraCookies())) return
         teraResumed = true
         played = true
-        autoNote = "Signed in. Getting the full video from TeraBox"
+        autoNote = tr(R.string.signed_in_getting_the_full_video, "Signed in. Getting the full video from TeraBox")
         val req = (base ?: StreamRequest(url = share)).copy(url = share, format = StreamFormat.AUTO, pageUrl = share)
         scope.launch {
             val r = runCatching { dev.asfakul.yumeiro.stream.StreamResolver.resolve(appContext, req) }.getOrNull()
@@ -758,13 +828,13 @@ fun PageStreamFinderDialog(
     var miniAsk by remember(pageUrl) { mutableStateOf<dev.asfakul.yumeiro.online.telegram.td.TgMiniApp.Link?>(null) }
     fun openMini(link: dev.asfakul.yumeiro.online.telegram.td.TgMiniApp.Link) {
         if (!dev.asfakul.yumeiro.online.telegram.td.TgMiniApp.consented(appContext)) { autoActive = false; miniAsk = link; return }
-        autoStep = "Opening @${link.bot} on Telegram"
+        autoStep = tr(R.string.opening_on_telegram, "Opening @%1\$s on Telegram", link.bot)
         scope.launch {
             val s = runCatching { dev.asfakul.yumeiro.online.telegram.td.TgAccounts.session(appContext) }.getOrNull()
             val st = s?.let { kotlinx.coroutines.withTimeoutOrNull(20_000L) { it.state.first { x -> x != dev.asfakul.yumeiro.online.telegram.td.TgAuthState.Starting } } }
             if (s == null || st != dev.asfakul.yumeiro.online.telegram.td.TgAuthState.Ready) {
                 autoActive = false
-                autoNote = "Sign in to Telegram (Websites > Telegram) to open @${link.bot} here."
+                autoNote = tr(R.string.sign_in_to_telegram_websites_telegram, "Sign in to Telegram (Websites > Telegram) to open @%1\$s here.", link.bot)
                 return@launch
             }
             when (val r = dev.asfakul.yumeiro.online.telegram.td.TgMiniApp.open(s, link)) {
@@ -786,20 +856,20 @@ fun PageStreamFinderDialog(
             kotlinx.coroutines.delay(PageStreamCapture.AUTO_TIMEOUT_MS)
             if (autoActive && !played) {
                 autoActive = false
-                autoNote = "Yumeiro couldn't start this video by itself. Start it on the page and it will play here."
+                autoNote = tr(R.string.yumeiro_couldnt_start_this_video_by, "Yumeiro couldn't start this video by itself. Start it on the page and it will play here.")
             }
         }
         // First capture → short settle (prefer a manifest) → play.
         androidx.compose.runtime.LaunchedEffect(pageUrl, found.size, autoActive) {
             if (!autoActive || played || found.isEmpty()) return@LaunchedEffect
-            autoStep = "Picking up the stream"
+            autoStep = tr(R.string.picking_up_the_stream, "Picking up the stream")
             kotlinx.coroutines.delay(PageStreamCapture.AUTO_SETTLE_MS)
             PageStreamCapture.bestForAuto(found.filter { it.url !in rejected })?.let { play(it) }
         }
         // Nudge the page's player a few times while the page settles (players load late).
         androidx.compose.runtime.LaunchedEffect(pageUrl, progress >= 100, autoActive) {
             if (!autoActive || progress < 100) return@LaunchedEffect
-            autoStep = "Starting its player"
+            autoStep = tr(R.string.starting_its_player, "Starting its player")
             repeat(8) {
                 if (!autoActive || played) return@LaunchedEffect
                 webViewRef?.evaluateJavascript(PageStreamCapture.AUTOPLAY_JS, null)
@@ -824,7 +894,7 @@ fun PageStreamFinderDialog(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDismiss, modifier = Modifier.testTag("page_finder_close")) { Icon(Icons.Default.Close, stringResource(R.string.close), tint = TextPrimary) }
                     Column(Modifier.weight(1f)) {
-                        Text(pageTitle.ifBlank { "Find stream" }, color = TextPrimary, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(pageTitle.ifBlank { tr(R.string.find_stream, "Find stream") }, color = TextPrimary, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(PlatformRules.hostOf(currentUrl) ?: currentUrl, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     if (onMinimize != null) IconButton(onClick = onMinimize, modifier = Modifier.testTag("page_finder_minimize")) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.minimize), tint = TextSecondary) }
@@ -835,7 +905,7 @@ fun PageStreamFinderDialog(
                     ) {
                         Icon(
                             if (filterOn) Icons.Default.Shield else Icons.Default.RemoveModerator,
-                            if (filterOn) "Ad filter on for this page. Turn off" else "Ad filter off for this page. Turn on",
+                            if (filterOn) tr(R.string.ad_filter_on_for_this_page_2, "Ad filter on for this page. Turn off") else tr(R.string.ad_filter_off_for_this_page_3, "Ad filter off for this page. Turn on"),
                             tint = if (filterOn) SpotifyGreen else TextSecondary,
                         )
                     }
@@ -849,7 +919,7 @@ fun PageStreamFinderDialog(
                         chainBanner = null
                     }), onBack = if (b.kind == ChainBanner.Kind.STOPPED && canBackAny(webViewRef)) ({ webViewRef?.goBack(); chainBanner = null }) else null,
                         onOutside = if (b.kind == ChainBanner.Kind.STOPPED) ({
-                            if (!OutsideBrowser.open(appContext, currentUrl)) barNote = BarNote("No browser on this phone can open the page", null, null)
+                            if (!OutsideBrowser.open(appContext, currentUrl)) barNote = BarNote(tr(R.string.no_browser_on_this_phone_can, "No browser on this phone can open the page"), null, null)
                         }) else null)
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -890,17 +960,17 @@ fun PageStreamFinderDialog(
                                     @JavascriptInterface fun onDrm(system: String) {
                                         val system = dev.asfakul.yumeiro.online.web.pageDrmSystemName(system)
                                         synchronized(capture) { capture.drmSystem = system }
-                                        main.post { drmNote = "This page uses DRM ($system). It plays here only if the site's licence server accepts this app; protection is never bypassed." }
+                                        main.post { drmNote = tr(R.string.this_page_uses_drm_it_plays, "This page uses DRM (%1\$s). It plays here only if the site's licence server accepts this app; protection is never bypassed.", system) }
                                     }
-                                }, "MTFinder")
+                                }, tr(R.string.mtfinder, "MTFinder"))
                                 if (browser) addJavascriptInterface(object {
                                     @JavascriptInterface fun onPicked(selector: String) = main.post {
                                         val url = currentUrl
                                         picking = false
-                                        barNote = if (dev.asfakul.yumeiro.online.web.ElementBlocker.add(appContext, url, selector)) BarNote("Hidden on this site from now on", "Undo") {
+                                        barNote = if (dev.asfakul.yumeiro.online.web.ElementBlocker.add(appContext, url, selector)) BarNote(tr(R.string.hidden_on_this_site_from_now, "Hidden on this site from now on"), tr(R.string.hx_undo, "Undo")) {
                                             dev.asfakul.yumeiro.online.web.ElementBlocker.undoLast(appContext, url)
                                             webViewRef?.reload()
-                                        } else BarNote("That part can't be blocked", null, null)
+                                        } else BarNote(tr(R.string.that_part_cant_be_blocked, "That part can't be blocked"), null, null)
                                     }
                                     @JavascriptInterface fun onPickEnd() = main.post { picking = false }
                                 }, "YuBlock")
@@ -943,7 +1013,10 @@ fun PageStreamFinderDialog(
                                 }
                                 SafeWebView.harden(this)
                                 // Pop-ups and click-catcher ad overlays stay off while the user browses (unless the filter is off).
-                                dev.asfakul.yumeiro.online.web.BrowserFilters.shield(this)
+                                // R28 item 45: in the Websites browser the tap shield replaces the plain one (new-tab links and the
+                                // site's own windows work; ad windows, tap hijacks and pop-under loaders don't).
+                                if (browser) dev.asfakul.yumeiro.online.web.BrowseShield.attach(this, appContext, { currentUrl }) { u -> adTarget(u) }
+                                dev.asfakul.yumeiro.online.web.BrowserFilters.shield(this, browser = browser)
                                 // SD-1: playlists the page's player loads are found by their content, in every frame.
                                 PageStreamCapture.addMediaTap(this)
                                 // DL-WEB: a file link on the page opens the shared download popup.
@@ -963,6 +1036,14 @@ fun PageStreamFinderDialog(
                                             val real = chainRevealedNow.value?.takeIf { chainActiveNow.value }
                                             if (real != null && view != null) dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(view, real, emptyMap())
                                             else popupHeld(request.url.toString())
+                                            return true
+                                        }
+                                        // R28 item 45: a tap that wasn't on a link to that site, followed by the page moving to another
+                                        // site, is an ad script's tap hijack (cinefreak.net's redirect loop): held, the person can still open it.
+                                        if (browser && request?.isForMainFrame == true && dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(view) && !chainActiveNow.value &&
+                                            dev.asfakul.yumeiro.online.web.BrowseShield.hijack(view?.url, request.url.toString(), dev.asfakul.yumeiro.online.web.BrowseShield.lastTap(view), System.currentTimeMillis(), request.isRedirect)) {
+                                            android.util.Log.w("YuShield", "held a tap hijack to ${dev.asfakul.yumeiro.online.web.ChainDestination.hostOf(request.url.toString())}")
+                                            if (adTarget(request.url.toString())) popupHeld(null) else redirectHeld(request.url.toString())
                                             return true
                                         }
                                         if (request == null || !request.isForMainFrame) {
@@ -1001,6 +1082,12 @@ fun PageStreamFinderDialog(
                                             dev.asfakul.yumeiro.online.web.AdFilter.note(request.url.toString(), blocked = on)
                                             if (on) return dev.asfakul.yumeiro.online.web.AdFilter.blocked()
                                         }
+                                        // R28 item 45: filter lists (EasyList, EasyPrivacy, uBlock) for other sites' hosts, and pop-under loaders.
+                                        if (request != null && browser && !request.isForMainFrame && dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(view) &&
+                                            dev.asfakul.yumeiro.online.web.BrowseShield.blockRequest(currentUrl, request.url.toString()) { h -> dev.asfakul.yumeiro.addons.AdFilterLists.isBlocked(appContext, h) }) {
+                                            dev.asfakul.yumeiro.online.web.AdFilter.note(request.url.toString(), blocked = true)
+                                            return dev.asfakul.yumeiro.online.web.AdFilter.blocked()
+                                        }
                                         request?.let { record(it.url.toString(), it.method ?: "GET", it.requestHeaders.orEmpty()) }
                                         // TB-LOGIN: device evidence of the sign-in calls (method and path only; never the query, body or cookies).
                                         request?.url?.takeIf { teraShare != null && it.host.orEmpty().contains("terabox") && (it.path.orEmpty().startsWith("/passport") || it.path.orEmpty().startsWith("/api/check")) }
@@ -1020,7 +1107,7 @@ fun PageStreamFinderDialog(
                                         url?.let { currentUrl = it }
                                         if (autoActive && url != null && PageStreamCapture.needsUser(url)) {
                                             autoActive = false
-                                            autoNote = "Sign in or finish the check on the page once; the video then plays here."
+                                            autoNote = tr(R.string.sign_in_or_finish_the_check, "Sign in or finish the check on the page once; the video then plays here.")
                                         }
                                         view?.evaluateJavascript(PageStreamCapture.HOOK_JS, null)
                                     }
@@ -1053,6 +1140,8 @@ fun PageStreamFinderDialog(
                             }
                             page
                         },
+                        // R28 item 45: the tap shield and the long-press menu talk to this composition (kept pages come back in a new one).
+                        update = { v -> bindShield(v) },
                     )
                     miniAsk?.let { link ->
                         MiniAppConsentCard(
@@ -1092,14 +1181,15 @@ fun PageStreamFinderDialog(
                     onBlock = {
                         picking = !picking
                         webViewRef?.evaluateJavascript(dev.asfakul.yumeiro.online.web.ElementBlocker.PICK_JS, null)
-                        barNote = if (picking) BarNote("Tap the part of the page to hide. Tap the block button again to stop.", null, null) else null
+                        barNote = if (picking) BarNote(tr(R.string.tap_the_part_of_the_page, "Tap the part of the page to hide. Tap the block button again to stop."), null, null) else null
                     },
                     onOpenOutside = {
-                        if (!OutsideBrowser.open(appContext, currentUrl)) barNote = BarNote("No browser on this phone can open the page", null, null)
+                        if (!OutsideBrowser.open(appContext, currentUrl)) barNote = BarNote(tr(R.string.no_browser_on_this_phone_can, "No browser on this phone can open the page"), null, null)
                     },
                     accent = SpotifyGreen,
                     filterOn = filterOn, onFilter = { togglePageFilter() }, onManageAds = { manageAds = true },
                     tabCount = tabCount, onTabs = onTabs, onCloseTab = onCloseTab,
+                    strictOn = strictOn, onStrict = if (filterOn) ({ toggleStrict() }) else null,
                     onSaveVault = {
                         // F1: what the page's player loaded plus what the page links to (players, files, server buttons).
                         val wv = webViewRef
@@ -1117,6 +1207,31 @@ fun PageStreamFinderDialog(
                     },
                 )
             }
+        }
+        linkMenu?.let { m ->
+            LinkMenuDialog(m, canTabs = newTabNow.value != null, onDismiss = { linkMenu = null }, onAction = { act ->
+                linkMenu = null
+                val target = m.link ?: m.image ?: return@LinkMenuDialog
+                when (act) {
+                    LinkAction.NEW_TAB -> newTabNow.value?.invoke(target) ?: webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, target, emptyMap()) }
+                    LinkAction.BACKGROUND -> (backgroundTabNow.value ?: newTabNow.value)?.invoke(target)
+                    LinkAction.COPY -> {
+                        val cm = appContext.getSystemService(android.content.ClipboardManager::class.java)
+                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("link", target))
+                        barNote = BarNote(tr(R.string.lm_copied, "Link copied"), null, null)
+                    }
+                    LinkAction.SHARE -> runCatching {
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, target)
+                        appContext.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                    LinkAction.DOWNLOAD -> {
+                        val ua = webViewRef?.settings?.userAgentString
+                        val cookie = runCatching { android.webkit.CookieManager.getInstance().getCookie(target) }.getOrNull()
+                        val req = dev.asfakul.yumeiro.online.web.WebDownloads.requestFor(target, ua, null, null, currentUrl, cookie)
+                        if (req != null) dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(webViewRef?.context ?: appContext, req, sourceUrl = currentUrl)
+                    }
+                }
+            })
         }
         vaultDraft?.let { d ->
             dev.asfakul.yumeiro.ui.screens.vault.VaultSaveDialog(d, onDismiss = { vaultDraft = null }, onSaved = { msg -> vaultDraft = null; barNote = BarNote(msg, null, null) })
@@ -1138,3 +1253,42 @@ private fun canBackAny(view: WebView?): Boolean = runCatching { view?.canGoBack(
 /** TB-PREVIEW-1: the cookies the web view holds for TeraBox's sign-in hosts (the `ndus` sign-in lives on one of them). */
 private fun teraCookies(): String = listOf("https://dm.terabox.app", "https://www.terabox.app", "https://www.terabox.com", "https://www.1024terabox.com", "https://www.1024tera.com")
     .mapNotNull { runCatching { CookieManager.getInstance().getCookie(it) }.getOrNull() }.joinToString("; ")
+
+/** R28 item 45: what a long press landed on: a link, an image, or an image inside a link. */
+internal data class LinkMenu(val link: String?, val image: String?)
+
+/** R28 item 45: the filter lists' element rules, in their own style element (the picked-element one stays). */
+private fun cosmeticJs(css: String): String {
+    val q = org.json.JSONObject.quote(css)
+    return "(function(){try{var c=$q;var s=document.getElementById('yu-lists');" +
+        "if(!s){s=document.createElement('style');s.id='yu-lists';(document.head||document.documentElement).appendChild(s);}" +
+        "if(s.textContent!==c)s.textContent=c;}catch(e){}})();"
+}
+
+internal enum class LinkAction { NEW_TAB, BACKGROUND, COPY, SHARE, DOWNLOAD }
+
+/** R28 item 45: long press on a link or image in the Websites browser. */
+@Composable
+internal fun LinkMenuDialog(m: LinkMenu, canTabs: Boolean, onDismiss: () -> Unit, onAction: (LinkAction) -> Unit) {
+    val target = m.link ?: m.image ?: return
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.testTag("link_menu"),
+        title = { Text(target, maxLines = 3, overflow = TextOverflow.Ellipsis, fontSize = 13.sp, color = TextSecondary) },
+        text = {
+            Column {
+                @Composable fun row(label: String, tag: String, a: LinkAction) = androidx.compose.material3.TextButton(
+                    onClick = { onAction(a) }, modifier = Modifier.fillMaxWidth().testTag(tag),
+                ) { Text(label, color = TextPrimary, modifier = Modifier.fillMaxWidth()) }
+                val img = m.link == null
+                row(if (img) tr(R.string.lm_open_image_tab, "Open image in new tab") else tr(R.string.lm_open_tab, "Open in new tab"), "link_menu_new_tab", LinkAction.NEW_TAB)
+                if (canTabs) row(tr(R.string.lm_open_background, "Open in background"), "link_menu_background", LinkAction.BACKGROUND)
+                row(if (img) tr(R.string.lm_copy_image, "Copy image address") else tr(R.string.lm_copy, "Copy link"), "link_menu_copy", LinkAction.COPY)
+                row(tr(R.string.lm_share, "Share"), "link_menu_share", LinkAction.SHARE)
+                row(if (img) tr(R.string.lm_download_image, "Download image") else tr(R.string.lm_download, "Download link"), "link_menu_download", LinkAction.DOWNLOAD)
+            }
+        },
+        confirmButton = {},
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(tr(R.string.am_cancel, "Cancel")) } },
+    )
+}

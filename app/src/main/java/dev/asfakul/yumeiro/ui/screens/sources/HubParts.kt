@@ -1,5 +1,6 @@
 package dev.asfakul.yumeiro.ui.screens.sources
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
@@ -67,9 +68,9 @@ object HubParts {
         else -> HubPart.REPOS
     }
 
-    fun label(part: HubPart, count: Int?, reposLabel: String = "Repositories"): String = when (part) {
-        HubPart.INSTALLED -> "Installed"
-        HubPart.BROWSE -> "Browse"
+    fun label(part: HubPart, count: Int?, reposLabel: String = tr(R.string.repositories, "Repositories")): String = when (part) {
+        HubPart.INSTALLED -> tr(R.string.installed, "Installed")
+        HubPart.BROWSE -> tr(R.string.browse, "Browse")
         HubPart.REPOS -> reposLabel
     } + (count?.takeIf { it > 0 }?.let { " · $it" } ?: "")
 }
@@ -78,7 +79,7 @@ object HubParts {
 @Composable
 internal fun HubPartRow(
     selected: HubPart, counts: Map<HubPart, Int?>,
-    parts: List<HubPart> = HubPart.entries, reposLabel: String = "Repositories", onSelect: (HubPart) -> Unit,
+    parts: List<HubPart> = HubPart.entries, reposLabel: String = tr(R.string.repositories, "Repositories"), onSelect: (HubPart) -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(yuRound(22)).background(GlassFill).padding(4.dp)
@@ -134,7 +135,7 @@ internal fun AddLinkField(title: String, placeholder: String, hint: String?, tag
             onClick = { submit() }, enabled = !busy && text.isNotBlank(),
             colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), shape = yuRound(20),
             modifier = Modifier.fillMaxWidth().testTag("${tag}_add"),
-        ) { Text(if (busy) "Adding…" else "Add") }
+        ) { Text(if (busy) tr(R.string.adding, "Adding…") else tr(R.string.add, "Add")) }
     }
 }
 

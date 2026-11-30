@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: German (de). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d Quelle</item>
+        <item quantity="other">%d Quellen</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">%d Quelle gefunden</item>
+        <item quantity="other">%d Quellen gefunden</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">%1$d Erweiterung installiert</item>
+        <item quantity="other">%1$d Erweiterungen installiert</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">Lade %1$d weitere Erweiterung…</item>
+        <item quantity="other">Lade %1$d weitere Erweiterungen…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">Wiedergabe: %1$s · %2$d Quelle</item>
+        <item quantity="other">Wiedergabe: %1$s · %2$d Quellen</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">Dieser Link ist eine IPTV-Playlist mit %1$d Kanal, kein einzelner Stream. Die Kanäle sind jetzt unter Videos → Live-TV in der Liste „Geöffnet“ aufgeführt – wähle dort einen aus.</item>
+        <item quantity="other">Dieser Link ist eine IPTV-Playlist mit %1$d Kanälen, kein einzelner Stream. Die Kanäle sind jetzt unter Videos → Live-TV in der Liste „Geöffnet“ aufgeführt – wähle dort einen aus.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">%1$d Playlist aktualisiert</item>
+        <item quantity="other">%1$d Playlists aktualisiert</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">Deine %1$d Standard-Erweiterung, kombiniert in einem Feed</item>
+        <item quantity="other">Deine %1$d Standard-Erweiterungen, kombiniert in einem Feed</item>
+    </plurals>
+</resources>

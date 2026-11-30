@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
@@ -60,9 +61,9 @@ internal fun levelColor(l: ExtensionScanner.Level): Color = when (l) {
 }
 
 internal fun levelLabel(l: ExtensionScanner.Level): String = when (l) {
-    ExtensionScanner.Level.SAFE -> "Safe"
-    ExtensionScanner.Level.CAUTION -> "Caution"
-    ExtensionScanner.Level.DANGER -> "Danger"
+    ExtensionScanner.Level.SAFE -> tr(R.string.safe, "Safe")
+    ExtensionScanner.Level.CAUTION -> tr(R.string.caution, "Caution")
+    ExtensionScanner.Level.DANGER -> tr(R.string.danger, "Danger")
 }
 
 private const val CONFIRM_DELAY_MS = 1_000L
@@ -96,7 +97,7 @@ fun ExtensionReviewHost() {
                 }, null, tint = levelColor(r.report.level), modifier = Modifier.size(32.dp),
             )
         },
-        title = { Text(if (r.isUpdate) "Update ${r.name}?" else "Install ${r.name}?") },
+        title = { Text(if (r.isUpdate) tr(R.string.update_2, "Update %1\$s?", r.name) else tr(R.string.install_2, "Install %1\$s?", r.name)) },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -133,10 +134,10 @@ fun ExtensionReviewHost() {
             if (!r.report.readable) Unit
             else if (danger) TextButton(onClick = { if (!confirmDanger) confirmDanger = true else if (canConfirm) ExtensionReview.answer(true) },
                 modifier = Modifier.testTag("extension_review_install_anyway")) {
-                Text(if (confirmDanger && canConfirm) "Tap again to install" else "Install anyway", color = ErrorColor)
+                Text(if (confirmDanger && canConfirm) tr(R.string.tap_again_to_install, "Tap again to install") else tr(R.string.install_anyway, "Install anyway"), color = ErrorColor)
             }
             else TextButton(onClick = { ExtensionReview.answer(true) }, modifier = Modifier.testTag("extension_review_install")) {
-                Text(if (r.isUpdate) "Update" else "Install", color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                Text(if (r.isUpdate) tr(R.string.update, "Update") else tr(R.string.install, "Install"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = { TextButton(onClick = { ExtensionReview.answer(false) }, modifier = Modifier.testTag("extension_review_cancel")) { Text(if (danger) "Don't install" else "Cancel") } },

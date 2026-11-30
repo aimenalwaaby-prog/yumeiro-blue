@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stream
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
@@ -121,7 +122,7 @@ private fun LiveChip(label: String, selected: Boolean, tag: String, onClick: () 
 internal fun LivePinnedBar(pins: List<StreamPlaylist>, selected: String?, onPick: (String?) -> Unit) {
     if (pins.isEmpty()) return
     LazyRow(Modifier.fillMaxWidth().testTag("live_pinned_bar"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item("all") { LiveChip("All", selected == null, "live_pinned_all") { onPick(null) } }
+        item("all") { LiveChip(tr(R.string.all, "All"), selected == null, "live_pinned_all") { onPick(null) } }
         items(pins, key = { it.id }) { p -> LiveChip(p.name, selected == p.id, "live_pinned_${p.id}") { onPick(if (selected == p.id) null else p.id) } }
     }
 }
@@ -133,7 +134,7 @@ internal fun LiveCategoryBar(
     tag: String = "live_categories", prefix: String = "live_cat_", onPick: (String?) -> Unit,
 ) {
     LazyRow(Modifier.fillMaxWidth().testTag(tag), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item("all") { LiveChip("All · $total", selected == null, "${prefix}all") { onPick(null) } }
+        item("all") { LiveChip(tr(R.string.all_2, "All · %1\$s", total), selected == null, "${prefix}all") { onPick(null) } }
         items(categories, key = { "c_" + it.name }) { c ->
             LiveChip("${c.name} · ${c.count}", selected.equals(c.name, ignoreCase = true), "$prefix${c.name}") { onPick(if (selected.equals(c.name, ignoreCase = true)) null else c.name) }
         }
@@ -164,7 +165,7 @@ internal fun LazyListScope.liveFeedItems(rows: List<LiveChannelFeed.Row>, column
 @Composable
 internal fun LiveFeedFooter(shown: Int, total: Int, loading: Int) {
     val text = buildString {
-        append(if (shown < total) "Showing $shown of $total · more load as you scroll" else "All $total channels")
+        append(if (shown < total) tr(R.string.showing_of_more_load_as_you, "Showing %1\$s of %2\$s · more load as you scroll", shown, total) else tr(R.string.all_channels, "All %1\$s channels", total))
         if (loading > 0) append(" · loading $loading more playlist" + if (loading == 1) "" else "s")
     }
     Text(text, color = TextTertiary, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).testTag("live_feed_footer"))
@@ -242,10 +243,10 @@ internal fun LiveSearchBox(query: String, onQuery: (String) -> Unit, matches: In
     Column(Modifier.fillMaxWidth().testTag("live_search")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
-                query = query, onQuery = { onQuery(it.take(60)) }, hint = "Search channels", tag = "live_search_field",
+                query = query, onQuery = { onQuery(it.take(60)) }, hint = tr(R.string.search_channels, "Search channels"), tag = "live_search_field",
                 modifier = Modifier.weight(1f), fieldModifier = Modifier.focusRequester(focus),
             )
-            LiveIconButton(Icons.Default.Close, "Close search", "live_search_close", onClick = onClose)
+            LiveIconButton(Icons.Default.Close, tr(R.string.close_search, "Close search"), "live_search_close", onClick = onClose)
         }
         if (query.isNotBlank() && matches != null) Text(
             if (matches == 1) "1 channel" else "$matches channels", color = TextTertiary, fontSize = 12.sp,
@@ -260,9 +261,9 @@ internal fun LiveSearchBox(query: String, onQuery: (String) -> Unit, matches: In
 internal fun LiveSearchEmpty(query: String, scoped: String?, onClear: () -> Unit, onWiden: (() -> Unit)?) {
     val pal = LocalMtPalette.current
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(yuRound(16)).background(GlassFill).padding(16.dp).testTag("live_search_empty")) {
-        Text("No channel called \"${query.trim()}\"", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Text(tr(R.string.l_no_channel_called, "No channel called \"%1\$s\"", query.trim()), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Text(
-            if (scoped != null) "Only $scoped is searched now. Search every channel, or check the spelling." else "Check the spelling, or try fewer words (for example \"sports\").",
+            if (scoped != null) tr(R.string.only_is_searched_now_search_every, "Only %1\$s is searched now. Search every channel, or check the spelling.", scoped) else tr(R.string.check_the_spelling_or_try_fewer, "Check the spelling, or try fewer words (for example \"sports\")."),
             color = TextSecondary, fontSize = 12.sp,
         )
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -314,19 +315,19 @@ internal fun LiveCountrySheet(
                 )
             }
             if (countries.size > 6) dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
-                query = query, onQuery = { query = it.take(40) }, hint = "Search countries", tag = "live_country_search",
+                query = query, onQuery = { query = it.take(40) }, hint = tr(R.string.search_countries, "Search countries"), tag = "live_country_search",
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             )
             androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = 560.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp)) {
-                if (query.isBlank()) item("any") { LiveCountryRow(null, "Every country", "All $total channels", selected == null) { onPick(null) } }
+                if (query.isBlank()) item("any") { LiveCountryRow(null, tr(R.string.every_country, "Every country"), tr(R.string.all_channels, "All %1\$s channels", total), selected == null) { onPick(null) } }
                 if (recentRows.isNotEmpty()) {
-                    item("h_recent") { LiveSheetHead("Recent") }
+                    item("h_recent") { LiveSheetHead(tr(R.string.recent, "Recent")) }
                     items(recentRows, key = { "r_" + it.key }) { c -> LiveCountryRow(c, c.label, "${c.count} channels", selected.equals(c.key, ignoreCase = true), tagPrefix = "live_country_recent") { onPick(c) } }
-                    item("h_all") { LiveSheetHead("All countries") }
+                    item("h_all") { LiveSheetHead(tr(R.string.all_countries, "All countries")) }
                 }
                 if (shown.isEmpty()) item("none") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp).testTag("live_country_empty")) {
-                        Text("No country called \"${query.trim()}\"", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(tr(R.string.l_no_country_called, "No country called \"%1\$s\"", query.trim()), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.your_playlists_have_channels_from_countries, countries.size), color = TextSecondary, fontSize = 12.sp)
                     }
                 }

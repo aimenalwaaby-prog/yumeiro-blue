@@ -1,5 +1,6 @@
 package dev.asfakul.yumeiro.ui.screens.profiles
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import android.app.Activity
@@ -135,13 +136,17 @@ object ProfileSession {
     /** MainActivity.onCreate, before the first frame. */
     fun decide(context: android.content.Context) {
         if (chosen.value) return
+        // R28 item 37: a restart into the profile just picked (or switched to) passed the gate in the process before,
+        // where the logo already played, so it does not play again in this one.
+        val pass = runCatching { Profiles.consumePass(context) }.getOrDefault(false)
+        if (pass) passedGate = true
         val need = runCatching {
-            FeatureFlags.on(context, FeatureFlags.Flag.PROFILES) && Profiles.askAtStart(context) && !Profiles.consumePass(context)
+            FeatureFlags.on(context, FeatureFlags.Flag.PROFILES) && Profiles.askAtStart(context) && !pass
         }.getOrElse { t ->
             // A broken profile file must never keep the app closed: ask, so a locked profile stays locked.
             dev.asfakul.yumeiro.diagnostics.CrashLog.nonFatal("ProfileSession.decide", t); true
         }
-        android.util.Log.i("YuProfile", "decide gate=$need")
+        android.util.Log.i("YuProfile", "decide gate=$need pass=$pass")
         chosen.value = !need
     }
 
@@ -197,7 +202,7 @@ fun WhoIsWatching(activity: Activity, onManage: (() -> Unit)?) {
                 Column(
                     Modifier.width(96.dp).clip(yuRound(16))
                         .then(if (i == 0) Modifier.focusRequester(first) else Modifier)
-                        .clickable(onClickLabel = "Open ${p.name}") { if (p.locked) unlocking = p else ProfileSession.open(activity, p.id) }
+                        .clickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", p.name)) { if (p.locked) unlocking = p else ProfileSession.open(activity, p.id) }
                         .padding(8.dp).testTag("profile_pick_${p.id}"),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -220,7 +225,7 @@ fun WhoIsWatching(activity: Activity, onManage: (() -> Unit)?) {
  * profile can not be opened here; its PIN can be set again from the default profile.
  */
 @Composable
-fun UnlockProfileDialog(activity: Activity, profile: Profiles.Profile, title: String = "Open ${profile.name}", onDismiss: () -> Unit, onUnlocked: () -> Unit) {
+fun UnlockProfileDialog(activity: Activity, profile: Profiles.Profile, title: String = tr(R.string.dw_open, "Open %1\$s", profile.name), onDismiss: () -> Unit, onUnlocked: () -> Unit) {
     val context = LocalContext.current
     var error by remember { mutableStateOf<String?>(null) }
     val bioOk = remember { profile.biometric && Privacy.canAuthenticate(activity) }
@@ -243,7 +248,7 @@ fun UnlockProfileDialog(activity: Activity, profile: Profiles.Profile, title: St
         return
     }
     PinPadDialog(
-        title = title, subtitle = if (bioOk) "Enter the PIN or use your fingerprint" else "Enter the PIN",
+        title = title, subtitle = if (bioOk) tr(R.string.enter_the_pin_or_use_your, "Enter the PIN or use your fingerprint") else tr(R.string.enter_the_pin, "Enter the PIN"),
         error = error,
         onBiometric = if (bioOk) ({ bio() }) else null,
         onForgot = { forgot = true },
@@ -251,8 +256,8 @@ fun UnlockProfileDialog(activity: Activity, profile: Profiles.Profile, title: St
         onPin = { pin ->
             when (Profiles.checkPin(context, profile.id, pin)) {
                 Profiles.PinCheck.OK, Profiles.PinCheck.NO_PIN -> { error = null; onUnlocked() }
-                Profiles.PinCheck.WRONG -> error = "Wrong PIN"
-                Profiles.PinCheck.LOCKED_OUT -> error = "Too many tries. Wait ${Profiles.waitText(Profiles.lockoutLeft(context, profile.id))}"
+                Profiles.PinCheck.WRONG -> error = tr(R.string.wrong_pin, "Wrong PIN")
+                Profiles.PinCheck.LOCKED_OUT -> error = tr(R.string.too_many_tries_wait, "Too many tries. Wait %1\$s", Profiles.waitText(Profiles.lockoutLeft(context, profile.id)))
             }
         },
     )
@@ -274,16 +279,16 @@ private fun ForgotPinDialog(activity: Activity, profile: Profiles.Profile, allow
         title = { Text(stringResource(R.string.forgot_the_pin)) },
         text = {
             Text(
-                if (device) "Use this phone's screen lock to remove ${profile.name}'s PIN. Nothing else changes."
-                else if (!allowDevice && profile.id == Profiles.DEFAULT) "Without the security answers, the PIN can only be removed together with ${profile.name}'s history, lists, YouTube history and private downloads. Extensions and settings stay."
-                else if (!allowDevice) "Without the security answers, the PIN can only be removed by deleting ${profile.name} with its history, lists and private downloads."
-                else if (profile.id == Profiles.DEFAULT) "This phone has no screen lock, so the PIN can only be removed together with ${profile.name}'s history, lists, YouTube history and private downloads. Extensions and settings stay."
-                else "This phone has no screen lock, so the PIN can only be removed by deleting ${profile.name} with its history, lists and private downloads.",
+                if (device) tr(R.string.use_this_phones_screen_lock_to, "Use this phone's screen lock to remove %1\$s's PIN. Nothing else changes.", profile.name)
+                else if (!allowDevice && profile.id == Profiles.DEFAULT) tr(R.string.pin_remove_main_no_answers, "Without the security answers, the PIN can only be removed together with %1\$s's history, lists, YouTube history and private downloads. Extensions and settings stay.", profile.name)
+                else if (!allowDevice) tr(R.string.without_the_security_answers_the_pin, "Without the security answers, the PIN can only be removed by deleting %1\$s with its history, lists and private downloads.", profile.name)
+                else if (profile.id == Profiles.DEFAULT) tr(R.string.pin_remove_main_no_lock, "This phone has no screen lock, so the PIN can only be removed together with %1\$s's history, lists, YouTube history and private downloads. Extensions and settings stay.", profile.name)
+                else tr(R.string.this_phone_has_no_screen_lock, "This phone has no screen lock, so the PIN can only be removed by deleting %1\$s with its history, lists and private downloads.", profile.name),
             )
         },
         confirmButton = {
             TextButton(onClick = {
-                if (device) Privacy.verify(activity, "Remove ${profile.name}'s PIN") { ok ->
+                if (device) Privacy.verify(activity, tr(R.string.remove_s_pin, "Remove %1\$s's PIN", profile.name)) { ok ->
                     if (ok) { Profiles.setPin(context, profile.id, null); onCleared() } else onDismiss()
                 } else {
                     Profiles.resetForgotten(context, profile.id)
@@ -348,7 +353,7 @@ fun PinPadDialog(
                             Modifier.size(64.dp).clip(CircleShape)
                                 .background(if (k == "ok" && enabled) SpotifyGreen else TextPrimary.copy(alpha = 0.07f))
                                 .then(if (k == "1") Modifier.focusRequester(focus) else Modifier)
-                                .clickable(enabled = enabled, onClickLabel = when (k) { "ok" -> "OK"; "back" -> "Delete"; else -> k }) {
+                                .clickable(enabled = enabled, onClickLabel = when (k) { "ok" -> "OK"; "back" -> tr(R.string.delete, "Delete"); else -> k }) {
                                     when (k) { "ok" -> submit(); "back" -> pin = pin.dropLast(1); else -> pin += k }
                                 }
                                 .testTag("pin_key_$k"),

@@ -28,6 +28,10 @@ class MTApplication : Application(), ImageLoaderFactory {
         if (dev.asfakul.yumeiro.backup.Restart.isRestartProcess(this)) return
         // Round 12: a staged restore / reset is applied before anything reads a setting or file.
         dev.asfakul.yumeiro.backup.PendingRestore.applyIfAny(this)
+        // R28-33: the open profile's own web sign-ins; must run before anything creates a WebView.
+        dev.asfakul.yumeiro.profiles.ProfileWebView.apply(this)
+        // F19: text made outside screens (messages, labels, notifications) in the picked language from the start.
+        dev.asfakul.yumeiro.l10n.Tr.startProcess(dev.asfakul.yumeiro.l10n.AppLanguage.wrap(this), dev.asfakul.yumeiro.l10n.AppLanguage.saved(this))
         // FF-LOAD: flags read without a context load the saved file (not the defaults); no disk read here.
         FeatureFlags.attach(this)
         // G12 X11-2: the first network request loads the user's DNS settings (not the defaults).
@@ -74,6 +78,7 @@ class MTApplication : Application(), ImageLoaderFactory {
         runCatching { dev.asfakul.yumeiro.player.AudioQuality.init(this) }
         runCatching { dev.asfakul.yumeiro.player.VideoPrefs.init(this) }
         runCatching { dev.asfakul.yumeiro.player.Anime4kV2.init(this) }
+        runCatching { dev.asfakul.yumeiro.player.VisualLook.init(this) }
         runCatching { dev.asfakul.yumeiro.player.PictureLook.init(this) }
         runCatching { dev.asfakul.yumeiro.stream.TorrentSettings.init(this) }
         // R15: memory / thread breadcrumbs for crash reports, StrictMode in debug builds.

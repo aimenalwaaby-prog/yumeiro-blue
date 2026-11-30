@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sports
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import dev.asfakul.yumeiro.network.NetworkClient
 import kotlinx.coroutines.Dispatchers
@@ -43,8 +45,8 @@ object SportsScores {
         CRICKET("cricket", listOf("sport=cricket"), "Cricket"),
         BASKETBALL("basketball", listOf("sport=basketball&league=nba"), "Basketball"),
         VOLLEYBALL("volleyball", listOf("sport=volleyball&league=womens-college-volleyball", "sport=volleyball&league=mens-college-volleyball"), "Volleyball", alsoSportsDb = true),
-        AMERICAN_FOOTBALL("american_football", listOf("sport=football&league=nfl"), "American Football"),
-        HOCKEY("hockey", listOf("sport=hockey&league=nhl"), "Ice Hockey"),
+        AMERICAN_FOOTBALL("american_football", listOf("sport=football&league=nfl"), tr(R.string.american_football, "American Football")),
+        HOCKEY("hockey", listOf("sport=hockey&league=nhl"), tr(R.string.ice_hockey, "Ice Hockey")),
         BASEBALL("baseball", listOf("sport=baseball&league=mlb"), "Baseball"),
         TENNIS("tennis", listOf("sport=tennis"), "Tennis"),
         RUGBY("rugby", listOf("sport=rugby"), "Rugby"),

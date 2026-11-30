@@ -74,6 +74,14 @@
         <package android:name="com.mxtech.videoplayer.ad" />
         <package android:name="com.mxtech.videoplayer.pro" />
         <package android:name="com.brouken.player" />
+        <!-- R28 item 36: the old separate Beta app (moving its data into this app) and the one app (seen from the
+             old Beta's last update). -->
+        <package android:name="${legacyBetaPackage}" />
+        <package android:name="${unifiedPackage}" />
+        <!-- R29 item 3: read aloud in the novel reader binds to the phone's text-to-speech engine. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <!-- largeHeap: with 60+ extensions searching at once the default heap fills up and the main thread waits for
@@ -179,6 +187,13 @@
                 <data android:scheme="tachiyomi" />
                 <data android:scheme="mihon" />
                 <data android:scheme="mangayomi" />
+                <!-- R28 item 39: Sora modules, Legado book sources, LNReader lists and AnymeX / Dartotsu add links -->
+                <data android:scheme="sora" />
+                <data android:scheme="legado" />
+                <data android:scheme="yuedu" />
+                <data android:scheme="lnreader" />
+                <data android:scheme="anymex" />
+                <data android:scheme="dartotsu" />
             </intent-filter>
             <!-- Extension files shared from a file manager or browser (.cs3, Aniyomi/Mihon .apk) -->
             <intent-filter>
@@ -341,6 +356,15 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/shared_files" />
         </provider>
+        <!-- R28 item 36: only in the last update of the old separate Beta app (yumeiro.legacyBetaBridge): hands a
+             backup of its data to the one Yumeiro app. Every call checks the caller is a Yumeiro app signed with the
+             same key (MigrationExportProvider.callerAllowed); nothing else can read it. -->
+        <provider
+            android:name="dev.asfakul.yumeiro.update.MigrationExportProvider"
+            android:authorities="${applicationId}.migrate"
+            android:enabled="${migrationExport}"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
     </application>
 
 </manifest>

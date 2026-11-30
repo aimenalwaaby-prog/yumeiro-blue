@@ -133,6 +133,10 @@ class ExtensionFormatsTest {
         assertEquals(MimeTypes.TEXT_SSA, OnlinePlayback.subtitleMime("https://s/a.ASS#t"))
         assertEquals("pt-br", OnlinePlayback.languageTag("pt_BR"))
         assertNull(OnlinePlayback.languageTag("  "))
+        // R28 item 20: names Yumeiro writes for its own translated tracks resolve on every ICU version.
+        assertEquals("bn", OnlinePlayback.languageTag("Bengali (translated)"))
+        assertEquals("bn", OnlinePlayback.languageTag("Bangla"))
+        assertEquals("hi", OnlinePlayback.languageTag("Hindi + romanised"))
     }
 
     @Test fun sortsLinksBestFirst() {

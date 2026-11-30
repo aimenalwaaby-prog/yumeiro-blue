@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.rememberScrollState
@@ -36,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.ui.focus.focusRequester
@@ -152,6 +154,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
     var account by rememberSaveable { mutableStateOf(false) }
     // F1: the Vault opens in place from the Websites header.
     var vault by rememberSaveable { mutableStateOf(false) }
+    var historyOpen by rememberSaveable { mutableStateOf(false) }
     if (vault && !telegramPage) {
         dev.asfakul.yumeiro.ui.screens.vault.VaultScreen(onBack = { vault = false })
         return
@@ -198,7 +201,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
     tab?.takeIf { tabs && it.visible }?.let { t -> androidx.compose.runtime.key(t.id) {
         PageStreamFinderDialog(
             pageUrl = t.keep.pageUrl,
-            reason = "Browsing ${t.name}. Press play on any video; Yumeiro plays the stream in its own player.",
+            reason = tr(R.string.browsing_press_play_on_any_video, "Browsing %1\$s. Press play on any video; Yumeiro plays the stream in its own player.", t.name),
             base = null,
             keep = t.keep,
             onMinimize = { WebsiteTab.minimize(byPlay = false) },
@@ -209,6 +212,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             tabCount = allTabs.size,
             onTabs = { tabsOpen = true },
             onNewTab = { url -> WebsiteTab.open(context, url, SavedSites.defaultName(url)) },
+            onBackgroundTab = { url -> WebsiteTab.openBackground(url, SavedSites.defaultName(url)) },
             onCloseTab = { WebsiteTab.close() },
             overlay = { if (tabsOpen) WebsiteTabsSheet(onDismiss = { tabsOpen = false }) },
         )
@@ -217,7 +221,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
     open?.let { site ->
         PageStreamFinderDialog(
             pageUrl = site.url,
-            reason = "Browsing ${site.name}. Press play on any video; Yumeiro plays the stream in its own player.",
+            reason = tr(R.string.browsing_press_play_on_any_video, "Browsing %1\$s. Press play on any video; Yumeiro plays the stream in its own player.", site.name),
             base = null,
             onPlay = { req -> open = null; IncomingMedia.open(context, req.copy(title = req.title.ifBlank { site.name })) },
             onDismiss = { open = null },
@@ -236,10 +240,10 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
         var text by rememberSaveable { mutableStateOf("") }
         TsukiDialog(
             onDismissRequest = { importing = false },
-            title = { Text(if (telegramPage) "Add channels from a list" else "Add websites from a list") },
+            title = { Text(if (telegramPage) tr(R.string.add_channels_from_a_list, "Add channels from a list") else tr(R.string.add_websites_from_a_list, "Add websites from a list")) },
             text = {
                 Column {
-                    Text(if (telegramPage) "Paste @names or t.me links, one per line. Channels you already saved stay as they are." else "Paste links, one per line. Sites you already saved stay as they are.", fontSize = 13.sp)
+                    Text(if (telegramPage) tr(R.string.paste_names_or_t_me_links, "Paste @names or t.me links, one per line. Channels you already saved stay as they are.") else tr(R.string.paste_links_one_per_line_sites, "Paste links, one per line. Sites you already saved stay as they are."), fontSize = 13.sp)
                     OutlinedTextField(text, { text = it }, minLines = 4, maxLines = 8, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("site_import_field"))
                 }
             },
@@ -263,13 +267,13 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
     fun exportList() {
         val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
             .putExtra(android.content.Intent.EXTRA_TEXT, SavedSites.export(sites))
-        runCatching { context.startActivity(android.content.Intent.createChooser(send, if (telegramPage) "Share channel list" else "Share website list").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        runCatching { context.startActivity(android.content.Intent.createChooser(send, if (telegramPage) tr(R.string.share_channel_list, "Share channel list") else tr(R.string.share_website_list, "Share website list")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
     if (settings) WebsiteSettingsSheet(onDismiss = { settings = false }, onImport = { importing = true }, onExport = if (sites.isNotEmpty()) ({ exportList() }) else null)
     duplicating?.let { site ->
         DuplicateSiteDialog(site, allSites.map { it.name }, onDismiss = { duplicating = null }, onSaved = { url ->
             duplicating = null
-            dev.asfakul.yumeiro.ui.components.AppMessages.info(context, "Copy saved")
+            dev.asfakul.yumeiro.ui.components.AppMessages.info(context, tr(R.string.copy_saved, "Copy saved"))
             SavedSites.find(url)?.let { readMeta(it.url) }
         })
     }
@@ -286,16 +290,41 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
         )
     }
 
+    if (historyOpen) {
+        val all = dev.asfakul.yumeiro.online.web.SiteHistory.unsaved(visits, allSites)
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { historyOpen = false },
+            modifier = Modifier.testTag("site_history_sheet"),
+            title = { Text(stringResource(R.string.recently_visited)) },
+            text = {
+                if (all.isEmpty()) Text(tr(R.string.lm_no_history, "Sites you open in the browser show here."), color = p.textSecondary, modifier = Modifier.testTag("site_history_empty"))
+                else LazyColumn(Modifier.heightIn(max = 460.dp)) {
+                    items(all.take(50), key = { "h_" + it.url }) { v ->
+                        RecentRow(v, onOpen = { historyOpen = false; openUnsaved(v.url, v.name) }, onSave = {
+                            if (SavedSites.add(context, v.url, v.name) == null) { SavedSites.find(v.url)?.let { readMeta(it.url) } }
+                        }, onForget = { dev.asfakul.yumeiro.online.web.SiteHistory.forget(context, v.url) })
+                    }
+                }
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { historyOpen = false }) { Text(stringResource(R.string.close)) } },
+            dismissButton = if (all.isEmpty()) null else ({
+                androidx.compose.material3.TextButton(onClick = { dev.asfakul.yumeiro.online.web.SiteHistory.clear(context) }, modifier = Modifier.testTag("recent_clear")) { Text(stringResource(R.string.clear)) }
+            }),
+        )
+    }
+
     Column(Modifier.fillMaxSize().testTag(if (telegramPage) "telegram_screen" else "websites_screen")) {
         SubPageHeader(
-            title = if (telegramPage) "Telegram" else "Websites", onBack = onBack,
-            subtitle = if (sites.isNotEmpty()) "${sites.size} saved" else if (telegramPage) "Public channels, no login" else "Play videos from any site",
+            title = if (telegramPage) tr(R.string.telegram, "Telegram") else tr(R.string.websites, "Websites"), onBack = onBack,
+            subtitle = if (sites.isNotEmpty()) "${sites.size} saved" else if (telegramPage) tr(R.string.public_channels_no_login, "Public channels, no login") else tr(R.string.play_videos_from_any_site, "Play videos from any site"),
         ) {
             if (!telegramPage) {
-                dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen, { searchOpen = !searchOpen; if (!searchOpen) query = "" }, "site_search_toggle", "Search or type an address")
+                dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen, { searchOpen = !searchOpen; if (!searchOpen) query = "" }, "site_search_toggle", tr(R.string.search_or_type_an_address, "Search or type an address"))
                 IconButton(onClick = { adding = !adding }, modifier = Modifier.testTag("site_add_open")) { Icon(Icons.Default.Add, if (adding) "Close add website" else "Add website", tint = if (adding) p.accent else p.textPrimary) }
             }
             if (!telegramPage) {
+                // R28 item 45 (owner): Recently visited lives behind a history button, not in the page.
+                IconButton(onClick = { historyOpen = true }, modifier = Modifier.testTag("site_history")) { Icon(Icons.Default.History, tr(R.string.recently_visited, "Recently visited"), tint = p.textSecondary) }
                 IconButton(onClick = { vault = true }, modifier = Modifier.testTag("site_vault")) { Icon(Icons.Default.Inventory2, stringResource(R.string.vault), tint = p.textSecondary) }
                 IconButton(onClick = { settings = true }, modifier = Modifier.testTag("site_settings")) { Icon(Icons.Default.Settings, stringResource(R.string.website_settings), tint = p.textSecondary) }
             }
@@ -307,7 +336,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                     Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh)
                         .border(1.dp, p.textPrimary.copy(alpha = 0.06f), yuRound(22)).padding(14.dp),
                 ) {
-                    Text(when (only) { SavedSites.Kind.TELEGRAM -> "Add a public Telegram channel"; SavedSites.Kind.WEBSITE -> "Add a website"; null -> "Add a website or Telegram channel" }, color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(when (only) { SavedSites.Kind.TELEGRAM -> tr(R.string.add_a_public_telegram_channel, "Add a public Telegram channel"); SavedSites.Kind.WEBSITE -> tr(R.string.add_a_website, "Add a website"); null -> tr(R.string.add_a_website_or_telegram_channel, "Add a website or Telegram channel") }, color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
@@ -325,7 +354,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                             Modifier.size(52.dp).clip(yuRound(16)).background(p.accent)
                                 .combinedClickable(onClickLabel = if (telegramPage) "Add channel" else "Add website", onClick = { add() }).testTag("site_add"),
                             contentAlignment = Alignment.Center,
-                        ) { Icon(Icons.Default.Add, if (telegramPage) "Add channel" else "Add website", tint = p.onAccent) }
+                        ) { Icon(Icons.Default.Add, if (telegramPage) tr(R.string.add_channel, "Add channel") else tr(R.string.add_website, "Add website"), tint = p.onAccent) }
                     }
                     error?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)) }
                 }
@@ -346,7 +375,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                         Icon(Icons.Default.Language, null, tint = p.accentBright, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(if (allTabs.size > 1) "${allTabs.size} open tabs · ${t.name}" else "Open tab · ${t.name}", color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(if (allTabs.size > 1) tr(R.string.open_tabs, "%1\$s open tabs · %2\$s", allTabs.size, t.name) else tr(R.string.open_tab, "Open tab · %1\$s", t.name), color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(t.keep.title.ifBlank { t.keep.address }, color = p.textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         androidx.compose.material3.TextButton(onClick = { WebsiteTab.resume() }, modifier = Modifier.testTag("website_tab_resume")) { Text(stringResource(R.string.widget_resume)) }
@@ -360,7 +389,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             if (accountEnabled) item("tg_account_card") {
                 Row(
                     Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh)
-                        .clickable(onClickLabel = if (signedIn) "Open your chats" else "Sign in to Telegram") { account = true }
+                        .clickable(onClickLabel = if (signedIn) tr(R.string.open_your_chats, "Open your chats") else tr(R.string.sign_in_to_telegram, "Sign in to Telegram")) { account = true }
                         .heightIn(min = 56.dp).padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 12.dp).testTag("tg_account_card"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -369,10 +398,10 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                         Spacer(Modifier.width(12.dp))
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(if (signedIn) me?.name ?: "Your Telegram account" else "Sign in to Telegram", color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (signedIn) me?.name ?: tr(R.string.your_telegram_account, "Your Telegram account") else tr(R.string.sign_in_to_telegram, "Sign in to Telegram"), color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
-                            if (signedIn) "Signed in. Videos and audio from your chats, groups and channels, including private ones you have joined"
-                            else "Watch videos from your chats, groups and the private channels you have joined. Telegram sends the code; Yumeiro never sees your password",
+                            if (signedIn) tr(R.string.signed_in_videos_and_audio_from, "Signed in. Videos and audio from your chats, groups and channels, including private ones you have joined")
+                            else tr(R.string.watch_videos_from_your_chats_groups, "Watch videos from your chats, groups and the private channels you have joined. Telegram sends the code; Yumeiro never sees your password"),
                             color = p.textSecondary, fontSize = 12.sp,
                         )
                     }
@@ -381,7 +410,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                         onClick = { account = true },
                         colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
                         modifier = Modifier.heightIn(min = 48.dp).testTag("tg_account_button"),
-                    ) { Text(if (signedIn) "Open" else "Sign in", fontWeight = FontWeight.SemiBold) }
+                    ) { Text(if (signedIn) tr(R.string.widget_open, "Open") else tr(R.string.sign_in, "Sign in"), fontWeight = FontWeight.SemiBold) }
                 }
             } else if (telegramPage && accountUnavailable != null) item("tg_account_unavailable") {
                 Column(
@@ -411,13 +440,13 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                         val web = SiteGo.isSearch(url)
                         Row(
                             Modifier.fillMaxWidth().clip(yuRound(16)).background(p.surfaceContainerHigh)
-                                .combinedClickable(onClickLabel = if (web) "Search the web" else "Open", onClick = { openUnsaved(url, name) })
+                                .combinedClickable(onClickLabel = if (web) tr(R.string.search_the_web, "Search the web") else tr(R.string.widget_open, "Open"), onClick = { openUnsaved(url, name) })
                                 .padding(horizontal = 14.dp, vertical = 12.dp).testTag(if (web) "site_web_search" else "site_go"),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(if (web) Icons.Default.Search else Icons.Default.Language, null, tint = p.accentBright, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text(if (web) "Search the web for \"${query.trim()}\"" else "Go to ${SavedSites.hostOf(url) ?: url}", color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(if (web) tr(R.string.search_the_web_for, "Search the web for \"%1\$s\"", query.trim()) else "Go to ${SavedSites.hostOf(url) ?: url}", color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -425,7 +454,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             if (telegramPage && sites.size >= 6) item("search") {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, singleLine = true,
-                    placeholder = { Text(if (telegramPage) "Search your channels" else "Search your websites") },
+                    placeholder = { Text(if (telegramPage) tr(R.string.search_your_channels, "Search your channels") else tr(R.string.search_your_websites, "Search your websites")) },
                     leadingIcon = { Icon(Icons.Default.Search, null, tint = p.textSecondary) },
                     shape = yuRound(16),
                     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = p.accent, cursorColor = p.accent),
@@ -443,8 +472,8 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Default.Language, null, tint = p.accentBright, modifier = Modifier.size(30.dp)) }
                     Spacer(Modifier.height(12.dp))
-                    Text(if (telegramPage) "No channels yet" else "No websites yet", color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(if (telegramPage) "Add a public channel with @name or a t.me link. Its video posts play in Yumeiro." else "Add a site you watch on. Its videos play in Yumeiro.", color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text(if (telegramPage) tr(R.string.no_channels_yet, "No channels yet") else tr(R.string.no_websites_yet, "No websites yet"), color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(if (telegramPage) tr(R.string.add_a_public_channel_with_name, "Add a public channel with @name or a t.me link. Its video posts play in Yumeiro.") else tr(R.string.add_a_site_you_watch_on, "Add a site you watch on. Its videos play in Yumeiro."), color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
                 }
             } else items(shown, key = { it.url }) { site ->
                 SiteRow(
@@ -466,7 +495,8 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                 val qHost = SavedSites.normalize(query.trim())?.let { SavedSites.hostOf(it) }
                 if (query.isBlank()) v else v.filter { it.name.contains(query.trim(), true) || it.url.contains(query.trim(), true) || (qHost != null && SavedSites.hostOf(it.url) == qHost) }
             }.take(10)
-            if (recent.isNotEmpty()) {
+            // In the page only while searching (a typed address also finds a visited site); otherwise behind the history button.
+            if (recent.isNotEmpty() && query.isNotBlank()) {
                 item("recent_head") {
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.recently_visited), color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
@@ -483,7 +513,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             // saved sites stay the focus of the page.
             if (telegramPage) item("help_hint") {
                 Row(
-                    Modifier.fillMaxWidth().clip(yuRound(14)).combinedClickable(onClickLabel = "How it works", onClick = { help = true })
+                    Modifier.fillMaxWidth().clip(yuRound(14)).combinedClickable(onClickLabel = tr(R.string.how_it_works, "How it works"), onClick = { help = true })
                         .padding(vertical = 10.dp).testTag("site_help_hint"),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -506,7 +536,7 @@ internal fun SiteRow(
     var menu by remember { mutableStateOf(false) }
     Row(
         modifier.fillMaxWidth().clip(yuRound(18)).background(p.surfaceContainerHigh)
-            .combinedClickable(onClickLabel = "Open ${site.name}", onLongClick = { menu = true }, onClick = onOpen)
+            .combinedClickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", site.name), onLongClick = { menu = true }, onClick = onOpen)
             .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp).testTag("site_row"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -529,7 +559,7 @@ internal fun SiteRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(site.name, color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (site.pinned) "Pinned · ${site.host}" else site.host, color = p.textTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (site.pinned) tr(R.string.pinned, "Pinned · %1\$s", site.host) else site.host, color = p.textTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box {
             IconButton(onClick = { menu = true }, modifier = Modifier.testTag("site_menu")) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_for, site.name), tint = p.textSecondary) }
@@ -570,7 +600,7 @@ private fun RecentRow(v: dev.asfakul.yumeiro.online.web.SiteHistory.Visit, onOpe
     val host = remember(v.url) { SavedSites.hostOf(v.url) ?: v.url }
     Row(
         modifier.fillMaxWidth().clip(yuRound(18)).background(p.surfaceContainerHigh.copy(alpha = 0.6f))
-            .combinedClickable(onClickLabel = "Open ${v.name}", onLongClick = onForget, onClick = onOpen)
+            .combinedClickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", v.name), onLongClick = onForget, onClick = onOpen)
             .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).testTag("recent_row"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

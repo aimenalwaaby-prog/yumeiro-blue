@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Persian (Farsi) (fa). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d منبع</item>
+        <item quantity="other">%d منبع</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d عنوان</item>
+        <item quantity="other">%d عنوان</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">%d منبع یافت شد</item>
+        <item quantity="other">%d منبع یافت شد</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">%1$d افزونه نصب شد</item>
+        <item quantity="other">%1$d افزونه نصب شد</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">بارگیری %1$d افزونه دیگر…</item>
+        <item quantity="other">بارگیری %1$d افزونه دیگر…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">در حال پخش %1$s · %2$d منبع</item>
+        <item quantity="other">در حال پخش %1$s · %2$d منبع</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">%1$d فهرست پخش به‌روزرسانی شد</item>
+        <item quantity="other">%1$d فهرست پخش به‌روزرسانی شد</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">%1$d افزونه پیش‌فرض شما، ترکیب‌شده در یک فید</item>
+        <item quantity="other">%1$d افزونه پیش‌فرض شما، ترکیب‌شده در یک فید</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">این پیوند یک فهرست پخش IPTV با %1$d کانال است، نه یک پخش تکی. کانال‌ها اکنون در ویدیوها ← تلویزیون زنده زیر «لیست باز شد» آمده‌اند — یکی را از آنجا انتخاب کنید.</item>
+        <item quantity="other">این پیوند یک فهرست پخش IPTV با %1$d کانال است، نه یک پخش تکی. کانال‌ها اکنون در ویدیوها ← تلویزیون زنده زیر «لیست باز شد» آمده‌اند — یکی را از آنجا انتخاب کنید.</item>
+    </plurals>
+</resources>

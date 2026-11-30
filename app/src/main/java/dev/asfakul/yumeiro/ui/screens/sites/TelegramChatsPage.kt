@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.activity.compose.BackHandler
@@ -81,7 +82,7 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  * avatar that opens a small account card with sign out. The chat kinds are chips that scroll away with the list.
  */
 object TelegramChatFilter {
-    enum class Kind(val label: String) { ALL("All"), CHANNELS("Channels"), GROUPS("Groups"), CHATS("Chats") }
+    enum class Kind(val label: String) { ALL("All"), CHANNELS(tr(R.string.channels_2, "Channels")), GROUPS(tr(R.string.groups, "Groups")), CHATS(tr(R.string.chats, "Chats")) }
 
     /** Chats matching [query] (title, case-insensitive) and [kind]. Pure. */
     fun apply(chats: List<TgChat>, query: String, kind: Kind): List<TgChat> {
@@ -195,11 +196,11 @@ fun TelegramChatsPage(
 
     Column(Modifier.fillMaxSize().testTag("tg_chats_page")) {
         TgSearchHeader(
-            title = "Your Telegram",
-            subtitle = if (chats.isNotEmpty()) "${chats.size} chats" else "Chats",
+            title = tr(R.string.your_telegram, "Your Telegram"),
+            subtitle = if (chats.isNotEmpty()) "${chats.size} chats" else tr(R.string.chats, "Chats"),
             searching = searching, onSearching = { searching = it },
             query = query, onQuery = { query = it },
-            placeholder = "Find a chat", onBack = onBack,
+            placeholder = tr(R.string.find_a_chat, "Find a chat"), onBack = onBack,
         ) {
             IconButton(onClick = { showMe = true }, modifier = Modifier.testTag("tg_me_button").semantics { contentDescription = "Your account" }) {
                 TelegramAvatar(me?.second, me?.first?.name.orEmpty().ifBlank { "Me" }, size = 30.dp)
@@ -228,8 +229,8 @@ fun TelegramChatsPage(
                     TelegramAvatar(pic, chat.title, size = 44.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(chat.title.ifBlank { "Untitled chat" }, color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(when (chat.kind) { TgChat.Kind.CHANNEL -> "Channel"; TgChat.Kind.GROUP -> "Group"; TgChat.Kind.PRIVATE -> "Chat" }, color = p.textSecondary, fontSize = 12.sp)
+                        Text(chat.title.ifBlank { tr(R.string.untitled_chat, "Untitled chat") }, color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(when (chat.kind) { TgChat.Kind.CHANNEL -> tr(R.string.channel, "Channel"); TgChat.Kind.GROUP -> tr(R.string.group, "Group"); TgChat.Kind.PRIVATE -> tr(R.string.chat, "Chat") }, color = p.textSecondary, fontSize = 12.sp)
                     }
                 }
             }
@@ -237,9 +238,9 @@ fun TelegramChatsPage(
                 Column(Modifier.padding(16.dp)) {
                     Text(
                         error ?: when {
-                            query.isNotBlank() -> "No chat matches \"${query.trim()}\". Try part of the name."
-                            kind != TelegramChatFilter.Kind.ALL -> "No ${kind.label.lowercase()} here."
-                            else -> "No chats yet."
+                            query.isNotBlank() -> tr(R.string.no_chat_matches_try_part_of, "No chat matches \"%1\$s\". Try part of the name.", query.trim())
+                            kind != TelegramChatFilter.Kind.ALL -> tr(R.string.no_here, "No %1\$s here.", kind.label.lowercase())
+                            else -> tr(R.string.no_chats_yet, "No chats yet.")
                         },
                         color = p.textSecondary, modifier = Modifier.testTag("tg_chats_empty"),
                     )
@@ -259,7 +260,7 @@ fun TelegramChatsPage(
             Column(Modifier.fillMaxWidth().testTag("tg_me"), horizontalAlignment = Alignment.CenterHorizontally) {
                 TelegramAvatar(me?.second, me?.first?.name.orEmpty().ifBlank { "Me" }, size = 72.dp)
                 Spacer(Modifier.size(12.dp))
-                Text(me?.first?.name?.ifBlank { null } ?: "Signed in", color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(me?.first?.name?.ifBlank { null } ?: tr(R.string.signed_in, "Signed in"), color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 me?.first?.username?.takeIf { it.isNotBlank() }?.let { Text("@$it", color = p.textSecondary, fontSize = 13.sp, maxLines = 1) }
                 Spacer(Modifier.size(4.dp))
                 Text(stringResource(R.string.your_login_stays_on_this_phone), color = p.textSecondary, fontSize = 12.sp)

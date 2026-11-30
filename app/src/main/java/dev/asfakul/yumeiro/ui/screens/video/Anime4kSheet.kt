@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
@@ -49,6 +50,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.asfakul.yumeiro.player.Anime4kV2
 import dev.asfakul.yumeiro.player.VideoPrefs
+import dev.asfakul.yumeiro.player.VisualLook
+import dev.asfakul.yumeiro.player.HeatGuard
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 
 /**
@@ -74,6 +77,8 @@ fun Anime4kSheet(
     val style by Anime4kV2.style.collectAsState()
     val tier by VideoPrefs.gpuTier.collectAsState()
     val custom by Anime4kV2.custom.collectAsState()
+    val look by VisualLook.look.collectAsState()
+    val pixel by VisualLook.pixel.collectAsState()
     val params = if (engine == Anime4kV2.Engine.V2) Anime4kV2.params(preset, style, custom) else null
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
         Column(
@@ -95,42 +100,86 @@ fun Anime4kSheet(
                 Switch(checked = on, onCheckedChange = { VideoPrefs.setAnime4k(context, it); onChanged(it) }, modifier = Modifier.testTag("a4k_switch"))
             }
             Text(
-                "Active: " + Anime4kV2.label(engine, on, preset, style, tier) + (if (on && params != null) " · ${Anime4kV2.taps(params)} samples per pixel" else ""),
+                tr(R.string.active, "Active: ") + Anime4kV2.label(engine, on, preset, style, tier) + (if (on && params != null) tr(R.string.a4k_samples_per_pixel, " · %1\$s samples per pixel", Anime4kV2.taps(params)) else "") +
+                    VisualLook.label(look, pixel).let { if (it.isEmpty()) "" else " + $it" },
                 color = p.textSecondary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("a4k_active"),
             )
+            VisualPresets(on, onChanged = { onChanged(on); onPreview() })
             if (on) Anime4kFilters(picture, tier, onRebuild = { onChanged(true) }, onPreview = onPreview)
             if (!on) return@Column
-            Section("Engine")
+            Section(tr(R.string.engine, "Engine"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Anime4kV2.Engine.entries.forEach { e -> Pill(e.label, "a4k_engine_${e.name}", e == engine) { Anime4kV2.setEngine(context, e); onChanged(true) } }
             }
             if (engine == Anime4kV2.Engine.CLASSIC) {
-                Section("GPU tier")
+                Section(tr(R.string.gpu_tier, "GPU tier"))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     VideoPrefs.GpuTier.entries.forEach { t -> Pill(t.label, "a4k_tier_${t.name}", t == tier) { VideoPrefs.setGpuTier(context, t); onChanged(true) } }
                 }
                 return@Column
             }
-            Section("Preset")
+            Section(tr(R.string.preset, "Preset"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Anime4kV2.Preset.entries.forEach { x -> Pill(x.label, "a4k_preset_${x.name}", x == preset) { Anime4kV2.setPreset(context, x); onChanged(true) } }
             }
             Text(preset.detail, color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             if (preset != Anime4kV2.Preset.CUSTOM) {
-                Section("Style")
+                Section(tr(R.string.style, "Style"))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Anime4kV2.Style.entries.forEach { x -> Pill(x.label, "a4k_style_${x.name}", x == style) { Anime4kV2.setStyle(context, x); onChanged(true) } }
                 }
                 Text(style.detail, color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             } else {
-                Section("Custom")
-                Level("Restore strength", "a4k_custom_sharpen", custom.sharpen) { Anime4kV2.setCustom(context, custom.copy(sharpen = it)); onChanged(true) }
-                Level("Line darkening", "a4k_custom_darken", custom.darken) { Anime4kV2.setCustom(context, custom.copy(darken = it)); onChanged(true) }
-                Level("Denoise", "a4k_custom_denoise", custom.denoise) { Anime4kV2.setCustom(context, custom.copy(denoise = it)); onChanged(true) }
-                Toggle("Wide reach", "Restores softer, blurrier detail (samples 2 pixels away)", "a4k_custom_wide", custom.wide) { Anime4kV2.setCustom(context, custom.copy(wide = it)); onChanged(true) }
-                Toggle("Diagonal samples", "More precise lines; 9 samples per pixel instead of 5", "a4k_custom_diag", custom.diagonals) { Anime4kV2.setCustom(context, custom.copy(diagonals = it)); onChanged(true) }
+                Section(tr(R.string.custom, "Custom"))
+                Level(tr(R.string.restore_strength, "Restore strength"), "a4k_custom_sharpen", custom.sharpen) { Anime4kV2.setCustom(context, custom.copy(sharpen = it)); onChanged(true) }
+                Level(tr(R.string.line_darkening, "Line darkening"), "a4k_custom_darken", custom.darken) { Anime4kV2.setCustom(context, custom.copy(darken = it)); onChanged(true) }
+                Level(tr(R.string.denoise, "Denoise"), "a4k_custom_denoise", custom.denoise) { Anime4kV2.setCustom(context, custom.copy(denoise = it)); onChanged(true) }
+                Toggle(tr(R.string.wide_reach, "Wide reach"), tr(R.string.restores_softer_blurrier_detail_samples_2, "Restores softer, blurrier detail (samples 2 pixels away)"), "a4k_custom_wide", custom.wide) { Anime4kV2.setCustom(context, custom.copy(wide = it)); onChanged(true) }
+                Toggle(tr(R.string.diagonal_samples, "Diagonal samples"), tr(R.string.more_precise_lines_9_samples_per, "More precise lines; 9 samples per pixel instead of 5"), "a4k_custom_diag", custom.diagonals) { Anime4kV2.setCustom(context, custom.copy(diagonals = it)); onChanged(true) }
             }
         }
+    }
+}
+
+/**
+ * R28 item 34: Anime4K V2 visual presets. Default first (back to the plain picture in one tap), then the six looks;
+ * a pick is saved and applied to the playing video at once, paused frames are redrawn. Pixel gets a block-size slider.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VisualPresets(anime4kOn: Boolean, onChanged: () -> Unit) {
+    val p = LocalMtPalette.current
+    val context = LocalContext.current
+    val look by VisualLook.look.collectAsState()
+    val pixel by VisualLook.pixel.collectAsState()
+    val heat by HeatGuard.level.collectAsState()
+    Section(tr(R.string.visual_presets_v2, "Visual presets (V2)"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("a4k_looks")) {
+        VisualLook.Look.entries.forEach { x ->
+            Pill(x.label, "a4k_look_${x.name}", x == look) { if (x != look) { VisualLook.setLook(context, x); onChanged() } }
+        }
+    }
+    Text(look.detail, color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp).testTag("a4k_look_detail"))
+    val plan = VisualLook.plan(look, anime4kOn, heat)
+    when {
+        look != VisualLook.Look.DEFAULT && !plan.look ->
+            Text(tr(R.string.look_waits_until_cool, "Waits until the device cools down; the picture stays as it is until then"), color = p.textTertiary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp).testTag("a4k_look_hot"))
+        anime4kOn && look != VisualLook.Look.DEFAULT && !plan.restore ->
+            Text(tr(R.string.look_replaces_restore, "Used instead of the Anime4K restore pass, so the picture is not sharpened twice"), color = p.textTertiary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+    }
+    if (look == VisualLook.Look.PIXEL) {
+        var v by remember(pixel) { mutableFloatStateOf(pixel.toFloat()) }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+            Text(tr(R.string.pixel_size, "Pixel size"), color = p.textPrimary, modifier = Modifier.weight(1f))
+            Text(tr(R.string.look_px, "%1\$s px", v.toInt()), color = p.textSecondary, style = MaterialTheme.typography.labelMedium)
+        }
+        Slider(
+            value = v, onValueChange = { v = it }, valueRange = VisualLook.PIXEL_MIN.toFloat()..VisualLook.PIXEL_MAX.toFloat(),
+            steps = VisualLook.PIXEL_MAX - VisualLook.PIXEL_MIN - 1,
+            onValueChangeFinished = { VisualLook.setPixel(context, v.toInt()); onChanged() },
+            colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent),
+            modifier = Modifier.testTag("a4k_look_pixel_size"),
+        )
     }
 }
 

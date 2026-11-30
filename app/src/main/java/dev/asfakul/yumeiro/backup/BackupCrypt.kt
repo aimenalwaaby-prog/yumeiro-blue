@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.backup
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.EOFException
@@ -58,9 +60,9 @@ object BackupCrypt {
 
     /** A problem with the password the user typed, or null when it can be used. */
     fun passwordProblem(password: CharArray, confirm: CharArray? = null): String? = when {
-        password.size < MIN_PASSWORD -> "Use at least $MIN_PASSWORD characters"
-        password.all { it.isWhitespace() } -> "Use at least $MIN_PASSWORD characters"
-        confirm != null && !password.contentEquals(confirm) -> "The two passwords don't match"
+        password.size < MIN_PASSWORD -> tr(R.string.use_at_least_characters, "Use at least %1\$s characters", MIN_PASSWORD)
+        password.all { it.isWhitespace() } -> tr(R.string.use_at_least_characters, "Use at least %1\$s characters", MIN_PASSWORD)
+        confirm != null && !password.contentEquals(confirm) -> tr(R.string.the_two_passwords_dont_match, "The two passwords don't match")
         else -> null
     }
 

@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.watch
 
+import dev.asfakul.yumeiro.l10n.trPlural
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import android.content.Context
@@ -201,8 +203,8 @@ object AudioSplit {
             val base = when {
                 kind == Kind.DUB && a?.language != null -> "${label(version, kind)} · ${AL.displayName(a.language)}"
                 // A version called "Sub" whose links say nothing: don't promise subtitles only.
-                onlyVersion && kind == Kind.SUB && explicit(version) == Kind.SUB && texts.none { AL.classify(it).kind != null } -> "Sub & Dub"
-                else -> label(version.ifBlank { "Sources" }, kind)
+                onlyVersion && kind == Kind.SUB && explicit(version) == Kind.SUB && texts.none { AL.classify(it).kind != null } -> tr(R.string.sub_dub, "Sub & Dub")
+                else -> label(version.ifBlank { tr(R.string.as_sources, "Sources") }, kind)
             }
             return listOf(Group(kind, a?.language, key, base, texts.indices.toList()))
         }
@@ -213,10 +215,10 @@ object AudioSplit {
         return order.map { k ->
             val idx = byKey.getValue(k)
             when (k) {
-                AL.ORIG -> Group(Kind.SUB, null, k, "Sub · original audio", idx)
-                AL.DUB_OTHER -> Group(Kind.DUB, null, k, "Dub · other", idx)
-                "" -> Group(null, null, k, "More sources", idx)
-                else -> Group(Kind.DUB, k, k, "Dub · ${AL.displayName(k)}", idx)
+                AL.ORIG -> Group(Kind.SUB, null, k, tr(R.string.sub_original_audio, "Sub · original audio"), idx)
+                AL.DUB_OTHER -> Group(Kind.DUB, null, k, tr(R.string.dub_other, "Dub · other"), idx)
+                "" -> Group(null, null, k, tr(R.string.more_sources, "More sources"), idx)
+                else -> Group(Kind.DUB, k, k, tr(R.string.dub, "Dub · %1\$s", AL.displayName(k)), idx)
             }
         }
     }
@@ -230,9 +232,9 @@ object AudioSplit {
 fun WatchControlBar(
     onPrevious: (() -> Unit)?,
     onNext: (() -> Unit)?,
-    nextLabel: String = "Next",
-    previousLabel: String = "Previous",
-    autoNextLabel: String = "Auto-advance",
+    nextLabel: String = tr(R.string.next, "Next"),
+    previousLabel: String = tr(R.string.previous, "Previous"),
+    autoNextLabel: String = tr(R.string.watch_auto_advance, "Auto-advance"),
     autoSkip: Boolean? = null,
     onAutoSkip: (Boolean) -> Unit = {},
 ) {
@@ -258,10 +260,10 @@ fun WatchControlBar(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ControlToggle(Icons.Default.DarkMode, "Dim", lightsOff, "watch_light") { WatchPrefs.setLightsOff(!lightsOff) }
-            ControlToggle(Icons.Default.PlayCircle, "Autoplay", autoPlay, "watch_autoplay") { WatchPrefs.setAutoPlay(context, !autoPlay) }
+            ControlToggle(Icons.Default.DarkMode, tr(R.string.watch_dim, "Dim"), lightsOff, "watch_light") { WatchPrefs.setLightsOff(!lightsOff) }
+            ControlToggle(Icons.Default.PlayCircle, tr(R.string.watch_autoplay, "Autoplay"), autoPlay, "watch_autoplay") { WatchPrefs.setAutoPlay(context, !autoPlay) }
             ControlToggle(Icons.Default.SkipNext, autoNextLabel, autoNext, "watch_autonext") { WatchPrefs.setAutoNext(context, !autoNext) }
-            if (autoSkip != null) ControlToggle(Icons.Default.FastForward, "Skip intros", autoSkip, "watch_autoskip") { onAutoSkip(!autoSkip) }
+            if (autoSkip != null) ControlToggle(Icons.Default.FastForward, tr(R.string.skip_intros, "Skip intros"), autoSkip, "watch_autoskip") { onAutoSkip(!autoSkip) }
         }
         Spacer(Modifier.width(6.dp))
         StepButton(Icons.Default.SkipPrevious, previousLabel, onPrevious, "watch_prev", filled = false)
@@ -404,7 +406,7 @@ fun AudioFilterRow(options: List<AudioFilterOption>, selected: String?, onSelect
                     Modifier.heightIn(min = 34.dp).clip(CircleShape)
                         .background(if (sel) p.accent else ink.copy(alpha = 0.06f))
                         .border(1.dp, if (sel) p.accent else ink.copy(alpha = 0.12f), CircleShape)
-                        .clickable(onClickLabel = "Show $label sources") { onSelect(if (sel) null else key) }
+                        .clickable(onClickLabel = tr(R.string.show_sources, "Show %1\$s sources", label)) { onSelect(if (sel) null else key) }
                         .semantics { this.selected = sel }
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                         .testTag("watch_audio_" + (key ?: "all")),
@@ -415,7 +417,7 @@ fun AudioFilterRow(options: List<AudioFilterOption>, selected: String?, onSelect
                     if (count != null) { Spacer(Modifier.width(5.dp)); Text("$count", color = if (sel) p.onAccent.copy(alpha = 0.8f) else ink.copy(alpha = 0.5f), fontSize = 11.sp, fontWeight = FontWeight.Bold) }
                 }
             }
-            chip(null, "All", options.sumOf { it.count }, null)
+            chip(null, tr(R.string.all, "All"), options.sumOf { it.count }, null)
             options.forEach { o ->
                 chip(o.key, o.label, o.count, when (o.key) { dev.asfakul.yumeiro.online.AudioLanguages.ORIG -> Icons.Default.ClosedCaption; "" -> null; else -> Icons.Default.Mic })
             }
@@ -444,8 +446,8 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clip(yuRound(14))
-                .clickable(onClickLabel = if (open) "Hide ${row.label} sources" else "Show ${row.label} sources") { open = !open }
-                .semantics { stateDescription = if (open) "Expanded" else "Collapsed" }
+                .clickable(onClickLabel = if (open) tr(R.string.hide_sources, "Hide %1\$s sources", row.label) else tr(R.string.show_sources, "Show %1\$s sources", row.label)) { open = !open }
+                .semantics { stateDescription = if (open) tr(R.string.expanded, "Expanded") else tr(R.string.collapsed, "Collapsed") }
                 .padding(horizontal = 6.dp, vertical = 6.dp)
                 .testTag("watch_server_group_header"),
             verticalAlignment = Alignment.CenterVertically,
@@ -456,7 +458,7 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
                 Text(row.label, color = ink.copy(alpha = 0.88f), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val count = row.servers.size
                 val meta = when {
-                    !open && playing != null -> "Playing ${playing.label} · $count source${if (count == 1) "" else "s"}"
+                    !open && playing != null -> trPlural(R.plurals.playing_sources, count, "Playing %1\$s · %2\$d source", "Playing %1\$s · %2\$d sources", playing.label, count)
                     else -> "$count source${if (count == 1) "" else "s"}"
                 }
                 Text(meta, color = ink.copy(alpha = 0.5f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -481,7 +483,7 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
                     ) {
                         Icon(Icons.Default.ExpandMore, null, tint = p.accent, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Show ${minOf(more, SERVER_PAGE)} more" + if (more > SERVER_PAGE) " of $more" else "", color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (more > SERVER_PAGE) tr(R.string.l_show_more_of, "Show %1\$d more of %2\$d", minOf(more, SERVER_PAGE), more) else tr(R.string.l_show_more, "Show %1\$d more", more), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -503,7 +505,7 @@ private fun ServerTile(s: WatchServer, brush: Brush) {
             .then(if (s.selected) Modifier.background(brush) else Modifier.background(ink.copy(alpha = 0.05f)).border(1.dp, ink.copy(alpha = 0.09f), shape))
             .clickable(enabled = !s.selected, onClick = s.onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .semantics { if (s.selected) stateDescription = "Playing" }
+            .semantics { if (s.selected) stateDescription = tr(R.string.playing, "Playing") }
             .testTag(s.tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -534,7 +536,7 @@ fun WatchNumberGrid(
     numberOf: (Int) -> Int,
     onPick: (Int) -> Unit,
     watched: (Int) -> Boolean = { false },
-    searchHint: String = "Jump to #",
+    searchHint: String = tr(R.string.jump_to, "Jump to #"),
 ) {
     val p = LocalMtPalette.current
     val gridBrush = dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush()

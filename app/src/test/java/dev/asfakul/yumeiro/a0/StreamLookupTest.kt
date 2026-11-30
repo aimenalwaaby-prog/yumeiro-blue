@@ -127,4 +127,34 @@ class StreamLookupTest {
         assertEquals(listOf("Inception"), items.map(SearchResponse::name))
         assertTrue("Cinemeta not asked when the cloud answered", log.isEmpty())
     }
+
+    /** R28 item 39: every installed stream-only scraper / add-on is its own Yumix source with a page to browse. */
+    @Test fun r28_39_oneSourcePerScraper() {
+        val plan = StreamLookup.Plan(nuvio = true, stremio = true)
+        val e = StreamLookup.entries(plan,
+            listOf("k1" to ("ShowBox" to listOf("movie", "tv")), "k2" to ("FilmOnly" to listOf("movie")), "k1" to ("dup" to emptyList())),
+            listOf("org.addon" to ("Torrentio" to listOf("movie", "series"))))
+        assertEquals(listOf("nuvio:k1", "nuvio:k2", "stremio:org.addon"), e.map { it.key })
+        assertEquals(listOf("movie", "series"), e[0].kinds)
+        assertEquals(listOf("movie"), e[1].kinds)
+        assertTrue("an ecosystem that is off publishes nothing", StreamLookup.entries(StreamLookup.Plan(false, false), listOf("k" to ("A" to emptyList())), emptyList()).isEmpty())
+        val a = StreamLookupProvider("ShowBox", "nuvio:k1", EmptyCatalog(), { null }, kinds = listOf("movie", "series"))
+        assertTrue(a.hasMainPage)
+        assertEquals(listOf("movie", "series"), a.mainPage.map { it.data })
+        assertFalse("the old search-only source still has no page", StreamLookupProvider("Nuvio", "nuvio", EmptyCatalog(), { null }).hasMainPage)
+    }
+
+    @Test fun r28_39_catalogPageAndOneLookupPerFamily() = runBlocking {
+        val log = mutableListOf<String>()
+        val body = """{"metas":[{"id":"tt1375666","type":"movie","name":"Inception","releaseInfo":"2010","poster":"p"}]}"""
+        val p = StreamLookupProvider("ShowBox", "nuvio:k1", EmptyCatalog(), { u -> log += u; body }, kinds = listOf("movie"))
+        val page = p.getMainPage(1, MainPageRequest("Popular movies", "movie", false))!!
+        assertEquals(listOf("Inception"), page.items.single().list.map { it.name })
+        assertTrue(log.single().endsWith("/catalog/movie/top.json"))
+        val q = StreamLookupProvider("Other", "nuvio:k2", EmptyCatalog(), { null }, kinds = listOf("movie"))
+        val st = StreamLookupProvider("Torrentio", "stremio:x", EmptyCatalog(), { null }, kinds = listOf("movie"))
+        val all = StreamLookup.oneLookupPerFamily(listOf(p, q, st, EmptyCatalog()))
+        assertEquals(listOf("ShowBox", "Torrentio"), all.filterIsInstance<StreamLookupProvider>().map { it.name })
+        assertEquals(4 - 1, all.size)
+    }
 }

@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.yuEntrance
@@ -228,7 +231,7 @@ internal fun PosterCard(item: OnlineItem, onClick: () -> Unit, width: Dp = 116.d
         .onPreviewKeyEvent { e ->
             if (e.key == Key.Menu && e.type == KeyEventType.KeyUp) { sheet = true; true } else e.key == Key.Menu
         }
-        .combinedClickable(interactionSource = pressSource, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = { sheet = true }, onLongClickLabel = "Watch later or Favorite")
+        .combinedClickable(interactionSource = pressSource, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = { sheet = true }, onLongClickLabel = tr(R.string.watch_later_or_favorite, "Watch later or Favorite"))
     else Modifier.clickable(interactionSource = pressSource, indication = androidx.compose.material3.ripple(), onClick = onClick)
     if (sheet) PosterActionsSheet(item) { sheet = false }
     Column((modifier ?: Modifier.width(w)).yuEntrance("poster_" + item.key).yuPressScale(pressSource).clip(yuRound(14)).then(press).testTag("online_poster").feedCard("poster", item.key).padding(bottom = 10.dp)) {
@@ -262,7 +265,12 @@ internal fun PosterCard(item: OnlineItem, onClick: () -> Unit, width: Dp = 116.d
         val sub = posterSubline(item, showSource)
         // Group W (B12): the line is always laid out (blank when there is nothing to say), so a card without one is
         // not 13 dp shorter than its neighbours and the skeleton below matches every card exactly.
-        Text(sub.ifEmpty { " " }, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (sub.isNotEmpty()) Modifier.testTag("online_poster_sub") else Modifier)
+        if (showSource && item.api.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
+            // R28 item 22: where the title is from, with that source's logo (same line height as before).
+            ExtensionLogo(item.api, 12.dp)
+            Spacer(Modifier.width(4.dp))
+            Text(sub.ifEmpty { " " }, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("online_poster_sub"))
+        } else Text(sub.ifEmpty { " " }, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (sub.isNotEmpty()) Modifier.testTag("online_poster_sub") else Modifier)
     }
 }
 
@@ -393,7 +401,8 @@ internal fun PosterRowSkeleton(count: Int = 6) {
 @Composable
 internal fun SectionHeader(title: String, subtitle: String? = null, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
     Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        // R28 item 21: a section title is a heading (TalkBack jumps by headings; same as YuSection on Home).
+        Column(Modifier.weight(1f).semantics { heading() }) {
             Text(title, color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let { Text(it, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }

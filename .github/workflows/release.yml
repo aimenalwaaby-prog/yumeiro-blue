@@ -176,6 +176,10 @@ jobs:
             if "$BT/aapt2" dump badging "$1" | grep -q "application-debuggable"; then
               echo "::error::$1 is debuggable"; exit 1
             fi
+            # R28 item 36: Stable and Beta are one app; the Stable build must be dev.asfakul.yumeiro with the shared
+            # versionCode line (N*10000+9000), or Beta users could never move back to it.
+            "$BT/aapt2" dump badging "$1" | grep -q "^package: name='dev.asfakul.yumeiro' versionCode='${{ steps.version.outputs.app_version_code }}'" \
+              || { echo "::error::$1 is not dev.asfakul.yumeiro (${{ steps.version.outputs.app_version_code }})"; "$BT/aapt2" dump badging "$1" | head -1; exit 1; }
           }
           check "$SRC"; cp "$SRC" "dist/$NAME"
           # Yumeiro TV: its own file, ending in ".tv.apk" so phone updaters never pick it.
@@ -226,7 +230,7 @@ jobs:
         run: |
           bash .github/scripts/release-notes.sh \
             "${{ steps.version.outputs.version_name }}" \
-            "${{ steps.version.outputs.version_code }}" \
+            "${{ steps.version.outputs.app_version_code }}" \
             "${{ steps.version.outputs.previous_tag }}" \
             "${{ steps.apk.outputs.name }}" \
             "${{ steps.apk.outputs.sha }}" > dist/RELEASE_NOTES.md

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
@@ -217,7 +218,7 @@ internal fun HuePage(
         if (feeds.isNotEmpty() || (api != null && !runCatching { api.hasMainPage }.getOrDefault(false))) item("section_search") {
             dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
                 query = query, onQuery = { query = it.take(80) },
-                hint = if (feeds.isEmpty()) "Search $name" else "Search ${fullFeed.size}${if (canLoadMore) "+" else ""} titles on $name",
+                hint = if (feeds.isEmpty()) tr(R.string.search_2, "Search %1\$s", name) else "Search ${fullFeed.size}${if (canLoadMore) "+" else ""} titles on $name",
                 tag = "hue_section_search", modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 // Enter searches the whole site when the loaded titles have no match (or nothing is loaded).
                 onDone = { if (query.isNotBlank() && (feeds.isEmpty() || feed.isEmpty())) { OnlineSearchPending.query = query.trim(); onSearch() } },
@@ -233,36 +234,36 @@ internal fun HuePage(
             }
         }
         when {
-            api != null && !runCatching { api.hasMainPage }.getOrDefault(false) -> item("nomain") { HueNotice("$name is search-only — use search to find titles") }
+            api != null && !runCatching { api.hasMainPage }.getOrDefault(false) -> item("nomain") { HueNotice(tr(R.string.is_search_only_use_search_to, "%1\$s is search-only — use search to find titles", name)) }
             rows == null && loading -> item("load") { PosterGridSkeleton(3) }
             needsSetup && api != null -> item("setup") {
                 // EXT-SETUP-1 (A3): not a failure; its own settings make it work.
                 val ctx = androidx.compose.ui.platform.LocalContext.current
-                HueNotice("$name needs setting up before it shows anything (a server, sign-in or sections to show)", "Set up", {
+                HueNotice(tr(R.string.needs_setting_up_before_it_shows, "%1\$s needs setting up before it shows anything (a server, sign-in or sections to show)", name), tr(R.string.set_up, "Set up"), {
                     if (!dev.asfakul.yumeiro.online.ExtensionSetup.open(ctx, api)) dev.asfakul.yumeiro.ui.components.AppMessages.error(ctx, "$name's settings couldn't open. Try updating the extension.")
-                }, "Retry", onRetry)
+                }, tr(R.string.retry, "Retry"), onRetry)
             }
             error != null -> item("fail") {
                 // B-32: the diagnosis brings its own fix next to Retry.
                 val fix = errorFix
                 val second: Pair<String, () -> Unit>? = when (fix?.kind) {
-                    dev.asfakul.yumeiro.online.EmptyHome.Kind.BROWSER_CHECK -> "Open site" to {
+                    dev.asfakul.yumeiro.online.EmptyHome.Kind.BROWSER_CHECK -> tr(R.string.open_site, "Open site") to {
                         // B4: this ran only the silent check, which cannot pass a site that wants a tap (that is why
                         // the home failed), so nothing opened and Retry met the same check. It opens the site's check
                         // page now; once passed, the extension reloads by itself (VerificationCenter.passed) and here.
                         val site = fix.site.let { if (it.startsWith("http")) it.trimEnd('/') + "/" else "https://$it/" }
                         dev.asfakul.yumeiro.online.web.BrowserCheck.openSite(site) { ok -> if (ok) onRetry() }
                     }
-                    dev.asfakul.yumeiro.online.EmptyHome.Kind.MOVED -> if (api != null && fix.movedTo != null) ("Use new address" to {
+                    dev.asfakul.yumeiro.online.EmptyHome.Kind.MOVED -> if (api != null && fix.movedTo != null) (tr(R.string.use_new_address, "Use new address") to {
                         dev.asfakul.yumeiro.online.ProviderOverrides.setMainUrl(api, fix.movedTo); onRetry()
                     }) else null
                     dev.asfakul.yumeiro.online.EmptyHome.Kind.NOTHING_PARSED ->
-                        otherCopy?.let { c -> dev.asfakul.yumeiro.online.OtherCopy.label(c) to { onTryCopy(c) } } ?: ("Search" to onSearch)
+                        otherCopy?.let { c -> dev.asfakul.yumeiro.online.OtherCopy.label(c) to { onTryCopy(c) } } ?: (tr(R.string.search, "Search") to onSearch)
                     else -> null
                 }
-                HueNotice("$name didn't load: $error", "Retry", onRetry, second?.first, second?.second)
+                HueNotice("$name didn't load: $error", tr(R.string.retry, "Retry"), onRetry, second?.first, second?.second)
             }
-            feeds.isEmpty() -> item("empty") { HueNotice("Nothing to show on $name right now") }
+            feeds.isEmpty() -> item("empty") { HueNotice(tr(R.string.nothing_to_show_on_right_now, "Nothing to show on %1\$s right now", name)) }
             else -> {
                 if (feeds.size > 1) item("tabs") {
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("hue_tabs")) {

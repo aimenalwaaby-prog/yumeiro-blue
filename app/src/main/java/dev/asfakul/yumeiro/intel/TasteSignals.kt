@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.intel
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.util.Log
 import dev.asfakul.yumeiro.data.SafeJsonFile
@@ -44,10 +46,10 @@ object TasteSignals {
     private const val FADE_FLOOR = 0.25
 
     enum class Feedback(val code: String, val label: String, val factor: Double) {
-        LOVED("loved", "Loved it", 2.0),
-        LIKED("liked", "Liked it", 1.3),
-        OKAY("okay", "It was okay", 0.6),
-        NOT_FOR_ME("no", "Not for me", -1.0);
+        LOVED("loved", tr(R.string.loved_it, "Loved it"), 2.0),
+        LIKED("liked", tr(R.string.liked_it, "Liked it"), 1.3),
+        OKAY("okay", tr(R.string.it_was_okay, "It was okay"), 0.6),
+        NOT_FOR_ME("no", tr(R.string.not_for_me, "Not for me"), -1.0);
         companion object { fun of(c: String?): Feedback? = entries.firstOrNull { it.code == c } }
     }
 
@@ -142,6 +144,15 @@ object TasteSignals {
     private val _version = MutableStateFlow(0)
     /** Bumps on every change (Discovery and the title page buttons listen). */
     val version: StateFlow<Int> = _version.asStateFlow()
+
+    /**
+     * R28 item 13: the key of a title the user just finished watching (completed for the first time, never rated,
+     * never asked). The app shows "How was it?" as a modal once the player is closed; [clearFinished] after.
+     */
+    private val _finished = MutableStateFlow<String?>(null)
+    val finished: StateFlow<String?> = _finished.asStateFlow()
+    fun clearFinished() { _finished.value = null }
+    internal fun finishedForTest(key: String?) { _finished.value = key }
 
     private val lock = Any()
     private var map = LinkedHashMap<String, Entry>()
@@ -243,7 +254,10 @@ object TasteSignals {
         val frac = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
         val engaged = positionMs >= 120_000 || (frac >= 0.05f && positionMs >= 60_000)
         val done = durationMs > 0 && frac >= 0.9f
-        return progress(c, ref, part, frac, engaged, done, partIndex, totalParts)
+        val before = if (done) synchronized(lock) { ensure(c); map[ref.key]?.completions ?: 0 } else -1
+        val after = progress(c, ref, part, frac, engaged, done, partIndex, totalParts)
+        if (before == 0 && after != null && after.completions > 0 && after.feedback == null && after.promptedAt == 0L) _finished.value = after.key
+        return after
     }
 
     /**

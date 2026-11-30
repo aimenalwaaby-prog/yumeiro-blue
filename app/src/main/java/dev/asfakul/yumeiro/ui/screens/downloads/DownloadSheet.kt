@@ -1,5 +1,6 @@
 package dev.asfakul.yumeiro.ui.screens.downloads
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.animation.AnimatedVisibility
@@ -95,12 +96,12 @@ object DownloadSheet {
 
     /** The single line under the Offline / Permanent switch. */
     fun keepNote(keep: Boolean, days: Int): String = when {
-        keep -> "Kept until you delete it. The timer never touches it."
-        days > 0 -> "Deleted by itself ${DownloadSettings.autoDeleteLabel(days)} after it finishes."
-        else -> "Stays until you delete it. Pick a timer to clean it up by itself."
+        keep -> tr(R.string.kept_until_you_delete_it_the, "Kept until you delete it. The timer never touches it.")
+        days > 0 -> tr(R.string.deleted_by_itself_after_it_finishes, "Deleted by itself %1\$s after it finishes.", DownloadSettings.autoDeleteLabel(days))
+        else -> tr(R.string.stays_until_you_delete_it_pick, "Stays until you delete it. Pick a timer to clean it up by itself.")
     }
 
-    fun startLabel(count: Int): String = if (count > 1) "Download $count" else "Download"
+    fun startLabel(count: Int): String = if (count > 1) tr(R.string.download_2, "Download %1\$s", count) else "Download"
 
     /** OWN-18: how long the popup waits for a size before saying it is not known. */
     const val PROBE_MS = 8_000L
@@ -115,9 +116,9 @@ object DownloadSheet {
     fun sizeLine(state: SizeState, freeBytes: Long, note: String?): String {
         val free = if (freeBytes > 0) " · ${DownloadPrompt.sizeText(freeBytes)} free" else ""
         return when (state) {
-            is SizeState.Known -> "Size: ${dev.asfakul.yumeiro.online.download.DownloadSize.label(state.size)}$free"
-            SizeState.Checking -> "Size: checking…$free"
-            SizeState.Unknown -> "Size: ${note ?: "the server doesn't say; shown in Downloads once it starts"}$free"
+            is SizeState.Known -> tr(R.string.size_2, "Size: %1\$s%2\$s", dev.asfakul.yumeiro.online.download.DownloadSize.label(state.size), free)
+            SizeState.Checking -> tr(R.string.size_checking, "Size: checking…%1\$s", free)
+            SizeState.Unknown -> tr(R.string.size_2, "Size: %1\$s%2\$s", note ?: "the server doesn't say; shown in Downloads once it starts", free)
         }
     }
 
@@ -241,7 +242,7 @@ internal fun DownloadSheetContent(
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp).testTag("download_timer"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     DownloadSettings.AUTO_DELETE_CHOICES.forEach { d ->
                         FilterChip(selected = d == days, onClick = { DownloadSettings.setAutoDeleteDays(context, d) },
-                            label = { Text(if (d == 0) "Never" else DownloadSettings.autoDeleteLabel(d), fontSize = 12.sp) },
+                            label = { Text(if (d == 0) tr(R.string.never, "Never") else DownloadSettings.autoDeleteLabel(d), fontSize = 12.sp) },
                             modifier = Modifier.testTag("download_timer_$d"))
                     }
                 }
@@ -249,7 +250,7 @@ internal fun DownloadSheetContent(
 
             // 3. Quality / audio / subtitles.
             Spacer(Modifier.height(12.dp))
-            if (offer != null && offer.heights.size > 1) TrackChips("Quality", "download_track_quality", listOf(0 to "Best") + offer.heights.map { it to "${it}p" }, height, onHeight)
+            if (offer != null && offer.heights.size > 1) TrackChips(tr(R.string.quality, "Quality"), "download_track_quality", listOf(0 to tr(R.string.best, "Best")) + offer.heights.map { it to "${it}p" }, height, onHeight)
             else if (pickQuality) QualityPicker(height, onHeight)
             if (offer != null) TrackPicker(offer, audio, onAudio, subs, onSubs)
 
@@ -259,7 +260,7 @@ internal fun DownloadSheetContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.where_it_goes_and_tips), color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                Icon(if (details) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (details) "Hide details" else "Show details", tint = p.textTertiary)
+                Icon(if (details) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (details) tr(R.string.hide_details, "Hide details") else tr(R.string.show_details, "Show details"), tint = p.textTertiary)
             }
             // The requester sits on the AnimatedVisibility itself: its height grows every frame while it unfolds
             // (the inner column has its full size from the first frame), so the scroll follows to the end.
@@ -278,10 +279,10 @@ internal fun DownloadSheetContent(
                     .onSizeChanged { if (details && it.height > 0) scope.launch { reveal.bringIntoView() } },
             ) {
                 Column(Modifier.testTag("download_details_body")) {
-                    DetailLine(Icons.Default.Folder, "Downloads → ${req.folder}")
+                    DetailLine(Icons.Default.Folder, tr(R.string.downloads_2, "Downloads → %1\$s", req.folder))
                     DetailLine(Icons.Default.PhoneAndroid,
-                        if (yt && toPhone) "Phone: ${if (req.type == DownloadPrompt.Type.YT_AUDIO) "Music" else "Movies"}/Yumeiro (your gallery sees it)"
-                        else "Phone: ${phonePath ?: "app storage"} (private to Yumeiro)")
+                        if (yt && toPhone) tr(R.string.phone_yumeiro_your_gallery_sees_it, "Phone: %1\$s/Yumeiro (your gallery sees it)", if (req.type == DownloadPrompt.Type.YT_AUDIO) "Music" else "Movies")
+                        else tr(R.string.phone_private_to_yumeiro, "Phone: %1\$s (private to Yumeiro)", phonePath ?: "app storage"))
                     tipsFor(req.type).forEach { Text("• $it", color = p.textTertiary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp)) }
                 }
             }
