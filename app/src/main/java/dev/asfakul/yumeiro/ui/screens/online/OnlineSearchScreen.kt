@@ -339,8 +339,9 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
                 // to take the whole height, leaving the source results no room at all. There they get smaller
                 // posters and at most 40 % of the height, scrolling on their own; the results keep the rest.
                 val short = maxHeight < 600.dp
+                val topCap = maxHeight * 0.4f
                 Column(Modifier.fillMaxSize()) {
-                    Column(if (short) Modifier.fillMaxWidth().heightIn(max = maxHeight * 0.4f).verticalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) {
+                    Column(if (short) Modifier.fillMaxWidth().heightIn(max = topCap).verticalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) {
                         CatalogueRow(catalogue, onOpenTitle, searchWords, posterWidth = if (short) 84.dp else 116.dp)
                         if (sf.narrows) UnknownNote(applied.unknown, sf.showUnknown) { SearchFilterStore.set(context, sf.copy(showUnknown = !sf.showUnknown)) }
                     }
