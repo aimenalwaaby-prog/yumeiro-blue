@@ -143,13 +143,14 @@ class GroupR28StreamDetailsDeviceTest {
         check("production", prod)
         scrollTo("online_detail_cast")
         check("voice_actor", hasText("Yu Voice $show"))
-        // The layout button cycles the episode views; the score and date show on the list rows. Tap until the
-        // list is up (run 46328012858: the TV already started on the list, one tap turned it into number tiles).
+        // The score and date show on the list rows (tag online_episode), not on the number tiles the page starts
+        // with. Tap the layout button until a list row is there (runs 46328012858 / 46331594200 looked for the
+        // text "Ep 1", which a list row does not show, so the taps kept toggling back to tiles).
         repeat(4) {
-            if (!has("online_episode_layout") || scrollToText("Ep 1")) return@repeat
+            if (!has("online_episode_layout") || scrollTo("online_episode")) return@repeat
             scrollTo("online_episode_layout"); runCatching { FirstRun.tapVisible(rule, "online_episode_layout") }; rule.waitForIdle()
         }
-        scrollToText("Ep 1")
+        if (!scrollTo("online_episode")) scrollToText("Ep 1")
         FirstRun.shot("details_episodes")
         check("episode_score_date", hasText("★ 8.7"))
         val failed = results.filter { !it.second }.map { it.first }

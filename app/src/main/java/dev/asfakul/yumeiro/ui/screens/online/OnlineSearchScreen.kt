@@ -336,13 +336,14 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
             submitted.isBlank() -> RecentSearches(history, onClear = { SearchHistory.clear(context); history.clear() }) { h -> text = h; submitted = h }
             else -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                 // On a short screen (a TV, a phone on its side) the catalogue row and the hidden-results note used
-                // to take the whole height, leaving the source results no room at all. There they get smaller
-                // posters and at most 40 % of the height, scrolling on their own; the results keep the rest.
+                // to take the whole height, leaving the source results no room at all. There the catalogue row
+                // starts folded (one header line, opens on tap/OK) with smaller posters, and the block takes at
+                // most 40 % of the height, scrolling on its own; the results keep the rest.
                 val short = maxHeight < 600.dp
                 val topCap = maxHeight * 0.4f
                 Column(Modifier.fillMaxSize()) {
                     Column(if (short) Modifier.fillMaxWidth().heightIn(max = topCap).verticalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) {
-                        CatalogueRow(catalogue, onOpenTitle, searchWords, posterWidth = if (short) 84.dp else 116.dp)
+                        CatalogueRow(catalogue, onOpenTitle, searchWords, posterWidth = if (short) 84.dp else 116.dp, collapsible = short)
                         if (sf.narrows) UnknownNote(applied.unknown, sf.showUnknown) { SearchFilterStore.set(context, sf.copy(showUnknown = !sf.showUnknown)) }
                     }
                     SearchResultsBody(

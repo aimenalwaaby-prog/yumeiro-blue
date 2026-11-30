@@ -193,7 +193,10 @@ object VideoRotation {
             // output kept the old (Fit) buffer size while paused, so Crop showed the picture clipped into the top-left
             // three quarters (TV run 46324977589). A buffer of the picture's shape scaled up by the compositor is the
             // same Crop picture and never changes size between Fit, Crop and Stretch.
-            val fit = if (stretch || (cover && !z.zoomed && !nat)) fitSize(videoW, videoH, box.width, box.height) else null
+            // 100% Original: the frame is the stream's own size. Letting the buffer follow that layout made the effect
+            // output a fresh, empty buffer while paused, so TV showed black (run 46331591610). The same picture-shaped
+            // buffer, scaled down by the compositor, keeps the last frame on screen.
+            val fit = if (stretch || nat || (cover && !z.zoomed)) fitSize(videoW, videoH, box.width, box.height) else null
             if (fit != null) { holder.setFixedSize(fit.first, fit.second); fixedBuffer = true }
             else if (fixedBuffer) { holder.setSizeFromLayout(); fixedBuffer = false }
         }

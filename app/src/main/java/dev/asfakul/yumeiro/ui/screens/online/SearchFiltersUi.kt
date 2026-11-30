@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,6 +28,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -312,7 +315,7 @@ private fun rememberOpen(onOpenTitle: (OnlineItem) -> Unit, onSearchWords: (Stri
 
 /** The catalogue results as one row above the extension results (words typed). */
 @Composable
-internal fun CatalogueRow(state: CatalogueState, onOpenTitle: (OnlineItem) -> Unit, onSearchWords: (String) -> Unit, posterWidth: androidx.compose.ui.unit.Dp = 116.dp) {
+internal fun CatalogueRow(state: CatalogueState, onOpenTitle: (OnlineItem) -> Unit, onSearchWords: (String) -> Unit, posterWidth: androidx.compose.ui.unit.Dp = 116.dp, collapsible: Boolean = false) {
     val open = rememberOpen(onOpenTitle, onSearchWords)
     when (state) {
         CatalogueState.Off -> return
@@ -320,10 +323,20 @@ internal fun CatalogueRow(state: CatalogueState, onOpenTitle: (OnlineItem) -> Un
         is CatalogueState.Done -> {
             val r = state.r
             if (r.hits.isEmpty() && r.failed.isEmpty()) return
+            // On a short screen (TV) the row starts folded into its header so the source results get the room;
+            // the header says how many catalogue matches there are and opens them with a tap or OK.
+            var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!collapsible) }
             Column(Modifier.fillMaxWidth().testTag("sf_catalogue")) {
-                Text(stringResource(R.string.sf_catalogue), color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+                val head = stringResource(R.string.sf_catalogue) + if (collapsible) " · ${r.hits.size}" else ""
+                if (collapsible) Row(Modifier.clickable { open = !open }.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp).testTag("sf_catalogue_toggle"),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(head, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    androidx.compose.material3.Icon(if (open) androidx.compose.material.icons.Icons.Default.ExpandLess else androidx.compose.material.icons.Icons.Default.ExpandMore,
+                        contentDescription = null, tint = TextSecondary, modifier = Modifier.padding(start = 4.dp))
+                }
+                else Text(head, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
                 CatalogueNotes(r)
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (open) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(r.hits, key = { it.item.key }) { h ->
                         PosterCard(h.item, onClick = { open(h) }, modifier = Modifier.width(posterWidth).testTag("sf_catalogue_hit"), showSource = false, actions = false)
                     }

@@ -67,7 +67,7 @@ class GroupR28SearchFiltersDeviceTest {
     private fun before(a: String, b: String): Boolean {
         // On TV the catalogue row pushes the source results below the fold, so the lazy list has not
         // composed them yet: scroll the results to the first card before comparing positions.
-        for (list in listOf("online_search_results", "online_search_groups")) {
+        for (list in listOf("online_search_results", "online_search_groups", "online_search_combined")) {
             if (rule.onAllNodesWithText(a, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) break
             runCatching { rule.onAllNodesWithTag(list, true).onFirst().performScrollToNode(androidx.compose.ui.test.hasText(a, substring = true)) }
             rule.waitForIdle()
@@ -178,7 +178,11 @@ class GroupR28SearchFiltersDeviceTest {
         tap("sf_unknown_toggle")
 
         // Catalogue lane: asked with the filters, shown as a row.
-        val catalogue = waitTag("sf_catalogue", 20_000) && runCatching { rule.waitUntil(10_000) { n("sf_catalogue_hit") >= 2 }; true }.getOrDefault(false)
+        val catalogue = waitTag("sf_catalogue", 20_000) && run {
+            // Short screens (TV) fold the catalogue row into its header; open it as a user would.
+            if (has("sf_catalogue_toggle") && n("sf_catalogue_hit") == 0) tap("sf_catalogue_toggle")
+            runCatching { rule.waitUntil(10_000) { n("sf_catalogue_hit") >= 2 }; true }.getOrDefault(false)
+        }
         val aniAsked = asked.any { it.startsWith("anilist") && "\"after\":20191231" in it && "\"score\":69" in it && "yufilt" in it }
         val hubAsked = asked.any { it.startsWith("hub /search?q=yufilt") }
         FirstRun.shot("gr28filters_catalogue")
@@ -187,11 +191,13 @@ class GroupR28SearchFiltersDeviceTest {
         assertTrue("AniList was asked with year 2020+ and score 7+", aniAsked)
         assertTrue("the Yumeiro catalogue was asked with the words", hubAsked)
 
-        // A–Z.
+        // A–Z. Fold the catalogue row again on short screens so the source results have the room.
+        if (has("sf_catalogue_toggle") && n("sf_catalogue_hit") > 0) tap("sf_catalogue_toggle")
         tap("sf_active_open"); assertTrue(waitTag("sf_sheet", 10_000))
         tap("sf_sort_az"); tap("sf_apply")
         rule.waitForIdle()
         val ordered = runCatching { rule.waitUntil(10_000) { before("Yufilt Alpha Fresh", "Yufilt Beta New") }; true }.getOrDefault(false)
+        if (!ordered) log("GR28_FILTERS az nodes alpha=${runCatching { rule.onAllNodesWithText("Yufilt Alpha Fresh", substring = true, useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot } }.getOrNull()} beta=${runCatching { rule.onAllNodesWithText("Yufilt Beta New", substring = true, useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot } }.getOrNull()}")
         FirstRun.shot("gr28filters_az")
         log("GR28_FILTERS az=$ordered")
         assertTrue("A–Z: Alpha before Beta", ordered)
