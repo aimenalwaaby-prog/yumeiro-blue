@@ -145,8 +145,8 @@ fun VolumeHUD(
             // F-06: the bar shows 100-200 %, in a warm warning colour, with a hearing warning beside it.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.loud_protect_your_hearing), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(end = 6.dp).clip(yuRound(8)).background(Color(0xCC8A2A12)).padding(horizontal = 8.dp, vertical = 4.dp).testTag("volume_boost_warning"),
+                    stringResource(R.string.loud_protect_your_hearing), color = dev.asfakul.yumeiro.ui.theme.OnDangerContainerTone, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(end = 6.dp).clip(yuRound(8)).background(dev.asfakul.yumeiro.ui.theme.DangerContainerTone.copy(alpha = 0.92f)).padding(horizontal = 8.dp, vertical = 4.dp).testTag("volume_boost_warning"),
                 )
                 VerticalLevelBar(boost, icon, tr(R.string.volume_boost, "Volume boost"), "volume_hud", number = dev.asfakul.yumeiro.player.VolumeBoost.percent(volumeLevel, maxVolume, boost), fill = Color(0xFFFF8A3D))
             }
@@ -189,7 +189,7 @@ fun ScrubSeekHUD(
                     Icon(
                         imageVector = if (isForward) Icons.Default.FastForward else Icons.Default.FastRewind,
                         contentDescription = if (isForward) tr(R.string.forward, "Forward") else tr(R.string.rewind, "Rewind"),
-                        tint = if (isForward) SpotifyGreen else Color(0xFFFF9800),
+                        tint = SpotifyGreen,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -197,7 +197,7 @@ fun ScrubSeekHUD(
                         text = "[$formattedDelta]",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (isForward) SpotifyGreen else Color(0xFFFF9800)
+                        color = SpotifyGreen
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
@@ -278,14 +278,16 @@ fun ToastHUD(
     ) {
         Surface(
             shape = yuRound(24),
-            color = Color.Black.copy(alpha = 0.85f),
+            // K1: same look as the app's message pill (theme surface + accent hairline), not fixed black.
+            color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.surfaceContainerHigh.copy(alpha = 0.95f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.22f)),
             tonalElevation = 6.dp,
             modifier = Modifier.testTag("toast_hud")
         ) {
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White,
+                color = dev.asfakul.yumeiro.ui.theme.TextPrimary,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
             )
@@ -302,7 +304,7 @@ fun ResumePill(
 ) {
     Surface(
         shape = yuRound(24),
-        color = androidx.compose.ui.graphics.Color(0xFF2C2452),
+        color = dev.asfakul.yumeiro.ui.theme.PlayerCardTone,
         shadowElevation = 10.dp,
         modifier = modifier.testTag("video_resume_pill")
     ) {

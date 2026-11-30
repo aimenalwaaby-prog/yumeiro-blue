@@ -256,25 +256,25 @@ fun NowPlayingScreen(
                         .fillMaxWidth()
                         .padding(vertical = 8.dp)
                         .clip(yuRound(16))
-                        .background(Color(0xFF4A1525))
+                        .background(dev.asfakul.yumeiro.ui.theme.DangerContainerTone)
                         .padding(12.dp)
                         .testTag("now_playing_error_banner"),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.ErrorOutline, null, tint = Color(0xFFFF8FA3), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.ErrorOutline, null, tint = dev.asfakul.yumeiro.ui.theme.DangerTone, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             playbackState.errorMessage ?: tr(R.string.playback_error, "Playback error"),
-                            style = MaterialTheme.typography.bodySmall, color = Color(0xFFFFD6DD)
+                            style = MaterialTheme.typography.bodySmall, color = dev.asfakul.yumeiro.ui.theme.OnDangerContainerTone
                         )
                         val tip = remember(playbackState.errorMessage) {
                             dev.asfakul.yumeiro.ui.components.ErrorHelp.suggestionsFor(playbackState.errorMessage.orEmpty()).firstOrNull()
                         }
-                        if (tip != null) Text(stringResource(R.string.tip, tip), style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFB3C0), modifier = Modifier.testTag("now_playing_error_tip"))
+                        if (tip != null) Text(stringResource(R.string.tip, tip), style = MaterialTheme.typography.labelSmall, color = dev.asfakul.yumeiro.ui.theme.OnDangerContainerTone.copy(alpha = 0.8f), modifier = Modifier.testTag("now_playing_error_tip"))
                     }
                     Box(Modifier.minimumInteractiveComponentSize().size(32.dp).clip(CircleShape).clickable(onClick = onDismissError).testTag("now_playing_error_dismiss"), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Close, stringResource(R.string.dismiss_error), tint = Color(0xFFFFD6DD), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Close, stringResource(R.string.dismiss_error), tint = dev.asfakul.yumeiro.ui.theme.OnDangerContainerTone, modifier = Modifier.size(16.dp))
                     }
                 }
             }

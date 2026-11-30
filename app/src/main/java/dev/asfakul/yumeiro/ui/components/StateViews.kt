@@ -221,7 +221,7 @@ fun BoxScope.AppMessageHost(bottomPadding: Dp = 96.dp) {
         val m = msg ?: return@AnimatedVisibility
         val (icon, tint) = when (m.kind) {
             AppMessages.Kind.SUCCESS -> Icons.Default.CheckCircle to SpotifyGreen
-            AppMessages.Kind.ERROR -> Icons.Default.ErrorOutline to MaterialTheme.colorScheme.error
+            AppMessages.Kind.ERROR -> Icons.Default.ErrorOutline to dev.asfakul.yumeiro.ui.theme.DangerTone
             AppMessages.Kind.WARNING -> Icons.Default.WarningAmber to dev.asfakul.yumeiro.ui.theme.WarningTone
             AppMessages.Kind.INFO -> androidx.compose.material.icons.Icons.Outlined.Lightbulb to TextSecondary
         }
@@ -229,11 +229,12 @@ fun BoxScope.AppMessageHost(bottomPadding: Dp = 96.dp) {
         // and drew its fill inside a transparent Surface, so the shadow and edges broke on glass.
         val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
         val toastShape = yuRound(18)
-        val baseFill = if (p.isDark) DarkSurfaceContainerHigh else Color(0xFFFFFBF4)
+        // K2: the theme's own surfaces (was a fixed cream on every light theme).
+        val baseFill = if (p.isDark) p.surfaceContainerHigh else p.surface
         val fill = androidx.compose.ui.graphics.lerp(baseFill, tint, if (p.isDark) 0.10f else 0.06f)
         Surface(
             shape = toastShape, color = fill, contentColor = p.textPrimary, shadowElevation = 10.dp, tonalElevation = 0.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, Brush.horizontalGradient(listOf(tint.copy(alpha = 0.50f), dev.asfakul.yumeiro.ui.theme.BrandGold.copy(alpha = 0.14f)))),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Brush.horizontalGradient(listOf(tint.copy(alpha = 0.50f), p.accent.copy(alpha = 0.14f)))),
             modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().testTag("app_message")
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .clickable { AppMessages.dismiss(m.id) },

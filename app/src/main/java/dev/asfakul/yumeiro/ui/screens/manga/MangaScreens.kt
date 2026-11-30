@@ -540,9 +540,9 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                             onClick = {
                                 when {
                                     pct != null -> MangaOffline.cancel(providerId, ch.url)
-                                    isSaved -> { MangaOffline.delete(context, providerId, ch.url); android.widget.Toast.makeText(context, tr(R.string.removed_from_this_device, "Removed from this device"), android.widget.Toast.LENGTH_SHORT).show() }
+                                    isSaved -> { MangaOffline.delete(context, providerId, ch.url); dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.removed_from_this_device, "Removed from this device")) }
                                     provider != null -> MangaOffline.enqueue(context, provider, item, ch) { e ->
-                                        android.widget.Toast.makeText(context, if (e == null) tr(R.string.saved_for_offline_reading, "Saved for offline reading") else "Couldn't save: ${OnlineErrors.friendly(e)}", android.widget.Toast.LENGTH_SHORT).show()
+                                        if (e == null) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.saved_for_offline_reading, "Saved for offline reading")) else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Couldn't save: ${OnlineErrors.friendly(e)}")
                                     }
                                 }
                             },

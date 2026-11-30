@@ -129,7 +129,7 @@ fun ReliabilityGuideDialog(onClose: () -> Unit, inline: Boolean = false) {
 private fun CheckRow(title: String, fix: String?, ok: Boolean, tag: String, onFix: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag(tag)) {
         Icon(if (ok) Icons.Default.CheckCircle else Icons.Default.ErrorOutline, null,
-            tint = if (ok) SpotifyGreen else androidx.compose.ui.graphics.Color(0xFFE5A100), modifier = Modifier.size(22.dp))
+            tint = if (ok) SpotifyGreen else dev.asfakul.yumeiro.ui.theme.WarningTone, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = TextPrimary, fontSize = 14.sp)

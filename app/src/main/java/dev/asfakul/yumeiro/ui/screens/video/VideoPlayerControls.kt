@@ -586,7 +586,7 @@ fun VideoPlayerCenterControls(
                     isPlaying -> tr(R.string.pause, "Pause")
                     else -> tr(R.string.play, "Play")
                 },
-                tint = Color(0xFF1C1636),
+                tint = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
                 modifier = Modifier.size(if (compact) 28.dp else 38.dp)
             )
         }
@@ -635,7 +635,7 @@ fun UpNextCard(
 ) {
     androidx.compose.material3.Surface(
         shape = dev.asfakul.yumeiro.ui.theme.yuRound(24),
-        color = Color(0xFF2C2452),
+        color = dev.asfakul.yumeiro.ui.theme.PlayerCardTone,
         shadowElevation = 10.dp,
         modifier = modifier.widthIn(max = 440.dp).fillMaxWidth().testTag("video_up_next_card")
     ) {
@@ -649,7 +649,7 @@ fun UpNextCard(
             ) {
                 Text(
                     text = secondsLeft.toString(),
-                    color = Color(0xFF1C1636),
+                    color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 20.sp,
                     modifier = Modifier.testTag("video_up_next_countdown")
@@ -667,7 +667,7 @@ fun UpNextCard(
                 Text(stringResource(R.string.cancel), color = Color.White.copy(alpha = 0.8f), fontWeight = FontWeight.SemiBold)
             }
             androidx.compose.material3.TextButton(onClick = onPlayNow, modifier = Modifier.testTag("video_up_next_play_now")) {
-                Text(stringResource(R.string.play_now), color = Color(0xFFB9A6FF), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.play_now), color = dev.asfakul.yumeiro.ui.theme.SpotifyGreenBright, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -838,12 +838,12 @@ fun LockedFloatingUnlockButton(
 private fun DurationPending(isLive: Boolean, @Suppress("UNUSED_PARAMETER") isLoading: Boolean) {
     if (isLive) Text(
         stringResource(R.string.live),
-        color = Color.White,
+        color = dev.asfakul.yumeiro.ui.theme.OnLiveTone,
         fontSize = 10.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp,
         modifier = Modifier
-            .background(Color(0xFFE5484D), dev.asfakul.yumeiro.ui.theme.yuRound(6))
+            .background(dev.asfakul.yumeiro.ui.theme.LiveTone, dev.asfakul.yumeiro.ui.theme.yuRound(6))
             .padding(horizontal = 7.dp, vertical = 2.dp)
             .testTag("video_live_badge"),
     ) else Text(

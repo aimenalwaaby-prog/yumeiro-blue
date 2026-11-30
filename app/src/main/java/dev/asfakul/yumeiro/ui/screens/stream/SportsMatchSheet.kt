@@ -191,7 +191,8 @@ private fun Scoreboard(m: SportsScores.Match, d: SportsScores.Detail?, sportName
     }
 }
 
-private val LiveRedSheet = androidx.compose.ui.graphics.Color(0xFFE5484D)
+/** Live / loss text: the theme's readable red. */
+private val LiveRedSheet: androidx.compose.ui.graphics.Color @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable get() = dev.asfakul.yumeiro.ui.theme.DangerTone
 
 @Composable
 private fun Heading(text: String) {

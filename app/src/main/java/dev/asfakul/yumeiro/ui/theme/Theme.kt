@@ -54,6 +54,8 @@ private fun MtPalette.toColorScheme(): ColorScheme {
         surfaceContainerLowest = background, surfaceContainerLow = surfaceContainer, surfaceContainer = surfaceContainer,
         surfaceContainerHigh = surfaceContainerHigh, surfaceContainerHighest = surfaceVariant,
         outline = outline, outlineVariant = outlineVariant,
+        // P4: one error red per theme (was Material's default, a sixth red next to DangerTone).
+        error = danger, onError = onDanger, errorContainer = dangerContainer, onErrorContainer = onDangerContainer,
     )
 }
 
@@ -64,6 +66,8 @@ private fun ColorScheme.toPalette(isDark: Boolean) = MtPalette(
     outlineVariant = outlineVariant, textPrimary = onSurface, textSecondary = onSurfaceVariant,
     textTertiary = onSurfaceVariant.copy(alpha = 0.78f),
     scene = DreamScene.YOU,
+    // Material You: status colours come from the wallpaper scheme where it has them.
+    danger = error, onDanger = onError, dangerContainer = errorContainer, onDangerContainer = onErrorContainer,
 ).withAutoGradient()
 
 private fun MtPalette.amoled(): MtPalette = if (!isDark) this else copy(

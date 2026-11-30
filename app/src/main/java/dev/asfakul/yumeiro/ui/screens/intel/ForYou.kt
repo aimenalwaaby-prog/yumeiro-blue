@@ -235,7 +235,7 @@ internal fun WhySheet(r: Discovery.Rec, onDismiss: () -> Unit, onOpen: () -> Uni
     if (LocalTvMode.current) {
         val first = remember { FocusRequester() }
         Dialog(onDismissRequest = onDismiss) {
-            Column(Modifier.widthIn(max = 460.dp).clip(yuRound(20)).background(Color(0xFF16161C)).padding(20.dp).verticalScroll(rememberScrollState()).testTag("why_sheet")) { body(first) }
+            Column(Modifier.widthIn(max = 460.dp).clip(yuRound(20)).background(dev.asfakul.yumeiro.ui.theme.DarkSurfaceContainerHigh).padding(20.dp).verticalScroll(rememberScrollState()).testTag("why_sheet")) { body(first) }
             LaunchedEffect(Unit) { repeat(20) { runCatching { first.requestFocus() }; kotlinx.coroutines.delay(60) } }
         }
     } else {

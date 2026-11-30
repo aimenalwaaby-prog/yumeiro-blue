@@ -109,7 +109,8 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
 
 private enum class Panel { EPISODES, SOURCES, SUBTITLES }
 
-private val PanelColor = Color(0xF2121418)
+/** Over-video panel fill: the dark theme surface (player runs in ForceDarkTheme). */
+private val PanelColor: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = dev.asfakul.yumeiro.ui.theme.PlayerPanelTone
 private val ChipColor = Color.White.copy(alpha = 0.14f)
 
 /**
@@ -265,7 +266,7 @@ internal fun PlayerChip(icon: androidx.compose.ui.graphics.vector.ImageVector, l
 @Composable
 private fun EpisodesPanel(state: OnlineSession.State, onPick: (Int) -> Unit) {
     val ink = LocalPanelInk.current
-    val errInk = if (ink.luminance() > 0.5f) ErrorColor else Color(0xFFB3261E)
+    val errInk = ErrorColor
     val seasons = remember(state.episodes) { state.episodes.map { it.season }.distinct() }
     var season by remember(state.index) { mutableStateOf(state.episode?.season) }
     val historyVersion by OnlineHistory.version.collectAsState()
@@ -306,7 +307,7 @@ private fun EpisodesPanel(state: OnlineSession.State, onPick: (Int) -> Unit) {
 @Composable
 private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Boolean = { false }, onPick: (Int) -> Unit) {
     val ink = LocalPanelInk.current
-    val errInk = if (ink.luminance() > 0.5f) ErrorColor else Color(0xFFB3261E)
+    val errInk = ErrorColor
     if (!state.linksDone) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(color = SpotifyGreen, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
@@ -815,15 +816,15 @@ internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.Pl
     AnimatedVisibility(visible = ask, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomEnd)) {
         val seg = current ?: return@AnimatedVisibility
         Surface(
-            shape = yuRound(12), color = Color.White,
+            shape = yuRound(12), color = SpotifyGreen,
             modifier = Modifier.navigationBarsPadding().padding(end = 20.dp, bottom = 120.dp).clip(yuRound(12))
                 .focusRequester(skipFocus)
                 .clickable(onClickLabel = seg.kind.label) { player.seekTo(seg.endMs) }.testTag(if (seg.kind == dev.asfakul.yumeiro.online.anime.AniSkip.Kind.OUTRO || seg.kind == dev.asfakul.yumeiro.online.anime.AniSkip.Kind.MIXED_OUTRO) "online_skip_outro" else "online_skip"),
         ) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.SkipNext, null, tint = Color.Black, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.SkipNext, null, tint = OnAccent, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(seg.kind.label, color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(seg.kind.label, color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
     }

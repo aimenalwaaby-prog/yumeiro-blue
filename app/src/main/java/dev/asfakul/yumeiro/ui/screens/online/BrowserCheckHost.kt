@@ -270,13 +270,13 @@ private const val POPUP_PROBE_TIMEOUT_MS = 5_000L
 internal fun AdShieldBar(count: Int, canOpen: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier.fillMaxWidth().padding(12.dp)
-            .background(androidx.compose.ui.graphics.Color(0xF0141414), dev.asfakul.yumeiro.ui.theme.yuRound(14))
+            .background(dev.asfakul.yumeiro.ui.theme.DarkSurfaceContainerHigh.copy(alpha = 0.96f), dev.asfakul.yumeiro.ui.theme.yuRound(14))
             .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp).testTag("ad_shield_bar"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Default.VerifiedUser, null, tint = SpotifyGreen, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(8.dp))
-        Text(dev.asfakul.yumeiro.online.web.AdShieldText.blocked(count), color = androidx.compose.ui.graphics.Color.White, fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text(dev.asfakul.yumeiro.online.web.AdShieldText.blocked(count), color = dev.asfakul.yumeiro.ui.theme.TextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
         if (canOpen) androidx.compose.material3.TextButton(onClick = onOpen, modifier = Modifier.testTag("ad_shield_open")) {
             Text(stringResource(R.string.open_anyway), color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         } else Spacer(Modifier.height(40.dp))

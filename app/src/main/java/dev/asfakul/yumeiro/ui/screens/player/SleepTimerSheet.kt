@@ -116,7 +116,7 @@ fun SleepTimerSheet(
 private fun Chip(label: String, tag: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, danger: Boolean = false, onClick: () -> Unit) {
     val p = LocalMtPalette.current
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(if (danger) Color(0x33FF5A6E) else p.glass)
+        Modifier.clip(RoundedCornerShape(50)).background(if (danger) p.danger.copy(alpha = 0.20f) else p.glass)
             .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {

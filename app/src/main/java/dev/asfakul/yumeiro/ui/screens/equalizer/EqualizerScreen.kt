@@ -367,6 +367,7 @@ fun EqualizerFrequencyCurve(
     modifier: Modifier = Modifier
 ) {
     val accentColor = SpotifyGreen
+    val offColor = dev.asfakul.yumeiro.ui.theme.TextTertiary
     Canvas(modifier = modifier) {
         val width = size.width
         val height = size.height
@@ -422,7 +423,7 @@ fun EqualizerFrequencyCurve(
         }
 
         // Gradient Fill
-        val curveColor = if (isEnabled) accentColor else Color(0xFF6B7A72)
+        val curveColor = if (isEnabled) accentColor else offColor
         drawPath(
             path = fillPath,
             brush = Brush.verticalGradient(

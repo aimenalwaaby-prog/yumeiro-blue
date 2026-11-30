@@ -116,7 +116,7 @@ internal fun LiveChannelTile(ch: StreamRequest, onClick: () -> Unit, modifier: M
                 Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(6)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 5.dp, vertical = 1.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(5.dp).clip(CircleShape).background(Color(0xFFFF4D5E)))
+                Box(Modifier.size(5.dp).clip(CircleShape).background(dev.asfakul.yumeiro.ui.theme.LiveTone))
                 Spacer(Modifier.width(3.dp))
                 Text(stringResource(R.string.live), color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp, lineHeight = 10.sp)
             }

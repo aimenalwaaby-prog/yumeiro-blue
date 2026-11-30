@@ -80,11 +80,12 @@ enum class DialogTone(val badge: String?) {
     /** Security / data-loss level. */
     CRITICAL(tr(R.string.important, "Important"));
 
-    fun color(dark: Boolean, accent: Color): Color = when (this) {
+    /** P4: status colours come from the active theme's palette (one red, one amber, one green per theme). */
+    fun color(p: dev.asfakul.yumeiro.ui.theme.MtPalette, accent: Color): Color = when (this) {
         NEUTRAL, INFO -> accent
-        SUCCESS -> if (dark) Color(0xFF5BD69A) else Color(0xFF14784B)
-        WARNING -> if (dark) Color(0xFFFFC266) else Color(0xFF9A5B00)
-        DANGER, CRITICAL -> if (dark) Color(0xFFFF7A7A) else Color(0xFFB3261E)
+        SUCCESS -> p.success
+        WARNING -> p.warning
+        DANGER, CRITICAL -> p.danger
     }
 
     fun defaultIcon(): androidx.compose.ui.graphics.vector.ImageVector? = when (this) {
@@ -108,7 +109,7 @@ val LocalDialogTone = androidx.compose.runtime.staticCompositionLocalOf { Dialog
 fun DialogConfirmButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val p = LocalMtPalette.current
     val tone = LocalDialogTone.current
-    val c = tone.color(p.isDark, if (p.isDark) p.accentBright else p.accent)
+    val c = tone.color(p, if (p.isDark) p.accentBright else p.accent)
     val on = if (c.luminance() > 0.45f) Color(0xFF15110C) else Color.White
     androidx.compose.material3.Button(
         onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 44.dp),
@@ -147,7 +148,7 @@ fun TsukiDialog(
     tone: DialogTone = DialogTone.NEUTRAL,
 ) {
     val p = LocalMtPalette.current
-    val toneColor = tone.color(p.isDark, p.accent)
+    val toneColor = tone.color(p, p.accent)
     val glow = if (tone == DialogTone.NEUTRAL || tone == DialogTone.INFO) LocalAmbientColor.current?.value ?: p.accent else toneColor
     // A tone without its own icon still gets one, so meaning never rests on colour alone.
     val shownIcon: (@Composable () -> Unit)? = icon ?: tone.defaultIcon()?.let { v -> { androidx.compose.material3.Icon(v, null) } }

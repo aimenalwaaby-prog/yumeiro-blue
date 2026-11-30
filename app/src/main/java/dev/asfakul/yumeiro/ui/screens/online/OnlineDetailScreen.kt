@@ -576,7 +576,7 @@ private fun MyListButton(d: OnlineDetail) {
             shape = yuRound(24), contentPadding = PaddingValues(horizontal = 14.dp),
             modifier = Modifier.height(46.dp).testTag("online_detail_favorite").semantics { contentDescription = if (fav) "Remove from Favorites" else "Add to Favorites" },
         ) {
-            Icon(if (fav) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (fav) Color(0xFFFF6B8B) else TextPrimary)
+            Icon(if (fav) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (fav) dev.asfakul.yumeiro.ui.theme.FavoriteTone else TextPrimary)
         }
     }
 }

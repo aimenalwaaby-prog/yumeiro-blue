@@ -566,7 +566,7 @@ private fun RelatedRow(item: YtItem, onClick: () -> Unit) {
             PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.SmartDisplay)
             val badge = when { item.live -> "LIVE"; item.durationSec > 0 -> formatYtDuration(item.durationSec); else -> null }
             if (badge != null) Surface(
-                shape = yuRound(6), color = if (item.live) Color(0xFFE53950) else Color.Black.copy(alpha = 0.75f),
+                shape = yuRound(6), color = if (item.live) dev.asfakul.yumeiro.ui.theme.LiveTone else Color.Black.copy(alpha = 0.75f),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(5.dp),
             ) { Text(badge, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)) }
         }

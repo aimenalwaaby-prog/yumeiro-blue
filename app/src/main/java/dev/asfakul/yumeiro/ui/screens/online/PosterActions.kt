@@ -74,7 +74,7 @@ import dev.asfakul.yumeiro.ui.tv.LocalTvMode
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** F-09: Favorite heart colour (4.6:1 on the dark chip). */
-internal val FavoritePink = Color(0xFFFF6B8B)
+internal val FavoritePink: Color @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable get() = dev.asfakul.yumeiro.ui.theme.FavoriteTone
 
 /** F-09 (ADR-033): the key a Bookmark uses, so a poster finds its mark without a lookup per card. */
 internal fun posterMarkKey(item: OnlineItem) = "${item.api}|${item.url}"
@@ -90,7 +90,7 @@ internal fun PosterMark(mark: OnlineBookmarks.Mark?, modifier: Modifier = Modifi
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         if (mark.watchLater) Icon(Icons.Default.Bookmark, null, tint = SpotifyGreen, modifier = Modifier.size(14.dp))
-        if (mark.favorite) Icon(Icons.Default.Favorite, null, tint = FavoritePink, modifier = Modifier.size(14.dp))
+        if (mark.favorite) Icon(Icons.Default.Favorite, null, tint = dev.asfakul.yumeiro.ui.theme.FavoriteOnImage, modifier = Modifier.size(14.dp))
     }
 }
 
@@ -136,7 +136,7 @@ internal fun PosterActionsSheet(item: OnlineItem, onDismiss: () -> Unit) {
             // Ask from inside the dialog, once per frame, until the panel really holds focus (max ~2.5 s).
             var held by remember { mutableStateOf(false) }
             Box(
-                Modifier.widthIn(max = 420.dp).clip(yuRound(20)).background(Color(0xFF16161C))
+                Modifier.widthIn(max = 420.dp).clip(yuRound(20)).background(dev.asfakul.yumeiro.ui.theme.DarkSurfaceContainerHigh)
                     .onFocusChanged { if (it.hasFocus) held = true }.padding(vertical = 12.dp),
             ) { body(first) }
             // The dialog's own window can start in touch mode (api33-lowram, device run 44502098420), where a

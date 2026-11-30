@@ -86,7 +86,7 @@ internal fun RecoveryAnswerDialog(p: Profiles.Profile, onDismiss: () -> Unit, on
                     Text(q)
                     OutlinedTextField(answers[i], { answers[i] = it.take(60); error = null }, singleLine = true, label = { Text(stringResource(R.string.answer)) }, modifier = Modifier.fillMaxWidth().testTag("recovery_answer_$i"))
                 }
-                error?.let { Spacer(Modifier.height(8.dp)); Text(it, color = androidx.compose.ui.graphics.Color(0xFFFF6B6B), modifier = Modifier.testTag("recovery_error")) }
+                error?.let { Spacer(Modifier.height(8.dp)); Text(it, color = dev.asfakul.yumeiro.ui.theme.DangerTone, modifier = Modifier.testTag("recovery_error")) }
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = onOtherWay, modifier = Modifier.testTag("recovery_other")) { Text(stringResource(R.string.i_dont_know_the_answers)) }
             }
