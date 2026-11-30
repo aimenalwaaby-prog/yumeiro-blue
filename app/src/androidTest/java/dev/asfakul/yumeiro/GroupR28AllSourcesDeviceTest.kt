@@ -38,7 +38,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class GroupR28AllSourcesDeviceTest {
     @get:Rule(order = 0) val hang = HangDumpRule()
-    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 1) val perms = StartupPermissionsRule()
+    @get:Rule(order = 2) val rule = createAndroidComposeRule<MainActivity>()
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
     private lateinit var server: MockWebServer
     private lateinit var url: String
