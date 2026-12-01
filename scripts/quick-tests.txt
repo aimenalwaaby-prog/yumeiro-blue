@@ -12,3 +12,4 @@ dev.asfakul.yumeiro.ui.MusicModeReconnectTest
 dev.asfakul.yumeiro.ui.MusicAccessPromptTest
 dev.asfakul.yumeiro.grouph.GroupHTest
 # Old-Home tests (AppNavigationCrashTest, ExtensionNavTest, RedesignTourTest) return with the Space group.
+dev.asfakul.yumeiro.groups.GroupSLocalizationTest
