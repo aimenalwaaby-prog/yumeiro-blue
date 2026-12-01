@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -56,8 +57,10 @@ class GroupR31YumixHeaderDeviceTest {
         assertFalse("the 拡張 strip is gone", has("online_extension_bar"))
         assertFalse("Market moved to Settings", has("online_market"))
         assertFalse("Extensions moved to Settings", has("online_extensions"))
-        val screen = FirstRun.onScreen(rule)
-        assertTrue("greeting next to the name · $screen", Regex("Good (morning|afternoon|evening|night)").containsMatchIn(screen))
+        val greeting = listOf("Good morning", "Good afternoon", "Good evening", "Good night").any {
+            rule.onAllNodesWithText(it, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrue("greeting next to the name · ${FirstRun.onScreen(rule)}", greeting)
         if (!Edition.isTv) {
             wait("floating header on phones") { has("yumix_header") }
             assertEquals("header floats at the top edge", 0f, bounds("yumix_header").top, 1f)
@@ -80,7 +83,10 @@ class GroupR31YumixHeaderDeviceTest {
         log("R31HEADER b shown=$shown during=$during")
         assertTrue("header slides up while the feed scrolls down ($during)", during.bottom <= 1f)
         list.performTouchInput { up() }
+        settle(1_500)
         wait("header back once scrolling stops", 5_000) { bounds("yumix_header").top >= -1f && bounds("yumix_header").bottom > shown.bottom - 2f }
+        settle(600)
+        log("R31HEADER b back=${bounds("yumix_header")}")
         FirstRun.shot("r31_header_b_back")
         log("R31HEADER_RESULT_B PASS")
     }
