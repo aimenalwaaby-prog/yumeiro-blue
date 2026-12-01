@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Включайте и отключайте расширения Yumix, настраивайте их и устраняйте проблемы</string>
     <string name="market_settings_summary">Находите и устанавливайте расширения с аниме, фильмами и дорамами</string>
     <string name="yumix_ext_tour_body">Значок пазла выбирает, какие расширения показывает Yumix. Устанавливайте расширения и управляйте ими в Настройках, в разделе «Источники и аккаунты».</string>
+    <string name="view_details">Подробнее</string>
+    <string name="spotlight">В центре внимания</string>
+    <string name="coverflow_label">Избранные тайтлы, %1$d из %2$d</string>
 </resources>

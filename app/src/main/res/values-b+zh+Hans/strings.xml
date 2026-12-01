@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">开启或关闭 Yumix 扩展、进行设置并解决问题</string>
     <string name="market_settings_summary">查找并安装动漫、电影和剧集扩展</string>
     <string name="yumix_ext_tour_body">拼图图标用于选择 Yumix 显示哪些扩展。在“设置”的“来源和账号”中安装和管理扩展。</string>
+    <string name="view_details">查看详情</string>
+    <string name="spotlight">精选</string>
+    <string name="coverflow_label">精选作品，第 %1$d 个，共 %2$d 个</string>
 </resources>

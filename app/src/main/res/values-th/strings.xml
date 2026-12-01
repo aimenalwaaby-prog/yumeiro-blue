@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">เปิดหรือปิดส่วนขยายของ Yumix ตั้งค่า และแก้ปัญหา</string>
     <string name="market_settings_summary">ค้นหาและติดตั้งส่วนขยายสำหรับอนิเมะ ภาพยนตร์ และซีรีส์</string>
     <string name="yumix_ext_tour_body">ไอคอนจิ๊กซอว์ใช้เลือกส่วนขยายที่ Yumix แสดง ติดตั้งและจัดการส่วนขยายได้ในการตั้งค่า หัวข้อแหล่งที่มาและบัญชี</string>
+    <string name="view_details">ดูรายละเอียด</string>
+    <string name="spotlight">สปอตไลต์</string>
+    <string name="coverflow_label">เรื่องเด่น %1$d จาก %2$d</string>
 </resources>

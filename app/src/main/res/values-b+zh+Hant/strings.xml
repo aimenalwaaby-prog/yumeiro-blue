@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">開啟或關閉 Yumix 擴充功能、進行設定並解決問題</string>
     <string name="market_settings_summary">尋找並安裝動畫、電影和劇集擴充功能</string>
     <string name="yumix_ext_tour_body">拼圖圖示用來選擇 Yumix 顯示哪些擴充功能。在「設定」的「來源與帳號」中安裝和管理擴充功能。</string>
+    <string name="view_details">查看詳情</string>
+    <string name="spotlight">精選</string>
+    <string name="coverflow_label">精選作品，第 %1$d 個，共 %2$d 個</string>
 </resources>

@@ -1310,9 +1310,10 @@ fun MTPlayerApp(
                                 .graphicsLayer { translationY = -headerAway * size.height; alpha = 1f - headerAway }
                                 .then(if (yumixFloats) Modifier.testTag("yumix_header").drawBehind {
                                     drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(
-                                        0f to headerScrim.copy(alpha = 0.92f + 0.06f * scrimSolid),
-                                        0.7f to headerScrim.copy(alpha = 0.6f + 0.36f * scrimSolid),
-                                        1f to headerScrim.copy(alpha = 0f)))
+                                        // Light over the banner at the top; solid down to the chips once the feed scrolls.
+                                        0f to headerScrim.copy(alpha = 0.55f + 0.45f * scrimSolid),
+                                        0.7f to headerScrim.copy(alpha = 0.22f + 0.78f * scrimSolid),
+                                        1f to headerScrim.copy(alpha = scrimSolid)))
                                 } else Modifier)) { tabTopBar() }
                             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabBottomH) tabBottomH = h } }
                                 // B13: while a sub-page slides in, its own dock (same place, same look) takes over.

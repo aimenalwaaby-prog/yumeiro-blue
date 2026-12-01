@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Włączaj i wyłączaj rozszerzenia Yumix, konfiguruj je i rozwiązuj problemy</string>
     <string name="market_settings_summary">Znajdź i zainstaluj rozszerzenia z anime, filmami i dramami</string>
     <string name="yumix_ext_tour_body">Element puzzli wybiera, które rozszerzenia pokazuje Yumix. Instaluj rozszerzenia i zarządzaj nimi w Ustawieniach, w sekcji Źródła i konta.</string>
+    <string name="view_details">Zobacz szczegóły</string>
+    <string name="spotlight">Wyróżnione</string>
+    <string name="coverflow_label">Wyróżnione tytuły, %1$d z %2$d</string>
 </resources>

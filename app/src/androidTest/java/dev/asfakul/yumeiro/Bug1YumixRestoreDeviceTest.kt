@@ -115,7 +115,7 @@ class Bug1YumixRestoreDeviceTest {
             log("BUG1Y_B home jump-in PASS")
 
             FirstRun.tapVisible(rule, "quick_card_hues")
-            wait("Yumix resume banner", 90_000) { has("online_hero_resume") }
+            wait("Yumix banner", 90_000) { has("online_hero") }
             FirstRun.shot("bug1y_yumix_banner")
             log("BUG1Y_B yumix banner PASS")
             // The row sits below the banner in a lazy list; bring it into view first.

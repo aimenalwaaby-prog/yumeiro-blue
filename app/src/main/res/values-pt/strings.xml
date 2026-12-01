@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Ative ou desative extensões do Yumix, configure-as e resolva problemas</string>
     <string name="market_settings_summary">Encontre e instale extensões de anime, filmes e doramas</string>
     <string name="yumix_ext_tour_body">A peça de quebra-cabeça escolhe quais extensões o Yumix mostra. Instale e gerencie extensões em Configurações, em Fontes e contas.</string>
+    <string name="view_details">Ver detalhes</string>
+    <string name="spotlight">Destaque</string>
+    <string name="coverflow_label">Títulos em destaque, %1$d de %2$d</string>
 </resources>

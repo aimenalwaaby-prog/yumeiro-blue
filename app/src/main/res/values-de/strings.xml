@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Yumix-Erweiterungen ein- oder ausschalten, einrichten und Probleme beheben</string>
     <string name="market_settings_summary">Erweiterungen für Anime, Filme und Dramen finden und installieren</string>
     <string name="yumix_ext_tour_body">Mit dem Puzzleteil wählst du, welche Erweiterungen Yumix zeigt. Installieren und verwalten kannst du sie in den Einstellungen unter Quellen &amp; Konten.</string>
+    <string name="view_details">Details ansehen</string>
+    <string name="spotlight">Im Fokus</string>
+    <string name="coverflow_label">Empfohlene Titel, %1$d von %2$d</string>
 </resources>

@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">شغّل إضافات Yumix أو أوقفها، واضبطها وأصلح مشاكلها</string>
     <string name="market_settings_summary">ابحث عن إضافات للأنمي والأفلام والدراما وثبّتها</string>
     <string name="yumix_ext_tour_body">قطعة الأحجية تختار الإضافات التي يعرضها Yumix. ثبّت الإضافات وأدرها من الإعدادات، ضمن المصادر والحسابات.</string>
+    <string name="view_details">عرض التفاصيل</string>
+    <string name="spotlight">مختارات</string>
+    <string name="coverflow_label">عناوين مميزة، %1$d من %2$d</string>
 </resources>

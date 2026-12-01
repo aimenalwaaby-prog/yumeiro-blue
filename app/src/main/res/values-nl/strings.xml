@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Yumix-extensies aan- of uitzetten, instellen en problemen oplossen</string>
     <string name="market_settings_summary">Extensies voor anime, films en drama\'s zoeken en installeren</string>
     <string name="yumix_ext_tour_body">Met het puzzelstuk kies je welke extensies Yumix toont. Installeer en beheer extensies in Instellingen, onder Bronnen en accounts.</string>
+    <string name="view_details">Details bekijken</string>
+    <string name="spotlight">Uitgelicht</string>
+    <string name="coverflow_label">Uitgelichte titels, %1$d van %2$d</string>
 </resources>

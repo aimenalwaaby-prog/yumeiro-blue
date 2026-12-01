@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Turn Yumix extensions on or off, set them up and fix problems</string>
     <string name="market_settings_summary">Find and install extensions for anime, movies and dramas</string>
     <string name="yumix_ext_tour_body">The puzzle piece picks which extensions Yumix shows. Install and manage extensions in Settings, under Sources &amp; accounts.</string>
+    <string name="view_details">View details</string>
+    <string name="spotlight">Spotlight</string>
+    <string name="coverflow_label">Featured titles, %1$d of %2$d</string>
 </resources>

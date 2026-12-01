@@ -143,7 +143,7 @@ class OnlinePlaybackDeviceTest {
         FirstRun.clickTag(rule, "space_tile_yumix")
         // The home opens with the banner (hero) and shelves.
         rule.waitUntil(60_000) {
-            rule.onAllNodesWithTag("online_hero_play", true).fetchSemanticsNodes().isNotEmpty() ||
+            rule.onAllNodesWithTag("online_hero_details", true).fetchSemanticsNodes().isNotEmpty() ||
                 rule.onAllNodesWithTag("online_poster", true).fetchSemanticsNodes().isNotEmpty()
         }
         shot("ui_online_home")

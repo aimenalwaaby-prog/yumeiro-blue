@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Yumix の拡張機能のオン・オフ、設定、問題の解決</string>
     <string name="market_settings_summary">アニメ、映画、ドラマの拡張機能を探してインストール</string>
     <string name="yumix_ext_tour_body">パズルのアイコンで Yumix に表示する拡張機能を選べます。拡張機能のインストールと管理は「設定」の「ソースとアカウント」から行います。</string>
+    <string name="view_details">詳細を見る</string>
+    <string name="spotlight">注目</string>
+    <string name="coverflow_label">注目の作品、%2$d 件中 %1$d 件目</string>
 </resources>

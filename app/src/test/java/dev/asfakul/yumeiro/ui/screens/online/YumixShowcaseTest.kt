@@ -34,6 +34,7 @@ import dev.asfakul.yumeiro.player.PlaybackDiagnostics
 import dev.asfakul.yumeiro.ui.screens.watch.PlaybackFactsRow
 import dev.asfakul.yumeiro.ui.theme.DarkBackground
 import dev.asfakul.yumeiro.ui.theme.MTPlayerTheme
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -70,20 +71,20 @@ class YumixShowcaseTest {
     }
 
     @Test fun allFeedTopHalf() {
-        var resumed: String? = null
+        var opened: String? = null
         var picked: String? by mutableStateOf(null)
         page {
             val latest = YumixFeed.latest(feed)
             val (slides, newKeys) = YumixFeed.bannerSlides(feed.flatMap { it.second.first().items.take(3) }, latest)
-            HeroCarousel(slides, onPlay = {}, onInfo = {}, resume = resume, onResume = { resumed = it.name }, newKeys = newKeys)
+            YumixCoverFlow(slides, onDetails = { opened = it.name }, topPad = 0.dp, newKeys = newKeys)
             PosterShelf("Fresh from your sources", "Mixed from 2 of 2 extensions", feed.flatMap { it.second[1].items }, horizontal = false, onClick = {}, onSeeAll = null)
             CategoryBar(YumixFeed.categories(feed), picked, onPick = { picked = it })
             YumixFeed.categories(feed).firstOrNull { it.first.name == picked }?.second?.let { list -> categoryGridRows(list).forEach { CategoryGridRow(it) {} } }
             PosterShelf("Latest episodes", "New from 1 extension(s)", latest, horizontal = false, onClick = {}, onSeeAll = null)
         }
         save("r10_yumix_all_feed")
-        rule.onNodeWithTag("online_hero_resume_btn").performClick()
-        assertEquals("Frieren: Beyond Journey's End", resumed)
+        rule.onNodeWithTag("online_hero_details").performClick()
+        assertEquals(YumixFeed.bannerSlides(feed.flatMap { it.second.first().items.take(3) }, YumixFeed.latest(feed)).first.first().name, opened)
         rule.onNodeWithTag("online_category_all").assertIsSelected()
         rule.onNodeWithTag("online_category_SPORTS").performClick()
         rule.mainClock.advanceTimeBy(400)

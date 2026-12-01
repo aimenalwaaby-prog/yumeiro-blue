@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Attiva o disattiva le estensioni di Yumix, configurale e risolvi i problemi</string>
     <string name="market_settings_summary">Trova e installa estensioni per anime, film e drama</string>
     <string name="yumix_ext_tour_body">Il pezzo di puzzle sceglie quali estensioni mostra Yumix. Installa e gestisci le estensioni in Impostazioni, sotto Fonti e account.</string>
+    <string name="view_details">Vedi dettagli</string>
+    <string name="spotlight">In evidenza</string>
+    <string name="coverflow_label">Titoli in evidenza, %1$d di %2$d</string>
 </resources>

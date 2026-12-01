@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Hidupkan atau matikan sambungan Yumix, sediakan dan baiki masalah</string>
     <string name="market_settings_summary">Cari dan pasang sambungan untuk anime, filem dan drama</string>
     <string name="yumix_ext_tour_body">Ikon puzzle memilih sambungan yang dipaparkan oleh Yumix. Pasang dan urus sambungan dalam Tetapan, di bawah Sumber &amp; akaun.</string>
+    <string name="view_details">Lihat butiran</string>
+    <string name="spotlight">Sorotan</string>
+    <string name="coverflow_label">Tajuk pilihan, %1$d daripada %2$d</string>
 </resources>

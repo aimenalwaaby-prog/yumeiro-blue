@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Aktifkan atau nonaktifkan ekstensi Yumix, atur, dan perbaiki masalah</string>
     <string name="market_settings_summary">Temukan dan pasang ekstensi untuk anime, film, dan drama</string>
     <string name="yumix_ext_tour_body">Ikon puzzle memilih ekstensi yang ditampilkan Yumix. Pasang dan kelola ekstensi di Setelan, bagian Sumber &amp; akun.</string>
+    <string name="view_details">Lihat detail</string>
+    <string name="spotlight">Sorotan</string>
+    <string name="coverflow_label">Judul pilihan, %1$d dari %2$d</string>
 </resources>

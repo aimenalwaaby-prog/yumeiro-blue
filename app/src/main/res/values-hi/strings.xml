@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Yumix एक्सटेंशन चालू या बंद करें, सेट अप करें और समस्याएँ ठीक करें</string>
     <string name="market_settings_summary">एनीमे, फ़िल्मों और ड्रामा के एक्सटेंशन खोजें और इंस्टॉल करें</string>
     <string name="yumix_ext_tour_body">पज़ल आइकन से चुनें कि Yumix कौन से एक्सटेंशन दिखाए। सेटिंग्स में स्रोत और खाते के अंदर एक्सटेंशन इंस्टॉल और प्रबंधित करें।</string>
+    <string name="view_details">विवरण देखें</string>
+    <string name="spotlight">स्पॉटलाइट</string>
+    <string name="coverflow_label">चुने हुए शीर्षक, %2$d में से %1$d</string>
 </resources>

@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Activer ou désactiver les extensions Yumix, les configurer et régler les problèmes</string>
     <string name="market_settings_summary">Trouver et installer des extensions d’anime, de films et de dramas</string>
     <string name="yumix_ext_tour_body">La pièce de puzzle choisit les extensions affichées par Yumix. Installez et gérez les extensions dans Réglages, sous Sources et comptes.</string>
+    <string name="view_details">Voir les détails</string>
+    <string name="spotlight">À la une</string>
+    <string name="coverflow_label">Titres à la une, %1$d sur %2$d</string>
 </resources>

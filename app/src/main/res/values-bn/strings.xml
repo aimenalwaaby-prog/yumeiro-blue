@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Yumix এক্সটেনশন চালু বা বন্ধ করুন, সেট আপ করুন ও সমস্যা ঠিক করুন</string>
     <string name="market_settings_summary">অ্যানিমে, সিনেমা ও নাটকের এক্সটেনশন খুঁজুন ও ইনস্টল করুন</string>
     <string name="yumix_ext_tour_body">পাজল আইকন দিয়ে বেছে নিন Yumix কোন এক্সটেনশন দেখাবে। সেটিংসের সোর্স ও অ্যাকাউন্টে এক্সটেনশন ইনস্টল ও পরিচালনা করুন।</string>
+    <string name="view_details">বিস্তারিত দেখুন</string>
+    <string name="spotlight">স্পটলাইট</string>
+    <string name="coverflow_label">বাছাই করা শিরোনাম, %2$d-এর মধ্যে %1$d</string>
 </resources>

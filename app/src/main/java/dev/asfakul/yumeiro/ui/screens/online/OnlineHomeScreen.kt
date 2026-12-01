@@ -53,6 +53,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -534,8 +537,8 @@ fun OnlineHomeScreen(
                     // Round 10 order: Resume → banners (spotlight + new episodes) → Continue → Fresh
                     // from your sources → Latest episodes (categories are the chip bar on top) → per-extension → endless mix.
                     val latestAll = remember(feedReady) { YumixFeed.latest(feedReady, 30) }
-                    val banner = remember(hero, latestAll) { YumixFeed.bannerSlides(hero, latestAll) }
-                    val resume = remember(continueItems) { continueItems.firstOrNull { it.fraction < 0.92f } }
+                    // r31 §3: five titles in the cover-flow; the rest stay in the shelves below.
+                    val banner = remember(hero, latestAll) { YumixFeed.bannerSlides(hero, latestAll, max = COVER_FLOW_CARDS) }
                     val bannerKeys = remember(banner) { banner.first.map { it.key }.toSet() }
                     val latest = remember(latestAll, bannerKeys) { latestAll.filter { it.key !in bannerKeys } }
                     // "Fresh from your sources": one mixed row across every extension (round-robin, de-duplicated).
@@ -634,20 +637,22 @@ fun OnlineHomeScreen(
                     // GATE-1-RENDER-2: sections join one per frame on open (StagedReveal), flag FEED_STAGED_REVEAL.
                     // B2: the category bar stays at the top and slides away on scroll down, back on scroll up
                     // (it used to be the list's first row, gone for good once scrolled past).
-                    dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(showKey = cat, header = {
-                        // r31 §3: room for the floating header; it scrolls away with the category bar.
-                        if (topInset > 0.dp) Spacer(Modifier.height(topInset))
+                    // r31 §3: with the floating header the chips float with it and the banner runs under both.
+                    val bannerOn = catItems == null && (banner.first.isNotEmpty() || loadingNames.isNotEmpty())
+                    YumixFeedFrame(floating = topInset > 0.dp, topInset = topInset, showKey = cat, chips = {
                         if (cats.isNotEmpty()) CategoryBar(cats, cat, onPick = { cat = it })
-                    }) {
-                    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+                    }) { overlayTop ->
+                    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(top = if (bannerOn) 0.dp else overlayTop, bottom = 160.dp)) {
                         val st = dev.asfakul.yumeiro.ui.components.StagedList(this, staged.intValue, late)
                         if (catItems != null) {
                             st.items(categoryGridRows(catItems), key = { r -> "cat_" + cat + "_" + r.first().key }) { r -> CategoryGridRow(r, openInfo) }
                         } else {
-                        if (banner.first.isNotEmpty() || resume != null) st.item("hero") {
-                            HeroCarousel(banner.first, onPlay = openItem, onInfo = openInfo, resume = resume, onResume = { onOpenTitle(it.toItem()) }, newKeys = banner.second)
+                        if (banner.first.isNotEmpty()) st.item("hero") {
+                            YumixCoverFlow(banner.first, onDetails = openInfo, topPad = overlayTop, newKeys = banner.second)
                         } else if (loadingNames.isNotEmpty()) st.item("hero_skel") {
-                            dev.asfakul.yumeiro.ui.components.SkeletonBlock(null, HERO_HEIGHT, Modifier.padding(horizontal = 20.dp), yuRound(24))
+                            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(top = overlayTop + 12.dp), contentAlignment = Alignment.Center) {
+                                dev.asfakul.yumeiro.ui.components.SkeletonBlock(196.dp, 294.dp, shape = yuRound(20))
+                            }
                         }
                         if (continueItems.isNotEmpty()) st.item("continue") {
                             ContinueRow(continueItems, onClick = { onOpenTitle(it) }, onSeeAll = onOpenHistory)
@@ -926,4 +931,58 @@ private fun YumixHeaderFollows(listState: androidx.compose.foundation.lazy.LazyL
         }
     }
     androidx.compose.runtime.DisposableEffect(listState) { onDispose { YumixHeader.reset() } }
+}
+
+/**
+ * r31 §3: the frame of the Yumix feed. Under the floating header the category chips float with it
+ * (they leave and come back together) and the list starts at the top of the screen, so the banner
+ * runs under the status bar; [content] gets the height they cover. Without the floating header
+ * (TV, other sources) the chips keep their bar that slides away on scroll.
+ */
+@Composable
+private fun YumixFeedFrame(
+    floating: Boolean,
+    topInset: androidx.compose.ui.unit.Dp,
+    showKey: Any?,
+    chips: @Composable () -> Unit,
+    content: @Composable (overlayTop: androidx.compose.ui.unit.Dp) -> Unit,
+) {
+    if (!floating) {
+        dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(showKey = showKey, header = chips) { content(0.dp) }
+        return
+    }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var chipsPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val hidden by YumixHeader.hidden.collectAsState()
+    val scrolled by YumixHeader.scrolled.collectAsState()
+    LaunchedEffect(showKey) { YumixHeader.hidden.value = false }
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    // Same motion as the header in MTPlayerApp, so the two move as one.
+    val away by androidx.compose.animation.core.animateFloatAsState(
+        if (hidden) 1f else 0f,
+        androidx.compose.animation.core.tween(if (reduced) 0 else if (hidden) 160 else 220, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),
+        label = "yumix_chips")
+    val solid by androidx.compose.animation.core.animateFloatAsState(
+        if (scrolled) 1f else 0f,
+        androidx.compose.animation.core.tween(if (reduced) 0 else 240, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),
+        label = "yumix_chips_scrim")
+    val bg = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+        content(topInset + with(density) { chipsPx.toDp() })
+        androidx.compose.foundation.layout.Column(
+            Modifier.fillMaxWidth().padding(top = topInset)
+                .onSizeChanged { if (chipsPx != it.height) chipsPx = it.height }
+                .graphicsLayer { translationY = -away * (size.height + topInset.toPx()); alpha = 1f - away }
+                .drawBehind {
+                    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0f to bg.copy(alpha = solid),
+                        0.7f to bg.copy(alpha = 0.94f * solid),
+                        1f to bg.copy(alpha = 0f)))
+                }
+                .testTag("hide_on_scroll_header"),
+        ) {
+            chips()
+            Spacer(Modifier.height(10.dp))
+        }
+    }
 }

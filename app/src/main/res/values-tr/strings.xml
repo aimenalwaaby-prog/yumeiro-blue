@@ -4800,4 +4800,7 @@
     <string name="extensions_settings_summary">Yumix uzantılarını açın veya kapatın, kurun ve sorunları giderin</string>
     <string name="market_settings_summary">Anime, film ve dizi uzantılarını bulun ve yükleyin</string>
     <string name="yumix_ext_tour_body">Yapboz simgesi Yumix\'in hangi uzantıları göstereceğini seçer. Uzantıları Ayarlar\'da, Kaynaklar ve hesaplar altında yükleyip yönetin.</string>
+    <string name="view_details">Ayrıntıları gör</string>
+    <string name="spotlight">Öne çıkan</string>
+    <string name="coverflow_label">Öne çıkan yapımlar, %1$d / %2$d</string>
 </resources>
