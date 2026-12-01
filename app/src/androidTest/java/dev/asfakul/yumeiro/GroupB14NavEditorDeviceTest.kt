@@ -63,7 +63,7 @@ class GroupB14NavEditorDeviceTest {
         NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.SETTINGS, true)
         FirstRun.toTabs(rule)
         SettingsLaunch.request(SettingsCatalog.Category.NAVIGATION)
-        FirstRun.clickTag(rule, "nav_shortcut_settings") // TV: the rail's Settings entry (FirstRun.navTag)
+        FirstRun.clickTag(rule, "nav_tab_settings") // TV: the rail's Settings entry (FirstRun.navTag)
         waitFor("the editor") { has("nav_order_row_nav_tab_yumix") }
         FirstRun.shot("gb14_a_editor")
 

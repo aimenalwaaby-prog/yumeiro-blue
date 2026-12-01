@@ -83,10 +83,10 @@ class GroupB13NavDeviceTest {
         FirstRun.shot("gb13_b_downloads")
         assertEquals("one bar on the Downloads page", 1, bars())
         assertEquals(listOf("nav_shortcut_downloads"), lit())
-        FirstRun.clickTag(rule, "nav_shortcut_settings"); settle()
+        FirstRun.clickTag(rule, "nav_tab_settings"); settle()
         log("GB13 Settings: bars=${bars()} lit=${lit()}"); FirstRun.shot("gb13_b_settings")
         assertEquals("one bar on Settings", 1, bars())
-        assertEquals(listOf("nav_shortcut_settings"), lit())
+        assertEquals(listOf("nav_tab_settings"), lit())
         // A main tab from a sub-page goes back to the tab and lights it.
         FirstRun.clickTag(rule, "nav_tab_music"); settle()
         log("GB13 Music from Settings: bars=${bars()} lit=${lit()}")

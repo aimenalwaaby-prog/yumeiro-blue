@@ -83,14 +83,14 @@ class GroupR28NavMotionDeviceTest {
     }
 
     @Test fun b_shortcutOnTheLeftSlidesHomeRight() {
-        setUpBar(NavPrefs.Shortcut.SETTINGS)
-        NavPrefs.move(ctx, NavPrefs.SHORTCUT_PREFIX + NavPrefs.Shortcut.SETTINGS.id, 1)
+        // r31: Reading is the fixed link left of Library.
+        setUpBar()
         FirstRun.toTabs(rule)
         FirstRun.clickTag(rule, "nav_tab_library"); settle()
         val w = width()
-        val x = tapAndSample("nav_shortcut_settings", 200)
+        val x = tapAndSample("nav_tab_reading", 200)
         log("NAV9 b home x=$x w=$w order=${NavPrefs.config.value.routes}")
-        settle(); FirstRun.shot("r28_nav_b_settings_left")
+        settle(); FirstRun.shot("r28_nav_b_reading_left")
         assertTrue("Home is still on screen mid-move (x=$x)", x != null)
         assertTrue("an item left of the current tab comes in from the left, Home leaves right (x/w=${x!! / w})", x / w > 0.5f)
         log("NAV9_RESULT_B PASS")
@@ -110,10 +110,10 @@ class GroupR28NavMotionDeviceTest {
     }
 
     @Test fun d_shortcutToShortcutReplacesThePage() {
-        setUpBar(NavPrefs.Shortcut.DOWNLOADS, NavPrefs.Shortcut.SETTINGS)
+        setUpBar(NavPrefs.Shortcut.DOWNLOADS)
         FirstRun.toTabs(rule)
         FirstRun.clickTag(rule, "nav_shortcut_downloads"); settle()
-        FirstRun.clickTag(rule, "nav_shortcut_settings"); settle()
+        FirstRun.clickTag(rule, "nav_tab_settings"); settle()
         androidx.test.espresso.Espresso.pressBackUnconditionally(); settle()
         val x = homeX()
         log("NAV9 d after Back home x=$x")
