@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">Sesli okuma sonraki bölümden devam eder</string>
     <string name="novel_tts_speed">Sesli okuma hızı</string>
     <string name="novel_translate_to">Şuna çevir</string>
+    <string name="gallery">Galeri</string>
+    <string name="nav_edit_fixed">Her zaman çubukta</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Müzik, Okuma, Kitaplık ve Ayarlar her zaman kalır. Kendi bağlantılarınızı sıralamak için bir tutamacı sürükleyin veya okları kullanın.</string>
+    <string name="nav_edit_more_hint2">Sık açtığınız sayfalara bağlantılar. Beşten fazla olduğunda çubuk yana kayar.</string>
+    <string name="nav_edit_kind_custom">Bağlantınız</string>
+    <string name="nav_edit_reset_text2">Yumix, Müzik, Okuma, Kitaplık ve Ayarlar; kendi bağlantınız olmadan.</string>
 </resources>

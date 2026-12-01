@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">Baca kuat diteruskan ke bab seterusnya</string>
     <string name="novel_tts_speed">Kelajuan baca kuat</string>
     <string name="novel_translate_to">Terjemah kepada</string>
+    <string name="gallery">Galeri</string>
+    <string name="nav_edit_fixed">Sentiasa pada bar</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Muzik, Membaca, Pustaka dan Tetapan sentiasa kekal. Seret pemegang atau gunakan anak panah untuk menyusun pautan anda sendiri.</string>
+    <string name="nav_edit_more_hint2">Pautan ke halaman yang kerap anda buka. Jika lebih daripada lima, bar akan menatal ke sisi.</string>
+    <string name="nav_edit_kind_custom">Pautan anda</string>
+    <string name="nav_edit_reset_text2">Yumix, Muzik, Membaca, Pustaka dan Tetapan, tanpa pautan anda sendiri.</string>
 </resources>

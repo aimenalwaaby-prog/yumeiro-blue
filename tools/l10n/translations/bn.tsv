@@ -3609,3 +3609,9 @@ keys_and_sign_ins	কী আর সাইন-ইন
 api_keys_yumeiro_ai_subtitles_tracker	API কী (Yumeiro AI, সাবটাইটেল), ট্র্যাকার আর Last.fm সাইন-ইন, আপনার YouTube সাইন-ইন। শুধু পাসওয়ার্ড দিয়ে লক করা ব্যাকআপে
 use_at_least_characters	অন্তত %1$sটি অক্ষর ব্যবহার করুন
 the_two_passwords_dont_match	দুটি পাসওয়ার্ড মিলছে না
+gallery	গ্যালারি
+nav_edit_fixed	সবসময় বারে থাকে
+nav_edit_on_bar_hint2	Yumix, মিউজিক, পড়া, লাইব্রেরি ও সেটিংস সবসময় থাকে। নিজের লিংক সাজাতে হ্যান্ডেল টানুন বা তীর ব্যবহার করুন।
+nav_edit_more_hint2	যে পেজগুলো প্রায়ই খোলেন তার লিংক। পাঁচটির বেশি হলে বারটি পাশে স্ক্রল হয়।
+nav_edit_kind_custom	আপনার লিংক
+nav_edit_reset_text2	Yumix, মিউজিক, পড়া, লাইব্রেরি ও সেটিংস, নিজের কোনো লিংক ছাড়া।

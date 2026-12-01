@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">تستمر القراءة بصوت مرتفع إلى الفصل التالي</string>
     <string name="novel_tts_speed">سرعة القراءة بصوت مرتفع</string>
     <string name="novel_translate_to">ترجمة إلى</string>
+    <string name="gallery">المعرض</string>
+    <string name="nav_edit_fixed">دائمًا في الشريط</string>
+    <string name="nav_edit_on_bar_hint2">تبقى Yumix والموسيقى والقراءة والمكتبة والإعدادات دائمًا. اسحب المقبض أو استخدم الأسهم لترتيب روابطك.</string>
+    <string name="nav_edit_more_hint2">روابط لصفحات تفتحها كثيرًا. مع أكثر من خمسة، يمرَّر الشريط أفقيًا.</string>
+    <string name="nav_edit_kind_custom">رابطك</string>
+    <string name="nav_edit_reset_text2">Yumix والموسيقى والقراءة والمكتبة والإعدادات، بدون روابط خاصة بك.</string>
 </resources>

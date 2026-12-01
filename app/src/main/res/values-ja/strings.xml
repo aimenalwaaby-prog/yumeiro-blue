@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">次のチャプターも続けて読み上げる</string>
     <string name="novel_tts_speed">読み上げ速度</string>
     <string name="novel_translate_to">翻訳先</string>
+    <string name="gallery">ギャラリー</string>
+    <string name="nav_edit_fixed">常にバーに表示</string>
+    <string name="nav_edit_on_bar_hint2">Yumix、音楽、読書、ライブラリ、設定は常に表示されます。ハンドルをドラッグするか矢印を使って、自分のリンクを並べ替えます。</string>
+    <string name="nav_edit_more_hint2">よく開くページへのリンク。5 個を超えると、バーは横にスクロールします。</string>
+    <string name="nav_edit_kind_custom">あなたのリンク</string>
+    <string name="nav_edit_reset_text2">Yumix、音楽、読書、ライブラリ、設定（自分のリンクなし）。</string>
 </resources>

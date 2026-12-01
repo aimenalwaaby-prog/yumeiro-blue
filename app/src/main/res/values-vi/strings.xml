@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">Đọc to tiếp tục sang chương sau</string>
     <string name="novel_tts_speed">Tốc độ đọc to</string>
     <string name="novel_translate_to">Dịch sang</string>
+    <string name="gallery">Thư viện ảnh</string>
+    <string name="nav_edit_fixed">Luôn ở trên thanh</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Nhạc, Đọc, Thư viện và Cài đặt luôn được giữ. Kéo tay cầm hoặc dùng mũi tên để sắp xếp liên kết của bạn.</string>
+    <string name="nav_edit_more_hint2">Liên kết tới những trang bạn hay mở. Khi có hơn năm mục, thanh sẽ cuộn ngang.</string>
+    <string name="nav_edit_kind_custom">Liên kết của bạn</string>
+    <string name="nav_edit_reset_text2">Yumix, Nhạc, Đọc, Thư viện và Cài đặt, không có liên kết riêng.</string>
 </resources>

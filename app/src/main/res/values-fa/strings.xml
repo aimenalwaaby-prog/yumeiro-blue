@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">ادامه خواندن در فصل بعدی</string>
     <string name="novel_tts_speed">سرعت خواندن</string>
     <string name="novel_translate_to">ترجمه به</string>
+    <string name="gallery">گالری</string>
+    <string name="nav_edit_fixed">همیشه در نوار</string>
+    <string name="nav_edit_on_bar_hint2">Yumix، موسیقی، مطالعه، کتابخانه و تنظیمات همیشه می‌مانند. برای مرتب کردن پیوندهای خود، دستگیره را بکشید یا از پیکان‌ها استفاده کنید.</string>
+    <string name="nav_edit_more_hint2">پیوند به صفحه‌هایی که زیاد باز می‌کنید. با بیش از پنج مورد، نوار به پهلو پیمایش می‌شود.</string>
+    <string name="nav_edit_kind_custom">پیوند شما</string>
+    <string name="nav_edit_reset_text2">Yumix، موسیقی، مطالعه، کتابخانه و تنظیمات، بدون پیوندهای شخصی.</string>
 </resources>

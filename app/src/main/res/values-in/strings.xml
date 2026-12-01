@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">Pembacaan berlanjut ke bab berikutnya</string>
     <string name="novel_tts_speed">Kecepatan baca</string>
     <string name="novel_translate_to">Terjemahkan ke</string>
+    <string name="gallery">Galeri</string>
+    <string name="nav_edit_fixed">Selalu di bilah</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Musik, Membaca, Pustaka, dan Pengaturan selalu ada. Seret pegangan atau gunakan panah untuk mengurutkan tautan Anda sendiri.</string>
+    <string name="nav_edit_more_hint2">Tautan ke halaman yang sering Anda buka. Jika lebih dari lima, bilah bergulir ke samping.</string>
+    <string name="nav_edit_kind_custom">Tautan Anda</string>
+    <string name="nav_edit_reset_text2">Yumix, Musik, Membaca, Pustaka, dan Pengaturan, tanpa tautan Anda sendiri.</string>
 </resources>

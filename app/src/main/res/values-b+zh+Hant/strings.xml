@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">朗讀自動進入下一章</string>
     <string name="novel_tts_speed">朗讀速度</string>
     <string name="novel_translate_to">翻譯成</string>
+    <string name="gallery">圖庫</string>
+    <string name="nav_edit_fixed">一律顯示在導覽列</string>
+    <string name="nav_edit_on_bar_hint2">Yumix、音樂、閱讀、媒體庫和設定一律保留。拖曳控點或使用箭頭來排列你自己的連結。</string>
+    <string name="nav_edit_more_hint2">指向你常開啟頁面的連結。超過五個時，導覽列可橫向捲動。</string>
+    <string name="nav_edit_kind_custom">你的連結</string>
+    <string name="nav_edit_reset_text2">Yumix、音樂、閱讀、媒體庫和設定，不含你自己的連結。</string>
 </resources>

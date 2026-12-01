@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">朗读自动跳转至下一章</string>
     <string name="novel_tts_speed">朗读速度</string>
     <string name="novel_translate_to">翻译为</string>
+    <string name="gallery">图库</string>
+    <string name="nav_edit_fixed">始终在导航栏中</string>
+    <string name="nav_edit_on_bar_hint2">Yumix、音乐、阅读、媒体库和设置始终保留。拖动手柄或使用箭头来排列你自己的链接。</string>
+    <string name="nav_edit_more_hint2">指向你常打开页面的链接。超过五个时，导航栏可横向滚动。</string>
+    <string name="nav_edit_kind_custom">你的链接</string>
+    <string name="nav_edit_reset_text2">Yumix、音乐、阅读、媒体库和设置，不含你自己的链接。</string>
 </resources>

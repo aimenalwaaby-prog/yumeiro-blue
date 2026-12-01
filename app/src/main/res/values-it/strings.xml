@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">Continua la lettura ad alta voce al capitolo successivo</string>
     <string name="novel_tts_speed">Velocità lettura ad alta voce</string>
     <string name="novel_translate_to">Traduci in</string>
+    <string name="gallery">Galleria</string>
+    <string name="nav_edit_fixed">Sempre nella barra</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Musica, Lettura, Libreria e Impostazioni restano sempre. Trascina una maniglia o usa le frecce per ordinare i tuoi link.</string>
+    <string name="nav_edit_more_hint2">Link alle pagine che apri spesso. Con più di cinque, la barra scorre di lato.</string>
+    <string name="nav_edit_kind_custom">Il tuo link</string>
+    <string name="nav_edit_reset_text2">Yumix, Musica, Lettura, Libreria e Impostazioni, senza link personali.</string>
 </resources>

@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">Vorlesen beim nächsten Kapitel fortsetzen</string>
     <string name="novel_tts_speed">Vorlesegeschwindigkeit</string>
     <string name="novel_translate_to">Übersetzen nach</string>
+    <string name="gallery">Galerie</string>
+    <string name="nav_edit_fixed">Immer in der Leiste</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Musik, Lesen, Mediathek und Einstellungen bleiben immer. Ziehe einen Griff oder nutze die Pfeile, um deine eigenen Links zu ordnen.</string>
+    <string name="nav_edit_more_hint2">Links zu Seiten, die du oft öffnest. Bei mehr als fünf scrollt die Leiste seitlich.</string>
+    <string name="nav_edit_kind_custom">Dein Link</string>
+    <string name="nav_edit_reset_text2">Yumix, Musik, Lesen, Mediathek und Einstellungen, ohne eigene Links.</string>
 </resources>

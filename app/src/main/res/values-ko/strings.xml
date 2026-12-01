@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">다음 챕터까지 계속 읽어주기</string>
     <string name="novel_tts_speed">읽어주기 속도</string>
     <string name="novel_translate_to">번역할 언어</string>
+    <string name="gallery">갤러리</string>
+    <string name="nav_edit_fixed">항상 바에 표시</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, 음악, 읽기, 라이브러리, 설정은 항상 유지됩니다. 핸들을 끌거나 화살표를 사용해 내 링크의 순서를 정하세요.</string>
+    <string name="nav_edit_more_hint2">자주 여는 페이지로 가는 링크입니다. 다섯 개가 넘으면 바가 옆으로 스크롤됩니다.</string>
+    <string name="nav_edit_kind_custom">내 링크</string>
+    <string name="nav_edit_reset_text2">Yumix, 음악, 읽기, 라이브러리, 설정(내 링크 없음).</string>
 </resources>

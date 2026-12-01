@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">بلند خواندگی اگلے چیپٹر تک جاری رہے گی</string>
     <string name="novel_tts_speed">بلند خواندگی کی رفتار</string>
     <string name="novel_translate_to">اس میں ترجمہ کریں</string>
+    <string name="gallery">گیلری</string>
+    <string name="nav_edit_fixed">ہمیشہ بار پر</string>
+    <string name="nav_edit_on_bar_hint2">Yumix، میوزک، پڑھنا، لائبریری اور ترتیبات ہمیشہ رہتے ہیں۔ اپنے لنکس کی ترتیب کے لیے ہینڈل کھینچیں یا تیر استعمال کریں۔</string>
+    <string name="nav_edit_more_hint2">ان صفحات کے لنکس جو آپ اکثر کھولتے ہیں۔ پانچ سے زیادہ ہوں تو بار افقی طور پر اسکرول ہوتا ہے۔</string>
+    <string name="nav_edit_kind_custom">آپ کا لنک</string>
+    <string name="nav_edit_reset_text2">Yumix، میوزک، پڑھنا، لائبریری اور ترتیبات، آپ کے اپنے کسی لنک کے بغیر۔</string>
 </resources>

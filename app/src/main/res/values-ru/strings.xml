@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">Чтение вслух переходит к следующей главе</string>
     <string name="novel_tts_speed">Скорость чтения вслух</string>
     <string name="novel_translate_to">Переводить на</string>
+    <string name="gallery">Галерея</string>
+    <string name="nav_edit_fixed">Всегда на панели</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Музыка, Чтение, Библиотека и Настройки остаются всегда. Перетащите ручку или используйте стрелки, чтобы упорядочить свои ссылки.</string>
+    <string name="nav_edit_more_hint2">Ссылки на страницы, которые вы часто открываете. Если их больше пяти, панель прокручивается вбок.</string>
+    <string name="nav_edit_kind_custom">Ваша ссылка</string>
+    <string name="nav_edit_reset_text2">Yumix, Музыка, Чтение, Библиотека и Настройки, без ваших ссылок.</string>
 </resources>

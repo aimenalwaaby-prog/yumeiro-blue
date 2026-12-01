@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">Продовжувати читання вголос на наступному розділі</string>
     <string name="novel_tts_speed">Швидкість читання вголос</string>
     <string name="novel_translate_to">Перекладати на</string>
+    <string name="gallery">Галерея</string>
+    <string name="nav_edit_fixed">Завжди на панелі</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Музика, Читання, Бібліотека й Налаштування залишаються завжди. Перетягніть ручку або скористайтеся стрілками, щоб упорядкувати свої посилання.</string>
+    <string name="nav_edit_more_hint2">Посилання на сторінки, які ви часто відкриваєте. Якщо їх більше п’яти, панель прокручується вбік.</string>
+    <string name="nav_edit_kind_custom">Ваше посилання</string>
+    <string name="nav_edit_reset_text2">Yumix, Музика, Читання, Бібліотека й Налаштування, без ваших посилань.</string>
 </resources>

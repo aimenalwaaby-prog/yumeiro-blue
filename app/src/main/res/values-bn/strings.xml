@@ -4783,4 +4783,10 @@
     <string name="novel_tts_continue">পড়ে শোনানো পরবর্তী অধ্যায়ে যাবে</string>
     <string name="novel_tts_speed">পড়ে শোনানোর গতি</string>
     <string name="novel_translate_to">এতে অনুবাদ করুন</string>
+    <string name="gallery">গ্যালারি</string>
+    <string name="nav_edit_fixed">সবসময় বারে থাকে</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, মিউজিক, পড়া, লাইব্রেরি ও সেটিংস সবসময় থাকে। নিজের লিংক সাজাতে হ্যান্ডেল টানুন বা তীর ব্যবহার করুন।</string>
+    <string name="nav_edit_more_hint2">যে পেজগুলো প্রায়ই খোলেন তার লিংক। পাঁচটির বেশি হলে বারটি পাশে স্ক্রল হয়।</string>
+    <string name="nav_edit_kind_custom">আপনার লিংক</string>
+    <string name="nav_edit_reset_text2">Yumix, মিউজিক, পড়া, লাইব্রেরি ও সেটিংস, নিজের কোনো লিংক ছাড়া।</string>
 </resources>
