@@ -616,7 +616,8 @@ fun MTPlayerApp(
         barItems.map { if (it.route == Screen.Videos.route) dev.asfakul.yumeiro.ui.navigation.yumixSlotItem(it, slotSource) else it }
     }
     // r31 §4: the bar shows on main destinations only (tabs, Reading, Settings, pinned links).
-    val onMainDestination = dev.asfakul.yumeiro.ui.navigation.NavActive.isMainDestination(navState, barItems.map { it.route })
+    val innerPageOpen by dev.asfakul.yumeiro.ui.navigation.InnerPage.open.collectAsState()
+    val onMainDestination = !innerPageOpen && dev.asfakul.yumeiro.ui.navigation.NavActive.isMainDestination(navState, barItems.map { it.route })
     var tabTopH by remember { mutableStateOf(0.dp) }
     var tabBottomH by remember { mutableStateOf(0.dp) }
     val tabTopBar: @Composable () -> Unit = {

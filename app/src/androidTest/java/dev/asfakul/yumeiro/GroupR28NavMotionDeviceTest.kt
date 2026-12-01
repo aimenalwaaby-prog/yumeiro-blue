@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.ui.navigation.NavPrefs
@@ -54,6 +55,8 @@ class GroupR28NavMotionDeviceTest {
     /** Taps [tag] with the clock paused and returns Home's x after [ms] of the transition. */
     private fun tapAndSample(tag: String, ms: Long): Float? {
         rule.waitForIdle()
+        // r31 §4: custom links may sit in the sideways-scrolling part of the bar.
+        runCatching { rule.onNodeWithTag(tag, true).performScrollTo(); rule.waitForIdle() }
         rule.mainClock.autoAdvance = false
         rule.onNodeWithTag(tag, true).performClick()
         rule.mainClock.advanceTimeByFrame() // the frame that starts the transition

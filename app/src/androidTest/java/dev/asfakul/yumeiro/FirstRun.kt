@@ -373,6 +373,11 @@ object FirstRun {
             }
         }
         dismissPrompts(rule)
+        // r31 §4: with more than five links the bar scrolls sideways; bring a custom link into view first.
+        if (tag.startsWith("nav_shortcut_")) runCatching {
+            rule.waitUntil(timeoutMs) { has(rule, tag) }
+            rule.onAllNodesWithTag(tag, true)[0].performScrollTo(); rule.waitForIdle()
+        }
         var ok = runCatching { rule.waitUntil(minOf(timeoutMs, 8_000)) { runCatching { visible() >= 0 }.getOrDefault(false) }; true }.getOrDefault(false)
         if (!ok) {
             dismissPrompts(rule); scrollTo(rule, tag)

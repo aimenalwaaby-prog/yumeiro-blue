@@ -155,6 +155,12 @@ fun SettingsScreen(
         }
     }
 
+    // r31 §4: a category or the guide is a sub-page, so the bar hides while it is open.
+    val inner = open != null || showGuide
+    androidx.compose.runtime.DisposableEffect(inner) {
+        dev.asfakul.yumeiro.ui.navigation.InnerPage.set(inner)
+        onDispose { dev.asfakul.yumeiro.ui.navigation.InnerPage.set(false) }
+    }
     val reducedSettingsMotion = dev.asfakul.yumeiro.ui.components.reducedMotion()
     Box(modifier.fillMaxSize().testTag("settings_screen_root")) {
         AnimatedContent(

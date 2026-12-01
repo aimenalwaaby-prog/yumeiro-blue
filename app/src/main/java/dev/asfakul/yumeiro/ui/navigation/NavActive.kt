@@ -113,3 +113,13 @@ object NavActive {
     fun keepIntent(intent: String?, s: State, onTab: Boolean): String? =
         if (intent != null && onTab && !matches(intent, s)) null else intent
 }
+
+/**
+ * r31 §4: a main destination that opened a page inside itself (Settings › a category or the user
+ * guide) is a sub-page for the bar: the bar hides there like on any other sub-page.
+ */
+object InnerPage {
+    private val _open = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val open: kotlinx.coroutines.flow.StateFlow<Boolean> = _open
+    fun set(open: Boolean) { _open.value = open }
+}
