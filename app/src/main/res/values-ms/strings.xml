@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">Pil yang sama, pilihan baharu: Yumix, YouTube, Peranti dan TV Langsung. Setiap satu mengekalkan skrin dan cariannya sendiri.</string>
     <string name="tap_the_pill_to_look_or">Ketik pil untuk melihat — atau Seterusnya untuk teruskan</string>
     <string name="extensions_and_sources">Sambungan dan sumber</string>
-    <string name="the_shop_opens_the_extension_market">Kedai membuka Pasaran Sambungan — anime, filem, drama Asia dan pendek. Kepingan teka-teki menguruskan yang telah anda pasang. Yumix kemudian mencampurkan apa yang ditawarkan.</string>
     <string name="playlists_favourites_history_downloads_and_your">Senarai main, kegemaran, sejarah, muat turun dan rak manga anda.</string>
     <string name="your_turn_tap_the_library_icon">Giliran anda: ketik ikon pustaka</string>
     <string name="search_alerts_and_settings">Cari, pemberitahuan dan tetapan</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">Lihat butiran</string>
     <string name="spotlight">Sorotan</string>
     <string name="coverflow_label">Tajuk pilihan, %1$d daripada %2$d</string>
+    <string name="yumix_needs_yumeiro">Hidupkan sambungan Yumeiro</string>
+    <string name="yumix_needs_yumeiro_message">Yumix membina suapannya daripada sambungan Yumeiro. Hidupkan untuk melihat yang baharu.</string>
+    <string name="because_of_what_you_played">Kerana apa yang anda mainkan</string>
 </resources>

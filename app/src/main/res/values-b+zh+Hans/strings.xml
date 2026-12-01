@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">同样的胶囊按钮，新的选择：Yumix、YouTube、设备和电视直播。每个板块都有独立的界面和搜索。</string>
     <string name="tap_the_pill_to_look_or">点击胶囊按钮查看，或点击“下一步”继续</string>
     <string name="extensions_and_sources">扩展与来源</string>
-    <string name="the_shop_opens_the_extension_market">商店图标可打开扩展市场 —— 涵盖动漫、电影、亚剧和短剧。拼图图标用于管理已安装的扩展。Yumix 会整合它们提供的内容。</string>
     <string name="playlists_favourites_history_downloads_and_your">播放列表、收藏、历史记录、下载以及你的漫画书架。</string>
     <string name="your_turn_tap_the_library_icon">轮到你了：点击媒体库图标</string>
     <string name="search_alerts_and_settings">搜索、提醒与设置</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">查看详情</string>
     <string name="spotlight">精选</string>
     <string name="coverflow_label">精选作品，第 %1$d 个，共 %2$d 个</string>
+    <string name="yumix_needs_yumeiro">开启 Yumeiro 扩展</string>
+    <string name="yumix_needs_yumeiro_message">Yumix 的内容来自 Yumeiro 扩展。开启后即可查看最新内容。</string>
+    <string name="because_of_what_you_played">根据你播放过的内容</string>
 </resources>

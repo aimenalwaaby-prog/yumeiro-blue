@@ -2160,7 +2160,6 @@
     <string name="same_pill_new_choices_yumix_youtube">Same pill, new choices: Yumix, YouTube, Device and Live TV. Each keeps its own screen and search.</string>
     <string name="tap_the_pill_to_look_or">Tap the pill to look — or Next to carry on</string>
     <string name="extensions_and_sources">Extensions and sources</string>
-    <string name="the_shop_opens_the_extension_market">The shop opens the Extension Market — anime, movies, Asian and short dramas. The puzzle piece manages the ones you\'ve installed. Yumix then mixes what they offer.</string>
     <string name="playlists_favourites_history_downloads_and_your">Playlists, favourites, history, downloads and your manga shelf.</string>
     <string name="your_turn_tap_the_library_icon">Your turn: tap the library icon</string>
     <string name="search_alerts_and_settings">Search, alerts and settings</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">View details</string>
     <string name="spotlight">Spotlight</string>
     <string name="coverflow_label">Featured titles, %1$d of %2$d</string>
+    <string name="yumix_needs_yumeiro">Turn on the Yumeiro extension</string>
+    <string name="yumix_needs_yumeiro_message">Yumix builds its feed from the Yumeiro extension. Turn it on to see what\'s new.</string>
+    <string name="because_of_what_you_played">Because of what you played</string>
 </resources>

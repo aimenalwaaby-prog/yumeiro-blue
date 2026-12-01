@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">वही पिल, नए विकल्प: Yumix, YouTube, डिवाइस और लाइव टीवी। प्रत्येक की अपनी स्क्रीन और खोज होती है।</string>
     <string name="tap_the_pill_to_look_or">देखने के लिए पिल पर टैप करें — या आगे बढ़ने के लिए अगला</string>
     <string name="extensions_and_sources">एक्सटेंशन और सोर्स</string>
-    <string name="the_shop_opens_the_extension_market">शॉप एक्सटेंशन मार्केट खोलती है — एनीमे, फिल्में, एशियाई और छोटे नाटक। पहेली का टुकड़ा आपके द्वारा इंस्टॉल किए गए लोगों को प्रबंधित करता है। Yumix तब उनके द्वारा प्रदान की गई चीज़ों को मिलाता है।</string>
     <string name="playlists_favourites_history_downloads_and_your">प्लेलिस्ट, पसंदीदा, हिस्ट्री, डाउनलोड और आपकी मांगा शेल्फ।</string>
     <string name="your_turn_tap_the_library_icon">आपकी बारी: लाइब्रेरी आइकॉन पर टैप करें</string>
     <string name="search_alerts_and_settings">खोज, अलर्ट और सेटिंग</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">विवरण देखें</string>
     <string name="spotlight">स्पॉटलाइट</string>
     <string name="coverflow_label">चुने हुए शीर्षक, %2$d में से %1$d</string>
+    <string name="yumix_needs_yumeiro">Yumeiro एक्सटेंशन चालू करें</string>
+    <string name="yumix_needs_yumeiro_message">Yumix अपनी फ़ीड Yumeiro एक्सटेंशन से बनाता है। नया देखने के लिए इसे चालू करें।</string>
+    <string name="because_of_what_you_played">आपने जो चलाया उसके आधार पर</string>
 </resources>

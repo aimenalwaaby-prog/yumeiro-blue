@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">Та сама кнопка, нові варіанти: Yumix, YouTube, Пристрій та ТБ наживо. Кожен має свій екран і пошук.</string>
     <string name="tap_the_pill_to_look_or">Торкніться кнопки, щоб переглянути — або «Далі», щоб продовжити</string>
     <string name="extensions_and_sources">Розширення та джерела</string>
-    <string name="the_shop_opens_the_extension_market">Магазин відкриває Маркет розширень — аніме, фільми, азійські та короткі драми. Пазл керує встановленими вами розширеннями. Yumix потім змішує те, що вони пропонують.</string>
     <string name="playlists_favourites_history_downloads_and_your">Плейлисти, вибране, історія, завантаження та ваша полиця з манґою.</string>
     <string name="your_turn_tap_the_library_icon">Ваша черга: торкніться значка Бібліотеки</string>
     <string name="search_alerts_and_settings">Пошук, сповіщення та налаштування</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">Докладніше</string>
     <string name="spotlight">У центрі уваги</string>
     <string name="coverflow_label">Вибрані тайтли, %1$d з %2$d</string>
+    <string name="yumix_needs_yumeiro">Увімкніть розширення Yumeiro</string>
+    <string name="yumix_needs_yumeiro_message">Yumix будує стрічку з розширення Yumeiro. Увімкніть його, щоб побачити нове.</string>
+    <string name="because_of_what_you_played">На основі того, що ви слухали</string>
 </resources>

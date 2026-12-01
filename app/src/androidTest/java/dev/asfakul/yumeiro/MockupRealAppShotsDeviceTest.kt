@@ -125,17 +125,18 @@ class MockupRealAppShotsDeviceTest {
         }
         // 3 Extensions screen and 4 the market.
         step("extensions") {
-            FirstRun.tapVisible(rule, "online_extensions"); pause(4_000)
+            FirstRun.openSettingsCategory(rule, "extensions"); pause(4_000)
             snap("extensions", hasText("HiAnime") || hasText("AniKoto"))
             back()
         }
         step("market") {
-            FirstRun.tapVisible(rule, "online_market"); pause(8_000)
+            FirstRun.openSettingsCategory(rule, "extension_market"); pause(8_000)
             snap("market", !has("online_home"))
             back()
         }
         // 5 Search "Solo Leveling" across the installed extensions.
         step("search") {
+            if (!has("online_home")) FirstRun.clickTag(rule, "nav_tab_yumix")
             waitTag("online_home")
             FirstRun.tapVisible(rule, "topbar_search_action")
             assertTrue("search did not open", waitTag("online_search_input"))
@@ -177,8 +178,8 @@ class MockupRealAppShotsDeviceTest {
         // 8 Home with Continue watching, 9 Library.
         step("home") {
             back(2); tab("nav_tab_yumix")
-            waitTag("home_screen_root"); pause(5_000); FirstRun.dismissPrompts(rule)
-            snap("home", has("home_screen_root"))
+            waitTag("online_home"); pause(5_000); FirstRun.dismissPrompts(rule)
+            snap("home", has("online_home"))
         }
         step("library") {
             tab("nav_tab_library"); waitTag("library_screen_root"); pause(4_000)

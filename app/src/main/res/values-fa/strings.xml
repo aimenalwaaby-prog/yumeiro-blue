@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">همان دکمه، انتخاب‌های جدید: Yumix، YouTube، دستگاه و تلویزیون زنده. هر کدام صفحه و جستجوی مخصوص خود را دارند.</string>
     <string name="tap_the_pill_to_look_or">برای مشاهده روی دکمه ضربه بزنید — یا برای ادامه روی «بعدی» بزنید</string>
     <string name="extensions_and_sources">افزونه‌ها و منابع</string>
-    <string name="the_shop_opens_the_extension_market">فروشگاه، بازار افزونه‌ها را باز می‌کند — انیمه، فیلم، درام‌های آسیایی و کوتاه. قطعه پازل، افزونه‌های نصب‌شده شما را مدیریت می‌کند. Yumix سپس آنچه ارائه می‌دهند را ترکیب می‌کند.</string>
     <string name="playlists_favourites_history_downloads_and_your">لیست‌های پخش، علاقه‌مندی‌ها، تاریخچه، دانلودها و قفسه مانگای شما.</string>
     <string name="your_turn_tap_the_library_icon">نوبت شماست: روی آیکون کتابخانه ضربه بزنید</string>
     <string name="search_alerts_and_settings">جستجو، اعلان‌ها و تنظیمات</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">دیدن جزئیات</string>
     <string name="spotlight">ویژه</string>
     <string name="coverflow_label">عنوان‌های ویژه، %1$d از %2$d</string>
+    <string name="yumix_needs_yumeiro">افزونه Yumeiro را روشن کنید</string>
+    <string name="yumix_needs_yumeiro_message">Yumix فید خود را از افزونه Yumeiro می‌سازد. برای دیدن تازه‌ها آن را روشن کنید.</string>
+    <string name="because_of_what_you_played">بر اساس آنچه پخش کردید</string>
 </resources>

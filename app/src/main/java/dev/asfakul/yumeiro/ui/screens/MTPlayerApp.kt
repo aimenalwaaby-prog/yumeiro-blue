@@ -881,151 +881,7 @@ fun MTPlayerApp(
                 val nextFramePages = remember { dev.asfakul.yumeiro.ui.components.NextFramePages(dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.TAB_NEXT_FRAME)) }
                 val tabPage: @Composable (Int) -> Unit = { page ->
                     when (pageItems[page].route) {
-                        Screen.Home.route -> {
-                            val huesEngine by dev.asfakul.yumeiro.online.ExtensionManager.state.collectAsState()
-                            val onlineHistoryAll by dev.asfakul.yumeiro.online.OnlineHistory.entries.collectAsState()
-                            val adultOn by dev.asfakul.yumeiro.online.OnlineSettings.adult.collectAsState()
-                            val adultPrivate by dev.asfakul.yumeiro.online.OnlineSettings.adultPrivate.collectAsState()
-                            val onlineHistory = remember(onlineHistoryAll, adultOn, adultPrivate) { dev.asfakul.yumeiro.online.OnlineHistory.forFeed(onlineHistoryAll, adultOn, adultPrivate) }
-                            val ytHistoryItems by dev.asfakul.yumeiro.youtube.YtHistory.items.collectAsState()
-                            val ytAt by dev.asfakul.yumeiro.player.LastPlayed.ytAt.collectAsState()
-                            val homeResumeVideo = remember(recentlyWatchedVideos, continueWatchingVideos, onlineHistory, ytHistoryItems, ytAt) {
-                                val device = (continueWatchingVideos + recentlyWatchedVideos).maxByOrNull { it.lastWatchedTimestamp }
-                                    ?.takeIf { it.lastWatchedTimestamp > 0 }
-                                val online = onlineHistory.firstOrNull()
-                                val yt = ytHistoryItems.firstOrNull { !it.music }
-                                // Round 13: whichever was really watched last wins (YouTube included),
-                                // as in 1.5 where only device and online videos existed.
-                                val deviceAt = device?.lastWatchedTimestamp ?: 0L
-                                val onlineAt = online?.updatedAt ?: 0L
-                                val ytLast = yt?.let { ytAt[it.id] } ?: 0L
-                                when {
-                                    yt != null && ytLast > 0 && ytLast > deviceAt && ytLast > onlineAt -> dev.asfakul.yumeiro.ui.screens.home.ResumeVideo(
-                                        title = yt.title, subtitle = "YouTube · ${yt.channel}", thumbnail = yt.thumbnail,
-                                        onClick = { dev.asfakul.yumeiro.youtube.YouTubePlayback.playVideo(context, yt) },
-                                    )
-                                    device != null && (online == null || device.lastWatchedTimestamp >= online.updatedAt) ->
-                                        dev.asfakul.yumeiro.ui.screens.home.ResumeVideo(
-                                            title = device.title, subtitle = tr(R.string.on_device_2, "On device · %1\$s", device.folderName),
-                                            thumbnail = dev.asfakul.yumeiro.ui.image.VideoThumb(device.uri),
-                                            progress = if (device.durationMs > 0) device.playbackPositionMs.toFloat() / device.durationMs else 0f,
-                                            onClick = { viewModel.playVideo(device, continueWatchingVideos.ifEmpty { listOf(device) }) },
-                                        )
-                                    online != null -> dev.asfakul.yumeiro.ui.screens.home.ResumeVideo(
-                                        title = online.name, subtitle = listOfNotNull(online.episodeLabel, online.api).joinToString(" · "),
-                                        thumbnail = online.posterUrl, thumbnailHeaders = online.posterHeaders, progress = online.fraction,
-                                        onClick = { openOnline(online.toItem()) },
-                                    )
-                                    yt != null -> dev.asfakul.yumeiro.ui.screens.home.ResumeVideo(
-                                        title = yt.title, subtitle = "YouTube · ${yt.channel}", thumbnail = yt.thumbnail,
-                                        onClick = { dev.asfakul.yumeiro.youtube.YouTubePlayback.playVideo(context, yt) },
-                                    )
-                                    else -> null
-                                }
-                            }
-                            OpaquePage {
-                            dev.asfakul.yumeiro.ui.components.AfterFirstFrame(enabled = homeUnderColdSplash) {
-                            HomeScreen(
-                                stats = stats,
-                                allTracks = filteredTracks,
-                                recentlyPlayed = recentlyPlayed,
-                                mostPlayed = mostPlayed,
-                                recentVideos = filteredVideos,
-                                selectedTrack = playbackState.currentTrack,
-                                onTrackClick = { track, queue ->
-                                    viewModel.playTrack(track, queue)
-                                },
-                                onTrackOptionsClick = viewModel::openTrackOptions,
-                                onVideoClick = viewModel::playVideo,
-                                onToggleVideoFavorite = viewModel::toggleVideoFavorite,
-                                onVideoOptionsClick = viewModel::showVideoDetails,
-                                onToggleFavorite = viewModel::onToggleFavorite,
-                                onRescanClick = viewModel::scanMedia,
-                                onNavigateToMusic = { openMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.DEVICE) },
-                                onNavigateToVideos = { videoSourcePicked = true; videoSource = dev.asfakul.yumeiro.ui.screens.online.VideoSource.DEVICE; navigateTop(Screen.Videos.route) },
-                                onOpenYouTubeMusic = { openMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE) },
-                                onOpenMix = { openMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX) },
-                                onOpenShortcut = { sc ->
-                                    fun settings(c: dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category) {
-                                        dev.asfakul.yumeiro.ui.screens.settings.SettingsLaunch.request(c)
-                                        navigateSub(Screen.Settings.route)
-                                    }
-                                    when (sc) {
-                                        // OL-9: the newer pages.
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.TELEGRAM -> navigateSub(Screen.Telegram.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.PROFILES -> settings(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.PROFILES)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.STATS -> navigateSub(Screen.Stats.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.ASSISTANT -> openAssistant(null)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.UPCOMING -> navigateSub(Screen.OnlineUpcoming.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.READING -> navigateSub(Screen.ReadingLibrary.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.NOVELS -> navigateSub(Screen.Novels.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.INBOX -> dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.SEARCH -> navigateSub(Screen.OnlineSearch.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.MY_LIST -> navigateSub(Screen.OnlineLibrary.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.HISTORY -> navigateSub(Screen.OnlineHistory.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.MARKET -> navigateSub(Screen.ExtensionMarket.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.WEBSITES -> navigateSub(Screen.WebSites.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.MIX -> openMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.EQUALIZER -> navigateSub(Screen.Equalizer.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.SOURCE_HEALTH -> navigateSub(Screen.SourceHealth.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.TOGETHER -> navigateSub(Screen.WatchTogether.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.THEME -> settings(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.APPEARANCE)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.DNS, dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.NETWORK -> settings(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.NETWORK)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.TRACKING -> navigateSub(Screen.Tracking.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.PLAYER -> settings(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.PLAYER)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.NAV_BAR -> settings(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.NAVIGATION)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.NOTIFICATIONS -> settings(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.NOTIFICATIONS)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.PRIVACY -> settings(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.PRIVACY)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.BACKUP -> navigateSub(Screen.Backup.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.YOUTUBE_ACCOUNT -> navigateSub(Screen.YouTubeAccount.route)
-                                        dev.asfakul.yumeiro.ui.screens.home.HomeShortcut.SETTINGS -> navigateSub(Screen.Settings.route)
-                                    }
-                                },
-                                onOpenManga = { navigateSub(Screen.Manga.route) },
-                                onOpenSources = { navigateSub(Screen.SourcesHub.route()) },
-                                onOpenOnlineTitle = openOnline,
-                                onOpenRec = openRec,
-                                onOpenYouTube = { videoSourcePicked = true; videoSource = dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE; navigateTop(Screen.Videos.route) },
-                                onOpenHues = { videoSourcePicked = true; videoSource = dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE; navigateTop(Screen.Videos.route) },
-                                onOpenLive = { openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE) },
-                                onOpenSearch = { navigateSub(Screen.OnlineSearch.route) },
-                                onOpenHueStore = { navigateSub(Screen.Extensions.route) },
-                                huesCount = huesEngine.installed.count { it.enabled },
-                                yumixSources = run {
-                                    val adultOn by dev.asfakul.yumeiro.online.OnlineSettings.adult.collectAsState()
-                                    val adultPrivate by dev.asfakul.yumeiro.online.OnlineSettings.adultPrivate.collectAsState()
-                                    remember(huesEngine.generation, huesEngine.usable, adultOn, adultPrivate) {
-                                        dev.asfakul.yumeiro.online.ExtensionManager.feedProviders(adultOn, adultPrivate).size
-                                    }
-                                },
-                                onNavigateToLibrary = { navigateTop(Screen.Library.route) },
-                                onNavigateToSettings = { navigateSub(Screen.Settings.route) },
-                                onNavigateToEqualizer = { navigateSub(Screen.Equalizer.route) },
-                                onOpenDownloads = { navigateSub(Screen.Downloads.route) },
-                                isPlaying = playbackState.isPlaying,
-                                durationMs = playbackState.durationMs,
-                                positionMs = positionProvider,
-                                onTogglePlayPause = viewModel::togglePlayPause,
-                                onOpenNowPlaying = viewModel::openNowPlaying,
-                                resumeVideo = homeResumeVideo,
-                                onResumeTrack = { t, q, at ->
-                                    // G6-QP: Home picked the queue (saved queue, or the old fallback).
-                                    viewModel.playTrack(t, q.ifEmpty { listOf(t) }, at)
-                                },
-                                onPlayYouTube = { item, list ->
-                                    if (item.music) {
-                                        dev.asfakul.yumeiro.youtube.YtHistory.record(context, item)
-                                        val queue = list.map { dev.asfakul.yumeiro.youtube.YouTubePlayback.toTrack(it) }
-                                        viewModel.playTrack(dev.asfakul.yumeiro.youtube.YouTubePlayback.toTrack(item), queue)
-                                    } else {
-                                        dev.asfakul.yumeiro.youtube.YouTubePlayback.playVideo(context, item)
-                                    }
-                                },
-                                onOpenRow = { row -> navigateSub(Screen.OnlineRow.route(row.api, row.title, row.pageName.orEmpty(), row.pageData.orEmpty())) },
-                            )
-                            }
-                            }
-                        }
+                        // r31 §3: the old Home page is gone; Yumix (Screen.Videos) is the first tab.
                         Screen.Music.route -> {
                             OpaquePage {
                             Column(Modifier.fillMaxSize()) {
@@ -1100,9 +956,11 @@ fun MTPlayerApp(
                             OpaquePage {
                             Column(Modifier.fillMaxSize()) {
                             val extState by dev.asfakul.yumeiro.online.ExtensionManager.state.collectAsState()
-                            if (!isOnline && videoSource != dev.asfakul.yumeiro.ui.screens.online.VideoSource.DEVICE) {
+                            // r31 §6: offline, Yumix shows the Gallery; the online pages (YouTube, Live TV) say so.
+                            val shownSource = if (!isOnline && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE) dev.asfakul.yumeiro.ui.screens.online.VideoSource.DEVICE else videoSource
+                            if (!isOnline && shownSource != dev.asfakul.yumeiro.ui.screens.online.VideoSource.DEVICE) {
                                 dev.asfakul.yumeiro.ui.components.OfflineNotice(
-                                    when (videoSource) {
+                                    when (shownSource) {
                                         dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE -> tr(R.string.live_tv, "Live TV")
                                         dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE -> "YouTube"
                                         else -> tr(R.string.yumix, "Yumix")
@@ -1111,7 +969,7 @@ fun MTPlayerApp(
                                 )
                             }
                             // Round 8: the source switch fades through instead of cutting to the new page.
-                            dev.asfakul.yumeiro.ui.components.FadeThrough(videoSource, Modifier.weight(1f), label = "video_source") { vs ->
+                            dev.asfakul.yumeiro.ui.components.FadeThrough(shownSource, Modifier.weight(1f), label = "video_source") { vs ->
                             if (vs == dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE) {
                                 StreamScreen(
                                     onOpenPlaylist = { id -> navigateSub(Screen.PlaylistDetail.route(id)) },
@@ -1138,6 +996,17 @@ fun MTPlayerApp(
                                     onOpenLibrary = { navigateSub(Screen.OnlineLibrary.route) },
                                     onOpenUpcoming = { navigateSub(Screen.OnlineUpcoming.route) },
                                     onOpenRec = openRec,
+                                    onPlayYouTube = { item, list ->
+                                        if (item.music) {
+                                            dev.asfakul.yumeiro.youtube.YtHistory.record(context, item)
+                                            val queue = list.map { dev.asfakul.yumeiro.youtube.YouTubePlayback.toTrack(it) }
+                                            viewModel.playTrack(dev.asfakul.yumeiro.youtube.YouTubePlayback.toTrack(item), queue)
+                                        } else {
+                                            dev.asfakul.yumeiro.youtube.YouTubePlayback.playVideo(context, item)
+                                        }
+                                    },
+                                    onOpenYouTube = { onBarNavigate(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + "youtube") },
+                                    onOpenYtMusic = { onBarNavigate(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + "ytmusic") },
                                 )
                             } else {
                             VideoScreen(

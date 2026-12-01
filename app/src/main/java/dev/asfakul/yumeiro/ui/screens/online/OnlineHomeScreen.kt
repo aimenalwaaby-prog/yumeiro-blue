@@ -203,6 +203,10 @@ fun OnlineHomeScreen(
     onOpenRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -> Unit)? = null,
     /** r31 §3: height of the floating Yumix header the page runs under (0 = the header sits above the page). */
     topInset: androidx.compose.ui.unit.Dp = 0.dp,
+    /** r31 §3: plays a YouTube video or song from the feed's YouTube sections; null = no YouTube sections. */
+    onPlayYouTube: ((dev.asfakul.yumeiro.youtube.YtItem, List<dev.asfakul.yumeiro.youtube.YtItem>) -> Unit)? = null,
+    onOpenYouTube: (() -> Unit)? = null,
+    onOpenYtMusic: (() -> Unit)? = null,
 ) {
     androidx.compose.runtime.SideEffect { dev.asfakul.yumeiro.diagnostics.DrawCounter.hit("yumix") } // FREEZE-4
     val context = LocalContext.current
@@ -459,8 +463,23 @@ fun OnlineHomeScreen(
         // (api33-lowram composed both in one 790 ms message, run 44939433464).
         val feedNextFrame = remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.TAB_NEXT_FRAME) }
         val pullState = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+        var hubAsk by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        // The spinner comes down below what floats over the feed (header and chips).
+        var pullTop by remember { mutableStateOf(topInset) }
         dev.asfakul.yumeiro.ui.components.NextFramePage(feedNextFrame) {
+        // r31 §3: nothing in Yumix until the Yumeiro extension is on (it is on by default).
+        val yumeiroOn = remember(engine.generation, hubAsk) { dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(context) }
         when {
+            !yumeiroOn -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset)) { StateMessage(
+                icon = Icons.Default.Extension,
+                title = tr(R.string.yumix_needs_yumeiro, "Turn on the Yumeiro extension"),
+                message = tr(R.string.yumix_needs_yumeiro_message, "Yumix builds its feed from the Yumeiro extension. Turn it on to see what's new."),
+                primary = tr(R.string.turn_on, "Turn on") to {
+                    dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(context, true)
+                    hubAsk++
+                },
+                testTag = "yumix_needs_yumeiro",
+            ) }
             !engine.ready && providers.isEmpty() -> LazyColumn(Modifier.fillMaxSize().padding(top = topInset)) { items(3) { PosterGridSkeleton(); Spacer(Modifier.height(12.dp)) } }
             engine.installed.isEmpty() && providers.isEmpty() -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset)) { GetStarted(onOpenMarket = onOpenMarket, onAddManually = onOpenExtensions) }
             providers.isEmpty() -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset)) { StateMessage(
@@ -477,7 +496,7 @@ fun OnlineHomeScreen(
                 indicator = {
                     androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
                         state = pullState, isRefreshing = refreshing,
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset),
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = pullTop),
                     )
                 },
                 isRefreshing = refreshing,
@@ -643,10 +662,13 @@ fun OnlineHomeScreen(
                     // B2: the category bar stays at the top and slides away on scroll down, back on scroll up
                     // (it used to be the list's first row, gone for good once scrolled past).
                     // r31 §3: with the floating header the chips float with it and the banner runs under both.
+                    val ytVideos = if (onPlayYouTube != null) rememberYumixYouTube(music = false) else emptyList()
+                    val ytSongs = if (onPlayYouTube != null) rememberYumixYouTube(music = true) else emptyList()
                     val bannerOn = catItems == null && (banner.first.isNotEmpty() || loadingNames.isNotEmpty())
                     YumixFeedFrame(floating = topInset > 0.dp, topInset = topInset, showKey = cat, chips = {
                         if (cats.isNotEmpty()) CategoryBar(cats, cat, onPick = { cat = it })
                     }) { overlayTop ->
+                    if (pullTop != overlayTop) androidx.compose.runtime.SideEffect { pullTop = overlayTop }
                     LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(top = if (bannerOn) 0.dp else overlayTop, bottom = 160.dp)) {
                         val st = dev.asfakul.yumeiro.ui.components.StagedList(this, staged.intValue, late)
                         if (catItems != null) {
@@ -662,12 +684,24 @@ fun OnlineHomeScreen(
                         if (continueItems.isNotEmpty()) st.item("continue") {
                             ContinueRow(continueItems, onClick = { onOpenTitle(it) }, onSeeAll = onOpenHistory)
                         }
+                        // r31 §3 order: resume, latest, coming up, picks, genres and services, source rows, YouTube, YT Music.
+                        if (latest.isNotEmpty()) st.item("latest") {
+                            PosterShelf(tr(R.string.latest_episodes, "Latest episodes"), "New from ${ready.count { (_, rows) -> rows.any { YumixFeed.isLatestRow(it.title) } }} extension(s)", latest, horizontal = false, onClick = openInfo, onSeeAll = null)
+                        }
+                        // F-08: one compact entry to the release calendar (kill switch FeatureFlags.UPCOMING).
+                        if (onOpenUpcoming != null && upcomingOn) st.item("upcoming_entry") {
+                            // UP-BANNER-1 (R21 item 16A): a rotating "Coming up" card; the plain entry when nothing is due.
+                            UpcomingBanner(onOpenUpcoming, onSearch = { q -> OnlineSearchPending.query = q; onOpenSearch() })
+                        }
                         // B20: this profile's own picks (anime, movies, series each from its own taste); empty until honest.
                         if (onOpenRec != null) {
                             st.item("completion_prompt") { dev.asfakul.yumeiro.ui.screens.intel.CompletionPrompt(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
                             listOf(dev.asfakul.yumeiro.intel.MediaCategory.ANIME, dev.asfakul.yumeiro.intel.MediaCategory.MOVIE, dev.asfakul.yumeiro.intel.MediaCategory.SERIES).forEach { c ->
                                 st.item("for_you_${c.code}", contentType = "for_you") { dev.asfakul.yumeiro.ui.screens.intel.ForYouShelf(c, onOpen = onOpenRec, gutter = 16.dp) }
                             }
+                        }
+                        if (picks.isNotEmpty()) st.item("feed_label") {
+                            PosterShelf(tr(R.string.fresh_from_your_sources, "Fresh from your sources"), "Mixed from ${ready.size} of ${providers.size} sources", picks, horizontal = false, onClick = openInfo, onSeeAll = null)
                         }
                         // Group O (F5, F6, F9): Discover (section bar, then that section's shelves, one list item each).
                         if (discoverOn) {
@@ -688,17 +722,6 @@ fun OnlineHomeScreen(
                         if (favorites.isNotEmpty()) st.item("favorites") {
                             PosterShelf(tr(R.string.favorites, "Favorites"), null, favorites.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
                         }
-                        // F-08: one compact entry to the release calendar (kill switch FeatureFlags.UPCOMING).
-                        if (onOpenUpcoming != null && upcomingOn) st.item("upcoming_entry") {
-                            // UP-BANNER-1 (R21 item 16A): a rotating "Coming up" card; the plain entry when nothing is due.
-                            UpcomingBanner(onOpenUpcoming, onSearch = { q -> OnlineSearchPending.query = q; onOpenSearch() })
-                        }
-                        if (picks.isNotEmpty()) st.item("feed_label") {
-                            PosterShelf(tr(R.string.fresh_from_your_sources, "Fresh from your sources"), "Mixed from ${ready.size} of ${providers.size} sources", picks, horizontal = false, onClick = openInfo, onSeeAll = null)
-                        }
-                        if (latest.isNotEmpty()) st.item("latest") {
-                            PosterShelf(tr(R.string.latest_episodes, "Latest episodes"), "New from ${ready.count { (_, rows) -> rows.any { YumixFeed.isLatestRow(it.title) } }} extension(s)", latest, horizontal = false, onClick = openInfo, onSeeAll = null)
-                        }
                         groups.forEach { g ->
                             // Round 2, order 4: no "extension name + View" header between sections; the
                             // shelf's small subtitle says which extension it is from.
@@ -710,6 +733,10 @@ fun OnlineHomeScreen(
                                     )
                                 }
                             }
+                        }
+                        if (onPlayYouTube != null) {
+                            if (ytVideos.isNotEmpty()) st.item("yumix_youtube") { YumixYouTubeRow(ytVideos, music = false, onPlay = onPlayYouTube, onSeeAll = onOpenYouTube) }
+                            if (ytSongs.isNotEmpty()) st.item("yumix_ytmusic") { YumixYouTubeRow(ytSongs, music = true, onPlay = onPlayYouTube, onSeeAll = onOpenYtMusic) }
                         }
                         if (groupsDone && exploreSnap.isNotEmpty()) {
                             st.item("explore_h") {

@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">ปุ่มแคปซูลเดิม ทางเลือกใหม่: Yumix, YouTube, อุปกรณ์ และทีวีสด แต่ละรายการมีหน้าจอและการค้นหาของตัวเอง</string>
     <string name="tap_the_pill_to_look_or">แตะปุ่มแคปซูลเพื่อดู — หรือ ถัดไป เพื่อดำเนินการต่อ</string>
     <string name="extensions_and_sources">ส่วนขยายและแหล่งที่มา</string>
-    <string name="the_shop_opens_the_extension_market">ร้านค้าจะเปิดตลาดส่วนขยาย เช่น อニメ, ภาพยนตร์, เอเชีย และละครสั้น ไอคอนจิ๊กซอว์จะจัดการรายการที่คุณติดตั้งแล้ว จากนั้น Yumix จะผสมผสานสิ่งที่พวกเขานำเสนอ</string>
     <string name="playlists_favourites_history_downloads_and_your">เพลย์ลิสต์, รายการโปรด, ประวัติ, การดาวน์โหลด และชั้นวางมังงะของคุณ</string>
     <string name="your_turn_tap_the_library_icon">ตาคุณแล้ว: แตะไอคอนคลัง</string>
     <string name="search_alerts_and_settings">ค้นหา การแจ้งเตือน และการตั้งค่า</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">ดูรายละเอียด</string>
     <string name="spotlight">สปอตไลต์</string>
     <string name="coverflow_label">เรื่องเด่น %1$d จาก %2$d</string>
+    <string name="yumix_needs_yumeiro">เปิดส่วนขยาย Yumeiro</string>
+    <string name="yumix_needs_yumeiro_message">Yumix สร้างฟีดจากส่วนขยาย Yumeiro เปิดเพื่อดูสิ่งใหม่</string>
+    <string name="because_of_what_you_played">จากสิ่งที่คุณเล่น</string>
 </resources>

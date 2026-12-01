@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">Hetzelfde label, nieuwe keuzes: Yumix, YouTube, Apparaat en Live-tv. Elk behoudt zijn eigen scherm en zoekopdracht.</string>
     <string name="tap_the_pill_to_look_or">Tik op het label om te kijken — of Volgende om door te gaan</string>
     <string name="extensions_and_sources">Extensies en bronnen</string>
-    <string name="the_shop_opens_the_extension_market">De winkel opent de extensiemarkt — anime, films, Aziatische en korte drama\'s. Het puzzelstukje beheert de extensies die je hebt geïnstalleerd. Yumix mixen wat ze bieden.</string>
     <string name="playlists_favourites_history_downloads_and_your">Afspeellijsten, favorieten, geschiedenis, downloads en je mangaplank.</string>
     <string name="your_turn_tap_the_library_icon">Jouw beurt: tik op het bibliotheekicoon</string>
     <string name="search_alerts_and_settings">Zoeken, meldingen en instellingen</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">Details bekijken</string>
     <string name="spotlight">Uitgelicht</string>
     <string name="coverflow_label">Uitgelichte titels, %1$d van %2$d</string>
+    <string name="yumix_needs_yumeiro">Zet de Yumeiro-extensie aan</string>
+    <string name="yumix_needs_yumeiro_message">Yumix bouwt zijn feed met de Yumeiro-extensie. Zet hem aan om te zien wat er nieuw is.</string>
+    <string name="because_of_what_you_played">Omdat je dit hebt afgespeeld</string>
 </resources>

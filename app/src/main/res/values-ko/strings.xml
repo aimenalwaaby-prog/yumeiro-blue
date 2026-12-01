@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">동일한 버튼, 새로운 선택지: Yumix, YouTube, 기기, 실시간 TV. 각각 고유한 화면과 검색을 유지합니다.</string>
     <string name="tap_the_pill_to_look_or">버튼을 눌러 둘러보거나 다음을 눌러 계속 진행하세요</string>
     <string name="extensions_and_sources">확장 프로그램 및 소스</string>
-    <string name="the_shop_opens_the_extension_market">상점 아이콘은 애니메이션, 영화, 아시아 및 숏폼 드라마를 위한 확장 프로그램 마켓을 엽니다. 퍼즐 조각은 설치한 프로그램을 관리합니다. Yumix는 이들이 제공하는 콘텐츠를 혼합합니다.</string>
     <string name="playlists_favourites_history_downloads_and_your">재생목록, 즐겨찾기, 기록, 다운로드 및 만화 보관함.</string>
     <string name="your_turn_tap_the_library_icon">차례입니다: 라이브러리 아이콘 탭하기</string>
     <string name="search_alerts_and_settings">검색, 알림 및 설정</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">자세히 보기</string>
     <string name="spotlight">스포트라이트</string>
     <string name="coverflow_label">추천 작품, %2$d개 중 %1$d번째</string>
+    <string name="yumix_needs_yumeiro">Yumeiro 확장 프로그램 켜기</string>
+    <string name="yumix_needs_yumeiro_message">Yumix는 Yumeiro 확장 프로그램으로 피드를 만듭니다. 켜면 새 소식을 볼 수 있어요.</string>
+    <string name="because_of_what_you_played">재생한 음악 기반</string>
 </resources>

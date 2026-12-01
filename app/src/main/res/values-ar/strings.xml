@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">الزر نفسه بخيارات جديدة: Yumix وYouTube والجهاز والبث المباشر. لكل منها شاشته وبحثه.</string>
     <string name="tap_the_pill_to_look_or">انقر الزر لتلقي نظرة — أو «التالي» للمتابعة</string>
     <string name="extensions_and_sources">الإضافات والمصادر</string>
-    <string name="the_shop_opens_the_extension_market">يفتح المتجر سوق الإضافات — أنمي وأفلام ودراما آسيوية وقصيرة. تدير قطعة الأحجية الإضافات التي ثبّتها. ثم يمزج Yumix ما تقدّمه.</string>
     <string name="playlists_favourites_history_downloads_and_your">قوائم التشغيل والمفضلة والسجل والتنزيلات ورف المانغا.</string>
     <string name="your_turn_tap_the_library_icon">دورك: انقر أيقونة المكتبة</string>
     <string name="search_alerts_and_settings">البحث والتنبيهات والإعدادات</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">عرض التفاصيل</string>
     <string name="spotlight">مختارات</string>
     <string name="coverflow_label">عناوين مميزة، %1$d من %2$d</string>
+    <string name="yumix_needs_yumeiro">شغّل إضافة Yumeiro</string>
+    <string name="yumix_needs_yumeiro_message">يبني Yumix موجزه من إضافة Yumeiro. شغّلها لترى الجديد.</string>
+    <string name="because_of_what_you_played">بناءً على ما شغّلته</string>
 </resources>

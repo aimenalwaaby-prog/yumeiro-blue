@@ -23,7 +23,6 @@ dev.asfakul.yumeiro.ui.PlaylistPagesTest
 dev.asfakul.yumeiro.ui.GroupEWebsitesTest
 dev.asfakul.yumeiro.profiles.Own12PinGuardTest
 # Group C1 (§5 Yumeiro Space)
-# AppNavigationCrashTest old-Home methods (quickNavigationThenHome, homeShowsVideosAsGrid, swipeAnywhere...) return in C2
 dev.asfakul.yumeiro.ui.AppNavigationCrashTest.navigateEverywhereAndBack
 dev.asfakul.yumeiro.ui.AppNavigationCrashTest.darkThemeRenders
 dev.asfakul.yumeiro.ui.AppNavigationCrashTest.streamDefaultPlaylistsCanBeDisabledDeletedAndRestored
@@ -46,3 +45,7 @@ dev.asfakul.yumeiro.ui.screens.online.GroupGTest
 dev.asfakul.yumeiro.ui.screens.online.YumixShowcaseTest
 dev.asfakul.yumeiro.ui.screens.online.YumixFeedTest
 dev.asfakul.yumeiro.ui.components.GroupLShellTest
+# Group C2c (§3 Yumix feed, §6 offline Gallery): the rewritten old-Home tests
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.spaceToolsThenYumixDoNotCrash
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.offlineYumixShowsTheGallery
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.barMovesBetweenTabsAndBackReturnsToYumix

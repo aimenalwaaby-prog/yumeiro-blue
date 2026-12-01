@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">Vẫn là nút đó nhưng với các lựa chọn mới: Yumix, YouTube, Thiết bị và Truyền hình trực tiếp. Mỗi mục có màn hình và tìm kiếm riêng.</string>
     <string name="tap_the_pill_to_look_or">Nhấn vào nút đó để xem — hoặc nhấn Tiếp theo để tiếp tục</string>
     <string name="extensions_and_sources">Tiện ích mở rộng và nguồn</string>
-    <string name="the_shop_opens_the_extension_market">Biểu tượng cửa hàng mở Chợ Tiện ích mở rộng — anime, phim lẻ, phim bộ châu Á và phim ngắn. Biểu tượng mảnh ghép quản lý các tiện ích đã cài đặt. Sau đó, Yumix sẽ tổng hợp nội dung từ chúng.</string>
     <string name="playlists_favourites_history_downloads_and_your">Danh sách phát, yêu thích, lịch sử, tải xuống và kệ manga của bạn.</string>
     <string name="your_turn_tap_the_library_icon">Đến lượt bạn: nhấn vào biểu tượng thư viện</string>
     <string name="search_alerts_and_settings">Tìm kiếm, thông báo và cài đặt</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">Xem chi tiết</string>
     <string name="spotlight">Tiêu điểm</string>
     <string name="coverflow_label">Tựa nổi bật, %1$d trên %2$d</string>
+    <string name="yumix_needs_yumeiro">Bật tiện ích Yumeiro</string>
+    <string name="yumix_needs_yumeiro_message">Yumix tạo bảng tin từ tiện ích Yumeiro. Bật lên để xem nội dung mới.</string>
+    <string name="because_of_what_you_played">Dựa trên những gì bạn đã phát</string>
 </resources>

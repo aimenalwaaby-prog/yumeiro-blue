@@ -325,7 +325,34 @@ object FirstRun {
     /** [tapVisible] for phones. TV (no touch screen): the node's own click action, as the remote's OK
      *  would; logs the rail width first, since an open rail (248 dp) over the page takes touch taps
      *  (PinnedExtensions on tv-api34, run 44368888674: the chip tap landed on the rail's Home item). */
-    fun clickTag(rule: AndroidComposeTestRule<*, *>, tagIn: String, timeoutMs: Long = 30_000) {
+    /**
+     * r31 §3/§5: the old Home quick cards are gone; the same tools open from Yumeiro Space (the Yumix logo).
+     * Older tests that tap `quick_card_<tool>` open Space and get its `space_tile_<tool>` instead.
+     */
+    fun fromQuickCard(rule: AndroidComposeTestRule<*, *>, tag: String): String {
+        if (!tag.startsWith("quick_card_") || has(rule, tag)) return tag
+        val id = tag.removePrefix("quick_card_").let { if (it == "hues") "yumix" else it }
+        val tile = "space_tile_$id"
+        if (!has(rule, tile)) runCatching {
+            if (!has(rule, "yumix_logo")) clickTag(rule, "nav_tab_yumix", 10_000)
+            rule.waitUntil(10_000) { has(rule, "yumix_logo") }
+            rule.onAllNodesWithTag("yumix_logo", true)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            rule.waitUntil(10_000) { has(rule, tile) }
+        }
+        Log.i("YuTvTap", "quick card $tag -> $tile")
+        return tile
+    }
+
+    /** r31 §3: Extensions and the Market moved from the Yumix header to Settings. */
+    fun openSettingsCategory(rule: AndroidComposeTestRule<*, *>, cat: String) {
+        if (!has(rule, "settings_home")) clickTag(rule, "nav_tab_settings")
+        runCatching { rule.waitUntil(10_000) { has(rule, "settings_home") } }
+        scrollTo(rule, "settings_cat_$cat")
+        clickTag(rule, "settings_cat_$cat")
+    }
+
+    fun clickTag(rule: AndroidComposeTestRule<*, *>, tagQ: String, timeoutMs: Long = 30_000) {
+        val tagIn = fromQuickCard(rule, tagQ)
         if (!has(rule, "tv_nav_rail")) { tapVisible(rule, tagIn, timeoutMs); return }
         // r31: bar tags map to their rail twins on TV (nav_tab_settings -> tv_nav_settings).
         val tag = navTag(rule, tagIn)
@@ -362,7 +389,7 @@ object FirstRun {
     /** Taps the first node with [tag] that is actually on screen (several screens can share a tag). */
 
     fun tapVisible(rule: AndroidComposeTestRule<*, *>, tagIn: String, timeoutMs: Long = 30_000) {
-        val tag = navTag(rule, tagIn)
+        val tag = navTag(rule, fromQuickCard(rule, tagIn))
         fun visible(): Int {
             // Bounds are read on the UI thread: a bounds read can compute a node's semantics configuration, and doing
             // that on the test thread made Compose throw "Detected multithreaded access to SnapshotStateObserver"

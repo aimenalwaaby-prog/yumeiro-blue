@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">Aynı buton, yeni seçenekler: Yumix, YouTube, Cihaz ve Canlı TV. Her biri kendi ekranını ve aramasını tutar.</string>
     <string name="tap_the_pill_to_look_or">Bakmak için butona dokunun — veya devam etmek için Sonraki\'ye</string>
     <string name="extensions_and_sources">Eklentiler ve kaynaklar</string>
-    <string name="the_shop_opens_the_extension_market">Market, Eklenti Marketi\'ni açar — anime, filmler, Asya dizileri ve kısa diziler. Yapboz parçası ise yüklü olanları yönetir. Yumix daha sonra sunduklarını harmanlar.</string>
     <string name="playlists_favourites_history_downloads_and_your">Oynatma listeleri, favoriler, geçmiş, indirmeler ve manga rafınız.</string>
     <string name="your_turn_tap_the_library_icon">Sıra sizde: Kitaplık simgesine dokunun</string>
     <string name="search_alerts_and_settings">Ara, bildirimler ve ayarlar</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">Ayrıntıları gör</string>
     <string name="spotlight">Öne çıkan</string>
     <string name="coverflow_label">Öne çıkan yapımlar, %1$d / %2$d</string>
+    <string name="yumix_needs_yumeiro">Yumeiro uzantısını aç</string>
+    <string name="yumix_needs_yumeiro_message">Yumix akışını Yumeiro uzantısından oluşturur. Yenilikleri görmek için aç.</string>
+    <string name="because_of_what_you_played">Çaldıklarına göre</string>
 </resources>

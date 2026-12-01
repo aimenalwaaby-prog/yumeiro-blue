@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">Mêmes boutons, nouveaux choix : Yumix, YouTube, Appareil et TV en direct. Chacun conserve son propre écran et sa recherche.</string>
     <string name="tap_the_pill_to_look_or">Appuyez sur le bouton pour explorer — ou Suivant pour continuer</string>
     <string name="extensions_and_sources">Extensions et sources</string>
-    <string name="the_shop_opens_the_extension_market">La boutique ouvre le marché des extensions — anime, films, dramas asiatiques et courts. Le puzzle gère celles que vous avez installées. Yumix combine ensuite leurs contenus.</string>
     <string name="playlists_favourites_history_downloads_and_your">Playlists, favoris, historique, téléchargements et votre bibliothèque de mangas.</string>
     <string name="your_turn_tap_the_library_icon">À vous : appuyez sur l\'icône de bibliothèque</string>
     <string name="search_alerts_and_settings">Recherche, alertes et paramètres</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">Voir les détails</string>
     <string name="spotlight">À la une</string>
     <string name="coverflow_label">Titres à la une, %1$d sur %2$d</string>
+    <string name="yumix_needs_yumeiro">Activez l\'extension Yumeiro</string>
+    <string name="yumix_needs_yumeiro_message">Yumix construit son fil à partir de l\'extension Yumeiro. Activez-la pour voir les nouveautés.</string>
+    <string name="because_of_what_you_played">D\'après ce que vous avez écouté</string>
 </resources>

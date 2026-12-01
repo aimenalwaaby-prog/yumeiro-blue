@@ -297,72 +297,59 @@ class AppNavigationCrashTest {
     }
 
     /** Regression: quick-access card -> Home tab used to restore the previous tab (Home "dead"). */
-    @Test fun quickNavigationThenHomeDoesNotCrash() {
+    @Test fun spaceToolsThenYumixDoNotCrash() {
+        // r31 §3/§5: the old Home quick cards are gone; the same tools open from Yumeiro Space (the Yumix logo)
+        // and Yumix is the first tab. Back from each tool returns to Yumix without a crash.
         awaitHome()
         repeat(2) {
-            for (card in listOf("quick_card_hues", "quick_card_youtube", "quick_card_ytmusic", "quick_card_downloads")) {
-                tap(card)
-                if (card == "quick_card_downloads") back() else tap("nav_tab_yumix")
-                waitFor("home_screen_root")
-                tap(card)
+            for (tool in listOf("youtube", "ytmusic", "downloads", "device_videos")) {
+                tap("space_tile_$tool")
                 back()
-                waitFor("home_screen_root")
+                tap("nav_tab_yumix")
+                waitFor("online_home")
             }
         }
-        // Mixed: quick card, then bottom tabs, then Home again.
-        tap("quick_card_ytmusic"); tap("nav_tab_yumix"); tap("nav_tab_yumix"); waitFor("home_screen_root")
-        tap("quick_card_hues"); tap("nav_tab_library"); tap("nav_tab_yumix"); waitFor("home_screen_root")
+        // Mixed: a Space tool, then the bar, then Yumix again.
+        tap("space_tile_ytmusic"); tap("nav_tab_library"); tap("nav_tab_yumix"); waitFor("tab_pager")
+        org.junit.Assert.assertFalse(rule.activity.isFinishing)
         snap("home_after_quick_nav")
     }
 
-    @Test fun homeShowsVideosAsGrid() {
-        // The phone's own videos fill Yumix random only when no online source is on; Yumeiro
-        // Drama is on by default from 1.8.0, so turn it off for this check.
-        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-        // Every part of the built-in "Yumeiro" source (drama, classics, anime, catalog) goes off with its one switch.
-        // Turning off only drama and classics left the anime and catalog parts on whenever an earlier test in the
-        // same JVM had started them (full suite 2026-11-25: Home showed the channel [Yumeiro], no phone videos).
-        dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, false)
-        try { homeShowsVideosAsGridBody() } finally { dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, true) }
-    }
-
-    private fun homeShowsVideosAsGridBody() {
+    @Test fun offlineYumixShowsTheGallery() {
+        // r31 §6: offline, Yumix shows the Gallery (the phone's own videos) instead of the online feed, and the
+        // feed comes back with the connection.
         awaitHome()
-        rule.mainClock.advanceTimeBy(1_000)
-        rule.waitForIdle()
-        // The vertical home list (the tabs themselves are a horizontal pager).
-        val list = androidx.compose.ui.test.hasScrollAction() and
-            androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)
-        rule.onAllNodes(list, true).fetchSemanticsNodes().first()
-        rule.onNode(androidx.compose.ui.test.hasTestTag("home_screen_root"), true)
-        // Scroll the home list to the videos section.
-        rule.onAllNodes(list, true)[0].performScrollToNode(androidx.compose.ui.test.hasTestTag("home_video_grid_row"))
-        rule.mainClock.advanceTimeBy(600)
-        val row = rule.onAllNodesWithTag("home_video_grid_row", true).fetchSemanticsNodes().first()
-        val cardsInRow = row.children.count {
-            it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("video_item_") == true
+        waitFor("online_home")
+        try {
+            dev.asfakul.yumeiro.network.Connectivity.overrideForTests(false)
+            rule.mainClock.advanceTimeBy(1_000); rule.waitForIdle()
+            waitFor("video_screen_root")
+            org.junit.Assert.assertFalse("no online feed offline", exists("online_home"))
+            org.junit.Assert.assertFalse("Yumix itself is not an offline notice", exists("offline_notice_videos"))
+            snap("home_video_grid")
+        } finally {
+            dev.asfakul.yumeiro.network.Connectivity.overrideForTests(true)
         }
-        org.junit.Assert.assertEquals("two videos per row on a phone", 2, cardsInRow)
-        snap("home_video_grid")
+        rule.mainClock.advanceTimeBy(1_000); rule.waitForIdle()
+        waitFor("online_home")
     }
 
-    @Test fun swipeAnywhereMovesBetweenTabsAndBackReturnsHome() {
+    @Test fun barMovesBetweenTabsAndBackReturnsToYumix() {
+        // r31 §4: tabs change from the bar only (no swipe paging); back on another tab returns to Yumix.
         awaitHome()
-        // A swipe on the page content (not on empty space) follows the finger to the next tab.
-        rule.onNodeWithTag("tab_pager", useUnmergedTree = true).performTouchInput { swipeLeft() }
+        tap("nav_tab_music")
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
         waitFor("music_screen_root")
         fun pagerOffset() = rule.onNodeWithTag("tab_pager", useUnmergedTree = true).fetchSemanticsNode()
             .config[androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange].value()
-        org.junit.Assert.assertTrue("pager moved off Home", pagerOffset() > 0f)
-        // Back on another tab goes to Home first instead of exiting.
+        org.junit.Assert.assertTrue("pager moved off Yumix", pagerOffset() > 0f)
         back()
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
         org.junit.Assert.assertFalse(rule.activity.isFinishing)
         org.junit.Assert.assertEquals(0f, pagerOffset(), 0.5f)
-        waitFor("home_screen_root")
+        waitFor("online_home")
     }
 
     @Test fun doubleBackPressExitsFromHome() {

@@ -99,15 +99,14 @@ class GroupR31YumixHeaderTest {
                         topInset = androidx.compose.ui.unit.Dp(96f))
                 }
             }
-            rule.waitUntil(10_000) { count("online_empty") > 0 }
+            rule.waitUntil(10_000) { count("yumix_needs_yumeiro") > 0 }
             assertEquals("the 拡張 strip is gone", 0, count("online_extension_bar"))
             assertEquals(0, count("online_market")); assertEquals(0, count("online_extensions"))
-            val top = rule.onNodeWithTag("online_empty", true).fetchSemanticsNode().boundsInRoot.top
+            val top = rule.onNodeWithTag("yumix_needs_yumeiro", true).fetchSemanticsNode().boundsInRoot.top
             val inset = with(rule.density) { androidx.compose.ui.unit.Dp(96f).toPx() }
             assertTrue("page starts below the floating header ($top < $inset)", top >= inset - 1f)
         } finally {
-            dev.asfakul.yumeiro.sources.drama.YumeiroDrama.setEnabled(ctx, true)
-            dev.asfakul.yumeiro.sources.classics.YumeiroClassics.setEnabled(ctx, true)
+            dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, true)
         }
     }
 }

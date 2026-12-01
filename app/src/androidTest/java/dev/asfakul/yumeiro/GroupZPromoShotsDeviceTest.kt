@@ -159,12 +159,13 @@ class GroupZPromoShotsDeviceTest {
         }
         // 2 The extension list (many extensions, Group V).
         step("extensions") {
-            FirstRun.tapVisible(rule, "online_extensions"); pause(4_000)
+            FirstRun.openSettingsCategory(rule, "extensions"); pause(4_000)
             snap("extensions", hasText("HiAnime") || hasText("AniKoto"))
             back()
         }
         // 3 Search "Demon Slayer" across every extension, grouped by extension (Group O).
         step("search") {
+            if (!has("online_home")) FirstRun.clickTag(rule, "nav_tab_yumix")
             waitTag("online_home")
             FirstRun.tapVisible(rule, "topbar_search_action")
             assertTrue("search did not open", waitTag("online_search_input"))
@@ -199,8 +200,8 @@ class GroupZPromoShotsDeviceTest {
         // 7 Home with Continue watching and the one-capsule bar (Group L); 8 Yumix with Continue watching.
         step("home") {
             back(2); tab("nav_tab_yumix")
-            waitTag("home_screen_root"); pause(6_000); FirstRun.dismissPrompts(rule)
-            snap("home", has("home_screen_root"))
+            waitTag("online_home"); pause(6_000); FirstRun.dismissPrompts(rule)
+            snap("home", has("online_home"))
         }
         step("yumix_continue") {
             videosOnline(); pause(8_000)

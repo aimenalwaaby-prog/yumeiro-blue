@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">同じピルボタンで新しい選択肢へ：Yumix、YouTube、デバイス、ライブTV。それぞれに専用の画面と検索があります。</string>
     <string name="tap_the_pill_to_look_or">ピルボタンをタップして探すか、「次へ」で進みます</string>
     <string name="extensions_and_sources">拡張機能とソース</string>
-    <string name="the_shop_opens_the_extension_market">ショップアイコンから拡張機能マーケット（アニメ、映画、アジア・ショートドラマ）を開けます。パズルピースアイコンでインストール済みのものを管理できます。Yumixはそれらのコンテンツをミックスします。</string>
     <string name="playlists_favourites_history_downloads_and_your">プレイリスト、お気に入り、履歴、ダウンロード、マンガの棚。</string>
     <string name="your_turn_tap_the_library_icon">あなたの番です: ライブラリアイコンをタップしてください</string>
     <string name="search_alerts_and_settings">検索、通知、設定</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">詳細を見る</string>
     <string name="spotlight">注目</string>
     <string name="coverflow_label">注目の作品、%2$d 件中 %1$d 件目</string>
+    <string name="yumix_needs_yumeiro">Yumeiro 拡張機能をオンにする</string>
+    <string name="yumix_needs_yumeiro_message">Yumix のフィードは Yumeiro 拡張機能から作られます。オンにすると新着が表示されます。</string>
+    <string name="because_of_what_you_played">再生した曲から</string>
 </resources>

@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">Dieselbe Schaltfläche, neue Optionen: Yumix, YouTube, Gerät und Live-TV. Jede behält ihren eigenen Bildschirm und ihre eigene Suche.</string>
     <string name="tap_the_pill_to_look_or">Tippe auf die Schaltfläche zum Ansehen — oder auf Weiter</string>
     <string name="extensions_and_sources">Erweiterungen und Quellen</string>
-    <string name="the_shop_opens_the_extension_market">Das Geschäft öffnet den Erweiterungsmarkt — Anime, Filme, asiatische und kurze Dramen. Das Puzzleteil verwaltet deine installierten Erweiterungen. Yumix kombiniert dann deren Inhalte.</string>
     <string name="playlists_favourites_history_downloads_and_your">Playlists, Favoriten, Verlauf, Downloads und dein Manga-Regal.</string>
     <string name="your_turn_tap_the_library_icon">Du bist dran: Tippe auf das Mediathek-Symbol</string>
     <string name="search_alerts_and_settings">Suche, Benachrichtigungen und Einstellungen</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">Details ansehen</string>
     <string name="spotlight">Im Fokus</string>
     <string name="coverflow_label">Empfohlene Titel, %1$d von %2$d</string>
+    <string name="yumix_needs_yumeiro">Yumeiro-Erweiterung einschalten</string>
+    <string name="yumix_needs_yumeiro_message">Yumix baut seinen Feed aus der Yumeiro-Erweiterung. Schalte sie ein, um Neues zu sehen.</string>
+    <string name="because_of_what_you_played">Weil du das abgespielt hast</string>
 </resources>

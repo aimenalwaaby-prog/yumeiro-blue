@@ -47,24 +47,25 @@ class OnlinePagesTest {
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
     private fun settle(cond: () -> Boolean) = rule.waitUntil(10_000) { cond() }
 
-    @Test fun onlineHomeWithoutSourcesShowsGetStarted() {
-        // r31 §5: the Videos source switch is gone (Yumix, YouTube, Gallery and Live TV open from Yumeiro Space).
-        // The built-in Yumeiro source is on by default; with its one switch off (OWN-13), a fresh install has no
-        // sources and shows the get-started page.
+    @Test fun onlineHomeWithYumeiroOffAsksToTurnItOn() {
+        // r31 §3: nothing in Yumix until the Yumeiro extension is on (on by default). With its one switch off
+        // (OWN-13) the page shows only the ask, and Turn on brings the extension back.
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, false)
-        var market = 0; var manage = 0
-        rule.setContent {
-            MTPlayerTheme {
-                OnlineHomeScreen(onOpenSearch = {}, onOpenTitle = {}, onOpenExtensions = { manage++ }, onOpenMarket = { market++ })
+        try {
+            rule.setContent {
+                MTPlayerTheme {
+                    OnlineHomeScreen(onOpenSearch = {}, onOpenTitle = {}, onOpenExtensions = {}, onOpenMarket = {})
+                }
             }
+            settle { has("yumix_needs_yumeiro") }
+            assertEquals(false, has("online_home_list"))
+            rule.onNodeWithTag("yumix_needs_yumeiro_primary").performClick()
+            settle { !has("yumix_needs_yumeiro") }
+            assertEquals(true, dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(ctx))
+        } finally {
+            dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, true)
         }
-        settle { has("online_empty") }
-        rule.onNodeWithTag("online_empty_primary").performClick()
-        rule.onNodeWithTag("online_empty_secondary").performClick()
-        assertEquals(1, market); assertEquals(1, manage)
-        dev.asfakul.yumeiro.sources.drama.YumeiroDrama.setEnabled(ctx, true)
-        dev.asfakul.yumeiro.sources.classics.YumeiroClassics.setEnabled(ctx, true)
     }
 
     @Test fun extensionsPageShowsEmptyStateAndAddMenu() {

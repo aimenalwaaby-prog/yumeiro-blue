@@ -2156,7 +2156,6 @@
     <string name="same_pill_new_choices_yumix_youtube">Ten sam przełącznik, nowe wybory: Yumix, YouTube, Urządzenie i Telewizja na żywo. Każdy ma własny ekran i wyszukiwarkę.</string>
     <string name="tap_the_pill_to_look_or">Stuknij przełącznik, aby przejrzeć — lub Dalej, aby kontynuować</string>
     <string name="extensions_and_sources">Rozszerzenia i źródła</string>
-    <string name="the_shop_opens_the_extension_market">Sklep otwiera Rynek rozszerzeń — anime, filmy, dramy azjatyckie i krótkie formy. Ikona puzzla zarządza zainstalowanymi rozszerzeniami. Yumix łączy ich ofertę.</string>
     <string name="playlists_favourites_history_downloads_and_your">Playlisty, ulubione, historia, pobrane i Twoja półka z mangą.</string>
     <string name="your_turn_tap_the_library_icon">Twoja kolej: stuknij ikonę biblioteki</string>
     <string name="search_alerts_and_settings">Szukaj, powiadomienia i ustawienia</string>
@@ -4803,4 +4802,7 @@
     <string name="view_details">Zobacz szczegóły</string>
     <string name="spotlight">Wyróżnione</string>
     <string name="coverflow_label">Wyróżnione tytuły, %1$d z %2$d</string>
+    <string name="yumix_needs_yumeiro">Włącz rozszerzenie Yumeiro</string>
+    <string name="yumix_needs_yumeiro_message">Yumix tworzy swój kanał z rozszerzenia Yumeiro. Włącz je, aby zobaczyć nowości.</string>
+    <string name="because_of_what_you_played">Na podstawie tego, co odtwarzałeś</string>
 </resources>

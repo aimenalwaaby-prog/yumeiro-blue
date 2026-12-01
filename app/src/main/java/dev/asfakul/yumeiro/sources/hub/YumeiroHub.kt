@@ -87,6 +87,10 @@ object YumeiroHub {
 
     private const val CATALOG_PREFS = "yumeiro_catalog"
 
+    /** r31 §3: the user's one switch (on by default). Yumix shows its feed only while it is on. */
+    fun switchedOn(context: Context): Boolean =
+        !on() || context.getSharedPreferences(CATALOG_PREFS, Context.MODE_PRIVATE).getBoolean("enabled", true)
+
     /** E1-A / E1-E: the catalog part is on for fresh installs (flag hub_catalog) and follows the one switch. */
     fun startCatalog(context: Context) {
         val on = YumeiroCatalog.on() && context.getSharedPreferences(CATALOG_PREFS, Context.MODE_PRIVATE).getBoolean("enabled", true)
