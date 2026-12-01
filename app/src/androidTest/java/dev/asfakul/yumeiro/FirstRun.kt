@@ -191,7 +191,7 @@ object FirstRun {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val ui = dev.asfakul.yumeiro.ui.screens.extras.SetupGuide
         return !guide && !tour && !ui.open.value && !ui.shouldAutoShow(ctx) && !has(rule, "splash_screen_root") &&
-            (has(rule, "nav_tab_home") || has(rule, "tv_nav_tab_home")) && !permissionDialogOnTop()
+            (has(rule, "nav_tab_yumix") || has(rule, "tv_nav_tab_yumix")) && !permissionDialogOnTop()
     }
 
     private fun has(rule: AndroidComposeTestRule<*, *>, tag: String) =

@@ -62,7 +62,7 @@ class GroupR28UpdateChannelDeviceTest {
 
     private fun openUpdates() {
         FirstRun.toTabs(rule)
-        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_home") }
+        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
         FirstRun.tapVisible(rule, "topbar_settings_action")
         wait("Settings") { has("settings_layer_home") }
         FirstRun.scrollTo(rule, "settings_cat_updates")

@@ -86,7 +86,7 @@ class GroupHAppDeviceTest {
 
     @Test fun h5_yumixDefaultExtensions() {
         inst.runOnMainSync { YumixDefaults.set(ctx, emptySet()) }
-        FirstRun.tapVisible(rule, "nav_tab_home"); FirstRun.tapVisible(rule, "quick_card_hues")
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); FirstRun.tapVisible(rule, "quick_card_hues")
         waitTag("online_filter", 120_000)
         val ready = runCatching { rule.waitUntil(180_000) { yumixReadyNames().isNotEmpty() }; true }.getOrDefault(false)
         val all0 = yumixMixNow

@@ -68,8 +68,8 @@ class FloatingMessageDeviceTest {
     }
 
     @Test fun messageNeverCoversTheFloatingPlayer() {
-        wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_videos") } // TV: rail
-        FirstRun.tapVisible(rule, "nav_tab_videos")
+        wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_yumix") } // TV: rail
+        FirstRun.tapVisible(rule, "nav_tab_yumix")
         wait("video source switch", 20_000) { has("video_source_device") || has("video_source_switch") }
         if (!has("video_source_device")) FirstRun.tapVisible(rule, "video_source_switch")
         wait("device source", 15_000) { has("video_source_device") }

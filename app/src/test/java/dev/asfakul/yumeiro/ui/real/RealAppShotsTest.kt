@@ -100,7 +100,7 @@ class RealAppShotsTest {
         }
     }
     private fun t(tag: String) = if (!tv) tag else when (tag) {
-        "nav_tab_home", "nav_tab_music", "nav_tab_videos", "nav_tab_library" -> "tv_$tag"
+        "nav_tab_yumix", "nav_tab_music", "nav_tab_yumix", "nav_tab_library" -> "tv_$tag"
         "topbar_settings_action" -> "tv_nav_settings"
         else -> tag
     }
@@ -253,7 +253,7 @@ class RealAppShotsTest {
     }
 
     private fun openFilm() {
-        if (!exists(t("video_source_switch"))) tap("nav_tab_videos")
+        if (!exists(t("video_source_switch"))) tap("nav_tab_yumix")
         tap("topbar_search_action")
         type("online_search_input", FILM_QUERY)
         pause(12_000); nudge("online_search_results")
@@ -291,7 +291,7 @@ class RealAppShotsTest {
         step("16_mini_player", 3_000) { tap("now_playing_queue_toggle_button"); tap("now_playing_collapse_button") }
         step("13_song_download", 4_000, popup = true) { rule.onAllNodesWithTag("youtube_song", true)[1].performTouchInput { longClick() } }
         step("13b_closed", 1_000) { back(); if (exists("youtube_search_close")) tap("youtube_search_close") }
-        step("03_yumix", 25_000) { tap("nav_tab_videos"); tap("video_source_switch"); tap("video_source_online") }
+        step("03_yumix", 25_000) { tap("nav_tab_yumix"); tap("video_source_switch"); tap("video_source_online") }
         step("03_yumix", 1_000) { nudge("online_home_list") }
         step("03b_yumix_category", 6_000) { tap(if (exists("online_category_ANIME")) "online_category_ANIME" else "online_category_MOVIES") }
         step("03c_yumix_all", 2_000) { tap("online_category_all") }
@@ -305,7 +305,7 @@ class RealAppShotsTest {
         step("05_watch_caption", 500) { paintFrame(CAPTION) }
         step("06_watch_download", 2_000, dialog = "download_confirm") { tap("online_watch_download"); paintFrame(null) }
         step("06b_closed", 1_000) { back(); closePlayer(); back(); back() }
-        step("01_home", 4_000) { tap("nav_tab_home"); runCatching { rule.onNodeWithTag("home_list", true).performScrollToIndex(0) } }
+        step("01_home", 4_000) { tap("nav_tab_yumix"); runCatching { rule.onNodeWithTag("home_list", true).performScrollToIndex(0) } }
         step("01_home", 1_000) { nudge("home_list") }
         step("02_home_shortcuts", 2_000) { tap("home_spaces_more"); pause(800) }
         step("02b_home_continue", 2_000) { runCatching { rule.onNodeWithTag("home_list", true).performScrollToNode(hasTestTag("home_continue_card")) } }
@@ -341,13 +341,13 @@ class RealAppShotsTest {
     private fun tvTour(p: String) {
         prefix = p; installFeed()
         step("01_home", 3_000) { rule.waitUntil(15_000) { rule.mainClock.advanceTimeBy(100); exists("tv_nav_rail") } }
-        step("03_yumix", 25_000) { tap("nav_tab_videos"); tap("video_source_switch"); tap("video_source_online") }
+        step("03_yumix", 25_000) { tap("nav_tab_yumix"); tap("video_source_switch"); tap("video_source_online") }
         step("03_yumix", 1_000) { nudge("online_home_list") }
         step("03b_yumix_category", 6_000) { tap(if (exists("online_category_ANIME")) "online_category_ANIME" else "online_category_MOVIES") }
         step("03c_yumix_all", 2_000) { tap("online_category_all") }
         step("04_search", 1_000) { installIa(); openFilm() }
         step("05_player", 10_000) { playFilm(); pause(4_000); paintFrame(CAPTION) }
-        step("07_extensions", 4_000) { closePlayer(); back(); back(); if (!exists("online_extensions")) { tap("nav_tab_videos") }; tap("online_extensions") }
+        step("07_extensions", 4_000) { closePlayer(); back(); back(); if (!exists("online_extensions")) { tap("nav_tab_yumix") }; tap("online_extensions") }
         step("08_market", 12_000) { back(); tap("online_market") }
         step("11_music_online", 20_000) { back(); tap("nav_tab_music"); tap("music_source_switch"); tap("music_source_online") }
         step("11_music_online", 1_000) { nudge("youtube_music_list") }
@@ -356,7 +356,7 @@ class RealAppShotsTest {
         step("12_music_search", 1_000) { nudge("ytmusic_results") }
         step("17_settings", 3_000) { back(); if (exists("youtube_search_close")) tap("youtube_search_close") }
         step("17_settings", 3_000) { tap("topbar_settings_action") }
-        step("01_home_after", 4_000) { back(); tap("nav_tab_home") }
+        step("01_home_after", 4_000) { back(); tap("nav_tab_yumix") }
     }
 
     @Test @Config(qualifiers = "w960dp-h540dp-land-night-xhdpi")

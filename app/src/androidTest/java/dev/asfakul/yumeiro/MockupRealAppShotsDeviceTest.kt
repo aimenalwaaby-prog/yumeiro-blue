@@ -80,7 +80,7 @@ class MockupRealAppShotsDeviceTest {
         return ready?.let { waitTag(it) } ?: !has("settings_home")
     }
     private fun videosOnline() {
-        tab("nav_tab_videos")
+        tab("nav_tab_yumix")
         rule.waitUntil(20_000) { has("video_source_online") || has("video_source_switch") || has("online_home") }
         if (!has("online_home")) {
             if (!has("video_source_online")) FirstRun.clickTag(rule, "video_source_switch")
@@ -176,7 +176,7 @@ class MockupRealAppShotsDeviceTest {
         }
         // 8 Home with Continue watching, 9 Library.
         step("home") {
-            back(2); tab("nav_tab_home")
+            back(2); tab("nav_tab_yumix")
             waitTag("home_screen_root"); pause(5_000); FirstRun.dismissPrompts(rule)
             snap("home", has("home_screen_root"))
         }

@@ -141,9 +141,15 @@ fun MTBottomBar(
             ) {
                 items.forEach { item ->
                     val isSelected = currentRoute == item.route
+                    // One value per link drives its width (weight), pill alpha and label reveal.
+                    val on by animateFloatAsState(
+                        if (isSelected) 1f else 0f,
+                        if (reduced) androidx.compose.animation.core.snap() else NavCapsule.spec(),
+                        label = "navLinkOn",
+                    )
                     NavLink(
-                        item = item, selected = isSelected, reduced = reduced, glass = glass,
-                        modifier = if (scroll) Modifier else Modifier.weight(NavCapsule.weight(isSelected), fill = true),
+                        item = item, selected = isSelected, on = { on }, reduced = reduced, glass = glass,
+                        modifier = if (scroll) Modifier else Modifier.weight(NavCapsule.weight(on), fill = true),
                         scrolling = scroll,
                     ) {
                         if (!isSelected || onSubPage) {
@@ -161,23 +167,24 @@ fun MTBottomBar(
 private fun NavLink(
     item: dev.asfakul.yumeiro.ui.navigation.BottomNavItem,
     selected: Boolean,
+    on: () -> Float,
     reduced: Boolean,
     glass: DockGlass.Colors,
     modifier: Modifier,
     scrolling: Boolean,
     onClick: () -> Unit,
 ) {
-    // One value drives the pill (fill alpha, label reveal); the width follows the weight.
-    val on by animateFloatAsState(
-        if (selected) 1f else 0f,
-        if (reduced) androidx.compose.animation.core.snap() else NavCapsule.spec(),
-        label = "navLinkOn",
-    )
     val tint by animateColorAsState(if (selected) glass.active else glass.inactive, label = "navTint")
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
-    if (scrolling && selected) androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { bring.bringIntoView() } }
+    // Scrolling bar: bring the lit link into view once it has been laid out.
+    androidx.compose.runtime.LaunchedEffect(selected, scrolling) {
+        if (scrolling && selected) {
+            androidx.compose.runtime.withFrameNanos { }
+            runCatching { bring.bringIntoView() }
+        }
+    }
     Box(
         modifier = modifier
             .height(NavCapsule.Height)
@@ -200,7 +207,7 @@ private fun NavLink(
         // The pill: drawn behind, its alpha read in the draw phase only.
         Box(
             Modifier.matchParentSize()
-                .drawBehind { drawRoundRect(glass.pill, alpha = on, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)) }
+                .drawBehind { drawRoundRect(glass.pill, alpha = on(), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)) }
                 .testTag(if (selected) "nav_capsule" else "nav_capsule_off")
         )
         Row(
@@ -295,6 +302,8 @@ object NavCapsule {
     val MinWidth = 52.dp
     /** The lit link is wider: its pill holds the label. */
     fun weight(selected: Boolean): Float = if (selected) 2.3f else 1f
+    /** The animated width share: 1 (icon only) to 2.3 (pill with label). */
+    fun weight(on: Float): Float = 1f + 1.3f * on.coerceIn(-0.1f, 1.2f)
     /** One small overshoot, settles in about 300 ms. */
     fun spec(): androidx.compose.animation.core.AnimationSpec<Float> =
         androidx.compose.animation.core.spring(dampingRatio = 0.82f, stiffness = 480f)

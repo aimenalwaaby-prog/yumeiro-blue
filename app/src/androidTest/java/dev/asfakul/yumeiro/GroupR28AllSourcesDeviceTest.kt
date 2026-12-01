@@ -165,7 +165,7 @@ class GroupR28AllSourcesDeviceTest {
     /** Opens Yumix › Show videos from, finds [name] (searching the sheet when the list is long), checks its source chip, picks it. */
     private fun pickInSheet(name: String, ecosystem: String) {
         FirstRun.toTabs(rule)
-        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
         wait("Yumix with its filter", 120_000) { has("online_filter") }
         FirstRun.tapVisible(rule, "online_filter")

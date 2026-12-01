@@ -93,7 +93,7 @@ class GroupLShellDeviceTest {
     private fun chipBar(card: String, chips: String) {
         assumeFalse("B2 is a touch-scroll behaviour; TV keeps the bar while focus moves", tv)
         FirstRun.toTabs(rule)
-        rule.onNodeWithTag("nav_tab_home", true).performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("nav_tab_yumix", true).performClick(); rule.waitForIdle()
         rule.waitUntil(30_000) { rule.onAllNodesWithTag(card, true).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithTag(card, true)[0].performClick()
         rule.waitUntil(120_000) { rule.onAllNodesWithTag(chips, true).fetchSemanticsNodes().isNotEmpty() }

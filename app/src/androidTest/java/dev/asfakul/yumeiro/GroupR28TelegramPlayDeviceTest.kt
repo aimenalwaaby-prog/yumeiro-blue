@@ -62,7 +62,7 @@ class GroupR28TelegramPlayDeviceTest {
         val inst = InstrumentationRegistry.getInstrumentation()
         val ctx = inst.targetContext
         FirstRun.toTabs(rule)
-        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_home") }
+        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_yumix") }
         val bytes = inst.context.assets.open("telegram/tg_moov_end.mp4").use { it.readBytes() }
         val fake = TdLikeFiles(bytes, File(ctx.cacheDir, "tg-r28-${System.nanoTime()}.mp4"), bytesPerSecond = 3L * 1024 * 1024).also { td = it }
         val client = TdHub(fake, pollSeconds = 0.2).newClient()

@@ -95,8 +95,8 @@ class GroupR28LooksDeviceTest {
 
     private fun openClip() {
         if (!(has("video_source_device") && hasText(title))) {
-            wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_videos") }
-            FirstRun.tapVisible(rule, "nav_tab_videos")
+            wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
+            FirstRun.tapVisible(rule, "nav_tab_yumix")
             wait("video source switch", 20_000) { has("video_source_device") || has("video_source_switch") }
             if (!has("video_source_device")) FirstRun.tapVisible(rule, "video_source_switch")
             wait("device source", 15_000) { has("video_source_device") }

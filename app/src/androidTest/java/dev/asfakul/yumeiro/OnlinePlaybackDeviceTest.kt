@@ -133,8 +133,8 @@ class OnlinePlaybackDeviceTest {
         FirstRun.toTabs(rule)
         // TV shows a side rail (tv_nav_tab_videos) instead of the tab bar (tv-api34 run 44403632079
         // waited 30 s for nav_tab_videos); FirstRun maps the tag and clicks as the remote's OK would.
-        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_videos") }
-        FirstRun.clickTag(rule, FirstRun.navTag(rule, "nav_tab_videos"))
+        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_yumix") }
+        FirstRun.clickTag(rule, FirstRun.navTag(rule, "nav_tab_yumix"))
         // The source choice (Yumix · YouTube · Device · Live TV) sits in the menu under the page title.
         fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
         rule.waitUntil(20_000) { has("video_source_online") || has("video_source_switch") }

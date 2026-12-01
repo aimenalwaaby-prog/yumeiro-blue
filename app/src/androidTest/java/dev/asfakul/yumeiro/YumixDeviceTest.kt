@@ -91,7 +91,7 @@ class YumixDeviceTest {
 
     @Test fun offlineRefreshKeepsTheFeed() {
         org.junit.Assume.assumeFalse("Ethernet stays up when Wi-Fi and data go off (TV emulator)", FirstRun.hasEthernet())
-        FirstRun.tapVisible(rule, "nav_tab_home"); idle(600)
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); idle(600)
         FirstRun.tapVisible(rule, "quick_card_hues"); idle(600)
         // Wait until the count is at least 3 on two checks in a row (runs 43716649966 and
         // 43717950021 saw cards, then 0 five seconds later; each step is logged to tell why).
@@ -170,7 +170,7 @@ class YumixDeviceTest {
     }
 
     @Test fun seeAllKeepsPagingWhileSearching() {
-        FirstRun.tapVisible(rule, "nav_tab_home"); idle(600)
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); idle(600)
         FirstRun.tapVisible(rule, "quick_card_hues"); idle(600)
         val until = SystemClock.uptimeMillis() + 150_000
         while (SystemClock.uptimeMillis() < until && rule.onAllNodesWithTag("online_see_all", true).fetchSemanticsNodes().isEmpty()) idle(3_000)
@@ -223,7 +223,7 @@ class YumixDeviceTest {
      * the behaviour had only a code read.
      */
     @Test fun extensionBarHidesOnScrollAndComesBack() {
-        FirstRun.tapVisible(rule, "nav_tab_home"); idle(600)
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); idle(600)
         FirstRun.tapVisible(rule, "quick_card_hues"); idle(600)
         val until = SystemClock.uptimeMillis() + 150_000
         while (SystemClock.uptimeMillis() < until && cards().size < 3) idle(3_000)

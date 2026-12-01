@@ -274,9 +274,9 @@ class FeedPositionDeviceTest {
     // Each feed is opened through Home's own shortcut cards, as a user does.
     // TV-FP-1: a TV-only click (FirstRun.clickTag) was tried in 44997306578 and made it worse (yumix / music
     // could not find their off-screen card; live still ended on Music), so the real touch tap stays.
-    private fun fromHome(card: String) { tap("nav_tab_home"); tap(card) }
+    private fun fromHome(card: String) { tap("nav_tab_yumix"); tap(card) }
 
-    @Test fun home() = run("home") { tap("nav_tab_home") }
+    @Test fun home() = run("home") { tap("nav_tab_yumix") }
     @Test fun yumix() = run("yumix") { fromHome("quick_card_hues") }
     @Test fun youtube() = run("youtube") { fromHome("quick_card_youtube") }
     /** NBUG-15 (ADR-028): Live TV's feed is one long grid merged from every playlist, by category. */
@@ -299,7 +299,7 @@ class FeedPositionDeviceTest {
 
     /** The "Watch from" menu behind the Videos title (run 43665792255: it never showed its options). */
     @Test fun videoSourceMenuSwitchesSource() {
-        tap("nav_tab_videos"); idle(1_500)
+        tap("nav_tab_yumix"); idle(1_500)
         val switches = rule.onAllNodesWithTag("video_source_switch", true).fetchSemanticsNodes().map { it.boundsInRoot }
         log("video_source_switch nodes: $switches")
         tap("video_source_switch")

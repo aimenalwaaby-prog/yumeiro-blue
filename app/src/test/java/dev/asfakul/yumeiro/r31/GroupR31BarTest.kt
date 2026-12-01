@@ -104,13 +104,16 @@ class GroupR31BarTest {
         var route by mutableStateOf(five[0].route)
         setBar(true, Haptics(), five, { route }) { route = it }
         rule.waitForIdle()
+        val start = width(five[1].testTag).value
         rule.mainClock.autoAdvance = false
         rule.onNodeWithTag(five[1].testTag).performClick()
-        repeat(3) { rule.mainClock.advanceTimeByFrame() }
-        val w = width(five[1].testTag).value
+        val seen = mutableListOf<Float>()
+        repeat(24) { rule.mainClock.advanceTimeByFrame(); seen += width(five[1].testTag).value }
         rule.mainClock.autoAdvance = true
         rule.waitForIdle()
-        assertEquals("reduced motion: final width within 3 frames", width(five[1].testTag).value, w, 1f)
+        val end = width(five[1].testTag).value
+        assertTrue("grew: $start → $end", end > start * 1.6f)
+        assertTrue("reduced motion: no in-between widths: $seen", seen.none { it > start + 2f && it < end - 2f })
     }
 
     @Test fun customLinksScrollSideways() {

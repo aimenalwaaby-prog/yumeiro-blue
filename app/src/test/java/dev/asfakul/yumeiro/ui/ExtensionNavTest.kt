@@ -77,7 +77,7 @@ class ExtensionNavTest {
 
     @Test fun yumixButtonOpensExtensionsOnce() {
         awaitHome()
-        rule.onNodeWithTag("nav_tab_videos", true).performClick(); settle(1_000)
+        rule.onNodeWithTag("nav_tab_yumix", true).performClick(); settle(1_000)
         waitFor("video_source_switch")
         rule.onNodeWithTag("video_source_switch", true).performClick(); settle(600)
         rule.onNodeWithTag("video_source_online", true).performClick(); settle(1_500)

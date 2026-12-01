@@ -51,7 +51,7 @@ class GroupR28SettingsNavDeviceTest {
 
     private fun openSettings() {
         FirstRun.toTabs(rule)
-        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_home") }
+        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
         tap("topbar_settings_action")
         wait("Settings") { has("settings_layer_home") }
         rule.waitForIdle()

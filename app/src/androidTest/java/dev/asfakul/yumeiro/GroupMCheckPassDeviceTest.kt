@@ -192,7 +192,7 @@ class GroupMCheckPassDeviceTest {
         dev.asfakul.yumeiro.online.YumixDefaults.resetForTest()
         SourceHub.publishVideo(BRIDGE, SourceHub.Ecosystem.CLOUDSTREAM, listOf(api))
         FirstRun.toTabs(rule)
-        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
         val failed = runCatching { rule.waitUntil(120_000) { state(api.name).startsWith("Failed") }; true }.getOrDefault(false)
         log("GM_CASE ${api.name} before pass: ${state(api.name)} · ${summary().take(400)}")

@@ -101,7 +101,7 @@ class GroupR28NavMotionDeviceTest {
         FirstRun.toTabs(rule)
         FirstRun.clickTag(rule, "nav_shortcut_downloads"); settle()
         val w = width()
-        val x = tapAndSample("nav_tab_home", 60)
+        val x = tapAndSample("nav_tab_yumix", 60)
         log("NAV9 c home x=$x w=$w")
         settle(); FirstRun.shot("r28_nav_c_home_back")
         assertTrue("Home is composed as it comes back (x=$x)", x != null)

@@ -87,7 +87,7 @@ class GroupOYumixPickDeviceTest {
     @After fun tearDown() { SourceHub.remove(BRIDGE) }
 
     private fun openYumix() {
-        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
         waitTag("online_filter", 120_000)
     }

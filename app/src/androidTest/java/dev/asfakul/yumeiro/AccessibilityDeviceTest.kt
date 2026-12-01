@@ -92,7 +92,7 @@ class AccessibilityDeviceTest {
         assertTrue("accessibility errors: $errors (see YuA11y lines)", errors.isEmpty())
     }
 
-    private fun tabs(prefix: String): List<String> = listOf("nav_tab_home", "nav_tab_videos", "nav_tab_music", "nav_tab_library").mapNotNull { tab ->
+    private fun tabs(prefix: String): List<String> = listOf("nav_tab_yumix", "nav_tab_yumix", "nav_tab_music", "nav_tab_library").mapNotNull { tab ->
         FirstRun.tapVisible(rule, tab)
         rule.waitForIdle()
         Thread.sleep(2_500) // let the first page of content arrive
@@ -170,7 +170,7 @@ class AccessibilityDeviceTest {
         val uri = putClip(ctx)
         try {
             FirstRun.toTabs(rule)
-            FirstRun.tapVisible(rule, "nav_tab_videos")
+            FirstRun.tapVisible(rule, "nav_tab_yumix")
             waitFor("video source switch", 20_000) { has("video_source_device") || has("video_source_switch") }
             if (!has("video_source_device")) FirstRun.tapVisible(rule, "video_source_switch")
             waitFor("device source", 15_000) { has("video_source_device") }

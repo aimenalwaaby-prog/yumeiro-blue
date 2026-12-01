@@ -73,7 +73,7 @@ class PermissionFlowDeviceTest {
         var startupDialog = false
         while (SystemClock.uptimeMillis() < upTo) {
             if ("GrantPermissionsActivity" in topActivity()) { startupDialog = true; break }
-            if (runCatching { FirstRun.hasNav(rule, "nav_tab_home") }.getOrDefault(false) && SystemClock.uptimeMillis() > upTo - 50_000) break
+            if (runCatching { FirstRun.hasNav(rule, "nav_tab_yumix") }.getOrDefault(false) && SystemClock.uptimeMillis() > upTo - 50_000) break
             SystemClock.sleep(500)
         }
         if (startupDialog) {
@@ -81,7 +81,7 @@ class PermissionFlowDeviceTest {
             FirstRun.shell("input keyevent 4"); SystemClock.sleep(1_500)
             log("PERM_CASE startup system dialog shown; Back -> top='${topActivity().takeLast(90)}'")
         }
-        runCatching { rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_home") } }
+        runCatching { rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_yumix") } }
             .onFailure { throw AssertionError("tabs never showed · ${FirstRun.onScreen(rule)} · top=${topActivity()}") }
         pause(1_500); FirstRun.dismissPrompts(rule)
         FirstRun.tapVisible(rule, "topbar_settings_action")

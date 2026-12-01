@@ -97,8 +97,8 @@ class GroupNCompressorDeviceTest {
     }.getOrDefault("?")
 
     @Test fun compressorControlsChangeTheSoundLiveAreSavedAndReset() {
-        wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_videos") }
-        tap("nav_tab_videos")
+        wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
+        tap("nav_tab_yumix")
         wait("video source switch", 20_000) { has("video_source_device") || has("video_source_switch") }
         if (!has("video_source_device")) tap("video_source_switch")
         wait("device source", 15_000) { has("video_source_device") }

@@ -103,8 +103,8 @@ class Bug1YumixRestoreDeviceTest {
             assertTrue("history lost the title across the process death", e != null && e.positionMs == 240_000L)
             ensureArchive()
 
-            wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_home") } // TV: tv_nav_tab_home on the rail
-            FirstRun.tapVisible(rule, "nav_tab_home")
+            wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_yumix") } // TV: tv_nav_tab_home on the rail
+            FirstRun.tapVisible(rule, "nav_tab_yumix")
             // TV (tv-api34, 44343884669): the Continue row is below the fold of the lazy Home list and is
             // not composed until scrolled to; the phone shows it at once.
             wait("Home → Jump back in shows the Yumix title", 30_000) {

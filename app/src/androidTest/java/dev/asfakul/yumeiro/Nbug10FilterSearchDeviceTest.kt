@@ -103,7 +103,7 @@ class Nbug10FilterSearchDeviceTest {
 
     @Test fun searchMatchesStayAboveTheKeyboard() {
         assumeTrue("phone check: insets API 30+", Build.VERSION.SDK_INT >= 30)
-        FirstRun.tapVisible(rule, "nav_tab_home"); FirstRun.tapVisible(rule, "quick_card_hues")
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); FirstRun.tapVisible(rule, "quick_card_hues")
         waitTag("online_filter", 120_000)
         assumeTrue("TV layout: the keyboard opens only on OK (FINAL-39)", !has("tv_nav_rail"))
         FirstRun.tapVisible(rule, "online_filter"); waitTag("online_filter_sheet")

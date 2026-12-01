@@ -131,7 +131,7 @@ class GroupR28SearchFiltersDeviceTest {
     }
 
     @Test fun advancedFilters() {
-        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
         assertTrue("Yumix did not open · ${FirstRun.onScreen(rule)}", waitTag("online_filter", 120_000))
         FirstRun.tapVisible(rule, "topbar_search_action")

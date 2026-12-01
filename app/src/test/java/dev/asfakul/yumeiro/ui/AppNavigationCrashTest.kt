@@ -146,17 +146,17 @@ class AppNavigationCrashTest {
         rule.mainClock.advanceTimeBy(3_000)
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("nav_tab_music", true).fetchSemanticsNodes().isNotEmpty() }
         rule.mainClock.advanceTimeBy(1_000)
-        snap("home"); tap("nav_tab_videos"); snap("videos")
+        snap("home"); tap("nav_tab_yumix"); snap("videos")
         repeat(3) {
             tap("nav_tab_music"); tabsIfPresent("music_tab", 5)
-            tap("nav_tab_videos"); tabsIfPresent("video_tab", 5)
+            tap("nav_tab_yumix"); tabsIfPresent("video_tab", 5)
             tap("nav_tab_library")
             rule.onAllNodesWithTag("playlist_item_workout_mix", true).fetchSemanticsNodes().firstOrNull()?.let {
                 tap("playlist_item_workout_mix"); back()
             }
-            tap("nav_tab_home")
-            tap("nav_tab_videos"); tap("video_source_live"); if (it == 0) snap("stream")
-            tap("nav_tab_videos"); tap("nav_tab_music"); tap("nav_tab_library"); if (it == 0) snap("library")
+            tap("nav_tab_yumix")
+            tap("nav_tab_yumix"); tap("video_source_live"); if (it == 0) snap("stream")
+            tap("nav_tab_yumix"); tap("nav_tab_music"); tap("nav_tab_library"); if (it == 0) snap("library")
             back(); back()
             tap("nav_tab_music")
             tap("topbar_settings_action"); if (it == 0) snap("settings"); back()
@@ -168,8 +168,8 @@ class AppNavigationCrashTest {
         rule.mainClock.advanceTimeBy(3_000)
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("nav_tab_music", true).fetchSemanticsNodes().isNotEmpty() }
         rule.mainClock.advanceTimeBy(1_000)
-        snap("dark_home"); tap("nav_tab_videos"); snap("dark_videos")
-        tap("nav_tab_videos"); tap("video_source_live"); snap("dark_stream")
+        snap("dark_home"); tap("nav_tab_yumix"); snap("dark_videos")
+        tap("nav_tab_yumix"); tap("video_source_live"); snap("dark_stream")
         tap("topbar_settings_action"); snap("dark_settings")
         tap("open_user_guide"); waitFor("user_guide_screen"); snap("dark_user_guide"); back()
         waitFor("open_user_guide"); back()
@@ -180,7 +180,7 @@ class AppNavigationCrashTest {
         tap("lib_sc_videos"); waitFor("video_library"); snap("dark_library_videos"); back()
         waitFor("lib_sc_reading"); tap("lib_sc_reading"); waitFor("reading_library"); snap("dark_library_reading"); back()
         waitFor("library_shortcuts")
-        tap("nav_tab_home"); tap("quick_card_downloads"); snap("dark_downloads"); back()
+        tap("nav_tab_yumix"); tap("quick_card_downloads"); snap("dark_downloads"); back()
         tap("nav_tab_music"); tap("music_tab_0")
         tap(firstTagWithPrefix("track_item_")); waitFor("now_playing_screen_root")
         // The fake test files can't be decoded; capture the error tip, then dismiss it for clean shots.
@@ -224,7 +224,7 @@ class AppNavigationCrashTest {
         java.io.File(rule.activity.filesDir, "streams").deleteRecursively()
         dev.asfakul.yumeiro.stream.PlaylistStore.resetForTests()
         awaitHome()
-        tap("nav_tab_videos"); tap("video_source_live")
+        tap("nav_tab_yumix"); tap("video_source_live")
         fun settle(cond: () -> Boolean) = rule.waitUntil(10_000) { rule.mainClock.advanceTimeBy(100); cond() }
         // NBUG-15 (c): playlists are managed on their own page, Tools → Playlists.
         tap("live_tools_button"); tap("live_tool_playlists")
@@ -263,7 +263,7 @@ class AppNavigationCrashTest {
             })
         }
         awaitHome()
-        tap("nav_tab_videos"); tap("video_source_live")
+        tap("nav_tab_yumix"); tap("video_source_live")
         fun settle(cond: () -> Boolean) = rule.waitUntil(10_000) { rule.mainClock.advanceTimeBy(100); cond() }
         // NBUG-15 (c): playlists are managed on their own page, Tools → Playlists.
         tap("live_tools_button"); tap("live_tool_playlists")
@@ -274,7 +274,7 @@ class AppNavigationCrashTest {
         settle { exists("playlist_detail_screen") && exists("playlist_channels") }
         org.junit.Assert.assertFalse("channels are not shown on the Stream tab", exists("stream_screen") || exists("playlists_page"))
         // B13 (f2ae86f6): the bar stays on sub-pages, so the person can jump to another tab from here.
-        org.junit.Assert.assertTrue("bottom bar stays on the sub page (B13)", exists("nav_tab_videos"))
+        org.junit.Assert.assertTrue("bottom bar stays on the sub page (B13)", exists("nav_tab_yumix"))
         snap("playlist_detail")
         back()
         settle { exists("playlists_page") && !exists("playlist_detail_screen") }
@@ -295,7 +295,7 @@ class AppNavigationCrashTest {
         repeat(2) {
             for (card in listOf("quick_card_hues", "quick_card_youtube", "quick_card_ytmusic", "quick_card_downloads")) {
                 tap(card)
-                if (card == "quick_card_downloads") back() else tap("nav_tab_home")
+                if (card == "quick_card_downloads") back() else tap("nav_tab_yumix")
                 waitFor("home_screen_root")
                 tap(card)
                 back()
@@ -303,8 +303,8 @@ class AppNavigationCrashTest {
             }
         }
         // Mixed: quick card, then bottom tabs, then Home again.
-        tap("quick_card_ytmusic"); tap("nav_tab_videos"); tap("nav_tab_home"); waitFor("home_screen_root")
-        tap("quick_card_hues"); tap("nav_tab_library"); tap("nav_tab_home"); waitFor("home_screen_root")
+        tap("quick_card_ytmusic"); tap("nav_tab_yumix"); tap("nav_tab_yumix"); waitFor("home_screen_root")
+        tap("quick_card_hues"); tap("nav_tab_library"); tap("nav_tab_yumix"); waitFor("home_screen_root")
         snap("home_after_quick_nav")
     }
 
@@ -397,7 +397,7 @@ class AppNavigationCrashTest {
 
     @Test fun videoOpensPortraitAndFullscreenGoesLandscape() {
         awaitHome()
-        tap("nav_tab_videos")
+        tap("nav_tab_yumix")
         tabsIfPresent("video_tab", 1)
         val videoTag = firstTagWithPrefix("video_item_")
         tap(videoTag)
@@ -429,7 +429,7 @@ class AppNavigationCrashTest {
 
     @Test fun nextAndPreviousVideoButtonsMoveThroughTheList() {
         awaitHome()
-        tap("nav_tab_videos")
+        tap("nav_tab_yumix")
         tabsIfPresent("video_tab", 1)
         tap(firstTagWithPrefix("video_item_"))
         if (exists("dialog_play_video_btn")) tap("dialog_play_video_btn")

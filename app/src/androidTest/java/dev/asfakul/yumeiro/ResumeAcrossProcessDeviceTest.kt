@@ -76,8 +76,8 @@ class ResumeAcrossProcessDeviceTest {
         TestClip.put(ctx, NAME)
         FirstRun.toTabs(rule)
         PlaybackDiagnostics.reset("")
-        wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_videos") } // TV: rail
-        tap("nav_tab_videos")
+        wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_yumix") } // TV: rail
+        tap("nav_tab_yumix")
         wait("video source switch", 20_000) { has("video_source_device") || has("video_source_switch") }
         if (!has("video_source_device")) tap("video_source_switch")
         wait("device source", 15_000) { has("video_source_device") }
@@ -109,8 +109,8 @@ class ResumeAcrossProcessDeviceTest {
             FirstRun.toTabs(rule)
             PlaybackDiagnostics.reset("")
             // FINAL-32: the TV layout's Home tab is tv_nav_tab_home (the rail), not nav_tab_home.
-            wait("Home tab") { has("nav_tab_home") || has("tv_nav_tab_home") }
-            tap(if (has("nav_tab_home")) "nav_tab_home" else "tv_nav_tab_home")
+            wait("Home tab") { has("nav_tab_yumix") || has("tv_nav_tab_yumix") }
+            tap(if (has("nav_tab_yumix")) "nav_tab_yumix" else "tv_nav_tab_yumix")
             wait("Jump back in shows the clip", 30_000) {
                 scrollToContinue()
                 rule.onAllNodesWithTag("home_continue_video", true).fetchSemanticsNodes().isNotEmpty() && hasText(title)

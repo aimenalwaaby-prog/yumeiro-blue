@@ -68,7 +68,7 @@ class GroupZR28ShotsDeviceTest {
     private fun vm() = ViewModelProvider(rule.activity)[MainViewModel::class.java]
     private fun back(n: Int = 1) = repeat(n) { FirstRun.shell("input keyevent 4"); pause(1_000) }
     private fun tap(tag: String) { FirstRun.clickTag(rule, FirstRun.navTag(rule, tag)); pause(1_200) }
-    private fun home() { tap("nav_tab_home"); waitTag("home_list", 30_000); FirstRun.dismissPrompts(rule) }
+    private fun home() { tap("nav_tab_yumix"); waitTag("home_list", 30_000); FirstRun.dismissPrompts(rule) }
     private val ok = ArrayList<String>()
     private val missing = ArrayList<String>()
     private var modeBefore: ThemeMode? = null

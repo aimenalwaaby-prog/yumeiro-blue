@@ -142,7 +142,7 @@ class RedesignTourTest {
     /** Back until the bottom dock is showing, then select Home. */
     private fun home() {
         repeat(6) { if (!exists("mt_bottom_navigation_bar")) back() }
-        if (exists("nav_tab_home")) { rule.onNodeWithTag("nav_tab_home", true).performClick(); settle() }
+        if (exists("nav_tab_yumix")) { rule.onNodeWithTag("nav_tab_yumix", true).performClick(); settle() }
     }
 
     private fun stop(name: String, block: () -> Unit) {
@@ -291,7 +291,7 @@ class RedesignTourTest {
 
         // Videos
         stop("videos") {
-            home(); tap("nav_tab_videos"); tap("video_source_device"); snap("30_videos")
+            home(); tap("nav_tab_yumix"); tap("video_source_device"); snap("30_videos")
             for (i in 0..4) if (exists("video_tab_$i")) { tap("video_tab_$i"); snap("31_videos_tab_$i") }
         }
         stop("video_menu") { tap("video_source_switch"); waitFor("video_source_menu"); settle(500); snap("34_video_source_menu"); tap("video_source_menu_scrim") }
@@ -305,7 +305,7 @@ class RedesignTourTest {
         stop("ytmusic") { home(); tap("quick_card_ytmusic"); settle(1_500); snap("34_youtube_music") }
 
         // Stream / Live TV
-        stop("stream") { home(); tap("nav_tab_videos"); tap("video_source_live"); settle(1_000); snap("40_stream") }
+        stop("stream") { home(); tap("nav_tab_yumix"); tap("video_source_live"); settle(1_000); snap("40_stream") }
         stop("market") { tap("live_tools_button"); tap("market_entry"); waitFor("market_screen"); snap("41_playlist_market"); back() }
         stop("websites") {
             tap("live_tools_button"); tap("stream_websites"); waitFor("websites_screen"); settle(600); snap("42_websites_empty")
@@ -332,7 +332,7 @@ class RedesignTourTest {
             if (runCatching { rule.onNodeWithTag("home_list", true).performScrollToNode(hasTestTag("home_moods_offline")) }.isSuccess) { settle(300); snap("81_offline_moods") }
             home(); tap("nav_tab_music"); tap("music_source_online"); settle(1_000); waitFor("offline_notice_music"); snap("82_offline_music_online")
             tap("music_source_device"); settle()
-            home(); tap("nav_tab_videos"); tap("video_source_youtube"); settle(1_000); waitFor("offline_notice_videos"); snap("83_offline_youtube")
+            home(); tap("nav_tab_yumix"); tap("video_source_youtube"); settle(1_000); waitFor("offline_notice_videos"); snap("83_offline_youtube")
             tap("video_source_online"); settle(1_000); snap("84_offline_yumix")
             tap("offline_exit_videos"); settle(800)
             org.junit.Assert.assertFalse("device videos have no offline notice", exists("offline_notice_videos"))
@@ -378,7 +378,7 @@ class RedesignTourTest {
         awaitHome()
         snap("01_home")
         stop("music") { tap("nav_tab_music"); snap("10_music") }
-        stop("videos") { home(); tap("nav_tab_videos"); snap("30_videos") }
+        stop("videos") { home(); tap("nav_tab_yumix"); snap("30_videos") }
         stop("setup") {
             rule.runOnUiThread { dev.asfakul.yumeiro.ui.screens.extras.SetupGuide.show() }
             waitFor("setup_guide"); settle(900); snap("06_setup_welcome"); tap("setup_open_checklist"); settle(600); snap("08_setup_checklist"); tap("setup_done")

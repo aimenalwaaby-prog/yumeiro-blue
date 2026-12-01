@@ -114,7 +114,7 @@ class GroupOAppDeviceTest {
     @After fun tearDown() { SourceHub.remove(BRIDGE); HubDiscover.baseForTest = null; HubDiscover.clearCache(); hub.close() }
 
     private fun openYumix() {
-        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
         assertTrue("Yumix did not open · ${FirstRun.onScreen(rule)}", waitTag("online_filter", 120_000))
     }
@@ -140,7 +140,7 @@ class GroupOAppDeviceTest {
         log("GROUPO_F6 e section=${dev.asfakul.yumeiro.ui.screens.online.Discover.section} movies=$movies reqs=${hub.requests.filter { "discover" in it }.take(4)} rows=${FirstRun.onScreen(rule).take(300)}")
         assertTrue("F6: Movies section", movies)
         // Home too.
-        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         waitTag("home_list", 30_000)
         scrollTo("discover_bar")
         val homeBar = waitTag("discover_bar", 30_000)

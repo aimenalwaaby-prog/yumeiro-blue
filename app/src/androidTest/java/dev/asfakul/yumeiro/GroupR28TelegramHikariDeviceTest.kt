@@ -92,7 +92,7 @@ class GroupR28TelegramHikariDeviceTest {
         val inst = InstrumentationRegistry.getInstrumentation()
         val ctx = inst.targetContext
         FirstRun.toTabs(rule)
-        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_home") }
+        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_yumix") }
         val bytes = inst.context.assets.open("telegram/tg_moov_end.mp4").use { it.readBytes() }
 
         // cached_no_refetch

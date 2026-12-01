@@ -80,7 +80,7 @@ class GroupZPromoShotsDeviceTest {
     private fun back(n: Int = 1) = repeat(n) { FirstRun.shell("input keyevent 4"); pause(1_000) }
     private fun tab(t: String) { FirstRun.tapVisible(rule, FirstRun.navTag(rule, t)); pause(1_500) }
     private fun videosOnline() {
-        tab("nav_tab_videos")
+        tab("nav_tab_yumix")
         rule.waitUntil(20_000) { has("video_source_online") || has("video_source_switch") || has("online_home") }
         if (!has("online_home")) {
             if (!has("video_source_online")) FirstRun.clickTag(rule, "video_source_switch")
@@ -198,7 +198,7 @@ class GroupZPromoShotsDeviceTest {
         }
         // 7 Home with Continue watching and the one-capsule bar (Group L); 8 Yumix with Continue watching.
         step("home") {
-            back(2); tab("nav_tab_home")
+            back(2); tab("nav_tab_yumix")
             waitTag("home_screen_root"); pause(6_000); FirstRun.dismissPrompts(rule)
             snap("home", has("home_screen_root"))
         }

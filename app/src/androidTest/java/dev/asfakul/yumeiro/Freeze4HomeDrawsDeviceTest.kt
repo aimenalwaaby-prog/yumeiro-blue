@@ -81,7 +81,7 @@ class Freeze4HomeDrawsDeviceTest {
         FirstRun.toTabs(rule)
         runCatching { rule.waitUntil(30_000) { has("home_screen_root") } }
         Thread.sleep(3_000)
-        FirstRun.tapVisible(rule, "nav_tab_videos")
+        FirstRun.tapVisible(rule, "nav_tab_yumix")
         rule.waitUntil(20_000) { has("video_source_switch") || has("video_source_live") }
         if (!has("video_source_live")) FirstRun.tapVisible(rule, "video_source_switch")
         FirstRun.tapVisible(rule, "video_source_live")

@@ -188,7 +188,7 @@ class StabilityStressDeviceTest {
      */
     private fun backToTabs(where: String) {
         repeat(4) { attempt ->
-            if (hasNode("nav_tab_home", 3_000)) { if (attempt > 0) recoveries++; return }
+            if (hasNode("nav_tab_yumix", 3_000)) { if (attempt > 0) recoveries++; return }
             val probe = runCatching { rule.onAllNodes(androidx.compose.ui.test.isRoot(), true).fetchSemanticsNodes().isNotEmpty() }
             val busy = probe.exceptionOrNull()?.takeIf { it.javaClass.simpleName == "ComposeNotIdleException" }
             if (busy != null) {
@@ -298,9 +298,9 @@ class StabilityStressDeviceTest {
         val spins = ArrayList<String>()
         for (where in listOf("home", "yumix")) {
             backToTabs("focus $where")
-            if (where == "home") assertTrue(tap("nav_tab_home"))
+            if (where == "home") assertTrue(tap("nav_tab_yumix"))
             else {
-                assertTrue(tap("nav_tab_videos")); idle(800)
+                assertTrue(tap("nav_tab_yumix")); idle(800)
                 if (tap("video_source_switch")) idle(600)
                 tap("video_source_online")
             }
@@ -347,7 +347,7 @@ class StabilityStressDeviceTest {
         val dm = ctx.resources.displayMetrics
         val w = dm.widthPixels; val h = dm.heightPixels
         backToTabs("swipe+dpad")
-        assertTrue(tap("nav_tab_home")); idle(3_000)
+        assertTrue(tap("nav_tab_yumix")); idle(3_000)
         shell("input keyevent 20"); SystemClock.sleep(300); shell("input keyevent 20"); SystemClock.sleep(600)
         val spins = ArrayList<String>()
         for ((i, gap) in listOf(0L, 120L, 250L, 400L, 600L, 0L, 120L, 250L).withIndex()) {
@@ -384,7 +384,7 @@ class StabilityStressDeviceTest {
         val rounds = InstrumentationRegistry.getArguments().getString("rounds")?.toIntOrNull() ?: 6
         memory("start")
         repeat(rounds) { r ->
-            for (tab in listOf("nav_tab_home", "nav_tab_videos", "nav_tab_music", "nav_tab_library")) {
+            for (tab in listOf("nav_tab_yumix", "nav_tab_yumix", "nav_tab_music", "nav_tab_library")) {
                 backToTabs("round ${r + 1} $tab")
                 assertTrue("tab $tab did not respond", tap(tab)); idle(1_200)
                 // Fling the feed down and back (pager prefetch + lazy item prefetch + image loads).
@@ -402,7 +402,7 @@ class StabilityStressDeviceTest {
         // Video sources: Yumix (online), YouTube and the device list each have their own feed.
         for (src in listOf("video_source_online", "video_source_youtube", "video_source_device")) {
             backToTabs("source $src")
-            assertTrue("videos tab did not respond", tap("nav_tab_videos")); idle(800)
+            assertTrue("videos tab did not respond", tap("nav_tab_yumix")); idle(800)
             if (tap("video_source_switch") || tap("video_source_menu")) idle(600)
             if (tap(src)) {
                 idle(3_000)
