@@ -533,12 +533,17 @@ fun OnlineHomeScreen(
                     val feedReady by androidx.compose.runtime.produceState(dev.asfakul.yumeiro.online.TitleDedupe.Cache.peek(ready) ?: ready, ready) {
                         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { dev.asfakul.yumeiro.online.TitleDedupe.Cache.get(ready) }
                     }
+                    val discoverOnNow = providers.any { it.name == dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME } && dev.asfakul.yumeiro.sources.hub.YumeiroHub.catalogOn() && dev.asfakul.yumeiro.sources.hub.HubDiscover.available()
                     val hero = remember(feedReady) { heroPicks(feedReady.mapNotNull { (_, rows) -> rows.firstOrNull { it.items.isNotEmpty() }?.items }) }
                     // Round 10 order: Resume → banners (spotlight + new episodes) → Continue → Fresh
                     // from your sources → Latest episodes (categories are the chip bar on top) → per-extension → endless mix.
                     val latestAll = remember(feedReady) { YumixFeed.latest(feedReady, 30) }
-                    // r31 §3: five titles in the cover-flow; the rest stay in the shelves below.
-                    val banner = remember(hero, latestAll) { YumixFeed.bannerSlides(hero, latestAll, max = COVER_FLOW_CARDS) }
+                    // r31 §3: five titles in the cover-flow; the rest stay in the shelves below. When the user's sources
+                    // have fewer than five, the Yumeiro extension's hot titles fill the rest.
+                    val hotFill by androidx.compose.runtime.produceState(emptyList<OnlineItem>(), discoverOnNow) {
+                        if (discoverOnNow) value = runCatching { Discover.hotToday() }.getOrDefault(emptyList())
+                    }
+                    val banner = remember(hero, latestAll, hotFill) { YumixFeed.bannerSlides(YumixFeed.bannerFill(hero, hotFill, COVER_FLOW_CARDS), latestAll, max = COVER_FLOW_CARDS) }
                     val bannerKeys = remember(banner) { banner.first.map { it.key }.toSet() }
                     val latest = remember(latestAll, bannerKeys) { latestAll.filter { it.key !in bannerKeys } }
                     // "Fresh from your sources": one mixed row across every extension (round-robin, de-duplicated).
@@ -630,7 +635,7 @@ fun OnlineHomeScreen(
                     val exploreSnap = exploreItems.toList()
                     // Group O: Discover needs the catalog part (its cards open as catalog titles).
                     val hubPublished = providers.any { it.name == dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME }
-                    val discoverOn = hubPublished && dev.asfakul.yumeiro.sources.hub.YumeiroHub.catalogOn() && dev.asfakul.yumeiro.sources.hub.HubDiscover.available()
+                    val discoverOn = discoverOnNow
                     val discoverSeeds = remember(continueItems) { continueItems.map { it.toItem() } }
                     val exploreRows = remember(exploreSnap, exploreLimit) { hueGridRows(exploreSnap.take(exploreLimit)) }
                     val catItems = remember(cats, cat) { cats.firstOrNull { it.first.name == cat }?.second }

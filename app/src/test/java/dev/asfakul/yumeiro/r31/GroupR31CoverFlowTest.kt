@@ -88,6 +88,15 @@ class GroupR31CoverFlowTest {
         assertEquals("Title 2", opened)
     }
 
+    @Test fun g_hotTitlesTopUpTheBanner() {
+        val own = listOf(item(1), item(2))
+        val hot = listOf(item(2), item(10), item(11), item(12), item(13))
+        val out = dev.asfakul.yumeiro.ui.screens.online.YumixFeed.bannerFill(own, hot, COVER_FLOW_CARDS)
+        assertEquals(listOf("Title 1", "Title 2", "Title 10", "Title 11", "Title 12"), out.map { it.name })
+        assertEquals("own sources alone when they have five", 5, dev.asfakul.yumeiro.ui.screens.online.YumixFeed.bannerFill((1..6).map { item(it) }, hot, 5).size.coerceAtMost(5))
+        assertEquals(hot.drop(1).take(5).size, dev.asfakul.yumeiro.ui.screens.online.YumixFeed.bannerFill(emptyList(), hot.drop(1), 5).size)
+    }
+
     @Test fun f_feedUsesTheCoverFlow() {
         val src = File("src/main/java/dev/asfakul/yumeiro/ui/screens/online/OnlineHomeScreen.kt").readText()
         assertTrue(src.contains("YumixCoverFlow("))

@@ -173,6 +173,17 @@ object Discover {
     /** Group W (B2): genre card art ("" = the genre has none), per kind and genre. */
     internal val genreArt = ConcurrentHashMap<String, String>()
 
+    /**
+     * r31 §3: today's hot titles (the Discover "Hot right now" row) for the Yumix banner when the user's own sources
+     * have none to offer; shares the row's page cache, so the shelf below does not load it twice.
+     */
+    internal suspend fun hotToday(): List<OnlineItem> {
+        val row = shelves(Section.DISCOVER).filterIsInstance<Row>().first { it.shelf == "hot_today" }
+        val mem = row.key + row.query + row.shelf
+        val page = memory[mem] ?: row.load(1)?.also { memory[mem] = it }
+        return with(HubDiscover) { page?.items.orEmpty().filter { !it.poster.isNullOrBlank() }.map { it.toOnlineItem() } }
+    }
+
     /** The section shown on Home and Yumix. */
     internal var section by mutableStateOf(Section.DISCOVER)
 
