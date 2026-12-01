@@ -81,13 +81,12 @@ class GroupR31YumixHeaderTest {
     }
 
     @Test fun e_settingsHasExtensionsAndMarket() {
-        val c = SettingsCatalog.Category
-        assertEquals(SettingsCatalog.Group.SOURCES, c.EXTENSIONS.group)
-        assertEquals(SettingsCatalog.Group.SOURCES, c.EXTENSION_MARKET.group)
-        assertEquals("extensions", c.EXTENSIONS.route)
-        assertEquals("market", c.EXTENSION_MARKET.route)
-        assertEquals(c.EXTENSION_MARKET, SettingsCatalog.search("market").first())
-        assertTrue(c.EXTENSIONS in SettingsCatalog.search("extensions").take(3))
+        assertEquals(SettingsCatalog.Group.SOURCES, SettingsCatalog.Category.EXTENSIONS.group)
+        assertEquals(SettingsCatalog.Group.SOURCES, SettingsCatalog.Category.EXTENSION_MARKET.group)
+        assertEquals("extensions", SettingsCatalog.Category.EXTENSIONS.route)
+        assertEquals("market", SettingsCatalog.Category.EXTENSION_MARKET.route)
+        assertEquals(SettingsCatalog.Category.EXTENSION_MARKET, SettingsCatalog.search("market").first())
+        assertTrue(SettingsCatalog.Category.EXTENSIONS in SettingsCatalog.search("extensions").take(3))
     }
 
     @Test fun f_yumixHasNoExtensionStripAndRunsUnderTheHeader() {
