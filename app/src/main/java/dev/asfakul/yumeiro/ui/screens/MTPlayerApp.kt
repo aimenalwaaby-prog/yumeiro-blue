@@ -864,7 +864,8 @@ fun MTPlayerApp(
             val yumixFloats = !tvLayout && isOnline && lastTabRoute.value == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE
             val tabNow = PaddingValues(
                 innerPadding.calculateStartPadding(layoutDir) + (if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvRailWidth else 0.dp),
-                if (yumixFloats) innerPadding.calculateTopPadding() else maxOf(tabTopH, innerPadding.calculateTopPadding()),
+                // The banner runs under the transparent status bar; the header (status bar included) is tabTopH.
+                if (yumixFloats) 0.dp else maxOf(tabTopH, innerPadding.calculateTopPadding()),
                 innerPadding.calculateEndPadding(layoutDir), maxOf(tabBottomH, innerPadding.calculateBottomPadding()),
             )
             val tabPad = remember { mutableStateOf(tabNow) }
