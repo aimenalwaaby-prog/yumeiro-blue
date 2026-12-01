@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.ViewWeek
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Insights
@@ -210,7 +211,7 @@ internal fun Category.look(): CategoryLook = when (this) {
     Category.DOWNLOADS -> CategoryLook(Icons.Default.Download, Teal)
     Category.LIBRARY -> CategoryLook(Icons.Default.Folder, Mint)
     Category.EXTENSIONS -> CategoryLook(dev.asfakul.yumeiro.ui.icons.HugeIcons.Puzzle, Violet)
-    Category.EXTENSION_MARKET -> CategoryLook(androidx.compose.material.icons.Icons.Default.Storefront, BrandCoral)
+    Category.EXTENSION_MARKET -> CategoryLook(Icons.Default.Storefront, BrandCoral)
     Category.SOURCES -> CategoryLook(Icons.Default.Extension, Violet)
     Category.ADDONS -> CategoryLook(Icons.Default.Widgets, Sky)
     Category.SOURCE_STATUS -> CategoryLook(Icons.Default.MonitorHeart, Mint)
