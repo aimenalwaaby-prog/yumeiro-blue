@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 object YumixHeader {
     /** True while the feed is being scrolled down; the header slides up and comes back when scrolling stops. */
     val hidden = MutableStateFlow(false)
+    /** The feed is away from its top, so the header needs a solid backing to stay readable over posters. */
+    val scrolled = MutableStateFlow(false)
     /** Extensions other than the built-in Yumeiro one that are on (the header icon shows only when there is one). */
     val pickable = MutableStateFlow(0)
     /** The feed shows the built-in Yumeiro extension on its own page (that page has its own switcher). */
@@ -47,7 +49,7 @@ object YumixHeader {
     }
 
     /** Called when Yumix leaves the screen, so another page never opens under a hidden header. */
-    fun reset() { hidden.value = false }
+    fun reset() { hidden.value = false; scrolled.value = false }
 
     /** Extensions besides the built-in Yumeiro one among [names]. */
     fun thirdParty(names: List<String>): Int = names.count { it != dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME }

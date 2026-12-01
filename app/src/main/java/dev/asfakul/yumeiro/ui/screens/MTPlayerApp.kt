@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens
 
+import androidx.compose.ui.draw.drawBehind
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.screens.watch.StreamPlayerOverlay
@@ -541,6 +542,7 @@ fun MTPlayerApp(
     val yumixPick by dev.asfakul.yumeiro.ui.screens.online.YumixPick.selected.collectAsStateWithLifecycle()
     // r31 §3 (C2a): the floating Yumix header (hide on scroll down, back when scrolling stops; Extensions icon).
     val yumixHeaderHidden by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.hidden.collectAsStateWithLifecycle()
+    val yumixScrolled by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.scrolled.collectAsStateWithLifecycle()
     val yumixPickable by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.pickable.collectAsStateWithLifecycle()
     val yumixNarrowed by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.narrowed.collectAsStateWithLifecycle()
     val yumixOnYumeiro by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.yumeiroSelected.collectAsStateWithLifecycle()
@@ -1299,10 +1301,19 @@ fun MTPlayerApp(
                                 if (yumixFloats && yumixHeaderHidden) 1f else 0f,
                                 androidx.compose.animation.core.tween(if (reducedMotionOn) 0 else if (yumixHeaderHidden) 160 else 220, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),
                                 label = "yumix_header")
+                            // Over the feed the backing firms up so the name and icons stay readable on posters; at the top it stays light.
+                            val scrimSolid by androidx.compose.animation.core.animateFloatAsState(
+                                if (yumixScrolled) 1f else 0f,
+                                androidx.compose.animation.core.tween(if (reducedMotionOn) 0 else 240, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),
+                                label = "yumix_header_scrim")
                             Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabTopH) tabTopH = h } }
                                 .graphicsLayer { translationY = -headerAway * size.height; alpha = 1f - headerAway }
-                                .then(if (yumixFloats) Modifier.testTag("yumix_header").background(androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    listOf(headerScrim.copy(alpha = 0.92f), headerScrim.copy(alpha = 0.6f), androidx.compose.ui.graphics.Color.Transparent))) else Modifier)) { tabTopBar() }
+                                .then(if (yumixFloats) Modifier.testTag("yumix_header").drawBehind {
+                                    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(
+                                        0f to headerScrim.copy(alpha = 0.92f + 0.06f * scrimSolid),
+                                        0.7f to headerScrim.copy(alpha = 0.6f + 0.36f * scrimSolid),
+                                        1f to headerScrim.copy(alpha = 0f)))
+                                } else Modifier)) { tabTopBar() }
                             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabBottomH) tabBottomH = h } }
                                 // B13: while a sub-page slides in, its own dock (same place, same look) takes over.
                                 .graphicsLayer { alpha = if (subBarOn) 0f else 1f }) { tabBottomBar(true) }

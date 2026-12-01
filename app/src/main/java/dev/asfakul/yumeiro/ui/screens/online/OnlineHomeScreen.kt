@@ -920,6 +920,8 @@ private fun YumixHeaderFollows(listState: androidx.compose.foundation.lazy.LazyL
             val pos = index.toLong() shl 32 or offset.toLong()
             val next = YumixHeader.nextHidden(scrolling, movedDown = pos > last, atTop = index == 0 && offset == 0, wasHidden = YumixHeader.hidden.value)
             last = pos
+            val away = !(index == 0 && offset == 0)
+            if (away != YumixHeader.scrolled.value) YumixHeader.scrolled.value = away
             if (next != YumixHeader.hidden.value) YumixHeader.hidden.value = next
         }
     }
