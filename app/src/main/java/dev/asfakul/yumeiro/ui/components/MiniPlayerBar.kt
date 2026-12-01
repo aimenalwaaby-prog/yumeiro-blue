@@ -118,7 +118,7 @@ fun MiniPlayerBar(
                     // r31 §4: the same opaque deep glass and gold rim as the navigation bar.
                     .background(if (palette.isDark) glass.fill else palette.miniPlayer)
                     .background(glass.sheen)
-                    .border(1.dp, if (palette.isDark) glass.rim else border, shape)
+                    .border(1.dp, if (palette.isDark) androidx.compose.ui.graphics.SolidColor(glass.rim) else border, shape)
                     .drawWithContent {
                         // Soft ambient glow (colour of the current artwork) behind the artwork side.
                         val glow = ambient?.value ?: accent

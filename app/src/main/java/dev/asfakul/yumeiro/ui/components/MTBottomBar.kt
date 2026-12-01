@@ -10,6 +10,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -241,7 +242,7 @@ private fun NavLink(
 }
 
 private fun Modifier.androidxBringIntoView(r: androidx.compose.foundation.relocation.BringIntoViewRequester): Modifier =
-    this.then(androidx.compose.foundation.relocation.bringIntoViewRequester(r))
+    this.bringIntoViewRequester(r)
 
 /**
  * r31 §4: the deep-glass look shared by the navigation bar and the music bar. Opaque (no blur:

@@ -36,8 +36,9 @@ class BottomBarLabelsTest {
         rule.setContent {
             MTPlayerTheme { MTBottomBar(currentRoute = route, onNavigateToRoute = { route = it }) }
         }
+        // r31 §4: only the active link shows its label (inside its pill); every link keeps its TalkBack name.
+        rule.onNodeWithTag("nav_label_${bottomNavItems.first().testTag}", useUnmergedTree = true).assertExists()
         bottomNavItems.forEach { item ->
-            rule.onNodeWithTag("nav_label_${item.testTag}", useUnmergedTree = true).assertExists()
             // The label text is not read twice: the tab is announced once by its content description.
             rule.onNodeWithContentDescription(item.label).assertExists()
         }

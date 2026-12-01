@@ -1,2 +1,16 @@
 # r31 quick-check unit test filters (one per line)
-dev.asfakul.yumeiro.ui.navigation.*
+dev.asfakul.yumeiro.r31.*
+dev.asfakul.yumeiro.groups.GroupB13NavActiveTest
+dev.asfakul.yumeiro.groups.GroupB15SportsTest
+dev.asfakul.yumeiro.ol.NavMoreDestinationsTest
+dev.asfakul.yumeiro.youtube.YtHomeOrderTest
+dev.asfakul.yumeiro.ui.components.BottomBarLabelsTest
+dev.asfakul.yumeiro.ui.components.GroupBMotionTest
+dev.asfakul.yumeiro.ui.components.GroupLShellTest
+dev.asfakul.yumeiro.ui.tv.TvLayoutTest
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest
+dev.asfakul.yumeiro.ui.ExtensionNavTest
+dev.asfakul.yumeiro.ui.RedesignTourTest
+dev.asfakul.yumeiro.ui.MusicModeReconnectTest
+dev.asfakul.yumeiro.ui.MusicAccessPromptTest
+dev.asfakul.yumeiro.grouph.GroupHTest
