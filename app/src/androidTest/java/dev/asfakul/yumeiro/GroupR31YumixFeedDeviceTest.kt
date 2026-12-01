@@ -73,6 +73,9 @@ class GroupR31YumixFeedDeviceTest {
     }
 
     @Test fun b_offlineYumixShowsTheGallery() {
+        // The TV emulator keeps Ethernet up when Wi-Fi and data go off, so it never goes offline; the offline switch
+        // itself is covered for every device class by AppNavigationCrashTest.offlineYumixShowsTheGallery.
+        org.junit.Assume.assumeFalse("Ethernet stays up when Wi-Fi and data go off (TV emulator)", FirstRun.hasEthernet())
         openYumix()
         wait("the banner", 120_000) { has("online_hero") }
         try {
