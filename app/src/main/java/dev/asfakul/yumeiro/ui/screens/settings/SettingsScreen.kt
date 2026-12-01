@@ -209,6 +209,8 @@ internal fun Category.look(): CategoryLook = when (this) {
     Category.MUSIC -> CategoryLook(Icons.Default.GraphicEq, BrandAmber)
     Category.DOWNLOADS -> CategoryLook(Icons.Default.Download, Teal)
     Category.LIBRARY -> CategoryLook(Icons.Default.Folder, Mint)
+    Category.EXTENSIONS -> CategoryLook(dev.asfakul.yumeiro.ui.icons.HugeIcons.Puzzle, Violet)
+    Category.EXTENSION_MARKET -> CategoryLook(androidx.compose.material.icons.Icons.Default.Storefront, BrandCoral)
     Category.SOURCES -> CategoryLook(Icons.Default.Extension, Violet)
     Category.ADDONS -> CategoryLook(Icons.Default.Widgets, Sky)
     Category.SOURCE_STATUS -> CategoryLook(Icons.Default.MonitorHeart, Mint)
@@ -233,7 +235,7 @@ internal fun Category.look(): CategoryLook = when (this) {
 /** The page's Japanese name, shown as a watermark on its banner. */
 internal fun Category.kana(): String = when (this) {
     Category.APPEARANCE -> "彩"; Category.NAVIGATION -> "道"; Category.PROFILES -> "人"; Category.STATS -> "数"; Category.TELEGRAM -> "電報"; Category.WEBSITES -> "網"; Category.PLAYER -> "映"; Category.VIDEO_QUALITY -> "画"; Category.SUBTITLES -> "字幕"; Category.MUSIC -> "音"
-    Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.SOURCES -> "源"; Category.ADDONS -> "拡張"
+    Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.SOURCES -> "源"; Category.ADDONS -> "拡張"; Category.EXTENSIONS -> "拡張機能"; Category.EXTENSION_MARKET -> "市場"
     Category.SOURCE_STATUS -> "診"; Category.TRACKING -> "記録"; Category.AI -> "知"; Category.YOUTUBE -> "動画"; Category.TOGETHER -> "共"
     Category.NOTIFICATIONS -> "通知"; Category.BACKGROUND -> "電池"; Category.NETWORK -> "接続"; Category.PRIVACY -> "鍵"
     Category.BACKUP -> "控"; Category.UPDATES -> "新"; Category.SETUP -> "始"; Category.GUIDE -> "案内"; Category.CRASHES -> "記録"; Category.ABOUT -> "夢色"

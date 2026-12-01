@@ -539,6 +539,11 @@ fun MTPlayerApp(
     LaunchedEffect(Unit) { dev.asfakul.yumeiro.notify.Inbox.ensureLoaded(context) }
     val inboxUnread by dev.asfakul.yumeiro.notify.Inbox.unread.collectAsStateWithLifecycle()
     val yumixPick by dev.asfakul.yumeiro.ui.screens.online.YumixPick.selected.collectAsStateWithLifecycle()
+    // r31 §3 (C2a): the floating Yumix header (hide on scroll down, back when scrolling stops; Extensions icon).
+    val yumixHeaderHidden by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.hidden.collectAsStateWithLifecycle()
+    val yumixPickable by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.pickable.collectAsStateWithLifecycle()
+    val yumixNarrowed by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.narrowed.collectAsStateWithLifecycle()
+    val yumixOnYumeiro by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.yumeiroSelected.collectAsStateWithLifecycle()
     val appPage by dev.asfakul.yumeiro.ui.screens.extras.AppPages.page.collectAsStateWithLifecycle()
     val isOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsStateWithLifecycle()
     val sourceExtCount = dev.asfakul.yumeiro.online.ExtensionManager.state.collectAsStateWithLifecycle().value.installed.count { it.enabled }
@@ -640,7 +645,8 @@ fun MTPlayerApp(
                         overline = when (tabRoute) {
                             Screen.Home.route -> tr(R.string.yumeiro_4, "夢色 · YUMEIRO")
                             Screen.Music.route -> dev.asfakul.yumeiro.ui.components.Kana.overline("音楽", "LISTEN", kanaOn)
-                            Screen.Videos.route -> dev.asfakul.yumeiro.ui.components.Kana.overline("映像", "WATCH", kanaOn)
+                            // r31 §3: logo + name + greeting on the left.
+                            Screen.Videos.route -> dev.asfakul.yumeiro.ui.components.Kana.overline("映像", greetingForNow(), kanaOn)
                             else -> dev.asfakul.yumeiro.ui.components.Kana.overline(androidx.compose.runtime.remember(topBarTitle) { dev.asfakul.yumeiro.ui.components.Kana.forTitle(topBarTitle) }, null, kanaOn)
                         },
                         // r31 §5: on Yumix the title is the logo and opens Yumeiro Space (the source menu is gone).
@@ -657,6 +663,12 @@ fun MTPlayerApp(
                         suggestions = topBarSuggestions,
                         onSubmit = { q -> dev.asfakul.yumeiro.ui.components.RecentSearches.add(context, "library", q); recentTick++ },
                         onSettingsClick = { navigateSub(Screen.Settings.route) },
+                        // r31 §3: Search, Notifications, Extensions on the right; Settings lives in the bar.
+                        showSettings = tabRoute != Screen.Videos.route,
+                        onExtensionsClick = if (dev.asfakul.yumeiro.ui.screens.online.YumixHeader.showExtensions(
+                                tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE, yumixPickable, yumeiroSelected = yumixOnYumeiro))
+                            ({ dev.asfakul.yumeiro.ui.screens.online.YumixHeader.askPicker() }) else null,
+                        extensionsActive = yumixNarrowed,
                         onInboxClick = { dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX) },
                         unreadCount = inboxUnread,
                         // Videos (Hues / YouTube / device) and Stream have their own search box, so does online Music.
@@ -846,8 +858,11 @@ fun MTPlayerApp(
                 innerPadding.calculateEndPadding(layoutDir), innerPadding.calculateBottomPadding(),
             )
             val density = androidx.compose.ui.platform.LocalDensity.current
+            // r31 §3: Yumix (online, phone) runs under its floating header; the page pads its own first row.
+            val yumixFloats = !tvLayout && isOnline && lastTabRoute.value == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE
             val tabNow = PaddingValues(
-                innerPadding.calculateStartPadding(layoutDir) + (if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvRailWidth else 0.dp), maxOf(tabTopH, innerPadding.calculateTopPadding()),
+                innerPadding.calculateStartPadding(layoutDir) + (if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvRailWidth else 0.dp),
+                if (yumixFloats) innerPadding.calculateTopPadding() else maxOf(tabTopH, innerPadding.calculateTopPadding()),
                 innerPadding.calculateEndPadding(layoutDir), maxOf(tabBottomH, innerPadding.calculateBottomPadding()),
             )
             val tabPad = remember { mutableStateOf(tabNow) }
@@ -1113,6 +1128,7 @@ fun MTPlayerApp(
                                     onOpenTitle = openOnline,
                                     onOpenExtensions = { navigateSub(Screen.Extensions.route) },
                                     onOpenMarket = { navigateSub(Screen.ExtensionMarket.route) },
+                                    topInset = if (yumixFloats) tabTopH else 0.dp,
                                     onOpenRow = { row -> navigateSub(Screen.OnlineRow.route(row.api, row.title, row.pageName.orEmpty(), row.pageData.orEmpty())) },
                                     onOpenHistory = { navigateSub(Screen.OnlineHistory.route) },
                                     onOpenInfo = { navigateSub(Screen.OnlineTitle.route(it.api, it.url)) },
@@ -1277,7 +1293,16 @@ fun MTPlayerApp(
                                 }
                             }
                             val railPad = if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvRailWidth else 0.dp
-                            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabTopH) tabTopH = h } }) { tabTopBar() }
+                            val headerScrim = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background
+                            // r31 §3: the floating Yumix header slides up while the feed scrolls down and comes back when it stops.
+                            val headerAway by androidx.compose.animation.core.animateFloatAsState(
+                                if (yumixFloats && yumixHeaderHidden) 1f else 0f,
+                                androidx.compose.animation.core.tween(if (reducedMotionOn) 0 else if (yumixHeaderHidden) 160 else 220, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),
+                                label = "yumix_header")
+                            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabTopH) tabTopH = h } }
+                                .graphicsLayer { translationY = -headerAway * size.height; alpha = 1f - headerAway }
+                                .then(if (yumixFloats) Modifier.testTag("yumix_header").background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    listOf(headerScrim.copy(alpha = 0.92f), headerScrim.copy(alpha = 0.6f), androidx.compose.ui.graphics.Color.Transparent))) else Modifier)) { tabTopBar() }
                             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabBottomH) tabBottomH = h } }
                                 // B13: while a sub-page slides in, its own dock (same place, same look) takes over.
                                 .graphicsLayer { alpha = if (subBarOn) 0f else 1f }) { tabBottomBar(true) }
@@ -1620,6 +1645,8 @@ fun MTPlayerApp(
                                     "stats" -> Screen.Stats.route
                                     "websites" -> Screen.WebSites.route
                                     "telegram" -> Screen.Telegram.route
+                                    "extensions" -> Screen.Extensions.route
+                                    "market" -> Screen.ExtensionMarket.route
                                     else -> Screen.Privacy.route
                                 })
                             },

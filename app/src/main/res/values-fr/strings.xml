@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Ouvrir Yumeiro Space</string>
     <string name="space_tour_body">Touchez le logo Yumix pour tous les outils : YouTube, TV en direct, Galerie, Audio, Téléchargements et plus. « Ajouter un outil » ajoute, retire et réordonne.</string>
     <string name="space_tour_try">Touchez le logo pour voir, ou Suivant pour continuer</string>
+    <string name="extensions_settings_summary">Activer ou désactiver les extensions Yumix, les configurer et régler les problèmes</string>
+    <string name="market_settings_summary">Trouver et installer des extensions d’anime, de films et de dramas</string>
+    <string name="yumix_ext_tour_body">La pièce de puzzle choisit les extensions affichées par Yumix. Installez et gérez les extensions dans Réglages, sous Sources et comptes.</string>
 </resources>

@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Yumeiro اسپیس کھولیں</string>
     <string name="space_tour_body">ہر ٹول کے لیے Yumix لوگو پر ٹیپ کریں: YouTube، لائیو ٹی وی، گیلری، آڈیو، ڈاؤن لوڈز اور مزید۔ \"ٹول شامل کریں\" سے شامل کریں، ہٹائیں اور ترتیب بدلیں۔</string>
     <string name="space_tour_try">دیکھنے کے لیے لوگو پر ٹیپ کریں، یا جاری رکھنے کے لیے اگلا</string>
+    <string name="extensions_settings_summary">Yumix ایکسٹینشنز آن یا آف کریں، سیٹ اپ کریں اور مسائل ٹھیک کریں</string>
+    <string name="market_settings_summary">اینیمے، فلموں اور ڈراموں کی ایکسٹینشنز تلاش کریں اور انسٹال کریں</string>
+    <string name="yumix_ext_tour_body">پزل آئیکن چنتا ہے کہ Yumix کون سی ایکسٹینشنز دکھائے۔ ایکسٹینشنز ترتیبات میں ذرائع اور اکاؤنٹس کے تحت انسٹال اور منظم کریں۔</string>
 </resources>

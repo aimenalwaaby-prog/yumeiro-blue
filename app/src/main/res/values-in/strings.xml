@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Buka Yumeiro Space</string>
     <string name="space_tour_body">Ketuk logo Yumix untuk semua alat: YouTube, TV Langsung, Galeri, Audio, Unduhan, dan lainnya. \"Tambah alat\" menambah, menghapus, dan mengurutkannya.</string>
     <string name="space_tour_try">Ketuk logo untuk melihat, atau Berikutnya untuk lanjut</string>
+    <string name="extensions_settings_summary">Aktifkan atau nonaktifkan ekstensi Yumix, atur, dan perbaiki masalah</string>
+    <string name="market_settings_summary">Temukan dan pasang ekstensi untuk anime, film, dan drama</string>
+    <string name="yumix_ext_tour_body">Ikon puzzle memilih ekstensi yang ditampilkan Yumix. Pasang dan kelola ekstensi di Setelan, bagian Sumber &amp; akun.</string>
 </resources>

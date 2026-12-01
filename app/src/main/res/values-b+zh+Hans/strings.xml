@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">打开 Yumeiro 空间</string>
     <string name="space_tour_body">点按 Yumix 标志即可使用所有工具：YouTube、直播电视、图库、音频、下载等。“添加工具”可添加、移除和重新排序。</string>
     <string name="space_tour_try">点按标志看看，或点“下一步”继续</string>
+    <string name="extensions_settings_summary">开启或关闭 Yumix 扩展、进行设置并解决问题</string>
+    <string name="market_settings_summary">查找并安装动漫、电影和剧集扩展</string>
+    <string name="yumix_ext_tour_body">拼图图标用于选择 Yumix 显示哪些扩展。在“设置”的“来源和账号”中安装和管理扩展。</string>
 </resources>

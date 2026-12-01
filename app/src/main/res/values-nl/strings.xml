@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Yumeiro Space openen</string>
     <string name="space_tour_body">Tik op het Yumix-logo voor alle tools: YouTube, Live-tv, Galerij, Audio, Downloads en meer. Met \'Tool toevoegen\' voeg je ze toe, verwijder je ze en zet je ze op volgorde.</string>
     <string name="space_tour_try">Tik op het logo om te kijken, of op Volgende om door te gaan</string>
+    <string name="extensions_settings_summary">Yumix-extensies aan- of uitzetten, instellen en problemen oplossen</string>
+    <string name="market_settings_summary">Extensies voor anime, films en drama\'s zoeken en installeren</string>
+    <string name="yumix_ext_tour_body">Met het puzzelstuk kies je welke extensies Yumix toont. Installeer en beheer extensies in Instellingen, onder Bronnen en accounts.</string>
 </resources>

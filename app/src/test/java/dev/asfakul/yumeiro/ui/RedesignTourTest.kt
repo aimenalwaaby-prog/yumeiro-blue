@@ -70,7 +70,9 @@ class RedesignTourTest {
         settle(300)
     }
 
-    private fun tap(tag: String, list: String? = null) {
+    private fun tap(tagIn: String, list: String? = null) {
+        // r31 §3: Yumix has no header Settings action; Settings is in the bar.
+        val tag = if (tagIn == "topbar_settings_action" && !exists(tagIn)) "nav_tab_settings" else tagIn
         // Music and Videos pick their source from the title menu: open it first.
         val menu = Regex("^(music|video)_source_(?!switch|menu)").find(tag)?.groupValues?.get(1)
         if (menu != null && !exists(tag)) { waitFor("${menu}_source_switch"); rule.onNodeWithTag("${menu}_source_switch", true).performClick(); settle(500) }

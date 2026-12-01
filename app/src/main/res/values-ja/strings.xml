@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Yumeiro スペースを開く</string>
     <string name="space_tour_body">Yumix のロゴをタップすると、YouTube、ライブ TV、ギャラリー、オーディオ、ダウンロードなどすべてのツールが開きます。「ツールを追加」で追加・削除・並べ替えができます。</string>
     <string name="space_tour_try">ロゴをタップして見るか、「次へ」で続けます</string>
+    <string name="extensions_settings_summary">Yumix の拡張機能のオン・オフ、設定、問題の解決</string>
+    <string name="market_settings_summary">アニメ、映画、ドラマの拡張機能を探してインストール</string>
+    <string name="yumix_ext_tour_body">パズルのアイコンで Yumix に表示する拡張機能を選べます。拡張機能のインストールと管理は「設定」の「ソースとアカウント」から行います。</string>
 </resources>

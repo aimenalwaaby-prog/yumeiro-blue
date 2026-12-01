@@ -102,7 +102,9 @@ class AppNavigationCrashTest {
 
     @get:Rule val chain: org.junit.rules.RuleChain = org.junit.rules.RuleChain.outerRule(grantRule).around(rule)
 
-    private fun tap(tag: String) {
+    private fun tap(tagIn: String) {
+        // r31 §3: Yumix has no header Settings action; Settings is in the bar.
+        val tag = if (tagIn == "topbar_settings_action" && rule.onAllNodesWithTag(tagIn, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) "nav_tab_settings" else tagIn
         // Music and Videos pick their source from the title menu: open it first.
         val menu = Regex("^(music|video)_source_(?!switch|menu)").find(tag)?.groupValues?.get(1)
         if (menu != null && rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) tap("${menu}_source_switch")

@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Yumeiro स्पेस खोलें</string>
     <string name="space_tour_body">हर टूल के लिए Yumix लोगो पर टैप करें: YouTube, लाइव टीवी, गैलरी, ऑडियो, डाउनलोड और भी बहुत कुछ। \"टूल जोड़ें\" से जोड़ें, हटाएँ और क्रम बदलें।</string>
     <string name="space_tour_try">देखने के लिए लोगो पर टैप करें, या आगे बढ़ने के लिए अगला</string>
+    <string name="extensions_settings_summary">Yumix एक्सटेंशन चालू या बंद करें, सेट अप करें और समस्याएँ ठीक करें</string>
+    <string name="market_settings_summary">एनीमे, फ़िल्मों और ड्रामा के एक्सटेंशन खोजें और इंस्टॉल करें</string>
+    <string name="yumix_ext_tour_body">पज़ल आइकन से चुनें कि Yumix कौन से एक्सटेंशन दिखाए। सेटिंग्स में स्रोत और खाते के अंदर एक्सटेंशन इंस्टॉल और प्रबंधित करें।</string>
 </resources>

@@ -198,6 +198,8 @@ fun OnlineHomeScreen(
     onOpenUpcoming: (() -> Unit)? = null,
     /** B20: opens a For You pick; null = no For You shelves here. */
     onOpenRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -> Unit)? = null,
+    /** r31 §3: height of the floating Yumix header the page runs under (0 = the header sits above the page). */
+    topInset: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     androidx.compose.runtime.SideEffect { dev.asfakul.yumeiro.diagnostics.DrawCounter.hit("yumix") } // FREEZE-4
     val context = LocalContext.current
@@ -406,39 +408,19 @@ fun OnlineHomeScreen(
     val openItem: (OnlineItem) -> Unit = { OnlineRepository.previews[it.key] = it; onOpenTitle(it) }
     val openInfo: (OnlineItem) -> Unit = { OnlineRepository.previews[it.key] = it; onOpenInfo(it) }
 
-    // Round 13 made the extension bar slide away while scrolling down; B2/B3 (Beta chapter): it now
-    // moves with the scroll in the draw/placement phase (HideOnScrollColumn) instead of an
-    // expand/shrink layout animation of the whole page, and the category bar below follows it.
-    val barHide = dev.asfakul.yumeiro.ui.components.rememberHideOnScrollState()
-    dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(modifier.fillMaxSize().testTag("online_home"), state = barHide, enabled = !showFilter, header = {
-        // Search lives in the top bar (one magnifier per tab); this slim strip only says what feeds the
-        // page and keeps the market / extension manager one tap away.
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 2.dp).testTag("online_extension_bar"), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                dev.asfakul.yumeiro.ui.components.Kana.overline("拡張", if (providers.isEmpty()) (if (engine.installed.isEmpty()) tr(R.string.no_extensions_yet, "No extensions yet") else tr(R.string.all_extensions_off, "All extensions off")) else "${providers.size} source${if (providers.size == 1) "" else "s"} on", dev.asfakul.yumeiro.ui.components.kanaEnabled()).orEmpty(),
-                style = dev.asfakul.yumeiro.ui.theme.OverlineStyle, color = TextTertiary, maxLines = 1,
-                modifier = Modifier.weight(1f).clickable(onClickLabel = tr(R.string.manage_extensions, "Manage extensions"), onClick = onOpenExtensions).padding(vertical = 12.dp),
-            )
-            Row(Modifier.tourTarget("yumix_sources")) {
-            IconButton(onClick = onOpenMarket, modifier = Modifier.testTag("online_market")) {
-                Icon(Icons.Default.Storefront, stringResource(R.string.extension_market), tint = TextPrimary)
-            }
-            IconButton(onClick = onOpenExtensions, modifier = Modifier.testTag("online_extensions")) {
-                val errors = engine.installed.count { engine.info(it.key).error != null }
-                BadgedBox(badge = { if (errors > 0) Badge { Text("$errors") } }) {
-                    Icon(Icons.Default.Extension, stringResource(R.string.extensions), tint = TextPrimary)
-                }
-            }
-            // Round 10: one filter button replaces the row of round extension shortcuts. It opens a
-            // sheet listing every extension that's on; a dot shows when the feed is narrowed to one.
-            if (providers.size > 1) IconButton(onClick = { showFilter = true }, modifier = Modifier.testTag("online_filter")) {
-                BadgedBox(badge = { if (selected != null) Badge(containerColor = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent) }) {
-                    Icon(Icons.Default.FilterList, if (selected != null) "Filter: $selected" else tr(R.string.filter_by_extension, "Filter by extension"), tint = if (selected != null) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent else TextPrimary)
-                }
-            }
-            }
-        }
-        }) {
+    // r31 §3 (C2a): the old "拡張 · N sources on" strip is gone. Market and Extensions moved to Settings
+    // (Sources & accounts); the filter is the Extensions icon of the floating Yumix header.
+    LaunchedEffect(providers) { YumixHeader.pickable.value = YumixHeader.thirdParty(providers.map { it.name }) }
+    LaunchedEffect(selected) {
+        YumixHeader.narrowed.value = selected != null
+        YumixHeader.yumeiroSelected.value = selected == dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME
+    }
+    LaunchedEffect(Unit) {
+        val seen = YumixHeader.pickerAsks.value
+        YumixHeader.pickerAsks.collect { if (it != seen) showFilter = true }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { YumixHeader.reset(); YumixHeader.pickable.value = 0; YumixHeader.narrowed.value = false; YumixHeader.yumeiroSelected.value = false } }
+    androidx.compose.foundation.layout.Box(modifier.fillMaxSize().testTag("online_home")) {
         // R15 Phase 5: favourite extensions come first in "Show videos from" (only those that are on).
         // PIN-1 (2.1.0, owner's master list): the extra row of pinned chips on the feed is gone; pins
         // order the filter sheet and the feed, the sheet is the one place to pick an extension.
@@ -473,19 +455,28 @@ fun OnlineHomeScreen(
         // GATE-1-VIDEOS-LOWRAM: the strip above shows in the page's first frame, the feed one frame later
         // (api33-lowram composed both in one 790 ms message, run 44939433464).
         val feedNextFrame = remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.TAB_NEXT_FRAME) }
+        val pullState = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
         dev.asfakul.yumeiro.ui.components.NextFramePage(feedNextFrame) {
         when {
-            !engine.ready && providers.isEmpty() -> LazyColumn(Modifier.fillMaxSize()) { items(3) { PosterGridSkeleton(); Spacer(Modifier.height(12.dp)) } }
-            engine.installed.isEmpty() && providers.isEmpty() -> GetStarted(onOpenMarket = onOpenMarket, onAddManually = onOpenExtensions)
-            providers.isEmpty() -> StateMessage(
+            !engine.ready && providers.isEmpty() -> LazyColumn(Modifier.fillMaxSize().padding(top = topInset)) { items(3) { PosterGridSkeleton(); Spacer(Modifier.height(12.dp)) } }
+            engine.installed.isEmpty() && providers.isEmpty() -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset)) { GetStarted(onOpenMarket = onOpenMarket, onAddManually = onOpenExtensions) }
+            providers.isEmpty() -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset)) { StateMessage(
                 icon = Icons.Default.Extension,
                 title = tr(R.string.all_extensions_are_turned_off, "All extensions are turned off"),
                 message = tr(R.string.turn_an_extension_on_to_see, "Turn an extension on to see its videos here."),
                 primary = tr(R.string.manage_extensions, "Manage extensions") to onOpenExtensions,
                 secondary = tr(R.string.open_market, "Open market") to onOpenMarket,
                 testTag = "online_empty",
-            )
+            ) }
             else -> PullToRefreshBox(
+                state = pullState,
+                // r31 §3: the spinner comes down below the floating header, not behind its icons.
+                indicator = {
+                    androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
+                        state = pullState, isRefreshing = refreshing,
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset),
+                    )
+                },
                 isRefreshing = refreshing,
                 onRefresh = { scope.launch {
                     refreshing = true
@@ -530,6 +521,7 @@ fun OnlineHomeScreen(
                 androidx.activity.compose.BackHandler(enabled = selected != openedOn && (openedOn == null || openedOn in providerNames)) { selected = openedOn }
                 dev.asfakul.yumeiro.ui.components.TabSwap(selected, { n -> if (n == null) -1 else channelNames.indexOf(n) }, Modifier.fillMaxSize(), label = "yumix_channel") { sel ->
                 val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("online_home:" + (sel ?: ""))
+                if (topInset > 0.dp && sel == null) YumixHeaderFollows(listState)
                 if (sel == null) {
                     // DEDUP-1 (owner list 14): one card per title across extensions on "All"; an extension's own page is unfiltered.
                     // PERF-A1: de-duplication (4 regex passes per new card) and its evidence log ran in composition, on the
@@ -643,6 +635,8 @@ fun OnlineHomeScreen(
                     // B2: the category bar stays at the top and slides away on scroll down, back on scroll up
                     // (it used to be the list's first row, gone for good once scrolled past).
                     dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(showKey = cat, header = {
+                        // r31 §3: room for the floating header; it scrolls away with the category bar.
+                        if (topInset > 0.dp) Spacer(Modifier.height(topInset))
                         if (cats.isNotEmpty()) CategoryBar(cats, cat, onPick = { cat = it })
                     }) {
                     LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
@@ -764,6 +758,7 @@ fun OnlineHomeScreen(
                                 ?.let { dev.asfakul.yumeiro.online.OtherCopy.pick(mine, engine.installed, it) }
                         }
                     }
+                    androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset)) {
                     HuePage(
                         name = name, api = api,
                         rows = (h as? ProviderHome.Ready)?.rows,
@@ -802,6 +797,7 @@ fun OnlineHomeScreen(
                             }
                         },
                     )
+                    }
                 }
                 }
             }
@@ -907,4 +903,25 @@ internal fun UpcomingEntryCard(onClick: () -> Unit) {
 /** GROUP G2: the extension picked in "Show videos from" (null = all), read by the top bar. */
 object YumixPick {
     val selected = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+}
+
+/**
+ * r31 §3 (C2a): drives [YumixHeader.hidden] from the feed list: hidden while it scrolls down, back as
+ * soon as scrolling stops, always shown at the top. Reads scroll state in a snapshotFlow, so the
+ * page itself never recomposes for it.
+ */
+@Composable
+private fun YumixHeaderFollows(listState: androidx.compose.foundation.lazy.LazyListState) {
+    LaunchedEffect(listState) {
+        var last = listState.firstVisibleItemIndex.toLong() shl 32 or listState.firstVisibleItemScrollOffset.toLong()
+        androidx.compose.runtime.snapshotFlow {
+            Triple(listState.isScrollInProgress, listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+        }.collect { (scrolling, index, offset) ->
+            val pos = index.toLong() shl 32 or offset.toLong()
+            val next = YumixHeader.nextHidden(scrolling, movedDown = pos > last, atTop = index == 0 && offset == 0, wasHidden = YumixHeader.hidden.value)
+            last = pos
+            if (next != YumixHeader.hidden.value) YumixHeader.hidden.value = next
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(listState) { onDispose { YumixHeader.reset() } }
 }

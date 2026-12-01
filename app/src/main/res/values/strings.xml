@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Open Yumeiro Space</string>
     <string name="space_tour_body">Tap the Yumix logo for every tool: YouTube, Live TV, Gallery, Audio, Downloads and more. Add tool adds, removes and reorders them.</string>
     <string name="space_tour_try">Tap the logo to look, or Next to carry on</string>
+    <string name="extensions_settings_summary">Turn Yumix extensions on or off, set them up and fix problems</string>
+    <string name="market_settings_summary">Find and install extensions for anime, movies and dramas</string>
+    <string name="yumix_ext_tour_body">The puzzle piece picks which extensions Yumix shows. Install and manage extensions in Settings, under Sources &amp; accounts.</string>
 </resources>

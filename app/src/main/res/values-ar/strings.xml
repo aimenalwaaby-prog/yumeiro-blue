@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">فتح مساحة Yumeiro</string>
     <string name="space_tour_body">اضغط على شعار Yumix لكل الأدوات: YouTube والتلفزيون المباشر والمعرض والصوت والتنزيلات وغيرها. «إضافة أداة» تضيفها وتزيلها وترتّبها.</string>
     <string name="space_tour_try">اضغط على الشعار لتلقي نظرة، أو «التالي» للمتابعة</string>
+    <string name="extensions_settings_summary">شغّل إضافات Yumix أو أوقفها، واضبطها وأصلح مشاكلها</string>
+    <string name="market_settings_summary">ابحث عن إضافات للأنمي والأفلام والدراما وثبّتها</string>
+    <string name="yumix_ext_tour_body">قطعة الأحجية تختار الإضافات التي يعرضها Yumix. ثبّت الإضافات وأدرها من الإعدادات، ضمن المصادر والحسابات.</string>
 </resources>

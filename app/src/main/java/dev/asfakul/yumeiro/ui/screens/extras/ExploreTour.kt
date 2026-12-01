@@ -141,7 +141,7 @@ object ExploreTour {
             tr(R.string.space_tour_body, "Tap the Yumix logo for every tool: YouTube, Live TV, Gallery, Audio, Downloads and more. Add tool adds, removes and reorders them."), TourPlace.VIDEOS_YUMIX,
             menuStop = true, tryIt = tr(R.string.space_tour_try, "Tap the logo to look, or Next to carry on")),
         TourStop("yumix", "yumix_sources", tr(R.string.extensions_and_sources, "Extensions and sources"),
-            tr(R.string.the_shop_opens_the_extension_market, "The shop opens the Extension Market — anime, movies, Asian and short dramas. The puzzle piece manages the ones you've installed. Yumix then mixes what they offer."), TourPlace.VIDEOS_YUMIX),
+            tr(R.string.yumix_ext_tour_body, "The puzzle piece picks which extensions Yumix shows. Install and manage extensions in Settings, under Sources & accounts."), TourPlace.VIDEOS_YUMIX),
         TourStop("tab_library", "nav_tab_library", tr(R.string.library, "Library"),
             tr(R.string.playlists_favourites_history_downloads_and_your, "Playlists, favourites, history, downloads and your manga shelf."), TourPlace.VIDEOS_YUMIX,
             advanceOnRoute = "library", tryIt = tr(R.string.your_turn_tap_the_library_icon, "Your turn: tap the library icon")),

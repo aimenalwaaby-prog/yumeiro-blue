@@ -141,6 +141,12 @@ fun MTTopBar(
     onSearchOnline: ((String) -> Unit)? = null,
     /** B21: opens the assistant for this tab's category; null = no button (not set up). */
     onAssistantClick: (() -> Unit)? = null,
+    /** r31 §3: the Yumix header's Extensions icon (opens "Show videos from"); null = hidden (see YumixHeader.showExtensions). */
+    onExtensionsClick: (() -> Unit)? = null,
+    /** The feed is narrowed to one extension: the Extensions icon is lit. */
+    extensionsActive: Boolean = false,
+    /** r31 §3: Yumix has no Settings action (Settings is in the bar). */
+    showSettings: Boolean = true,
 ) {
     var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
     // The text last committed; suggestions hide until the user types something new.
@@ -320,8 +326,15 @@ fun MTTopBar(
                         badgeTag = "topbar_inbox_badge",
                         modifier = Modifier.testTag("topbar_inbox_action")
                     )
+                    if (onExtensionsClick != null) TopAction(
+                        icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Puzzle,
+                        contentDescription = tr(R.string.filter_by_extension, "Filter by extension"),
+                        onClick = onExtensionsClick,
+                        active = extensionsActive,
+                        modifier = Modifier.tourTarget("yumix_sources").testTag("online_filter")
+                    )
                     // On TV the rail already has Settings at the bottom; one entry is enough.
-                    if (!showBackButton && !dev.asfakul.yumeiro.ui.tv.LocalTvMode.current) {
+                    if (showSettings && !showBackButton && !dev.asfakul.yumeiro.ui.tv.LocalTvMode.current) {
                         TopAction(
                             icon = Icons.Outlined.Settings,
                             contentDescription = tr(R.string.open_settings_2, "Open Settings"),

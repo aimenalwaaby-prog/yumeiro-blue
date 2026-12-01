@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Yumeiro Space’i aç</string>
     <string name="space_tour_body">Tüm araçlar için Yumix logosuna dokunun: YouTube, Canlı TV, Galeri, Ses, İndirilenler ve daha fazlası. \"Araç ekle\" ekler, kaldırır ve sıralar.</string>
     <string name="space_tour_try">Bakmak için logoya, devam etmek için İleri’ye dokunun</string>
+    <string name="extensions_settings_summary">Yumix uzantılarını açın veya kapatın, kurun ve sorunları giderin</string>
+    <string name="market_settings_summary">Anime, film ve dizi uzantılarını bulun ve yükleyin</string>
+    <string name="yumix_ext_tour_body">Yapboz simgesi Yumix\'in hangi uzantıları göstereceğini seçer. Uzantıları Ayarlar\'da, Kaynaklar ve hesaplar altında yükleyip yönetin.</string>
 </resources>

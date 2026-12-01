@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Mở Yumeiro Space</string>
     <string name="space_tour_body">Chạm vào logo Yumix để dùng mọi công cụ: YouTube, TV trực tiếp, Thư viện ảnh, Âm thanh, Tải xuống và hơn thế. \"Thêm công cụ\" để thêm, gỡ và sắp xếp lại.</string>
     <string name="space_tour_try">Chạm vào logo để xem, hoặc Tiếp để tiếp tục</string>
+    <string name="extensions_settings_summary">Bật hoặc tắt tiện ích Yumix, thiết lập và khắc phục sự cố</string>
+    <string name="market_settings_summary">Tìm và cài đặt tiện ích cho anime, phim và phim truyền hình</string>
+    <string name="yumix_ext_tour_body">Biểu tượng mảnh ghép chọn tiện ích mà Yumix hiển thị. Cài đặt và quản lý tiện ích trong Cài đặt, mục Nguồn và tài khoản.</string>
 </resources>

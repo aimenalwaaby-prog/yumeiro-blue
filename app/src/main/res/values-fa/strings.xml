@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">باز کردن فضای Yumeiro</string>
     <string name="space_tour_body">برای همهٔ ابزارها روی نشان Yumix بزنید: YouTube، تلویزیون زنده، گالری، صدا، دانلودها و بیشتر. «افزودن ابزار» آن‌ها را اضافه، حذف و مرتب می‌کند.</string>
     <string name="space_tour_try">برای دیدن روی نشان بزنید، یا «بعدی» برای ادامه</string>
+    <string name="extensions_settings_summary">افزونه‌های Yumix را روشن یا خاموش کنید، تنظیم کنید و مشکلاتشان را رفع کنید</string>
+    <string name="market_settings_summary">افزونه‌های انیمه، فیلم و سریال را پیدا و نصب کنید</string>
+    <string name="yumix_ext_tour_body">تکهٔ پازل انتخاب می‌کند Yumix کدام افزونه‌ها را نشان دهد. افزونه‌ها را در تنظیمات، بخش منابع و حساب‌ها نصب و مدیریت کنید.</string>
 </resources>

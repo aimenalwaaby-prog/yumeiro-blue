@@ -87,6 +87,11 @@ object SettingsCatalog {
             listOf("scan", "rescan", "media", "files", "folder", "local"),
             settings = listOf(tr(R.string.rescan_this_device, "Rescan this device"))),
 
+        // r31 §3 (C2a): the Extensions and Market buttons moved here from the Yumix page.
+        EXTENSIONS(Group.SOURCES, tr(R.string.extensions, "Extensions"), tr(R.string.extensions_settings_summary, "Turn Yumix extensions on or off, set them up and fix problems"),
+            listOf("extension", "puzzle", "yumix", "manage extensions", "installed"), route = "extensions"),
+        EXTENSION_MARKET(Group.SOURCES, tr(R.string.extension_market, "Extension market"), tr(R.string.market_settings_summary, "Find and install extensions for anime, movies and dramas"),
+            listOf("market", "store", "shop", "install", "browse extensions", "storefront"), route = "market"),
         SOURCES(Group.SOURCES, tr(R.string.as_sources, "Sources"), tr(R.string.settings_sources_summary_all, "Aniyomi, Mihon, Stremio, script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari, Sora) and home servers"),
             listOf("extensions", "repo", "repository", "addon", "jellyfin", "plex", "emby", "dlna", "smb", "webdav", "mangayomi",
                 "script repos", "javascript", "cloudstream", "providers"), route = "sources"),

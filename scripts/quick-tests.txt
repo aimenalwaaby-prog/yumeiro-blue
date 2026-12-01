@@ -34,3 +34,11 @@ dev.asfakul.yumeiro.ui.AppNavigationCrashTest.videoOpensPortraitAndFullscreenGoe
 dev.asfakul.yumeiro.ui.AppNavigationCrashTest.nextAndPreviousVideoButtonsMoveThroughTheList
 dev.asfakul.yumeiro.ui.ExtensionNavTest
 dev.asfakul.yumeiro.ui.RedesignTourTest
+# Group C2a (§3 floating Yumix header, Extensions + Market in Settings)
+dev.asfakul.yumeiro.ui.settings.SettingsCatalogTest
+dev.asfakul.yumeiro.ui.settings.SettingsDiscoverabilityTest
+dev.asfakul.yumeiro.r17.SettingsSearchCoverageTest
+dev.asfakul.yumeiro.r28.R28SettingsSearchTest
+dev.asfakul.yumeiro.ui.OnlinePagesTest
+dev.asfakul.yumeiro.ui.screens.online.YumixFilterRedesignTest
+dev.asfakul.yumeiro.ui.screens.online.GroupGTest

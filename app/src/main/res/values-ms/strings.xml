@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Buka Yumeiro Space</string>
     <string name="space_tour_body">Ketik logo Yumix untuk setiap alat: YouTube, TV Langsung, Galeri, Audio, Muat turun dan banyak lagi. \"Tambah alat\" menambah, membuang dan menyusunnya.</string>
     <string name="space_tour_try">Ketik logo untuk melihat, atau Seterusnya untuk teruskan</string>
+    <string name="extensions_settings_summary">Hidupkan atau matikan sambungan Yumix, sediakan dan baiki masalah</string>
+    <string name="market_settings_summary">Cari dan pasang sambungan untuk anime, filem dan drama</string>
+    <string name="yumix_ext_tour_body">Ikon puzzle memilih sambungan yang dipaparkan oleh Yumix. Pasang dan urus sambungan dalam Tetapan, di bawah Sumber &amp; akaun.</string>
 </resources>

@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">เปิด Yumeiro Space</string>
     <string name="space_tour_body">แตะโลโก้ Yumix เพื่อใช้ทุกเครื่องมือ: YouTube, ทีวีสด, แกลเลอรี, เสียง, ดาวน์โหลด และอื่น ๆ \"เพิ่มเครื่องมือ\" ใช้เพิ่ม ลบ และจัดลำดับ</string>
     <string name="space_tour_try">แตะโลโก้เพื่อดู หรือแตะถัดไปเพื่อไปต่อ</string>
+    <string name="extensions_settings_summary">เปิดหรือปิดส่วนขยายของ Yumix ตั้งค่า และแก้ปัญหา</string>
+    <string name="market_settings_summary">ค้นหาและติดตั้งส่วนขยายสำหรับอนิเมะ ภาพยนตร์ และซีรีส์</string>
+    <string name="yumix_ext_tour_body">ไอคอนจิ๊กซอว์ใช้เลือกส่วนขยายที่ Yumix แสดง ติดตั้งและจัดการส่วนขยายได้ในการตั้งค่า หัวข้อแหล่งที่มาและบัญชี</string>
 </resources>

@@ -4797,4 +4797,7 @@
     <string name="open_yumeiro_space">Открыть Yumeiro Space</string>
     <string name="space_tour_body">Нажмите на логотип Yumix, чтобы открыть любой инструмент: YouTube, ТВ в эфире, Галерею, Аудио, Загрузки и другие. «Добавить инструмент» добавляет, удаляет и меняет порядок.</string>
     <string name="space_tour_try">Нажмите на логотип, чтобы посмотреть, или «Далее», чтобы продолжить</string>
+    <string name="extensions_settings_summary">Включайте и отключайте расширения Yumix, настраивайте их и устраняйте проблемы</string>
+    <string name="market_settings_summary">Находите и устанавливайте расширения с аниме, фильмами и дорамами</string>
+    <string name="yumix_ext_tour_body">Значок пазла выбирает, какие расширения показывает Yumix. Устанавливайте расширения и управляйте ими в Настройках, в разделе «Источники и аккаунты».</string>
 </resources>

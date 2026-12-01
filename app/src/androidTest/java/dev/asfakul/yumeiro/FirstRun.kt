@@ -302,6 +302,8 @@ object FirstRun {
         (tag.startsWith("nav_tab_") || tag.startsWith("nav_shortcut_")) && !has(rule, tag) && has(rule, "tv_nav_rail") -> "tv_$tag"
         // On TV the top bar has no Settings button; Settings is at the bottom of the rail (MTTopBar.kt).
         tag == "topbar_settings_action" && !has(rule, tag) && has(rule, "tv_nav_rail") -> "tv_nav_settings"
+        // r31 §3: the Yumix header has no Settings action; Settings is in the bar.
+        tag == "topbar_settings_action" && !has(rule, tag) && has(rule, "nav_tab_settings") -> "nav_tab_settings"
         else -> tag
     }
 
