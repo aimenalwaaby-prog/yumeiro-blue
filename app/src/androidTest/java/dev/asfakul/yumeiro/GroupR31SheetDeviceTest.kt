@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro
 
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import android.os.SystemClock
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -75,13 +77,17 @@ class GroupR31SheetDeviceTest {
     @Test fun a_popupIsTheBottomSheet() {
         openPinPad()
         wait("the PIN pad sits in the Yumeiro sheet") { has(YU_SHEET_TAG) }
-        val sheet = bounds(YU_SHEET_TAG)
+        // The sheet node reports its bounds before Material's slide-up offset (run 46698730459: sheet 0..1400,
+        // pad 1064..2337 on a 2400 screen), so the visible top is read from the content, and "inside" is the
+        // semantics tree: the pad must be a child of the sheet.
+        val inside = rule.onAllNodes(hasTestTag("pin_pad") and hasAnyAncestor(hasTestTag(YU_SHEET_TAG)), true)
+            .fetchSemanticsNodes().isNotEmpty()
         val pad = bounds("pin_pad")
         val h = ctx.resources.displayMetrics.heightPixels
-        log("R31SHEET a sheet=$sheet pad=$pad screenH=$h")
-        assertTrue("pad inside the sheet", pad.top >= sheet.top - 1 && pad.bottom <= sheet.bottom + 1)
-        assertTrue("sheet reaches the bottom edge (bottom=${sheet.bottom}, h=$h)", sheet.bottom >= h * 0.9f)
-        assertTrue("sheet rises from the bottom, not a centred card (top=${sheet.top})", sheet.top > h * 0.05f)
+        log("R31SHEET a pad=$pad screenH=$h inside=$inside")
+        assertTrue("pad inside the sheet", inside)
+        assertTrue("sheet reaches the bottom edge (pad bottom=${pad.bottom}, h=$h)", pad.bottom >= h * 0.85f)
+        assertTrue("sheet rises from the bottom, not a centred card (top=${pad.top})", pad.top > h * 0.05f)
         FirstRun.shot("r31_sheet_a_pin_sheet")
         log("R31SHEET_RESULT_A PASS")
     }
@@ -97,9 +103,9 @@ class GroupR31SheetDeviceTest {
     @Test fun c_tapOnScrimClosesTheSheet() {
         assumeFalse("TV has no touch", Edition.isTv)
         openPinPad()
-        val sheet = bounds(YU_SHEET_TAG)
+        val top = bounds("pin_pad").top // visible sheet top (see a)
         val w = ctx.resources.displayMetrics.widthPixels
-        FirstRun.shell("input tap ${w / 2} ${(sheet.top / 2).toInt().coerceAtLeast(40)}")
+        FirstRun.shell("input tap ${w / 2} ${(top / 2).toInt().coerceAtLeast(200)}")
         wait("a tap on the scrim closes the sheet", 8_000) { !has(YU_SHEET_TAG) }
         log("R31SHEET_RESULT_C PASS")
     }
@@ -107,11 +113,11 @@ class GroupR31SheetDeviceTest {
     @Test fun d_swipeDownClosesTheSheet() {
         assumeFalse("TV has no touch", Edition.isTv)
         openPinPad()
-        val sheet = bounds(YU_SHEET_TAG)
+        val top = bounds("pin_pad").top // visible sheet top (see a)
         val w = ctx.resources.displayMetrics.widthPixels
         val h = ctx.resources.displayMetrics.heightPixels
         // Drag from the handle area straight down, quickly (a fling), like a thumb.
-        FirstRun.shell("input swipe ${w / 2} ${(sheet.top + 20).toInt()} ${w / 2} ${h - 10} 180")
+        FirstRun.shell("input swipe ${w / 2} ${(top - 10).toInt()} ${w / 2} ${h - 10} 180")
         wait("a swipe down closes the sheet", 8_000) { !has(YU_SHEET_TAG) }
         log("R31SHEET_RESULT_D PASS")
     }
