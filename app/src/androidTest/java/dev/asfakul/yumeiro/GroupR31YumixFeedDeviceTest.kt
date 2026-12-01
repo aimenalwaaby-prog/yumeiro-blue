@@ -65,6 +65,8 @@ class GroupR31YumixFeedDeviceTest {
             FirstRun.shot("r31_feed_a_ask")
             FirstRun.clickTag(rule, "yumix_needs_yumeiro_primary")
             wait("the feed after Turn on", 120_000) { !has("yumix_needs_yumeiro") && has("online_hero") }
+            settle(1_500)
+            assertFalse("the ask is gone", has("yumix_needs_yumeiro"))
             FirstRun.shot("r31_feed_a_back")
         } finally {
             dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, true)
