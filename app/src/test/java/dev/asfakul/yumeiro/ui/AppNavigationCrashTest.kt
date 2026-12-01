@@ -300,6 +300,7 @@ class AppNavigationCrashTest {
     @Test fun spaceToolsThenYumixDoNotCrash() {
         // r31 §3/§5: the old Home quick cards are gone; the same tools open from Yumeiro Space (the Yumix logo)
         // and Yumix is the first tab. Back from each tool returns to Yumix without a crash.
+        dev.asfakul.yumeiro.network.Connectivity.overrideForTests(true) // Robolectric has no network; Yumix needs one.
         awaitHome()
         repeat(2) {
             for (tool in listOf("youtube", "ytmusic", "downloads", "device_videos")) {
@@ -318,6 +319,7 @@ class AppNavigationCrashTest {
     @Test fun offlineYumixShowsTheGallery() {
         // r31 §6: offline, Yumix shows the Gallery (the phone's own videos) instead of the online feed, and the
         // feed comes back with the connection.
+        dev.asfakul.yumeiro.network.Connectivity.overrideForTests(true) // Robolectric has no network; Yumix needs one.
         awaitHome()
         waitFor("online_home")
         try {
@@ -336,6 +338,7 @@ class AppNavigationCrashTest {
 
     @Test fun barMovesBetweenTabsAndBackReturnsToYumix() {
         // r31 §4: tabs change from the bar only (no swipe paging); back on another tab returns to Yumix.
+        dev.asfakul.yumeiro.network.Connectivity.overrideForTests(true) // Robolectric has no network; Yumix needs one.
         awaitHome()
         tap("nav_tab_music")
         rule.mainClock.advanceTimeBy(1_000)
