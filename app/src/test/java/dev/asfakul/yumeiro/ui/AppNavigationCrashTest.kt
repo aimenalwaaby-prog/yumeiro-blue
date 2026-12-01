@@ -278,8 +278,8 @@ class AppNavigationCrashTest {
         tap("playlist_${p.id}")
         settle { exists("playlist_detail_screen") && exists("playlist_channels") }
         org.junit.Assert.assertFalse("channels are not shown on the Stream tab", exists("stream_screen") || exists("playlists_page"))
-        // B13 (f2ae86f6): the bar stays on sub-pages, so the person can jump to another tab from here.
-        org.junit.Assert.assertTrue("bottom bar stays on the sub page (B13)", exists("nav_tab_yumix"))
+        // r31 §4 replaces B13: the bar shows on main destinations only, not on a sub page like this one.
+        org.junit.Assert.assertFalse("bottom bar hidden on the sub page (r31 §4)", exists("nav_tab_yumix"))
         snap("playlist_detail")
         back()
         settle { exists("playlists_page") && !exists("playlist_detail_screen") }
@@ -468,6 +468,8 @@ class AppNavigationCrashTest {
         snap("video_next")
         // Previous via the remote / headset transport key (works whatever is on screen).
         rule.onNodeWithTag("video_player_root", true).requestFocus()
+        // Sheets slide away (r31 §2): wait until only the app window is left before sending the key.
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().size == 1 }
         rule.onRoot().performKeyInput { pressKey(androidx.compose.ui.input.key.Key.MediaPrevious) }
         rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
         waitFor("video_player_root")
