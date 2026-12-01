@@ -106,6 +106,11 @@ class AppNavigationCrashTest {
         // Music and Videos pick their source from the title menu: open it first.
         val menu = Regex("^(music|video)_source_(?!switch|menu)").find(tag)?.groupValues?.get(1)
         if (menu != null && rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) tap("${menu}_source_switch")
+        // r31 §5: Yumix, YouTube, Gallery, Live TV and the other tools open from Yumeiro Space (the Yumix logo).
+        if (tag.startsWith("space_tile_") && rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) {
+            if (rule.onAllNodesWithTag("yumix_logo", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) tap("nav_tab_yumix")
+            tap("yumix_logo")
+        }
         if (tag.startsWith("quick_card_")) {
             // The bento grid lives in a LazyColumn; bring the tile into view on small test screens.
             rule.waitUntil(5_000) { rule.onAllNodesWithTag("home_list", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
@@ -180,7 +185,7 @@ class AppNavigationCrashTest {
         tap("lib_sc_videos"); waitFor("video_library"); snap("dark_library_videos"); back()
         waitFor("lib_sc_reading"); tap("lib_sc_reading"); waitFor("reading_library"); snap("dark_library_reading"); back()
         waitFor("library_shortcuts")
-        tap("nav_tab_yumix"); tap("quick_card_downloads"); snap("dark_downloads"); back()
+        tap("space_tile_downloads"); snap("dark_downloads"); back()
         tap("nav_tab_music"); tap("music_tab_0")
         tap(firstTagWithPrefix("track_item_")); waitFor("now_playing_screen_root")
         // The fake test files can't be decoded; capture the error tip, then dismiss it for clean shots.
@@ -429,7 +434,7 @@ class AppNavigationCrashTest {
 
     @Test fun nextAndPreviousVideoButtonsMoveThroughTheList() {
         awaitHome()
-        tap("nav_tab_yumix")
+        tap("space_tile_device_videos") // r31 §5: the phone's videos are the Gallery tool
         tabsIfPresent("video_tab", 1)
         tap(firstTagWithPrefix("video_item_"))
         if (exists("dialog_play_video_btn")) tap("dialog_play_video_btn")

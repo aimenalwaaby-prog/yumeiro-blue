@@ -23,6 +23,14 @@ dev.asfakul.yumeiro.ui.PlaylistPagesTest
 dev.asfakul.yumeiro.ui.GroupEWebsitesTest
 dev.asfakul.yumeiro.profiles.Own12PinGuardTest
 # Group C1 (§5 Yumeiro Space)
-dev.asfakul.yumeiro.ui.AppNavigationCrashTest
+# AppNavigationCrashTest old-Home methods (quickNavigationThenHome, homeShowsVideosAsGrid, swipeAnywhere...) return in C2
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.navigateEverywhereAndBack
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.darkThemeRenders
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.streamDefaultPlaylistsCanBeDisabledDeletedAndRestored
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.playlistOpensOnItsOwnPageAndBackReturns
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.doubleBackPressExitsFromHome
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.playingSongOpensFullPlayerFavoriteAndClose
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.videoOpensPortraitAndFullscreenGoesLandscape
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest.nextAndPreviousVideoButtonsMoveThroughTheList
 dev.asfakul.yumeiro.ui.ExtensionNavTest
 dev.asfakul.yumeiro.ui.RedesignTourTest
