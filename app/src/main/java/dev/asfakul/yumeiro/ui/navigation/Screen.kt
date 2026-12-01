@@ -133,33 +133,31 @@ data class BottomNavItem(
     val testTag: String
 )
 
+/**
+ * r31 §4: the pager tabs, in bar order. With Reading and Settings (fixed links, see
+ * [NavPrefs.FIXED]) they make the fixed five. The first is the Yumix slot: it holds the Yumix
+ * feed and, when opened from Space, YouTube, Gallery or Live TV in the same place.
+ */
 val bottomNavItems = listOf(
     BottomNavItem(
-        route = Screen.Home.route,
-        label = tr(R.string.home, "Home"),
-        selectedIcon = NavIcons.HomeFilled,
-        unselectedIcon = NavIcons.HomeOutline,
-        testTag = "nav_tab_home"
+        route = Screen.Videos.route,
+        label = tr(R.string.yumix, "Yumix"),
+        selectedIcon = dev.asfakul.yumeiro.ui.components.YumixLogo.Filled,
+        unselectedIcon = dev.asfakul.yumeiro.ui.components.YumixLogo.Icon,
+        testTag = "nav_tab_yumix"
     ),
     BottomNavItem(
         route = Screen.Music.route,
         label = tr(R.string.music, "Music"),
-        selectedIcon = NavIcons.MusicFilled,
-        unselectedIcon = NavIcons.MusicOutline,
+        selectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.MusicNote03Duo,
+        unselectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.MusicNote03,
         testTag = "nav_tab_music"
-    ),
-    BottomNavItem(
-        route = Screen.Videos.route,
-        label = tr(R.string.videos, "Videos"),
-        selectedIcon = NavIcons.VideosFilled,
-        unselectedIcon = NavIcons.VideosOutline,
-        testTag = "nav_tab_videos"
     ),
     BottomNavItem(
         route = Screen.Library.route,
         label = tr(R.string.library, "Library"),
-        selectedIcon = NavIcons.LibraryFilled,
-        unselectedIcon = NavIcons.LibraryOutline,
+        selectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.LibraryDuo,
+        unselectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Library,
         testTag = "nav_tab_library"
     )
 )

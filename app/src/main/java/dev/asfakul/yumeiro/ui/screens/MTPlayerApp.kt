@@ -188,7 +188,9 @@ fun MTPlayerApp(
         tabPager.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) tabDrags.intValue++ }
     }
     val navigateTop: (String) -> Unit = remember(navController, tabPager, tabFade, tabShift, tabJumpHold) {
-        { route ->
+        { asked ->
+            // r31 §3: Home is now Yumix, the first page (old "home" requests land there).
+            val route = if (asked == Screen.Home.route) Screen.Videos.route else asked
             // r28 item 9: coming back to Home from a page, Home itself slides in; the pager is set to the tab while it
             // is still off screen instead of also sliding / fading (two motions at once read as a stutter).
             val fromPage = navController.currentDestination?.route != Screen.Home.route
@@ -546,7 +548,7 @@ fun MTPlayerApp(
     val topBarTitle = when (currentRoute) {
         Screen.Home.route -> tr(R.string.app_name, "Yumeiro")
         Screen.Music.route -> tr(R.string.music, "Music")
-        Screen.Videos.route -> tr(R.string.videos, "Videos")
+        Screen.Videos.route -> tr(R.string.yumix, "Yumix")
         Screen.Library.route -> tr(R.string.library, "Library")
         Screen.Stream.route -> tr(R.string.stream, "Stream")
         Screen.Settings.route -> tr(R.string.settings, "Settings")
@@ -608,6 +610,13 @@ fun MTPlayerApp(
     val keptIntent = dev.asfakul.yumeiro.ui.navigation.NavActive.keepIntent(barIntent, navState, onTab = !isSubpage)
     if (keptIntent != barIntent) androidx.compose.runtime.SideEffect { barIntent = keptIntent }
     val barActive = dev.asfakul.yumeiro.ui.navigation.NavActive.active(navState, keptIntent, tabRoute, barItems.map { it.route }) ?: ""
+    // r31 §4: the Yumix slot shows YouTube / Gallery / Live TV while one of them is open in it.
+    val slotSource = dev.asfakul.yumeiro.ui.navigation.NavActive.slotSource(videoSource.tag, barItems.map { it.route })
+    val barItemsShown = remember(barItems, slotSource) {
+        barItems.map { if (it.route == Screen.Videos.route) dev.asfakul.yumeiro.ui.navigation.yumixSlotItem(it, slotSource) else it }
+    }
+    // r31 §4: the bar shows on main destinations only (tabs, Reading, Settings, pinned links).
+    val onMainDestination = dev.asfakul.yumeiro.ui.navigation.NavActive.isMainDestination(navState, barItems.map { it.route })
     var tabTopH by remember { mutableStateOf(0.dp) }
     var tabBottomH by remember { mutableStateOf(0.dp) }
     val tabTopBar: @Composable () -> Unit = {
@@ -618,7 +627,7 @@ fun MTPlayerApp(
                         title = when (tabRoute) {
                             Screen.Home.route -> greetingForNow()
                             Screen.Music.route -> tr(R.string.music, "Music")
-                            Screen.Videos.route -> tr(R.string.videos, "Videos")
+                            Screen.Videos.route -> tr(R.string.yumix, "Yumix")
                             else -> topBarTitle
                         },
                         sourceLabel = when (tabRoute) {
@@ -766,7 +775,7 @@ fun MTPlayerApp(
             }
         }
     }
-    val tabBottomBar: @Composable () -> Unit = {
+    val tabBottomBar: @Composable (Boolean) -> Unit = { showNav ->
                 run {
                     // One floating dock: the mini player joins the nav bar while music is playing.
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
@@ -774,7 +783,7 @@ fun MTPlayerApp(
                         // ArchiveTune-style dock: with music playing, the mini player sits right on
                         // the nav bar (small junction corners, rounded outer corners) as one piece.
                         // On the TV layout the rail is the navigation, so the mini player floats alone.
-                        val dockJoined = playbackState.currentTrack != null && !tvLayout
+                        val dockJoined = playbackState.currentTrack != null && !tvLayout && showNav
                         MiniPlayerBar(
                             attachedToNav = dockJoined,
                             playbackState = playbackState,
@@ -786,9 +795,9 @@ fun MTPlayerApp(
                             positionMs = positionProvider
                         )
 
-                        if (!tvLayout) MTBottomBar(
+                        if (!tvLayout && showNav) MTBottomBar(
                             currentRoute = barActive,
-                            items = barItems,
+                            items = barItemsShown,
                             onNavigateToRoute = onBarNavigate,
                             joinedWithMiniPlayer = dockJoined,
                             // R28 item 28: Home (or the tab a sub-page came from) takes you back there.
@@ -803,8 +812,11 @@ fun MTPlayerApp(
     val imeInsets = WindowInsets.ime
     val imeDensity = androidx.compose.ui.platform.LocalDensity.current
     val imeOpen by remember(imeInsets, imeDensity) { androidx.compose.runtime.derivedStateOf { imeInsets.getBottom(imeDensity) > 0 } }
-    val subBarOn = isSubpage && !tvLayout && !dev.asfakul.yumeiro.ui.navigation.NavActive.isImmersive(currentRoute) &&
+    val subDockAllowed = isSubpage && !tvLayout && !dev.asfakul.yumeiro.ui.navigation.NavActive.isImmersive(currentRoute) &&
         !showSplash && !(activePlayingVideo != null && !videoMinimized) && !isNowPlayingExpanded && !imeOpen
+    // r31 §4: on a main destination the whole dock; elsewhere only the music bar while a song plays.
+    val subNavOn = subDockAllowed && onMainDestination
+    val subBarOn = subDockAllowed && (onMainDestination || playbackState.currentTrack != null)
     Box(modifier = Modifier.fillMaxSize().pageBackground()) {
         // GATE-1-RENDER: first-use GPU programs compile in idle frames, drawn under every page.
         dev.asfakul.yumeiro.ui.components.ShaderPrewarmHost(remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.SHADER_PREWARM) })
@@ -815,7 +827,7 @@ fun MTPlayerApp(
             containerColor = Color.Transparent,
             // B13: the same dock stays under every sub-page (not over readers, players, Now Playing,
             // the splash, the TV layout or an open keyboard). Pages get its height as bottom padding.
-            bottomBar = { if (subBarOn) Box(Modifier.fillMaxWidth().testTag("sub_dock")) { tabBottomBar() } },
+            bottomBar = { if (subBarOn) Box(Modifier.fillMaxWidth().testTag("sub_dock")) { tabBottomBar(subNavOn) } },
         ) { innerPadding ->
             // Each layer keeps its own padding through the page transition. The bars disappear the
             // moment a sub-page opens; with one shared padding the outgoing tab (e.g. Yumix) jumped
@@ -839,7 +851,8 @@ fun MTPlayerApp(
                 modifier = Modifier.fillMaxSize()
             ) {
                 // No tab swipes under the full-screen video or Now Playing.
-                val tabSwipeEnabled = (activePlayingVideo == null || videoMinimized) && !isNowPlayingExpanded
+                // r31 §4: tabs change from the bar only (no swipe paging: Reading and Settings sit between the pager tabs).
+                val tabSwipeEnabled = false
                 val nextFramePages = remember { dev.asfakul.yumeiro.ui.components.NextFramePages(dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.TAB_NEXT_FRAME)) }
                 val tabPage: @Composable (Int) -> Unit = { page ->
                     when (pageItems[page].route) {
@@ -1260,11 +1273,11 @@ fun MTPlayerApp(
                             Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabTopH) tabTopH = h } }) { tabTopBar() }
                             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabBottomH) tabBottomH = h } }
                                 // B13: while a sub-page slides in, its own dock (same place, same look) takes over.
-                                .graphicsLayer { alpha = if (subBarOn) 0f else 1f }) { tabBottomBar() }
+                                .graphicsLayer { alpha = if (subBarOn) 0f else 1f }) { tabBottomBar(true) }
                             if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvNavRail(
                                 currentRoute = tabRoute,
                                 selectedFocus = railFocus,
-                                items = barItems,
+                                items = barItemsShown,
                                 onNavigate = onBarNavigate,
                                 onSettings = { navigateSub(Screen.Settings.route) },
                                 modifier = Modifier.align(Alignment.CenterStart),
@@ -2065,7 +2078,11 @@ fun MTPlayerApp(
         // WindowOnBackDispatcher sendCancelIfRunning, run 43689402737). It turns off only while
         // exit is armed on Home, so the second back reaches the system.
         BackHandler(enabled = navRoute == Screen.Home.route && !overlayOpen && !(exitArmed && tabPager.currentPage == 0)) {
-            if (tabPager.currentPage != 0) {
+            if (tabPager.currentPage == 0 && videoSource != dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE && isOnline) {
+                android.util.Log.i("YuBack", "slot back: ${videoSource.tag} → Yumix")
+                videoSourcePicked = true
+                videoSource = dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE
+            } else if (tabPager.currentPage != 0) {
                 android.util.Log.i("YuBack", "tab back: page ${tabPager.currentPage} → Home")
                 tabJump.value?.cancel()
                 tabJump.value = tabScope.launch {

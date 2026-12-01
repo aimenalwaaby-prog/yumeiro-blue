@@ -1,0 +1,2 @@
+# r31 quick-check unit test filters (one per line)
+dev.asfakul.yumeiro.ui.navigation.*

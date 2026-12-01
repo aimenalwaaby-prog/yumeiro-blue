@@ -1020,6 +1020,11 @@
     <string name="nav_edit_reset_title">Reset the bar?</string>
     <string name="nav_edit_reset_text">Home, Music, Videos and Library, in that order, with no shortcuts.</string>
     <string name="nav_edit_reset">Reset</string>
+    <string name="nav_edit_fixed">Always on the bar</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Music, Reading, Library and Settings always stay. Drag a handle or use the arrows to order your own links.</string>
+    <string name="nav_edit_more_hint2">Links to pages you open often. With more than five, the bar scrolls sideways.</string>
+    <string name="nav_edit_kind_custom">Your link</string>
+    <string name="nav_edit_reset_text2">Yumix, Music, Reading, Library and Settings, with no links of your own.</string>
     <string name="nav_edit_cancel">Cancel</string>
     <string name="nav_edit_reset_done">Navigation bar reset</string>
     <string name="sports_title">Sports</string>
@@ -3774,6 +3779,7 @@
     <string name="engine">Engine</string>
     <string name="choose">Choose %1$s</string>
     <string name="yumix">Yumix</string>
+    <string name="gallery">Gallery</string>
     <string name="device">Device</string>
     <string name="read">Read</string>
     <string name="available">Available</string>

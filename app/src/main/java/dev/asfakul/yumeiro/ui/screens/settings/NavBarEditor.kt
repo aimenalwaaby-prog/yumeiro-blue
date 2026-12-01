@@ -81,16 +81,16 @@ internal fun NavBarEditor(cfg: NavPrefs.Config) {
     val items = NavPrefs.barItems(cfg)
     val full = stringResource(R.string.nav_edit_full)
     val scFull = stringResource(R.string.nav_edit_shortcuts_full, NavPrefs.MAX_SHORTCUTS)
-    val min = stringResource(R.string.nav_edit_min, NavPrefs.MIN_ITEMS)
+    val fixedMsg = stringResource(R.string.nav_edit_fixed)
     val tabKind = stringResource(R.string.nav_edit_kind_tab)
-    val scKind = stringResource(R.string.nav_edit_kind_shortcut)
+    val scKind = stringResource(R.string.nav_edit_kind_custom)
 
     fun toggle(item: BottomNavItem, on: Boolean) {
         val sc = NavPrefs.Shortcut.of(item.route.removePrefix(NavPrefs.SHORTCUT_PREFIX)).takeIf { item.route.startsWith(NavPrefs.SHORTCUT_PREFIX) }
-        val ok = if (sc != null) NavPrefs.setShortcut(context, sc, on) else NavPrefs.setTab(context, item.route, on)
+        val ok = sc != null && item.route !in NavPrefs.FIXED && NavPrefs.setShortcut(context, sc, on)
         if (!ok) AppMessages.info(context, when {
-            !on -> min
-            sc != null && cfg.shortcuts.size >= NavPrefs.MAX_SHORTCUTS -> scFull
+            item.route in NavPrefs.FIXED -> fixedMsg
+            cfg.shortcuts.size >= NavPrefs.MAX_SHORTCUTS -> scFull
             else -> full
         })
     }
@@ -101,22 +101,17 @@ internal fun NavBarEditor(cfg: NavPrefs.Config) {
 
     GroupLabel(stringResource(R.string.nav_edit_on_bar))
     SettingsCard {
-        Text(stringResource(R.string.nav_edit_on_bar_hint), color = TextSecondary, fontSize = 13.sp)
+        Text(stringResource(R.string.nav_edit_on_bar_hint2), color = TextSecondary, fontSize = 13.sp)
         Spacer(Modifier.height(8.dp))
-        ReorderColumn(items, kindOf = { if (it.route.startsWith(NavPrefs.SHORTCUT_PREFIX)) scKind else tabKind }, switchTag = ::tagOf,
+        ReorderColumn(items, kindOf = { if (it.route in NavPrefs.FIXED) tabKind else scKind }, switchTag = ::tagOf,
             onMove = { item, to -> NavPrefs.move(context, item.route, to) }, onOff = { toggle(it, false) })
-        if (items.size > 5) {
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.nav_edit_crowded), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.testTag("nav_edit_crowded"))
-        }
     }
 
-    val more = bottomNavItems.filter { it.route !in cfg.tabs } +
-        NavPrefs.Shortcut.offered().filter { it !in cfg.shortcuts }.map { it.item }
+    val more = NavPrefs.Shortcut.offered().filter { it !in cfg.shortcuts }.map { it.item }
     if (more.isNotEmpty()) {
         GroupLabel(stringResource(R.string.nav_edit_more))
         SettingsCard {
-            Text(stringResource(R.string.nav_edit_more_hint), color = TextSecondary, fontSize = 13.sp)
+            Text(stringResource(R.string.nav_edit_more_hint2), color = TextSecondary, fontSize = 13.sp)
             Spacer(Modifier.height(4.dp))
             val barFull = cfg.size >= NavPrefs.MAX_ITEMS
             more.forEachIndexed { i, item ->
@@ -175,13 +170,14 @@ private fun ReorderColumn(
     var dragY by remember { mutableFloatStateOf(0f) }
     val latest by rememberUpdatedState(items)
     val from = items.indexOfFirst { it.route == dragging }
-    // Where the picked-up row would land now (Home's slot 0 is never a target).
-    val target = if (from < 0) -1 else (from + (dragY / rowPx).roundToInt()).coerceIn(1, items.lastIndex)
-    val homeFirst = stringResource(R.string.nav_edit_home_first)
+    // r31 §4: the fixed five keep slots 0–4; a custom link lands only among the custom links.
+    val first = NavPrefs.FIXED.size.coerceAtMost(items.lastIndex.coerceAtLeast(0))
+    val target = if (from < 0) -1 else (from + (dragY / rowPx).roundToInt()).coerceIn(first, items.lastIndex)
+    val homeFirst = stringResource(R.string.nav_edit_fixed)
 
     Column {
         items.forEachIndexed { i, item ->
-            val home = item.route == Screen.Home.route
+            val home = item.route in NavPrefs.FIXED
             val isDragged = item.route == dragging
             // Rows between the origin and the target step aside by one row.
             val shift = when {
@@ -195,7 +191,7 @@ private fun ReorderColumn(
             val upLabel = stringResource(R.string.nav_edit_move_up, item.label)
             val downLabel = stringResource(R.string.nav_edit_move_down, item.label)
             val dragLabel = stringResource(R.string.nav_edit_drag, item.label)
-            val canUp = !home && i > 1
+            val canUp = !home && i > first
             val canDown = !home && i < items.lastIndex
             Row(
                 Modifier
@@ -228,7 +224,7 @@ private fun ReorderColumn(
                                 onDragEnd = {
                                     val list = latest
                                     val f = list.indexOfFirst { it.route == item.route }
-                                    val t = if (f < 0) -1 else (f + (dragY / rowPx).roundToInt()).coerceIn(1, list.lastIndex)
+                                    val t = if (f < 0) -1 else (f + (dragY / rowPx).roundToInt()).coerceIn(first, list.lastIndex)
                                     if (f >= 0 && t != f) onMove(item, t)
                                     dragging = null; dragY = 0f
                                 },
@@ -237,9 +233,9 @@ private fun ReorderColumn(
                                 change.consume()
                                 val list = latest
                                 val f = list.indexOfFirst { it.route == item.route }
-                                val before = (f + (dragY / rowPx).roundToInt()).coerceIn(1, list.lastIndex)
-                                dragY = (dragY + amount.y).coerceIn((1 - f) * rowPx, (list.lastIndex - f) * rowPx)
-                                val after = (f + (dragY / rowPx).roundToInt()).coerceIn(1, list.lastIndex)
+                                val before = (f + (dragY / rowPx).roundToInt()).coerceIn(first, list.lastIndex)
+                                dragY = (dragY + amount.y).coerceIn((first - f) * rowPx, (list.lastIndex - f) * rowPx)
+                                val after = (f + (dragY / rowPx).roundToInt()).coerceIn(first, list.lastIndex)
                                 if (after != before) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                             }
                         })

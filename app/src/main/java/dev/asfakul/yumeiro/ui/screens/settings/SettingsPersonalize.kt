@@ -118,7 +118,7 @@ fun NavigationBarSettingsCard() {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { confirmReset = false },
                 title = { Text(stringResource(R.string.nav_edit_reset_title)) },
-                text = { Text(stringResource(R.string.nav_edit_reset_text)) },
+                text = { Text(stringResource(R.string.nav_edit_reset_text2)) },
                 confirmButton = {
                     androidx.compose.material3.TextButton(
                         onClick = { confirmReset = false; NavPrefs.reset(context); AppMessages.success(context, done) },

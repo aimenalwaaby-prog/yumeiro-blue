@@ -72,20 +72,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Settings → Navigation bar: which tabs the bottom bar shows.
+ * Settings → Navigation bar.
  *
- * Four tabs by default (Home, Music, Videos, Library). Music, Videos and Library can be hidden
- * (they stay one tap away on Home), and up to three shortcuts can be added (any feature: Yumix,
- * YouTube, YouTube Music, Mix, Manga, Live TV, Websites, Downloads, My List, History, Extensions,
- * Market, Sources, Source health, Search, Equalizer, Watch together, Inbox, Settings…), so the
- * bar (icon plus short label, NAV-BAR-2) holds 3 to 7 items. Home is
- * always first and can't be removed: it is where everything else is reachable from.
+ * r31 §4 (owner): five fixed links, always on the bar in this order: Yumix, Music, Reading,
+ * Library, Settings. Yumix, Music and Library are the pager tabs; Reading and Settings are pages
+ * opened like pinned links. The person can add custom links after them (the bar scrolls
+ * sideways when they do not fit) and reorder those; the fixed five never move or hide.
  */
 object NavPrefs {
-    const val MIN_ITEMS = 3
-    const val MAX_ITEMS = 7
-    const val MAX_SHORTCUTS = 3
     const val SHORTCUT_PREFIX = "shortcut:"
+    /** r31 §4: up to six custom links after the fixed five (the bar scrolls sideways). */
+    const val MAX_SHORTCUTS = 6
+    /** The fixed five, in bar order. */
+    val FIXED: List<String> = listOf(
+        Screen.Videos.route, Screen.Music.route, SHORTCUT_PREFIX + "reading", Screen.Library.route, SHORTCUT_PREFIX + "settings",
+    )
+    const val MIN_ITEMS = 5
+    const val MAX_ITEMS = MIN_ITEMS + MAX_SHORTCUTS
 
     /** A shortcut the user can pin to the bar; tapping it opens that page. */
     enum class Shortcut(val id: String, val label: String, val detail: String, val item: BottomNavItem, val newer: Boolean = false) {
@@ -114,12 +117,12 @@ object NavPrefs {
         EQUALIZER("equalizer", tr(R.string.equalizer, "Equalizer"), tr(R.string.sound_presets_and_bands, "Sound presets and bands"), nav("equalizer", "EQ", Icons.Filled.Equalizer, Icons.Outlined.Equalizer)),
         WATCH_TOGETHER("watch_together", tr(R.string.watch_together, "Watch together"), tr(R.string.watch_in_sync_with_friends, "Watch in sync with friends"), nav("watch_together", tr(R.string.together, "Together"), Icons.Filled.Groups, Icons.Outlined.Groups)),
         INBOX("inbox", tr(R.string.inbox, "Inbox"), tr(R.string.news_and_messages_from_yumeiro, "News and messages from Yumeiro"), nav("inbox", tr(R.string.inbox, "Inbox"), Icons.Filled.Inbox, Icons.Outlined.Inbox)),
-        SETTINGS("settings", tr(R.string.settings, "Settings"), tr(R.string.every_option_in_one_place, "Every option in one place"), nav("settings", tr(R.string.settings, "Settings"), Icons.Filled.Settings, Icons.Outlined.Settings)),
+        SETTINGS("settings", tr(R.string.settings, "Settings"), tr(R.string.every_option_in_one_place, "Every option in one place"), nav("settings", tr(R.string.settings, "Settings"), dev.asfakul.yumeiro.ui.icons.HugeIcons.Settings01Duo, dev.asfakul.yumeiro.ui.icons.HugeIcons.Settings01)),
         // OL-10 (owner): the newer pages can be pinned too (shown only with NAV_MORE_DESTINATIONS).
         PROFILES("profiles", tr(R.string.profiles, "Profiles"), tr(R.string.whos_watching_pin_18_per_person, "Who's watching, PIN, 18+ per person"), nav("profiles", tr(R.string.profiles, "Profiles"), Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle), newer = true),
         STATS("stats", tr(R.string.your_statistics, "Your statistics"), tr(R.string.streaks_totals_and_the_activity_map, "Streaks, totals and the activity map"), nav("stats", tr(R.string.stats, "Stats"), Icons.Filled.Insights, Icons.Outlined.Insights), newer = true),
         UPCOMING("upcoming", tr(R.string.airing_soon, "Airing soon"), tr(R.string.new_episodes_of_what_you_follow, "New episodes of what you follow"), nav("upcoming", tr(R.string.bs9_s_airing, "Airing"), Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth), newer = true),
-        READING("reading", tr(R.string.reading, "Reading"), tr(R.string.manga_and_books_you_read, "Manga and books you read"), nav("reading", tr(R.string.reading, "Reading"), Icons.Filled.AutoStories, Icons.Outlined.AutoStories), newer = true),
+        READING("reading", tr(R.string.reading, "Reading"), tr(R.string.manga_and_books_you_read, "Manga and books you read"), nav("reading", tr(R.string.reading, "Reading"), dev.asfakul.yumeiro.ui.icons.HugeIcons.BookOpen01Duo, dev.asfakul.yumeiro.ui.icons.HugeIcons.BookOpen01)),
         // B21: the assistant space, pinnable to the bar (phone) or the rail (TV).
         ASSISTANT("assistant", tr(R.string.yumeiro_ai, "Yumeiro AI"), tr(R.string.ask_for_what_to_watch_or, "Ask for what to watch or read next"), nav("assistant", "AI", Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome)),
         TRACKING("tracking", tr(R.string.tracking, "Tracking"), tr(R.string.anilist_and_myanimelist_sync, "AniList and MyAnimeList sync"), nav("tracking", tr(R.string.tracking, "Tracking"), Icons.Filled.TrackChanges, Icons.Outlined.TrackChanges), newer = true),
@@ -130,28 +133,31 @@ object NavPrefs {
             fun of(id: String?): Shortcut? = entries.firstOrNull { it.id == id }
             /** OL-10: what Settings -> Navigation bar offers (the newer ones only with their flags on). */
             fun offered(): List<Shortcut> = entries.filter { s ->
-                !s.newer || (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.NAV_MORE_DESTINATIONS) &&
-                    (s != STATS || dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_STATS)))
+                isCustom(s) && (!s.newer || (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.NAV_MORE_DESTINATIONS) &&
+                    (s != STATS || dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_STATS))))
             }
         }
     }
 
     data class Config(
-        /** Routes of the main tabs that are shown, in bar order (Home always first). */
+        /** The pager tabs (always all three). Kept for callers that read it. */
         val tabs: List<String> = DEFAULT_TABS,
+        /** Custom links the person added (never one of the fixed five). */
         val shortcuts: List<Shortcut> = emptyList(),
-        /** B14: every bar route in the user's order (Home first). Empty = tabs, then shortcuts. */
+        /** Order of the custom links. Empty = the order they were added. */
         val order: List<String> = emptyList(),
     ) {
-        val size get() = tabs.size + shortcuts.size
-        /** Bar routes in bar order. */
+        val size get() = FIXED.size + shortcuts.size
+        /** Bar routes in bar order: the fixed five, then the custom links. */
         val routes: List<String> get() {
-            val all = tabs + shortcuts.map { SHORTCUT_PREFIX + it.id }
-            return (listOf(Screen.Home.route) + order.filter { it in all && it != Screen.Home.route } + all).distinct().filter { it in all }
+            val custom = shortcuts.map { SHORTCUT_PREFIX + it.id }
+            return FIXED + (order.filter { it in custom } + custom).distinct()
         }
     }
 
     private val DEFAULT_TABS = bottomNavItems.map { it.route }
+    /** Shortcuts that duplicate a fixed link or the Yumix slot itself: never a custom link. */
+    private val NOT_CUSTOM = setOf("reading", "settings", "yumix")
     private const val PREFS = "yu_nav"
     private val _config = MutableStateFlow(Config())
     val config: StateFlow<Config> = _config.asStateFlow()
@@ -162,7 +168,6 @@ object NavPrefs {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         _config.value = sanitize(
             Config(
-                tabs = p.getString("tabs", null)?.split(',')?.filter { it.isNotBlank() } ?: DEFAULT_TABS,
                 shortcuts = p.getString("shortcuts", null)?.split(',')?.mapNotNull { Shortcut.of(it) }.orEmpty(),
                 order = p.getString("order", null)?.split(',')?.filter { it.isNotBlank() }.orEmpty(),
             ),
@@ -170,79 +175,68 @@ object NavPrefs {
         loaded = true
     }
 
-    /** Keeps Home first, only known tabs in their usual order, at most two shortcuts, 3–6 items. */
+    /** True for a link the person can add, move and remove (not one of the fixed five). */
+    fun isCustom(s: Shortcut): Boolean = s.id !in NOT_CUSTOM
+
+    /** All three tabs, no fixed duplicates, no repeats, at most [MAX_SHORTCUTS] custom links. */
     internal fun sanitize(c: Config): Config {
-        val known = DEFAULT_TABS
-        val tabs = (listOf(Screen.Home.route) + c.tabs.filter { it in known && it != Screen.Home.route }).distinct()
-            .sortedBy { known.indexOf(it) }
-        val shortcuts = c.shortcuts.distinct().take(MAX_SHORTCUTS).take((MAX_ITEMS - tabs.size).coerceAtLeast(0))
-        if (tabs.size + shortcuts.size < MIN_ITEMS) {
-            // Too few: bring hidden tabs back in their usual order until the bar has three.
-            val back = known.filter { it !in tabs }.take(MIN_ITEMS - tabs.size - shortcuts.size)
-            val t = (tabs + back).sortedBy { known.indexOf(it) }
-            return Config(t, shortcuts, Config(t, shortcuts, c.order).routes)
-        }
-        return Config(tabs, shortcuts, Config(tabs, shortcuts, c.order).routes)
+        val shortcuts = c.shortcuts.filter { isCustom(it) }.distinct().take(MAX_SHORTCUTS)
+        val custom = shortcuts.map { SHORTCUT_PREFIX + it.id }
+        val order = (c.order.filter { it in custom } + custom).distinct()
+        return Config(DEFAULT_TABS, order.mapNotNull { Shortcut.of(it.removePrefix(SHORTCUT_PREFIX)) }, order)
     }
 
     /**
-     * B14: moves bar item [route] to bar position [to] (Home keeps position 0). False when it is
-     * not on the bar, is Home, or [to] is outside 1 until size.
+     * Moves custom link [route] to bar position [to]. The fixed five keep positions 0–4, so a
+     * custom link moves only within positions 5 until size. False otherwise.
      */
     fun move(context: Context, route: String, to: Int): Boolean {
         val c = _config.value
         val r = c.routes.toMutableList()
         val from = r.indexOf(route)
-        if (from <= 0 || to !in 1 until r.size) return false
+        if (from < FIXED.size || to !in FIXED.size until r.size) return false
         if (from == to) return true
         r.add(to, r.removeAt(from))
-        return commit(context, c.copy(order = r))
+        return commit(context, c.copy(order = r.drop(FIXED.size)))
     }
 
-    fun setTab(context: Context, route: String, shown: Boolean): Boolean {
-        val c = _config.value
-        // A tab coming back lands where it usually sits among the tabs (before the shortcuts).
-        val next = if (shown) c.copy(tabs = c.tabs + route, order = placeTab(c.routes, route)) else c.copy(tabs = c.tabs - route)
-        return commit(context, next)
-    }
+    /** The fixed tabs cannot be hidden (r31 §4): always false. */
+    @Suppress("UNUSED_PARAMETER")
+    fun setTab(context: Context, route: String, shown: Boolean): Boolean = false
 
     fun setShortcut(context: Context, shortcut: Shortcut, shown: Boolean): Boolean {
+        if (!isCustom(shortcut)) return false
         val c = _config.value
-        val next = if (shown) c.copy(shortcuts = c.shortcuts + shortcut) else c.copy(shortcuts = c.shortcuts - shortcut)
+        if (shown && shortcut in c.shortcuts) return true
+        val next = if (shown) c.copy(shortcuts = c.shortcuts + shortcut, order = c.order + (SHORTCUT_PREFIX + shortcut.id))
+            else c.copy(shortcuts = c.shortcuts - shortcut, order = c.order - (SHORTCUT_PREFIX + shortcut.id))
         return commit(context, next)
     }
 
     fun reset(context: Context) { commit(context, Config()) }
 
-    private fun placeTab(routes: List<String>, route: String): List<String> {
-        val known = DEFAULT_TABS
-        // Before the tab that usually follows it; else right after the last tab on the bar.
-        val next = routes.indexOfFirst { it in known && known.indexOf(it) > known.indexOf(route) }
-        val at = if (next >= 0) next else routes.indexOfLast { it in known } + 1
-        return routes.toMutableList().apply { add(at.coerceIn(1, size), route) }
-    }
-
-    /** False when the change would break the 3–6 rule (the caller explains why). */
+    /** False when the change would pass the custom-link limit (the caller explains why). */
     private fun commit(context: Context, next: Config): Boolean {
-        if (next.size !in MIN_ITEMS..MAX_ITEMS || next.shortcuts.size > MAX_SHORTCUTS) return false
+        if (next.shortcuts.size > MAX_SHORTCUTS) return false
         val clean = sanitize(next)
         _config.value = clean
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString("tabs", clean.tabs.joinToString(","))
             .putString("shortcuts", clean.shortcuts.joinToString(",") { it.id })
             .putString("order", clean.order.joinToString(","))
+            .remove("tabs")
             .apply()
         return true
     }
 
-    /** The main tabs to show (pager pages), in order. */
-    fun tabItems(c: Config): List<BottomNavItem> = c.routes.mapNotNull { r -> bottomNavItems.firstOrNull { it.route == r } }
+    /** The pager tabs, in order: Yumix, Music, Library. */
+    @Suppress("UNUSED_PARAMETER")
+    fun tabItems(c: Config): List<BottomNavItem> = bottomNavItems
 
-    /** Everything on the bar: main tabs, then pinned shortcuts. */
+    /** Everything on the bar: the fixed five, then the custom links. */
     fun barItems(c: Config): List<BottomNavItem> = c.routes.mapNotNull { r ->
         bottomNavItems.firstOrNull { it.route == r } ?: Shortcut.of(r.removePrefix(SHORTCUT_PREFIX))?.item
     }
 
     private fun nav(id: String, label: String, sel: androidx.compose.ui.graphics.vector.ImageVector, unsel: androidx.compose.ui.graphics.vector.ImageVector) =
-        BottomNavItem(SHORTCUT_PREFIX + id, label, sel, unsel, "nav_shortcut_$id")
+        BottomNavItem(SHORTCUT_PREFIX + id, label, sel, unsel, if (id == "reading" || id == "settings") "nav_tab_$id" else "nav_shortcut_$id")
 }

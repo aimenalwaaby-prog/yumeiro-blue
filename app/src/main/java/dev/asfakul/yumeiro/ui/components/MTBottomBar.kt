@@ -52,6 +52,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.horizontalScroll
 import dev.asfakul.yumeiro.ui.navigation.bottomNavItems
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.Yume
@@ -77,19 +79,16 @@ val DockOuterCorner = 22.dp
 val DockJunctionCorner = 6.dp
 
 /**
- * The Yumeiro dock: one floating bar holding the main destinations (Home · Music · Videos ·
- * Library by default; 3 to 6 items, see Settings → Navigation bar).
+ * r31 §4 (owner): the Yumeiro navigation bar, a compact floating capsule (AnymeX-style idea, own
+ * code). Five fixed links (Yumix, Music, Reading, Library, Settings), then any custom links; with
+ * more than five the row scrolls sideways and keeps the lit link in view.
  *
- * NAV-BAR-2 (owner list 33, users: "looks cheap, background and icons blend, no labels"):
- * - The bar sits on the raised surface tone, not a near-black that matched the page, with a
- *   hairline border, so it reads as its own layer in every theme (AMOLED keeps a near-black).
- * - Every tab has a short label under its icon (one line, ellipsis for long pinned names).
- * - The active tab gets an accent pill behind its solid icon and an accent, bold label; inactive
- *   tabs are outlines in the secondary text colour (≥ 4.5:1 on the bar).
- * - B1 (Group B): one capsule for the bar slides to the new tab with a short spring (draw-phase
- *   translation, never a width or layout animation) and a light haptic tick confirms the change;
- *   with reduced motion it jumps.
- * Same items, order, routes, test tags and TalkBack labels as before.
+ * - Active link: a wide pill holding its filled icon and its label; inactive links: icon only
+ *   (the label stays the TalkBack name). The pill grows and fades in with one spring; with
+ *   reduced motion it jumps.
+ * - Opaque deep glass: a near-black surface from the one palette, a soft top sheen and a gold
+ *   hairline; the music bar above uses the same look (see [DockGlass]).
+ * Routes, test tags and TalkBack labels follow the items.
  */
 @Composable
 fun MTBottomBar(
@@ -98,29 +97,21 @@ fun MTBottomBar(
     modifier: Modifier = Modifier,
     /** True while the mini player is docked right above this bar. */
     joinedWithMiniPlayer: Boolean = false,
-    /** What the bar shows (main tabs, then pinned shortcuts). */
+    /** What the bar shows (fixed links, then custom links). */
     items: List<dev.asfakul.yumeiro.ui.navigation.BottomNavItem> = bottomNavItems,
     /**
-     * R28 item 28: true under a sub-page (Settings, Extensions…). The tab it was opened from still looks
-     * selected there, and a tap on it must go back to that tab instead of being ignored.
+     * R28 item 28: true under a sub-page. The link it was opened from still looks selected there,
+     * and a tap on it goes back to that page instead of being ignored.
      */
     onSubPage: Boolean = false,
 ) {
     val palette = LocalMtPalette.current
     val reduced = reducedMotion()
-    val amoled = palette.isDark && palette.background == Color.Black
-    val barColor = when {
-        amoled -> palette.surface
-        palette.isDark -> palette.surfaceContainerHigh
-        else -> palette.surface
-    }
-    val inactive = palette.textSecondary
-    val border = palette.textPrimary.copy(alpha = 0.10f)
+    val glass = DockGlass.colors(palette)
     val shape = if (joinedWithMiniPlayer) {
         RoundedCornerShape(topStart = DockJunctionCorner, topEnd = DockJunctionCorner, bottomStart = DockOuterCorner, bottomEnd = DockOuterCorner)
-    } else RoundedCornerShape(DockStandaloneCorner)
-    val activeTint = if (palette.isDark) palette.accentBright else palette.accent
-    val pillColor = activeTint.copy(alpha = if (palette.isDark) 0.18f else 0.14f)
+    } else RoundedCornerShape(percent = 50)
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -132,98 +123,154 @@ fun MTBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(DockNavHeight)
-                .shadow(if (joinedWithMiniPlayer) 2.dp else 8.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
+                .shadow(if (joinedWithMiniPlayer) 2.dp else 10.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
                 .clip(shape)
-                .background(barColor, shape)
-                .border(1.dp, border, shape)
+                .background(glass.fill, shape)
+                .background(glass.sheen, shape)
+                .border(1.dp, glass.rim, shape)
         ) {
-            // B1: one accent capsule for the whole bar that slides from tab to tab (draw-phase
-            // translation only, no relayout); with reduced motion it jumps. A light haptic tick
-            // confirms a tab change.
-            val selectedIndex = items.indexOfFirst { it.route == currentRoute }
-            val capsule = remember { androidx.compose.animation.core.Animatable(selectedIndex.coerceAtLeast(0).toFloat()) }
-            val capsuleAlpha by animateFloatAsState(if (selectedIndex >= 0) 1f else 0f, if (reduced) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(160), label = "navCapsuleAlpha")
-            androidx.compose.runtime.LaunchedEffect(selectedIndex, reduced) {
-                if (selectedIndex < 0) return@LaunchedEffect
-                val target = selectedIndex.toFloat()
-                if (reduced || capsuleAlpha == 0f) capsule.snapTo(target)
-                else capsule.animateTo(target, NavCapsule.spec())
-            }
-            val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 4.dp)) {
-                val count = items.size.coerceAtLeast(1)
-                val tabW = maxWidth / count
-                val capW = NavCapsule.width(tabW)
-                Box(
-                    Modifier
-                        .align(Alignment.CenterStart)
-                        .size(capW, NavCapsule.Height)
-                        .graphicsLayer {
-                            translationX = (capsule.value * tabW.toPx()) + (tabW - capW).toPx() / 2f
-                            alpha = capsuleAlpha
-                        }
-                        .clip(CircleShape)
-                        .background(pillColor)
-                        .testTag("nav_capsule")
-                )
-            }
+            val scroll = items.size > NavCapsule.FitCount
+            val rowState = androidx.compose.foundation.rememberScrollState()
             Row(
-                modifier = Modifier.fillMaxWidth().fillMaxHeight().padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxSize()
+                    .then(if (scroll) Modifier.horizontalScroll(rowState) else Modifier)
+                    .padding(horizontal = NavCapsule.RowPad),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (scroll) Arrangement.spacedBy(2.dp) else Arrangement.SpaceBetween,
             ) {
                 items.forEach { item ->
                     val isSelected = currentRoute == item.route
-                    val tint by animateColorAsState(if (isSelected) activeTint else inactive, label = "navTint")
-                    // Keyboard / D-pad focus: a ring around the tab (touch never focuses it).
-                    val tabSource = remember { MutableInteractionSource() }
-                    val tabFocused by tabSource.collectIsFocusedAsState()
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clip(yuRound(16))
-                            .clickable(
-                                interactionSource = tabSource,
-                                indication = androidx.compose.material3.ripple(bounded = true, color = activeTint),
-                                role = Role.Tab,
-                                onClickLabel = item.label,
-                            ) { if (!isSelected || onSubPage) { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick); onNavigateToRoute(item.route) } }
-                            .then(if (tabFocused) Modifier.border(2.dp, activeTint, yuRound(16)) else Modifier)
-                            .semantics { selected = isSelected; contentDescription = item.label }
-                            .testTag(item.testTag)
-                            .tourTarget(item.testTag),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                    NavLink(
+                        item = item, selected = isSelected, reduced = reduced, glass = glass,
+                        modifier = if (scroll) Modifier else Modifier.weight(NavCapsule.weight(isSelected), fill = true),
+                        scrolling = scroll,
                     ) {
-                        // B6: icon and label sit together inside the one capsule; this box only
-                        // marks the selected tab's slot for tests / TalkBack trees.
-                        Box(Modifier.size(NavCapsule.IconBox), contentAlignment = Alignment.Center) {
-                            Box(Modifier.matchParentSize().testTag(if (isSelected) "nav_active_pill" else "nav_pill_off"))
-                            androidx.compose.animation.Crossfade(isSelected, animationSpec = androidx.compose.animation.core.tween(if (reduced) 0 else 160), label = "navGlyph") { sel ->
-                                Icon(
-                                    imageVector = if (sel) item.selectedIcon else item.unselectedIcon,
-                                    contentDescription = null,
-                                    tint = tint,
-                                    modifier = Modifier.size(NavCapsule.Icon).testTag(if (sel) "nav_icon_filled" else "nav_icon_outline"),
-                                )
-                            }
+                        if (!isSelected || onSubPage) {
+                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+                            onNavigateToRoute(item.route)
                         }
-                        Spacer(Modifier.height(NavCapsule.Gap))
-                        Text(
-                            item.label,
-                            color = tint,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = NavCapsule.LabelSize,
-                            lineHeight = NavCapsule.LabelLine,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 2.dp).testTag("nav_label_${item.testTag}").clearAndSetSemantics { },
-                        )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NavLink(
+    item: dev.asfakul.yumeiro.ui.navigation.BottomNavItem,
+    selected: Boolean,
+    reduced: Boolean,
+    glass: DockGlass.Colors,
+    modifier: Modifier,
+    scrolling: Boolean,
+    onClick: () -> Unit,
+) {
+    // One value drives the pill (fill alpha, label reveal); the width follows the weight.
+    val on by animateFloatAsState(
+        if (selected) 1f else 0f,
+        if (reduced) androidx.compose.animation.core.snap() else NavCapsule.spec(),
+        label = "navLinkOn",
+    )
+    val tint by animateColorAsState(if (selected) glass.active else glass.inactive, label = "navTint")
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    if (scrolling && selected) androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { bring.bringIntoView() } }
+    Box(
+        modifier = modifier
+            .height(NavCapsule.Height)
+            .then(if (scrolling) Modifier.widthIn(min = NavCapsule.MinWidth) else Modifier)
+            .androidxBringIntoView(bring)
+            .clip(CircleShape)
+            .clickable(
+                interactionSource = source,
+                indication = androidx.compose.material3.ripple(bounded = true, color = glass.active),
+                role = Role.Tab,
+                onClickLabel = item.label,
+                onClick = onClick,
+            )
+            .then(if (focused) Modifier.border(2.dp, glass.active, CircleShape) else Modifier)
+            .semantics { this.selected = selected; contentDescription = item.label }
+            .testTag(item.testTag)
+            .tourTarget(item.testTag),
+        contentAlignment = Alignment.Center,
+    ) {
+        // The pill: drawn behind, its alpha read in the draw phase only.
+        Box(
+            Modifier.matchParentSize()
+                .drawBehind { drawRoundRect(glass.pill, alpha = on, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)) }
+                .testTag(if (selected) "nav_capsule" else "nav_capsule_off")
+        )
+        Row(
+            Modifier.padding(horizontal = NavCapsule.PillPad),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Box(Modifier.size(NavCapsule.IconBox).testTag(if (selected) "nav_active_pill" else "nav_pill_off"), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(NavCapsule.Icon).testTag(if (selected) "nav_icon_filled" else "nav_icon_outline"),
+                )
+            }
+            androidx.compose.animation.AnimatedVisibility(
+                visible = selected,
+                enter = if (reduced) androidx.compose.animation.EnterTransition.None else
+                    androidx.compose.animation.expandHorizontally(NavCapsule.sizeSpec()) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160, 60)),
+                exit = if (reduced) androidx.compose.animation.ExitTransition.None else
+                    androidx.compose.animation.shrinkHorizontally(NavCapsule.sizeSpec()) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90)),
+                label = "navLabel",
+            ) {
+                Text(
+                    item.label,
+                    color = tint,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontSize = NavCapsule.LabelSize,
+                    lineHeight = NavCapsule.LabelLine,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 6.dp).testTag("nav_label_${item.testTag}").clearAndSetSemantics { },
+                )
+            }
+        }
+    }
+}
+
+private fun Modifier.androidxBringIntoView(r: androidx.compose.foundation.relocation.BringIntoViewRequester): Modifier =
+    this.then(androidx.compose.foundation.relocation.bringIntoViewRequester(r))
+
+/**
+ * r31 §4: the deep-glass look shared by the navigation bar and the music bar. Opaque (no blur:
+ * the same on low-RAM phones and TV), from the one palette: a near-black fill, a soft top sheen,
+ * a gold hairline, a gold-tinted pill and gold active content.
+ */
+object DockGlass {
+    class Colors(
+        val fill: Color,
+        val sheen: androidx.compose.ui.graphics.Brush,
+        val rim: Color,
+        val pill: Color,
+        val active: Color,
+        val inactive: Color,
+    )
+
+    fun colors(p: dev.asfakul.yumeiro.ui.theme.MtPalette): Colors {
+        val gold = if (p.isDark) p.accentBright else p.accent
+        val base = if (p.isDark) androidx.compose.ui.graphics.lerp(p.surfaceContainerHigh, Color.Black, 0.55f) else p.surface
+        return Colors(
+            fill = base,
+            sheen = androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(Color.White.copy(alpha = if (p.isDark) 0.06f else 0.20f), Color.Transparent),
+            ),
+            rim = gold.copy(alpha = if (p.isDark) 0.26f else 0.32f),
+            pill = gold.copy(alpha = if (p.isDark) 0.20f else 0.16f),
+            active = gold,
+            inactive = p.textSecondary,
+        )
     }
 }
 
@@ -234,15 +281,22 @@ fun MTBottomBar(
  * of content inside a [Height] capsule (6 dp air above and below).
  */
 object NavCapsule {
-    val Height = 48.dp
+    val Height = 44.dp
     val Icon = 22.dp
     val IconBox = 24.dp
-    val Gap = 1.dp
-    val LabelSize = 10.5.sp
-    val LabelLine = 12.sp
-    private val Max = 68.dp
-    fun width(tab: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp = minOf(Max, tab - 4.dp).coerceAtLeast(0.dp)
-    /** Critically damped-ish spring: one small overshoot, settles in ~300 ms. */
+    val LabelSize = 13.sp
+    val LabelLine = 16.sp
+    val PillPad = 12.dp
+    val RowPad = 8.dp
+    /** Links that fit the bar's width before it scrolls sideways. */
+    const val FitCount = 5
+    /** Width of one link while the row scrolls (icon-only links stay a comfortable target). */
+    val MinWidth = 52.dp
+    /** The lit link is wider: its pill holds the label. */
+    fun weight(selected: Boolean): Float = if (selected) 2.3f else 1f
+    /** One small overshoot, settles in about 300 ms. */
     fun spec(): androidx.compose.animation.core.AnimationSpec<Float> =
-        androidx.compose.animation.core.spring(dampingRatio = 0.78f, stiffness = 520f)
+        androidx.compose.animation.core.spring(dampingRatio = 0.82f, stiffness = 480f)
+    fun sizeSpec(): androidx.compose.animation.core.FiniteAnimationSpec<androidx.compose.ui.unit.IntSize> =
+        androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 520f)
 }

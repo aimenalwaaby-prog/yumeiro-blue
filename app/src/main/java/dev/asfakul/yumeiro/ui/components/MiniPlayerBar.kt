@@ -106,6 +106,7 @@ fun MiniPlayerBar(
                 RoundedCornerShape(topStart = DockOuterCorner, topEnd = DockOuterCorner, bottomStart = DockJunctionCorner, bottomEnd = DockJunctionCorner)
             } else RoundedCornerShape(DockStandaloneCorner)
             val border = dev.asfakul.yumeiro.ui.theme.rememberGlassBorder()
+            val glass = DockGlass.colors(palette)
             val accent2 = palette.accent2
             val ambient = dev.asfakul.yumeiro.ui.theme.LocalAmbientColor.current
             Box(
@@ -114,8 +115,10 @@ fun MiniPlayerBar(
                     .padding(start = DockHorizontalPadding, end = DockHorizontalPadding, top = 4.dp, bottom = if (attachedToNav) DockGap else DockPillGap)
                     .shadow(10.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
                     .clip(shape)
-                    .background(palette.miniPlayer)
-                    .border(1.dp, border, shape)
+                    // r31 §4: the same opaque deep glass and gold rim as the navigation bar.
+                    .background(if (palette.isDark) glass.fill else palette.miniPlayer)
+                    .background(glass.sheen)
+                    .border(1.dp, if (palette.isDark) glass.rim else border, shape)
                     .drawWithContent {
                         // Soft ambient glow (colour of the current artwork) behind the artwork side.
                         val glow = ambient?.value ?: accent
