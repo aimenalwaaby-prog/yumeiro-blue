@@ -291,6 +291,7 @@ fun MTTopBar(
                     if (titleIsLogo && onTitleClick != null) LogoTitle(title, titleStyle, onTitleClick, titleTag)
                     else if (onTitleClick == null) Text(
                         text = title,
+                        modifier = if (titleTag != null) Modifier.testTag(titleTag) else Modifier,
                         style = titleStyle,
                         color = TextPrimary,
                         maxLines = 1,

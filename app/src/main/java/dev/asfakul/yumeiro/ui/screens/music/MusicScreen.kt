@@ -732,20 +732,19 @@ fun MusicScreen(
 enum class MusicMode(val key: String) { DEVICE("device"), ONLINE("online"), MIX("mix");
     companion object {
         fun of(key: String?): MusicMode = entries.firstOrNull { it.key == key } ?: DEVICE
-        /** Round 13: the mode the Music tab opens in. */
-        fun defaultFor(online: Boolean): MusicMode = if (online) ONLINE else DEVICE
+        /** r31 §6: one Music page. Online it is the Mix (your songs + YouTube Music); offline it is your device audio. */
+        fun defaultFor(online: Boolean): MusicMode = if (online) MIX else DEVICE
         /**
-         * The mode after the connection changes: follow it until the user picks; offline always leaves
-         * Online. G6-MO1: [picked] is the mode the user chose (null = none), not a yes/no flag, so a
-         * user who picked Online gets it back when the connection returns (it used to stay on
-         * On device for good). Pure.
+         * The mode after the connection changes. r31 §6: offline always shows the device audio (Online and the Mix
+         * need the internet for their YouTube Music half); online, a mode the user opened stays, else the Mix. Pure.
          */
         fun follow(current: MusicMode, online: Boolean, picked: MusicMode?): MusicMode = when {
-            !online && current == ONLINE -> DEVICE
-            picked == ONLINE -> if (online) ONLINE else DEVICE
+            !online -> DEVICE
             picked != null -> picked
             else -> defaultFor(online)
         }
+        /** r31 §6: Back on the device or online view of the Music page returns to the Mix while online. */
+        fun backTo(current: MusicMode, online: Boolean): MusicMode? = if (online && current != MIX) MIX else null
     }
 }
 

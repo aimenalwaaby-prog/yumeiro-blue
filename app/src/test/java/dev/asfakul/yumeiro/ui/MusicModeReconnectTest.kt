@@ -27,10 +27,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * G6-MO1: the Music tab follows the connection until the user picks a mode. A user who picked
- * "Online" was moved to "On device" when the connection dropped (right: Online cannot play offline),
- * but the pick was only a yes/no flag, so when the connection came back the tab stayed on "On device"
- * for good. The tab must go back to the mode the user picked.
+ * r31 §6: one Music page. Online it opens on the Mix, offline it shows the device audio, and the Mix comes back
+ * with the connection. G6-MO1 kept: a view the user opened (Online music) returns after a drop.
  */
 @RunWith(RobolectricTestRunner::class)
 @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
@@ -53,13 +51,12 @@ class MusicModeReconnectTest {
     private fun settle(ms: Long = 700) { rule.mainClock.advanceTimeBy(ms); rule.waitForIdle() }
     private fun waitFor(tag: String, ms: Long = 8_000) = rule.waitUntil(ms) { rule.mainClock.advanceTimeBy(100); exists(tag) }
 
-    /** The Music tab's source title ("On device", "Online", "Mix"). */
-    private fun modeTitle(): String = rule.onNodeWithTag("music_source_switch", useUnmergedTree = false).fetchSemanticsNode().let { n ->
-        (n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "") + " " +
-            (n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: "")
+    /** The Music page title ("Music", "On device", "Online"). */
+    private fun modeTitle(): String = rule.onNodeWithTag("music_title", useUnmergedTree = false).fetchSemanticsNode().let { n ->
+        n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: ""
     }
 
-    @Test fun pickedOnlineComesBackAfterTheConnectionReturns() {
+    @Test fun oneMusicPageFollowsTheConnection() {
         dev.asfakul.yumeiro.ui.screens.extras.SetupGuide.resetForTests()
         dev.asfakul.yumeiro.ui.screens.extras.ExploreTour.resetForTests()
         Connectivity.overrideForTests(true)
@@ -67,21 +64,29 @@ class MusicModeReconnectTest {
         rule.waitUntil(10_000) { exists("nav_tab_music") }
         settle(1_000)
         rule.onNodeWithTag("nav_tab_music", true).performClick(); settle(1_000)
-        waitFor("music_source_switch")
-
-        // The user picks Online themselves.
-        rule.onNodeWithTag("music_source_switch", true).performClick(); settle()
-        waitFor("music_source_online")
-        rule.onNodeWithTag("music_source_online", true).performClick(); settle()
-        val picked = modeTitle()
-        assertTrue("Online not picked: [$picked]", "Online" in picked)
+        waitFor("music_title")
+        waitFor("music_mix")
+        assertTrue("no source menu on the title", !exists("music_source_switch"))
+        assertTrue("online the page is the Mix: [${modeTitle()}]", modeTitle() == "Music")
 
         Connectivity.overrideForTests(false); settle(1_000)
-        val offline = modeTitle()
-        assertTrue("offline must leave Online: [$offline]", "On device" in offline)
+        waitFor("music_screen_root")
+        assertTrue("offline shows the device audio: [${modeTitle()}]", "On device" in modeTitle())
 
         Connectivity.overrideForTests(true); settle(1_000)
-        val back = modeTitle()
-        assertTrue("connection back, the picked mode Online must return: [$back]", "Online" in back && "On device" !in back)
+        waitFor("music_mix")
+        assertTrue("the Mix comes back: [${modeTitle()}]", modeTitle() == "Music")
+
+        // G6-MO1: the user opens Online music from the Mix; it returns after a drop.
+        rule.onNodeWithTag("music_mix_online", true).performClick(); settle()
+        assertTrue("Online not opened: [${modeTitle()}]", "Online" in modeTitle())
+        Connectivity.overrideForTests(false); settle(1_000)
+        assertTrue("offline must leave Online: [${modeTitle()}]", "On device" in modeTitle())
+        Connectivity.overrideForTests(true); settle(1_000)
+        assertTrue("the opened Online must return: [${modeTitle()}]", "Online" in modeTitle())
+        // Back returns to the Mix.
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }; settle(1_000)
+        waitFor("music_mix")
+        assertTrue("Back returns to the Mix: [${modeTitle()}]", modeTitle() == "Music")
     }
 }

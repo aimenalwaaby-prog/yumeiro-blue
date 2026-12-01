@@ -116,12 +116,13 @@ class Round13LogicTest {
 
     // ---- music mode follows the connection -----------------------------------------------------
     @Test fun music_mode_follows_connection() {
-        assertEquals(MusicMode.ONLINE, MusicMode.defaultFor(true))
+        // r31 §6: one Music page; online it is the Mix, offline the device audio.
+        assertEquals(MusicMode.MIX, MusicMode.defaultFor(true))
         assertEquals(MusicMode.DEVICE, MusicMode.defaultFor(false))
-        assertEquals(MusicMode.ONLINE, MusicMode.follow(MusicMode.DEVICE, online = true, picked = null))
+        assertEquals(MusicMode.MIX, MusicMode.follow(MusicMode.DEVICE, online = true, picked = null))
         assertEquals(MusicMode.DEVICE, MusicMode.follow(MusicMode.ONLINE, online = false, picked = MusicMode.ONLINE))
         assertEquals(MusicMode.DEVICE, MusicMode.follow(MusicMode.DEVICE, online = true, picked = MusicMode.DEVICE))
-        assertEquals(MusicMode.MIX, MusicMode.follow(MusicMode.MIX, online = false, picked = MusicMode.MIX))
+        assertEquals(MusicMode.DEVICE, MusicMode.follow(MusicMode.MIX, online = false, picked = null))
         // G6-MO1: a picked Online comes back with the connection.
         assertEquals(MusicMode.ONLINE, MusicMode.follow(MusicMode.DEVICE, online = true, picked = MusicMode.ONLINE))
     }

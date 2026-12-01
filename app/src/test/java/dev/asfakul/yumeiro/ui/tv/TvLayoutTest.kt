@@ -104,7 +104,7 @@ class TvLayoutTest {
         // OK on the remote switches the page.
         rule.onRoot().performKeyInput { pressKey(Key.DirectionCenter) }
         settle(1_500)
-        assertTrue("Music page open", exists("music_source_switch"))
+        assertTrue("Music page open", exists("music_title"))
 
         // D-pad Up walks the rail back to Yumix, the first link (r31: Yumix, Music, Reading, Library).
         rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }

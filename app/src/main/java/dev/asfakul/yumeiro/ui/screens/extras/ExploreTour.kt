@@ -130,9 +130,7 @@ object ExploreTour {
         TourStop("tab_music", "nav_tab_music", tr(R.string.music, "Music"),
             tr(R.string.the_note_icon_in_the_bar, "The note icon in the bar at the bottom opens Music: songs on this phone and YouTube Music, side by side."), TourPlace.HOME,
             advanceOnRoute = "music", tryIt = tr(R.string.your_turn_tap_the_note_icon, "Your turn: tap the note icon")),
-        TourStop("music_source", "topbar_source_pill", tr(R.string.choose_where_music_comes_from, "Choose where music comes from"),
-            tr(R.string.this_pill_beside_the_title_switches, "This pill beside the title switches between On device, Online and Mix. Every source keeps its own lists and search."), TourPlace.MUSIC,
-            menuStop = true, tryIt = tr(R.string.your_turn_tap_the_pill_then, "Your turn: tap the pill, then pick one")),
+        // r31 §6: one Music page; the On device / Online / Mix pill is gone.
         TourStop("tab_videos", "nav_tab_yumix", tr(R.string.videos_and_streaming, "Videos and streaming"),
             tr(R.string.the_play_icon_opens_videos_extensions, "The play icon opens Videos: extensions, YouTube, this phone's videos and Live TV in one place."), TourPlace.MUSIC,
             advanceOnRoute = "videos", tryIt = tr(R.string.your_turn_tap_the_play_icon, "Your turn: tap the play icon")),

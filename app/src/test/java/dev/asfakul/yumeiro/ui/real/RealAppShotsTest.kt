@@ -279,7 +279,7 @@ class RealAppShotsTest {
         prefix = p
         installFeed()
         // Music first: the video player stays docked (or floating) once it is open.
-        step("11_music_online", 20_000) { tap("nav_tab_music"); tap("music_source_switch"); tap("music_source_online") }
+        step("11_music_online", 20_000) { tap("nav_tab_music"); tap("music_mix_online") }
         step("11_music_online", 1_000) { nudge("youtube_music_list") }
         step("12_music_search", 12_000) { tap("topbar_search_action"); type("youtube_search", SONG_QUERY); pause(3_000); if (exists("ytmusic_suggestions_row")) tap("ytmusic_suggestions_row") }
         step("12_music_search", 1_000) { nudge("ytmusic_results") }
@@ -358,7 +358,7 @@ class RealAppShotsTest {
         step("05_player", 10_000) { playFilm(); pause(4_000); paintFrame(CAPTION) }
         step("07_extensions", 4_000) { closePlayer(); back(); back(); settingsCat("extensions") }
         step("08_market", 12_000) { back(); settingsCat("extension_market") }
-        step("11_music_online", 20_000) { back(); tap("nav_tab_music"); tap("music_source_switch"); tap("music_source_online") }
+        step("11_music_online", 20_000) { back(); tap("nav_tab_music"); tap("music_mix_online") }
         step("11_music_online", 1_000) { nudge("youtube_music_list") }
         // The music home is personalised and full of real artists; the shots use the NCS search.
         step("12_music_search", 12_000) { tap("topbar_search_action"); type("youtube_search", SONG_QUERY); pause(3_000); if (exists("ytmusic_suggestions_row")) tap("ytmusic_suggestions_row") }

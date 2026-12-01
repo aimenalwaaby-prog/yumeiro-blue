@@ -49,3 +49,6 @@ dev.asfakul.yumeiro.ui.components.GroupLShellTest
 dev.asfakul.yumeiro.ui.AppNavigationCrashTest.spaceToolsThenYumixDoNotCrash
 dev.asfakul.yumeiro.ui.AppNavigationCrashTest.offlineYumixShowsTheGallery
 dev.asfakul.yumeiro.ui.AppNavigationCrashTest.barMovesBetweenTabsAndBackReturnsToYumix
+# Group D (§6 one Music page, offline device audio)
+dev.asfakul.yumeiro.r31.GroupR31MusicTest
+dev.asfakul.yumeiro.round13.Round13LogicTest.music_mode_follows_connection

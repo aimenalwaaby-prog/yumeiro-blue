@@ -228,8 +228,8 @@ fun MusicMixScreen(
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MixLink(tr(R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice)
-                    MixLink(tr(R.string.online_music, "Online music"), Icons.Default.Album, onOpenOnline)
+                    MixLink(tr(R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice, "music_mix_device")
+                    MixLink(tr(R.string.online_music, "Online music"), Icons.Default.Album, onOpenOnline, "music_mix_online")
                 }
             }
         }
@@ -342,10 +342,10 @@ private fun OnlineShelf(title: String, subtitle: String, songs: List<YtItem>, on
 }
 
 @Composable
-private fun MixLink(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+private fun MixLink(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, tag: String) {
     val p = LocalMtPalette.current
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(p.textPrimary.copy(alpha = 0.07f)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp),
+        Modifier.clip(RoundedCornerShape(50)).background(p.textPrimary.copy(alpha = 0.07f)).clickable(onClick = onClick).testTag(tag).padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = p.accent, modifier = Modifier.size(16.dp))

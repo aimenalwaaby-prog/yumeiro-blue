@@ -462,11 +462,14 @@ fun MTPlayerApp(
     val musicMode = dev.asfakul.yumeiro.ui.screens.music.MusicMode.of(musicModeKey)
     val musicOnline = musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE
     // Which tab's source menu is open (Music or Videos route), null = closed.
-    var sourceMenuFor by remember { mutableStateOf<String?>(null) }
     // r31 §5: Yumeiro Space, opened from the Yumix logo.
     var spaceOpen by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(currentRoute) { if (sourceMenuFor != null && sourceMenuFor != currentRoute) sourceMenuFor = null }
-    fun openMusic(mode: dev.asfakul.yumeiro.ui.screens.music.MusicMode) { musicModeKey = mode.key; navigateTop(Screen.Music.route) }
+    // r31 §6: a view of the one Music page the user opens (device or online) is their pick until Back to the Mix.
+    fun pickMusic(mode: dev.asfakul.yumeiro.ui.screens.music.MusicMode) {
+        musicModeKey = mode.key
+        musicModePicked = mode.key.takeIf { mode != dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX }
+    }
+    fun openMusic(mode: dev.asfakul.yumeiro.ui.screens.music.MusicMode) { pickMusic(mode); navigateTop(Screen.Music.route) }
     fun openVideos(source: dev.asfakul.yumeiro.ui.screens.online.VideoSource) { videoSourcePicked = true; videoSource = source; navigateTop(Screen.Videos.route) }
     // BUG-2 (E1, E4): a channel request (watch page, shared link) shows Videos → YouTube, which opens it.
     val ytChannelRequest by dev.asfakul.yumeiro.youtube.YtChannelLaunch.request.collectAsState()
@@ -636,14 +639,12 @@ fun MTPlayerApp(
                         // Home keeps the signature mark; Music and Videos show their source as the title.
                         title = when (tabRoute) {
                             Screen.Home.route -> greetingForNow()
-                            Screen.Music.route -> tr(R.string.music, "Music")
+                            // r31 §6: one Music page; its device and online views name themselves.
+                            Screen.Music.route -> if (musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX) tr(R.string.music, "Music") else musicSourceTitle(musicMode)
                             Screen.Videos.route -> tr(R.string.yumix, "Yumix")
                             else -> topBarTitle
                         },
-                        sourceLabel = when (tabRoute) {
-                            Screen.Music.route -> musicSourceTitle(musicMode)
-                            else -> null
-                        },
+                        sourceLabel = null,
                         overline = when (tabRoute) {
                             Screen.Home.route -> tr(R.string.yumeiro_4, "夢色 · YUMEIRO")
                             Screen.Music.route -> dev.asfakul.yumeiro.ui.components.Kana.overline("音楽", "LISTEN", kanaOn)
@@ -653,12 +654,12 @@ fun MTPlayerApp(
                         },
                         // r31 §5: on Yumix the title is the logo and opens Yumeiro Space (the source menu is gone).
                         onTitleClick = when (tabRoute) {
-                            Screen.Music.route -> ({ sourceMenuFor = if (sourceMenuFor == tabRoute) null else tabRoute })
+                            // r31 §6: one Music page, no online/device/mix menu on its title.
                             Screen.Videos.route -> ({ spaceOpen = true })
                             else -> null
                         },
-                        titleExpanded = sourceMenuFor == tabRoute,
-                        titleTag = when (tabRoute) { Screen.Music.route -> "music_source_switch"; Screen.Videos.route -> "yumix_logo"; else -> null },
+                        titleExpanded = false,
+                        titleTag = when (tabRoute) { Screen.Music.route -> "music_title"; Screen.Videos.route -> "yumix_logo"; else -> null },
                         titleIsLogo = tabRoute == Screen.Videos.route,
                         searchQuery = searchQuery,
                         onSearchQueryChange = viewModel::onSearchQueryChange,
@@ -883,6 +884,11 @@ fun MTPlayerApp(
                     when (pageItems[page].route) {
                         // r31 §3: the old Home page is gone; Yumix (Screen.Videos) is the first tab.
                         Screen.Music.route -> {
+                            // r31 §6: the device and online views of the one Music page go back to the Mix.
+                            androidx.activity.compose.BackHandler(enabled = currentRoute == Screen.Music.route &&
+                                dev.asfakul.yumeiro.ui.screens.music.MusicMode.backTo(musicMode, isOnline) != null) {
+                                pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX)
+                            }
                             OpaquePage {
                             Column(Modifier.fillMaxSize()) {
                             dev.asfakul.yumeiro.ui.components.FadeThrough(musicMode, Modifier.weight(1f), label = "music_mode") { mm ->
@@ -898,8 +904,8 @@ fun MTPlayerApp(
                                         val queue = list.map { dev.asfakul.yumeiro.youtube.YouTubePlayback.toTrack(it) }
                                         viewModel.playTrack(dev.asfakul.yumeiro.youtube.YouTubePlayback.toTrack(item), queue)
                                     },
-                                    onOpenDevice = { musicModeKey = dev.asfakul.yumeiro.ui.screens.music.MusicMode.DEVICE.key },
-                                    onOpenOnline = { musicModeKey = dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE.key },
+                                    onOpenDevice = { pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.DEVICE) },
+                                    onOpenOnline = { pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE) },
                                 )
                             } else if (mm == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE) {
                                 Column(Modifier.fillMaxSize()) {
@@ -1555,29 +1561,6 @@ fun MTPlayerApp(
                     onDismiss = { spaceOpen = false },
                     onOpen = { tool -> onBarNavigate(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + tool.id) },
                 )
-                // Source menu of Music, dropping down from the tab title (round 3).
-                val menuOpen = sourceMenuFor != null && sourceMenuFor == currentRoute
-                val musicMenu = sourceMenuFor == Screen.Music.route || (sourceMenuFor == null && currentRoute == Screen.Music.route)
-                Box(Modifier.fillMaxSize().padding(tabPad.value)) {
-                dev.asfakul.yumeiro.ui.components.SourceMenu(
-                    visible = menuOpen,
-                    heading = if (musicMenu) tr(R.string.listen_from, "Listen from") else tr(R.string.watch_from, "Watch from"),
-                    // R16 (ST-7): rebuilt only when its inputs change. It ran in every recomposition of the
-                    // shell, menu hidden or not, and the first call built the menu icons on main (run 43671209244).
-                    options = remember(musicMenu, stats.audioCount, stats.videoCount, sourceExtCount, isOnline) {
-                        if (musicMenu) dev.asfakul.yumeiro.ui.screens.music.musicSourceOptions(stats.audioCount, isOnline)
-                        else dev.asfakul.yumeiro.ui.screens.online.videoSourceOptions(sourceExtCount, stats.videoCount, isOnline)
-                    },
-                    selectedKey = if (musicMenu) musicMode.key else videoSource.tag,
-                    onSelect = { key ->
-                        if (musicMenu) { musicModeKey = dev.asfakul.yumeiro.ui.screens.music.MusicMode.of(key).key; musicModePicked = musicModeKey }
-                        else dev.asfakul.yumeiro.ui.screens.online.VideoSource.entries.firstOrNull { it.tag == key }?.let { videoSourcePicked = true; videoSource = it }
-                        sourceMenuFor = null
-                    },
-                    onDismiss = { sourceMenuFor = null },
-                    menuTag = if (musicMenu) "music_source_menu" else "video_source_menu",
-                )
-                }
             }
         }
 
@@ -1952,7 +1935,7 @@ fun MTPlayerApp(
         if (!showSplash && !setupOpen && activePlayingVideo == null && !(isNowPlayingExpanded && playbackState.currentTrack != null)) {
             dev.asfakul.yumeiro.ui.screens.extras.ExploreTourOverlay(
                 currentRoute = currentRoute,
-                sourceMenuOpen = sourceMenuFor != null || spaceOpen,
+                sourceMenuOpen = spaceOpen,
                 onPrepare = { place ->
                     when (place) {
                         dev.asfakul.yumeiro.ui.screens.extras.TourPlace.HOME -> navigateTop(Screen.Home.route)

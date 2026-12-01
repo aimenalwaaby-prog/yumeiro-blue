@@ -41,16 +41,17 @@ class MusicModeNetworkDeviceTest {
     // out off screen on TV ("Failed to inject touch input"). Tap the one on screen, or the rail's twin.
     private fun tap(tag: String) = FirstRun.tapVisible(rule, tag)
     private fun mode(): String = runCatching {
-        rule.onAllNodesWithTag("music_source_switch", false).fetchSemanticsNodes().first().config.let { c ->
+        rule.onAllNodesWithTag("music_title", false).fetchSemanticsNodes().first().config.let { c ->
             (c.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "") + " " + (c.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: "")
         }
     }.getOrDefault("")
     private fun isOnlineMode() = mode().let { "Online" in it && "On device" !in it }
     private fun isDeviceMode() = "On device" in mode()
     private fun net(on: Boolean) { val v = if (on) "enable" else "disable"; FirstRun.shell("svc wifi $v"); FirstRun.shell("svc data $v") }
+    // r31 §6: the device and online views open from the Mix; Back returns to it.
     private fun pick(tag: String) {
-        tap("music_source_switch")
-        assertTrue("no $tag in the source menu", waitFor(5_000) { has(tag) })
+        if (!has("music_mix")) { rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }; SystemClock.sleep(800) }
+        assertTrue("no $tag on the Mix", waitFor(5_000) { has(tag) })
         tap(tag); SystemClock.sleep(800)
     }
 
@@ -60,9 +61,9 @@ class MusicModeNetworkDeviceTest {
         FirstRun.toTabs(rule)
         assumeTrue("emulator has no connection to start with", waitFor(20_000) { Connectivity.online.value })
         tap("nav_tab_music")
-        assertTrue("no music source switch", waitFor(15_000) { has("music_source_switch") })
+        assertTrue("online the Music page is the Mix: [${mode()}]", waitFor(15_000) { has("music_mix") && mode().trim() == "Music" })
 
-        pick("music_source_online")
+        pick("music_mix_online")
         assertTrue("Online not picked: [${mode()}]", waitFor(5_000) { isOnlineMode() })
         net(false)
         val off = waitFor(30_000) { !Connectivity.online.value }
@@ -78,7 +79,7 @@ class MusicModeNetworkDeviceTest {
         assertTrue("offline must leave Online", toDevice)
         assertTrue("connection back: the picked Online must return", toOnline)
 
-        pick("music_source_device")
+        pick("music_mix_device")
         net(false); waitFor(30_000) { !Connectivity.online.value }
         net(true); waitFor(60_000) { Connectivity.online.value }
         SystemClock.sleep(2_000)
