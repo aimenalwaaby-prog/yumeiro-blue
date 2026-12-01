@@ -3,6 +3,8 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package dev.asfakul.yumeiro.ui.screens.online
 
 import android.widget.Toast
