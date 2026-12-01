@@ -18,40 +18,28 @@ import dev.asfakul.yumeiro.stream.RetryAfter
 import java.io.InterruptedIOException
 import java.net.UnknownHostException
 
-/** The facts about a playback error that recovery decisions depend on. */
-data class ErrorFacts(
-    val errorCode: Int,
-    val httpStatus: Int? = null,
-    val retryAfterSeconds: Long? = null,
-    val dnsFailure: Boolean = false,
-    val message: String? = null,
-) {
-    val isNetwork: Boolean get() = errorCode in 2000..2999
-    val isTimeout: Boolean get() = errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
-    val isParsing: Boolean get() = errorCode in 3000..3999
-    val isDecoder: Boolean get() = errorCode in 4000..4999
-    val isDrm: Boolean get() = errorCode in 6000..6999
-
-    companion object {
-        @OptIn(UnstableApi::class)
-        fun from(error: PlaybackException): ErrorFacts {
-            var http: HttpDataSource.InvalidResponseCodeException? = null
-            var dns = false
-            var t: Throwable? = error
-            while (t != null) {
-                if (t is HttpDataSource.InvalidResponseCodeException && http == null) http = t
-                if (t is UnknownHostException) dns = true
-                t = t.cause
-            }
-            return ErrorFacts(
-                errorCode = error.errorCode,
-                httpStatus = http?.responseCode,
-                retryAfterSeconds = http?.headerFields?.let { RetryAfter.fromHeaders(it) },
-                dnsFailure = dns,
-                message = error.cause?.message ?: error.message,
-            )
-        }
+/**
+ * Foundation M1: [ErrorFacts] itself lives in the shared `:player:controller` module (same package). Reading the
+ * facts out of a Media3 [PlaybackException] is Android-only and stays here, as an extension on the companion, so
+ * every caller still writes `ErrorFacts.from(error)`.
+ */
+@OptIn(UnstableApi::class)
+fun ErrorFacts.Companion.from(error: PlaybackException): ErrorFacts {
+    var http: HttpDataSource.InvalidResponseCodeException? = null
+    var dns = false
+    var t: Throwable? = error
+    while (t != null) {
+        if (t is HttpDataSource.InvalidResponseCodeException && http == null) http = t
+        if (t is UnknownHostException) dns = true
+        t = t.cause
     }
+    return ErrorFacts(
+        errorCode = error.errorCode,
+        httpStatus = http?.responseCode,
+        retryAfterSeconds = http?.headerFields?.let { RetryAfter.fromHeaders(it) },
+        dnsFailure = dns,
+        message = error.cause?.message ?: error.message,
+    )
 }
 
 /** What the player should do about an error. */

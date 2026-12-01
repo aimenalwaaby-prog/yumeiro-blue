@@ -32,7 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     # 40 was hit on 46323695435 (build 11 min, unit 13 min, phone lint 10 min, TV lint cut at 4 min); the last
     # green run took 39m22s (46269011108), so the job had no headroom left.
-    timeout-minutes: 55
+    # Foundation M1 adds the shared-module step (about 2 min). Small (7 GB) runners also stop daemons before unit tests.
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,6 +64,11 @@ jobs:
       - name: Assemble debug APKs (phone and TV)
         run: ./gradlew assembleMobileDebug assembleTvDebug
 
+      # Foundation M1: shared Kotlin Multiplatform modules. Builds the desktop (JVM) jars too, so code that only
+      # compiles on Android fails here. No iOS target (owner decision 2026-12-01).
+      - name: Shared modules (Android + desktop JVM) - build and tests
+        run: ./gradlew :core:model:jvmJar :core:common:jvmJar :player:api:jvmJar :player:controller:jvmTest
+
       # E3 / ADR-054 (dispatch input abi_splits): per-processor APKs plus the universal one.
       - name: ABI-split APKs check
         if: ${{ inputs.abi_splits }}
@@ -87,8 +93,21 @@ jobs:
           key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: robolectric-
 
+      # Small runners (private repos and forks get 2-core / 7 GB; this public repo gets 4 / 16 GB). Runs 46570971352 and 46578040369
+      # lost the runner ("shutdown signal") in this step. On a small runner, stop the compile daemons and give Gradle a
+      # small heap so the test JVM keeps its usual 3g. The app's -Pyumeiro.lowMemTests mode is NOT used: it recycles
+      # the test JVM every 25 classes, which changed test order and broke GroupR28StreamDetailsTest (run 46581563336).
       - name: Unit tests (phone app, all shared code)
-        run: ./gradlew testMobileDebugUnitTest
+        run: |
+          mem_gb=$(awk '/MemTotal/{print int($2/1048576)}' /proc/meminfo)
+          flag=""
+          if [ "$mem_gb" -lt 12 ]; then
+            echo "Small runner (${mem_gb} GB): stopping compile daemons, Gradle heap 1536m"
+            ./gradlew --stop
+            pkill -f KotlinCompileDaemon || true
+            flag="-Dorg.gradle.jvmargs=-Xmx1536m -Pkotlin.compiler.execution.strategy=in-process"
+          fi
+          ./gradlew testMobileDebugUnitTest $flag
 
       - name: Unit tests (TV app, TV-only behaviour)
         run: ./gradlew testTvDebugUnitTest --tests 'dev.asfakul.yumeiro.EditionTest' --tests 'dev.asfakul.yumeiro.update.*' --tests 'dev.asfakul.yumeiro.compat.*'

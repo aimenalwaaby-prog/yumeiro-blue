@@ -37,3 +37,10 @@ rootProject.name = "Yumeiro"
 include(":app")
 // G12 X2: cold-start Macrobenchmark + baseline profile generator for the R8 preview build.
 include(":benchmark")
+
+// Foundation Milestone 1: shared modules (Kotlin Multiplatform, Android + JVM desktop targets, no iOS target).
+// Android stays the primary app (:app, phone + TV flavours). See yumeiro-docs foundation/architecture/TARGET_STRUCTURE.md.
+include(":core:model")
+include(":core:common")
+include(":player:api")
+include(":player:controller")

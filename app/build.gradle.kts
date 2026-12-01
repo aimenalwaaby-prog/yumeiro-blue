@@ -350,6 +350,8 @@ android {
 
 dependencies {
   coreLibraryDesugaring(libs.desugar.jdk.libs)
+  // Foundation M1: shared playback policy (Kotlin Multiplatform; same classes and package names as before).
+  implementation(project(":player:controller"))
   // Security floor for vulnerable transitive libraries (OSV scan, 2026-11-07).
   constraints {
     implementation("org.jsoup:jsoup:1.24.1") { because("GHSA-65r4-943x-97jj, GHSA-pmhh-3w7g-xqp8 (via CloudStream library)") }

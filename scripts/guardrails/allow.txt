@@ -1,0 +1,9 @@
+# Foundation guardrail allow-list (scripts/guardrails/apk_fingerprint.py compare --allow).
+# One regular expression per line, matched against "+<line>" (added) or "-<line>" (removed) in classes.txt,
+# manifest.txt, resources.txt and files.txt. Every entry must say why the difference is expected and safe.
+# Empty on purpose: Milestone 1 moves classes without renaming them, so the first CI run shows exactly what changes.
+
+# Milestone 1 (run 46570971487): ErrorFacts moved to :player:controller; ErrorFacts.from(PlaybackException) stayed in
+# StreamRecovery.kt as a top-level extension, which Kotlin compiles into the file facade class StreamRecoveryKt.
+# All other classes (ErrorFacts, ErrorFacts$Companion, RecoveryRouter, SeekMath, StartWatch, ...) keep their names.
+^\+dev\.asfakul\.yumeiro\.player\.StreamRecoveryKt$

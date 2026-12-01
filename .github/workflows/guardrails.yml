@@ -1,0 +1,93 @@
+name: Foundation guardrails
+
+# Foundation Milestone 1 (G0): proves a refactor step did not change what ships. Builds the phone and TV debug APKs
+# for the base commit and for this change on the same runner, then compares their dex class lists, manifests,
+# resources and file lists (scripts/guardrails/apk_fingerprint.py). Any difference not listed in
+# scripts/guardrails/allow.txt, or an APK size change over 1 %, fails the job. No secrets are used.
+on:
+  pull_request:
+    branches: [foundation]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Base commit to compare against (default: foundation starting commit 240c2ca1)"
+        default: "240c2ca10c47611e010df2d6660c00a8d0750dcb"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardrails-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk-contents:
+    name: APK contents unchanged (phone and TV)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base }}
+      # Private-repo runners have 7 GB. Run 46581563279 lost the runner while compiling phone and TV in parallel, so
+      # build one flavour at a time with capped heaps. Output APKs are the same.
+      GRADLE_SMALL: --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -Pkotlin.daemon.jvmargs=-Xmx2500m
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21.0.13"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Build this change (phone and TV debug)
+        run: |
+          ./gradlew assembleMobileDebug $GRADLE_SMALL
+          ./gradlew assembleTvDebug $GRADLE_SMALL
+          ./gradlew --stop; pkill -f KotlinCompileDaemon || true
+
+      - name: Fingerprint this change
+        run: |
+          for v in mobile tv; do
+            python3 scripts/guardrails/apk_fingerprint.py fingerprint \
+              "$(ls app/build/outputs/apk/$v/debug/*.apk | head -1)" "$RUNNER_TEMP/fp/head/${v}Debug"
+          done
+
+      - name: Build the base commit (phone and TV debug)
+        run: |
+          git worktree add "$RUNNER_TEMP/base" "$BASE_SHA"
+          cd "$RUNNER_TEMP/base"
+          ./gradlew assembleMobileDebug $GRADLE_SMALL
+          ./gradlew assembleTvDebug $GRADLE_SMALL
+
+      - name: Fingerprint the base commit
+        run: |
+          for v in mobile tv; do
+            python3 scripts/guardrails/apk_fingerprint.py fingerprint \
+              "$(ls "$RUNNER_TEMP"/base/app/build/outputs/apk/$v/debug/*.apk | head -1)" "$RUNNER_TEMP/fp/base/${v}Debug"
+          done
+
+      - name: Compare
+        shell: bash
+        run: |
+          set -o pipefail # a FAIL from the compare script must fail the job even though its output goes through tee
+          rc=0
+          for v in mobile tv; do
+            echo "== ${v}Debug" | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 scripts/guardrails/apk_fingerprint.py compare "$RUNNER_TEMP/fp/base/${v}Debug" \
+              "$RUNNER_TEMP/fp/head/${v}Debug" --allow scripts/guardrails/allow.txt --max-size-pct 1.0 \
+              | tee -a "$GITHUB_STEP_SUMMARY" || rc=1
+          done
+          exit $rc
+
+      - name: Upload fingerprints
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: guardrail-fingerprints
+          path: ${{ runner.temp }}/fp
