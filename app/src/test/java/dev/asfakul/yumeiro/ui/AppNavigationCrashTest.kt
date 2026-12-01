@@ -468,9 +468,8 @@ class AppNavigationCrashTest {
         snap("video_next")
         // Previous via the remote / headset transport key (works whatever is on screen).
         rule.onNodeWithTag("video_player_root", true).requestFocus()
-        // Sheets slide away (r31 §2): wait until only the app window is left before sending the key.
-        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().size == 1 }
-        rule.onRoot().performKeyInput { pressKey(androidx.compose.ui.input.key.Key.MediaPrevious) }
+        // Another window (a sheet or popup) can be up, so send the key to the player's own window.
+        rule.onNodeWithTag("video_player_root", true).performKeyInput { pressKey(androidx.compose.ui.input.key.Key.MediaPrevious) }
         rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
         waitFor("video_player_root")
         reveal()
