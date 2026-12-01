@@ -156,7 +156,6 @@ fun UpdateDialog(
 @Composable
 internal fun UpdateDialogCard(
     state: UpdateState,
-    inSheet: Boolean = false,
     currentVersion: String,
     needsInstallPermission: Boolean,
     onDownload: () -> Unit = {},
@@ -166,6 +165,7 @@ internal fun UpdateDialogCard(
     onInstall: () -> Unit = {},
     onRetry: () -> Unit = {},
     onDismiss: () -> Unit = {},
+    inSheet: Boolean = false,
 ) {
     val body: @Composable () -> Unit = {
         AnimatedContent(
