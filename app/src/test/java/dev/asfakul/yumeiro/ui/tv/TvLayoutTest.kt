@@ -111,7 +111,7 @@ class TvLayoutTest {
         settle(400)
         rule.onRoot().performKeyInput { pressKey(Key.DirectionCenter) }
         settle(1_500)
-        assertTrue("Yumix page open", exists("video_source_switch"))
+        assertTrue("Yumix page open", exists("yumix_logo"))
     }
 
     /** The same home on a dark theme (website and store shots): tv_home_dark.png, tv_rail_dark.png. */
@@ -150,8 +150,8 @@ class TvLayoutTest {
         awaitHome()
         rule.onNodeWithTag("tv_nav_tab_yumix", useUnmergedTree = true).performClick()
         settle(1_500)
-        if (!exists("video_source_device")) { rule.onNodeWithTag("video_source_switch", true).performClick(); settle(800) }
-        rule.onNodeWithTag("video_source_device", true).performClick()
+        if (!exists("space_tile_device_videos")) { rule.onNodeWithTag("yumix_logo", true).performClick(); settle(800) }
+        rule.onNodeWithTag("space_tile_device_videos", true).performClick()
         settle(1_200)
         if (exists("video_tab_0")) { rule.onNodeWithTag("video_tab_0", true).performClick(); settle(1_000) }
         shot("tv_videos")

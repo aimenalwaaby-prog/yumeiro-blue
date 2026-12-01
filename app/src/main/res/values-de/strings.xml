@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">Links zu Seiten, die du oft öffnest. Bei mehr als fünf scrollt die Leiste seitlich.</string>
     <string name="nav_edit_kind_custom">Dein Link</string>
     <string name="nav_edit_reset_text2">Yumix, Musik, Lesen, Mediathek und Einstellungen, ohne eigene Links.</string>
+    <string name="yumeiro_space">Yumeiro Space</string>
+    <string name="add_tool">Tool hinzufügen</string>
+    <string name="space_in_your_space">In deinem Space</string>
+    <string name="space_more_tools">Weitere Tools</string>
+    <string name="audio_tool_detail">Songs und Aufnahmen auf diesem Handy</string>
+    <string name="open_yumeiro_space">Yumeiro Space öffnen</string>
+    <string name="space_tour_body">Tippe auf das Yumix-Logo für alle Tools: YouTube, Live-TV, Galerie, Audio, Downloads und mehr. Mit „Tool hinzufügen“ fügst du sie hinzu, entfernst oder sortierst sie.</string>
+    <string name="space_tour_try">Tippe auf das Logo, um es anzusehen, oder auf Weiter</string>
 </resources>

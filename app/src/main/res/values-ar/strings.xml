@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">روابط لصفحات تفتحها كثيرًا. مع أكثر من خمسة، يمرَّر الشريط أفقيًا.</string>
     <string name="nav_edit_kind_custom">رابطك</string>
     <string name="nav_edit_reset_text2">Yumix والموسيقى والقراءة والمكتبة والإعدادات، بدون روابط خاصة بك.</string>
+    <string name="yumeiro_space">مساحة Yumeiro</string>
+    <string name="add_tool">إضافة أداة</string>
+    <string name="space_in_your_space">في مساحتك</string>
+    <string name="space_more_tools">أدوات أخرى</string>
+    <string name="audio_tool_detail">الأغاني والتسجيلات على هذا الهاتف</string>
+    <string name="open_yumeiro_space">فتح مساحة Yumeiro</string>
+    <string name="space_tour_body">اضغط على شعار Yumix لكل الأدوات: YouTube والتلفزيون المباشر والمعرض والصوت والتنزيلات وغيرها. «إضافة أداة» تضيفها وتزيلها وترتّبها.</string>
+    <string name="space_tour_try">اضغط على الشعار لتلقي نظرة، أو «التالي» للمتابعة</string>
 </resources>

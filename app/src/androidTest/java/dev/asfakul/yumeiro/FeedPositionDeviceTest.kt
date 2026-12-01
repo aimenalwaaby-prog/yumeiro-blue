@@ -297,18 +297,18 @@ class FeedPositionDeviceTest {
     }
     @Test fun onlineMusic() = run("music") { fromHome("quick_card_ytmusic") }
 
-    /** The "Watch from" menu behind the Videos title (run 43665792255: it never showed its options). */
+    /** r31 §5: the Yumix logo opens Yumeiro Space, and its YouTube tile shows YouTube in the Yumix slot. */
     @Test fun videoSourceMenuSwitchesSource() {
         tap("nav_tab_yumix"); idle(1_500)
-        val switches = rule.onAllNodesWithTag("video_source_switch", true).fetchSemanticsNodes().map { it.boundsInRoot }
-        log("video_source_switch nodes: $switches")
-        tap("video_source_switch")
-        val open = runCatching { rule.waitUntil(8_000) { rule.onAllNodesWithTag("video_source_menu", true).fetchSemanticsNodes().isNotEmpty() }; true }.getOrDefault(false)
-        FirstRun.shot("video_source_menu")
+        val switches = rule.onAllNodesWithTag("yumix_logo", true).fetchSemanticsNodes().map { it.boundsInRoot }
+        log("yumix_logo nodes: $switches")
+        tap("yumix_logo")
+        val open = runCatching { rule.waitUntil(8_000) { rule.onAllNodesWithTag("space_sheet", true).fetchSemanticsNodes().isNotEmpty() }; true }.getOrDefault(false)
+        FirstRun.shot("space_sheet")
         log("menu open=$open · ${onScreen()}")
-        assertTrue("tapping the Videos title did not open the \"Watch from\" menu · ${onScreen()}", open)
-        tap("video_source_youtube")
+        assertTrue("tapping the Yumix logo did not open Yumeiro Space · ${onScreen()}", open)
+        tap("space_tile_youtube")
         val yt = runCatching { rule.waitUntil(60_000) { snap().any { it.key.startsWith("youtube|") } }; true }.getOrDefault(false)
-        assertTrue("picking YouTube in the menu did not show YouTube videos · ${onScreen()}", yt)
+        assertTrue("picking YouTube in Space did not show YouTube videos · ${onScreen()}", yt)
     }
 }

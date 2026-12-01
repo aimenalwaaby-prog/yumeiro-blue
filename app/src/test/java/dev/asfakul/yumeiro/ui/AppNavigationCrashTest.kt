@@ -155,7 +155,7 @@ class AppNavigationCrashTest {
                 tap("playlist_item_workout_mix"); back()
             }
             tap("nav_tab_yumix")
-            tap("nav_tab_yumix"); tap("video_source_live"); if (it == 0) snap("stream")
+            tap("nav_tab_yumix"); tap("space_tile_live"); if (it == 0) snap("stream")
             tap("nav_tab_yumix"); tap("nav_tab_music"); tap("nav_tab_library"); if (it == 0) snap("library")
             back(); back()
             tap("nav_tab_music")
@@ -169,7 +169,7 @@ class AppNavigationCrashTest {
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("nav_tab_music", true).fetchSemanticsNodes().isNotEmpty() }
         rule.mainClock.advanceTimeBy(1_000)
         snap("dark_home"); tap("nav_tab_yumix"); snap("dark_videos")
-        tap("nav_tab_yumix"); tap("video_source_live"); snap("dark_stream")
+        tap("nav_tab_yumix"); tap("space_tile_live"); snap("dark_stream")
         tap("topbar_settings_action"); snap("dark_settings")
         tap("open_user_guide"); waitFor("user_guide_screen"); snap("dark_user_guide"); back()
         waitFor("open_user_guide"); back()
@@ -224,7 +224,7 @@ class AppNavigationCrashTest {
         java.io.File(rule.activity.filesDir, "streams").deleteRecursively()
         dev.asfakul.yumeiro.stream.PlaylistStore.resetForTests()
         awaitHome()
-        tap("nav_tab_yumix"); tap("video_source_live")
+        tap("nav_tab_yumix"); tap("space_tile_live")
         fun settle(cond: () -> Boolean) = rule.waitUntil(10_000) { rule.mainClock.advanceTimeBy(100); cond() }
         // NBUG-15 (c): playlists are managed on their own page, Tools → Playlists.
         tap("live_tools_button"); tap("live_tool_playlists")
@@ -263,7 +263,7 @@ class AppNavigationCrashTest {
             })
         }
         awaitHome()
-        tap("nav_tab_yumix"); tap("video_source_live")
+        tap("nav_tab_yumix"); tap("space_tile_live")
         fun settle(cond: () -> Boolean) = rule.waitUntil(10_000) { rule.mainClock.advanceTimeBy(100); cond() }
         // NBUG-15 (c): playlists are managed on their own page, Tools → Playlists.
         tap("live_tools_button"); tap("live_tool_playlists")

@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">Liên kết tới những trang bạn hay mở. Khi có hơn năm mục, thanh sẽ cuộn ngang.</string>
     <string name="nav_edit_kind_custom">Liên kết của bạn</string>
     <string name="nav_edit_reset_text2">Yumix, Nhạc, Đọc, Thư viện và Cài đặt, không có liên kết riêng.</string>
+    <string name="yumeiro_space">Yumeiro Space</string>
+    <string name="add_tool">Thêm công cụ</string>
+    <string name="space_in_your_space">Trong Space của bạn</string>
+    <string name="space_more_tools">Công cụ khác</string>
+    <string name="audio_tool_detail">Bài hát và bản ghi âm trên điện thoại này</string>
+    <string name="open_yumeiro_space">Mở Yumeiro Space</string>
+    <string name="space_tour_body">Chạm vào logo Yumix để dùng mọi công cụ: YouTube, TV trực tiếp, Thư viện ảnh, Âm thanh, Tải xuống và hơn thế. \"Thêm công cụ\" để thêm, gỡ và sắp xếp lại.</string>
+    <string name="space_tour_try">Chạm vào logo để xem, hoặc Tiếp để tiếp tục</string>
 </resources>

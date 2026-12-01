@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">Linki do stron, które często otwierasz. Przy więcej niż pięciu pasek przewija się na boki.</string>
     <string name="nav_edit_kind_custom">Twój link</string>
     <string name="nav_edit_reset_text2">Yumix, Muzyka, Czytanie, Biblioteka i Ustawienia, bez własnych linków.</string>
+    <string name="yumeiro_space">Yumeiro Space</string>
+    <string name="add_tool">Dodaj narzędzie</string>
+    <string name="space_in_your_space">W Twoim Space</string>
+    <string name="space_more_tools">Więcej narzędzi</string>
+    <string name="audio_tool_detail">Utwory i nagrania na tym telefonie</string>
+    <string name="open_yumeiro_space">Otwórz Yumeiro Space</string>
+    <string name="space_tour_body">Dotknij logo Yumix, aby otworzyć każde narzędzie: YouTube, TV na żywo, Galerię, Audio, Pobrane i więcej. „Dodaj narzędzie” dodaje, usuwa i zmienia kolejność.</string>
+    <string name="space_tour_try">Dotknij logo, aby zobaczyć, lub Dalej, aby kontynuować</string>
 </resources>

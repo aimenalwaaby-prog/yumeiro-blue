@@ -4789,4 +4789,12 @@
     <string name="novel_tts_continue">Read aloud goes on to the next chapter</string>
     <string name="novel_tts_speed">Read aloud speed</string>
     <string name="novel_translate_to">Translate to</string>
+    <string name="yumeiro_space">Yumeiro Space</string>
+    <string name="add_tool">Add tool</string>
+    <string name="space_in_your_space">In your Space</string>
+    <string name="space_more_tools">More tools</string>
+    <string name="audio_tool_detail">Songs and recordings on this phone</string>
+    <string name="open_yumeiro_space">Open Yumeiro Space</string>
+    <string name="space_tour_body">Tap the Yumix logo for every tool: YouTube, Live TV, Gallery, Audio, Downloads and more. Add tool adds, removes and reorders them.</string>
+    <string name="space_tour_try">Tap the logo to look, or Next to carry on</string>
 </resources>

@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">যে পেজগুলো প্রায়ই খোলেন তার লিংক। পাঁচটির বেশি হলে বারটি পাশে স্ক্রল হয়।</string>
     <string name="nav_edit_kind_custom">আপনার লিংক</string>
     <string name="nav_edit_reset_text2">Yumix, মিউজিক, পড়া, লাইব্রেরি ও সেটিংস, নিজের কোনো লিংক ছাড়া।</string>
+    <string name="yumeiro_space">Yumeiro স্পেস</string>
+    <string name="add_tool">টুল যোগ করুন</string>
+    <string name="space_in_your_space">আপনার স্পেসে</string>
+    <string name="space_more_tools">আরও টুল</string>
+    <string name="audio_tool_detail">এই ফোনের গান ও রেকর্ডিং</string>
+    <string name="open_yumeiro_space">Yumeiro স্পেস খুলুন</string>
+    <string name="space_tour_body">সব টুলের জন্য Yumix লোগোতে ট্যাপ করুন: YouTube, লাইভ টিভি, গ্যালারি, অডিও, ডাউনলোড এবং আরও। \"টুল যোগ করুন\" দিয়ে যোগ, সরানো ও ক্রম বদলানো যায়।</string>
+    <string name="space_tour_try">দেখতে লোগোতে ট্যাপ করুন, বা চালিয়ে যেতে পরবর্তী</string>
 </resources>

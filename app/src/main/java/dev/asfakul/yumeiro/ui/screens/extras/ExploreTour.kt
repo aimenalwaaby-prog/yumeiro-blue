@@ -136,9 +136,10 @@ object ExploreTour {
         TourStop("tab_videos", "nav_tab_yumix", tr(R.string.videos_and_streaming, "Videos and streaming"),
             tr(R.string.the_play_icon_opens_videos_extensions, "The play icon opens Videos: extensions, YouTube, this phone's videos and Live TV in one place."), TourPlace.MUSIC,
             advanceOnRoute = "videos", tryIt = tr(R.string.your_turn_tap_the_play_icon, "Your turn: tap the play icon")),
-        TourStop("video_source", "topbar_source_pill", tr(R.string.pick_what_to_watch, "Pick what to watch"),
-            tr(R.string.same_pill_new_choices_yumix_youtube, "Same pill, new choices: Yumix, YouTube, Device and Live TV. Each keeps its own screen and search."), TourPlace.VIDEOS_YUMIX,
-            menuStop = true, tryIt = tr(R.string.tap_the_pill_to_look_or, "Tap the pill to look — or Next to carry on")),
+        // r31 §5: the Yumix logo opens Yumeiro Space (the source pill is gone).
+        TourStop("video_source", "topbar_yumix_logo", tr(R.string.yumeiro_space, "Yumeiro Space"),
+            tr(R.string.space_tour_body, "Tap the Yumix logo for every tool: YouTube, Live TV, Gallery, Audio, Downloads and more. Add tool adds, removes and reorders them."), TourPlace.VIDEOS_YUMIX,
+            menuStop = true, tryIt = tr(R.string.space_tour_try, "Tap the logo to look, or Next to carry on")),
         TourStop("yumix", "yumix_sources", tr(R.string.extensions_and_sources, "Extensions and sources"),
             tr(R.string.the_shop_opens_the_extension_market, "The shop opens the Extension Market — anime, movies, Asian and short dramas. The puzzle piece manages the ones you've installed. Yumix then mixes what they offer."), TourPlace.VIDEOS_YUMIX),
         TourStop("tab_library", "nav_tab_library", tr(R.string.library, "Library"),

@@ -125,8 +125,8 @@ class GroupR31NavDeviceTest {
         FirstRun.toTabs(rule); settle()
         FirstRun.clickTag(rule, "nav_tab_yumix"); settle()
         wait("Yumix name") { name("nav_tab_yumix") == "Yumix" }
-        FirstRun.clickTag(rule, "video_source_switch"); settle()
-        FirstRun.clickTag(rule, "video_source_youtube"); settle(1_500)
+        FirstRun.clickTag(rule, "yumix_logo"); settle()
+        FirstRun.clickTag(rule, "space_tile_youtube"); settle(1_500)
         wait("slot says YouTube") { name("nav_tab_yumix") == "YouTube" && selected("nav_tab_yumix") }
         FirstRun.shot("r31_nav_e_youtube")
         androidx.test.espresso.Espresso.pressBackUnconditionally(); settle()

@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">ลิงก์ไปยังหน้าที่คุณเปิดบ่อย หากมีมากกว่าห้ารายการ แถบจะเลื่อนไปด้านข้าง</string>
     <string name="nav_edit_kind_custom">ลิงก์ของคุณ</string>
     <string name="nav_edit_reset_text2">Yumix, เพลง, การอ่าน, คลัง และการตั้งค่า โดยไม่มีลิงก์ของคุณเอง</string>
+    <string name="yumeiro_space">Yumeiro Space</string>
+    <string name="add_tool">เพิ่มเครื่องมือ</string>
+    <string name="space_in_your_space">ใน Space ของคุณ</string>
+    <string name="space_more_tools">เครื่องมือเพิ่มเติม</string>
+    <string name="audio_tool_detail">เพลงและไฟล์บันทึกเสียงในโทรศัพท์นี้</string>
+    <string name="open_yumeiro_space">เปิด Yumeiro Space</string>
+    <string name="space_tour_body">แตะโลโก้ Yumix เพื่อใช้ทุกเครื่องมือ: YouTube, ทีวีสด, แกลเลอรี, เสียง, ดาวน์โหลด และอื่น ๆ \"เพิ่มเครื่องมือ\" ใช้เพิ่ม ลบ และจัดลำดับ</string>
+    <string name="space_tour_try">แตะโลโก้เพื่อดู หรือแตะถัดไปเพื่อไปต่อ</string>
 </resources>

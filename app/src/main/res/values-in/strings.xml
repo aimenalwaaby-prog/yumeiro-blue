@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">Tautan ke halaman yang sering Anda buka. Jika lebih dari lima, bilah bergulir ke samping.</string>
     <string name="nav_edit_kind_custom">Tautan Anda</string>
     <string name="nav_edit_reset_text2">Yumix, Musik, Membaca, Pustaka, dan Pengaturan, tanpa tautan Anda sendiri.</string>
+    <string name="yumeiro_space">Yumeiro Space</string>
+    <string name="add_tool">Tambah alat</string>
+    <string name="space_in_your_space">Di Space Anda</string>
+    <string name="space_more_tools">Alat lainnya</string>
+    <string name="audio_tool_detail">Lagu dan rekaman di ponsel ini</string>
+    <string name="open_yumeiro_space">Buka Yumeiro Space</string>
+    <string name="space_tour_body">Ketuk logo Yumix untuk semua alat: YouTube, TV Langsung, Galeri, Audio, Unduhan, dan lainnya. \"Tambah alat\" menambah, menghapus, dan mengurutkannya.</string>
+    <string name="space_tour_try">Ketuk logo untuk melihat, atau Berikutnya untuk lanjut</string>
 </resources>

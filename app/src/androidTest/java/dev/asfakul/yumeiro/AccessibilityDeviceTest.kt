@@ -171,10 +171,10 @@ class AccessibilityDeviceTest {
         try {
             FirstRun.toTabs(rule)
             FirstRun.tapVisible(rule, "nav_tab_yumix")
-            waitFor("video source switch", 20_000) { has("video_source_device") || has("video_source_switch") }
-            if (!has("video_source_device")) FirstRun.tapVisible(rule, "video_source_switch")
-            waitFor("device source", 15_000) { has("video_source_device") }
-            FirstRun.tapVisible(rule, "video_source_device")
+            waitFor("video source switch", 20_000) { has("space_tile_device_videos") || has("yumix_logo") }
+            if (!has("space_tile_device_videos")) FirstRun.tapVisible(rule, "yumix_logo")
+            waitFor("device source", 15_000) { has("space_tile_device_videos") }
+            FirstRun.tapVisible(rule, "space_tile_device_videos")
             val title = CLIP.substringBeforeLast('.')
             repeat(4) {
                 if (hasText(title)) return@repeat

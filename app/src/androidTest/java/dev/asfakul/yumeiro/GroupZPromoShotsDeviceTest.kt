@@ -81,11 +81,11 @@ class GroupZPromoShotsDeviceTest {
     private fun tab(t: String) { FirstRun.tapVisible(rule, FirstRun.navTag(rule, t)); pause(1_500) }
     private fun videosOnline() {
         tab("nav_tab_yumix")
-        rule.waitUntil(20_000) { has("video_source_online") || has("video_source_switch") || has("online_home") }
+        rule.waitUntil(20_000) { has("space_tile_yumix") || has("yumix_logo") || has("online_home") }
         if (!has("online_home")) {
-            if (!has("video_source_online")) FirstRun.clickTag(rule, "video_source_switch")
-            rule.waitUntil(15_000) { has("video_source_online") }
-            FirstRun.clickTag(rule, "video_source_online")
+            if (!has("space_tile_yumix")) FirstRun.clickTag(rule, "yumix_logo")
+            rule.waitUntil(15_000) { has("space_tile_yumix") }
+            FirstRun.clickTag(rule, "space_tile_yumix")
         }
         waitTag("online_home", 30_000)
     }

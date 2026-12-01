@@ -130,6 +130,8 @@ fun MTTopBar(
     /** The source menu under the title is open (chevron turns up). */
     titleExpanded: Boolean = false,
     titleTag: String? = null,
+    /** r31 §5: the title is the Yumix logo and name; [onTitleClick] opens Yumeiro Space (no source menu, no chevron). */
+    titleIsLogo: Boolean = false,
     /** With [onTitleClick]: the current source, shown as a translucent pill next to the title ("Music  Mix ⌄"). */
     sourceLabel: String? = null,
     /** Replaces the inline library search (e.g. Yumix opens the all-extension search page). */
@@ -280,7 +282,8 @@ fun MTTopBar(
                     // Narrow phones (≤ 380dp) get one step smaller so "Good morning" never clips.
                     val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 380
                     val titleStyle = if (narrow) dev.asfakul.yumeiro.ui.theme.PageTitleCompactStyle else dev.asfakul.yumeiro.ui.theme.PageTitleStyle
-                    if (onTitleClick == null) Text(
+                    if (titleIsLogo && onTitleClick != null) LogoTitle(title, titleStyle, onTitleClick, titleTag)
+                    else if (onTitleClick == null) Text(
                         text = title,
                         style = titleStyle,
                         color = TextPrimary,
@@ -366,6 +369,24 @@ private fun signatureOverline(text: String): androidx.compose.ui.text.AnnotatedS
             pushStyle(androidx.compose.ui.text.SpanStyle(color = p.accent)); append("夢色"); pop()
             append(text.removePrefix("夢色"))
         } else append(text)
+    }
+}
+
+/** r31 §5: the Yumix logo and name; one tap opens Yumeiro Space. */
+@Composable
+private fun LogoTitle(title: String, style: androidx.compose.ui.text.TextStyle, onClick: () -> Unit, tag: String?) {
+    val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+    Row(
+        Modifier.clip(yuRound(14))
+            .tourTarget("topbar_yumix_logo")
+            .clickable(role = Role.Button, onClickLabel = tr(R.string.open_yumeiro_space, "Open Yumeiro Space"), onClick = onClick)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .padding(end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(dev.asfakul.yumeiro.ui.components.YumixLogo.Filled, null, tint = p.accent, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(title, style = style, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">指向你常開啟頁面的連結。超過五個時，導覽列可橫向捲動。</string>
     <string name="nav_edit_kind_custom">你的連結</string>
     <string name="nav_edit_reset_text2">Yumix、音樂、閱讀、媒體庫和設定，不含你自己的連結。</string>
+    <string name="yumeiro_space">Yumeiro 空間</string>
+    <string name="add_tool">新增工具</string>
+    <string name="space_in_your_space">你的空間</string>
+    <string name="space_more_tools">更多工具</string>
+    <string name="audio_tool_detail">這支手機上的歌曲和錄音</string>
+    <string name="open_yumeiro_space">開啟 Yumeiro 空間</string>
+    <string name="space_tour_body">輕觸 Yumix 標誌即可使用所有工具：YouTube、直播電視、圖庫、音訊、下載等。「新增工具」可新增、移除和重新排序。</string>
+    <string name="space_tour_try">輕觸標誌看看，或按「下一步」繼續</string>
 </resources>

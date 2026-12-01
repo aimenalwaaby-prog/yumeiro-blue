@@ -301,8 +301,8 @@ class StabilityStressDeviceTest {
             if (where == "home") assertTrue(tap("nav_tab_yumix"))
             else {
                 assertTrue(tap("nav_tab_yumix")); idle(800)
-                if (tap("video_source_switch")) idle(600)
-                tap("video_source_online")
+                if (tap("yumix_logo")) idle(600)
+                tap("space_tile_yumix")
             }
             idle(5_000)
             log("focus[$where] before keys: ${changingStates(2_000)}")
@@ -400,10 +400,10 @@ class StabilityStressDeviceTest {
             memory("round ${r + 1}")
         }
         // Video sources: Yumix (online), YouTube and the device list each have their own feed.
-        for (src in listOf("video_source_online", "video_source_youtube", "video_source_device")) {
+        for (src in listOf("space_tile_yumix", "space_tile_youtube", "space_tile_device_videos")) {
             backToTabs("source $src")
             assertTrue("videos tab did not respond", tap("nav_tab_yumix")); idle(800)
-            if (tap("video_source_switch") || tap("video_source_menu")) idle(600)
+            if (tap("yumix_logo")) idle(600)
             if (tap(src)) {
                 idle(3_000)
                 repeat(10) { shell("input swipe ${w / 2} ${h * 3 / 4} ${w / 2} ${h / 6} 100"); idle(300) }

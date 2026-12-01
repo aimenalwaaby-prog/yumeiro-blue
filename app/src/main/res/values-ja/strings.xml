@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">よく開くページへのリンク。5 個を超えると、バーは横にスクロールします。</string>
     <string name="nav_edit_kind_custom">あなたのリンク</string>
     <string name="nav_edit_reset_text2">Yumix、音楽、読書、ライブラリ、設定（自分のリンクなし）。</string>
+    <string name="yumeiro_space">Yumeiro スペース</string>
+    <string name="add_tool">ツールを追加</string>
+    <string name="space_in_your_space">あなたのスペース</string>
+    <string name="space_more_tools">その他のツール</string>
+    <string name="audio_tool_detail">このスマホの曲と録音</string>
+    <string name="open_yumeiro_space">Yumeiro スペースを開く</string>
+    <string name="space_tour_body">Yumix のロゴをタップすると、YouTube、ライブ TV、ギャラリー、オーディオ、ダウンロードなどすべてのツールが開きます。「ツールを追加」で追加・削除・並べ替えができます。</string>
+    <string name="space_tour_try">ロゴをタップして見るか、「次へ」で続けます</string>
 </resources>

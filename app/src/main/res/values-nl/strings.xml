@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">Links naar pagina’s die je vaak opent. Bij meer dan vijf scrolt de balk opzij.</string>
     <string name="nav_edit_kind_custom">Jouw link</string>
     <string name="nav_edit_reset_text2">Yumix, Muziek, Lezen, Bibliotheek en Instellingen, zonder eigen links.</string>
+    <string name="yumeiro_space">Yumeiro Space</string>
+    <string name="add_tool">Tool toevoegen</string>
+    <string name="space_in_your_space">In je Space</string>
+    <string name="space_more_tools">Meer tools</string>
+    <string name="audio_tool_detail">Nummers en opnamen op deze telefoon</string>
+    <string name="open_yumeiro_space">Yumeiro Space openen</string>
+    <string name="space_tour_body">Tik op het Yumix-logo voor alle tools: YouTube, Live-tv, Galerij, Audio, Downloads en meer. Met \'Tool toevoegen\' voeg je ze toe, verwijder je ze en zet je ze op volgorde.</string>
+    <string name="space_tour_try">Tik op het logo om te kijken, of op Volgende om door te gaan</string>
 </resources>

@@ -39,6 +39,7 @@ object NavActive {
             NavPrefs.Shortcut.DEVICE_VIDEOS -> videos && s.videoSource == "device"
             NavPrefs.Shortcut.YTMUSIC -> music && s.musicMode == "online"
             NavPrefs.Shortcut.MIX -> music && s.musicMode == "mix"
+            NavPrefs.Shortcut.AUDIO -> music && s.musicMode == "device"
             NavPrefs.Shortcut.MANGA -> under("manga")
             NavPrefs.Shortcut.NOVELS -> under("novels")
             NavPrefs.Shortcut.DOWNLOADS -> r == Screen.Downloads.route

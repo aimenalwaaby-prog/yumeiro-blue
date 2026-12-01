@@ -137,10 +137,10 @@ class OnlinePlaybackDeviceTest {
         FirstRun.clickTag(rule, FirstRun.navTag(rule, "nav_tab_yumix"))
         // The source choice (Yumix · YouTube · Device · Live TV) sits in the menu under the page title.
         fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
-        rule.waitUntil(20_000) { has("video_source_online") || has("video_source_switch") }
-        if (!has("video_source_online")) FirstRun.clickTag(rule, "video_source_switch")
-        rule.waitUntil(15_000) { has("video_source_online") }
-        FirstRun.clickTag(rule, "video_source_online")
+        rule.waitUntil(20_000) { has("space_tile_yumix") || has("yumix_logo") }
+        if (!has("space_tile_yumix")) FirstRun.clickTag(rule, "yumix_logo")
+        rule.waitUntil(15_000) { has("space_tile_yumix") }
+        FirstRun.clickTag(rule, "space_tile_yumix")
         // The home opens with the banner (hero) and shelves.
         rule.waitUntil(60_000) {
             rule.onAllNodesWithTag("online_hero_play", true).fetchSemanticsNodes().isNotEmpty() ||

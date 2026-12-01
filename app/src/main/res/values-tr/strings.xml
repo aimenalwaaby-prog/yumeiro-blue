@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">Sık açtığınız sayfalara bağlantılar. Beşten fazla olduğunda çubuk yana kayar.</string>
     <string name="nav_edit_kind_custom">Bağlantınız</string>
     <string name="nav_edit_reset_text2">Yumix, Müzik, Okuma, Kitaplık ve Ayarlar; kendi bağlantınız olmadan.</string>
+    <string name="yumeiro_space">Yumeiro Space</string>
+    <string name="add_tool">Araç ekle</string>
+    <string name="space_in_your_space">Space’inizde</string>
+    <string name="space_more_tools">Diğer araçlar</string>
+    <string name="audio_tool_detail">Bu telefondaki şarkılar ve kayıtlar</string>
+    <string name="open_yumeiro_space">Yumeiro Space’i aç</string>
+    <string name="space_tour_body">Tüm araçlar için Yumix logosuna dokunun: YouTube, Canlı TV, Galeri, Ses, İndirilenler ve daha fazlası. \"Araç ekle\" ekler, kaldırır ve sıralar.</string>
+    <string name="space_tour_try">Bakmak için logoya, devam etmek için İleri’ye dokunun</string>
 </resources>

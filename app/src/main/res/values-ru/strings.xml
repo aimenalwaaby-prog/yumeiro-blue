@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">Ссылки на страницы, которые вы часто открываете. Если их больше пяти, панель прокручивается вбок.</string>
     <string name="nav_edit_kind_custom">Ваша ссылка</string>
     <string name="nav_edit_reset_text2">Yumix, Музыка, Чтение, Библиотека и Настройки, без ваших ссылок.</string>
+    <string name="yumeiro_space">Yumeiro Space</string>
+    <string name="add_tool">Добавить инструмент</string>
+    <string name="space_in_your_space">В вашем Space</string>
+    <string name="space_more_tools">Другие инструменты</string>
+    <string name="audio_tool_detail">Песни и записи на этом телефоне</string>
+    <string name="open_yumeiro_space">Открыть Yumeiro Space</string>
+    <string name="space_tour_body">Нажмите на логотип Yumix, чтобы открыть любой инструмент: YouTube, ТВ в эфире, Галерею, Аудио, Загрузки и другие. «Добавить инструмент» добавляет, удаляет и меняет порядок.</string>
+    <string name="space_tour_try">Нажмите на логотип, чтобы посмотреть, или «Далее», чтобы продолжить</string>
 </resources>

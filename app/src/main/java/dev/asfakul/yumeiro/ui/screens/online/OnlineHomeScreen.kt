@@ -14,8 +14,6 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material.icons.filled.VideoLibrary
-import dev.asfakul.yumeiro.ui.components.ModeOption
-import dev.asfakul.yumeiro.ui.components.ModeSwitcher
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -887,31 +885,6 @@ fun videoSourceOptions(extensionCount: Int, deviceCount: Int, online: Boolean): 
             )
         }
     }
-
-/** The four Videos modes (Yumix · YouTube · Device · Live TV) as mode cards. */
-@Composable
-fun VideoSourceSwitch(
-    source: VideoSource,
-    onChange: (VideoSource) -> Unit,
-    modifier: Modifier = Modifier,
-    extensionCount: Int = 0,
-    deviceCount: Int = 0,
-) {
-    ModeSwitcher(
-        options = VideoSource.entries.map { v ->
-            when (v) {
-                VideoSource.ONLINE -> ModeOption(v.tag, tr(R.string.yumix, "Yumix"), if (extensionCount == 0) tr(R.string.add_sources, "Add sources") else "$extensionCount sources", dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "video_source_" + v.tag)
-                VideoSource.YOUTUBE -> ModeOption(v.tag, "YouTube", tr(R.string.no_login, "No login"), Icons.Default.SmartDisplay, "video_source_" + v.tag)
-                VideoSource.DEVICE -> ModeOption(v.tag, tr(R.string.device, "Device"), "$deviceCount files", Icons.Default.VideoLibrary, "video_source_" + v.tag)
-                VideoSource.LIVE -> ModeOption(v.tag, tr(R.string.live_tv, "Live TV"), tr(R.string.iptv_m3u, "IPTV · M3U"), Icons.Default.LiveTv, "video_source_" + v.tag)
-            }
-        },
-        selectedKey = source.tag,
-        onSelect = { k -> VideoSource.entries.firstOrNull { it.tag == k }?.let(onChange) },
-        modifier = modifier,
-        testTag = "video_source_switch",
-    )
-}
 
 @Composable
 internal fun UpcomingEntryCard(onClick: () -> Unit) {

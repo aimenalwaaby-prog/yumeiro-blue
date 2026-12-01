@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">자주 여는 페이지로 가는 링크입니다. 다섯 개가 넘으면 바가 옆으로 스크롤됩니다.</string>
     <string name="nav_edit_kind_custom">내 링크</string>
     <string name="nav_edit_reset_text2">Yumix, 음악, 읽기, 라이브러리, 설정(내 링크 없음).</string>
+    <string name="yumeiro_space">Yumeiro 스페이스</string>
+    <string name="add_tool">도구 추가</string>
+    <string name="space_in_your_space">내 스페이스</string>
+    <string name="space_more_tools">더 많은 도구</string>
+    <string name="audio_tool_detail">이 휴대폰의 노래와 녹음</string>
+    <string name="open_yumeiro_space">Yumeiro 스페이스 열기</string>
+    <string name="space_tour_body">Yumix 로고를 탭하면 YouTube, 라이브 TV, 갤러리, 오디오, 다운로드 등 모든 도구가 열립니다. \'도구 추가\'에서 추가, 삭제, 순서 변경을 할 수 있습니다.</string>
+    <string name="space_tour_try">로고를 탭해 보거나 다음을 눌러 계속하세요</string>
 </resources>

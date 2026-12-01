@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">پیوند به صفحه‌هایی که زیاد باز می‌کنید. با بیش از پنج مورد، نوار به پهلو پیمایش می‌شود.</string>
     <string name="nav_edit_kind_custom">پیوند شما</string>
     <string name="nav_edit_reset_text2">Yumix، موسیقی، مطالعه، کتابخانه و تنظیمات، بدون پیوندهای شخصی.</string>
+    <string name="yumeiro_space">فضای Yumeiro</string>
+    <string name="add_tool">افزودن ابزار</string>
+    <string name="space_in_your_space">در فضای شما</string>
+    <string name="space_more_tools">ابزارهای بیشتر</string>
+    <string name="audio_tool_detail">آهنگ‌ها و ضبط‌های این گوشی</string>
+    <string name="open_yumeiro_space">باز کردن فضای Yumeiro</string>
+    <string name="space_tour_body">برای همهٔ ابزارها روی نشان Yumix بزنید: YouTube، تلویزیون زنده، گالری، صدا، دانلودها و بیشتر. «افزودن ابزار» آن‌ها را اضافه، حذف و مرتب می‌کند.</string>
+    <string name="space_tour_try">برای دیدن روی نشان بزنید، یا «بعدی» برای ادامه</string>
 </resources>

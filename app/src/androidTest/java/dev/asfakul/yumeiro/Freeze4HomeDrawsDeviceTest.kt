@@ -82,9 +82,9 @@ class Freeze4HomeDrawsDeviceTest {
         runCatching { rule.waitUntil(30_000) { has("home_screen_root") } }
         Thread.sleep(3_000)
         FirstRun.tapVisible(rule, "nav_tab_yumix")
-        rule.waitUntil(20_000) { has("video_source_switch") || has("video_source_live") }
-        if (!has("video_source_live")) FirstRun.tapVisible(rule, "video_source_switch")
-        FirstRun.tapVisible(rule, "video_source_live")
+        rule.waitUntil(20_000) { has("yumix_logo") || has("space_tile_live") }
+        if (!has("space_tile_live")) FirstRun.tapVisible(rule, "yumix_logo")
+        FirstRun.tapVisible(rule, "space_tile_live")
         val listed = runCatching { rule.waitUntil(30_000) { shows(channel) }; true }.getOrDefault(false)
         if (!listed) { FirstRun.shot("f4_no_channel"); throw AssertionError("the test channel never showed on Live TV · ${FirstRun.onScreen(rule)}") }
         rule.onAllNodesWithText(channel, substring = true, useUnmergedTree = true)[0].performClick()

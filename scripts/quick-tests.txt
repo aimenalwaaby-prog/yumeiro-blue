@@ -22,3 +22,7 @@ dev.asfakul.yumeiro.ui.PopupGalleryTest
 dev.asfakul.yumeiro.ui.PlaylistPagesTest
 dev.asfakul.yumeiro.ui.GroupEWebsitesTest
 dev.asfakul.yumeiro.profiles.Own12PinGuardTest
+# Group C1 (§5 Yumeiro Space)
+dev.asfakul.yumeiro.ui.AppNavigationCrashTest
+dev.asfakul.yumeiro.ui.ExtensionNavTest
+dev.asfakul.yumeiro.ui.RedesignTourTest

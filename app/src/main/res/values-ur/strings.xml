@@ -4789,4 +4789,12 @@
     <string name="nav_edit_more_hint2">ان صفحات کے لنکس جو آپ اکثر کھولتے ہیں۔ پانچ سے زیادہ ہوں تو بار افقی طور پر اسکرول ہوتا ہے۔</string>
     <string name="nav_edit_kind_custom">آپ کا لنک</string>
     <string name="nav_edit_reset_text2">Yumix، میوزک، پڑھنا، لائبریری اور ترتیبات، آپ کے اپنے کسی لنک کے بغیر۔</string>
+    <string name="yumeiro_space">Yumeiro اسپیس</string>
+    <string name="add_tool">ٹول شامل کریں</string>
+    <string name="space_in_your_space">آپ کی اسپیس میں</string>
+    <string name="space_more_tools">مزید ٹولز</string>
+    <string name="audio_tool_detail">اس فون پر گانے اور ریکارڈنگز</string>
+    <string name="open_yumeiro_space">Yumeiro اسپیس کھولیں</string>
+    <string name="space_tour_body">ہر ٹول کے لیے Yumix لوگو پر ٹیپ کریں: YouTube، لائیو ٹی وی، گیلری، آڈیو، ڈاؤن لوڈز اور مزید۔ \"ٹول شامل کریں\" سے شامل کریں، ہٹائیں اور ترتیب بدلیں۔</string>
+    <string name="space_tour_try">دیکھنے کے لیے لوگو پر ٹیپ کریں، یا جاری رکھنے کے لیے اگلا</string>
 </resources>
