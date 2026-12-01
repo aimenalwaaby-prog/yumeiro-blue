@@ -16,6 +16,9 @@ ICONS = [
     # header and common actions
     "Search01", "Notification01", "Puzzle", "Download01", "Folder01", "Video01", "MusicNote01",
     "Telegram", "Reddit", "Globe02", "AiMagic", "Book02", "Album02", "Add01",
+    # custom bar links (r31 §4: one icon family on the bar)
+    "BookOpen02", "Hierarchy", "Football", "Shuffle", "Bookmark02", "Clock01", "Store01", "Pulse01",
+    "SlidersHorizontal", "UserGroup", "Inbox", "UserCircle", "Analytics01", "Calendar03", "Target02", "Link01",
 ]
 
 def to_path(tag, a):

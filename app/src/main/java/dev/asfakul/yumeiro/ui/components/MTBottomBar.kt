@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.horizontalScroll
 import dev.asfakul.yumeiro.ui.navigation.bottomNavItems
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
@@ -134,6 +135,8 @@ fun MTBottomBar(
             val rowState = androidx.compose.foundation.rememberScrollState()
             Row(
                 modifier = Modifier.fillMaxSize()
+                    // r31 §4: a scrolling bar fades its cut edges instead of slicing a link in half.
+                    .then(if (scroll) Modifier.navEdgeFade(rowState) else Modifier)
                     .then(if (scroll) Modifier.horizontalScroll(rowState) else Modifier)
                     .padding(horizontal = NavCapsule.RowPad),
                 verticalAlignment = Alignment.CenterVertically,
@@ -248,6 +251,23 @@ private fun NavLink(
     }
 }
 
+/** Soft fades on the sides that have more links beyond them (read in the draw phase only). */
+private fun Modifier.navEdgeFade(state: androidx.compose.foundation.ScrollState): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val w = NavCapsule.EdgeFade.toPx()
+        if (state.canScrollBackward) drawRect(
+            androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = w),
+            size = androidx.compose.ui.geometry.Size(w, size.height), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+        if (state.canScrollForward) drawRect(
+            androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - w, endX = size.width),
+            topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f), size = androidx.compose.ui.geometry.Size(w, size.height),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+    }
+
 private fun Modifier.androidxBringIntoView(r: androidx.compose.foundation.relocation.BringIntoViewRequester): Modifier =
     this.bringIntoViewRequester(r)
 
@@ -302,6 +322,8 @@ object NavCapsule {
     val MinWidth = 52.dp
     /** The lit link is wider: its pill holds the label. */
     fun weight(selected: Boolean): Float = if (selected) 2.3f else 1f
+    /** Width of the fade at a scrolling bar's cut edge. */
+    val EdgeFade = 22.dp
     /** The animated width share: 1 (icon only) to 2.3 (pill with label). */
     fun weight(on: Float): Float = 1f + 1.3f * on.coerceIn(-0.1f, 1.2f)
     /** One small overshoot, settles in about 300 ms. */
