@@ -202,6 +202,12 @@ class AppNavigationCrashTest {
         tap("now_playing_collapse_button"); waitFor("mini_player_close_button"); snap("dark_mini_player")
     }
 
+    /** Some tests switch Robolectric online for the Yumix feed; put the real (offline) state back. */
+    @org.junit.After fun restoreConnectivity() {
+        dev.asfakul.yumeiro.network.Connectivity.overrideForTests(
+            dev.asfakul.yumeiro.network.Connectivity.isOnline(androidx.test.core.app.ApplicationProvider.getApplicationContext()))
+    }
+
     private fun awaitHome() {
         rule.mainClock.advanceTimeBy(3_000)
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("nav_tab_music", true).fetchSemanticsNodes().isNotEmpty() }
@@ -338,7 +344,7 @@ class AppNavigationCrashTest {
 
     @Test fun barMovesBetweenTabsAndBackReturnsToYumix() {
         // r31 §4: tabs change from the bar only (no swipe paging); back on another tab returns to Yumix.
-        dev.asfakul.yumeiro.network.Connectivity.overrideForTests(true) // Robolectric has no network; Yumix needs one.
+        // Robolectric has no network: Music shows the device library and Yumix shows the Gallery (r31 §6).
         awaitHome()
         tap("nav_tab_music")
         rule.mainClock.advanceTimeBy(1_000)
@@ -352,7 +358,7 @@ class AppNavigationCrashTest {
         rule.waitForIdle()
         org.junit.Assert.assertFalse(rule.activity.isFinishing)
         org.junit.Assert.assertEquals(0f, pagerOffset(), 0.5f)
-        waitFor("online_home")
+        waitFor("video_screen_root")
     }
 
     @Test fun doubleBackPressExitsFromHome() {
