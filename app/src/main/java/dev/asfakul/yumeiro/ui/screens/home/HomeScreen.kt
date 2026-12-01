@@ -71,7 +71,6 @@ import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -853,7 +852,7 @@ fun HomeScreen(
     }
 
     if (customizing) {
-        ModalBottomSheet(onDismissRequest = { customizing = false }, containerColor = p.surfaceContainerHigh, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { customizing = false }, containerColor = p.surfaceContainerHigh, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp).testTag("home_customize_sheet")) {
                 Text(stringResource(R.string.customize_home), style = SectionTitleStyle, color = p.textPrimary)
                 Text(stringResource(R.string.turn_sections_on_or_off_continue), style = MaterialTheme.typography.bodySmall, color = p.textSecondary, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))

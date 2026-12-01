@@ -264,34 +264,27 @@ fun DoubleTapFeedback(
     }
 }
 
+/**
+ * The player's short notes ("Quality: 720p", "Captions on"). r31 §2: drawn with the app's one toast,
+ * [dev.asfakul.yumeiro.ui.components.AppMessagePill], with the same motion; only its place (above the seek bar) differs.
+ */
 @Composable
 fun ToastHUD(
     message: String,
     isVisible: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDismiss: () -> Unit = {},
 ) {
+    val msg = androidx.compose.runtime.remember(message) {
+        dev.asfakul.yumeiro.ui.components.AppMessages.Message(id = 0L, text = message, kind = dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO, actionLabel = null, action = null, durationMs = 2_200L)
+    }
     AnimatedVisibility(
         visible = isVisible && message.isNotBlank(),
-        enter = fadeIn() + scaleIn(initialScale = 0.9f),
-        exit = fadeOut() + scaleOut(targetScale = 0.9f),
-        modifier = modifier
+        enter = dev.asfakul.yumeiro.ui.components.AppMessageEnter,
+        exit = dev.asfakul.yumeiro.ui.components.AppMessageExit,
+        modifier = modifier,
     ) {
-        Surface(
-            shape = yuRound(24),
-            // K1: same look as the app's message pill (theme surface + accent hairline), not fixed black.
-            color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.surfaceContainerHigh.copy(alpha = 0.95f),
-            border = androidx.compose.foundation.BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.22f)),
-            tonalElevation = 6.dp,
-            modifier = Modifier.testTag("toast_hud")
-        ) {
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = dev.asfakul.yumeiro.ui.theme.TextPrimary,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
-            )
-        }
+        dev.asfakul.yumeiro.ui.components.AppMessagePill(msg, onDismiss = onDismiss, tag = "toast_hud")
     }
 }
 

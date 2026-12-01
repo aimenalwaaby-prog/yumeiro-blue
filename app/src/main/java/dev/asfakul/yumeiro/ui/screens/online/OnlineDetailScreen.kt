@@ -559,9 +559,9 @@ private fun MyListButton(d: OnlineDetail) {
             androidx.compose.material3.OutlinedButton(onClick = { menu = true }, shape = yuRound(24), modifier = Modifier.height(46.dp)) {
                 Text(b.status.label, color = TextPrimary, fontSize = 13.sp)
             }
-            androidx.compose.material3.DropdownMenu(menu, onDismissRequest = { menu = false }) {
+            dev.asfakul.yumeiro.ui.components.YuMenu(menu, onDismissRequest = { menu = false }) {
                 dev.asfakul.yumeiro.online.OnlineBookmarks.Status.picks.forEach { st ->
-                    androidx.compose.material3.DropdownMenuItem(text = { Text(st.label) }, onClick = { dev.asfakul.yumeiro.online.OnlineBookmarks.setStatus(context, d.api, d.url, st); menu = false })
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(st.label) }, onClick = { dev.asfakul.yumeiro.online.OnlineBookmarks.setStatus(context, d.api, d.url, st); menu = false })
                 }
             }
         }

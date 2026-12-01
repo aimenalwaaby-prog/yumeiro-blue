@@ -50,8 +50,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.VideoLibrary
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -229,13 +227,13 @@ private fun BookmarkCard(b: OnlineBookmarks.Bookmark, onClick: () -> Unit) {
                         Text("⋮", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                dev.asfakul.yumeiro.ui.components.YuMenu(menu, onDismissRequest = { menu = false }) {
                     OnlineBookmarks.Status.picks.forEach { s ->
-                        DropdownMenuItem(text = { Text((if (s == b.status) "✓ " else "") + s.label) }, onClick = { OnlineBookmarks.setStatus(context, b.api, b.url, s); menu = false })
+                        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text((if (s == b.status) "✓ " else "") + s.label) }, onClick = { OnlineBookmarks.setStatus(context, b.api, b.url, s); menu = false })
                     }
-                    DropdownMenuItem(text = { Text(if (b.favorite) tr(R.string.remove_from_favorites_3, "♥ Remove from Favorites") else tr(R.string.add_to_favorites_3, "♡ Add to Favorites")) }, onClick = { OnlineBookmarks.toggleFavorite(context, b.toItem()); menu = false })
-                    DropdownMenuItem(text = { Text(if (b.notify) tr(R.string.turn_off_new_episode_alerts, "Turn off new-episode alerts") else tr(R.string.alert_me_about_new_episodes, "Alert me about new episodes")) }, onClick = { OnlineBookmarks.setNotify(context, b.api, b.url, !b.notify); menu = false })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.remove_from_my_list)) }, onClick = { OnlineBookmarks.remove(context, b.api, b.url); menu = false })
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(if (b.favorite) tr(R.string.remove_from_favorites_3, "♥ Remove from Favorites") else tr(R.string.add_to_favorites_3, "♡ Add to Favorites")) }, onClick = { OnlineBookmarks.toggleFavorite(context, b.toItem()); menu = false })
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(if (b.notify) tr(R.string.turn_off_new_episode_alerts, "Turn off new-episode alerts") else tr(R.string.alert_me_about_new_episodes, "Alert me about new episodes")) }, onClick = { OnlineBookmarks.setNotify(context, b.api, b.url, !b.notify); menu = false })
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.remove_from_my_list)) }, onClick = { OnlineBookmarks.remove(context, b.api, b.url); menu = false })
                 }
             }
         }

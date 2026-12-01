@@ -52,7 +52,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -238,7 +237,7 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
             onStop = { job?.cancel(); job = null; step = null; turns = turns.dropLastWhile { it.user } })
     }
 
-    if (historyOpen) ModalBottomSheet(onDismissRequest = { historyOpen = false }, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), containerColor = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.surface) {
+    if (historyOpen) dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { historyOpen = false }, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), containerColor = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp).testTag("assistant_history_sheet")) {
             Text(stringResource(R.string.as_past_chats), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Text(stringResource(if (dev.asfakul.yumeiro.security.Privacy.incognito.collectAsState().value) R.string.as_history_incognito else R.string.as_history_hint), color = TextTertiary, fontSize = 12.sp)
@@ -312,9 +311,9 @@ private fun Composer(input: String, onInput: (String) -> Unit, cat: MediaCategor
                     Text(cat?.label ?: tr(R.string.everything, "Everything"), color = SpotifyGreen, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     Icon(Icons.Default.ArrowDropDown, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp))
                 }
-                androidx.compose.material3.DropdownMenu(menu, { menu = false }, modifier = Modifier.testTag("assistant_cat_menu")) {
+                dev.asfakul.yumeiro.ui.components.YuMenu(menu, { menu = false }, modifier = Modifier.testTag("assistant_cat_menu")) {
                     CHAT_CATEGORIES.forEach { c ->
-                        androidx.compose.material3.DropdownMenuItem(text = { Text(c?.label ?: tr(R.string.everything, "Everything"), fontWeight = if (c == cat) FontWeight.SemiBold else FontWeight.Normal) },
+                        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(c?.label ?: tr(R.string.everything, "Everything"), fontWeight = if (c == cat) FontWeight.SemiBold else FontWeight.Normal) },
                             onClick = { onCategory(c); menu = false }, trailingIcon = { if (c == cat) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = SpotifyGreen) },
                             modifier = Modifier.testTag("assistant_cat_${c?.code ?: "all"}"))
                     }

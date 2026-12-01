@@ -931,14 +931,14 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
             }
             Box {
                 IconButton(onClick = { menu = true }, modifier = Modifier.testTag("novel_more")) { Icon(Icons.Default.MoreVert, tr(R.string.more_options, "More options"), tint = TextPrimary) }
-                androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    androidx.compose.material3.DropdownMenuItem(text = { Text(tr(R.string.novel_read_aloud, "Read aloud")) }, leadingIcon = { Icon(Icons.Default.RecordVoiceOver, null) },
+                dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.novel_read_aloud, "Read aloud")) }, leadingIcon = { Icon(Icons.Default.RecordVoiceOver, null) },
                         onClick = { menu = false; ttsStart() }, modifier = Modifier.testTag("novel_menu_tts"))
-                    androidx.compose.material3.DropdownMenuItem(text = { Text(tr(R.string.novel_auto_scroll, "Auto-scroll")) }, leadingIcon = { Icon(Icons.Default.UnfoldMore, null) },
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.novel_auto_scroll, "Auto-scroll")) }, leadingIcon = { Icon(Icons.Default.UnfoldMore, null) },
                         onClick = { menu = false; ttsStop(); autoOn = true }, modifier = Modifier.testTag("novel_menu_autoscroll"))
-                    if (chapters.isNotEmpty()) androidx.compose.material3.DropdownMenuItem(text = { Text(tr(R.string.chapters, "Chapters")) }, leadingIcon = { Icon(Icons.Default.FormatListNumbered, null) },
+                    if (chapters.isNotEmpty()) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.chapters, "Chapters")) }, leadingIcon = { Icon(Icons.Default.FormatListNumbered, null) },
                         onClick = { menu = false; showChapters = true }, modifier = Modifier.testTag("novel_menu_chapters"))
-                    if (webUrl != null) androidx.compose.material3.DropdownMenuItem(text = { Text(tr(R.string.open_in_browser, "Open in browser")) }, leadingIcon = { Icon(Icons.Default.OpenInBrowser, null) },
+                    if (webUrl != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.open_in_browser, "Open in browser")) }, leadingIcon = { Icon(Icons.Default.OpenInBrowser, null) },
                         onClick = { menu = false; openWeb() }, modifier = Modifier.testTag("novel_menu_browser"))
                 }
             }
@@ -1118,7 +1118,7 @@ private fun NovelReaderPanel(
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun NovelChaptersSheet(chapters: List<NovelChapter>, index: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
         val state = rememberLazyListState(initialFirstVisibleItemIndex = (index - 3).coerceAtLeast(0))
         Text(tr(R.string.chapters, "Chapters") + " · ${chapters.size}", color = TextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp).testTag("novel_chapters_sheet"), state = state, contentPadding = PaddingValues(bottom = 24.dp)) {

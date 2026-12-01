@@ -121,7 +121,7 @@ fun TasteFeedbackSheet(ref: TasteSignals.Ref, title: String?, onDismiss: () -> U
     val incognito by dev.asfakul.yumeiro.security.Privacy.incognito.collectAsState()
     var current by remember(ref.key) { mutableStateOf<TasteSignals.Feedback?>(null) }
     LaunchedEffect(ref.key) { current = withContext(Dispatchers.IO) { TasteSignals.get(context, ref.key)?.feedback } }
-    androidx.compose.material3.ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, containerColor = p.surfaceContainerHigh,
         dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), modifier = Modifier.testTag("taste_feedback_sheet"),
     ) {

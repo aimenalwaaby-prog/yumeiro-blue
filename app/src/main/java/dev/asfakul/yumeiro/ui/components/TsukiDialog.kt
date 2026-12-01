@@ -8,9 +8,6 @@ package dev.asfakul.yumeiro.ui.components
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
@@ -33,7 +31,6 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +38,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -55,7 +51,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.asfakul.yumeiro.ui.theme.BrandGold
 import dev.asfakul.yumeiro.ui.theme.LocalAmbientColor
@@ -162,38 +157,26 @@ fun TsukiDialog(
             ),
         )
     }
+    // In the sheet the wash fades into the one sheet colour, so no band shows at the bottom edge.
+    val sheetBase = p.surfaceContainerHigh
+    val sheetWash = remember(sheetBase, glow, p.isDark) {
+        Brush.verticalGradient(listOf(lerpColor(sheetBase, glow, if (p.isDark) 0.14f else 0.07f), sheetBase, sheetBase))
+    }
     val seal = if (tone == DialogTone.NEUTRAL) BrandGold else toneColor
     val hairline = remember(glow, p.isDark, seal) {
         Brush.linearGradient(listOf(seal.copy(alpha = if (p.isDark) 0.55f else 0.7f), glow.copy(alpha = 0.18f), p.textPrimary.copy(alpha = 0.06f)))
     }
-    val scale = remember { Animatable(0.92f) }
-    val alpha = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { alpha.animateTo(1f, spring(stiffness = Spring.StiffnessMediumLow)) }
-    LaunchedEffect(Unit) { scale.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)) }
-    val card: @Composable () -> Unit = {
-        // Opaque surface + real border: the old version drew a gradient inside a *transparent*
-        // Surface with a shadow, which showed a dark box / broken edges behind the card on many
-        // phones (and let the page bleed through in light mode). The wash is now painted inside
-        // the clipped, opaque card.
-        Surface(
-            shape = shape,
-            color = base,
-            contentColor = p.textPrimary,
-            shadowElevation = 16.dp,
-            tonalElevation = 0.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, hairline),
-            modifier = modifier
-                .widthIn(min = 280.dp, max = 520.dp)
-                .graphicsLayer { scaleX = scale.value; scaleY = scale.value; this.alpha = alpha.value },
-        ) {
-            Column(Modifier.background(surface).padding(start = 22.dp, end = 22.dp, top = 0.dp, bottom = 14.dp)) {
+    // r31 §2: the dialog body is shared by the sheet (real app) and the in-place card (screenshot previews).
+    val body: @Composable androidx.compose.foundation.layout.ColumnScope.(inSheet: Boolean) -> Unit = { inSheet ->
+        if (!inSheet) {
                 // The moon path: a short gold stroke hanging from the top edge, shared with the dock.
                 Box(
                     Modifier.align(Alignment.CenterHorizontally).size(width = 36.dp, height = 3.dp)
                         .clip(RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp))
                         .background(if (tone == DialogTone.NEUTRAL) Brush.horizontalGradient(listOf(p.accent2, p.accent, p.accent2)) else Brush.horizontalGradient(listOf(toneColor.copy(alpha = 0.6f), toneColor, toneColor.copy(alpha = 0.6f))))
                 )
-                androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = 20.dp))
+        }
+                androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = if (inSheet) 4.dp else 20.dp))
                 // Header: seal-style icon tile beside the title (editorial, left-aligned).
                 if (shownIcon != null || title != null) {
                     androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
@@ -251,11 +234,29 @@ fun TsukiDialog(
                         } else confirmButton()
                     }
                 }
-            }
+    }
+    if (LocalPopupPreview.current) {
+        Box(Modifier.fillMaxSize().padding(horizontal = 32.dp), contentAlignment = Alignment.Center) {
+            Surface(
+                shape = shape, color = base, contentColor = p.textPrimary, shadowElevation = 16.dp, tonalElevation = 0.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, hairline),
+                modifier = modifier.widthIn(min = 280.dp, max = 520.dp),
+            ) { Column(Modifier.background(surface).padding(start = 22.dp, end = 22.dp, top = 0.dp, bottom = 14.dp)) { body(this, false) } }
+        }
+    } else {
+        val locked = !properties.dismissOnClickOutside || !properties.dismissOnBackPress
+        YuSheet(
+            onDismissRequest = onDismissRequest,
+            sheetState = rememberLockedSheetState(locked),
+            dismissOnBackPress = properties.dismissOnBackPress,
+            dismissOnClickOutside = properties.dismissOnClickOutside,
+        ) {
+            Column(
+                modifier.fillMaxWidth().background(sheetWash).navigationBarsPadding()
+                    .padding(start = 24.dp, end = 24.dp, top = 0.dp, bottom = 16.dp),
+            ) { body(this, true) }
         }
     }
-    if (LocalPopupPreview.current) Box(Modifier.fillMaxSize().padding(horizontal = 32.dp), contentAlignment = Alignment.Center) { card() }
-    else Dialog(onDismissRequest = onDismissRequest, properties = properties) { card() }
 }
 
 private fun Color.isSpecified() = this != Color.Unspecified

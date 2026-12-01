@@ -238,9 +238,9 @@ private fun PlayerMoreChip(actions: List<PlayerAction>) {
     var open by remember { mutableStateOf(false) }
     Box {
         PlayerChip(Icons.Default.MoreVert, tr(R.string.more, "More"), "online_player_more") { open = true }
-        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.testTag("online_player_more_menu")) {
+        dev.asfakul.yumeiro.ui.components.YuMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.testTag("online_player_more_menu")) {
             actions.forEach { a ->
-                androidx.compose.material3.DropdownMenuItem(
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(a.label, maxLines = 1) },
                     leadingIcon = { Icon(a.icon, null) },
                     onClick = { open = false; a.onClick() },
@@ -606,12 +606,12 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                 dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.ClosedCaption, tr(R.string.find_subtitles, "Find subtitles"), "online_watch_subtitles") { sheet = Sheet.SUBTITLES }
                 if (canCast || canDownload) Box {
                     dev.asfakul.yumeiro.ui.screens.watch.WatchAction(Icons.Default.MoreVert, tr(R.string.more, "More"), "online_watch_more") { more = true }
-                    androidx.compose.material3.DropdownMenu(expanded = more, onDismissRequest = { more = false }, modifier = Modifier.testTag("online_watch_more_menu")) {
-                        if (canCast) androidx.compose.material3.DropdownMenuItem(
+                    dev.asfakul.yumeiro.ui.components.YuMenu(expanded = more, onDismissRequest = { more = false }, modifier = Modifier.testTag("online_watch_more_menu")) {
+                        if (canCast) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                             text = { Text(stringResource(R.string.cast)) }, leadingIcon = { Icon(Icons.Default.Cast, null) },
                             onClick = { more = false; player?.let { castCurrent(context, state, it) } }, modifier = Modifier.testTag("online_watch_cast"),
                         )
-                        if (canDownload) androidx.compose.material3.DropdownMenuItem(
+                        if (canDownload) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                             text = { Text(stringResource(R.string.download)) }, leadingIcon = { Icon(Icons.Default.Download, null) },
                             onClick = { more = false; askDownloadCurrent(context, state) }, modifier = Modifier.testTag("online_watch_download"),
                         )
@@ -767,7 +767,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
 
     if (sheet != null) {
         val sheetPal = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { sheet = null }, containerColor = sheetPal.surfaceContainer, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { sheet = null }, containerColor = sheetPal.surfaceContainer, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
           androidx.compose.runtime.CompositionLocalProvider(LocalPanelInk provides sheetPal.textPrimary) {
             Text(if (sheet == Sheet.SOURCES) "Sources" else tr(R.string.subtitles, "Subtitles"), color = sheetPal.textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             Box(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
@@ -1108,9 +1108,9 @@ private fun PanelDropdown(label: String, value: String, options: List<Pair<Strin
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Icon(Icons.Default.ArrowDropDown, null, tint = ink.copy(alpha = 0.7f))
         }
-        androidx.compose.material3.DropdownMenu(open, { open = false }, modifier = Modifier.heightIn(max = 320.dp).testTag("${tag}_menu")) {
+        dev.asfakul.yumeiro.ui.components.YuMenu(open, { open = false }, modifier = Modifier.heightIn(max = 320.dp).testTag("${tag}_menu")) {
             options.forEach { (code, name) ->
-                androidx.compose.material3.DropdownMenuItem(
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(name, fontWeight = if (code == selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1) },
                     onClick = { open = false; onPick(code) },
                     trailingIcon = { if (code == selected) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = SpotifyGreen) },

@@ -34,9 +34,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -213,9 +210,9 @@ fun RedditScreen(onBack: () -> Unit) {
         ) {
             Box {
                 IconButton(onClick = { sortMenu = true }, modifier = Modifier.testTag("reddit_sort")) { Icon(Icons.AutoMirrored.Filled.Sort, stringResource(R.string.reddit_sort)) }
-                DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                dev.asfakul.yumeiro.ui.components.YuMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                     RedditFeed.Sort.entries.forEach { s ->
-                        DropdownMenuItem(text = { Text(sortLabel(s)) }, onClick = { sortMenu = false; sort = s }, modifier = Modifier.testTag("reddit_sort_${s.path}"))
+                        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(sortLabel(s)) }, onClick = { sortMenu = false; sort = s }, modifier = Modifier.testTag("reddit_sort_${s.path}"))
                     }
                 }
             }
@@ -237,8 +234,8 @@ fun RedditScreen(onBack: () -> Unit) {
                             .combinedClickable(onClickLabel = s, role = Role.Tab, onLongClick = { menu = true }, onClick = { sub = s })
                             .padding(horizontal = 14.dp, vertical = 10.dp).testTag("reddit_sub_${s.lowercase()}"),
                     )
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.reddit_remove_sub, s)) }, onClick = {
+                    dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.reddit_remove_sub, s)) }, onClick = {
                             menu = false; RedditPrefs.remove(context, s)
                             if (on) RedditPrefs.subs.value.firstOrNull()?.let { sub = it }
                         })
@@ -296,7 +293,7 @@ fun RedditScreen(onBack: () -> Unit) {
     if (adding) {
         var input by remember { mutableStateOf("") }
         var bad by remember { mutableStateOf(false) }
-        AlertDialog(
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
             onDismissRequest = { adding = false },
             title = { Text(stringResource(R.string.reddit_add_sub)) },
             text = {
@@ -316,7 +313,7 @@ fun RedditScreen(onBack: () -> Unit) {
     }
 
     if (showSettings) {
-        AlertDialog(
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
             onDismissRequest = { showSettings = false },
             title = { Text(stringResource(R.string.reddit_settings)) },
             text = {

@@ -43,8 +43,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.draw.alpha
 import dev.asfakul.yumeiro.ui.components.shimmer
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -73,8 +71,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import dev.asfakul.yumeiro.online.OnlineItem
 import dev.asfakul.yumeiro.sources.hub.HubDiscover
@@ -317,9 +313,9 @@ private fun IfYouLikeRow(seeds: List<OnlineItem>, onOpen: (OnlineItem) -> Unit, 
                     Text(seed.name, color = MaterialTheme.colorScheme.primary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                dev.asfakul.yumeiro.ui.components.YuMenu(menu, onDismissRequest = { menu = false }) {
                     all.forEach { s ->
-                        DropdownMenuItem(text = { Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = { seedUrl = s.url; menu = false }, modifier = Modifier.testTag("discover_seed_option"))
+                        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = { seedUrl = s.url; menu = false }, modifier = Modifier.testTag("discover_seed_option"))
                     }
                 }
             }

@@ -37,7 +37,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -86,7 +85,7 @@ internal fun WebsiteSettingsSheet(onDismiss: () -> Unit, onImport: () -> Unit, o
     var manage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     if (manage) ManageAdsDialog(onDismiss = { manage = false })
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("site_settings_sheet")) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("site_settings_sheet")) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.website_settings), style = dev.asfakul.yumeiro.ui.theme.SectionTitleStyle, color = p.textPrimary, modifier = Modifier.padding(bottom = 6.dp))
             SettingSwitch(tr(R.string.remember_sites_i_visit, "Remember sites I visit"), tr(R.string.shown_under_recently_visited_on_this, "Shown under Recently visited, on this phone only"), remember, "recent_switch") { SiteHistory.setOn(context, it) }
@@ -221,7 +220,7 @@ internal fun WebsiteTabsSheet(onDismiss: () -> Unit) {
         onDismiss()
         WebsiteTab.open(context, url, name)
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("browser_tabs_sheet")) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("browser_tabs_sheet")) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (tabs.size == 1) "1 open tab" else "${tabs.size} open tabs", style = dev.asfakul.yumeiro.ui.theme.SectionTitleStyle, color = p.textPrimary, modifier = Modifier.weight(1f))

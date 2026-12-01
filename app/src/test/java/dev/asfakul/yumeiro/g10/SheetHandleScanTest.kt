@@ -16,6 +16,7 @@ import java.io.File
  * every `ModalBottomSheet(` call in the app goes through the one TV-aware handle,
  * `sheetDragHandle()` (null on TV, the moon handle elsewhere), so no sheet keeps the default or a
  * fixed handle. Old code: 10 calls, 8 pass `MoonSheetHandle()` directly and 2 use Material's default.
+ * r31 §2: every sheet now goes through the one `YuSheet`, so it is the single call left to check.
  */
 class SheetHandleScanTest {
     @Test fun everyBottomSheetUsesTheTvAwareHandle() {
@@ -34,7 +35,8 @@ class SheetHandleScanTest {
                 if (!Regex("""dragHandle\s*=\s*(?:[\w.]+\.)?sheetDragHandle\(\)""").containsMatchIn(args)) bad += where
             }
         }
-        assertTrue("no ModalBottomSheet calls found under $root", calls.size >= 10)
+        assertTrue("no ModalBottomSheet calls found under $root", calls.isNotEmpty())
+        assertTrue("r31 §2: YuSheet is the only ModalBottomSheet call: $calls", calls.all { it.startsWith("YuSheet.kt:") })
         assertTrue("ER-28: sheets without the TV-aware handle (sheetDragHandle()): $bad", bad.isEmpty())
     }
 }

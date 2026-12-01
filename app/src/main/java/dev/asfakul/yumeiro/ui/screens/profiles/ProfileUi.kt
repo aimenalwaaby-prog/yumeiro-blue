@@ -1,5 +1,6 @@
 package dev.asfakul.yumeiro.ui.screens.profiles
 
+import androidx.compose.foundation.layout.navigationBarsPadding
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -64,8 +65,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import dev.asfakul.yumeiro.FeatureFlags
 import dev.asfakul.yumeiro.profiles.Profiles
 import dev.asfakul.yumeiro.security.Privacy
@@ -318,10 +317,11 @@ fun PinPadDialog(
     // Every try clears the pad (the same "Wrong PIN" twice would not re-run an effect keyed on the text).
     fun submit() { val p = pin; pin = ""; onPin(p) }
     val focus = remember { FocusRequester() }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // r31 §2: the PIN pad is the one Yumeiro sheet too (thumb reach for the keys; scrolls on short landscape screens).
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
         Column(
-            Modifier.widthIn(max = 360.dp).fillMaxWidth().padding(20.dp).clip(yuRound(28))
-                .background(DarkSurfaceContainer).padding(20.dp).testTag("pin_pad")
+            Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 20.dp).testTag("pin_pad")
                 .onPreviewKeyEvent { e ->
                     if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     val d = digitOf(e.key)

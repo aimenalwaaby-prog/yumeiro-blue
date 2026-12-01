@@ -52,8 +52,6 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -238,14 +236,14 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
             dev.asfakul.yumeiro.ui.screens.settings.GuideHelpButton(dev.asfakul.yumeiro.ui.screens.settings.SetupGuides.cloudstream)
             IconButton(onClick = { showAddMenu = true }, modifier = Modifier.testTag("extensions_add")) {
                 Icon(Icons.Default.Add, stringResource(R.string.add), tint = TextPrimary)
-                DropdownMenu(expanded = showAddMenu, onDismissRequest = { showAddMenu = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.add_anything_auto_detect)) }, leadingIcon = { Icon(Icons.Default.Add, null) },
+                dev.asfakul.yumeiro.ui.components.YuMenu(expanded = showAddMenu, onDismissRequest = { showAddMenu = false }) {
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.add_anything_auto_detect)) }, leadingIcon = { Icon(Icons.Default.Add, null) },
                         onClick = { showAddMenu = false; showAnyDialog = true }, modifier = Modifier.testTag("extensions_add_any"))
-                    DropdownMenuItem(text = { Text(stringResource(R.string.add_repository)) }, leadingIcon = { Icon(Icons.Default.Storefront, null) },
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.add_repository)) }, leadingIcon = { Icon(Icons.Default.Storefront, null) },
                         onClick = { showAddMenu = false; showRepoDialog = true }, modifier = Modifier.testTag("extensions_add_repo"))
-                    DropdownMenuItem(text = { Text(stringResource(R.string.install_from_file_cs3_or_apk)) }, leadingIcon = { Icon(Icons.Default.FolderOpen, null) },
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.install_from_file_cs3_or_apk)) }, leadingIcon = { Icon(Icons.Default.FolderOpen, null) },
                         onClick = { showAddMenu = false; picker.launch(arrayOf("*/*")) }, modifier = Modifier.testTag("extensions_add_file"))
-                    DropdownMenuItem(text = { Text(stringResource(R.string.install_from_link)) }, leadingIcon = { Icon(Icons.Default.Link, null) },
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.install_from_link)) }, leadingIcon = { Icon(Icons.Default.Link, null) },
                         onClick = { showAddMenu = false; showLinkDialog = true }, modifier = Modifier.testTag("extensions_add_link"))
                 }
             }
@@ -563,33 +561,33 @@ private fun InstalledCard(
                 }
                 if (!selecting) IconButton(onClick = { menu = true }) {
                     Icon(Icons.Default.MoreVert, stringResource(R.string.more), tint = TextSecondary)
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        if (plugin?.openSettings != null && ext.enabled) DropdownMenuItem(text = { Text(stringResource(R.string.settings)) }, leadingIcon = { Icon(Icons.Default.Settings, null) }, onClick = { menu = false; openSettings() })
+                    dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        if (plugin?.openSettings != null && ext.enabled) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.settings)) }, leadingIcon = { Icon(Icons.Default.Settings, null) }, onClick = { menu = false; openSettings() })
                         apis.forEach { api ->
-                            DropdownMenuItem(text = { Text(if (apis.size > 1) "Website address · ${api.name}" else tr(R.string.website_address, "Website address")) }, leadingIcon = { Icon(Icons.Default.Language, null) }, onClick = { menu = false; editUrl = api })
+                            dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(if (apis.size > 1) "Website address · ${api.name}" else tr(R.string.website_address, "Website address")) }, leadingIcon = { Icon(Icons.Default.Language, null) }, onClick = { menu = false; editUrl = api })
                         }
                         // F7: a copy of a source that reads a clone site; clones themselves can be removed here.
                         if (ext.enabled) apis.filter { api -> !dev.asfakul.yumeiro.online.SiteClones.isClone(api.name) }.forEach { api ->
-                            DropdownMenuItem(text = { Text(if (apis.size > 1) "Clone site · ${api.name}" else tr(R.string.clone_site, "Clone site")) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
+                            dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(if (apis.size > 1) "Clone site · ${api.name}" else tr(R.string.clone_site, "Clone site")) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
                                 onClick = { menu = false; cloneOf = api }, modifier = Modifier.testTag("extension_clone_${api.name}"))
                         }
                         apis.filter { api -> dev.asfakul.yumeiro.online.SiteClones.isClone(api.name) }.forEach { api ->
-                            DropdownMenuItem(text = { Text(stringResource(R.string.remove_clone, api.name)) }, leadingIcon = { Icon(Icons.Default.Delete, null) },
+                            dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.remove_clone, api.name)) }, leadingIcon = { Icon(Icons.Default.Delete, null) },
                                 onClick = { menu = false; dev.asfakul.yumeiro.online.SiteClones.remove(context, api.name); AppMessages.info(context, tr(R.string.removed_2, "Removed %1\$s", api.name)) },
                                 modifier = Modifier.testTag("extension_clone_remove_${api.name}"))
                         }
-                        if (update != null) DropdownMenuItem(text = { Text(stringResource(R.string.update_to_v, update.version)) }, leadingIcon = { Icon(Icons.Default.SystemUpdate, null) }, onClick = { menu = false; onUpdate() })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.check_for_update)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onCheckUpdate() })
+                        if (update != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.update_to_v, update.version)) }, leadingIcon = { Icon(Icons.Default.SystemUpdate, null) }, onClick = { menu = false; onUpdate() })
+                        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.check_for_update)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onCheckUpdate() })
                         if (ext.enabled) apis.forEach { api ->
-                            DropdownMenuItem(text = { Text(if (apis.size > 1) "Sign in to site · ${api.name}" else tr(R.string.sign_in_to_site, "Sign in to site")) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Login, null) }, onClick = { menu = false; signIn(api) })
+                            dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(if (apis.size > 1) "Sign in to site · ${api.name}" else tr(R.string.sign_in_to_site, "Sign in to site")) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Login, null) }, onClick = { menu = false; signIn(api) })
                         }
-                        if (signedIn) DropdownMenuItem(text = { Text(stringResource(R.string.sign_out_of_site)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, null) }, onClick = { menu = false; signOut() })
-                        if (report != null) DropdownMenuItem(text = { Text(stringResource(R.string.safety_check_2)) }, leadingIcon = { Icon(Icons.Default.Shield, null) }, onClick = { menu = false; showReport = true })
-                        if (!ext.manual) DropdownMenuItem(
+                        if (signedIn) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.sign_out_of_site)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, null) }, onClick = { menu = false; signOut() })
+                        if (report != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.safety_check_2)) }, leadingIcon = { Icon(Icons.Default.Shield, null) }, onClick = { menu = false; showReport = true })
+                        if (!ext.manual) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                             text = { Text(if (ext.autoUpdate) tr(R.string.turn_off_auto_update, "Turn off auto-update") else tr(R.string.turn_on_auto_update, "Turn on auto-update")) },
                             leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onAuto(!ext.autoUpdate) },
                         )
-                        DropdownMenuItem(text = { Text(stringResource(R.string.remove_2), color = ErrorColor) }, leadingIcon = { Icon(Icons.Default.Delete, null, tint = ErrorColor) },
+                        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.remove_2), color = ErrorColor) }, leadingIcon = { Icon(Icons.Default.Delete, null, tint = ErrorColor) },
                             onClick = { menu = false; onDelete() }, modifier = Modifier.testTag("extension_delete_${ext.internalName}"))
                     }
                 }

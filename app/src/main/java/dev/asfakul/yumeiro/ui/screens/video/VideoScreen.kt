@@ -47,8 +47,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -244,7 +242,7 @@ fun VideoScreen(
                             )
                         }
 
-                        DropdownMenu(
+                        dev.asfakul.yumeiro.ui.components.YuMenu(
                             expanded = showSortMenu,
                             onDismissRequest = { showSortMenu = false }
                         ) {
@@ -257,7 +255,7 @@ fun VideoScreen(
                                 VideoSort.DURATION_ASC to tr(R.string.duration_shortest, "Duration (Shortest)"),
                                 VideoSort.SIZE_DESC to tr(R.string.file_size_largest, "File Size (Largest)")
                             ).forEach { (sort, label) ->
-                                DropdownMenuItem(
+                                dev.asfakul.yumeiro.ui.components.YuMenuItem(
                                     text = {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),

@@ -287,7 +287,7 @@ private fun MangaSourceSheet(providers: List<MangaProvider>, selected: String?, 
         val order = names.withIndex().associate { it.value to it.index }
         byLang.filter { it.name in order }.sortedBy { order[it.name] }
     }
-    androidx.compose.material3.ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, containerColor = pal.surface,
         shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet,
         dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(),
@@ -973,7 +973,7 @@ private fun TranslateSheet(s: MangaTranslate.Settings, sourceLang: String?, onCh
                 .clickable(onClick = click).padding(horizontal = 12.dp, vertical = 7.dp).testTag(tag)
                 .semantics { selected = on })
     }
-    androidx.compose.material3.AlertDialog(
+    dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = onDismiss,
         confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("tl_done")) { Text(stringResource(R.string.done)) } },
         title = { Text(stringResource(R.string.translate_pages)) },
@@ -1155,7 +1155,7 @@ private fun MangaReaderSettingsSheet(
             androidx.compose.material3.Switch(on, set, modifier = Modifier.testTag(tag))
         }
     }
-    androidx.compose.material3.AlertDialog(
+    dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = onDismiss,
         confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("reader_settings_done")) { Text(stringResource(R.string.done)) } },
         title = { Text(tr(R.string.reader_settings, "Reader settings")) },

@@ -40,7 +40,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -63,7 +62,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import dev.asfakul.yumeiro.online.OnlineBookmarks
 import dev.asfakul.yumeiro.online.OnlineItem
 import dev.asfakul.yumeiro.ui.components.AppMessages
@@ -130,13 +128,14 @@ internal fun PosterActionsSheet(item: OnlineItem, onDismiss: () -> Unit) {
     }
     if (LocalTvMode.current) {
         val first = remember { FocusRequester() }
-        Dialog(onDismissRequest = onDismiss) {
+        // r31 §2: TV gets the same sheet (no drag handle there); the F-09 focus pull below still runs inside it.
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
             // F-09 fix: the dialog window attaches a few frames after composition on slow phones (api33-lowram),
             // so a single requestFocus() from outside the dialog was lost and focus stayed on the poster.
             // Ask from inside the dialog, once per frame, until the panel really holds focus (max ~2.5 s).
             var held by remember { mutableStateOf(false) }
             Box(
-                Modifier.widthIn(max = 420.dp).clip(yuRound(20)).background(dev.asfakul.yumeiro.ui.theme.DarkSurfaceContainerHigh)
+                Modifier.fillMaxWidth()
                     .onFocusChanged { if (it.hasFocus) held = true }.padding(vertical = 12.dp),
             ) { body(first) }
             // The dialog's own window can start in touch mode (api33-lowram, device run 44502098420), where a
@@ -153,7 +152,7 @@ internal fun PosterActionsSheet(item: OnlineItem, onDismiss: () -> Unit) {
             }
         }
     } else {
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
             Box(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) { body(null) }
         }
     }

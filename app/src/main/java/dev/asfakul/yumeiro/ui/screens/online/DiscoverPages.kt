@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -171,9 +172,9 @@ private fun SortChip(sort: HubDiscover.Sort, onPick: (HubDiscover.Sort) -> Unit)
     var open by remember { mutableStateOf(false) }
     Box {
         OnlineChip(stringResource(R.string.dw_sort_label, sortLabel(sort)), false, { open = true }, Modifier.testTag("discover_sort"))
-        DropdownMenu(open, onDismissRequest = { open = false }) {
+        dev.asfakul.yumeiro.ui.components.YuMenu(open, onDismissRequest = { open = false }) {
             HubDiscover.Sort.entries.forEach { s ->
-                DropdownMenuItem(text = { Text(sortLabel(s)) }, onClick = { onPick(s); open = false }, modifier = Modifier.testTag("discover_sort_${s.key}").semantics { selected = s == sort })
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(sortLabel(s)) }, onClick = { onPick(s); open = false }, modifier = Modifier.testTag("discover_sort_${s.key}").semantics { selected = s == sort })
             }
         }
     }
@@ -260,7 +261,7 @@ private fun FilterSheet(current: DiscoverFilter, onDismiss: () -> Unit, onApply:
     val services by produceState(Discover.providerMemory[region], region) {
         if (value == null) HubDiscover.providersNear(region)?.let { (r, list) -> Discover.providerMemory[region] = list; Discover.providerRegion[region] = r; value = list }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = sheetDragHandle(), modifier = Modifier.testTag("discover_sheet")) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = sheetDragHandle(), modifier = Modifier.testTag("discover_sheet")) {
       // Group W (B1): Reset / Show results stay pinned under the scrolling filters (they were at the very end of a
       // long list, out of reach on phones and several D-pad presses away on TV).
       Column(Modifier.fillMaxWidth()) {

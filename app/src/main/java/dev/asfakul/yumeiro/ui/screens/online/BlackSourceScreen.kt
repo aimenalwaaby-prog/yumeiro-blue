@@ -334,7 +334,7 @@ private fun bsSortLabel(s: String) = when (s) {
 private fun BsSourcesSheet(all: List<MainAPI>, off: Set<String>, onChange: (Set<String>) -> Unit, onDismiss: () -> Unit) {
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
     val groups = remember(all) { all.groupBy { dev.asfakul.yumeiro.sources.SourceHub.ecosystemOf(it).label }.toSortedMap() }
-    androidx.compose.material3.ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = p.surfaceContainerHigh, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), modifier = Modifier.testTag("bs_sources_sheet"),
     ) {

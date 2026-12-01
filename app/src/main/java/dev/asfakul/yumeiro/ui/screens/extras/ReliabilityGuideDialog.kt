@@ -46,8 +46,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.asfakul.yumeiro.notify.NotifySettings
 import dev.asfakul.yumeiro.notify.ReliabilityGuide
@@ -120,9 +118,7 @@ fun ReliabilityGuideDialog(onClose: () -> Unit, inline: Boolean = false) {
         }
     }
     if (inline || dev.asfakul.yumeiro.ui.components.LocalPopupPreview.current) { ReminderSurface("reliability_guide", Modifier.padding(horizontal = 20.dp), body); return }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        ReminderSurface("reliability_guide", Modifier.padding(horizontal = 20.dp), body)
-    }
+    ReminderSheet("reliability_guide", onClose, body, padded = false)
 }
 
 @Composable

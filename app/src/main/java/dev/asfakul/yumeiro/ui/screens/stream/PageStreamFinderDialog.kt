@@ -1271,7 +1271,7 @@ internal enum class LinkAction { NEW_TAB, BACKGROUND, COPY, SHARE, DOWNLOAD }
 @Composable
 internal fun LinkMenuDialog(m: LinkMenu, canTabs: Boolean, onDismiss: () -> Unit, onAction: (LinkAction) -> Unit) {
     val target = m.link ?: m.image ?: return
-    androidx.compose.material3.AlertDialog(
+    dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("link_menu"),
         title = { Text(target, maxLines = 3, overflow = TextOverflow.Ellipsis, fontSize = 13.sp, color = TextSecondary) },

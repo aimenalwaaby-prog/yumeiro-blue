@@ -115,7 +115,7 @@ fun NavigationBarSettingsCard() {
         }
         if (confirmReset) {
             val done = stringResource(R.string.nav_edit_reset_done)
-            androidx.compose.material3.AlertDialog(
+            dev.asfakul.yumeiro.ui.components.TsukiDialog(
                 onDismissRequest = { confirmReset = false },
                 title = { Text(stringResource(R.string.nav_edit_reset_title)) },
                 text = { Text(stringResource(R.string.nav_edit_reset_text2)) },
@@ -309,7 +309,7 @@ internal fun TorrServerCard() {
                 )
             }
         }
-        if (asking) androidx.compose.material3.AlertDialog(
+        if (asking) dev.asfakul.yumeiro.ui.components.TsukiDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.before_you_turn_it_on)) },
             text = { Text(dev.asfakul.yumeiro.stream.torrent.TorrentStreams.PRIVACY_NOTICE, modifier = Modifier.testTag("torrent_engine_notice")) },

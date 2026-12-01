@@ -47,8 +47,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -224,7 +222,7 @@ fun MusicScreen(
                             )
                         }
 
-                        DropdownMenu(
+                        dev.asfakul.yumeiro.ui.components.YuMenu(
                             expanded = showSortMenu,
                             onDismissRequest = { showSortMenu = false },
                             modifier = Modifier.background(DarkSurfaceContainerHigh)
@@ -238,7 +236,7 @@ fun MusicScreen(
                                     TrackSort.ARTIST -> tr(R.string.artist, "Artist")
                                     TrackSort.ALBUM -> tr(R.string.album, "Album")
                                 }
-                                DropdownMenuItem(
+                                dev.asfakul.yumeiro.ui.components.YuMenuItem(
                                     text = {
                                         Text(
                                             text = label,

@@ -30,8 +30,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RemoveModerator
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -99,7 +97,7 @@ internal fun BrowserBar(
         }
         Box {
             IconButton(onClick = { menu = true }, modifier = Modifier.testTag("browser_menu")) { Icon(Icons.Default.MoreVert, stringResource(R.string.page_menu), tint = TextPrimary) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, modifier = Modifier.testTag("browser_menu_list")) {
+            dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }, modifier = Modifier.testTag("browser_menu_list")) {
                 // GROUP E2 (owner: "reload, back, forward, tabs, ad controls"): a Chrome-style icon row on top of the menu.
                 Row(Modifier.padding(horizontal = 8.dp).testTag("browser_menu_nav"), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { menu = false; onBack() }, enabled = canBack, modifier = Modifier.testTag("browser_menu_back")) {
@@ -110,29 +108,29 @@ internal fun BrowserBar(
                     }
                     IconButton(onClick = { menu = false; onReload() }, modifier = Modifier.testTag("browser_menu_reload")) { Icon(Icons.Default.Refresh, stringResource(R.string.reload), tint = TextPrimary) }
                 }
-                if (onSaveVault != null) DropdownMenuItem(text = { Text(stringResource(R.string.save_to_vault)) }, leadingIcon = { Icon(Icons.Default.Inventory2, null, tint = accent) }, onClick = { menu = false; onSaveVault() }, modifier = Modifier.testTag("browser_save_vault"))
-                DropdownMenuItem(text = { Text(stringResource(R.string.reload)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onReload() }, modifier = Modifier.testTag("browser_reload"))
-                if (onTabs != null) DropdownMenuItem(
+                if (onSaveVault != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.save_to_vault)) }, leadingIcon = { Icon(Icons.Default.Inventory2, null, tint = accent) }, onClick = { menu = false; onSaveVault() }, modifier = Modifier.testTag("browser_save_vault"))
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.reload)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onReload() }, modifier = Modifier.testTag("browser_reload"))
+                if (onTabs != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(if (tabCount == 1) tr(R.string.tabs_1_open, "Tabs (1 open)") else tr(R.string.tabs_open, "Tabs (%1\$s open)", tabCount)) },
                     leadingIcon = { Icon(Icons.Default.Tab, null) },
                     onClick = { menu = false; onTabs() }, modifier = Modifier.testTag("browser_menu_tabs"),
                 )
-                if (onFilter != null) DropdownMenuItem(
+                if (onFilter != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(if (filterOn) tr(R.string.ad_filter_on_for_this_page, "Ad filter on for this page") else tr(R.string.ad_filter_off_for_this_page, "Ad filter off for this page")) },
                     leadingIcon = { Icon(if (filterOn) Icons.Default.Shield else Icons.Default.RemoveModerator, null, tint = if (filterOn) accent else TextTertiary) },
                     trailingIcon = { Switch(filterOn, null) },
                     onClick = { menu = false; onFilter() }, modifier = Modifier.testTag("browser_menu_filter").semantics { stateDescription = if (filterOn) "On" else "Off" },
                 )
-                if (onStrict != null) DropdownMenuItem(
+                if (onStrict != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(tr(R.string.lm_strict, "Strict shield on this site")) },
                     leadingIcon = { Icon(Icons.Default.Shield, null, tint = if (strictOn) accent else TextTertiary) },
                     trailingIcon = { Switch(strictOn, null) },
                     onClick = { menu = false; onStrict() }, modifier = Modifier.testTag("browser_menu_strict").semantics { stateDescription = if (strictOn) "On" else "Off" },
                 )
-                DropdownMenuItem(text = { Text(if (picking) "Stop hiding parts" else "Hide an element") }, leadingIcon = { Icon(Icons.Default.Block, null) }, onClick = { menu = false; onBlock() }, modifier = Modifier.testTag("browser_block"))
-                if (onManageAds != null) DropdownMenuItem(text = { Text(stringResource(R.string.manage_ads)) }, leadingIcon = { Icon(Icons.Default.VisibilityOff, null) }, onClick = { menu = false; onManageAds() }, modifier = Modifier.testTag("browser_manage_ads"))
-                DropdownMenuItem(text = { Text(stringResource(R.string.open_in_chrome)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, null) }, onClick = { menu = false; onOpenOutside() }, modifier = Modifier.testTag("browser_open_outside"))
-                if (onCloseTab != null) DropdownMenuItem(text = { Text(stringResource(R.string.close_tab)) }, leadingIcon = { Icon(Icons.Default.Close, null) }, onClick = { menu = false; onCloseTab() }, modifier = Modifier.testTag("browser_close_tab"))
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(if (picking) "Stop hiding parts" else "Hide an element") }, leadingIcon = { Icon(Icons.Default.Block, null) }, onClick = { menu = false; onBlock() }, modifier = Modifier.testTag("browser_block"))
+                if (onManageAds != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.manage_ads)) }, leadingIcon = { Icon(Icons.Default.VisibilityOff, null) }, onClick = { menu = false; onManageAds() }, modifier = Modifier.testTag("browser_manage_ads"))
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.open_in_chrome)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, null) }, onClick = { menu = false; onOpenOutside() }, modifier = Modifier.testTag("browser_open_outside"))
+                if (onCloseTab != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.close_tab)) }, leadingIcon = { Icon(Icons.Default.Close, null) }, onClick = { menu = false; onCloseTab() }, modifier = Modifier.testTag("browser_close_tab"))
             }
         }
     }

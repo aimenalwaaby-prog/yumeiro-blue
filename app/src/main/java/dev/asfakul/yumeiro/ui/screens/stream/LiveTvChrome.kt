@@ -38,7 +38,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -177,7 +176,7 @@ internal fun LiveFeedFooter(shown: Int, total: Int, loading: Int) {
 internal fun LiveToolsSheet(tools: List<LiveTool>, onDismiss: () -> Unit) {
     val pal = LocalMtPalette.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = dev.asfakul.yumeiro.Edition.isTv)
-    ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, containerColor = pal.surface, sheetState = sheetState,
         shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet,
         dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(),
@@ -298,7 +297,7 @@ internal fun LiveCountrySheet(
     val recentRows = androidx.compose.runtime.remember(countries, recent, query) {
         if (query.isNotBlank()) emptyList() else recent.mapNotNull { k -> countries.firstOrNull { it.key.equals(k, ignoreCase = true) } }.take(5)
     }
-    ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, containerColor = pal.surface, sheetState = sheetState,
         shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet,
         dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(),

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -114,7 +113,7 @@ internal fun PictureScope(d: PictureDraft, onRebuild: () -> Unit, onPreview: () 
     Row(Modifier.padding(top = 6.dp)) {
         TextButton(onClick = { confirmReset = true }, modifier = Modifier.testTag("pic_reset_all")) { Text(stringResource(R.string.reset_all), color = p.accent) }
     }
-    if (confirmReset) AlertDialog(
+    if (confirmReset) dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = { confirmReset = false },
         title = { Text(stringResource(R.string.reset_all_picture_settings)) },
         text = { Text(stringResource(R.string.every_preset_picture_control_filter_setting)) },
@@ -269,7 +268,7 @@ internal fun ValueSlider(
             true
         }.focusable(),
     )
-    if (showHelp && help != null) AlertDialog(
+    if (showHelp && help != null) dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = { showHelp = false },
         title = { Text(label) }, text = { Text(help) },
         confirmButton = { TextButton(onClick = { showHelp = false }, modifier = Modifier.testTag("${tag}_help_ok")) { Text(stringResource(R.string.ok)) } },

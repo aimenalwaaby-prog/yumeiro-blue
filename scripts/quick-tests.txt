@@ -13,3 +13,12 @@ dev.asfakul.yumeiro.ui.MusicAccessPromptTest
 dev.asfakul.yumeiro.grouph.GroupHTest
 # Old-Home tests (AppNavigationCrashTest, ExtensionNavTest, RedesignTourTest) return with the Space group.
 dev.asfakul.yumeiro.groups.GroupSLocalizationTest
+# Group B (§2 sheets + one toast) and the tests around the converted popups
+dev.asfakul.yumeiro.g10.SheetHandleScanTest
+dev.asfakul.yumeiro.g10.UpdateDialogFitTest
+dev.asfakul.yumeiro.update.ui.UpdateDialogScreenshotTest
+dev.asfakul.yumeiro.ol.DownloadSheetTest
+dev.asfakul.yumeiro.ui.PopupGalleryTest
+dev.asfakul.yumeiro.ui.PlaylistPagesTest
+dev.asfakul.yumeiro.ui.GroupEWebsitesTest
+dev.asfakul.yumeiro.profiles.Own12PinGuardTest

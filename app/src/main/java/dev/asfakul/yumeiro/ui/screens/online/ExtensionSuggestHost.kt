@@ -46,7 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.navigationBarsPadding
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.online.OnlineSession
 import dev.asfakul.yumeiro.ui.theme.OnAccent
@@ -65,9 +66,14 @@ fun ExtensionSuggestHost() {
     val context = LocalContext.current
     var busy by remember(s.remote.key) { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
-    Dialog(onDismissRequest = { if (!busy) OnlineSession.dismissSuggested() }) {
-        Surface(shape = yuRound(22), color = dev.asfakul.yumeiro.ui.theme.DarkSurfaceContainerHigh, modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().testTag("ext_suggest")) {
-            Column(Modifier.padding(20.dp)) {
+    // r31 §2: the one Yumeiro sheet; it can't be swiped away while the install runs.
+    dev.asfakul.yumeiro.ui.components.YuSheet(
+        onDismissRequest = { if (!busy) OnlineSession.dismissSuggested() },
+        sheetState = dev.asfakul.yumeiro.ui.components.rememberLockedSheetState(busy),
+        dismissOnClickOutside = !busy,
+    ) {
+        Box(Modifier.fillMaxWidth().testTag("ext_suggest")) {
+            Column(Modifier.navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ExtensionIcon(s.remote.iconUrl, size = 48.dp)
                     Spacer(Modifier.width(12.dp))

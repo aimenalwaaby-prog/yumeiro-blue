@@ -534,7 +534,7 @@ private fun CombinedResults(all: List<OnlineItem>, searching: Int, onOpenTitle: 
     }
     picking?.let { c ->
         val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { picking = null }, containerColor = p.surfaceContainerHigh,
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { picking = null }, containerColor = p.surfaceContainerHigh,
             dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), modifier = Modifier.testTag("online_search_combined_sheet")) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(c.lead.name, style = dev.asfakul.yumeiro.ui.theme.SectionTitleStyle, color = p.textPrimary, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)

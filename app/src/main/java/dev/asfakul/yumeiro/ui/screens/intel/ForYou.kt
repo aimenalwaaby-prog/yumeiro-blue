@@ -46,7 +46,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -76,7 +75,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import dev.asfakul.yumeiro.intel.Aspect
 import dev.asfakul.yumeiro.intel.Discovery
 import dev.asfakul.yumeiro.intel.MediaCategory
@@ -234,12 +232,13 @@ internal fun WhySheet(r: Discovery.Rec, onDismiss: () -> Unit, onOpen: () -> Uni
     }
     if (LocalTvMode.current) {
         val first = remember { FocusRequester() }
-        Dialog(onDismissRequest = onDismiss) {
-            Column(Modifier.widthIn(max = 460.dp).clip(yuRound(20)).background(dev.asfakul.yumeiro.ui.theme.DarkSurfaceContainerHigh).padding(20.dp).verticalScroll(rememberScrollState()).testTag("why_sheet")) { body(first) }
+        // r31 §2: TV gets the same sheet (no drag handle there); focus is still pulled into it from inside.
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 20.dp).verticalScroll(rememberScrollState()).testTag("why_sheet")) { body(first) }
             LaunchedEffect(Unit) { repeat(20) { runCatching { first.requestFocus() }; kotlinx.coroutines.delay(60) } }
         }
     } else {
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp).testTag("why_sheet")) { body(null) }
         }
     }

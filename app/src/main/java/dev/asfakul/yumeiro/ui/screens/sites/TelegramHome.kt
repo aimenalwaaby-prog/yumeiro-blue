@@ -44,13 +44,10 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -248,10 +245,10 @@ fun TelegramHome(onBack: () -> Unit) {
             }
             Box {
                 IconButton(onClick = { menu = true }, modifier = Modifier.testTag("tg_more")) { Icon(Icons.Default.MoreVert, stringResource(R.string.more), tint = p.textSecondary) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.add_channels_from_a_list)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) }, onClick = { menu = false; importing = true }, modifier = Modifier.testTag("site_import"))
-                    if (sites.isNotEmpty()) DropdownMenuItem(text = { Text(stringResource(R.string.share_channel_list)) }, leadingIcon = { Icon(Icons.Default.FileUpload, null) }, onClick = { menu = false; exportList() }, modifier = Modifier.testTag("site_export"))
-                    DropdownMenuItem(text = { Text(stringResource(R.string.how_telegram_works)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, null) }, onClick = { menu = false; help = true }, modifier = Modifier.testTag("site_help"))
+                dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.add_channels_from_a_list)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) }, onClick = { menu = false; importing = true }, modifier = Modifier.testTag("site_import"))
+                    if (sites.isNotEmpty()) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.share_channel_list)) }, leadingIcon = { Icon(Icons.Default.FileUpload, null) }, onClick = { menu = false; exportList() }, modifier = Modifier.testTag("site_export"))
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.how_telegram_works)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, null) }, onClick = { menu = false; help = true }, modifier = Modifier.testTag("site_help"))
                 }
             }
         }
@@ -354,7 +351,7 @@ internal fun TelegramUserSheet(
         },
         dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.cancel)) } },
     )
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("tg_user_sheet")) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("tg_user_sheet")) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             when {
                 unavailable != null -> {
