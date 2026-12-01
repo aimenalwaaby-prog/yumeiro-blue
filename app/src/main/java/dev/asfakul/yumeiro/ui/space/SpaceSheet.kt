@@ -92,7 +92,9 @@ fun SpaceSheet(onDismiss: () -> Unit, onOpen: (Shortcut) -> Unit) {
             )
             BoxWithConstraints(Modifier.fillMaxWidth().widthIn(max = 560.dp), contentAlignment = Alignment.TopCenter) {
                 val gap = 6.dp
-                val tileW = (maxWidth - gap * (SPACE_COLUMNS - 1)) / SPACE_COLUMNS
+                // Floor to whole pixels: an exact split rounds up on some densities and FlowRow then wraps at 4 (Pixel 6).
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                val tileW = with(density) { (((maxWidth - gap * (SPACE_COLUMNS - 1)) / SPACE_COLUMNS).toPx().toInt() - 1).toDp() }
                 FlowRow(
                     Modifier.fillMaxWidth().testTag("space_grid"),
                     horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
