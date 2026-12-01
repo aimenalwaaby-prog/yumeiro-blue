@@ -71,6 +71,8 @@ class GroupR31CoverFlowDeviceTest {
             assertTrue("cards sit below the floating header", bounds("online_hero_card").top >= bounds("yumix_header").bottom - 1f)
             if (has("online_categories")) assertTrue("cards sit below the chips", bounds("online_hero_card").top >= bounds("online_categories").bottom - 1f)
         }
+        val screenBottom = bounds("app_root_scaffold").bottom
+        assertTrue("View details is on screen", bounds("online_hero_details").bottom <= screenBottom + 1f)
         FirstRun.shot("r31_cover_a_layout")
         log("R31COVER_RESULT_A PASS")
     }

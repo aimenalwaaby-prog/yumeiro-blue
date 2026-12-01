@@ -200,7 +200,10 @@ internal fun YumixCoverFlow(
     val cardShape = yuRound(20)
     BoxWithConstraints(modifier.fillMaxWidth().testTag("online_hero")) {
         val wide = maxWidth > 600.dp
-        val cardW = if (wide) 196.dp else (maxWidth * 0.5f).coerceIn(148.dp, 232.dp)
+        // Short screens (TV, landscape) keep the caption and View details on screen: the card
+        // takes at most 44% of the screen height.
+        val screenH = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
+        val cardW = minOf(if (wide) 196.dp else (maxWidth * 0.5f).coerceIn(148.dp, 232.dp), screenH * 0.44f / 1.5f)
         val cardH = cardW * 1.5f
         val cardWpx = with(density) { cardW.toPx() }
         val cardHpx = with(density) { cardH.toPx() }
