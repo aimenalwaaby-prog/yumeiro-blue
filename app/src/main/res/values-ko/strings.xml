@@ -4845,4 +4845,6 @@
     <string name="rel_summary">총집편</string>
     <string name="rel_parent">본편</string>
     <string name="rel_other">관련</string>
+    <string name="season_label">시즌</string>
+    <string name="load_more_n">더 불러오기 (%1$s)</string>
 </resources>

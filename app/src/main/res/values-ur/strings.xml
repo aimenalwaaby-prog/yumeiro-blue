@@ -4845,4 +4845,6 @@
     <string name="rel_summary">خلاصہ</string>
     <string name="rel_parent">مرکزی کہانی</string>
     <string name="rel_other">متعلقہ</string>
+    <string name="season_label">سیزن</string>
+    <string name="load_more_n">مزید لوڈ کریں (%1$s)</string>
 </resources>

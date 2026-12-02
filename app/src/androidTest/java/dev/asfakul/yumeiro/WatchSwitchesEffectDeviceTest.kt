@@ -172,10 +172,12 @@ class WatchSwitchesEffectDeviceTest {
     @Test fun c_dimCoversThePageAndATapLiftsIt() {
         WatchPrefs.setAutoPlay(ctx, true)
         open()
-        val bar = runCatching { rule.waitUntil(15_000) { has("watch_light") }; true }.getOrDefault(false)
-        assumeTrue("the watch page with its control bar is on screen (docked layout)", bar)
+        // r31 §10: Dim lives in the three-dot menu at the end of the tabs under the player.
+        val bar = runCatching { rule.waitUntil(15_000) { has("online_watch_more") }; true }.getOrDefault(false)
+        assumeTrue("the watch page with its More menu is on screen (docked layout)", bar)
         assertFalse("not dimmed at first", has("watch_lights_overlay"))
-        runCatching { rule.onNodeWithTag("watch_light", true).performScrollTo() }
+        rule.onNodeWithTag("online_watch_more", true).performClick()
+        rule.waitUntil(5_000) { has("watch_light") }
         rule.onNodeWithTag("watch_light", true).performClick()
         val dim = runCatching { rule.waitUntil(5_000) { has("watch_lights_overlay") }; true }.getOrDefault(false)
         FirstRun.shot("watchfx_dim_on")

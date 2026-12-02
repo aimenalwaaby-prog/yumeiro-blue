@@ -4845,4 +4845,6 @@
     <string name="rel_summary">Özet</string>
     <string name="rel_parent">Ana hikâye</string>
     <string name="rel_other">İlgili</string>
+    <string name="season_label">Sezon</string>
+    <string name="load_more_n">Daha fazla yükle (%1$s)</string>
 </resources>

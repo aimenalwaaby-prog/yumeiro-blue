@@ -4845,4 +4845,6 @@
     <string name="rel_summary">Zusammenfassung</string>
     <string name="rel_parent">Hauptgeschichte</string>
     <string name="rel_other">Verwandt</string>
+    <string name="season_label">Staffel</string>
+    <string name="load_more_n">Mehr laden (%1$s)</string>
 </resources>

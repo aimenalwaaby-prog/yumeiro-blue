@@ -4845,4 +4845,6 @@
     <string name="rel_summary">Samenvatting</string>
     <string name="rel_parent">Hoofdverhaal</string>
     <string name="rel_other">Verwant</string>
+    <string name="season_label">Seizoen</string>
+    <string name="load_more_n">Meer laden (%1$s)</string>
 </resources>

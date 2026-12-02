@@ -4845,4 +4845,6 @@
     <string name="rel_summary">सारांश</string>
     <string name="rel_parent">मुख्य कहानी</string>
     <string name="rel_other">संबंधित</string>
+    <string name="season_label">सीज़न</string>
+    <string name="load_more_n">और लोड करें (%1$s)</string>
 </resources>

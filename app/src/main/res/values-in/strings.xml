@@ -4845,4 +4845,6 @@
     <string name="rel_summary">Ringkasan</string>
     <string name="rel_parent">Cerita utama</string>
     <string name="rel_other">Terkait</string>
+    <string name="season_label">Musim</string>
+    <string name="load_more_n">Muat lagi (%1$s)</string>
 </resources>

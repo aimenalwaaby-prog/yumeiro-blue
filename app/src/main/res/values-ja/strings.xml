@@ -4845,4 +4845,6 @@
     <string name="rel_summary">総集編</string>
     <string name="rel_parent">本編</string>
     <string name="rel_other">関連</string>
+    <string name="season_label">シーズン</string>
+    <string name="load_more_n">さらに読み込む（%1$s）</string>
 </resources>

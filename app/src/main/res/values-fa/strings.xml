@@ -4845,4 +4845,6 @@
     <string name="rel_summary">خلاصه</string>
     <string name="rel_parent">داستان اصلی</string>
     <string name="rel_other">مرتبط</string>
+    <string name="season_label">فصل</string>
+    <string name="load_more_n">بارگذاری بیشتر (%1$s)</string>
 </resources>

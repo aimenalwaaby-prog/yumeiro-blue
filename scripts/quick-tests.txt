@@ -63,3 +63,5 @@ dev.asfakul.yumeiro.r31.GroupR31ProvidersTest
 dev.asfakul.yumeiro.r31.GroupR31LibraryTest
 # Group G (§9 Stream details tabs)
 dev.asfakul.yumeiro.r31.GroupR31DetailsTest
+# Group H (§10 Player page)
+dev.asfakul.yumeiro.r31.GroupR31PlayerTest

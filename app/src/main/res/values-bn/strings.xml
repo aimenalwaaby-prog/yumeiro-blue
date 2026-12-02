@@ -4845,4 +4845,6 @@
     <string name="rel_summary">সারসংক্ষেপ</string>
     <string name="rel_parent">মূল কাহিনি</string>
     <string name="rel_other">সম্পর্কিত</string>
+    <string name="season_label">সিজন</string>
+    <string name="load_more_n">আরও লোড করুন (%1$s)</string>
 </resources>

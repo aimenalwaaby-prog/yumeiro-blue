@@ -4845,4 +4845,6 @@
     <string name="rel_summary">Tóm tắt</string>
     <string name="rel_parent">Cốt truyện chính</string>
     <string name="rel_other">Liên quan</string>
+    <string name="season_label">Mùa</string>
+    <string name="load_more_n">Tải thêm (%1$s)</string>
 </resources>

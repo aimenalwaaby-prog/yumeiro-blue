@@ -30,7 +30,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import dev.asfakul.yumeiro.ui.screens.watch.WatchAction
 import dev.asfakul.yumeiro.ui.screens.watch.WatchActionsRow
-import dev.asfakul.yumeiro.ui.screens.watch.WatchControlBar
+import dev.asfakul.yumeiro.ui.screens.watch.WatchMoreMenu
 import dev.asfakul.yumeiro.ui.screens.watch.WatchNumberGrid
 import dev.asfakul.yumeiro.ui.screens.watch.WatchServer
 import dev.asfakul.yumeiro.ui.screens.watch.WatchServerBox
@@ -61,7 +61,7 @@ class WatchShowcaseTest {
                             .background(Brush.linearGradient(listOf(Color(0xFF1B1036), Color(0xFF3A2459), Color(0xFFF5C46B).copy(alpha = 0.55f)))),
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Default.PlayArrow, null, tint = Color.White, modifier = Modifier.size(56.dp)) }
-                    WatchControlBar(onPrevious = {}, onNext = {}, autoSkip = true)
+                    WatchMoreMenu(onPrevious = {}, onNext = {}, autoSkip = true)
                     WatchTitle("Moonlit Harbor", overline = "Hue · Season 1", meta = "Episode 12 · 24 min · Sub & Dub")
                     WatchServerBox(
                         watching = "Episode 12 · The Lantern Tide",

@@ -333,12 +333,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                     if (canDownload) TitleDownloadButton(d, version, ordered, episodes, season?.title?.takeIf { seasons.size > 1 }, Modifier.height(50.dp), current = target, onVersion = { version = it }, compact = true)
                     FavoriteButton(d)
                 }
-                // Rate stays here until the player's Rate tab (r31 §10, group H) takes it over.
-                val tasteRef = remember(d) { dev.asfakul.yumeiro.intel.TasteRefs.online(d) }
-                if (tasteRef != null && d.kind != OnlineKind.LIVE) {
-                    Spacer(Modifier.height(12.dp))
-                    dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef)
-                }
+                // r31 §10: Rate moved to the Rate tab under the player.
                 d.plot?.takeIf { it.isNotBlank() }?.let { plot ->
                     Spacer(Modifier.height(14.dp))
                     Text(

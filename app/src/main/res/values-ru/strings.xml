@@ -4845,4 +4845,6 @@
     <string name="rel_summary">Пересказ</string>
     <string name="rel_parent">Основная история</string>
     <string name="rel_other">Связанное</string>
+    <string name="season_label">Сезон</string>
+    <string name="load_more_n">Загрузить ещё (%1$s)</string>
 </resources>

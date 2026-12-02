@@ -4845,4 +4845,6 @@
     <string name="rel_summary">สรุป</string>
     <string name="rel_parent">เรื่องหลัก</string>
     <string name="rel_other">ที่เกี่ยวข้อง</string>
+    <string name="season_label">ซีซัน</string>
+    <string name="load_more_n">โหลดเพิ่ม (%1$s)</string>
 </resources>

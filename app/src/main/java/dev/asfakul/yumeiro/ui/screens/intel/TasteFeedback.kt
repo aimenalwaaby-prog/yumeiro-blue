@@ -115,18 +115,26 @@ fun TasteRateButton(ref: TasteSignals.Ref?, modifier: Modifier = Modifier) {
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun TasteFeedbackSheet(ref: TasteSignals.Ref, title: String?, onDismiss: () -> Unit) {
+    val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+    dev.asfakul.yumeiro.ui.components.YuSheet(
+        onDismissRequest = onDismiss, containerColor = p.surfaceContainerHigh,
+        dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), modifier = Modifier.testTag("taste_feedback_sheet"),
+    ) {
+        TasteFeedbackBody(ref, title, Modifier.padding(horizontal = 20.dp).padding(bottom = 20.dp), onPicked = onDismiss)
+    }
+}
+
+/** The "How was it?" picks: in the sheet above, and inline in the player's Rate tab (r31 §10). */
+@Composable
+fun TasteFeedbackBody(ref: TasteSignals.Ref, title: String?, modifier: Modifier = Modifier, onPicked: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
     val incognito by dev.asfakul.yumeiro.security.Privacy.incognito.collectAsState()
     var current by remember(ref.key) { mutableStateOf<TasteSignals.Feedback?>(null) }
     LaunchedEffect(ref.key) { current = withContext(Dispatchers.IO) { TasteSignals.get(context, ref.key)?.feedback } }
-    dev.asfakul.yumeiro.ui.components.YuSheet(
-        onDismissRequest = onDismiss, containerColor = p.surfaceContainerHigh,
-        dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), modifier = Modifier.testTag("taste_feedback_sheet"),
-    ) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp),
+            modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(title ?: stringResource(R.string.tf_how_was_it), style = dev.asfakul.yumeiro.ui.theme.SectionTitleStyle, color = p.textPrimary, maxLines = 2)
@@ -140,7 +148,7 @@ fun TasteFeedbackSheet(ref: TasteSignals.Ref, title: String?, onDismiss: () -> U
                             val next = if (current == f) null else f
                             current = next
                             scope.launch(Dispatchers.IO) { TasteSignals.setFeedback(context, ref, next) }
-                            if (next != null) onDismiss()
+                            if (next != null) onPicked()
                         },
                     )
                 }
@@ -150,7 +158,6 @@ fun TasteFeedbackSheet(ref: TasteSignals.Ref, title: String?, onDismiss: () -> U
                 color = TextTertiary, fontSize = 11.sp, modifier = Modifier.testTag("taste_feedback_note"),
             )
         }
-    }
 }
 
 /**

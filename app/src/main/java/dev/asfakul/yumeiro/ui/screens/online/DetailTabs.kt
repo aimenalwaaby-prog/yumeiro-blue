@@ -92,26 +92,48 @@ internal fun DetailTabLabel(t: DetailTab, trailers: Int): String = when (t) {
 /** The tab strip: pills that scroll sideways on a narrow phone; the picked one is filled (TalkBack: "selected"). */
 @Composable
 internal fun DetailTabRow(tabs: List<DetailTab>, selected: DetailTab?, trailers: Int, onSelect: (DetailTab) -> Unit) {
-    val p = LocalMtPalette.current
-    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_detail_tabs"),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        tabs.forEach { t ->
-            val on = t == selected
-            val bg by animateColorAsState(if (on) p.accent else p.glass, tween(if (reduced) 0 else 180), label = "detail_tab")
-            Box(
-                Modifier.heightIn(min = 44.dp).clip(yuRound(18)).background(bg)
-                    .border(1.dp, if (on) Color.Transparent else p.accent.copy(alpha = 0.22f), yuRound(18))
-                    .clickable(role = Role.Tab) { onSelect(t) }.semantics { this.selected = on }
-                    .padding(horizontal = 16.dp, vertical = 10.dp).testTag("online_tab_${t.id}"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(DetailTabLabel(t, trailers), color = if (on) p.onAccent else p.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
-        }
+        tabs.forEach { t -> PillTab(DetailTabLabel(t, trailers), t == selected, "online_tab_${t.id}") { onSelect(t) } }
     }
+}
+
+/** One pill tab (title page and watch page share it). */
+@Composable
+internal fun PillTab(label: String, on: Boolean, tag: String, onClick: () -> Unit) {
+    val p = LocalMtPalette.current
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    val bg by animateColorAsState(if (on) p.accent else p.glass, tween(if (reduced) 0 else 180), label = "pill_tab")
+    Box(
+        Modifier.heightIn(min = 44.dp).clip(yuRound(18)).background(bg)
+            .border(1.dp, if (on) Color.Transparent else p.accent.copy(alpha = 0.22f), yuRound(18))
+            .clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = on }
+            .padding(horizontal = 16.dp, vertical = 10.dp).testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = if (on) p.onAccent else p.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+/** r31 §10: the tabs under the player. Details is the default; the three-dot More sits after them. */
+internal enum class WatchTab(val id: String) {
+    DETAILS("details"), SUBTITLES("subtitles"), RATE("rate");
+    companion object {
+        /** Rate only when the title can be rated (not live, not adult). */
+        fun available(canRate: Boolean): List<WatchTab> = entries.filter { it != RATE || canRate }
+        fun pick(saved: String?, canRate: Boolean): WatchTab = available(canRate).firstOrNull { it.id == saved } ?: DETAILS
+    }
+}
+
+/** r31 §10: the watch page lists 12 episodes, then "Load more" adds 12; the playing one is always in view. */
+internal object WatchEpisodeWindow {
+    const val STEP = 12
+    fun first(playing: Int): Int = ((playing / STEP) + 1) * STEP
+    fun shown(limit: Int, total: Int): Int = limit.coerceAtMost(total)
+    fun more(limit: Int, total: Int): Int = (limit + STEP).coerceAtMost(total)
+    fun hasMore(limit: Int, total: Int): Boolean = limit < total
 }
 
 /** A dropdown button (Season or Audio): the current pick, a menu of all. */

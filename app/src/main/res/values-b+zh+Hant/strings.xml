@@ -4845,4 +4845,6 @@
     <string name="rel_summary">總集篇</string>
     <string name="rel_parent">正篇</string>
     <string name="rel_other">相關</string>
+    <string name="season_label">季</string>
+    <string name="load_more_n">載入更多（%1$s）</string>
 </resources>

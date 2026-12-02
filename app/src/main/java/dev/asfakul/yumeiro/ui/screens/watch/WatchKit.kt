@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -225,18 +226,24 @@ object AudioSplit {
 }
 
 /**
- * Yumeiro's "moon dial": a glass card under the player with capsule toggles (Dim, Autoplay,
- * Auto-advance, Skip intros) and round previous / next buttons. Active toggles glow in Tsuki gold.
+ * r31 §10: Dim, Autoplay, Auto-advance, Skip intros and the previous / next buttons left the bar under the
+ * player and live in one three-dot menu: four switches, then Previous / Next, then any [extra] items
+ * (Cast, Download …). The switches keep the menu open so several can be set in one go; Dim, Previous and
+ * Next close it (the page changes under it).
  */
 @Composable
-fun WatchControlBar(
+fun WatchMoreMenu(
     onPrevious: (() -> Unit)?,
     onNext: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    tag: String = "watch_more",
+    menuTag: String = "watch_more_menu",
     nextLabel: String = tr(R.string.next, "Next"),
     previousLabel: String = tr(R.string.previous, "Previous"),
     autoNextLabel: String = tr(R.string.watch_auto_advance, "Auto-advance"),
     autoSkip: Boolean? = null,
     onAutoSkip: (Boolean) -> Unit = {},
+    extra: @Composable (close: () -> Unit) -> Unit = {},
 ) {
     val context = LocalContext.current
     remember { WatchPrefs.init(context); true }
@@ -244,80 +251,49 @@ fun WatchControlBar(
     val autoPlay by WatchPrefs.autoPlay.collectAsState()
     val autoNext by WatchPrefs.autoNext.collectAsState()
     val p = LocalMtPalette.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .clip(yuRound(22))
-            .background(Brush.verticalGradient(listOf(p.accent.copy(alpha = 0.10f), dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.03f))))
-            .border(1.dp, Brush.horizontalGradient(listOf(p.accent.copy(alpha = 0.45f), dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.05f), p.accent2.copy(alpha = 0.35f))), yuRound(22))
-            .padding(horizontal = 6.dp, vertical = 6.dp)
-            .testTag("watch_control_bar"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ControlToggle(Icons.Default.DarkMode, tr(R.string.watch_dim, "Dim"), lightsOff, "watch_light") { WatchPrefs.setLightsOff(!lightsOff) }
-            ControlToggle(Icons.Default.PlayCircle, tr(R.string.watch_autoplay, "Autoplay"), autoPlay, "watch_autoplay") { WatchPrefs.setAutoPlay(context, !autoPlay) }
-            ControlToggle(Icons.Default.SkipNext, autoNextLabel, autoNext, "watch_autonext") { WatchPrefs.setAutoNext(context, !autoNext) }
-            if (autoSkip != null) ControlToggle(Icons.Default.FastForward, tr(R.string.skip_intros, "Skip intros"), autoSkip, "watch_autoskip") { onAutoSkip(!autoSkip) }
-        }
-        Spacer(Modifier.width(6.dp))
-        StepButton(Icons.Default.SkipPrevious, previousLabel, onPrevious, "watch_prev", filled = false)
-        Spacer(Modifier.width(6.dp))
-        StepButton(Icons.Default.SkipNext, nextLabel, onNext, "watch_next", filled = true)
-    }
-}
-
-@Composable
-private fun ControlToggle(icon: ImageVector, label: String, on: Boolean, tag: String, onClick: () -> Unit) {
-    val p = LocalMtPalette.current
-    val shape = CircleShape
-    Row(
-        Modifier
-            .clip(shape)
-            .background(if (on) p.accent.copy(alpha = 0.18f) else Color.Transparent)
-            .border(1.dp, if (on) p.accent.copy(alpha = 0.7f) else dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.10f), shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 7.dp)
-            .testTag(tag),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = if (on) p.accent else dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.5f), modifier = Modifier.size(14.dp))
-        Spacer(Modifier.width(5.dp))
-        Text(label, color = if (on) p.accent else dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
-    }
-}
-
-@Composable
-private fun StepButton(icon: ImageVector, label: String, onClick: (() -> Unit)?, tag: String, filled: Boolean) {
-    val p = LocalMtPalette.current
-    val enabled = onClick != null
-    val brush = dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush()
-    Box(
-        Modifier
-            .size(38.dp)
-            .clip(CircleShape)
-            .then(
-                when {
-                    !enabled -> Modifier.background(dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.04f))
-                    filled -> Modifier.background(brush)
-                    else -> Modifier.background(dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.08f))
-                }
+    var open by remember { mutableStateOf(false) }
+    val close = { open = false }
+    Box(modifier) {
+        Box(
+            Modifier.size(44.dp).clip(CircleShape).background(p.glass).border(1.dp, p.accent.copy(alpha = 0.22f), CircleShape)
+                .clickable(onClickLabel = tr(R.string.more, "More")) { open = true }.testTag(tag),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Default.MoreVert, tr(R.string.more, "More"), tint = p.textPrimary, modifier = Modifier.size(22.dp)) }
+        dev.asfakul.yumeiro.ui.components.YuMenu(expanded = open, onDismissRequest = close, modifier = Modifier.testTag(menuTag)) {
+            MenuSwitch(Icons.Default.DarkMode, tr(R.string.watch_dim, "Dim"), lightsOff, "watch_light") { open = false; WatchPrefs.setLightsOff(!lightsOff) }
+            MenuSwitch(Icons.Default.PlayCircle, tr(R.string.watch_autoplay, "Autoplay"), autoPlay, "watch_autoplay") { WatchPrefs.setAutoPlay(context, !autoPlay) }
+            MenuSwitch(Icons.Default.SkipNext, autoNextLabel, autoNext, "watch_autonext") { WatchPrefs.setAutoNext(context, !autoNext) }
+            if (autoSkip != null) MenuSwitch(Icons.Default.FastForward, tr(R.string.skip_intros, "Skip intros"), autoSkip, "watch_autoskip") { onAutoSkip(!autoSkip) }
+            androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 4.dp), color = p.textTertiary.copy(alpha = 0.2f))
+            dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                text = { Text(previousLabel) }, leadingIcon = { Icon(Icons.Default.SkipPrevious, null) }, enabled = onPrevious != null,
+                onClick = { open = false; onPrevious?.invoke() }, modifier = Modifier.testTag("watch_prev"),
             )
-            .clickable(enabled = enabled) { onClick?.invoke() }
-            .testTag(tag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            icon, label,
-            tint = when { !enabled -> dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.25f); filled -> p.onAccent; else -> dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.9f) },
-            modifier = Modifier.size(20.dp),
-        )
+            dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                text = { Text(nextLabel) }, leadingIcon = { Icon(Icons.Default.SkipNext, null) }, enabled = onNext != null,
+                onClick = { open = false; onNext?.invoke() }, modifier = Modifier.testTag("watch_next"),
+            )
+            extra(close)
+        }
     }
+}
+
+@Composable
+private fun MenuSwitch(icon: ImageVector, label: String, on: Boolean, tag: String, onClick: () -> Unit) {
+    val p = LocalMtPalette.current
+    val state = if (on) tr(R.string.on, "On") else tr(R.string.off, "Off")
+    dev.asfakul.yumeiro.ui.components.YuMenuItem(
+        text = { Text(label) },
+        leadingIcon = { Icon(icon, null, tint = if (on) p.accent else p.textSecondary) },
+        trailingIcon = {
+            androidx.compose.material3.Switch(
+                checked = on, onCheckedChange = null, modifier = Modifier.padding(start = 12.dp),
+                colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = p.accent, checkedThumbColor = p.onAccent),
+            )
+        },
+        onClick = onClick,
+        modifier = Modifier.testTag(tag).semantics { selected = on; stateDescription = state },
+    )
 }
 
 /**

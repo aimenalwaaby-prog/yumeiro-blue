@@ -4845,4 +4845,6 @@
     <string name="rel_summary">Resumo</string>
     <string name="rel_parent">História principal</string>
     <string name="rel_other">Relacionado</string>
+    <string name="season_label">Temporada</string>
+    <string name="load_more_n">Carregar mais (%1$s)</string>
 </resources>
