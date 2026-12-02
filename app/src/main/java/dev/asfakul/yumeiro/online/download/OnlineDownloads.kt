@@ -191,6 +191,7 @@ object OnlineDownloads {
         val s = OnlineSession.state.value ?: return tr(R.string.nothing_is_playing, "Nothing is playing")
         val link = s.link ?: return tr(R.string.no_source_yet, "No source yet")
         val folder = if (s.episode != null) DownloadNaming.seriesFolder(s.detail.name, s.api, s.version) else ""
+        offMain { OfflineMeta.save(context, s.detail) }   // #62
         return enqueue(context, s.title, s.api, s.detail.url, s.episode?.label, s.detail.posterUrl, s.detail.posterHeaders, link, folder, s.version, keep)
     }
 
@@ -242,6 +243,8 @@ object OnlineDownloads {
      */
     fun enqueueEpisodes(context: Context, detail: OnlineDetail, version: String, episodes: List<Pair<Int, OnlineEpisode>>, keep: Boolean? = null, maxHeight: Int = -1, subsPref: String = DownloadTracks.SUBS_NONE): Int {
         ensureLoaded(context); DownloadSettings.init(context)
+        // #62: the title page's details and images, for the offline page.
+        offMain { OfflineMeta.save(context, detail) }
         val folder = DownloadNaming.seriesFolder(detail.name, detail.api, version)
         val now = System.currentTimeMillis()
         val added = episodes.mapNotNull { (index, ep) ->
@@ -376,6 +379,8 @@ object OnlineDownloads {
         if (item != null) offMain {
             if (item.fileName.isNotBlank()) runCatching { removeFiles(fileOf(context, item)) }
             item.publicUri?.let { u -> runCatching { context.contentResolver.delete(android.net.Uri.parse(u), null, null) } }
+            // #62: the title's saved details go with its last download.
+            if (OfflineMeta.orphaned(_all.value, item.api, item.titleUrl)) OfflineMeta.forget(context, item.api, item.titleUrl)
         }
     }
 

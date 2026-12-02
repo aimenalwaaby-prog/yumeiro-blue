@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">Bu kaynak yalnızca bu cihazda oynatılabiliyor, bu yüzden TV açamıyor. Başka bir kaynak seçip yeniden yayınlayın</string>
     <string name="cast_tv_refused">TV bu kaynağı oynatamadı. Başka bir kaynak seçip yeniden yayınlayın</string>
     <string name="cast_not_connected">TV\'ye bağlanılamadı. Aynı Wi-Fi ağında olduğundan emin olup tekrar deneyin</string>
+    <string name="lib_shelf_downloaded">İndirilenler</string>
+    <string name="lib_downloaded_eps">%1$s indirildi</string>
+    <string name="offline_open_online">Çevrimiçi sayfayı aç</string>
+    <string name="offline_details_later">Ayrıntılar bir dahaki çevrimiçi olduğunuzda burada görünür.</string>
 </resources>

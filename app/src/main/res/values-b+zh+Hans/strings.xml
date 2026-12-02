@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">此片源只能在本设备上播放，电视无法打开。请换一个片源后重新投屏</string>
     <string name="cast_tv_refused">电视无法播放此片源。请换一个片源后重新投屏</string>
     <string name="cast_not_connected">无法连接到电视。请确认它与本设备在同一 Wi-Fi 下，然后重试</string>
+    <string name="lib_shelf_downloaded">已下载</string>
+    <string name="lib_downloaded_eps">已下载 %1$s 个</string>
+    <string name="offline_open_online">打开在线页面</string>
+    <string name="offline_details_later">下次联网时会显示详情。</string>
 </resources>

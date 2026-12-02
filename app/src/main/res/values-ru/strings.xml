@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">Этот источник воспроизводится только на этом устройстве, поэтому телевизор не может его открыть. Выберите другой источник и повторите трансляцию</string>
     <string name="cast_tv_refused">Телевизор не смог воспроизвести этот источник. Выберите другой источник и повторите трансляцию</string>
     <string name="cast_not_connected">Не удалось подключиться к телевизору. Убедитесь, что он в той же сети Wi-Fi, и попробуйте снова</string>
+    <string name="lib_shelf_downloaded">Загружено</string>
+    <string name="lib_downloaded_eps">Загружено: %1$s</string>
+    <string name="offline_open_online">Открыть онлайн-страницу</string>
+    <string name="offline_details_later">Подробности появятся, когда вы снова будете в сети.</string>
 </resources>

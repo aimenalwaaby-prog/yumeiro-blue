@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">Cette source ne se lit que sur cet appareil, la TV ne peut donc pas l\'ouvrir. Choisissez une autre source et relancez la diffusion</string>
     <string name="cast_tv_refused">La TV n\'a pas pu lire cette source. Choisissez une autre source et relancez la diffusion</string>
     <string name="cast_not_connected">Connexion à la TV impossible. Vérifiez qu\'elle est sur le même Wi-Fi et réessayez</string>
+    <string name="lib_shelf_downloaded">Téléchargé</string>
+    <string name="lib_downloaded_eps">%1$s téléchargés</string>
+    <string name="offline_open_online">Ouvrir la page en ligne</string>
+    <string name="offline_details_later">Les détails s\'afficheront à votre prochaine connexion.</string>
 </resources>

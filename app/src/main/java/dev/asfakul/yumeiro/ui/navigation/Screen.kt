@@ -75,6 +75,11 @@ sealed class Screen(val route: String) {
     data object OnlineLibrary : Screen("videos/library")
     /** Offline downloads: Permanent / Offline groups, settings and tips. */
     data object Downloads : Screen("videos/downloads")
+    /** #62: a downloaded title's offline page (details saved on the phone, its downloaded episodes). */
+    data object DownloadedTitle : Screen("videos/downloads/title?a={a}&u={u}&t={t}") {
+        fun route(api: String, url: String, title: String): String =
+            "videos/downloads/title?a=" + android.net.Uri.encode(api) + "&u=" + android.net.Uri.encode(url) + "&t=" + android.net.Uri.encode(title)
+    }
     /** Saved manga and continue reading (was Library's "Reading" tab). */
     data object ReadingLibrary : Screen("library/reading")
     data object Extensions : Screen("videos/online/extensions")

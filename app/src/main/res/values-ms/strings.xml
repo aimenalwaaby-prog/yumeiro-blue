@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">Sumber ini hanya dimainkan pada peranti ini, jadi TV tidak dapat membukanya. Pilih sumber lain dan hantar semula</string>
     <string name="cast_tv_refused">TV tidak dapat memainkan sumber ini. Pilih sumber lain dan hantar semula</string>
     <string name="cast_not_connected">Tidak dapat menyambung ke TV. Pastikan ia pada Wi-Fi yang sama dan cuba lagi</string>
+    <string name="lib_shelf_downloaded">Dimuat turun</string>
+    <string name="lib_downloaded_eps">%1$s dimuat turun</string>
+    <string name="offline_open_online">Buka halaman dalam talian</string>
+    <string name="offline_details_later">Butiran akan dipaparkan apabila anda dalam talian nanti.</string>
 </resources>

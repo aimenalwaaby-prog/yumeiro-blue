@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.online.OnlineBookmarks
+import dev.asfakul.yumeiro.online.download.OnlineDownloads
 import dev.asfakul.yumeiro.sources.manga.MangaLibrary
 import dev.asfakul.yumeiro.sources.novel.NovelLibrary
 import dev.asfakul.yumeiro.ui.theme.GlassFill
@@ -74,6 +75,31 @@ internal object LibraryShelves {
         (manga.filter { it.saved }.map { Book(Kind.MANGA, it.providerId, it.url, it.title, it.cover, it.lastChapterName, it.updatedAt) } +
             novels.filter { it.saved }.map { Book(Kind.NOVEL, it.pluginId, it.path, it.name, it.cover, it.chapterName, maxOf(it.readAt, it.addedAt)) })
             .sortedByDescending { it.at }.take(MAX)
+
+    /**
+     * #62: one downloaded title on the Downloaded shelf (its finished episodes grouped). Vault (private) items are
+     * never passed in: the caller reads [dev.asfakul.yumeiro.online.download.PrivateDownloads.visibleState].
+     */
+    @Immutable
+    data class Downloaded(
+        val api: String, val titleUrl: String, val title: String, val posterUrl: String?, val posterHeaders: Map<String, String>,
+        val episodes: Int, val at: Long,
+    ) { val key get() = "$api|$titleUrl" }
+
+    /** Downloaded shelf: finished episode / movie downloads grouped per title, newest first (pure; unit-tested). */
+    fun downloaded(items: List<OnlineDownloads.Item>): List<Downloaded> = downloadedAll(items).take(MAX)
+
+    fun downloadedAll(items: List<OnlineDownloads.Item>): List<Downloaded> =
+        items.asSequence()
+            .filter { !it.hidden && it.status == OnlineDownloads.Status.DONE && (it.kind == OnlineDownloads.Kind.EPISODE || it.kind == OnlineDownloads.Kind.LINK) && it.api.isNotBlank() && it.titleUrl.isNotBlank() }
+            .groupBy { it.api + "|" + it.titleUrl }.values
+            .map { g ->
+                val poster = g.firstOrNull { !it.posterUrl.isNullOrBlank() }
+                val named = g.firstOrNull { it.kind == OnlineDownloads.Kind.EPISODE } ?: g[0]
+                Downloaded(g[0].api, g[0].titleUrl, named.title.ifBlank { named.folder }, poster?.posterUrl, poster?.posterHeaders.orEmpty(),
+                    g.size, g.maxOf { maxOf(it.finishedAt, it.createdAt) })
+            }
+            .sortedByDescending { it.at }
 
     /** How many are saved in all (the shelf shows at most [MAX]). */
     fun readingCount(manga: List<MangaLibrary.Entry>, novels: Collection<NovelLibrary.Entry>): Int = manga.count { it.saved } + novels.count { it.saved }
@@ -127,7 +153,25 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.libraryShelves(
     myList: List<OnlineBookmarks.Bookmark>, books: List<LibraryShelves.Book>, booksCount: Int, savedCount: Int,
     onOpenTitle: (OnlineBookmarks.Bookmark) -> Unit, onOpenBook: (LibraryShelves.Book) -> Unit,
     onSeeMyList: () -> Unit, onSeeReading: () -> Unit,
+    downloaded: List<LibraryShelves.Downloaded> = emptyList(), downloadedCount: Int = 0,
+    onOpenDownloaded: (LibraryShelves.Downloaded) -> Unit = {}, onSeeDownloads: () -> Unit = {},
 ) {
+    // #62: downloads live in the Library too; a tap opens the title's offline page.
+    if (downloaded.isNotEmpty()) item(key = "shelf_downloaded") {
+        LibraryShelf(tr(R.string.lib_shelf_downloaded, "Downloaded"), downloadedCount, "lib_shelf_downloaded", onSeeDownloads) {
+            items(downloaded, key = { "sld_" + it.key }) { d ->
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val poster = androidx.compose.runtime.produceState(d.posterUrl, d.key) {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        dev.asfakul.yumeiro.online.download.OfflineMeta.imageOrUrl(ctx, d.api, d.titleUrl, d.posterUrl)
+                    }
+                }.value
+                ShelfBook(d.title, tr(R.string.lib_downloaded_eps, "%1\$s downloaded", d.episodes), "lib_shelf_dl", { onOpenDownloaded(d) }) {
+                    dev.asfakul.yumeiro.ui.screens.online.PosterImage(poster, d.posterHeaders, Modifier.fillMaxSize())
+                }
+            }
+        }
+    }
     if (myList.isNotEmpty()) item(key = "shelf_mylist") {
         LibraryShelf(tr(R.string.my_list, "My List"), savedCount, "lib_shelf_mylist", onSeeMyList) {
             items(myList, key = { "slm_" + it.key }) { b ->

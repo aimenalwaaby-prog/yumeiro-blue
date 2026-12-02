@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">هذا المصدر يعمل على هذا الجهاز فقط، لذا لا يستطيع التلفاز فتحه. اختر مصدرًا آخر وأعد البث</string>
     <string name="cast_tv_refused">تعذّر على التلفاز تشغيل هذا المصدر. اختر مصدرًا آخر وأعد البث</string>
     <string name="cast_not_connected">تعذّر الاتصال بالتلفاز. تأكد أنه على شبكة Wi-Fi نفسها ثم حاول مجددًا</string>
+    <string name="lib_shelf_downloaded">التنزيلات</string>
+    <string name="lib_downloaded_eps">تم تنزيل %1$s</string>
+    <string name="offline_open_online">فتح الصفحة على الإنترنت</string>
+    <string name="offline_details_later">ستظهر التفاصيل هنا عند اتصالك بالإنترنت في المرة القادمة.</string>
 </resources>

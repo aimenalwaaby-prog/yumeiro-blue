@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">این منبع فقط روی همین دستگاه پخش می‌شود، پس تلویزیون نمی‌تواند آن را باز کند. منبع دیگری انتخاب کنید و دوباره پخش کنید</string>
     <string name="cast_tv_refused">تلویزیون نتوانست این منبع را پخش کند. منبع دیگری انتخاب کنید و دوباره پخش کنید</string>
     <string name="cast_not_connected">اتصال به تلویزیون ممکن نشد. مطمئن شوید روی همان Wi-Fi است و دوباره امتحان کنید</string>
+    <string name="lib_shelf_downloaded">دانلودشده</string>
+    <string name="lib_downloaded_eps">%1$s دانلودشده</string>
+    <string name="offline_open_online">باز کردن صفحهٔ آنلاین</string>
+    <string name="offline_details_later">جزئیات دفعهٔ بعد که آنلاین شوید اینجا نمایش داده می‌شود.</string>
 </resources>

@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">यह सोर्स सिर्फ़ इसी डिवाइस पर चलता है, इसलिए टीवी इसे नहीं खोल सकता। कोई दूसरा सोर्स चुनें और फिर से कास्ट करें</string>
     <string name="cast_tv_refused">टीवी यह सोर्स नहीं चला सका। कोई दूसरा सोर्स चुनें और फिर से कास्ट करें</string>
     <string name="cast_not_connected">टीवी से कनेक्ट नहीं हो सका। पक्का करें कि वह उसी Wi-Fi पर है और फिर से कोशिश करें</string>
+    <string name="lib_shelf_downloaded">डाउनलोड किए गए</string>
+    <string name="lib_downloaded_eps">%1$s डाउनलोड किए गए</string>
+    <string name="offline_open_online">ऑनलाइन पेज खोलें</string>
+    <string name="offline_details_later">अगली बार ऑनलाइन होने पर विवरण यहाँ दिखेंगे।</string>
 </resources>

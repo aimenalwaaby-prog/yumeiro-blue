@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">このソースはこの端末でしか再生できないため、テレビでは開けません。別のソースを選んでもう一度キャストしてください</string>
     <string name="cast_tv_refused">テレビでこのソースを再生できませんでした。別のソースを選んでもう一度キャストしてください</string>
     <string name="cast_not_connected">テレビに接続できませんでした。同じWi-Fiにつながっているか確認して、もう一度お試しください</string>
+    <string name="lib_shelf_downloaded">ダウンロード済み</string>
+    <string name="lib_downloaded_eps">%1$s 件ダウンロード済み</string>
+    <string name="offline_open_online">オンラインページを開く</string>
+    <string name="offline_details_later">次にオンラインになったときに詳細が表示されます。</string>
 </resources>

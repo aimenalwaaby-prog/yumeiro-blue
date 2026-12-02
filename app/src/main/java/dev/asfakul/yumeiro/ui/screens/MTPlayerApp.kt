@@ -1076,6 +1076,7 @@ fun MTPlayerApp(
                                 onOpenReading = { navigateSub(Screen.ReadingLibrary.route) },
                                 onOpenHistory = { navigateSub(Screen.OnlineHistory.route) },
                                 onOpenDownloads = { navigateSub(Screen.Downloads.route) },
+                                onOpenDownloadedTitle = { a, u, t -> navigateSub(Screen.DownloadedTitle.route(a, u, t)) },
                                 onOpenTogether = { navigateSub(Screen.WatchTogether.route) },
                                 onOpenStats = if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_STATS)) ({ navigateSub(Screen.Stats.route) }) else null,
                                 onOpenOnlineTitle = openOnline,
@@ -1449,6 +1450,16 @@ fun MTPlayerApp(
                         }
                     }
 
+                    page(subPad, Screen.DownloadedTitle.route, arguments = listOf("a", "u", "t").map { a -> navArgument(a) { type = NavType.StringType; defaultValue = "" } }) { entry ->
+                        val a = entry.arguments
+                        OpaquePage {
+                            dev.asfakul.yumeiro.ui.screens.downloads.OfflineTitleScreen(
+                                api = a?.getString("a").orEmpty(), titleUrl = a?.getString("u").orEmpty(), title = a?.getString("t").orEmpty(),
+                                onBack = popSub, onPlayVideo = viewModel::playVideo, onOpenOnline = openOnline,
+                            )
+                        }
+                    }
+
                     page(subPad, Screen.OnlineLibrary.route) {
                         OpaquePage {
                             Column(Modifier.fillMaxSize()) {
@@ -1460,6 +1471,7 @@ fun MTPlayerApp(
                                     onBrowseOnline = popSub,
                                     onOpenHistory = { navigateSub(Screen.OnlineHistory.route) },
                                     onOpenDownloads = { navigateSub(Screen.Downloads.route) },
+                                    onOpenDownloadedTitle = { a, u, t -> navigateSub(Screen.DownloadedTitle.route(a, u, t)) },
                                     // The old Library "Videos" tab header (stats + History / Downloads /
                                     // Watch together / Sources) moved here with the tab.
                                     header = {

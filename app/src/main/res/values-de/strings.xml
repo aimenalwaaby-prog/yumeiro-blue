@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">Diese Quelle läuft nur auf diesem Gerät, deshalb kann der Fernseher sie nicht öffnen. Wähle eine andere Quelle und übertrage erneut</string>
     <string name="cast_tv_refused">Der Fernseher konnte diese Quelle nicht abspielen. Wähle eine andere Quelle und übertrage erneut</string>
     <string name="cast_not_connected">Keine Verbindung zum Fernseher. Prüfe, ob er im selben WLAN ist, und versuche es erneut</string>
+    <string name="lib_shelf_downloaded">Heruntergeladen</string>
+    <string name="lib_downloaded_eps">%1$s heruntergeladen</string>
+    <string name="offline_open_online">Online-Seite öffnen</string>
+    <string name="offline_details_later">Details erscheinen hier, sobald du wieder online bist.</string>
 </resources>

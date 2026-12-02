@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">This source only plays on this device, so the TV can\'t open it. Pick another source and cast again</string>
     <string name="cast_tv_refused">The TV couldn\'t play this source. Pick another source and cast again</string>
     <string name="cast_not_connected">Couldn\'t connect to the TV. Make sure it is on the same Wi-Fi and try again</string>
+    <string name="lib_shelf_downloaded">Downloaded</string>
+    <string name="lib_downloaded_eps">%1$s downloaded</string>
+    <string name="offline_open_online">Open online page</string>
+    <string name="offline_details_later">Details show here the next time you\'re online.</string>
 </resources>

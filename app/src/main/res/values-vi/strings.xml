@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">Nguồn này chỉ phát được trên thiết bị này nên TV không mở được. Hãy chọn nguồn khác rồi truyền lại</string>
     <string name="cast_tv_refused">TV không phát được nguồn này. Hãy chọn nguồn khác rồi truyền lại</string>
     <string name="cast_not_connected">Không kết nối được với TV. Hãy kiểm tra TV có cùng Wi-Fi rồi thử lại</string>
+    <string name="lib_shelf_downloaded">Đã tải xuống</string>
+    <string name="lib_downloaded_eps">Đã tải %1$s</string>
+    <string name="offline_open_online">Mở trang trực tuyến</string>
+    <string name="offline_details_later">Thông tin chi tiết sẽ hiện ở đây khi bạn trực tuyến lần tới.</string>
 </resources>

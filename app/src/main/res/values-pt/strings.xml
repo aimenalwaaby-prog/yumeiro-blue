@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">Esta fonte só reproduz neste dispositivo, então a TV não consegue abri-la. Escolha outra fonte e transmita de novo</string>
     <string name="cast_tv_refused">A TV não conseguiu reproduzir esta fonte. Escolha outra fonte e transmita de novo</string>
     <string name="cast_not_connected">Não foi possível conectar à TV. Verifique se ela está no mesmo Wi-Fi e tente de novo</string>
+    <string name="lib_shelf_downloaded">Baixados</string>
+    <string name="lib_downloaded_eps">%1$s baixados</string>
+    <string name="offline_open_online">Abrir página online</string>
+    <string name="offline_details_later">Os detalhes aparecem aqui na próxima vez que você estiver online.</string>
 </resources>

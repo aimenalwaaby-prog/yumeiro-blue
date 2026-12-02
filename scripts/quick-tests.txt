@@ -76,3 +76,5 @@ dev.asfakul.yumeiro.r31.GroupR31RedditTest
 dev.asfakul.yumeiro.r31.GroupR31SplashTest
 dev.asfakul.yumeiro.groups.GroupB17SplashTest
 dev.asfakul.yumeiro.ui.splash.SplashTest
+dev.asfakul.yumeiro.online.download.Issue62OfflineLibraryTest
+dev.asfakul.yumeiro.cast.Issue63CastTest

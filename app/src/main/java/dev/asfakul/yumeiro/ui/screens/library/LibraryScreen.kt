@@ -123,6 +123,7 @@ fun LibraryScreen(
     onOpenReading: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
     onOpenDownloads: () -> Unit = {},
+    onOpenDownloadedTitle: (api: String, titleUrl: String, title: String) -> Unit = { _, _, _ -> },
     onOpenTogether: () -> Unit = {},
     onOpenStats: (() -> Unit)? = null,
     onOpenOnlineTitle: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit = {},
@@ -157,6 +158,12 @@ fun LibraryScreen(
     val shelfSaved = remember(shelfBookmarks) { shelfBookmarks.count { it.listed || it.favorite } }
     val shelfBooks = remember(shelfManga, shelfNovels) { LibraryShelves.reading(shelfManga, shelfNovels.values) }
     val shelfBooksCount = remember(shelfManga, shelfNovels) { LibraryShelves.readingCount(shelfManga, shelfNovels.values) }
+    // #62: finished downloads (never the private vault) as a Downloaded shelf.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.online.download.OnlineDownloads.ensureLoaded(shelfContext) } }
+    }
+    val shelfDownloads by dev.asfakul.yumeiro.online.download.PrivateDownloads.visibleState()
+    val shelfDownloadedAll = remember(shelfDownloads) { LibraryShelves.downloadedAll(shelfDownloads) }
 
     // Dialog: Create Playlist
     if (showCreateDialog) {
@@ -556,6 +563,8 @@ fun LibraryScreen(
                             else onOpenNovel(dev.asfakul.yumeiro.sources.novel.NovelItem(b.owner, b.title, b.url, b.cover))
                         },
                         onSeeMyList = onOpenVideos, onSeeReading = onOpenReading,
+                        downloaded = shelfDownloadedAll.take(LibraryShelves.MAX), downloadedCount = shelfDownloadedAll.size,
+                        onOpenDownloaded = { onOpenDownloadedTitle(it.api, it.titleUrl, it.title) }, onSeeDownloads = onOpenDownloads,
                     )
                 },
             )

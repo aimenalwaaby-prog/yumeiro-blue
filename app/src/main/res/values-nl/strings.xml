@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">Deze bron speelt alleen op dit apparaat af, dus de tv kan hem niet openen. Kies een andere bron en cast opnieuw</string>
     <string name="cast_tv_refused">De tv kon deze bron niet afspelen. Kies een andere bron en cast opnieuw</string>
     <string name="cast_not_connected">Kan geen verbinding maken met de tv. Controleer of hij op hetzelfde wifi-netwerk zit en probeer het opnieuw</string>
+    <string name="lib_shelf_downloaded">Gedownload</string>
+    <string name="lib_downloaded_eps">%1$s gedownload</string>
+    <string name="offline_open_online">Onlinepagina openen</string>
+    <string name="offline_details_later">Details verschijnen hier zodra je weer online bent.</string>
 </resources>

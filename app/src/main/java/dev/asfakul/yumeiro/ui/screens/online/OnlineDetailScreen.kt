@@ -234,6 +234,11 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val savedData = remember(downloads, d.url, d.api) {
         downloads.filter { it.api == d.api && it.titleUrl == d.url && it.status == dev.asfakul.yumeiro.online.download.OnlineDownloads.Status.DONE }.mapNotNull { it.data }.toSet()
     }
+    // #62: a title with downloads keeps its details and images for the offline page (refreshed at most once a day).
+    val hasDownloads = remember(downloads, d.url, d.api) { downloads.any { it.api == d.api && it.titleUrl == d.url } }
+    LaunchedEffect(d.api, d.url, hasDownloads) {
+        if (hasDownloads) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.online.download.OfflineMeta.save(ctx, d) }
+    }
 
     // META-1 (owner list 13): release date, IMDb rating and votes, country, language, director, writers, companies,
     // cast and trailers; the extension's own answer at once, the free sources (TitleFacts) when they arrive.

@@ -4862,4 +4862,8 @@
     <string name="cast_unreachable">แหล่งนี้เล่นได้เฉพาะบนอุปกรณ์นี้ ทีวีจึงเปิดไม่ได้ เลือกแหล่งอื่นแล้วแคสต์อีกครั้ง</string>
     <string name="cast_tv_refused">ทีวีเล่นแหล่งนี้ไม่ได้ เลือกแหล่งอื่นแล้วแคสต์อีกครั้ง</string>
     <string name="cast_not_connected">เชื่อมต่อกับทีวีไม่ได้ ตรวจสอบว่าอยู่ใน Wi-Fi เดียวกันแล้วลองอีกครั้ง</string>
+    <string name="lib_shelf_downloaded">ดาวน์โหลดแล้ว</string>
+    <string name="lib_downloaded_eps">ดาวน์โหลดแล้ว %1$s</string>
+    <string name="offline_open_online">เปิดหน้าออนไลน์</string>
+    <string name="offline_details_later">รายละเอียดจะแสดงที่นี่เมื่อคุณออนไลน์ครั้งถัดไป</string>
 </resources>
