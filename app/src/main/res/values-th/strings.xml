@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">ดาวน์โหลดและคลัง</string>
     <string name="sg_account_social">บัญชีและโซเชียล</string>
     <string name="sg_about_developer">เกี่ยวกับและนักพัฒนา</string>
+    <string name="ext_shelf_anime">อนิเมะ</string>
+    <string name="ext_shelf_manga">มังงะ</string>
+    <string name="ext_shelf_novel">นิยาย</string>
+    <string name="ext_tools">เครื่องมือ</string>
+    <string name="ext_providers">ผู้ให้บริการ</string>
+    <string name="ext_all_repos">คลังทั้งหมด</string>
+    <string name="ext_repos_count">%1$d คลัง</string>
+    <string name="ext_help">ความช่วยเหลือ</string>
+    <string name="ext_shelf_empty">ยังไม่มีส่วนขยาย%1$s</string>
+    <string name="ext_shelf_empty_hint">เพิ่มคลังจากผู้ให้บริการที่คุณไว้ใจ แล้วติดตั้งสิ่งที่ต้องการ</string>
+    <string name="ext_all_repos_hint">ทุกคลังที่คุณเพิ่ม สำหรับผู้ให้บริการทุกราย</string>
 </resources>

@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">ڈاؤن لوڈ اور لائبریری</string>
     <string name="sg_account_social">اکاؤنٹ اور سوشل</string>
     <string name="sg_about_developer">تعارف اور ڈویلپر</string>
+    <string name="ext_shelf_anime">اینیمے</string>
+    <string name="ext_shelf_manga">مانگا</string>
+    <string name="ext_shelf_novel">ناول</string>
+    <string name="ext_tools">ٹولز</string>
+    <string name="ext_providers">فراہم کنندگان</string>
+    <string name="ext_all_repos">تمام ریپو</string>
+    <string name="ext_repos_count">%1$d ریپوزیٹریز</string>
+    <string name="ext_help">مدد</string>
+    <string name="ext_shelf_empty">ابھی کوئی %1$s ایکسٹینشن نہیں</string>
+    <string name="ext_shelf_empty_hint">کسی قابلِ اعتماد فراہم کنندہ کی ریپوزیٹری شامل کریں، پھر جو چاہیں انسٹال کریں۔</string>
+    <string name="ext_all_repos_hint">ہر فراہم کنندہ کے لیے آپ کی شامل کردہ ہر ریپوزیٹری</string>
 </resources>

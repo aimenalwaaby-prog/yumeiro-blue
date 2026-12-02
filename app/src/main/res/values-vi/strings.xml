@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">Tải xuống &amp; thư viện</string>
     <string name="sg_account_social">Tài khoản &amp; xã hội</string>
     <string name="sg_about_developer">Giới thiệu &amp; nhà phát triển</string>
+    <string name="ext_shelf_anime">Anime</string>
+    <string name="ext_shelf_manga">Manga</string>
+    <string name="ext_shelf_novel">Tiểu thuyết</string>
+    <string name="ext_tools">Công cụ</string>
+    <string name="ext_providers">Nhà cung cấp</string>
+    <string name="ext_all_repos">Tất cả kho</string>
+    <string name="ext_repos_count">%1$d kho</string>
+    <string name="ext_help">Trợ giúp</string>
+    <string name="ext_shelf_empty">Chưa có tiện ích %1$s</string>
+    <string name="ext_shelf_empty_hint">Thêm kho từ nhà cung cấp bạn tin tưởng, rồi cài những gì bạn muốn.</string>
+    <string name="ext_all_repos_hint">Mọi kho bạn đã thêm, cho mọi nhà cung cấp</string>
 </resources>

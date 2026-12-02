@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">دانلود و کتابخانه</string>
     <string name="sg_account_social">حساب و اجتماعی</string>
     <string name="sg_about_developer">درباره و توسعه‌دهنده</string>
+    <string name="ext_shelf_anime">انیمه</string>
+    <string name="ext_shelf_manga">مانگا</string>
+    <string name="ext_shelf_novel">رمان</string>
+    <string name="ext_tools">ابزارها</string>
+    <string name="ext_providers">ارائه‌دهندگان</string>
+    <string name="ext_all_repos">همه مخزن‌ها</string>
+    <string name="ext_repos_count">%1$d مخزن</string>
+    <string name="ext_help">راهنما</string>
+    <string name="ext_shelf_empty">هنوز افزونه %1$s ندارید</string>
+    <string name="ext_shelf_empty_hint">یک مخزن از ارائه‌دهنده‌ای که به آن اعتماد دارید اضافه کنید و سپس هرچه می‌خواهید نصب کنید.</string>
+    <string name="ext_all_repos_hint">هر مخزنی که اضافه کرده‌اید، برای هر ارائه‌دهنده</string>
 </resources>

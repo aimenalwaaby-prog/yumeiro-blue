@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">Download &amp; library</string>
     <string name="sg_account_social">Account &amp; social</string>
     <string name="sg_about_developer">About &amp; developer</string>
+    <string name="ext_shelf_anime">Anime</string>
+    <string name="ext_shelf_manga">Manga</string>
+    <string name="ext_shelf_novel">Novel</string>
+    <string name="ext_tools">Tools</string>
+    <string name="ext_providers">Providers</string>
+    <string name="ext_all_repos">All repos</string>
+    <string name="ext_repos_count">%1$d repositories</string>
+    <string name="ext_help">Help</string>
+    <string name="ext_shelf_empty">No %1$s extensions yet</string>
+    <string name="ext_shelf_empty_hint">Add a repository from a provider you trust, then install what you want.</string>
+    <string name="ext_all_repos_hint">Every repository you added, for every provider</string>
 </resources>

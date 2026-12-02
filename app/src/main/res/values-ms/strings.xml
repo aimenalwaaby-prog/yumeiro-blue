@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">Muat turun &amp; pustaka</string>
     <string name="sg_account_social">Akaun &amp; sosial</string>
     <string name="sg_about_developer">Perihal &amp; pembangun</string>
+    <string name="ext_shelf_anime">Anime</string>
+    <string name="ext_shelf_manga">Manga</string>
+    <string name="ext_shelf_novel">Novel</string>
+    <string name="ext_tools">Alatan</string>
+    <string name="ext_providers">Penyedia</string>
+    <string name="ext_all_repos">Semua repo</string>
+    <string name="ext_repos_count">%1$d repositori</string>
+    <string name="ext_help">Bantuan</string>
+    <string name="ext_shelf_empty">Belum ada sambungan %1$s</string>
+    <string name="ext_shelf_empty_hint">Tambah repositori daripada penyedia yang anda percayai, kemudian pasang yang anda mahu.</string>
+    <string name="ext_all_repos_hint">Setiap repositori yang anda tambah, untuk setiap penyedia</string>
 </resources>

@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">Download &amp; bibliotheek</string>
     <string name="sg_account_social">Account &amp; sociaal</string>
     <string name="sg_about_developer">Over &amp; ontwikkelaar</string>
+    <string name="ext_shelf_anime">Anime</string>
+    <string name="ext_shelf_manga">Manga</string>
+    <string name="ext_shelf_novel">Romans</string>
+    <string name="ext_tools">Hulpmiddelen</string>
+    <string name="ext_providers">Aanbieders</string>
+    <string name="ext_all_repos">Alle repo\'s</string>
+    <string name="ext_repos_count">%1$d repository\'s</string>
+    <string name="ext_help">Hulp</string>
+    <string name="ext_shelf_empty">Nog geen %1$s-extensies</string>
+    <string name="ext_shelf_empty_hint">Voeg een repository toe van een aanbieder die je vertrouwt en installeer wat je wilt.</string>
+    <string name="ext_all_repos_hint">Elke repository die je hebt toegevoegd, voor elke aanbieder</string>
 </resources>

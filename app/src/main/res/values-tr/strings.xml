@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">İndirme ve kitaplık</string>
     <string name="sg_account_social">Hesap ve sosyal</string>
     <string name="sg_about_developer">Hakkında ve geliştirici</string>
+    <string name="ext_shelf_anime">Anime</string>
+    <string name="ext_shelf_manga">Manga</string>
+    <string name="ext_shelf_novel">Roman</string>
+    <string name="ext_tools">Araçlar</string>
+    <string name="ext_providers">Sağlayıcılar</string>
+    <string name="ext_all_repos">Tüm depolar</string>
+    <string name="ext_repos_count">%1$d depo</string>
+    <string name="ext_help">Yardım</string>
+    <string name="ext_shelf_empty">Henüz %1$s uzantısı yok</string>
+    <string name="ext_shelf_empty_hint">Güvendiğin bir sağlayıcının deposunu ekle, sonra istediğini yükle.</string>
+    <string name="ext_all_repos_hint">Her sağlayıcı için eklediğin tüm depolar</string>
 </resources>

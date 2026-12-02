@@ -76,7 +76,10 @@ class OnlinePagesTest {
         // below the 470 dp window. Use the button's click action instead of a touch at its position.
         rule.onNodeWithTag("extensions_empty_primary").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         assertEquals(1, market)
-        rule.onNodeWithTag("extensions_add").performClick()
+        // R31 §7: Add lives in the tools sheet.
+        rule.onNodeWithTag("extensions_tools").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        settle { has("ext_tool_add") }
+        rule.onNodeWithTag("ext_tool_add").performClick()
         settle { has("extensions_add_repo") }
         rule.onNodeWithTag("extensions_add_repo").performClick()
         settle { has("input_dialog_field") }

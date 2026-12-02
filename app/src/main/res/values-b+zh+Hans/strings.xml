@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">下载与媒体库</string>
     <string name="sg_account_social">账号与社交</string>
     <string name="sg_about_developer">关于与开发者</string>
+    <string name="ext_shelf_anime">动漫</string>
+    <string name="ext_shelf_manga">漫画</string>
+    <string name="ext_shelf_novel">小说</string>
+    <string name="ext_tools">工具</string>
+    <string name="ext_providers">提供方</string>
+    <string name="ext_all_repos">全部仓库</string>
+    <string name="ext_repos_count">%1$d 个仓库</string>
+    <string name="ext_help">帮助</string>
+    <string name="ext_shelf_empty">还没有%1$s扩展</string>
+    <string name="ext_shelf_empty_hint">从你信任的提供方添加仓库，然后安装你想要的。</string>
+    <string name="ext_all_repos_hint">你添加的所有仓库，涵盖每个提供方</string>
 </resources>

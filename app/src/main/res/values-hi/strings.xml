@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">डाउनलोड और लाइब्रेरी</string>
     <string name="sg_account_social">खाता और सोशल</string>
     <string name="sg_about_developer">जानकारी और डेवलपर</string>
+    <string name="ext_shelf_anime">एनीमे</string>
+    <string name="ext_shelf_manga">मंगा</string>
+    <string name="ext_shelf_novel">उपन्यास</string>
+    <string name="ext_tools">टूल</string>
+    <string name="ext_providers">प्रोवाइडर</string>
+    <string name="ext_all_repos">सभी रिपो</string>
+    <string name="ext_repos_count">%1$d रिपॉज़िटरी</string>
+    <string name="ext_help">मदद</string>
+    <string name="ext_shelf_empty">अभी कोई %1$s एक्सटेंशन नहीं</string>
+    <string name="ext_shelf_empty_hint">किसी भरोसेमंद प्रोवाइडर की रिपॉज़िटरी जोड़ें, फिर जो चाहें इंस्टॉल करें।</string>
+    <string name="ext_all_repos_hint">हर प्रोवाइडर के लिए आपकी जोड़ी गई हर रिपॉज़िटरी</string>
 </resources>

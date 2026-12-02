@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">다운로드 및 보관함</string>
     <string name="sg_account_social">계정 및 소셜</string>
     <string name="sg_about_developer">정보 및 개발자</string>
+    <string name="ext_shelf_anime">애니</string>
+    <string name="ext_shelf_manga">만화</string>
+    <string name="ext_shelf_novel">소설</string>
+    <string name="ext_tools">도구</string>
+    <string name="ext_providers">제공자</string>
+    <string name="ext_all_repos">모든 저장소</string>
+    <string name="ext_repos_count">저장소 %1$d개</string>
+    <string name="ext_help">도움말</string>
+    <string name="ext_shelf_empty">아직 %1$s 확장 프로그램이 없습니다</string>
+    <string name="ext_shelf_empty_hint">신뢰하는 제공자의 저장소를 추가한 뒤 원하는 것을 설치하세요.</string>
+    <string name="ext_all_repos_hint">모든 제공자에 추가한 모든 저장소</string>
 </resources>

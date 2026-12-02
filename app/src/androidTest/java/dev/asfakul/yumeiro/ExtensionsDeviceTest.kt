@@ -162,7 +162,7 @@ class ExtensionsDeviceTest {
         log("bulk off: both off")
 
         // E7: search narrows the list; select all acts only on what is shown.
-        tap("extensions_search_toggle"); waitTag("extensions_search")
+        tap("extensions_tools"); waitTag("ext_tool_search"); tap("ext_tool_search"); waitTag("extensions_search")
         rule.onNodeWithTag("extensions_search").performTextInput("Internet")
         waitGone("extension_$second"); waitTag("extension_$IA")
         tap("extensions_select"); waitTag("extensions_selection_bar")
@@ -196,7 +196,7 @@ class ExtensionsDeviceTest {
 
     @Test fun e8_brokenLinkShowsAnErrorInTheDialog() {
         openExtensions()
-        tap("extensions_add"); waitTag("extensions_add_link"); tap("extensions_add_link")
+        tap("extensions_tools"); waitTag("ext_tool_add"); tap("ext_tool_add"); waitTag("extensions_add_link"); tap("extensions_add_link")
         waitTag("input_dialog_field")
         rule.onNodeWithTag("input_dialog_field").performTextInput("https://yumeiro-test.invalid/Broken.cs3")
         tap("input_dialog_confirm")

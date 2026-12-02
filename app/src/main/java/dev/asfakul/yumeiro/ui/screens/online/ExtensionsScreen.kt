@@ -97,9 +97,15 @@ import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.launch
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
-/** Videos → Online → Extensions: installed extensions, their updates and the user's repositories. */
+/**
+ * Settings → Extensions. R31 §7: Anime / Manga / Novel shelves with every provider's installed extensions (provider
+ * tag, filter, logo), built-in ones on top, search/filter/providers/add/help in one tools sheet, and an All repos page.
+ */
 @Composable
-fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources: () -> Unit = {}, onOpenScriptRepos: () -> Unit = onOpenSources) {
+fun ExtensionsScreen(
+    onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources: () -> Unit = {}, onOpenScriptRepos: () -> Unit = onOpenSources,
+    onOpenHubTab: (Int) -> Unit = { onOpenSources() }, onOpenNovels: () -> Unit = onOpenSources,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val engine by ExtensionManager.state.collectAsState()
@@ -110,17 +116,39 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
 
     var available by remember { mutableStateOf<List<RemoteExtension>>(emptyList()) }
     var checking by remember { mutableStateOf(false) }
-    var showAddMenu by remember { mutableStateOf(false) }
     var showRepoDialog by remember { mutableStateOf(false) }
     var showLinkDialog by remember { mutableStateOf(false) }
     var showAnyDialog by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<InstalledExtension?>(null) }
-    var confirmRepo by remember { mutableStateOf<ExtensionManager.RepoRef?>(null) }
     var working by remember { mutableStateOf(false) }
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     var searchOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var status by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("all") }
     var showFilters by remember { mutableStateOf(false) }
+    // R31 §7 (E2): shelf, provider filter, tools sheet and the All repos page.
+    var mediaKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(ExtensionShelf.Media.ANIME.name) }
+    val media = ExtensionShelf.Media.valueOf(mediaKey)
+    var providerKeys by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val providers = remember(providerKeys) { providerKeys.mapNotNull { k -> ExtensionShelf.Provider.entries.firstOrNull { it.name == k } }.toSet() }
+    var toolsOpen by remember { mutableStateOf(false) }
+    var reposOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // The other managers start with the extension engine (ExtensionManager.start → Bridges); novels load on demand.
+    LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.sources.novel.NovelSources.ensureLoaded(context.applicationContext) } } }
+    val tachi by dev.asfakul.yumeiro.sources.tachiyomi.TachiyomiExtensions.state.collectAsState()
+    val jsState by dev.asfakul.yumeiro.sources.js.JsSources.state.collectAsState()
+    val novelState by dev.asfakul.yumeiro.sources.novel.NovelSources.state.collectAsState()
+    val stremio by dev.asfakul.yumeiro.sources.stremio.StremioAddons.addons.collectAsState()
+    val shelfRows = remember(engine.installed, tachi.installed, jsState.installed, scripts.installed, novelState.installed, stremio) { ExtensionShelf.rows() }
+    val otherRows = remember(shelfRows, media, providers, query) {
+        ExtensionShelf.page(shelfRows, media, providers, query).filter { it.provider != ExtensionShelf.Provider.CLOUDSTREAM }
+    }
+    val showCs = media == ExtensionShelf.Media.ANIME && (providers.isEmpty() || ExtensionShelf.Provider.CLOUDSTREAM in providers)
+    val shelfEmpty = shelfRows.none { it.media == media }
+    fun openRow(r: ExtensionShelf.Row) = when (val o = r.provider.opens) {
+        is ExtensionShelf.Opens.HubTab -> onOpenHubTab(o.tab)
+        ExtensionShelf.Opens.Novels -> onOpenNovels()
+        ExtensionShelf.Opens.Here -> Unit
+    }
     // R16 Group 2: select all / individual selection and bulk actions.
     var selecting by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var selected by remember { mutableStateOf(emptySet<String>()) }
@@ -219,36 +247,24 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
             }
     }
     val shownKeys = remember(shown) { shown.map { it.key } }
+    if (reposOpen) { AllReposPage(onBack = { reposOpen = false }, onChanged = { afterChange(); scope.launch { check(false) } }); return }
     Column(Modifier.fillMaxSize().testTag("extensions_screen")) {
         SubPageHeader(
             title = tr(R.string.extensions, "Extensions"), onBack = { if (selecting) endSelection() else onBack() },
             subtitle = if (engine.ready) "${engine.installed.size} installed · ${engine.enabledCount} active" else tr(R.string.loading_2, "Loading…"),
         ) {
-            if (engine.installed.size > 1) {
-                dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), { if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true }, "extensions_search_toggle", tr(R.string.search_installed_extensions, "Search installed extensions"))
-                dev.asfakul.yumeiro.ui.components.FilterIconButton(if (status != "all") 1 else 0, { showFilters = true }, "extensions_filter")
-            }
-            if (engine.installed.isNotEmpty()) IconButton(onClick = { if (selecting) endSelection() else selecting = true }, modifier = Modifier.testTag("extensions_select")) {
+            if (engine.installed.isNotEmpty() && media == ExtensionShelf.Media.ANIME) IconButton(onClick = { if (selecting) endSelection() else selecting = true }, modifier = Modifier.testTag("extensions_select")) {
                 Icon(Icons.Default.Checklist, if (selecting) tr(R.string.stop_selecting, "Stop selecting") else tr(R.string.select_extensions, "Select extensions"), tint = if (selecting) SpotifyGreen else TextPrimary)
             }
-            IconButton(onClick = onOpenSources, modifier = Modifier.testTag("extensions_sources_hub")) { Icon(Icons.Default.Language, stringResource(R.string.more_sources), tint = TextPrimary) }
+            // Search opens from the tools sheet; while it is open the header carries its close button.
+            if (searchOpen || query.isNotEmpty()) dev.asfakul.yumeiro.ui.components.SearchIconButton(true, { searchOpen = false; query = "" }, "extensions_search_toggle")
             IconButton(onClick = onOpenMarket, modifier = Modifier.testTag("extensions_market")) { Icon(Icons.Default.Storefront, stringResource(R.string.market), tint = TextPrimary) }
-            dev.asfakul.yumeiro.ui.screens.settings.GuideHelpButton(dev.asfakul.yumeiro.ui.screens.settings.SetupGuides.cloudstream)
-            IconButton(onClick = { showAddMenu = true }, modifier = Modifier.testTag("extensions_add")) {
-                Icon(Icons.Default.Add, stringResource(R.string.add), tint = TextPrimary)
-                dev.asfakul.yumeiro.ui.components.YuMenu(expanded = showAddMenu, onDismissRequest = { showAddMenu = false }) {
-                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.add_anything_auto_detect)) }, leadingIcon = { Icon(Icons.Default.Add, null) },
-                        onClick = { showAddMenu = false; showAnyDialog = true }, modifier = Modifier.testTag("extensions_add_any"))
-                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.add_repository)) }, leadingIcon = { Icon(Icons.Default.Storefront, null) },
-                        onClick = { showAddMenu = false; showRepoDialog = true }, modifier = Modifier.testTag("extensions_add_repo"))
-                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.install_from_file_cs3_or_apk)) }, leadingIcon = { Icon(Icons.Default.FolderOpen, null) },
-                        onClick = { showAddMenu = false; picker.launch(arrayOf("*/*")) }, modifier = Modifier.testTag("extensions_add_file"))
-                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.install_from_link)) }, leadingIcon = { Icon(Icons.Default.Link, null) },
-                        onClick = { showAddMenu = false; showLinkDialog = true }, modifier = Modifier.testTag("extensions_add_link"))
-                }
+            IconButton(onClick = { toolsOpen = true }, modifier = Modifier.testTag("extensions_tools")) {
+                Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.SlidersHorizontal, tr(R.string.ext_tools, "Tools"), tint = if (status != "all" || providers.isNotEmpty()) SpotifyGreen else TextPrimary)
             }
         }
         dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, tr(R.string.search_installed_extensions, "Search installed extensions"), "extensions_search")
+        ShelfTabs(media, { if (it != media) { mediaKey = it.name; providerKeys = emptyList(); if (selecting) endSelection() } })
         if (selecting) SelectionBar(
             count = selected.size,
             allShownSelected = shownKeys.isNotEmpty() && selected.containsAll(shownKeys),
@@ -269,7 +285,15 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
         }
         PullToRefreshBox(isRefreshing = checking, onRefresh = { scope.launch { check(true) } }, modifier = Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize().testTag("extensions_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("extensions"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (updates.isNotEmpty()) item("updates") {
+                // R31 §7: the built-in extension sits on top of the Anime shelf.
+                if (media == ExtensionShelf.Media.ANIME) {
+                    item("official_header") {
+                        Text(stringResource(R.string.official_built_in), color = TextSecondary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp).testTag("extensions_official"))
+                    }
+                    if (!officialHub() && dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.OFFICIAL_CLASSICS)) item("builtin_classics") { ClassicsBuiltinCard() }
+                    item("builtin_drama_installed") { DramaBuiltinCard() }
+                }
+                if (media == ExtensionShelf.Media.ANIME && updates.isNotEmpty()) item("updates") {
                     Surface(shape = yuRound(18), color = SpotifyGreen.copy(alpha = 0.14f), modifier = Modifier.fillMaxWidth().testTag("extensions_updates")) {
                         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.SystemUpdate, null, tint = SpotifyGreen)
@@ -281,47 +305,19 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
                         }
                     }
                 }
-                item("more_sources") {
-                    Surface(shape = yuRound(18), color = GlassFill, modifier = Modifier.fillMaxWidth().testTag("extensions_more_sources"),
-                        onClick = onOpenSources) {
-                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Language, null, tint = SpotifyGreen)
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.more_sources), color = TextPrimary, fontWeight = FontWeight.SemiBold)
-                                Text(stringResource(R.string.aniyomi_mihon_manga_stremio_add_ons), color = TextTertiary, fontSize = 12.sp)
-                            }
-                        }
-                    }
-                }
-                if (scripts.repos.isNotEmpty() || scripts.installed.isNotEmpty()) item("script_sources") {
-                    // OWN-5: installed script sources (Vega, Nuvio, SkyStream) with a direct Manage shortcut.
-                    val names = scripts.installed.map { it.name }
-                    val kinds = (scripts.installed.map { it.ecosystem.label } + scripts.repos.map { it.ecosystem.label }).distinct().joinToString(", ")
-                    Surface(shape = yuRound(18), color = GlassFill, modifier = Modifier.fillMaxWidth().testTag("extensions_script_sources"),
-                        onClick = onOpenScriptRepos) {
-                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Extension, null, tint = SpotifyGreen)
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.sources_installed, kinds, names.size), color = TextPrimary, fontWeight = FontWeight.SemiBold)
-                                Text(if (names.isEmpty()) stringResource(R.string.ext_repos_added_tap_install, scripts.repos.size)
-                                    else names.take(4).joinToString(", ") + if (names.size > 4) " " + stringResource(R.string.ext_and_n_more, names.size - 4) else "",
-                                    color = TextTertiary, fontSize = 12.sp, maxLines = 2)
-                            }
-                            Text(stringResource(R.string.manage), color = SpotifyGreen, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("extensions_script_manage"))
-                        }
-                    }
-                }
-                if (engine.installed.isEmpty()) item("empty") {
-                    StateMessage(Icons.Default.Extension, tr(R.string.no_extensions_installed, "No extensions installed"), tr(R.string.extensions_add_more_online_sources_home, "Extensions add more online sources: home rows, search, details and streams. Yumeiro's own built-in sources are below."),
+                if (shelfEmpty) item("empty") {
+                    if (media != ExtensionShelf.Media.ANIME) StateMessage(Icons.Default.Extension, tr(R.string.ext_shelf_empty, "No %1\$s extensions yet", ExtensionShelf.mediaLabel(media)),
+                        tr(R.string.ext_shelf_empty_hint, "Add a repository from a provider you trust, then install what you want."),
+                        primary = stringResource(R.string.more_sources) to { if (media == ExtensionShelf.Media.MANGA) onOpenHubTab(1) else onOpenNovels() },
+                        secondary = tr(R.string.add_a_repository, "Add a repository") to { showAnyDialog = true }, testTag = "extensions_empty")
+                    else StateMessage(Icons.Default.Extension, tr(R.string.no_extensions_installed, "No extensions installed"), tr(R.string.extensions_add_more_online_sources_home, "Extensions add more online sources: home rows, search, details and streams. Yumeiro's own built-in sources are below."),
                         primary = tr(R.string.browse_market, "Browse market") to onOpenMarket, secondary = tr(R.string.add_a_repository, "Add a repository") to { showRepoDialog = true }, testTag = "extensions_empty")
                 }
-                if (engine.installed.isNotEmpty() && shown.isEmpty()) item("no_match") {
+                if (!shelfEmpty && (!showCs || shown.isEmpty()) && otherRows.isEmpty() && (query.isNotBlank() || status != "all" || providers.isNotEmpty())) item("no_match") {
                     StateMessage(Icons.Default.Extension, tr(R.string.no_extension_matches_2, "No extension matches"), if (query.isNotBlank()) tr(R.string.ext_nothing_installed_matches, "Nothing installed matches \"%1\$s\".", query.trim()) else tr(R.string.no_extension_is_in_this_state, "No extension is in this state."),
-                        primary = tr(R.string.dw_clear_filters, "Clear filters") to { query = ""; status = "all"; searchOpen = false }, testTag = "extensions_no_match")
+                        primary = tr(R.string.dw_clear_filters, "Clear filters") to { query = ""; status = "all"; providerKeys = emptyList(); searchOpen = false }, testTag = "extensions_no_match")
                 }
-                items(shown, key = { it.key }) { ext ->
+                if (showCs) items(shown, key = { it.key }) { ext ->
                     val info = engine.info(ext.key)
                     val upd = updates.firstOrNull { it.first.key == ext.key }?.second
                     InstalledCard(
@@ -337,32 +333,16 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
                         onLongPress = { if (!selecting) { selecting = true; selected = setOf(ext.key) } },
                     )
                 }
-                // OWN-9: the official built-in sources, right after the installed ones (before: only in the market).
-                item("official_header") {
-                    Text(stringResource(R.string.official_built_in), color = TextSecondary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(top = 14.dp).testTag("extensions_official"))
-                }
-                if (!officialHub() && dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.OFFICIAL_CLASSICS)) item("builtin_classics") { ClassicsBuiltinCard() }
-                item("builtin_drama_installed") { DramaBuiltinCard() }
-                item("repos_header") {
-                    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.your_repositories), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Text(stringResource(R.string.extra_cloudstream_repositories_shown_in_the), color = TextTertiary, fontSize = 11.sp)
-                        }
-                        TextButton(onClick = { showRepoDialog = true }) { Text(stringResource(R.string.add), color = SpotifyGreen) }
-                    }
-                }
-                if (engine.repos.isEmpty()) item("repos_empty") {
-                    Text(stringResource(R.string.no_repositories_added_the_market_already), color = TextTertiary, fontSize = 12.sp)
-                }
-                items(engine.repos, key = { "repo_" + it.url }) { repo ->
-                    Surface(shape = yuRound(16), color = GlassFill, modifier = Modifier.fillMaxWidth().testTag("extensions_repo")) {
-                        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                items(otherRows, key = { it.key }) { r -> ShelfRowCard(r) { openRow(r) } }
+                item("all_repos") {
+                    Surface(shape = yuRound(18), color = GlassFill, onClick = { reposOpen = true }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp).testTag("extensions_all_repos")) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Storefront, null, tint = SpotifyGreen)
+                            Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(repo.name, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(repo.url, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(tr(R.string.ext_all_repos, "All repos"), color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                                Text(tr(R.string.ext_all_repos_hint, "Every repository you added, for every provider"), color = TextTertiary, fontSize = 12.sp)
                             }
-                            IconButton(onClick = { confirmRepo = repo }) { Icon(Icons.Default.Delete, stringResource(R.string.remove_repository_2), tint = TextSecondary) }
                         }
                     }
                 }
@@ -379,14 +359,25 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
     }
 
     if (showFilters) dev.asfakul.yumeiro.ui.components.FilterSheet(
-        onDismiss = { showFilters = false }, onReset = if (status != "all") ({ status = "all" }) else null, resultCount = null, tag = "extensions_filter_sheet",
+        onDismiss = { showFilters = false }, onReset = if (status != "all" || providers.isNotEmpty()) ({ status = "all"; providerKeys = emptyList() }) else null, resultCount = null, tag = "extensions_filter_sheet",
     ) {
         dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.show, "Show")) {
             listOf("all" to "All", "on" to "On", "off" to tr(R.string.off, "Off"), "problems" to tr(R.string.needs_attention, "Needs attention"), "updates" to tr(R.string.has_update, "Has update")).forEach { (k, l) ->
                 OnlineChip(l, status == k, { status = k }, Modifier.testTag("extensions_status_$k"))
             }
         }
+        val offered = ExtensionShelf.providersOn(shelfRows, media)
+        if (offered.size > 1) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.ext_providers, "Providers")) {
+            offered.forEach { pv ->
+                OnlineChip(pv.label, pv in providers, { providerKeys = if (pv in providers) providerKeys - pv.name else providerKeys + pv.name }, Modifier.testTag("ext_provider_${pv.name.lowercase()}"))
+            }
+        }
     }
+    if (toolsOpen) ExtensionToolsSheet(
+        onDismiss = { toolsOpen = false }, filterCount = (if (status != "all") 1 else 0) + providers.size,
+        onSearch = { searchOpen = true }, onFilter = { showFilters = true }, onProviders = onOpenSources, onAllRepos = { reposOpen = true },
+        onAddAny = { showAnyDialog = true }, onAddRepo = { showRepoDialog = true }, onAddFile = { picker.launch(arrayOf("*/*")) }, onAddLink = { showLinkDialog = true },
+    )
     if (showAnyDialog) dev.asfakul.yumeiro.ui.screens.sources.UniversalAddDialog(onDismiss = { showAnyDialog = false; afterChange() },
         onServer = { AppMessages.show(context, it.message); onOpenSources() })
     if (showRepoDialog) InputDialog(
@@ -443,16 +434,6 @@ fun ExtensionsScreen(onBack: () -> Unit, onOpenMarket: () -> Unit, onOpenSources
         },
         dismissButton = { TextButton(onClick = { confirmBulkRemove = false }) { Text(stringResource(R.string.cancel)) } },
     )
-    confirmRepo?.let { repo ->
-        TsukiDialog(
-            tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
-            onDismissRequest = { confirmRepo = null },
-            title = { Text(stringResource(R.string.remove_repository)) },
-            text = { Text(stringResource(R.string.wont_appear_in_the_market_anymore, repo.name)) },
-            confirmButton = { TextButton(onClick = { confirmRepo = null; scope.launch { ExtensionManager.removeRepository(context, repo.url); check(false) } }) { Text(stringResource(R.string.remove_2), color = ErrorColor) } },
-            dismissButton = { TextButton(onClick = { confirmRepo = null }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
 }
 
 @Composable
@@ -549,7 +530,10 @@ private fun InstalledCard(
                         ext.name, ext.language, info.providers.size.takeIf { info.loaded }, "CloudStream", ext.repoName, listOf("v${ext.version}"),
                     )
                 }
-                ExtensionLabelText(label, titleColor = TextPrimary, lineColor = TextTertiary, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    ExtensionLabelText(label, titleColor = TextPrimary, lineColor = TextTertiary)
+                    ProviderTag(ExtensionShelf.Provider.CLOUDSTREAM, Modifier.padding(top = 3.dp))
+                }
                 if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = SpotifyGreen, strokeWidth = 2.dp)
                 else if (!selecting) Switch(
                     checked = ext.enabled, onCheckedChange = onToggle,

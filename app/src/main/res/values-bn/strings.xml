@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">ডাউনলোড ও লাইব্রেরি</string>
     <string name="sg_account_social">অ্যাকাউন্ট ও সোশ্যাল</string>
     <string name="sg_about_developer">অ্যাপ সম্পর্কে ও ডেভেলপার</string>
+    <string name="ext_shelf_anime">অ্যানিমে</string>
+    <string name="ext_shelf_manga">মাঙ্গা</string>
+    <string name="ext_shelf_novel">উপন্যাস</string>
+    <string name="ext_tools">টুলস</string>
+    <string name="ext_providers">প্রোভাইডার</string>
+    <string name="ext_all_repos">সব রিপো</string>
+    <string name="ext_repos_count">%1$dটি রিপোজিটরি</string>
+    <string name="ext_help">সাহায্য</string>
+    <string name="ext_shelf_empty">এখনও কোনো %1$s এক্সটেনশন নেই</string>
+    <string name="ext_shelf_empty_hint">বিশ্বস্ত প্রোভাইডারের একটি রিপোজিটরি যোগ করুন, তারপর যা চান ইনস্টল করুন।</string>
+    <string name="ext_all_repos_hint">প্রতিটি প্রোভাইডারের জন্য আপনার যোগ করা সব রিপোজিটরি</string>
 </resources>

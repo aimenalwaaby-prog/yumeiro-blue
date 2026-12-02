@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">Descargas y biblioteca</string>
     <string name="sg_account_social">Cuenta y social</string>
     <string name="sg_about_developer">Acerca de y desarrollador</string>
+    <string name="ext_shelf_anime">Anime</string>
+    <string name="ext_shelf_manga">Manga</string>
+    <string name="ext_shelf_novel">Novelas</string>
+    <string name="ext_tools">Herramientas</string>
+    <string name="ext_providers">Proveedores</string>
+    <string name="ext_all_repos">Todos los repos</string>
+    <string name="ext_repos_count">%1$d repositorios</string>
+    <string name="ext_help">Ayuda</string>
+    <string name="ext_shelf_empty">Aún no hay extensiones de %1$s</string>
+    <string name="ext_shelf_empty_hint">Añade un repositorio de un proveedor de confianza y luego instala lo que quieras.</string>
+    <string name="ext_all_repos_hint">Cada repositorio que añadiste, de cada proveedor</string>
 </resources>

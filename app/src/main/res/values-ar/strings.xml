@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">التنزيل والمكتبة</string>
     <string name="sg_account_social">الحساب والتواصل</string>
     <string name="sg_about_developer">حول التطبيق والمطوّر</string>
+    <string name="ext_shelf_anime">أنمي</string>
+    <string name="ext_shelf_manga">مانغا</string>
+    <string name="ext_shelf_novel">روايات</string>
+    <string name="ext_tools">الأدوات</string>
+    <string name="ext_providers">المزوّدون</string>
+    <string name="ext_all_repos">كل المستودعات</string>
+    <string name="ext_repos_count">%1$d مستودعات</string>
+    <string name="ext_help">مساعدة</string>
+    <string name="ext_shelf_empty">لا توجد إضافات %1$s بعد</string>
+    <string name="ext_shelf_empty_hint">أضف مستودعًا من مزوّد تثق به، ثم ثبّت ما تريد.</string>
+    <string name="ext_all_repos_hint">كل مستودع أضفته، لكل مزوّد</string>
 </resources>

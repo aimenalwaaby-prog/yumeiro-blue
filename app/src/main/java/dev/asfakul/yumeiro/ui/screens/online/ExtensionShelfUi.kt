@@ -1,0 +1,290 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro.ui.screens.online
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.ui.screens.online.ExtensionShelf.Media
+import dev.asfakul.yumeiro.ui.screens.online.ExtensionShelf.Provider
+import dev.asfakul.yumeiro.ui.screens.settings.SetupGuide
+import dev.asfakul.yumeiro.ui.screens.settings.SetupGuides
+import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
+import dev.asfakul.yumeiro.ui.theme.yuRound
+import kotlinx.coroutines.launch
+
+/** One help topic of the Extensions tools sheet; together they cover every [Provider]. */
+data class ProviderHelp(val id: String, val title: String, val text: String, val providers: List<Provider>, val guide: SetupGuide? = null)
+
+object ProviderHelps {
+    fun all(): List<ProviderHelp> = listOf(
+        ProviderHelp("cloudstream", "CloudStream", tr(R.string.cloudstream_extensions_cs3_come_from_community, "CloudStream extensions (.cs3) come from community repositories. Yumeiro doesn't ship or recommend any."),
+            listOf(Provider.CLOUDSTREAM), SetupGuides.cloudstream),
+        ProviderHelp("aniyomi", "Aniyomi", tr(R.string.aniyomi_anime_extensions_lib_12_16, "Aniyomi anime extensions (lib 12–16) run inside Yumeiro. Their titles appear in Videos → Online like any other source."),
+            listOf(Provider.ANIYOMI), SetupGuides.aniyomi),
+        ProviderHelp("mihon", "Mihon", tr(R.string.mihon_tachiyomi_manga_extensions_lib_1, "Mihon / Tachiyomi manga extensions (lib 1.2–1.5). Their titles appear in the Manga section."),
+            listOf(Provider.MIHON), SetupGuides.mihon),
+        ProviderHelp("stremio", "Stremio", tr(R.string.stremio_add_ons_give_catalogs_movies, "Stremio add-ons give catalogs (movies, series, channels, sports, anime) and streams. Pick one from Get add-ons or add any add-on's manifest link with +. HTTP streams and subtitles are supported; torrent-only streams are skipped."),
+            listOf(Provider.STREMIO), SetupGuides.stremio),
+        ProviderHelp("mangayomi", "Mangayomi", tr(R.string.javascript_sources_in_the_mangayomi_format, "JavaScript sources in the Mangayomi format run in a sandboxed QuickJS engine (no file or app access). Manga sources show in the Manga section; anime and video sources in Videos → Online."),
+            listOf(Provider.MANGAYOMI), SetupGuides.javascript),
+        ProviderHelp("scripts", "Sora, Vega, Nuvio, SkyStream, Zangetsu, Hikari",
+            tr(R.string.script_repos_help_all, "Script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari and Sora) run in a sandboxed JavaScript engine: no access to your files, your apps or your home network, and each call is time-limited. Video sources join Home, search and Yumix; Sora manga modules open in the Manga reader and Sora novel modules in Novels."),
+            listOf(Provider.SORA, Provider.VEGA, Provider.NUVIO, Provider.SKYSTREAM, Provider.ZANGETSU, Provider.HIKARI)),
+        ProviderHelp("novels", "LNReader, Legado", tr(R.string.novel_sources_help_formats, "Novel sources come from an LNReader plugin list (plugins.min.json) or Legado book sources (JSON). Add a list with +, then install the sources you want. Sora and Mangayomi novel sources installed in Sources show here too. Sources are made by others; Yumeiro only runs them."),
+            listOf(Provider.LNREADER, Provider.LEGADO)),
+    )
+}
+
+/** Anime / Manga / Novel switch under the header (one tab per shelf, D-pad reachable). */
+@Composable
+internal fun ShelfTabs(media: Media, onPick: (Media) -> Unit, modifier: Modifier = Modifier) {
+    val p = LocalMtPalette.current
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).testTag("ext_shelf_tabs"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Media.entries.forEach { m ->
+            val on = m == media
+            val bg by animateColorAsState(if (on) p.accent else p.glass, tween(if (reduced) 0 else 180), label = "shelf_tab")
+            Box(
+                Modifier.weight(1f).heightIn(min = 44.dp).clip(yuRound(18)).background(bg)
+                    .border(1.dp, if (on) Color.Transparent else p.accent.copy(alpha = 0.22f), yuRound(18))
+                    .clickable(role = Role.Tab) { onPick(m) }.semantics { selected = on }
+                    .padding(horizontal = 10.dp, vertical = 10.dp).testTag("ext_shelf_${m.tag}"),
+                contentAlignment = Alignment.Center,
+            ) { Text(ExtensionShelf.mediaLabel(m), color = if (on) p.onAccent else p.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+        }
+    }
+}
+
+/** Provider tag on a row: the provider's name in its own tint. */
+@Composable
+internal fun ProviderTag(provider: Provider, modifier: Modifier = Modifier) {
+    val tint = Color(provider.tint)
+    Box(modifier.clip(yuRound(8)).background(tint.copy(alpha = 0.16f)).padding(horizontal = 7.dp, vertical = 2.dp).testTag("ext_tag_${provider.name.lowercase()}")) {
+        Text(provider.label, color = tint, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+/** The extension's own icon, or the provider's monogram badge when it has none. */
+@Composable
+internal fun ShelfIcon(row: ExtensionShelf.Row, size: androidx.compose.ui.unit.Dp = 44.dp) {
+    if (!row.iconUrl.isNullOrBlank()) { ExtensionIcon(row.iconUrl, size); return }
+    val tint = Color(row.provider.tint)
+    Box(Modifier.size(size).clip(yuRound(12)).background(tint.copy(alpha = 0.18f)).testTag("ext_badge_${row.provider.name.lowercase()}"), contentAlignment = Alignment.Center) {
+        Text(row.provider.mono, color = tint, fontSize = (size.value * 0.32f).sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** A non-CloudStream extension: icon, name, version and provider tag; opens the provider's own page. */
+@Composable
+internal fun ShelfRowCard(row: ExtensionShelf.Row, onOpen: () -> Unit) {
+    val p = LocalMtPalette.current
+    Surface(shape = yuRound(18), color = p.glass, onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("ext_row")) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ShelfIcon(row)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(row.name, color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ProviderTag(row.provider)
+                    val meta = listOfNotNull(row.version.takeIf { it.isNotBlank() }, row.lang?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                    if (meta.isNotEmpty()) Text("  $meta", color = p.textTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = p.textTertiary, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+@Composable
+private fun ToolRow(title: String, icon: ImageVector, tag: String, trailing: String? = null, onClick: () -> Unit) {
+    val p = LocalMtPalette.current
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(yuRound(12)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = p.accent, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(title, color = p.textPrimary, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        if (trailing != null) Text(trailing, color = p.textTertiary, fontSize = 13.sp)
+    }
+}
+
+/**
+ * R31 §7: search, filter, sources (providers), add and help in one tools sheet instead of a row of header icons.
+ * Add and Help open in place (help lists every provider).
+ */
+@Composable
+internal fun ExtensionToolsSheet(
+    onDismiss: () -> Unit,
+    filterCount: Int,
+    onSearch: () -> Unit, onFilter: () -> Unit, onProviders: () -> Unit, onAllRepos: () -> Unit,
+    onAddAny: () -> Unit, onAddRepo: () -> Unit, onAddFile: () -> Unit, onAddLink: () -> Unit,
+) {
+    val p = LocalMtPalette.current
+    var addOpen by rememberSaveable { mutableStateOf(false) }
+    var helpOpen by rememberSaveable { mutableStateOf(false) }
+    var topic by rememberSaveable { mutableStateOf<String?>(null) }
+    fun then(a: () -> Unit) { onDismiss(); a() }
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("ext_tools_sheet")) {
+        Column(Modifier.fillMaxWidth().heightIn(max = 620.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+            Text(tr(R.string.ext_tools, "Tools"), color = p.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
+            ToolRow(tr(R.string.search, "Search"), Icons.Default.Search, "ext_tool_search") { then(onSearch) }
+            ToolRow(tr(R.string.filter, "Filter"), Icons.Default.FilterList, "ext_tool_filter", if (filterCount > 0) "$filterCount" else null) { then(onFilter) }
+            ToolRow(tr(R.string.ext_providers, "Providers"), Icons.Default.Language, "ext_tool_providers") { then(onProviders) }
+            ToolRow(tr(R.string.ext_all_repos, "All repos"), Icons.Default.Storefront, "ext_tool_repos") { then(onAllRepos) }
+            ToolRow(tr(R.string.add, "Add"), Icons.Default.Add, "ext_tool_add", null) { addOpen = !addOpen }
+            AnimatedVisibility(addOpen, enter = expandVertically(), exit = shrinkVertically()) {
+                Column(Modifier.padding(start = 28.dp)) {
+                    ToolRow(tr(R.string.add_anything_auto_detect, "Add anything (auto-detect)"), Icons.Default.Add, "extensions_add_any") { then(onAddAny) }
+                    ToolRow(tr(R.string.add_repository, "Add repository"), Icons.Default.Storefront, "extensions_add_repo") { then(onAddRepo) }
+                    ToolRow(tr(R.string.install_from_file_cs3_or_apk, "Install from file (.cs3 or .apk)"), Icons.Default.FolderOpen, "extensions_add_file") { then(onAddFile) }
+                    ToolRow(tr(R.string.install_from_link, "Install from link"), Icons.Default.Link, "extensions_add_link") { then(onAddLink) }
+                }
+            }
+            ToolRow(tr(R.string.ext_help, "Help"), Icons.AutoMirrored.Filled.HelpOutline, "ext_tool_help") { helpOpen = !helpOpen }
+            AnimatedVisibility(helpOpen, enter = expandVertically(), exit = shrinkVertically()) {
+                Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ProviderHelps.all().forEach { h ->
+                        val open = topic == h.id
+                        Column(Modifier.fillMaxWidth().clip(yuRound(14)).background(p.glass)) {
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { topic = if (open) null else h.id }.padding(horizontal = 12.dp, vertical = 10.dp).testTag("ext_help_${h.id}"),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(h.title, color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = p.textTertiary)
+                            }
+                            AnimatedVisibility(open, enter = expandVertically(), exit = shrinkVertically()) {
+                                Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp).testTag("ext_help_${h.id}_text")) {
+                                    Text(h.text, color = p.textSecondary, fontSize = 13.sp, lineHeight = 18.sp)
+                                    h.guide?.let { Spacer(Modifier.size(10.dp)); dev.asfakul.yumeiro.ui.screens.settings.GuideBody(it) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** "All repos": every repository the user added, across providers, with its tag; remove asks first. */
+@Composable
+internal fun AllReposPage(onBack: () -> Unit, onChanged: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val p = LocalMtPalette.current
+    val engine by dev.asfakul.yumeiro.online.ExtensionManager.state.collectAsState()
+    val tachi by dev.asfakul.yumeiro.sources.tachiyomi.TachiyomiExtensions.state.collectAsState()
+    val js by dev.asfakul.yumeiro.sources.js.JsSources.state.collectAsState()
+    val eco by dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.state.collectAsState()
+    val novel by dev.asfakul.yumeiro.sources.novel.NovelSources.state.collectAsState()
+    val repos = remember(engine.repos, tachi.repos, js.repos, eco.repos, novel.repos) { ExtensionShelf.repos() }
+    var confirm by remember { mutableStateOf<ExtensionShelf.Repo?>(null) }
+    androidx.activity.compose.BackHandler(onBack = onBack)
+    Column(Modifier.fillMaxSize().testTag("ext_all_repos")) {
+        dev.asfakul.yumeiro.ui.components.SubPageHeader(title = tr(R.string.ext_all_repos, "All repos"), onBack = onBack, subtitle = tr(R.string.ext_repos_count, "%1\$d repositories", repos.size))
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (repos.isEmpty()) item("empty") {
+                Text(tr(R.string.no_repositories_added_the_market_already, "No repositories added. The market already lists the default ones."), color = p.textTertiary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("ext_all_repos_empty"))
+            }
+            items(repos, key = { it.provider.name + "|" + it.url }) { r ->
+                Surface(shape = yuRound(16), color = p.glass, modifier = Modifier.fillMaxWidth().testTag("ext_repo_row")) {
+                    Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(r.name, color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                ProviderTag(r.provider)
+                                r.media?.let { Text("  " + ExtensionShelf.mediaLabel(it), color = p.textTertiary, fontSize = 11.sp) }
+                            }
+                            Text(r.url, color = p.textTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        IconButton(onClick = { confirm = r }, modifier = Modifier.testTag("ext_repo_remove")) { Icon(Icons.Default.Delete, tr(R.string.remove_repository_2, "Remove repository"), tint = p.textSecondary) }
+                    }
+                }
+            }
+        }
+    }
+    confirm?.let { r ->
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
+            tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
+            onDismissRequest = { confirm = null },
+            title = { Text(tr(R.string.remove_repository, "Remove repository?")) },
+            text = { Text(tr(R.string.wont_appear_in_the_market_anymore, "%1\$s won't appear in the market anymore.", r.name)) },
+            confirmButton = {
+                TextButton(onClick = { confirm = null; scope.launch { runCatching { ExtensionShelf.removeRepo(context, r) }; onChanged() } }, modifier = Modifier.testTag("ext_repo_confirm_remove")) {
+                    Text(tr(R.string.remove_2, "Remove"), color = ErrorColor)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(tr(R.string.cancel, "Cancel")) } },
+        )
+    }
+}
+

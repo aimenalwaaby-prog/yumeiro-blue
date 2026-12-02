@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">Завантаження й медіатека</string>
     <string name="sg_account_social">Обліковий запис і спілкування</string>
     <string name="sg_about_developer">Про застосунок і розробник</string>
+    <string name="ext_shelf_anime">Аніме</string>
+    <string name="ext_shelf_manga">Манґа</string>
+    <string name="ext_shelf_novel">Романи</string>
+    <string name="ext_tools">Інструменти</string>
+    <string name="ext_providers">Джерела</string>
+    <string name="ext_all_repos">Усі репозиторії</string>
+    <string name="ext_repos_count">Репозиторіїв: %1$d</string>
+    <string name="ext_help">Довідка</string>
+    <string name="ext_shelf_empty">Поки немає розширень: %1$s</string>
+    <string name="ext_shelf_empty_hint">Додайте репозиторій джерела, якому довіряєте, і встановіть потрібне.</string>
+    <string name="ext_all_repos_hint">Усі додані репозиторії для кожного джерела</string>
 </resources>

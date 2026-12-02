@@ -4811,4 +4811,15 @@
     <string name="sg_download_library">ダウンロードとライブラリ</string>
     <string name="sg_account_social">アカウントとソーシャル</string>
     <string name="sg_about_developer">情報と開発者</string>
+    <string name="ext_shelf_anime">アニメ</string>
+    <string name="ext_shelf_manga">マンガ</string>
+    <string name="ext_shelf_novel">小説</string>
+    <string name="ext_tools">ツール</string>
+    <string name="ext_providers">プロバイダー</string>
+    <string name="ext_all_repos">すべてのリポジトリ</string>
+    <string name="ext_repos_count">%1$d 件のリポジトリ</string>
+    <string name="ext_help">ヘルプ</string>
+    <string name="ext_shelf_empty">%1$sの拡張機能はまだありません</string>
+    <string name="ext_shelf_empty_hint">信頼できるプロバイダーのリポジトリを追加して、必要なものをインストールしてください。</string>
+    <string name="ext_all_repos_hint">追加したすべてのリポジトリ（プロバイダー別）</string>
 </resources>

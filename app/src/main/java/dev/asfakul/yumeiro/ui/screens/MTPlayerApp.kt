@@ -1305,7 +1305,8 @@ fun MTPlayerApp(
                     }
                     page(subPad, Screen.Extensions.route) {
                         OpaquePage {
-                        ExtensionsScreen(onBack = popSub, onOpenMarket = { navigateSub(Screen.ExtensionMarket.route) }, onOpenSources = { navigateSub(Screen.SourcesHub.route()) }, onOpenScriptRepos = { navigateSub(Screen.SourcesHub.route(5)) })
+                        ExtensionsScreen(onBack = popSub, onOpenMarket = { navigateSub(Screen.ExtensionMarket.route) }, onOpenSources = { navigateSub(Screen.SourcesHub.route()) }, onOpenScriptRepos = { navigateSub(Screen.SourcesHub.route(5)) },
+                            onOpenHubTab = { navigateSub(Screen.SourcesHub.route(it)) }, onOpenNovels = { navigateSub(Screen.NovelSources.route) })
                         }
                     }
                     page(subPad, Screen.ExtensionMarket.route) {

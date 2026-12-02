@@ -56,3 +56,5 @@ dev.asfakul.yumeiro.round13.Round13LogicTest.music_mode_follows_connection
 dev.asfakul.yumeiro.r31.GroupR31SettingsTest
 dev.asfakul.yumeiro.ui.settings.SettingsDiscoverabilityTest
 dev.asfakul.yumeiro.ui.settings.SettingsCatalogTest
+dev.asfakul.yumeiro.r31.GroupR31ExtensionsTest
+dev.asfakul.yumeiro.ui.Own5ScriptSourcesListTest
