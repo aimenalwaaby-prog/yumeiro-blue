@@ -59,7 +59,6 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -256,7 +255,8 @@ fun WatchMoreMenu(
     val close = { open = false }
     Box(modifier) {
         Box(
-            Modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape).background(p.glass).border(1.dp, p.accent.copy(alpha = 0.22f), CircleShape)
+            // r31c Q: as tall as the pill tabs beside it (PILL_TAB_HEIGHT), so its gap matches the gap between them.
+            Modifier.size(48.dp).clip(CircleShape).background(p.glass).border(1.dp, p.accent.copy(alpha = 0.22f), CircleShape)
                 .clickable(onClickLabel = tr(R.string.more, "More")) { open = true }.testTag(tag),
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Default.MoreVert, tr(R.string.more, "More"), tint = p.textPrimary, modifier = Modifier.size(22.dp)) }

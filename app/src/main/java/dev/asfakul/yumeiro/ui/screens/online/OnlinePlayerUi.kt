@@ -568,36 +568,30 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
     val visibleCount = WatchEpisodeWindow.shown(limit, shown.size)
     Box(modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize().testTag("online_watch_panel"), state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
-        item(key = "title") {
-            val ep = state.episode
-            dev.asfakul.yumeiro.ui.screens.watch.WatchTitle(
-                title = d.name,
-                overline = listOfNotNull(d.api, ep?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString(" ").ifBlank { null } }).joinToString(" · "),
-                meta = ep?.name?.takeIf { it.isNotBlank() && !it.equals("Episode ${ep.episode}", true) },
-            )
-        }
         // r31 §10: tabs under the player (Details first), the three-dot More at the end of the row holds the
         // Dim / Autoplay / Auto-advance / Skip intros switches, Previous / Next, Cast and Download.
         item(key = "tabs") {
             val castOk by androidx.compose.runtime.remember { dev.asfakul.yumeiro.cast.CastSupport.ready(context) }.collectAsState()
             val canCast = castOk && state.link != null && player != null
             val canDownload = state.link != null && d.kind != dev.asfakul.yumeiro.online.OnlineKind.LIVE
+            // r31c Q (item 7): one row, one even gap: Details, Find subtitles, the Like icon, then the three-dot More
+            // straight after (it no longer floats at the far edge with a hole in between).
             Row(
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 4.dp).testTag("online_watch_tabs"),
-                verticalAlignment = Alignment.CenterVertically,
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp).testTag("online_watch_tabs"),
+                horizontalArrangement = Arrangement.spacedBy(PILL_TAB_GAP), verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WatchTab.available(rateRef != null).forEach { t ->
-                        val label = when (t) {
-                            WatchTab.DETAILS -> tr(R.string.details, "Details")
-                            WatchTab.SUBTITLES -> tr(R.string.find_subtitles, "Find subtitles")
-                            WatchTab.RATE -> tr(R.string.rate, "Rate")
-                        }
-                        // The subtitle tab keeps the old button's tag so older checks still find it.
-                        PillTab(label, t == tab, if (t == WatchTab.SUBTITLES) "online_watch_subtitles" else "online_watch_tab_${t.id}") { tabId = t.id }
+                WatchTab.available(rateRef != null).forEach { t ->
+                    val label = when (t) {
+                        WatchTab.DETAILS -> tr(R.string.details, "Details")
+                        WatchTab.SUBTITLES -> tr(R.string.find_subtitles, "Find subtitles")
+                        WatchTab.RATE -> tr(R.string.watch_like, "Like")
                     }
+                    // The subtitle tab keeps the old button's tag so older checks still find it.
+                    PillTab(
+                        label, t == tab, if (t == WatchTab.SUBTITLES) "online_watch_subtitles" else "online_watch_tab_${t.id}",
+                        icon = if (t == WatchTab.RATE) dev.asfakul.yumeiro.ui.icons.HugeIcons.ThumbsUp else null,
+                    ) { tabId = t.id }
                 }
-                Spacer(Modifier.width(8.dp))
                 dev.asfakul.yumeiro.ui.screens.watch.WatchMoreMenu(
                     onPrevious = if (state.hasPrevious) ({ OnlineSession.previous(context) }) else null,
                     onNext = if (state.hasNext) ({ OnlineSession.next(context) }) else null,
@@ -627,6 +621,15 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
             dev.asfakul.yumeiro.ui.screens.intel.TasteFeedbackBody(rateRef, title = null, Modifier.padding(horizontal = 16.dp, vertical = 12.dp).testTag("online_watch_rate"))
         }
         if (tab == WatchTab.DETAILS) {
+        // r31c Q (item 7): the extension, S/E and the title's name are part of Details, under the tabs.
+        item(key = "title") {
+            val ep = state.episode
+            dev.asfakul.yumeiro.ui.screens.watch.WatchTitle(
+                title = d.name,
+                overline = listOfNotNull(d.api, ep?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString(" ").ifBlank { null } }).joinToString(" · "),
+                meta = ep?.name?.takeIf { it.isNotBlank() && !it.equals("Episode ${ep.episode}", true) },
+            )
+        }
         item(key = "meta") {
             val chips = listOfNotNull(
                 d.type.takeIf { it.isNotBlank() }, d.year?.toString(), d.score?.let { "★ " + String.format(java.util.Locale.US, "%.1f", it) },
@@ -720,6 +723,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                     DetailDropdown(
                         tr(R.string.season_label, "Season"), names.getOrElse(seasons.indexOf(season)) { names.first() }, names, seasons.indexOf(season),
                         "online_watch_season", Modifier.padding(horizontal = 16.dp, vertical = 4.dp), optionTag = { "online_watch_season_option" },
+                        icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Calendar03,
                     ) { k -> season = seasons[k] }
                 }
             }
@@ -798,7 +802,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
     LaunchedEffect(state.index, season) {
         if (useGrid || tab != WatchTab.DETAILS) return@LaunchedEffect
         val k = shown.indexOfFirst { it.index == state.index }
-        // title, tabs, meta, facts, servers, plot, episode label, [season], then the episodes.
+        // tabs, title, meta, facts, servers, plot, episode label, [season], then the episodes.
         if (k > 0) listState.scrollToItem((4 + (if (seasons.size > 1) 1 else 0) + k).coerceAtLeast(0))
     }
 

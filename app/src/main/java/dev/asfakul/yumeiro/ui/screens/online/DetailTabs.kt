@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -100,22 +102,31 @@ internal fun DetailTabRow(tabs: List<DetailTab>, selected: DetailTab?, trailers:
     }
 }
 
-/** One pill tab (title page and watch page share it). */
+/**
+ * One pill tab (title page and watch page share it). r31c Q (item 7): with an [icon] it is a round icon-only tab
+ * (the watch page's Like), 48 dp like the text pills and the three-dot More, so the row keeps one even gap.
+ */
 @Composable
-internal fun PillTab(label: String, on: Boolean, tag: String, onClick: () -> Unit) {
+internal fun PillTab(label: String, on: Boolean, tag: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
     val p = LocalMtPalette.current
     val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
     val bg by animateColorAsState(if (on) p.accent else p.glass, tween(if (reduced) 0 else 180), label = "pill_tab")
+    val shape = if (icon != null) androidx.compose.foundation.shape.CircleShape else yuRound(18)
     Box(
-        Modifier.heightIn(min = 44.dp).clip(yuRound(18)).background(bg)
-            .border(1.dp, if (on) Color.Transparent else p.accent.copy(alpha = 0.22f), yuRound(18))
-            .clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = on }
-            .padding(horizontal = 16.dp, vertical = 10.dp).testTag(tag),
+        (if (icon != null) Modifier.size(PILL_TAB_HEIGHT) else Modifier.heightIn(min = PILL_TAB_HEIGHT)).clip(shape).background(bg)
+            .border(1.dp, if (on) Color.Transparent else p.accent.copy(alpha = 0.22f), shape)
+            .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick).semantics { this.selected = on }
+            .then(if (icon != null) Modifier else Modifier.padding(horizontal = 18.dp, vertical = 12.dp)).testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = if (on) p.onAccent else p.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        if (icon != null) Icon(icon, label, tint = if (on) p.onAccent else p.textPrimary, modifier = Modifier.size(22.dp))
+        else Text(label, color = if (on) p.onAccent else p.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
+
+/** r31c Q: every control in a tab row (text pill, icon tab, three-dot More) is this tall (also the tap size), one even 8 dp gap apart. */
+internal val PILL_TAB_HEIGHT = 48.dp
+internal val PILL_TAB_GAP = 8.dp
 
 /** r31 §10: the tabs under the player. Details is the default; the three-dot More sits after them. */
 internal enum class WatchTab(val id: String) {
@@ -136,34 +147,61 @@ internal object WatchEpisodeWindow {
     fun hasMore(limit: Int, total: Int): Boolean = limit < total
 }
 
-/** A dropdown button (Season or Audio): the current pick, a menu of all. */
+/**
+ * A dropdown button (Season or Audio). r31c Q (item 8): a leading icon, the label over the current pick, a chevron
+ * that turns while the menu is open and an accent ring; the menu marks the current pick with a tick.
+ */
 @Composable
-internal fun DetailDropdown(label: String, current: String, options: List<String>, selectedIndex: Int, tag: String, modifier: Modifier = Modifier, optionTag: (Int) -> String = { "${tag}_option" }, onPick: (Int) -> Unit) {
+internal fun DetailDropdown(
+    label: String, current: String, options: List<String>, selectedIndex: Int, tag: String, modifier: Modifier = Modifier,
+    optionTag: (Int) -> String = { "${tag}_option" }, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onPick: (Int) -> Unit,
+) {
     val p = LocalMtPalette.current
     var open by remember { mutableStateOf(false) }
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    // The chevron and the ring follow one state, so they move together.
+    val t = androidx.compose.animation.core.updateTransition(open, label = "detail_dropdown")
+    val turn by t.animateFloat({ tween(if (reduced) 0 else 200) }, label = "chevron") { if (it) 180f else 0f }
+    val ring by t.animateColor({ tween(if (reduced) 0 else 200) }, label = "ring") { if (it) p.accent else p.accent.copy(alpha = 0.22f) }
+    val shape = yuRound(16)
     Box(modifier) {
         Row(
-            Modifier.heightIn(min = 44.dp).clip(yuRound(14)).background(p.glass).border(1.dp, p.accent.copy(alpha = 0.22f), yuRound(14))
-                .clickable(role = Role.DropdownList, onClickLabel = label) { open = true }.padding(start = 12.dp, end = 6.dp).testTag(tag),
+            Modifier.fillMaxWidth().heightIn(min = DROPDOWN_HEIGHT).clip(shape).background(p.glass).border(1.dp, ring, shape)
+                .clickable(role = Role.DropdownList, onClickLabel = label) { open = true }
+                .padding(start = 12.dp, end = 10.dp).testTag(tag),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.padding(vertical = 4.dp)) {
-                Text(label, color = p.textTertiary, fontSize = 10.sp, maxLines = 1)
-                Text(current, color = p.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (icon != null) {
+                Box(Modifier.size(30.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.accent.copy(alpha = 0.16f)).testTag("${tag}_icon"), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = p.accent, modifier = Modifier.size(17.dp))
+                }
+                Spacer(Modifier.width(10.dp))
             }
-            Icon(Icons.Default.ArrowDropDown, null, tint = p.textSecondary)
+            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                Text(label, color = p.textTertiary, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                Text(current, color = p.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Icon(
+                dev.asfakul.yumeiro.ui.icons.HugeIcons.ArrowDown01, null, tint = p.textSecondary,
+                modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = turn },
+            )
         }
         dev.asfakul.yumeiro.ui.components.YuMenu(open, onDismissRequest = { open = false }) {
             options.forEachIndexed { i, o ->
+                val on = i == selectedIndex
                 dev.asfakul.yumeiro.ui.components.YuMenuItem(
-                    text = { Text(o, fontWeight = if (i == selectedIndex) FontWeight.Bold else FontWeight.Normal, color = if (i == selectedIndex) p.accent else p.textPrimary) },
+                    text = { Text(o, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, color = if (on) p.accent else p.textPrimary) },
+                    trailingIcon = if (on) ({ Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.Tick02, null, tint = p.accent, modifier = Modifier.size(18.dp).testTag("${tag}_tick")) }) else null,
                     onClick = { open = false; onPick(i) },
-                    modifier = Modifier.testTag(optionTag(i)).semantics { this.selected = i == selectedIndex },
+                    modifier = Modifier.testTag(optionTag(i)).semantics { this.selected = on },
                 )
             }
         }
     }
 }
+
+/** r31c Q: the Season / Audio buttons' height (one line of label over one of value, room to tap). */
+internal val DROPDOWN_HEIGHT = 52.dp
 
 /** What a relation is, in words ("Sequel", "Adaptation" …). */
 @Composable

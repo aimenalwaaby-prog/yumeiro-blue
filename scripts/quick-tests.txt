@@ -88,3 +88,4 @@ dev.asfakul.yumeiro.ui.screens.library.LibraryShortcutsTest
 dev.asfakul.yumeiro.r31c.GroupR31cSpaceTest
 dev.asfakul.yumeiro.r31.GroupR31LibraryTest
 dev.asfakul.yumeiro.r31c.GroupR31cGenreBannerTest
+dev.asfakul.yumeiro.r31c.GroupR31cPlayerTest

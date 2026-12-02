@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -267,7 +268,12 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val shownEpisodes = episodes.take(EpisodeWindow.shown(epLimit, episodes.size))
     val showAudio = versions.size > 1 || versions.firstOrNull()?.isNotEmpty() == true && versions.size == 1 && d.kind == OnlineKind.ANIME
 
-    LazyColumn(Modifier.fillMaxSize().testTag("online_detail_list"), contentPadding = PaddingValues(bottom = 48.dp)) {
+    // r31c Q (item 8): "More like this" reuses this page (single-top) for the new title; the list is the title's own,
+    // so the new title opens at its top instead of where the last one was scrolled to.
+    val listState = androidx.compose.runtime.saveable.rememberSaveable(d.api, d.url, saver = androidx.compose.foundation.lazy.LazyListState.Saver) {
+        androidx.compose.foundation.lazy.LazyListState()
+    }
+    LazyColumn(Modifier.fillMaxSize().testTag("online_detail_list"), state = listState, contentPadding = PaddingValues(bottom = 48.dp)) {
         item("hero") {
             DetailHero(
                 name = d.name, api = d.api, poster = d.posterUrl, background = d.backgroundUrl ?: d.posterUrl, headers = d.posterHeaders,
@@ -365,11 +371,11 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                 item("ep_pickers") {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (seasons.size > 1) DetailDropdown(
-                            tr(R.string.sf_season, "Season"), season?.title.orEmpty(), seasons.map { it.title }, seasonIndex, "online_seasons", Modifier.weight(1f),
+                            tr(R.string.sf_season, "Season"), season?.title.orEmpty(), seasons.map { it.title }, seasonIndex, "online_seasons", Modifier.weight(1f), icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Calendar03,
                         ) { pickedSeason = seasons.getOrNull(it)?.let { s -> s.number ?: UNNUMBERED } ?: NO_SEASON }
                         if (showAudio) DetailDropdown(
                             stringResource(R.string.audio), version.ifBlank { "Default" }, versions.map { it.ifBlank { "Default" } }, versions.indexOf(version), "online_audio",
-                            Modifier.weight(1f), optionTag = { "online_version_" + versions[it] },
+                            Modifier.weight(1f), optionTag = { "online_version_" + versions[it] }, icon = Icons.Default.Mic,
                         ) { version = versions[it] }
                         if (seasons.size <= 1 && !showAudio) Spacer(Modifier.weight(1f))
                     }
