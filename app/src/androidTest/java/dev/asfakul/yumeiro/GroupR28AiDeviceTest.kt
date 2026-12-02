@@ -309,7 +309,9 @@ class GroupR28AiDeviceTest {
         runBlocking { AiSettings.models(ctx) }
         AiSettings.setModel(ctx, "yu-busy-9")
         compose.setContent { themed { AssistantScreen(initialCategory = null, onBack = {}, onOpenSettings = {}, onOpenRec = {}); AppMessageHost() } }
-        wait("the model in the chat") { has("assistant_model") }
+        // r31c item 11: the model is not on the chat page; it sits behind the History icon as "Model".
+        wait("the chat") { has("assistant_input") && has("assistant_history") }
+        assertFalse("the model row left the chat page", has("assistant_model"))
         if (tv) runBlocking { AssistantTalk.respond(ctx, "Why is Future Diary so tense?", null, emptyList(), emptyList()) }
         else {
             type("assistant_input", "Why is Future Diary so tense?")
@@ -319,8 +321,13 @@ class GroupR28AiDeviceTest {
         }
         wait("the model that answered is kept") { AiSettings.get(ctx).model == "yu-chat" }
         assertTrue("the limited model was asked first", chatCalls().firstOrNull()?.optString("model") == "yu-busy-9")
+        tap("assistant_history")
+        wait("History starts with Model") { has("assistant_history_sheet") && has("assistant_model") }
         tap("assistant_model")
-        wait("the key's models listed in the chat") { has("ai_model_list") && has("ai_model_note") && has("ai_model_yu-chat") }
+        wait("the key's models listed in the same sheet") { has("assistant_model_page") && has("ai_model_list") && has("ai_model_note") && has("ai_model_yu-chat") && !has("assistant_history_sheet") }
+        assertEquals("one modal (no dialog over the sheet)", 1, compose.onAllNodesWithTag(dev.asfakul.yumeiro.ui.components.YU_SHEET_TAG, true).fetchSemanticsNodes().size)
+        tap("ai_model_yu-chat")
+        wait("picking closes the list back to History") { has("assistant_history_sheet") && !has("assistant_model_page") }
         FirstRun.shot("r28ai_chat_models")
         log("R28AI_RESULT_E PASS")
     }

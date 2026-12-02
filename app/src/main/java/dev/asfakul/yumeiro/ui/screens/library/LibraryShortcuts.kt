@@ -137,11 +137,17 @@ object LibraryTools {
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-internal fun LibraryToolsSheet(shortcuts: List<LibraryShortcut>, onDismiss: () -> Unit) {
+internal fun LibraryToolsSheet(shortcuts: List<LibraryShortcut>, onDismiss: () -> Unit) =
+    ToolsSheet(tr(R.string.library_tools, "Library tools"), "library_tools_sheet", shortcuts, onDismiss)
+
+/** The one Tools sheet (Library, Websites — r31c item 12): a title and the shortcut grid; a tap closes it, then acts. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun ToolsSheet(title: String, tag: String, shortcuts: List<LibraryShortcut>, onDismiss: () -> Unit) {
     dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().testTag("library_tools_sheet").padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
+        Column(Modifier.fillMaxWidth().testTag(tag).padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
             Text(
-                tr(R.string.library_tools, "Library tools"), style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 14.dp),
             )

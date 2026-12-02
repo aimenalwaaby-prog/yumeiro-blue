@@ -65,7 +65,7 @@ class F02SplitDeviceTest {
                 // WEB-ADD-1: with saved sites the Websites add card opens from "+". GROUP F: Telegram adds through its "+" sheet.
                 val tg = c.page == "telegram_screen"
                 val field = if (tg) "tg_add_field" else "site_add_field"
-                if (opened && !tg && !waitFor(field, 2_000) && has("site_add_open")) rule.onNodeWithTag("site_add_open", true).performClick()
+                if (opened && !tg && !waitFor(field, 2_000) && has("site_tools")) { rule.onNodeWithTag("site_tools", true).performClick(); if (waitFor("site_add_open", 5_000)) rule.onNodeWithTag("site_add_open", true).performClick() }
                 if (opened && tg && has("tg_add_open")) rule.onNodeWithTag("tg_add_open", true).performClick()
                 if (opened && waitFor(field, 5_000)) {
                     rule.onNodeWithTag(field, true).performTextInput(c.other)

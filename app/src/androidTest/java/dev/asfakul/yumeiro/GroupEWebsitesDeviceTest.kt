@@ -158,7 +158,12 @@ class GroupEWebsitesDeviceTest {
     @Test fun a_headerIconsAndSettingsSheet() {
         inst.runOnMainSync { SavedSites.add(ctx, "$local/a", "YuSiteA") }
         show()
-        for (t in listOf("site_search_toggle", "site_add_open", "site_settings", "site_help")) assertTrue("header has $t", has(t))
+        // r31c item 12: one Tools icon in the header; its sheet holds Search, Add, Recently visited, Vault, Settings, Help.
+        assertTrue("header has the Tools icon", has("site_tools"))
+        assertFalse("the options left the header", has("site_search_toggle") || has("site_settings"))
+        click("site_tools")
+        assertTrue("the Tools sheet did not open", waitFor(5_000) { has("site_tools_sheet") })
+        for (t in listOf("site_search_toggle", "site_add_open", "site_history", "site_vault", "site_settings", "site_help")) assertTrue("tools has $t", has(t))
         assertFalse("share icon left the header", has("site_export"))
         assertFalse("switches left the list", has("filter_ads_switch_row"))
         click("site_settings")

@@ -353,44 +353,48 @@ private fun ProviderDialog(current: AiPreset?, onDismiss: () -> Unit, onPick: (A
 }
 
 @Composable
-/** Also used by the chat screen (R28 item 41) with [note] saying Yumeiro switches models by itself. */
+/** Settings' model picker (the chat picks its model in the History sheet, r31c item 11). */
 internal fun ModelPickerDialog(preset: AiPreset?, models: List<AiModel>, status: Map<String, AiModelStatus>, selected: String, onDismiss: () -> Unit, note: String? = null, onPick: (AiModel) -> Unit) {
-    var query by remember { mutableStateOf("") }
-    val groups = remember(models, status, query) { AiCatalog.groups(preset, models, status, query) }
     TsukiDialog(onDismissRequest = onDismiss, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         title = { Text(stringResource(R.string.choose_a_model)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                note?.let { Text(it, color = TextSecondary, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.testTag("ai_model_note")) }
-                OutlinedTextField(query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Filled.Search, null) },
-                    placeholder = { Text(stringResource(R.string.search_models, models.size)) }, modifier = Modifier.fillMaxWidth().testTag("ai_model_filter"))
-                if (groups.isEmpty()) Text(tr(R.string.l_no_model_matches, "No model matches \"%1\$s\".", query), color = TextTertiary, fontSize = 13.sp, modifier = Modifier.testTag("ai_model_none"))
-                LazyColumn(Modifier.heightIn(max = 420.dp).testTag("ai_model_list")) {
-                    groups.forEach { g ->
-                        item(key = "g_${g.title}") {
-                            Text("${g.title} · ${g.models.size}", color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp).testTag("ai_group_${g.title}"))
+        text = { ModelPickerList(preset, models, status, selected, note, onPick) })
+}
+
+/** The searchable, grouped model list (Settings' dialog and the assistant's History sheet, r31c item 11). */
+@Composable
+internal fun ModelPickerList(preset: AiPreset?, models: List<AiModel>, status: Map<String, AiModelStatus>, selected: String, note: String? = null, onPick: (AiModel) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val groups = remember(models, status, query) { AiCatalog.groups(preset, models, status, query) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        note?.let { Text(it, color = TextSecondary, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.testTag("ai_model_note")) }
+        OutlinedTextField(query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Filled.Search, null) },
+            placeholder = { Text(stringResource(R.string.search_models, models.size)) }, modifier = Modifier.fillMaxWidth().testTag("ai_model_filter"))
+        if (groups.isEmpty()) Text(tr(R.string.l_no_model_matches, "No model matches \"%1\$s\".", query), color = TextTertiary, fontSize = 13.sp, modifier = Modifier.testTag("ai_model_none"))
+        LazyColumn(Modifier.heightIn(max = 420.dp).testTag("ai_model_list")) {
+            groups.forEach { g ->
+                item(key = "g_${g.title}") {
+                    Text("${g.title} · ${g.models.size}", color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp).testTag("ai_group_${g.title}"))
+                }
+                items(g.models, key = { g.title + "|" + it.id }) { m ->
+                    val st = status[m.id]
+                    val line = when {
+                        !g.selectable -> "Can't chat (${if (m.id.contains("embed", true)) "embeddings" else "not a text model"})"
+                        st?.ok == true -> tr(R.string.works_on_this_key, "Works on this key")
+                        st?.ok == false -> st.reason
+                        m.contextTokens > 0 -> "${m.contextTokens / 1000}K context"
+                        else -> m.id.takeIf { it != m.name }.orEmpty()
+                    }
+                    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(yuRound(12)).let { if (g.selectable) it.clickable { onPick(m) } else it }
+                        .padding(horizontal = 8.dp, vertical = 6.dp).testTag("ai_model_${m.id}"), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(m.name, color = if (g.selectable) TextPrimary else TextTertiary, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                fontWeight = if (m.id == selected) FontWeight.SemiBold else FontWeight.Normal)
+                            if (line.isNotBlank()) Text(line, color = if (st?.ok == false) WarnTone else TextTertiary, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        items(g.models, key = { g.title + "|" + it.id }) { m ->
-                            val st = status[m.id]
-                            val line = when {
-                                !g.selectable -> "Can't chat (${if (m.id.contains("embed", true)) "embeddings" else "not a text model"})"
-                                st?.ok == true -> tr(R.string.works_on_this_key, "Works on this key")
-                                st?.ok == false -> st.reason
-                                m.contextTokens > 0 -> "${m.contextTokens / 1000}K context"
-                                else -> m.id.takeIf { it != m.name }.orEmpty()
-                            }
-                            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(yuRound(12)).let { if (g.selectable) it.clickable { onPick(m) } else it }
-                                .padding(horizontal = 8.dp, vertical = 6.dp).testTag("ai_model_${m.id}"), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(m.name, color = if (g.selectable) TextPrimary else TextTertiary, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                        fontWeight = if (m.id == selected) FontWeight.SemiBold else FontWeight.Normal)
-                                    if (line.isNotBlank()) Text(line, color = if (st?.ok == false) WarnTone else TextTertiary, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                                if (m.id == selected) Icon(Icons.Filled.Check, stringResource(R.string.selected), tint = SpotifyGreen)
-                            }
-                        }
+                        if (m.id == selected) Icon(Icons.Filled.Check, stringResource(R.string.selected), tint = SpotifyGreen)
                     }
                 }
             }
-        })
+        }
+    }
 }

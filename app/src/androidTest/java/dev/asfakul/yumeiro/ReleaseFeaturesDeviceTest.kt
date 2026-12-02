@@ -121,7 +121,10 @@ class ReleaseFeaturesDeviceTest {
         try {
             compose.setContent { CompositionLocalProvider(LocalTvMode provides tv) { MTPlayerTheme { dev.asfakul.yumeiro.ui.screens.sites.WebSitesScreen(onBack = {}) } } }
             // WEB-SEARCH-1: the search sits behind the header's search icon (owner list 5).
-            assertTrue("no search icon", waitTag("site_search_toggle"))
+            // r31c item 12: Search sits in the header's Tools sheet.
+            assertTrue("no tools icon", waitTag("site_tools"))
+            compose.onAllNodesWithTag("site_tools", true).onFirst().performClick()
+            assertTrue("no search in tools", waitTag("site_search_toggle"))
             compose.onAllNodesWithTag("site_search_toggle", true).onFirst().performClick()
             assertTrue("no site_search after the icon", waitTag("site_search"))
             compose.onAllNodesWithTag("site_search", true).onFirst().performTextInput("delta")

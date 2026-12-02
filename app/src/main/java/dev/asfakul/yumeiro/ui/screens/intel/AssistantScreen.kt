@@ -36,6 +36,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -147,6 +149,7 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
     var step by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var historyOpen by remember { mutableStateOf(false) }
+    var modelPage by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
     val cat = MediaCategory.of(category)
     var starters by remember(cat) { mutableStateOf(assistantPrompts(cat)) }
@@ -197,7 +200,6 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
             SetupCard(cfg.ready, onOpenSettings)
             return@Column
         }
-        AssistantModelRow(cfg)
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (turns.isEmpty()) item("intro") {
                 Column(Modifier.fillMaxWidth().padding(top = 12.dp).testTag("assistant_intro"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -237,26 +239,32 @@ fun AssistantScreen(initialCategory: MediaCategory?, onBack: () -> Unit, onOpenS
             onStop = { job?.cancel(); job = null; step = null; turns = turns.dropLastWhile { it.user } })
     }
 
-    if (historyOpen) dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { historyOpen = false }, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), containerColor = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.surface) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp).testTag("assistant_history_sheet")) {
-            Text(stringResource(R.string.as_past_chats), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text(stringResource(if (dev.asfakul.yumeiro.security.Privacy.incognito.collectAsState().value) R.string.as_history_incognito else R.string.as_history_hint), color = TextTertiary, fontSize = 12.sp)
-            Spacer(Modifier.height(8.dp))
-            if (chats.isEmpty()) Text(stringResource(R.string.as_no_chats), color = TextSecondary, fontSize = 14.sp, modifier = Modifier.padding(vertical = 16.dp))
-            LazyColumn(Modifier.heightIn(max = 420.dp)) {
-                items(chats, key = { it.id }) { ch ->
-                    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(yuRound(12)).clickable { chatId = ch.id; historyOpen = false }.padding(horizontal = 8.dp).testTag("assistant_chat_${ch.id}"),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(ch.title, color = TextPrimary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(listOfNotNull(ch.category?.label, android.text.format.DateUtils.getRelativeTimeSpanString(ch.at).toString()).joinToString(" · "), color = TextTertiary, fontSize = 11.sp)
+    // r31c item 11: the model sits behind the History icon (the first row of its sheet, "Model"); picking one turns the
+    // same sheet into the model list, so there is one modal and one background.
+    if (historyOpen) dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { historyOpen = false; modelPage = false }) {
+        if (modelPage && cfg.ready) AssistantModelPage(cfg, onBack = { modelPage = false }, onPicked = { modelPage = false })
+        else {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp).testTag("assistant_history_sheet")) {
+                if (cfg.ready && cfg.forAssistant) AssistantModelEntry(cfg) { modelPage = true }
+                Text(stringResource(R.string.as_past_chats), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text(stringResource(if (dev.asfakul.yumeiro.security.Privacy.incognito.collectAsState().value) R.string.as_history_incognito else R.string.as_history_hint), color = TextTertiary, fontSize = 12.sp)
+                Spacer(Modifier.height(8.dp))
+                if (chats.isEmpty()) Text(stringResource(R.string.as_no_chats), color = TextSecondary, fontSize = 14.sp, modifier = Modifier.padding(vertical = 16.dp))
+                LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                    items(chats, key = { it.id }) { ch ->
+                        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(yuRound(12)).clickable { chatId = ch.id; historyOpen = false }.padding(horizontal = 8.dp).testTag("assistant_chat_${ch.id}"),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(ch.title, color = TextPrimary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(listOfNotNull(ch.category?.label, android.text.format.DateUtils.getRelativeTimeSpanString(ch.at).toString()).joinToString(" · "), color = TextTertiary, fontSize = 11.sp)
+                            }
+                            IconButton(onClick = { AssistantChats.delete(context, ch.id); if (chatId == ch.id) { chatId = null; turns = emptyList() } }) { Icon(Icons.Default.Delete, stringResource(R.string.delete_chat), tint = TextTertiary) }
                         }
-                        IconButton(onClick = { AssistantChats.delete(context, ch.id); if (chatId == ch.id) { chatId = null; turns = emptyList() } }) { Icon(Icons.Default.Delete, stringResource(R.string.delete_chat), tint = TextTertiary) }
                     }
                 }
-            }
-            if (chats.isNotEmpty()) TextButton(onClick = { AssistantChats.clear(context); chatId = null; turns = emptyList(); historyOpen = false }, modifier = Modifier.testTag("assistant_clear")) {
-                Text(stringResource(R.string.as_delete_all), color = WarnTone)
+                if (chats.isNotEmpty()) TextButton(onClick = { AssistantChats.clear(context); chatId = null; turns = emptyList(); historyOpen = false }, modifier = Modifier.testTag("assistant_clear")) {
+                    Text(stringResource(R.string.as_delete_all), color = WarnTone)
+                }
             }
         }
     }
@@ -422,33 +430,53 @@ private fun PickCard(p: Assistant.Pick, onOpen: (Discovery.Rec) -> Unit, onNotIn
     }
 }
 
-/**
- * R28 item 41: the model in use, right in the chat, with the key's supported models one tap away (the same grouped
- * list as Settings: working on this key, recommended, other chat models, didn't answer, not for chat).
- */
+/** The key's models and how they did on it (loaded once per key). */
 @Composable
-private fun AssistantModelRow(cfg: AiSettings.Config) {
+private fun rememberKeyModels(cfg: AiSettings.Config): List<dev.asfakul.yumeiro.intel.ai.AiModel> {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val status by AiSettings.status.collectAsState()
     var models by remember(cfg.preset, cfg.hasKey) { mutableStateOf(AiSettings.cachedModels(context)) }
-    var open by remember { mutableStateOf(false) }
     LaunchedEffect(cfg.preset, cfg.hasKey) {
         withContext(Dispatchers.IO) { AiSettings.loadStatus(context) }
         if (models.isEmpty()) models = withContext(Dispatchers.IO) { runCatching { AiSettings.models(context) }.getOrDefault(emptyList()) }
     }
+    return models
+}
+
+/** R28 item 41 → r31c item 11: "Model" with the one in use, the History sheet's first row (only with a key). */
+@Composable
+private fun AssistantModelEntry(cfg: AiSettings.Config, onOpen: () -> Unit) {
+    val models = rememberKeyModels(cfg)
     val name = models.firstOrNull { it.id == cfg.model }?.name ?: cfg.model
-    Row(Modifier.padding(horizontal = 16.dp).clip(yuRound(14)).background(GlassFill).clickable { open = true }
-        .heightIn(min = 36.dp).padding(horizontal = 12.dp, vertical = 6.dp).testTag("assistant_model"), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Default.AutoAwesome, null, tint = SpotifyGreen, modifier = Modifier.size(14.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(tr(R.string.ai_chat_model, "Model: %1\$s", name), color = TextPrimary, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        Icon(Icons.Default.ArrowDropDown, null, tint = TextTertiary, modifier = Modifier.size(18.dp))
+    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).heightIn(min = 56.dp).clip(yuRound(14)).background(GlassFill).clickable(onClick = onOpen)
+        .padding(horizontal = 14.dp, vertical = 8.dp).testTag("assistant_model"), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.AutoAwesome, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.model), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(name, color = TextSecondary, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = TextTertiary)
     }
-    if (open) dev.asfakul.yumeiro.ui.screens.settings.ModelPickerDialog(cfg.preset, models, status, cfg.model, onDismiss = { open = false },
-        note = tr(R.string.ai_auto_switch_note, "If a model is busy or out of free use, Yumeiro switches to another one that works on your key.")) { m ->
-        open = false
-        AiSettings.setModel(context, m.id)
-        scope.launch { runCatching { AiSettings.probe(context, m.id) } }
+}
+
+/** The key's supported models (the same grouped list as Settings) inside the History sheet. */
+@Composable
+private fun AssistantModelPage(cfg: AiSettings.Config, onBack: () -> Unit, onPicked: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val status by AiSettings.status.collectAsState()
+    val models = rememberKeyModels(cfg)
+    androidx.activity.compose.BackHandler(onBack = onBack)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp).testTag("assistant_model_page")) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.testTag("assistant_model_back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = TextPrimary) }
+            Text(stringResource(R.string.choose_a_model), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        }
+        dev.asfakul.yumeiro.ui.screens.settings.ModelPickerList(cfg.preset, models, status, cfg.model,
+            note = tr(R.string.ai_auto_switch_note, "If a model is busy or out of free use, Yumeiro switches to another one that works on your key.")) { m ->
+            AiSettings.setModel(context, m.id)
+            scope.launch { runCatching { AiSettings.probe(context, m.id) } }
+            onPicked()
+        }
     }
 }

@@ -153,6 +153,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
     // F1: the Vault opens in place from the Websites header.
     var vault by rememberSaveable { mutableStateOf(false) }
     var historyOpen by rememberSaveable { mutableStateOf(false) }
+    var toolsOpen by rememberSaveable { mutableStateOf(false) }
     if (vault && !telegramPage) {
         dev.asfakul.yumeiro.ui.screens.vault.VaultScreen(onBack = { vault = false })
         return
@@ -316,19 +317,31 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             title = if (telegramPage) tr(R.string.telegram, "Telegram") else tr(R.string.websites, "Websites"), onBack = onBack,
             subtitle = if (sites.isNotEmpty()) "${sites.size} saved" else if (telegramPage) tr(R.string.public_channels_no_login, "Public channels, no login") else tr(R.string.play_videos_from_any_site, "Play videos from any site"),
         ) {
-            if (!telegramPage) {
-                dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen, { searchOpen = !searchOpen; if (!searchOpen) query = "" }, "site_search_toggle", tr(R.string.search_or_type_an_address, "Search or type an address"))
-                IconButton(onClick = { adding = !adding }, modifier = Modifier.testTag("site_add_open")) { Icon(Icons.Default.Add, if (adding) "Close add website" else "Add website", tint = if (adding) p.accent else p.textPrimary) }
-            }
-            if (!telegramPage) {
-                // R28 item 45 (owner): Recently visited lives behind a history button, not in the page.
-                IconButton(onClick = { historyOpen = true }, modifier = Modifier.testTag("site_history")) { Icon(Icons.Default.History, tr(R.string.recently_visited, "Recently visited"), tint = p.textSecondary) }
-                IconButton(onClick = { vault = true }, modifier = Modifier.testTag("site_vault")) { Icon(Icons.Default.Inventory2, stringResource(R.string.vault), tint = p.textSecondary) }
-                IconButton(onClick = { settings = true }, modifier = Modifier.testTag("site_settings")) { Icon(Icons.Default.Settings, stringResource(R.string.website_settings), tint = p.textSecondary) }
+            // r31c item 12: the page's options (Search, Add, Recently visited, Vault, Settings, Help) sit behind one
+            // Tools icon, in the same Tools sheet as Library's.
+            if (!telegramPage) IconButton(onClick = { toolsOpen = true }, modifier = Modifier.testTag("site_tools")) {
+                Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.Tools, tr(R.string.website_tools, "Website tools"), tint = if (searchOpen || adding) p.accent else p.textPrimary)
             }
             // GROUP E1: no Share button on the website page (the Telegram page is TelegramHome; it returns above).
-            IconButton(onClick = { help = true }, modifier = Modifier.testTag("site_help")) { Icon(Icons.AutoMirrored.Filled.HelpOutline, if (telegramPage) "How Telegram works" else "How websites work", tint = p.textSecondary) }
+            else IconButton(onClick = { help = true }, modifier = Modifier.testTag("site_help")) { Icon(Icons.AutoMirrored.Filled.HelpOutline, "How Telegram works", tint = p.textSecondary) }
         }
+        if (toolsOpen) dev.asfakul.yumeiro.ui.screens.library.ToolsSheet(tr(R.string.website_tools, "Website tools"), "site_tools_sheet",
+            listOf(
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(if (searchOpen) tr(R.string.close_search, "Close search") else tr(R.string.search, "Search"), Icons.Default.Search,
+                    androidx.compose.ui.graphics.Color(0xFF2D7BFF), androidx.compose.ui.graphics.Color(0xFF5CC8FF), "site_search_toggle") { searchOpen = !searchOpen; if (!searchOpen) query = "" },
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(tr(R.string.add, "Add"), Icons.Default.Add,
+                    androidx.compose.ui.graphics.Color(0xFFFFA41B), androidx.compose.ui.graphics.Color(0xFFFFD43B), "site_add_open") { adding = !adding },
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(tr(R.string.recently_visited, "Recently visited"), Icons.Default.History,
+                    androidx.compose.ui.graphics.Color(0xFFFF3D8B), androidx.compose.ui.graphics.Color(0xFFFF7EB6), "site_history") { historyOpen = true },
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(stringResource(R.string.vault), Icons.Default.Inventory2,
+                    androidx.compose.ui.graphics.Color(0xFF8E5CFF), androidx.compose.ui.graphics.Color(0xFFC77DFF), "site_vault") { vault = true },
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(stringResource(R.string.website_settings), Icons.Default.Settings,
+                    androidx.compose.ui.graphics.Color(0xFF00B89C), androidx.compose.ui.graphics.Color(0xFF43E3A5), "site_settings") { settings = true },
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(tr(R.string.ext_help, "Help"), Icons.AutoMirrored.Filled.HelpOutline,
+                    androidx.compose.ui.graphics.Color(0xFF4F46E5), androidx.compose.ui.graphics.Color(0xFF7C8CFF), "site_help") { help = true },
+            ),
+            onDismiss = { toolsOpen = false },
+        )
         val addCard: @Composable () -> Unit = {
                 Column(
                     Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh)
