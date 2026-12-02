@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">تم تنزيل %1$s</string>
     <string name="offline_open_online">فتح الصفحة على الإنترنت</string>
     <string name="offline_details_later">ستظهر التفاصيل هنا عند اتصالك بالإنترنت في المرة القادمة.</string>
+    <string name="top_nav_customization">شريط التنقل العلوي</string>
+    <string name="top_nav_pick_up_to">اختر حتى %1$d أيقونات للجانب الأيمن من الشريط العلوي (%2$d مفعّلة).</string>
+    <string name="top_nav_full">يتسع الشريط العلوي لـ %1$d أيقونات. أوقف واحدة أولاً.</string>
+    <string name="top_nav_search_detail">ابحث في الصفحة التي أنت فيها</string>
+    <string name="top_nav_show_videos_detail">يظهر تلقائيًا في Yumix عندما تتوفر إضافات للاختيار منها</string>
 </resources>

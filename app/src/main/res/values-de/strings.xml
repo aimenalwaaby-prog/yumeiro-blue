@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">%1$s heruntergeladen</string>
     <string name="offline_open_online">Online-Seite öffnen</string>
     <string name="offline_details_later">Details erscheinen hier, sobald du wieder online bist.</string>
+    <string name="top_nav_customization">Obere Navigation</string>
+    <string name="top_nav_pick_up_to">Wähle bis zu %1$d Symbole für die rechte Seite der oberen Leiste (%2$d an).</string>
+    <string name="top_nav_full">Die obere Leiste fasst %1$d Symbole. Schalte zuerst eines aus.</string>
+    <string name="top_nav_search_detail">Die aktuelle Seite durchsuchen</string>
+    <string name="top_nav_show_videos_detail">Erscheint auf Yumix von selbst, wenn es Erweiterungen zur Auswahl gibt</string>
 </resources>

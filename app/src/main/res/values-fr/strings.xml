@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">%1$s téléchargés</string>
     <string name="offline_open_online">Ouvrir la page en ligne</string>
     <string name="offline_details_later">Les détails s\'afficheront à votre prochaine connexion.</string>
+    <string name="top_nav_customization">Navigation du haut</string>
+    <string name="top_nav_pick_up_to">Choisissez jusqu’à %1$d icônes pour la droite de la barre du haut (%2$d activées).</string>
+    <string name="top_nav_full">La barre du haut contient %1$d icônes. Désactivez-en une d’abord.</string>
+    <string name="top_nav_search_detail">Rechercher dans la page actuelle</string>
+    <string name="top_nav_show_videos_detail">S’affiche tout seul sur Yumix quand des extensions sont disponibles</string>
 </resources>

@@ -90,6 +90,7 @@ fun NavigationBarSettingsCard() {
         }
 
         NavBarEditor(cfg)
+        TopNavSettingsSection()
         if (!dev.asfakul.yumeiro.Edition.isTv) GroupLabel(tr(R.string.layout, "Layout"))
         if (!dev.asfakul.yumeiro.Edition.isTv) SettingsCard {
             remember(context) { dev.asfakul.yumeiro.ui.tv.TvMode.init(context); 0 }
@@ -128,6 +129,41 @@ fun NavigationBarSettingsCard() {
                 dismissButton = {
                     androidx.compose.material3.TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.nav_edit_cancel)) }
                 },
+            )
+        }
+    }
+}
+
+/**
+ * r31 corrections item 1: "Top navigation". Which icons sit on the right of the top bar, at most
+ * [TopNavPrefs.MAX] at a time. Show videos appears by itself where it applies and can be hidden here.
+ */
+@Composable
+internal fun TopNavSettingsSection() {
+    val context = LocalContext.current
+    remember(context) { dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.init(context); 0 }
+    val on by dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.on.collectAsState()
+    val max = dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.MAX
+    GroupLabel(tr(R.string.top_nav_customization, "Top navigation"), Modifier.testTag("top_nav_settings"))
+    SettingsCard {
+        Text(
+            tr(R.string.top_nav_pick_up_to, "Pick up to %1\$d icons for the right side of the top bar (%2\$d on).", max, on.size),
+            color = TextSecondary, fontSize = 13.sp, modifier = Modifier.testTag("top_nav_count"),
+        )
+        Spacer(Modifier.height(6.dp))
+        val full = tr(R.string.top_nav_full, "The top bar holds %1\$d icons. Turn one off first.", max)
+        dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.entries.forEach { a ->
+            val (title, sub) = when (a) {
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.SEARCH -> tr(R.string.search, "Search") to tr(R.string.top_nav_search_detail, "Search the page you are on")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.INBOX -> tr(R.string.inbox, "Inbox") to tr(R.string.news_and_messages_from_yumeiro, "News and messages from Yumeiro")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.ASSISTANT -> tr(R.string.yumeiro_ai, "Yumeiro AI") to tr(R.string.ask_for_what_to_watch_or, "Ask for what to watch or read next")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.EXTENSIONS -> tr(R.string.extensions, "Extensions") to tr(R.string.install_and_manage_extensions, "Install and manage extensions")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.SHOW_VIDEOS -> tr(R.string.show_videos_from, "Show videos from") to tr(R.string.top_nav_show_videos_detail, "Shown by itself on Yumix when you have extensions to pick from")
+            }
+            SettingsToggleRow(
+                title = title, subtitle = sub, checked = a in on,
+                onCheckedChange = { if (!dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.toggle(context, a)) AppMessages.show(context, full) },
+                testTag = "top_nav_switch_${a.id}",
             )
         }
     }

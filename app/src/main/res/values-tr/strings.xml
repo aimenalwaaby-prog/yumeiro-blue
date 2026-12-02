@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">%1$s indirildi</string>
     <string name="offline_open_online">Çevrimiçi sayfayı aç</string>
     <string name="offline_details_later">Ayrıntılar bir dahaki çevrimiçi olduğunuzda burada görünür.</string>
+    <string name="top_nav_customization">Üst gezinme</string>
+    <string name="top_nav_pick_up_to">Üst çubuğun sağı için en fazla %1$d simge seçin (%2$d açık).</string>
+    <string name="top_nav_full">Üst çubuk %1$d simge alır. Önce birini kapatın.</string>
+    <string name="top_nav_search_detail">Bulunduğunuz sayfada arayın</string>
+    <string name="top_nav_show_videos_detail">Seçilecek eklenti olduğunda Yumix\'te kendiliğinden görünür</string>
 </resources>

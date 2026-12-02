@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">%1$s baixados</string>
     <string name="offline_open_online">Abrir página online</string>
     <string name="offline_details_later">Os detalhes aparecem aqui na próxima vez que você estiver online.</string>
+    <string name="top_nav_customization">Navegação superior</string>
+    <string name="top_nav_pick_up_to">Escolha até %1$d ícones para o lado direito da barra superior (%2$d ativos).</string>
+    <string name="top_nav_full">A barra superior comporta %1$d ícones. Desative um primeiro.</string>
+    <string name="top_nav_search_detail">Pesquise na página em que está</string>
+    <string name="top_nav_show_videos_detail">Aparece sozinho no Yumix quando há extensões para escolher</string>
 </resources>

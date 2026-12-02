@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">%1$s دانلودشده</string>
     <string name="offline_open_online">باز کردن صفحهٔ آنلاین</string>
     <string name="offline_details_later">جزئیات دفعهٔ بعد که آنلاین شوید اینجا نمایش داده می‌شود.</string>
+    <string name="top_nav_customization">ناوبری بالا</string>
+    <string name="top_nav_pick_up_to">حداکثر %1$d نماد برای سمت راست نوار بالا انتخاب کنید (%2$d روشن).</string>
+    <string name="top_nav_full">نوار بالا %1$d نماد جا دارد. اول یکی را خاموش کنید.</string>
+    <string name="top_nav_search_detail">در صفحه‌ای که هستید جستجو کنید</string>
+    <string name="top_nav_show_videos_detail">وقتی افزونه‌ای برای انتخاب باشد، خودکار در Yumix نمایش داده می‌شود</string>
 </resources>

@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">%1$s डाउनलोड किए गए</string>
     <string name="offline_open_online">ऑनलाइन पेज खोलें</string>
     <string name="offline_details_later">अगली बार ऑनलाइन होने पर विवरण यहाँ दिखेंगे।</string>
+    <string name="top_nav_customization">ऊपरी नेविगेशन</string>
+    <string name="top_nav_pick_up_to">ऊपरी बार की दाईं ओर के लिए अधिकतम %1$d आइकन चुनें (%2$d चालू)।</string>
+    <string name="top_nav_full">ऊपरी बार में %1$d आइकन आते हैं। पहले एक बंद करें।</string>
+    <string name="top_nav_search_detail">जिस पेज पर हैं उसमें खोजें</string>
+    <string name="top_nav_show_videos_detail">चुनने के लिए एक्सटेंशन हों तो Yumix पर अपने आप दिखता है</string>
 </resources>

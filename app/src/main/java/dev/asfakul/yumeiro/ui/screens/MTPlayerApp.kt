@@ -549,6 +549,8 @@ fun MTPlayerApp(
     val yumixPickable by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.pickable.collectAsStateWithLifecycle()
     val yumixNarrowed by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.narrowed.collectAsStateWithLifecycle()
     val yumixOnYumeiro by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.yumeiroSelected.collectAsStateWithLifecycle()
+    remember(context) { dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.init(context); 0 }
+    val topNavActions by dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.on.collectAsStateWithLifecycle()
     val appPage by dev.asfakul.yumeiro.ui.screens.extras.AppPages.page.collectAsStateWithLifecycle()
     val isOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsStateWithLifecycle()
     val sourceExtCount = dev.asfakul.yumeiro.online.ExtensionManager.state.collectAsStateWithLifecycle().value.installed.count { it.enabled }
@@ -641,15 +643,16 @@ fun MTPlayerApp(
                             Screen.Home.route -> greetingForNow()
                             // r31 §6: one Music page; its device and online views name themselves.
                             Screen.Music.route -> if (musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX) tr(R.string.music, "Music") else musicSourceTitle(musicMode)
-                            Screen.Videos.route -> tr(R.string.yumix, "Yumix")
+                            // r31 corrections item 1: the top nav reads "Yumeiro" with the official mark.
+                            Screen.Videos.route -> tr(R.string.app_name, "Yumeiro")
                             else -> topBarTitle
                         },
                         sourceLabel = null,
                         overline = when (tabRoute) {
                             Screen.Home.route -> tr(R.string.yumeiro_4, "夢色 · YUMEIRO")
                             Screen.Music.route -> dev.asfakul.yumeiro.ui.components.Kana.overline("音楽", "LISTEN", kanaOn)
-                            // r31 §3: logo + name + greeting on the left.
-                            Screen.Videos.route -> dev.asfakul.yumeiro.ui.components.Kana.overline("映像", greetingForNow(), kanaOn)
+                            // r31 corrections item 1: no "Good morning / Good evening" line in the top nav.
+                            Screen.Videos.route -> null
                             else -> dev.asfakul.yumeiro.ui.components.Kana.overline(androidx.compose.runtime.remember(topBarTitle) { dev.asfakul.yumeiro.ui.components.Kana.forTitle(topBarTitle) }, null, kanaOn)
                         },
                         // r31 §5: on Yumix the title is the logo and opens Yumeiro Space (the source menu is gone).
@@ -672,6 +675,9 @@ fun MTPlayerApp(
                                 tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE, yumixPickable, yumeiroSelected = yumixOnYumeiro))
                             ({ dev.asfakul.yumeiro.ui.screens.online.YumixHeader.askPicker() }) else null,
                         extensionsActive = yumixNarrowed,
+                        // r31 corrections item 1: the right-side icons the person picked (at most 3).
+                        topActions = topNavActions,
+                        onExtensionsPageClick = { navigateSub(Screen.Extensions.route) },
                         onInboxClick = { dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX) },
                         unreadCount = inboxUnread,
                         // Videos (Hues / YouTube / device) and Stream have their own search box, so does online Music.
@@ -700,8 +706,9 @@ fun MTPlayerApp(
                             else -> tr(R.string.search_your_library, "Search your library")
                         },
                         offline = !isOnline,
-                        // B21: once the assistant is set up, one tap from every tab (Home has its Spaces tile instead).
-                        onAssistantClick = if (aiConfig.ready && aiConfig.forAssistant && tabRoute != Screen.Home.route) ({
+                        // r31 corrections item 1: Yumeiro AI is a top-nav icon only when the person picks it
+                        // (Settings → Navigation → Top navigation); no setup sparkle on every page.
+                        onAssistantClick = if (dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.ASSISTANT in topNavActions) ({
                             openAssistant(when {
                                 tabRoute == Screen.Music.route -> dev.asfakul.yumeiro.intel.MediaCategory.MUSIC
                                 tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE -> dev.asfakul.yumeiro.intel.MediaCategory.YOUTUBE
@@ -750,6 +757,20 @@ fun MTPlayerApp(
                     navController.navigate(sub) { popUpTo(Screen.Home.route) { inclusive = false }; launchSingleTop = true }
                 }.onFailure { navigateSub(sub) }
             }
+        }
+        // r31 corrections item 15: Yumix tapped while Yumix is on screen goes back to its very top.
+        if (route == Screen.Videos.route && dev.asfakul.yumeiro.ui.navigation.TabIsolation.isRetap(
+                navRoute, tabPager.currentPage.let { pageItemsNow.getOrNull(it)?.route }, videoSource.tag, isSubpage)) {
+            dev.asfakul.yumeiro.ui.screens.online.YumixHeader.askTop()
+        }
+        // r31 corrections item 13: a page pinned as its own link (YouTube, Gallery, Live TV; Audio, YT Music,
+        // Mix) never stays inside the fixed tab: the Yumix and Music tabs open their own page again.
+        if (route == Screen.Videos.route) dev.asfakul.yumeiro.ui.navigation.TabIsolation.yumixSource(videoSource.tag, barItems.map { it.route })?.let {
+            videoSource = dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE
+        }
+        if (route == Screen.Music.route) dev.asfakul.yumeiro.ui.navigation.TabIsolation.musicMode(musicMode.key, barItems.map { it.route },
+                dev.asfakul.yumeiro.ui.screens.music.MusicMode.defaultFor(isOnline).key)?.let { key ->
+            pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.of(key))
         }
         barIntent = route
         val shortcut = dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.of(route.removePrefix(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX))
@@ -1176,7 +1197,7 @@ fun MTPlayerApp(
                             }
                             val railPad = if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvRailWidth else 0.dp
                             val headerScrim = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background
-                            // r31 §3: the floating Yumix header slides up while the feed scrolls down and comes back when it stops.
+                            // r31 §3 + corrections item 1: the floating Yumix header slides up once the feed scrolls down and returns at the top.
                             val headerAway by androidx.compose.animation.core.animateFloatAsState(
                                 if (yumixFloats && yumixHeaderHidden) 1f else 0f,
                                 androidx.compose.animation.core.tween(if (reducedMotionOn) 0 else if (yumixHeaderHidden) 160 else 220, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),

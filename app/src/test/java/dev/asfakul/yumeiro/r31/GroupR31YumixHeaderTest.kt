@@ -40,11 +40,13 @@ class GroupR31YumixHeaderTest {
         assertEquals(0, YumixHeader.thirdParty(listOf("Yumeiro")))
     }
 
-    @Test fun b_hidesOnScrollDownAndReturnsWhenScrollingStops() {
+    // r31 corrections item 1 (C-D2): hidden on scroll down until the feed is back at the top.
+    @Test fun b_hidesOnScrollDownUntilBackAtTop() {
         var h = false
         h = YumixHeader.nextHidden(scrolling = true, movedDown = true, atTop = false, wasHidden = h); assertTrue("down hides", h)
         h = YumixHeader.nextHidden(true, movedDown = false, atTop = false, wasHidden = h); assertTrue("still scrolling: stays hidden", h)
-        h = YumixHeader.nextHidden(false, movedDown = false, atTop = false, wasHidden = h); assertFalse("stop shows", h)
+        h = YumixHeader.nextHidden(false, movedDown = false, atTop = false, wasHidden = h); assertTrue("stopping mid-feed keeps it hidden", h)
+        h = YumixHeader.nextHidden(false, movedDown = false, atTop = true, wasHidden = h); assertFalse("back at top shows", h)
         assertFalse("top always shows", YumixHeader.nextHidden(true, movedDown = true, atTop = true, wasHidden = true))
     }
 

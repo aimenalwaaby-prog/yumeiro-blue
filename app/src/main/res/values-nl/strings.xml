@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">%1$s gedownload</string>
     <string name="offline_open_online">Onlinepagina openen</string>
     <string name="offline_details_later">Details verschijnen hier zodra je weer online bent.</string>
+    <string name="top_nav_customization">Bovenste navigatie</string>
+    <string name="top_nav_pick_up_to">Kies tot %1$d pictogrammen voor de rechterkant van de bovenbalk (%2$d aan).</string>
+    <string name="top_nav_full">De bovenbalk past %1$d pictogrammen. Zet er eerst één uit.</string>
+    <string name="top_nav_search_detail">Zoek op de pagina waar je bent</string>
+    <string name="top_nav_show_videos_detail">Verschijnt vanzelf op Yumix als er extensies zijn om uit te kiezen</string>
 </resources>

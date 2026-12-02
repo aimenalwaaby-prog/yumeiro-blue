@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">已下载 %1$s 个</string>
     <string name="offline_open_online">打开在线页面</string>
     <string name="offline_details_later">下次联网时会显示详情。</string>
+    <string name="top_nav_customization">顶部导航</string>
+    <string name="top_nav_pick_up_to">为顶栏右侧最多选择 %1$d 个图标（已开启 %2$d 个）。</string>
+    <string name="top_nav_full">顶栏最多放 %1$d 个图标，请先关闭一个。</string>
+    <string name="top_nav_search_detail">搜索当前页面</string>
+    <string name="top_nav_show_videos_detail">有可选扩展时会在 Yumix 自动显示</string>
 </resources>

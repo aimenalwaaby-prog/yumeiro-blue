@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * is the small shared state between them, plus the pure rules the tests pin.
  */
 object YumixHeader {
-    /** True while the feed is being scrolled down; the header slides up and comes back when scrolling stops. */
+    /** True once the feed scrolled down; the header comes back only at the very top (corrections item 1). */
     val hidden = MutableStateFlow(false)
     /** The feed is away from its top, so the header needs a solid backing to stay readable over posters. */
     val scrolled = MutableStateFlow(false)
@@ -28,6 +28,10 @@ object YumixHeader {
 
     fun askPicker() { pickerAsks.value = pickerAsks.value + 1 }
 
+    /** r31 corrections item 15: bumped when Yumix is tapped again while its feed is on screen (scroll to top). */
+    val topAsks = MutableStateFlow(0)
+    fun askTop() { topAsks.value = topAsks.value + 1; hidden.value = false }
+
     /**
      * The Extensions icon rule (spec §3, reading recorded in AUDIT_R31_C): only on the Yumix online
      * page, never on Music or another link (YouTube, Gallery, Live TV opened in the Yumix slot);
@@ -38,13 +42,12 @@ object YumixHeader {
         onYumixOnline && pickable > 0 && !yumeiroSelected
 
     /**
-     * Hide-on-scroll rule: hidden while the list moves down, shown as soon as scrolling stops, and
-     * always shown at the very top of the list.
+     * r31 corrections item 1 (replaces r31 §3 "back when scrolling stops"): the header hides as soon as
+     * the feed moves down and stays hidden until the feed is back at its very top.
      */
     fun nextHidden(scrolling: Boolean, movedDown: Boolean, atTop: Boolean, wasHidden: Boolean): Boolean = when {
         atTop -> false
-        !scrolling -> false
-        movedDown -> true
+        movedDown && scrolling -> true
         else -> wasHidden
     }
 

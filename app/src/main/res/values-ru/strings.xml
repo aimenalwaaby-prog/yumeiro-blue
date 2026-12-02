@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">Загружено: %1$s</string>
     <string name="offline_open_online">Открыть онлайн-страницу</string>
     <string name="offline_details_later">Подробности появятся, когда вы снова будете в сети.</string>
+    <string name="top_nav_customization">Верхняя панель</string>
+    <string name="top_nav_pick_up_to">Выберите до %1$d значков для правой части верхней панели (включено: %2$d).</string>
+    <string name="top_nav_full">На верхней панели помещается %1$d значка. Сначала отключите один.</string>
+    <string name="top_nav_search_detail">Поиск по текущей странице</string>
+    <string name="top_nav_show_videos_detail">Появляется в Yumix сам, когда есть расширения для выбора</string>
 </resources>

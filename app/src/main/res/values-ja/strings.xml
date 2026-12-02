@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">%1$s 件ダウンロード済み</string>
     <string name="offline_open_online">オンラインページを開く</string>
     <string name="offline_details_later">次にオンラインになったときに詳細が表示されます。</string>
+    <string name="top_nav_customization">上部ナビゲーション</string>
+    <string name="top_nav_pick_up_to">上部バーの右側に置くアイコンを最大%1$d個まで選べます（現在%2$d個）。</string>
+    <string name="top_nav_full">上部バーに置けるのは%1$d個までです。先に1つオフにしてください。</string>
+    <string name="top_nav_search_detail">今いるページを検索</string>
+    <string name="top_nav_show_videos_detail">選べる拡張機能があるとき、Yumixに自動で表示されます</string>
 </resources>

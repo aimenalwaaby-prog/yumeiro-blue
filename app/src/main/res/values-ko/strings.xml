@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">%1$s개 다운로드됨</string>
     <string name="offline_open_online">온라인 페이지 열기</string>
     <string name="offline_details_later">다음에 온라인일 때 상세 정보가 표시됩니다.</string>
+    <string name="top_nav_customization">상단 내비게이션</string>
+    <string name="top_nav_pick_up_to">상단 바 오른쪽에 둘 아이콘을 최대 %1$d개까지 고르세요(%2$d개 켜짐).</string>
+    <string name="top_nav_full">상단 바에는 아이콘 %1$d개까지 들어갑니다. 먼저 하나를 끄세요.</string>
+    <string name="top_nav_search_detail">지금 보고 있는 페이지에서 검색</string>
+    <string name="top_nav_show_videos_detail">고를 확장 프로그램이 있으면 Yumix에 자동으로 표시됩니다</string>
 </resources>

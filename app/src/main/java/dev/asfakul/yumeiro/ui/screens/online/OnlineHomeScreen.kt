@@ -544,6 +544,7 @@ fun OnlineHomeScreen(
                 dev.asfakul.yumeiro.ui.components.TabSwap(selected, { n -> if (n == null) -1 else channelNames.indexOf(n) }, Modifier.fillMaxSize(), label = "yumix_channel") { sel ->
                 val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("online_home:" + (sel ?: ""))
                 if (topInset > 0.dp && sel == null) YumixHeaderFollows(listState)
+                YumixScrollTop(listState)
                 if (sel == null) {
                     // DEDUP-1 (owner list 14): one card per title across extensions on "All"; an extension's own page is unfiltered.
                     // PERF-A1: de-duplication (4 regex passes per new card) and its evidence log ran in composition, on the
@@ -943,8 +944,26 @@ object YumixPick {
 }
 
 /**
- * r31 §3 (C2a): drives [YumixHeader.hidden] from the feed list: hidden while it scrolls down, back as
- * soon as scrolling stops, always shown at the top. Reads scroll state in a snapshotFlow, so the
+ * r31 corrections item 15: Yumix tapped again while its feed is on screen goes back to the very top.
+ * A far list first jumps close to the top, then glides the rest (a long glide reads as lag).
+ */
+@Composable
+private fun YumixScrollTop(listState: androidx.compose.foundation.lazy.LazyListState) {
+    LaunchedEffect(listState) {
+        val seen = YumixHeader.topAsks.value
+        YumixHeader.topAsks.collect { n ->
+            if (n == seen) return@collect
+            runCatching {
+                if (listState.firstVisibleItemIndex > 6) listState.scrollToItem(3)
+                listState.animateScrollToItem(0)
+            }
+        }
+    }
+}
+
+/**
+ * r31 §3 (C2a) + corrections item 1: drives [YumixHeader.hidden] from the feed list: hidden once it
+ * scrolls down, back only at the very top. Reads scroll state in a snapshotFlow, so the
  * page itself never recomposes for it.
  */
 @Composable

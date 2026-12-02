@@ -78,3 +78,6 @@ dev.asfakul.yumeiro.groups.GroupB17SplashTest
 dev.asfakul.yumeiro.ui.splash.SplashTest
 dev.asfakul.yumeiro.online.download.Issue62OfflineLibraryTest
 dev.asfakul.yumeiro.cast.Issue63CastTest
+dev.asfakul.yumeiro.r31c.GroupR31cTopNavTest
+dev.asfakul.yumeiro.r31c.GroupR31cNavTest
+dev.asfakul.yumeiro.r31.GroupR31YumixHeaderTest

@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">ดาวน์โหลดแล้ว %1$s</string>
     <string name="offline_open_online">เปิดหน้าออนไลน์</string>
     <string name="offline_details_later">รายละเอียดจะแสดงที่นี่เมื่อคุณออนไลน์ครั้งถัดไป</string>
+    <string name="top_nav_customization">แถบนำทางด้านบน</string>
+    <string name="top_nav_pick_up_to">เลือกไอคอนได้สูงสุด %1$d รายการสำหรับด้านขวาของแถบด้านบน (เปิดอยู่ %2$d)</string>
+    <string name="top_nav_full">แถบด้านบนใส่ได้ %1$d ไอคอน ปิดหนึ่งรายการก่อน</string>
+    <string name="top_nav_search_detail">ค้นหาในหน้าที่เปิดอยู่</string>
+    <string name="top_nav_show_videos_detail">แสดงเองใน Yumix เมื่อมีส่วนขยายให้เลือก</string>
 </resources>

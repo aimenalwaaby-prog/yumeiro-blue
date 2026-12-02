@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">Đã tải %1$s</string>
     <string name="offline_open_online">Mở trang trực tuyến</string>
     <string name="offline_details_later">Thông tin chi tiết sẽ hiện ở đây khi bạn trực tuyến lần tới.</string>
+    <string name="top_nav_customization">Thanh điều hướng trên</string>
+    <string name="top_nav_pick_up_to">Chọn tối đa %1$d biểu tượng cho bên phải thanh trên (%2$d đang bật).</string>
+    <string name="top_nav_full">Thanh trên chứa được %1$d biểu tượng. Hãy tắt một cái trước.</string>
+    <string name="top_nav_search_detail">Tìm trong trang bạn đang xem</string>
+    <string name="top_nav_show_videos_detail">Tự hiện trên Yumix khi có tiện ích để chọn</string>
 </resources>

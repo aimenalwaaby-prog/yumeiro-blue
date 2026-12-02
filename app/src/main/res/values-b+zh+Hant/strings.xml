@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">已下載 %1$s 個</string>
     <string name="offline_open_online">開啟線上頁面</string>
     <string name="offline_details_later">下次連上網路時會顯示詳細資料。</string>
+    <string name="top_nav_customization">頂部導覽</string>
+    <string name="top_nav_pick_up_to">為頂欄右側最多選擇 %1$d 個圖示（已開啟 %2$d 個）。</string>
+    <string name="top_nav_full">頂欄最多放 %1$d 個圖示，請先關閉一個。</string>
+    <string name="top_nav_search_detail">搜尋目前頁面</string>
+    <string name="top_nav_show_videos_detail">有可選擴充功能時會在 Yumix 自動顯示</string>
 </resources>

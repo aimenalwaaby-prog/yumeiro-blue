@@ -19,6 +19,9 @@ ICONS = [
     # custom bar links (r31 §4: one icon family on the bar)
     "BookOpen02", "Hierarchy", "Football", "Shuffle", "Bookmark02", "Clock01", "Store01", "Pulse01",
     "SlidersHorizontal", "UserGroup", "Inbox", "UserCircle", "Analytics01", "Calendar03", "Target02", "Link01",
+    # r31 corrections: tools sheets, filters, Like, Telegram/Reddit bars, online/offline, dropdowns
+    "Tools", "FilterHorizontal", "ThumbsUp", "Home01", "Message01", "Megaphone01", "Delete02", "Wifi01",
+    "WifiOff01", "Logout01", "Cancel01", "ArrowDown01", "Tick02",
 ]
 
 def to_path(tag, a):

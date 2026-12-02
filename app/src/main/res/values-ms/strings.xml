@@ -4866,4 +4866,9 @@
     <string name="lib_downloaded_eps">%1$s dimuat turun</string>
     <string name="offline_open_online">Buka halaman dalam talian</string>
     <string name="offline_details_later">Butiran akan dipaparkan apabila anda dalam talian nanti.</string>
+    <string name="top_nav_customization">Navigasi atas</string>
+    <string name="top_nav_pick_up_to">Pilih sehingga %1$d ikon untuk sebelah kanan bar atas (%2$d dihidupkan).</string>
+    <string name="top_nav_full">Bar atas memuatkan %1$d ikon. Matikan satu dahulu.</string>
+    <string name="top_nav_search_detail">Cari dalam halaman semasa</string>
+    <string name="top_nav_show_videos_detail">Dipaparkan sendiri pada Yumix apabila ada sambungan untuk dipilih</string>
 </resources>
