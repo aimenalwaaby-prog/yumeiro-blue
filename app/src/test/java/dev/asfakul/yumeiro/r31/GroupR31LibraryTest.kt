@@ -50,14 +50,11 @@ class GroupR31LibraryTest {
         assertEquals("keys are unique across kinds", books.size, books.map { it.key }.toSet().size)
     }
 
-    @Test fun c_readingTabs_mangaThenNovels_pickKept() {
+    // r31c item 14: Manga first every time (the pick is no longer stored).
+    @Test fun c_readingTabs_mangaThenNovels() {
         assertEquals(listOf(ReadingTab.MANGA, ReadingTab.NOVELS), ReadingTab.entries.toList())
         assertEquals(ReadingTab.MANGA, ReadingTab.from(null))
         assertEquals(ReadingTab.MANGA, ReadingTab.from("junk"))
-        val c = ApplicationProvider.getApplicationContext<android.content.Context>()
-        ReadingTab.save(c, ReadingTab.NOVELS)
-        assertEquals(ReadingTab.NOVELS, ReadingTab.load(c))
-        ReadingTab.save(c, ReadingTab.MANGA)
     }
 
     @Test fun d_liveLogo_monogramOnlyWithoutALoadedLogo() {

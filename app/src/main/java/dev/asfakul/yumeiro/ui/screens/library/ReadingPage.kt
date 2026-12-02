@@ -5,7 +5,6 @@
  */
 package dev.asfakul.yumeiro.ui.screens.library
 
-import android.content.Context
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -71,16 +70,12 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  * pick is kept; each tab is a shelf: Continue reading, then the saved covers, with Browse and Add sources.
  */
 
-/** The Reading page's two tabs; [tag] is stored and used in test tags. */
+/** The Reading page's two tabs; [tag] is used in test tags. */
 enum class ReadingTab(val tag: String) {
     MANGA("manga"), NOVELS("novels");
 
     companion object {
         fun from(tag: String?): ReadingTab = entries.firstOrNull { it.tag == tag } ?: MANGA
-        private const val PREFS = "reading_page"
-        private const val KEY = "tab"
-        fun load(c: Context): ReadingTab = from(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null))
-        fun save(c: Context, t: ReadingTab) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, t.tag).apply() }
     }
 }
 
@@ -111,18 +106,18 @@ private fun ReadingTabs(tab: ReadingTab, onPick: (ReadingTab) -> Unit) {
 /** The Reading page body under its top bar: the tabs, then the Manga or the Novels shelf. */
 @Composable
 fun ReadingPage(
-    onBrowseManga: () -> Unit, onOpenManga: (MangaItem) -> Unit, onOpenMangaSources: () -> Unit, onResumeManga: ((MangaLibrary.Entry) -> Unit)?,
-    onBrowseNovels: () -> Unit, onOpenNovel: (NovelItem) -> Unit, onOpenNovelSources: () -> Unit, onResumeNovel: ((NovelLibrary.Entry) -> Unit)?,
+    onOpenManga: (MangaItem) -> Unit, onOpenMangaSources: () -> Unit, onResumeManga: ((MangaLibrary.Entry) -> Unit)?,
+    onOpenNovel: (NovelItem) -> Unit, onOpenNovelSources: () -> Unit, onResumeNovel: ((NovelLibrary.Entry) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    var tab by rememberSaveable { mutableStateOf(ReadingTab.load(context)) }
+    // r31c item 14: Reading opens on Manga every time; Novels shows only while it is picked (not stored).
+    var tab by rememberSaveable { mutableStateOf(ReadingTab.MANGA) }
     Column(modifier.fillMaxSize().testTag("reading_page")) {
-        ReadingTabs(tab) { t -> tab = t; ReadingTab.save(context, t) }
+        ReadingTabs(tab) { t -> tab = t }
         dev.asfakul.yumeiro.ui.components.TabSwap(tab, { it.ordinal }, Modifier.fillMaxSize(), label = "reading_tab_swap") { t ->
             when (t) {
-                ReadingTab.MANGA -> ReadingLibraryContent(onBrowse = onBrowseManga, onOpenTitle = onOpenManga, onOpenSources = onOpenMangaSources, onResume = onResumeManga)
-                ReadingTab.NOVELS -> NovelShelfContent(onBrowse = onBrowseNovels, onOpenNovel = onOpenNovel, onOpenSources = onOpenNovelSources, onResume = onResumeNovel)
+                ReadingTab.MANGA -> ReadingLibraryContent(onOpenTitle = onOpenManga, onOpenSources = onOpenMangaSources, onResume = onResumeManga)
+                ReadingTab.NOVELS -> NovelShelfContent(onOpenNovel = onOpenNovel, onOpenSources = onOpenNovelSources, onResume = onResumeNovel)
             }
         }
     }
@@ -130,7 +125,7 @@ fun ReadingPage(
 
 /** Novels tab: the same shelf as Manga, for saved novels and the ones being read. */
 @Composable
-fun NovelShelfContent(onBrowse: () -> Unit, onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Unit, onResume: ((NovelLibrary.Entry) -> Unit)?, modifier: Modifier = Modifier) {
+fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Unit, onResume: ((NovelLibrary.Entry) -> Unit)?, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { NovelLibrary.ensureLoaded(context) } }
     val library by NovelLibrary.entries.collectAsState()
@@ -141,15 +136,7 @@ fun NovelShelfContent(onBrowse: () -> Unit, onOpenNovel: (NovelItem) -> Unit, on
         modifier.fillMaxSize().testTag("reading_novels"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_novels"),
         contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item("hero") {
-            LibraryHero(
-                overline = tr(R.string.your_shelf, "Your shelf"), title = tr(R.string.novels, "Novels"),
-                subtitle = if (library.isEmpty()) tr(R.string.reading_novels_sub, "Read from LNReader, Legado and Mangayomi sources")
-                else tr(R.string.reading_progress, "%1\$s saved · %2\$s in progress", saved.size, reading.size),
-                glyph = "書", testTag = "lib_novel_hero", onClick = onBrowse,
-                trailing = { RoundAction(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.browse_novels, "Browse novels"), filled = true, testTag = "lib_browse_novels", onClick = onBrowse) },
-            )
-        }
+        // r31c item 14: no "Your shelf · Browse" card; the page is the shelf itself.
         if (reading.isNotEmpty()) {
             item("cr_h") { LibrarySectionHeader("Continue reading") }
             item("cr") {
@@ -160,7 +147,7 @@ fun NovelShelfContent(onBrowse: () -> Unit, onOpenNovel: (NovelItem) -> Unit, on
                 }
             }
         }
-        item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else tr(R.string.titles, "%1\$s titles", saved.size), tr(R.string.browse, "Browse"), onBrowse) }
+        item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else tr(R.string.titles, "%1\$s titles", saved.size)) }
         if (saved.isEmpty()) item("sv_empty") {
             Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp).testTag("reading_novels_empty")) {
                 Text(tr(R.string.nothing_on_your_shelf_yet, "Nothing on your shelf yet"), color = TextPrimary, fontWeight = FontWeight.Bold)

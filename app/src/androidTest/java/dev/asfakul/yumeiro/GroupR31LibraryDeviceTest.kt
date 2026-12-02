@@ -111,7 +111,6 @@ class GroupR31LibraryDeviceTest {
         wait("Novels tab") { selected("reading_tab_novels") && has("reading_novels") }
         wait("saved novel on the Novels tab") { hasText("Yu Shelf Novel") }
         FirstRun.shot("r31_lib_b_novels")
-        wait("pick kept") { readingPrefs().getString("tab", null) == "novels" }
         log("R31LIB_RESULT_B PASS")
     }
 }

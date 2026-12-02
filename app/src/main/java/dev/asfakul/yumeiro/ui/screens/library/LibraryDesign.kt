@@ -340,18 +340,14 @@ internal fun VideoLibraryHero(historyCount: Int, savedCount: Int, downloadCount:
 
 /** Reading tab: saved manga and continue reading. */
 @Composable
-fun ReadingLibraryContent(onBrowse: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpenSources: () -> Unit, modifier: Modifier = Modifier, onResume: ((MangaLibrary.Entry) -> Unit)? = null) {
+fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () -> Unit, modifier: Modifier = Modifier, onResume: ((MangaLibrary.Entry) -> Unit)? = null) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaLibrary.load(context) } }
     val entries by MangaLibrary.entries.collectAsState()
     val reading = remember(entries) { entries.filter { it.lastChapterUrl != null }.sortedByDescending { it.updatedAt } }
     val saved = remember(entries) { entries.filter { it.saved }.sortedBy { it.title.lowercase() } }
     LazyColumn(modifier.fillMaxSize().testTag("reading_library"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_library"), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item("hero") {
-            LibraryHero(overline = tr(R.string.your_shelf, "Your shelf"), title = tr(R.string.manga_comics, "Manga & comics"), subtitle = if (entries.isEmpty()) tr(R.string.read_from_mihon_aniyomi_and_javascript, "Read from Mihon, Aniyomi and JavaScript sources") else tr(R.string.reading_progress, "%1\$s saved · %2\$s in progress", saved.size, reading.size),
-                glyph = "本", testTag = "lib_reading_hero", onClick = onBrowse,
-                trailing = { RoundAction(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.browse_manga, "Browse manga"), filled = true, testTag = "lib_browse_manga", onClick = onBrowse) })
-        }
+        // r31c item 14: no "Your shelf · Browse" card; the page is the shelf itself.
         if (reading.isNotEmpty()) {
             item("cr_h") { LibrarySectionHeader("Continue reading") }
             item("cr") {
@@ -360,7 +356,7 @@ fun ReadingLibraryContent(onBrowse: () -> Unit, onOpenTitle: (MangaItem) -> Unit
                 }
             }
         }
-        item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else tr(R.string.titles, "%1\$s titles", saved.size), tr(R.string.browse, "Browse"), onBrowse) }
+        item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else tr(R.string.titles, "%1\$s titles", saved.size)) }
         if (saved.isEmpty()) item("sv_empty") {
             Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp)) {
                 Text(stringResource(R.string.nothing_on_your_shelf_yet), color = TextPrimary, fontWeight = FontWeight.Bold)

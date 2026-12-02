@@ -94,3 +94,4 @@ dev.asfakul.yumeiro.groups.GroupR28SearchFiltersTest
 dev.asfakul.yumeiro.r31c.GroupR31cSplashTest
 dev.asfakul.yumeiro.r31c.GroupR31cToolsTest
 dev.asfakul.yumeiro.ui.WebsitesPageTest
+dev.asfakul.yumeiro.r31c.GroupR31cReadingTest
