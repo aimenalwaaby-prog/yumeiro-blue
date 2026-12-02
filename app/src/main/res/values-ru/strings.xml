@@ -301,7 +301,7 @@
     <string name="online_subtitles">Онлайн-субтитры</string>
     <string name="movie_or_episode_name">Название фильма или серии</string>
     <string name="no_subtitles_found_try_a_shorter">Субтитры не найдены. Попробуйте сократить название или выбрать другой язык.</string>
-    <string name="exact_match">\"Точное совпадение · \"</string>
+    <string name="exact_match">"Точное совпадение · "</string>
     <string name="dynamic_range_compressor">Компрессор динамического диапазона</string>
     <string name="loud_protect_your_hearing">Громко: берегите слух</string>
     <string name="resumed_at">Возобновлено на %1$s</string>
@@ -1658,7 +1658,7 @@
     <string name="stop_selecting">Отменить выбор</string>
     <string name="select_extensions">Выбрать расширения</string>
     <string name="no_extensions_installed">Расширения не установлены</string>
-    <string name="extensions_add_more_online_sources_home">Расширения добавляют больше онлайн-источников: строки на главной, поиск, детали и потоки. Встроенные источники Yumeiro находятся ниже.</string>
+    <string name="extensions_add_more_online_sources_home">Расширения добавляют больше онлайн-источников: строки на главной, поиск, детали и потоки. Встроенные источники Yumeiro находятся выше.</string>
     <string name="no_extension_matches_2">Нет подходящих расширений</string>
     <string name="no_extension_is_in_this_state">Нет расширений в этом состоянии.</string>
     <string name="extension_link">Ссылка на расширение</string>
@@ -1730,7 +1730,7 @@
     <string name="install_or_turn_on_an_extension">Сначала установите или включите расширение.</string>
     <string name="couldnt_search">Не удалось выполнить поиск в %1$s</string>
     <string name="no_results_for">Нет результатов для “%1$s”</string>
-    <string name="couldnt_search_2">\"Не удалось выполнить поиск: \"</string>
+    <string name="couldnt_search_2">"Не удалось выполнить поиск: "</string>
     <string name="nothing_came_back_from_this_extension">Расширение не вернуло результатов</string>
     <string name="no_extensions_yet">Расширений пока нет</string>
     <string name="all_extensions_off">Все расширения выключены</string>
@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">Ошибка перевода. Проверьте языковой пакет в настройках перевода манги.</string>
     <string name="titles_on_home">%1$s названий на главной</string>
     <string name="search_returned_nothing">Поиск не дал результатов</string>
-    <string name="yumeiro_source_status">\"Статус источника Yumeiro — \"</string>
+    <string name="yumeiro_source_status">"Статус источника Yumeiro — "</string>
     <string name="source_type_status_time_details">| Источник | Тип | Статус | Время | Детали |</string>
     <string name="source_status">Статус источника</string>
     <string name="no_sources_installed_yet">Источники еще не установлены</string>
@@ -4822,4 +4822,11 @@
     <string name="ext_shelf_empty">Пока нет расширений: %1$s</string>
     <string name="ext_shelf_empty_hint">Добавьте репозиторий источника, которому доверяете, и установите нужное.</string>
     <string name="ext_all_repos_hint">Все добавленные репозитории для каждого источника</string>
+    <string name="prov_video">Видео</string>
+    <string name="prov_sora_about">Модули Sora</string>
+    <string name="prov_nuvio_about">Источники Nuvio</string>
+    <string name="prov_legacy">Старые репозитории скриптов</string>
+    <string name="prov_legacy_about">Репозитории SkyStream, Zangetsu и Hikari</string>
+    <string name="prov_home_server">Домашний сервер</string>
+    <string name="prov_novel_about">Плагины ранобэ</string>
 </resources>

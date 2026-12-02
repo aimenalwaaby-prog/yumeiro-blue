@@ -301,7 +301,7 @@
     <string name="online_subtitles">在线字幕</string>
     <string name="movie_or_episode_name">电影或单集名称</string>
     <string name="no_subtitles_found_try_a_shorter">未找到字幕。请尝试缩短标题或更换语言。</string>
-    <string name="exact_match">\"精确匹配 · \"</string>
+    <string name="exact_match">"精确匹配 · "</string>
     <string name="dynamic_range_compressor">动态范围压缩器</string>
     <string name="loud_protect_your_hearing">音量过大：请保护您的听力</string>
     <string name="resumed_at">已从 %1$s 继续播放</string>
@@ -1409,7 +1409,7 @@
     <string name="skystream_plugin_sky">SkyStream 插件 (.sky)</string>
     <string name="nuvio_scrapers_repository">Nuvio 爬虫存储库</string>
     <string name="vega_providers_repository">Vega 提供商存储库</string>
-    <string name="couldnt_open_that_link">\"无法打开链接：\"</string>
+    <string name="couldnt_open_that_link">"无法打开链接："</string>
     <string name="yumeiro_couldnt_find_an_extension_repository">Yumeiro 在该链接中未找到扩展、存储库、插件或服务器</string>
     <string name="javascript_repository_added_sources">JavaScript 存储库已添加（%1$s 个来源）</string>
     <string name="this_source_took_too_long_and">该来源响应超时，已停止加载</string>
@@ -1512,7 +1512,7 @@
     <string name="the_update_server_didnt_answer_properly">更新服务器响应异常。请几分钟后再试。</string>
     <string name="the_update_file_couldnt_be_saved">无法保存更新文件。请清理空间后重试。</string>
     <string name="the_download_didnt_finish_check_your">下载未完成。请检查网络并点击“重试”。</string>
-    <string name="about_the_play_protect_scan_app">\"关于 Play Protect 的“扫描应用”提示：Google 会对尚未识别的应用版本显示此提示，\"</string>
+    <string name="about_the_play_protect_scan_app">"关于 Play Protect 的“扫描应用”提示：Google 会对尚未识别的应用版本显示此提示，"</string>
     <string name="s_left">剩余 %1$s 秒</string>
     <string name="just_now">刚刚</string>
     <string name="update_available">有可用更新</string>
@@ -1658,7 +1658,7 @@
     <string name="stop_selecting">停止选择</string>
     <string name="select_extensions">选择扩展</string>
     <string name="no_extensions_installed">未安装扩展</string>
-    <string name="extensions_add_more_online_sources_home">扩展可增加更多在线来源：首页行、搜索、详情和流媒体。Yumeiro 的内置来源如下。</string>
+    <string name="extensions_add_more_online_sources_home">扩展可增加更多在线来源：首页行、搜索、详情和流媒体。Yumeiro 的内置来源在上方。</string>
     <string name="no_extension_matches_2">没有匹配的扩展</string>
     <string name="no_extension_is_in_this_state">没有处于此状态的扩展。</string>
     <string name="extension_link">扩展链接</string>
@@ -2769,7 +2769,7 @@
     <string name="backups_on_this_phone">此手机上的备份</string>
     <string name="tap_one_to_see_whats_inside">点击其中一个查看内容并恢复</string>
     <string name="automatic_backups">自动备份</string>
-    <string name="last_one">\"上次备份：\"</string>
+    <string name="last_one">"上次备份："</string>
     <string name="back_up_automatically">自动备份</string>
     <string name="only_when_something_changed_while_the">仅在内容更改且手机空闲时备份</string>
     <string name="saved_pages_and_cache">已存页面与缓存</string>
@@ -2782,7 +2782,7 @@
     <string name="cookies_cleared">Cookie 已清除</string>
     <string name="erase_everything_2">擦除所有数据</string>
     <string name="like_a_fresh_install_backups_in">相当于重新安装。位于 下载 › Yumeiro 的备份文件将被保留</string>
-    <string name="never_in_a_backup_downloaded_videos">\"备份不包含：已下载的视频、已登录的账号（仅限本机使用）以及应用锁。\"</string>
+    <string name="never_in_a_backup_downloaded_videos">"备份不包含：已下载的视频、已登录的账号（仅限本机使用）以及应用锁。"</string>
     <string name="extensions_are_saved_as_a_list">扩展将以列表形式保存，并在恢复后从各自的存储库重新下载。</string>
     <string name="saving_a_backup_first">先保存一份备份</string>
     <string name="download_them_again_recommended">重新下载（推荐）</string>
@@ -2982,11 +2982,11 @@
     <string name="tv_layout_puts_a_rail_on">电视布局在左侧放置导航栏，专为遥控器设计。在电视上会自动启用</string>
     <string name="home_music_videos_and_library">首页、音乐、视频和媒体库</string>
     <string name="mobile_data">移动数据</string>
-    <string name="your_own_files_and_home_servers">\"您的自有文件和家庭服务器将按原样播放：无损格式保持无损，支持时将杜比全景声（Atmos）输出至手机解码器。\"</string>
+    <string name="your_own_files_and_home_servers">"您的自有文件和家庭服务器将按原样播放：无损格式保持无损，支持时将杜比全景声（Atmos）输出至手机解码器。"</string>
     <string name="youtube_music_streams_reach_about_256">YouTube Music 流媒体最高可达约 256 kbps AAC 或 160 kbps Opus，因此更高的档位意味着它能提供的最高品质。</string>
     <string name="magnet_and_torrent_links_play_in">磁力链接和 .torrent 文件可在 Yumeiro 中直接播放。下方的 TorrServer 仅作为备用。</string>
     <string name="play_magnet_and_torrent_links_in">在 Yumeiro 中播放磁力链接和 .torrent 文件，无需 TorrServer。</string>
-    <string name="magnet_and_torrent_links_stream_through">\"磁力链接和 .torrent 文件通过您在此手机或网络上运行的 TorrServer 进行流式传输（默认端口 8090）。\"</string>
+    <string name="magnet_and_torrent_links_stream_through">"磁力链接和 .torrent 文件通过您在此手机或网络上运行的 TorrServer 进行流式传输（默认端口 8090）。"</string>
     <string name="leave_empty_to_open_torrent_links">留空则在其他应用中打开种子链接。</string>
     <string name="torrent_links_open_in_another_app">在其他应用中打开种子链接</string>
     <string name="torrserver_saved">TorrServer 已保存</string>
@@ -3246,10 +3246,10 @@
     <string name="a_session_cookie_is_required_add">• 需要会话 Cookie——请添加 Cookie 标头。\n</string>
     <string name="the_stream_is_limited_to_some">• 流受限于某些国家/地区。Yumeiro 不会绕过地理封锁或访问控制。</string>
     <string name="google_drive">Google Drive</string>
-    <string name="terabox_only_gives_the_video_to">\"TeraBox 仅将视频提供给其自家的网页播放器。Yumeiro 会打开分享、启动该播放器并在此处播放其流。\"</string>
+    <string name="terabox_only_gives_the_video_to">"TeraBox 仅将视频提供给其自家的网页播放器。Yumeiro 会打开分享、启动该播放器并在此处播放其流。"</string>
     <string name="if_terabox_asks_you_to_sign">如果 TeraBox 要求您登录或进行验证，请在出现的页面中完成一次。</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWala 仅在其应用内部播放文件；Yumeiro 会检查链接并在其中打开。</string>
-    <string name="toffee_is_available_in_bangladesh_only">\"(Toffee 仅在孟加拉国可用)。在 Yumeiro 的网页浏览器中打开页面，如果 Toffee 要求则登录，\"</string>
+    <string name="toffee_is_available_in_bangladesh_only">"(Toffee 仅在孟加拉国可用)。在 Yumeiro 的网页浏览器中打开页面，如果 Toffee 要求则登录，"</string>
     <string name="drm_protected_channels_and_anything_outside">受 DRM 保护的频道以及您所在地区以外的内容将保持不可用状态。</string>
     <string name="content_is_drm_protected_and_licensed">%1$s 内容受 DRM 保护且仅授权给 %2$s 自家的应用和网站，因此 Yumeiro 无法播放。</string>
     <string name="youtube_videos_can_only_be_played">YouTube 视频只能通过 YouTube 自家的播放器播放（其条款不允许其他播放器获取视频流）。请改在 YouTube 应用中打开。</string>
@@ -3264,7 +3264,7 @@
     <string name="the_torrent_engine_download_was_damaged">种子引擎下载文件已损坏并被删除。请重试。</string>
     <string name="the_torrent_engine_cant_run_on">种子引擎无法在此设备上运行。</string>
     <string name="couldnt_download_the_torrent_engine_check">无法下载种子引擎。请检查连接后重试。</string>
-    <string name="torrents_are_shared_between_the_people">\"种子在共享者之间进行分享。当种子播放时，其他共享者可以看到\"</string>
+    <string name="torrents_are_shared_between_the_people">"种子在共享者之间进行分享。当种子播放时，其他共享者可以看到"</string>
     <string name="the_torrent_engine_didnt_start">种子引擎未启动。</string>
     <string name="that_torrent_file_is_too_large">该 .torrent 文件过大。</string>
     <string name="that_isnt_a_valid_torrent_file">这不是有效的 .torrent 文件。</string>
@@ -3273,10 +3273,10 @@
     <string name="no_peers_found_for_this_torrent">未找到此种子的节点。目前可能没有做种者。</string>
     <string name="peers_were_found_but_didnt_send">已找到节点，但未及时发送种子文件列表。</string>
     <string name="simkl_answered_http">Simkl 响应 HTTP %1$s</string>
-    <string name="your_chosen_folder">\"您选择的文件夹：\"</string>
+    <string name="your_chosen_folder">"您选择的文件夹："</string>
     <string name="phone_storage_download_yumeiro_backups">手机存储 › Download › Yumeiro › Backups</string>
     <string name="app_storage_removed_if_you_uninstall">应用存储（卸载时会移除）。允许存储访问以将备份保留在“下载”中</string>
-    <string name="extensions_are_downloading_again_from_their">\" 扩展正在从其来源重新下载。\"</string>
+    <string name="extensions_are_downloading_again_from_their">" 扩展正在从其来源重新下载。"</string>
     <string name="library_and_history">媒体库和历史记录</string>
     <string name="continue_watching_my_list_playlists_and">继续观看、我的列表、播放列表和收藏、播放次数、漫画进度、保存的歌词</string>
     <string name="extension_files">扩展文件</string>
@@ -3347,7 +3347,7 @@
     <string name="the_server_cant_jump_to_that">服务器无法跳转到该位置。请从头开始重试或尝试其他来源。%1$s</string>
     <string name="the_player_stopped_unexpectedly_retry_if">播放器意外停止。请重试；如果问题持续存在，请尝试其他画质或来源。%1$s</string>
     <string name="unsupported_video_format">不支持的视频格式</string>
-    <string name="this_devices_hardware_decoders_could_not">\"此设备的硬件解码器无法播放此文件，或者媒体流已损坏。\"</string>
+    <string name="this_devices_hardware_decoders_could_not">"此设备的硬件解码器无法播放此文件，或者媒体流已损坏。"</string>
     <string name="try_another_quality_or_source">请尝试其他画质或来源。</string>
     <string name="the_server_asked_for_authorization_add">服务器要求授权。请在 流 → 请求头与 DRM 下添加提供商给您的 Cookie 或 Authorization 请求头。</string>
     <string name="access_refused_fetching_a_fresh_link">拒绝访问 — 正在获取新链接</string>
@@ -4822,4 +4822,11 @@
     <string name="ext_shelf_empty">还没有%1$s扩展</string>
     <string name="ext_shelf_empty_hint">从你信任的提供方添加仓库，然后安装你想要的。</string>
     <string name="ext_all_repos_hint">你添加的所有仓库，涵盖每个提供方</string>
+    <string name="prov_video">视频</string>
+    <string name="prov_sora_about">Sora 模块</string>
+    <string name="prov_nuvio_about">Nuvio 提供方</string>
+    <string name="prov_legacy">旧版脚本仓库</string>
+    <string name="prov_legacy_about">SkyStream、Zangetsu 和 Hikari 仓库</string>
+    <string name="prov_home_server">家庭服务器</string>
+    <string name="prov_novel_about">小说插件</string>
 </resources>

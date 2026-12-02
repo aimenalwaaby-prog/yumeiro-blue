@@ -92,9 +92,9 @@ object SettingsCatalog {
             listOf("extension", "puzzle", "yumix", "manage extensions", "installed"), route = "extensions"),
         EXTENSION_MARKET(Group.PROVIDERS, tr(R.string.extension_market, "Extension market"), tr(R.string.market_settings_summary, "Find and install extensions for anime, movies and dramas"),
             listOf("market", "store", "shop", "install", "browse extensions", "storefront"), route = "market"),
-        SOURCES(Group.PROVIDERS, tr(R.string.as_sources, "Sources"), tr(R.string.settings_sources_summary_all, "Aniyomi, Mihon, Stremio, script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari, Sora) and home servers"),
+        SOURCES(Group.PROVIDERS, tr(R.string.ext_providers, "Providers"), tr(R.string.settings_sources_summary_all, "Aniyomi, Mihon, Stremio, script sources (Vega, Nuvio, SkyStream, Zangetsu, Hikari, Sora) and home servers"),
             listOf("extensions", "repo", "repository", "addon", "jellyfin", "plex", "emby", "dlna", "smb", "webdav", "mangayomi",
-                "script repos", "javascript", "cloudstream", "providers"), route = "sources"),
+                "script repos", "javascript", "cloudstream", "providers", "sources", "sora", "vega", "nuvio", "lnreader", "legado"), route = "sources"),
         // R28 item 44: one page for every plugin, add-on, filter list, engine and built-in library.
         ADDONS(Group.PROVIDERS, tr(R.string.am_title, "Add-ons & libraries"), tr(R.string.am_summary, "Update, roll back, delete or clear the data of extensions, add-ons, engines and filter lists"),
             listOf("addons", "add-ons", "plugins", "extensions", "update", "auto update", "rollback", "roll back", "downgrade", "clear data", "cache",

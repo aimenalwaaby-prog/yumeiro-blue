@@ -301,7 +301,7 @@
     <string name="online_subtitles">زیرنویس‌های آنلاین</string>
     <string name="movie_or_episode_name">نام فیلم یا قسمت</string>
     <string name="no_subtitles_found_try_a_shorter">زیرنویسی یافت نشد. عنوان کوتاه‌تر یا زبان دیگری را امتحان کنید.</string>
-    <string name="exact_match">\"تطابق دقیق · \"</string>
+    <string name="exact_match">"تطابق دقیق · "</string>
     <string name="dynamic_range_compressor">فشرده‌ساز محدوده دینامیکی</string>
     <string name="loud_protect_your_hearing">صدای بلند: از شنوایی خود محافظت کنید</string>
     <string name="resumed_at">ادامه از %1$s</string>
@@ -1300,7 +1300,7 @@
     <string name="this_is_a_private_telegram_link">این یک لینک خصوصی Telegram است. Yumeiro فقط کانال‌های عمومی را بدون نیاز به حساب Telegram می‌خواند.</string>
     <string name="couldnt_reach_telegram_check_the_connection">امکان دسترسی به Telegram وجود ندارد. اتصالات خود را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="telegram_shows_this_video_only_in">Telegram shows this video only in its own app, not on its web preview, so Yumeiro can\'t play it.</string>
-    <string name="telegram_shows_no_public_posts_for">\"Telegram shows no public posts for @%1$s. The channel may be private, renamed or have its web preview turned off. \"</string>
+    <string name="telegram_shows_no_public_posts_for">"Telegram shows no public posts for @%1$s. The channel may be private, renamed or have its web preview turned off. "</string>
     <string name="if_you_are_a_member_open">اگر عضو هستید، آن را از حساب کاربری Telegram خود باز کنید.</string>
     <string name="post_of_has_no_video_on">پست %1$s از @%2$s ویدیویی در پیش‌نمایش وب Telegram ندارد.</string>
     <string name="telegrams_web_preview_changed_and_yumeiro">پیش‌نمایش وب Telegram تغییر کرده و Yumeiro نتوانست آن را بخواند. به جای آن، پست را در Telegram باز کنید.</string>
@@ -1314,7 +1314,7 @@
     <string name="the_telegram_engine_cant_run_on">موتور Telegram نمی‌تواند روی این دستگاه اجرا شود.</string>
     <string name="couldnt_download_the_telegram_engine_check">موتور Telegram دانلود نشد. اتصال خود را بررسی کرده و دوباره تلاش کنید.</string>
     <string name="this_opens_a_telegram_bots_mini">این دکمه مینی‌اپلیکیشن ربات Telegram را درست مانند اپلیکیشن Telegram در داخل Yumeiro باز می‌کند.</string>
-    <string name="the_bot_is_run_by_a">\"The bot is run by a third party, not by Yumeiro or DiskWala. Telegram gives it your Telegram name, \"</string>
+    <string name="the_bot_is_run_by_a">"The bot is run by a third party, not by Yumeiro or DiskWala. Telegram gives it your Telegram name, "</string>
     <string name="that_phone_number_isnt_valid_include">آن شماره تلفن معتبر نیست. کد کشور را وارد کنید، مانند +880…</string>
     <string name="type_the_code_telegram_sent_you">کدی را که Telegram برای شما ارسال کرده وارد کنید.</string>
     <string name="type_your_telegram_password_two_step">رمز عبور Telegram خود را وارد کنید (تأیید هویت دو مرحله‌ای).</string>
@@ -1658,7 +1658,7 @@
     <string name="stop_selecting">توقف انتخاب</string>
     <string name="select_extensions">انتخاب افزونه‌ها</string>
     <string name="no_extensions_installed">هیچ افزونه‌ای نصب نشده است</string>
-    <string name="extensions_add_more_online_sources_home">افزونه‌ها منابع آنلاین بیشتری اضافه می‌کنند: ردیف‌های خانه، جستجو، جزئیات و استریم‌ها. منابع داخلی خود Yumeiro در زیر قرار دارند.</string>
+    <string name="extensions_add_more_online_sources_home">افزونه‌ها منابع آنلاین بیشتری اضافه می‌کنند: ردیف‌های خانه، جستجو، جزئیات و استریم‌ها. منابع داخلی خود Yumeiro در بالا قرار دارند.</string>
     <string name="no_extension_matches_2">هیچ افزونه‌ای مطابقت ندارد</string>
     <string name="no_extension_is_in_this_state">هیچ افزونه‌ای در این وضعیت نیست.</string>
     <string name="extension_link">لینک افزونه</string>
@@ -2279,7 +2279,7 @@
     <string name="the_hash_is_kept_encrypted_on">«هش به صورت رمزگذاری‌شده روی این گوشی نگه داشته می‌شود و هرگز آن را ترک نمی‌کند مگر برای Telegram. ذخیره کلیدهای جدید امضا می‌کند»</string>
     <string name="no_video_posts_match_in">هیچ پست ویدیویی مطابق با \"%1$s\" در @%2$s یافت نشد.</string>
     <string name="no_video_posts_in_the_latest">هیچ پست ویدیویی در آخرین پست‌های @%1$s وجود ندارد.</string>
-    <string name="try_older_posts">\" پست‌های قدیمی‌تر را امتحان کنید.\"</string>
+    <string name="try_older_posts">" پست‌های قدیمی‌تر را امتحان کنید."</string>
     <string name="public_posts">\@%1$s · پست‌های عمومی</string>
     <string name="open_my_account">باز کردن حساب من</string>
     <string name="sign_in_to_play">برای پخش وارد شوید</string>
@@ -2308,7 +2308,7 @@
     <string name="yumeiro_forgets_this_login_on_this">Yumeiro این ورود را در این گوشی فراموش می‌کند</string>
     <string name="telegram_sends_the_code_yumeiro_never">Telegram کد را می‌فرستد؛ Yumeiro هرگز رمز عبور شما را نمی‌بیند</string>
     <string name="watch_videos_from_your_chats_groups_2">ویدیوها را از چت‌ها، گروه‌ها و کانال‌های خصوصی که عضو هستید، و ویدیوهای بزرگ کانال‌های عمومی برای کاربران واردشده تماشا کنید.</string>
-    <string name="or_sign_in_to_watch_your">\" یا برای تماشای چت‌های خود وارد شوید.\"</string>
+    <string name="or_sign_in_to_watch_your">" یا برای تماشای چت‌های خود وارد شوید."</string>
     <string name="channels_added">%1$s کانال اضافه شد</string>
     <string name="your_telegram">Telegram شما</string>
     <string name="find_a_chat">جستجوی چت</string>
@@ -2319,8 +2319,8 @@
     <string name="search_playlists_countries_repos">جستجوی لیست‌های پخش، کشورها، مخازن</string>
     <string name="no_playlists_found">لیست پخشی یافت نشد</string>
     <string name="nothing_in_this_section_yet">هنوز چیزی در این بخش وجود ندارد.</string>
-    <string name="playlists_are_collected_from_public_github">\"لیست‌های پخش از مخازن عمومی GitHub جمع‌آوری شده و هر ۳ روز یک‌بار بررسی و تعمیر می‌شوند.\"</string>
-    <string name="responding_is_measured_from_githubs_servers">\"«پاسخ‌دهی» از سرورهای GitHub اندازه‌گیری می‌شود، بنابراین لیست‌های محدود به منطقه (مانند BDIX) ممکن است فقط در کشور خودشان کار کنند.\"</string>
+    <string name="playlists_are_collected_from_public_github">"لیست‌های پخش از مخازن عمومی GitHub جمع‌آوری شده و هر ۳ روز یک‌بار بررسی و تعمیر می‌شوند."</string>
+    <string name="responding_is_measured_from_githubs_servers">"«پاسخ‌دهی» از سرورهای GitHub اندازه‌گیری می‌شود، بنابراین لیست‌های محدود به منطقه (مانند BDIX) ممکن است فقط در کشور خودشان کار کنند."</string>
     <string name="yumeiro_does_not_host_or_bypass">Yumeiro هیچ جریانی (Stream) را میزبانی نمی‌کند و از محافظت‌های آن عبور نمی‌کند.</string>
     <string name="start_playback_on_the_page_detected">\n\nپخش را در صفحه شروع کنید؛ جریان‌های شناسایی‌شده در زیر ظاهر می‌شوند. برای مخفی کردن ضربه بزنید.</string>
     <string name="no_stream_detected_yet_start_the">هنوز جریانی شناسایی نشده — ویدیو را در صفحه شروع کنید.</string>
@@ -3175,13 +3175,13 @@
     <string name="chrome_android">Chrome (Android)</string>
     <string name="chrome_desktop">Chrome (Desktop)</string>
     <string name="safari_iphone">Safari (iPhone)</string>
-    <string name="this_is_a_short_link_open">\"این یک لینک کوتاه است. آن را در مرورگر صفحه باز کنید: Yumeiro از طریق \"</string>
+    <string name="this_is_a_short_link_open">"این یک لینک کوتاه است. آن را در مرورگر صفحه باز کنید: Yumeiro از طریق "</string>
     <string name="this_is_a_short_link">این یک لینک کوتاه است</string>
     <string name="the_site_asks_for_a_check">سایت درخواست بررسی دارد</string>
     <string name="open_the_links_page_to_finish">صفحه لینک را برای تکمیل باز کنید</string>
-    <string name="terabox_only_gives_the_full_video">\"TeraBox ویدیوی کامل را فقط به حساب‌های وارد شده می‌دهد؛ بدون آن، یک پیش‌نمایش ۳۰ ثانیه‌ای پخش می‌کند، \"</string>
-    <string name="youre_signed_in_to_terabox_but">\"شما به TeraBox وارد شده‌اید، اما همچنان فقط پیش‌نمایش ۳۰ ثانیه‌ای از این فایل ارائه می‌دهد، \"</string>
-    <string name="terabox_wants_you_to_confirm_youre">\"TeraBox می‌خواهد قبل از لیست کردن این فایل، تأیید کنید که انسان هستید. \"</string>
+    <string name="terabox_only_gives_the_full_video">"TeraBox ویدیوی کامل را فقط به حساب‌های وارد شده می‌دهد؛ بدون آن، یک پیش‌نمایش ۳۰ ثانیه‌ای پخش می‌کند، "</string>
+    <string name="youre_signed_in_to_terabox_but">"شما به TeraBox وارد شده‌اید، اما همچنان فقط پیش‌نمایش ۳۰ ثانیه‌ای از این فایل ارائه می‌دهد، "</string>
+    <string name="terabox_wants_you_to_confirm_youre">"TeraBox می‌خواهد قبل از لیست کردن این فایل، تأیید کنید که انسان هستید. "</string>
     <string name="do_teraboxs_check_on_this_page">بررسی TeraBox را در این صفحه انجام دهید، سپس به عقب برگردید و لینک را دوباره پخش کنید.</string>
     <string name="not_a_terabox_share_link">لینک اشتراک‌گذاری TeraBox نیست</string>
     <string name="terabox_page_didnt_load">صفحه TeraBox بارگذاری نشد</string>
@@ -3200,11 +3200,11 @@
     <string name="audio_file_stream">فایل صوتی / استریم</string>
     <string name="web_page">صفحه وب</string>
     <string name="aac_adts">AAC (ADTS)</string>
-    <string name="this_site_checks_visitors_before_it">\"این سایت قبل از نمایش صفحه، بازدیدکنندگان را بررسی می‌کند. آن را در مرورگر صفحه باز کنید: \"</string>
+    <string name="this_site_checks_visitors_before_it">"این سایت قبل از نمایش صفحه، بازدیدکنندگان را بررسی می‌کند. آن را در مرورگر صفحه باز کنید: "</string>
     <string name="torrent_cant_play">تورنت قابل پخش نیست</string>
     <string name="the_torrent_didnt_start">تورنت شروع نشد.</string>
-    <string name="torrents_play_in_yumeiro_once_you">\"تورنت‌ها در Yumeiro پخش می‌شوند، به محض اینکه موتور تورنت داخلی را در \"</string>
-    <string name="settings_video_quality_playback_torrent_streamin">\"تنظیمات › کیفیت ویدیو و پخش › استریم تورنت روشن کنید (ابتدا توضیح می‌دهد که اشتراک‌گذاری تورنت به چه معناست). همچنین می‌توانید آدرس TorrServer را در آنجا اضافه کنید، \"</string>
+    <string name="torrents_play_in_yumeiro_once_you">"تورنت‌ها در Yumeiro پخش می‌شوند، به محض اینکه موتور تورنت داخلی را در "</string>
+    <string name="settings_video_quality_playback_torrent_streamin">"تنظیمات › کیفیت ویدیو و پخش › استریم تورنت روشن کنید (ابتدا توضیح می‌دهد که اشتراک‌گذاری تورنت به چه معناست). همچنین می‌توانید آدرس TorrServer را در آنجا اضافه کنید، "</string>
     <string name="telegram_post_cant_play">پست Telegram قابل پخش نیست</string>
     <string name="sign_in_to_telegram_to_play">برای پخش این مورد به Telegram وارد شوید</string>
     <string name="diskwala_link_cant_play">لینک DiskWala قابل پخش نیست</string>
@@ -4822,4 +4822,11 @@
     <string name="ext_shelf_empty">هنوز افزونه %1$s ندارید</string>
     <string name="ext_shelf_empty_hint">یک مخزن از ارائه‌دهنده‌ای که به آن اعتماد دارید اضافه کنید و سپس هرچه می‌خواهید نصب کنید.</string>
     <string name="ext_all_repos_hint">هر مخزنی که اضافه کرده‌اید، برای هر ارائه‌دهنده</string>
+    <string name="prov_video">ویدیو</string>
+    <string name="prov_sora_about">ماژول‌های Sora</string>
+    <string name="prov_nuvio_about">ارائه‌دهندگان Nuvio</string>
+    <string name="prov_legacy">مخزن‌های اسکریپت قدیمی</string>
+    <string name="prov_legacy_about">مخزن‌های SkyStream، Zangetsu و Hikari</string>
+    <string name="prov_home_server">سرور خانگی</string>
+    <string name="prov_novel_about">افزونه‌های رمان</string>
 </resources>

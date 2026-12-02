@@ -84,7 +84,7 @@
     <string name="view">Перегляд</string>
     <string name="yumix_mix">Yumix mix</string>
     <string name="change_extension">Змінити розширення</string>
-    <string name="if_you_like">\"Якщо вам подобається \"</string>
+    <string name="if_you_like">"Якщо вам подобається "</string>
     <string name="nothing_similar_listed_yet_pick_another">Схожого контенту поки немає. Оберіть іншу назву.</string>
     <string name="yumeiro_cloud_didnt_answer">Yumeiro Cloud не відповів.</string>
     <string name="nothing_listed_here_yet">Тут поки що нічого немає.</string>
@@ -301,7 +301,7 @@
     <string name="online_subtitles">Онлайн-субтитри</string>
     <string name="movie_or_episode_name">Назва фільму або епізоду</string>
     <string name="no_subtitles_found_try_a_shorter">Субтитри не знайдено. Спробуйте коротшу назву або іншу мову.</string>
-    <string name="exact_match">\"Точний збіг · \"</string>
+    <string name="exact_match">"Точний збіг · "</string>
     <string name="dynamic_range_compressor">Компресор динамічного діапазону</string>
     <string name="loud_protect_your_hearing">Гучно: бережіть свій слух</string>
     <string name="resumed_at">Відновлено на %1$s</string>
@@ -1658,7 +1658,7 @@
     <string name="stop_selecting">Скасувати вибір</string>
     <string name="select_extensions">Вибрати розширення</string>
     <string name="no_extensions_installed">Розширення не встановлені</string>
-    <string name="extensions_add_more_online_sources_home">Розширення додають більше онлайн-джерел: рядки на головній, пошук, деталі та потоки. Вбудовані джерела Yumeiro знаходяться нижче.</string>
+    <string name="extensions_add_more_online_sources_home">Розширення додають більше онлайн-джерел: рядки на головній, пошук, деталі та потоки. Вбудовані джерела Yumeiro знаходяться вище.</string>
     <string name="no_extension_matches_2">Немає відповідних розширень</string>
     <string name="no_extension_is_in_this_state">Немає розширень у цьому стані.</string>
     <string name="extension_link">Посилання на розширення</string>
@@ -1730,7 +1730,7 @@
     <string name="install_or_turn_on_an_extension">Спочатку встановіть або увімкніть розширення.</string>
     <string name="couldnt_search">%1$s не вдалося виконати пошук</string>
     <string name="no_results_for">Немає результатів для «%1$s»</string>
-    <string name="couldnt_search_2">\"Не вдалося виконати пошук: \"</string>
+    <string name="couldnt_search_2">"Не вдалося виконати пошук: "</string>
     <string name="nothing_came_back_from_this_extension">Це розширення нічого не повернуло</string>
     <string name="no_extensions_yet">Ще немає розширень</string>
     <string name="all_extensions_off">Усі розширення вимкнено</string>
@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">Помилка перекладу. Перевірте мовний пакет у налаштуваннях перекладу манґи.</string>
     <string name="titles_on_home">%1$s назв на головній</string>
     <string name="search_returned_nothing">Пошук нічого не дав</string>
-    <string name="yumeiro_source_status">\"Статус джерела Yumeiro — \"</string>
+    <string name="yumeiro_source_status">"Статус джерела Yumeiro — "</string>
     <string name="source_type_status_time_details">| Джерело | Тип | Статус | Час | Деталі |</string>
     <string name="source_status">Статус джерела</string>
     <string name="no_sources_installed_yet">Ще немає встановлених джерел</string>
@@ -2279,7 +2279,7 @@
     <string name="the_hash_is_kept_encrypted_on">Hash зберігається зашифрованим на цьому телефоні і ніколи не залишає його, крім як для Telegram. Збереження нових ключів підписує</string>
     <string name="no_video_posts_match_in">Немає відео за запитом \"%1$s\" у @%2$s.</string>
     <string name="no_video_posts_in_the_latest">Немає нових відео у @%1$s.</string>
-    <string name="try_older_posts">\" Спробуйте старіші дописи.\"</string>
+    <string name="try_older_posts">" Спробуйте старіші дописи."</string>
     <string name="public_posts">\@%1$s · публічні дописи</string>
     <string name="open_my_account">Відкрити мій акаунт</string>
     <string name="sign_in_to_play">Увійдіть, щоб відтворити</string>
@@ -2308,7 +2308,7 @@
     <string name="yumeiro_forgets_this_login_on_this">Yumeiro забуде цей вхід на цьому пристрої</string>
     <string name="telegram_sends_the_code_yumeiro_never">Telegram надсилає код; Yumeiro ніколи не бачить ваш пароль</string>
     <string name="watch_videos_from_your_chats_groups_2">Дивіться відео з ваших чатів, груп, приватних каналів, на які ви підписані, а також великі відео з публічних каналів для авторизованих користувачів.</string>
-    <string name="or_sign_in_to_watch_your">\" Або увійдіть, щоб переглядати власні чати.\"</string>
+    <string name="or_sign_in_to_watch_your">" Або увійдіть, щоб переглядати власні чати."</string>
     <string name="channels_added">Додано каналів: %1$s</string>
     <string name="your_telegram">Ваш Telegram</string>
     <string name="find_a_chat">Знайти чат</string>
@@ -2319,8 +2319,8 @@
     <string name="search_playlists_countries_repos">Пошук плейлистів, країн, репозиторіїв</string>
     <string name="no_playlists_found">Плейлисти не знайдено</string>
     <string name="nothing_in_this_section_yet">У цьому розділі поки нічого немає.</string>
-    <string name="playlists_are_collected_from_public_github">\"Плейлисти збираються з публічних репозиторіїв GitHub, перевіряються та виправляються кожні 3 дні. \"</string>
-    <string name="responding_is_measured_from_githubs_servers">\"«Відгук» вимірюється з серверів GitHub, тому списки з регіональними обмеженнями (наприклад, BDIX) можуть працювати лише у своїй країні. \"</string>
+    <string name="playlists_are_collected_from_public_github">"Плейлисти збираються з публічних репозиторіїв GitHub, перевіряються та виправляються кожні 3 дні. "</string>
+    <string name="responding_is_measured_from_githubs_servers">"«Відгук» вимірюється з серверів GitHub, тому списки з регіональними обмеженнями (наприклад, BDIX) можуть працювати лише у своїй країні. "</string>
     <string name="yumeiro_does_not_host_or_bypass">Yumeiro не розміщує контент і не обходить захист потоків.</string>
     <string name="start_playback_on_the_page_detected">\n\nПочніть відтворення на сторінці; знайдені потоки з\'являться нижче. Торкніться, щоб приховати.</string>
     <string name="no_stream_detected_yet_start_the">Потоків ще не знайдено — запустіть відео на сторінці.</string>
@@ -2769,7 +2769,7 @@
     <string name="backups_on_this_phone">Резервні копії на цьому телефоні</string>
     <string name="tap_one_to_see_whats_inside">Натисніть на копію, щоб переглянути вміст і відновити її</string>
     <string name="automatic_backups">Автоматичне резервне копіювання</string>
-    <string name="last_one">\"Останнє: \"</string>
+    <string name="last_one">"Останнє: "</string>
     <string name="back_up_automatically">Резервне копіювання автоматично</string>
     <string name="only_when_something_changed_while_the">Лише за наявності змін, коли телефон не використовується</string>
     <string name="saved_pages_and_cache">Збережені сторінки та кеш</string>
@@ -2782,7 +2782,7 @@
     <string name="cookies_cleared">Файли cookie очищено</string>
     <string name="erase_everything_2">Стерти все</string>
     <string name="like_a_fresh_install_backups_in">Як після свіжого встановлення. Резервні копії в Завантаження › Yumeiro залишаться</string>
-    <string name="never_in_a_backup_downloaded_videos">\"Ніколи не входять до резервної копії: завантажені відео, вхід в облікові записи (вони прив\'язані до цього телефону) та блокування програми. \"</string>
+    <string name="never_in_a_backup_downloaded_videos">"Ніколи не входять до резервної копії: завантажені відео, вхід в облікові записи (вони прив\'язані до цього телефону) та блокування програми. "</string>
     <string name="extensions_are_saved_as_a_list">Розширення зберігаються списком і завантажуються знову з власних репозиторіїв після відновлення.</string>
     <string name="saving_a_backup_first">Спочатку збереження резервної копії</string>
     <string name="download_them_again_recommended">Завантажити їх знову (рекомендовано)</string>
@@ -2940,7 +2940,7 @@
     <string name="free_and_optional_uses_the_open">Безкоштовно та необов\'язково. Використовує додаток з відкритим кодом ntfy замість сервісів Google. Найкраще, якщо сповіщення приходять із запізненням.</string>
     <string name="reliable_alerts_are_off">Надійні сповіщення вимкнено</string>
     <string name="connected_via">Підключено через %1$s</string>
-    <string name="last_wake_up">\". Останнє пробудження: \"</string>
+    <string name="last_wake_up">". Останнє пробудження: "</string>
     <string name="send_test">Надіслати тест</string>
     <string name="sends_one_wake_up_through_the">Надсилає одне «пробудження» через push-сервер. Час останнього пробудження оновлюється протягом кількох секунд.</string>
     <string name="downloads_library">Завантаження та бібліотека</string>
@@ -4822,4 +4822,11 @@
     <string name="ext_shelf_empty">Поки немає розширень: %1$s</string>
     <string name="ext_shelf_empty_hint">Додайте репозиторій джерела, якому довіряєте, і встановіть потрібне.</string>
     <string name="ext_all_repos_hint">Усі додані репозиторії для кожного джерела</string>
+    <string name="prov_video">Відео</string>
+    <string name="prov_sora_about">Модулі Sora</string>
+    <string name="prov_nuvio_about">Джерела Nuvio</string>
+    <string name="prov_legacy">Старі репозиторії скриптів</string>
+    <string name="prov_legacy_about">Репозиторії SkyStream, Zangetsu і Hikari</string>
+    <string name="prov_home_server">Домашній сервер</string>
+    <string name="prov_novel_about">Плагіни романів</string>
 </resources>

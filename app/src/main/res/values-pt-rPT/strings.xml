@@ -34,7 +34,7 @@
     <string name="yumix_opens_with_these_pick_at">O Yumix abre com estas. Escolha pelo menos uma; poderá escolher qualquer extensão desta lista mais tarde.</string>
     <string name="showing">A mostrar: %1$s</string>
     <string name="view">Ver</string>
-    <string name="if_you_like">\"Se gosta de \"</string>
+    <string name="if_you_like">"Se gosta de "</string>
     <string name="nothing_similar_listed_yet_pick_another">Nada semelhante listado ainda. Escolha outro título.</string>
     <string name="data_tmdb_this_product_uses_the">Dados: TMDB. Este produto utiliza a API do TMDB mas não é endossado ou certificado pelo TMDB.</string>
     <string name="sites_that_asked_to_confirm_youre">Sites que pediram para confirmar que é uma pessoa. Cada um pede uma vez; o Yumeiro reutiliza a autorização.</string>
@@ -111,7 +111,7 @@
     <string name="in_android_settings_apps_ntfy_battery">Nas definições do Android → Apps → ntfy → Bateria, escolha Sem restrições. Faça o mesmo para o Yumeiro se o seu telemóvel estiver no dontkillmyapp.com.</string>
     <string name="wake_up_messages_carry_no_personal">As mensagens de sinal não carregam dados pessoais e o Yumeiro ignora o texto delas. A sua lista e histórico nunca saem do telemóvel.</string>
     <string name="save_loaded_pages_on_the_phone">Guardar páginas carregadas no telemóvel</string>
-    <string name="never_in_a_backup_downloaded_videos">\"Nunca incluídos no backup: vídeos descarregados, logins de contas (são restritos a este telemóvel) e o bloqueio do app.\"</string>
+    <string name="never_in_a_backup_downloaded_videos">"Nunca incluídos no backup: vídeos descarregados, logins de contas (são restritos a este telemóvel) e o bloqueio do app."</string>
     <string name="the_server_refused_the_stream_the">O servidor recusou a transmissão. O token do link pode ter expirado, o host pode exigir os seus próprios cabeçalhos Referer, Origin, User-Agent ou Cookie, ou a transmissão é limitada a alguns países. Obtenha um link novo ou adicione os cabeçalhos em Transmissão → Cabeçalhos e DRM. O Yumeiro não contorna bloqueios geográficos ou controlos de acesso.</string>
     <string name="the_stream_is_offline_or_its">A transmissão está offline ou o link expirou. Obtenha um link novo ou atualize a lista de reprodução.</string>
     <string name="the_server_keeps_rate_limiting_this">O servidor está a limitar os pedidos desta transmissão. Tente novamente daqui a alguns minutos.</string>
@@ -133,12 +133,12 @@
     <string name="app_lock_was_turned_off_because">O bloqueio da aplicação foi desativado porque este telemóvel não tem bloqueio de ecrã. Defina um e ative-o novamente nas Definições.</string>
     <string name="use_your_fingerprint_face_or_screen">Use a sua impressão digital, rosto ou bloqueio de ecrã</string>
     <string name="needs_google_play_services">Requer os Serviços do Google Play</string>
-    <string name="settings_is_now_grouped_by_subject">\"As definições estão agora agrupadas por assunto: Você, Vídeo, Música, Transferências e biblioteca, Fontes e contas, Sistema. \"</string>
-    <string name="private_downloads_the_lock_at_the">\"Transferências privadas: o cadeado na parte superior de Transferências, ou Definições → Transferências. \"</string>
-    <string name="telegram_channels_no_login_settings_telegram">\"Canais do Telegram (sem início de sessão): Definições → Telegram e escreva @canal ou um link t.me. Os links do TeraBox e DiskWala também funcionam lá. \"</string>
-    <string name="script_repos_vega_nuvio_skystream_the">\"Repositórios de scripts (Vega, Nuvio, SkyStream): o separador Repositórios de scripts em Fontes. \"</string>
-    <string name="video_quality_anime4k_and_torrents_settings">\"Qualidade de vídeo, Anime4K e torrents: Definições → Qualidade de vídeo e reprodução. Legendas e ignorar introdução: Definições → Legendas e introduções. \"</string>
-    <string name="hi_res_audio_equalizer_and_lyrics">\"Áudio Hi-Res, equalizador e letras: Definições → Música e som. Fallback de DNS e proxy: Definições → Rede. \"</string>
+    <string name="settings_is_now_grouped_by_subject">"As definições estão agora agrupadas por assunto: Você, Vídeo, Música, Transferências e biblioteca, Fontes e contas, Sistema. "</string>
+    <string name="private_downloads_the_lock_at_the">"Transferências privadas: o cadeado na parte superior de Transferências, ou Definições → Transferências. "</string>
+    <string name="telegram_channels_no_login_settings_telegram">"Canais do Telegram (sem início de sessão): Definições → Telegram e escreva @canal ou um link t.me. Os links do TeraBox e DiskWala também funcionam lá. "</string>
+    <string name="script_repos_vega_nuvio_skystream_the">"Repositórios de scripts (Vega, Nuvio, SkyStream): o separador Repositórios de scripts em Fontes. "</string>
+    <string name="video_quality_anime4k_and_torrents_settings">"Qualidade de vídeo, Anime4K e torrents: Definições → Qualidade de vídeo e reprodução. Legendas e ignorar introdução: Definições → Legendas e introduções. "</string>
+    <string name="hi_res_audio_equalizer_and_lyrics">"Áudio Hi-Res, equalizador e letras: Definições → Música e som. Fallback de DNS e proxy: Definições → Rede. "</string>
     <string name="new_extensions_in_the_market_and">Novas extensões na loja e novas listas de reprodução de transmissão</string>
     <string name="theyre_turned_off_in_android_settings">Estão desativadas nas definições do Android. Toque em Ativar para voltar a ligá-las.</string>
     <string name="settings_notifications_show_notifications_keeps">Definições → Notificações → Mostrar notificações mantém tudo apenas na caixa de entrada.</string>

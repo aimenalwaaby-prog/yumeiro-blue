@@ -1658,7 +1658,7 @@
     <string name="stop_selecting">إيقاف التحديد</string>
     <string name="select_extensions">تحديد إضافات</string>
     <string name="no_extensions_installed">لا توجد إضافات مثبّتة</string>
-    <string name="extensions_add_more_online_sources_home">تضيف الإضافات مصادر أخرى عبر الإنترنت: صفوف الرئيسية والبحث والتفاصيل والبثوث. مصادر Yumeiro المدمجة أدناه.</string>
+    <string name="extensions_add_more_online_sources_home">تضيف الإضافات مصادر أخرى عبر الإنترنت: صفوف الرئيسية والبحث والتفاصيل والبثوث. مصادر Yumeiro المدمجة في الأعلى.</string>
     <string name="no_extension_matches_2">لا توجد إضافة تطابق</string>
     <string name="no_extension_is_in_this_state">لا توجد إضافة في هذه الحالة.</string>
     <string name="extension_link">رابط الإضافة</string>
@@ -4822,4 +4822,11 @@
     <string name="ext_shelf_empty">لا توجد إضافات %1$s بعد</string>
     <string name="ext_shelf_empty_hint">أضف مستودعًا من مزوّد تثق به، ثم ثبّت ما تريد.</string>
     <string name="ext_all_repos_hint">كل مستودع أضفته، لكل مزوّد</string>
+    <string name="prov_video">فيديو</string>
+    <string name="prov_sora_about">وحدات Sora</string>
+    <string name="prov_nuvio_about">مزوّدو Nuvio</string>
+    <string name="prov_legacy">مستودعات السكربتات القديمة</string>
+    <string name="prov_legacy_about">مستودعات SkyStream وZangetsu وHikari</string>
+    <string name="prov_home_server">خادم منزلي</string>
+    <string name="prov_novel_about">إضافات الروايات</string>
 </resources>

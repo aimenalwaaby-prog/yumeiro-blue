@@ -1658,7 +1658,7 @@
     <string name="stop_selecting">বাছাই বন্ধ করুন</string>
     <string name="select_extensions">এক্সটেনশন বাছুন</string>
     <string name="no_extensions_installed">কোনো এক্সটেনশন ইনস্টল নেই</string>
-    <string name="extensions_add_more_online_sources_home">এক্সটেনশন আরও অনলাইন সোর্স যোগ করে: হোমের সারি, সার্চ, বিস্তারিত ও স্ট্রিম। Yumeiro-র নিজস্ব বিল্ট-ইন সোর্সগুলো নিচে আছে।</string>
+    <string name="extensions_add_more_online_sources_home">এক্সটেনশন আরও অনলাইন সোর্স যোগ করে: হোমের সারি, সার্চ, বিস্তারিত ও স্ট্রিম। Yumeiro-র নিজস্ব বিল্ট-ইন সোর্সগুলো উপরে আছে।</string>
     <string name="no_extension_matches_2">কোনো এক্সটেনশন মেলেনি</string>
     <string name="no_extension_is_in_this_state">এই অবস্থায় কোনো এক্সটেনশন নেই।</string>
     <string name="extension_link">এক্সটেনশন লিংক</string>
@@ -4822,4 +4822,11 @@
     <string name="ext_shelf_empty">এখনও কোনো %1$s এক্সটেনশন নেই</string>
     <string name="ext_shelf_empty_hint">বিশ্বস্ত প্রোভাইডারের একটি রিপোজিটরি যোগ করুন, তারপর যা চান ইনস্টল করুন।</string>
     <string name="ext_all_repos_hint">প্রতিটি প্রোভাইডারের জন্য আপনার যোগ করা সব রিপোজিটরি</string>
+    <string name="prov_video">ভিডিও</string>
+    <string name="prov_sora_about">Sora মডিউল</string>
+    <string name="prov_nuvio_about">Nuvio প্রোভাইডার</string>
+    <string name="prov_legacy">পুরোনো স্ক্রিপ্ট রিপো</string>
+    <string name="prov_legacy_about">SkyStream, Zangetsu ও Hikari রিপোজিটরি</string>
+    <string name="prov_home_server">হোম সার্ভার</string>
+    <string name="prov_novel_about">উপন্যাস প্লাগইন</string>
 </resources>

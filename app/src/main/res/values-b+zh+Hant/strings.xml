@@ -301,7 +301,7 @@
     <string name="online_subtitles">線上字幕</string>
     <string name="movie_or_episode_name">電影或單集名稱</string>
     <string name="no_subtitles_found_try_a_shorter">找不到字幕。請嘗試縮短標題或更換語言。</string>
-    <string name="exact_match">\"完全符合 · \"</string>
+    <string name="exact_match">"完全符合 · "</string>
     <string name="dynamic_range_compressor">動態範圍壓縮器</string>
     <string name="loud_protect_your_hearing">音量過大：請保護您的聽力</string>
     <string name="resumed_at">已從 %1$s 繼續播放</string>
@@ -1658,7 +1658,7 @@
     <string name="stop_selecting">停止選取</string>
     <string name="select_extensions">選取擴充功能</string>
     <string name="no_extensions_installed">未安裝擴充功能</string>
-    <string name="extensions_add_more_online_sources_home">擴充功能可增加更多線上來源：首頁橫列、搜尋、詳情與串流。Yumeiro 內建來源如下。</string>
+    <string name="extensions_add_more_online_sources_home">擴充功能可增加更多線上來源：首頁橫列、搜尋、詳情與串流。Yumeiro 內建來源在上方。</string>
     <string name="no_extension_matches_2">找不到符合的擴充功能</string>
     <string name="no_extension_is_in_this_state">沒有處於此狀態的擴充功能。</string>
     <string name="extension_link">擴充功能連結</string>
@@ -2769,7 +2769,7 @@
     <string name="backups_on_this_phone">此手機上的備份</string>
     <string name="tap_one_to_see_whats_inside">點擊其中一個以查看內容並進行還原</string>
     <string name="automatic_backups">自動備份</string>
-    <string name="last_one">\"上次備份：\"</string>
+    <string name="last_one">"上次備份："</string>
     <string name="back_up_automatically">自動備份</string>
     <string name="only_when_something_changed_while_the">僅在內容變更且手機閒置時</string>
     <string name="saved_pages_and_cache">已儲存的頁面與快取</string>
@@ -2782,7 +2782,7 @@
     <string name="cookies_cleared">已清除 Cookie</string>
     <string name="erase_everything_2">清除所有內容</string>
     <string name="like_a_fresh_install_backups_in">如同全新安裝。「下載內容 › Yumeiro」中的備份將會保留</string>
-    <string name="never_in_a_backup_downloaded_videos">\"備份絕不包含：已下載的影片、帳號登入資訊（與本機綁定）以及應用程式鎖定。\"</string>
+    <string name="never_in_a_backup_downloaded_videos">"備份絕不包含：已下載的影片、帳號登入資訊（與本機綁定）以及應用程式鎖定。"</string>
     <string name="extensions_are_saved_as_a_list">擴充功能會以清單形式儲存，還原後將從各自的軟體源重新下載。</string>
     <string name="saving_a_backup_first">正在先行建立備份</string>
     <string name="download_them_again_recommended">重新下載（建議）</string>
@@ -2912,7 +2912,7 @@
     <string name="remove_them_from_yumeiro_copies_in">從 Yumeiro 中移除；下載內容中的複本將會保留</string>
     <string name="delete_this_crash_report">要刪除此當機報告嗎？</string>
     <string name="delete_all_crash_reports">要刪除全部 %1$s 個當機報告嗎？</string>
-    <string name="send_yumeiros_traffic_through_your_own">\"透過您自己的代理伺服器傳送 Yumeiro 的流量：串流、擴充功能、圖片、下載、字幕、更新與網頁。\"</string>
+    <string name="send_yumeiros_traffic_through_your_own">"透過您自己的代理伺服器傳送 Yumeiro 的流量：串流、擴充功能、圖片、下載、字幕、更新與網頁。"</string>
     <string name="use_it_when_your_network_blocks">當您的網路封鎖某個網站的位址時請使用此功能（DNS 無法解決該問題）。本機裝置（投放、家裡的伺服器）保持直接連線。</string>
     <string name="not_in_use">未使用。</string>
     <string name="web_pages_use_the_proxy_too">網頁也會使用代理伺服器。</string>
@@ -2920,7 +2920,7 @@
     <string name="web_pages_couldnt_be_set_to">無法將網頁設定為使用代理伺服器；將會直接連線。</string>
     <string name="setting_up_web_pages">正在設定網頁…</string>
     <string name="proxy_turned_off">代理伺服器已關閉。</string>
-    <string name="not_covered_torrent_peers_and_dns">\"未涵蓋範圍：Torrent 節點與 DNS-over-TLS / 一般 DNS 查詢（開啟代理伺服器後，網站查詢將透過代理伺服器進行）。\"</string>
+    <string name="not_covered_torrent_peers_and_dns">"未涵蓋範圍：Torrent 節點與 DNS-over-TLS / 一般 DNS 查詢（開啟代理伺服器後，網站查詢將透過代理伺服器進行）。"</string>
     <string name="your_proxy_sees_which_sites_you">您的代理伺服器會看到您開啟了哪些網站；請使用您信任的代理伺服器。</string>
     <string name="opensubtitles_api_key">OpenSubtitles API 金鑰</string>
     <string name="subdl_api_key">SubDL API 金鑰</string>
@@ -2940,7 +2940,7 @@
     <string name="free_and_optional_uses_the_open">免費且為選填。使用開源的 ntfy 應用程式來取代 Google 服務。若通知送達時間較慢，建議使用此功能</string>
     <string name="reliable_alerts_are_off">可靠的推播通知已關閉</string>
     <string name="connected_via">已透過 %1$s 連線</string>
-    <string name="last_wake_up">\"。上次喚醒：\"</string>
+    <string name="last_wake_up">"。上次喚醒："</string>
     <string name="send_test">傳送測試</string>
     <string name="sends_one_wake_up_through_the">透過推播伺服器傳送一次喚醒訊號。上次喚醒時間將會在幾秒內更新</string>
     <string name="downloads_library">下載與媒體庫</string>
@@ -2982,11 +2982,11 @@
     <string name="tv_layout_puts_a_rail_on">電視版面配置會在左側放置導覽列，專為遙控器設計。電視會自動採用此設定</string>
     <string name="home_music_videos_and_library">首頁、音樂、影片與媒體庫</string>
     <string name="mobile_data">行動數據</string>
-    <string name="your_own_files_and_home_servers">\"您的自有檔案與家用伺服器將完全照原樣播放：無損音質維持無損，且支援的裝置會將 Atmos 傳送至手機解碼器。\"</string>
+    <string name="your_own_files_and_home_servers">"您的自有檔案與家用伺服器將完全照原樣播放：無損音質維持無損，且支援的裝置會將 Atmos 傳送至手機解碼器。"</string>
     <string name="youtube_music_streams_reach_about_256">YouTube Music 串流最高約 256 kbps AAC 或 160 kbps Opus，因此該平台的最高畫質/音質即為最佳表現。</string>
     <string name="magnet_and_torrent_links_play_in">可在 Yumeiro 中直接播放磁力連結與 .torrent 檔案。下方的 TorrServer 僅作為備用。</string>
     <string name="play_magnet_and_torrent_links_in">在 Yumeiro 中播放磁力與 .torrent 連結，無需 TorrServer。</string>
-    <string name="magnet_and_torrent_links_stream_through">\"磁力與 .torrent 連結會透過您在手機或網路上執行的 TorrServer 進行串流（預設連接埠 8090）。\"</string>
+    <string name="magnet_and_torrent_links_stream_through">"磁力與 .torrent 連結會透過您在手機或網路上執行的 TorrServer 進行串流（預設連接埠 8090）。"</string>
     <string name="leave_empty_to_open_torrent_links">保持空白以在其他應用程式中開啟 torrent 連結。</string>
     <string name="torrent_links_open_in_another_app">在其他應用程式中開啟 torrent 連結</string>
     <string name="torrserver_saved">TorrServer 已儲存</string>
@@ -3175,13 +3175,13 @@
     <string name="chrome_android">Chrome (Android)</string>
     <string name="chrome_desktop">Chrome (電腦版)</string>
     <string name="safari_iphone">Safari (iPhone)</string>
-    <string name="this_is_a_short_link_open">\"這是短連結。請在網頁瀏覽器中開啟它：Yumeiro 會透過其\"</string>
+    <string name="this_is_a_short_link_open">"這是短連結。請在網頁瀏覽器中開啟它：Yumeiro 會透過其"</string>
     <string name="this_is_a_short_link">這是短連結</string>
     <string name="the_site_asks_for_a_check">網站要求進行驗證</string>
     <string name="open_the_links_page_to_finish">開啟連結頁面以完成</string>
-    <string name="terabox_only_gives_the_full_video">\"TeraBox 僅提供完整影片給已登入的帳號；未登入時僅播放 30 秒預覽，\"</string>
-    <string name="youre_signed_in_to_terabox_but">\"您已登入 TeraBox，但它對此檔案仍只提供 30 秒預覽，\"</string>
-    <string name="terabox_wants_you_to_confirm_youre">\"TeraBox 要求您在列出此檔案前確認您是真人。\"</string>
+    <string name="terabox_only_gives_the_full_video">"TeraBox 僅提供完整影片給已登入的帳號；未登入時僅播放 30 秒預覽，"</string>
+    <string name="youre_signed_in_to_terabox_but">"您已登入 TeraBox，但它對此檔案仍只提供 30 秒預覽，"</string>
+    <string name="terabox_wants_you_to_confirm_youre">"TeraBox 要求您在列出此檔案前確認您是真人。"</string>
     <string name="do_teraboxs_check_on_this_page">在此頁面上完成 TeraBox 的驗證，然後返回並再次播放連結。</string>
     <string name="not_a_terabox_share_link">不是 TeraBox 分享連結</string>
     <string name="terabox_page_didnt_load">TeraBox 頁面無法載入</string>
@@ -3200,11 +3200,11 @@
     <string name="audio_file_stream">音訊檔案 / 串流</string>
     <string name="web_page">網頁</string>
     <string name="aac_adts">AAC (ADTS)</string>
-    <string name="this_site_checks_visitors_before_it">\"此網站會在顯示頁面之前檢查訪客。請在網頁瀏覽器中開啟：\"</string>
+    <string name="this_site_checks_visitors_before_it">"此網站會在顯示頁面之前檢查訪客。請在網頁瀏覽器中開啟："</string>
     <string name="torrent_cant_play">無法播放 Torrent</string>
     <string name="the_torrent_didnt_start">Torrent 未能啟動。</string>
-    <string name="torrents_play_in_yumeiro_once_you">\"只要您在以下位置開啟內建 Torrent 引擎，Torrent 就能在 Yumeiro 中播放：\"</string>
-    <string name="settings_video_quality_playback_torrent_streamin">\"「設定」›「畫質與播放」›「Torrent 串流」（其中會先解釋分享 Torrent 的含義）。您也可以在那裡新增 TorrServer 位址，\"</string>
+    <string name="torrents_play_in_yumeiro_once_you">"只要您在以下位置開啟內建 Torrent 引擎，Torrent 就能在 Yumeiro 中播放："</string>
+    <string name="settings_video_quality_playback_torrent_streamin">"「設定」›「畫質與播放」›「Torrent 串流」（其中會先解釋分享 Torrent 的含義）。您也可以在那裡新增 TorrServer 位址，"</string>
     <string name="telegram_post_cant_play">無法播放 Telegram 貼文</string>
     <string name="sign_in_to_telegram_to_play">登入 Telegram 以播放此內容</string>
     <string name="diskwala_link_cant_play">無法播放 DiskWala 連結</string>
@@ -3347,7 +3347,7 @@
     <string name="the_server_cant_jump_to_that">伺服器無法跳轉至該位置。請從頭開始或嘗試其他來源。%1$s</string>
     <string name="the_player_stopped_unexpectedly_retry_if">播放器意外停止。請重試；若持續發生，請嘗試其他畫質或來源。%1$s</string>
     <string name="unsupported_video_format">不支援的視訊格式</string>
-    <string name="this_devices_hardware_decoders_could_not">\"此裝置的硬體解碼器無法播放此檔案，或者媒體串流已損毀。\"</string>
+    <string name="this_devices_hardware_decoders_could_not">"此裝置的硬體解碼器無法播放此檔案，或者媒體串流已損毀。"</string>
     <string name="try_another_quality_or_source">請嘗試其他畫質或來源。</string>
     <string name="the_server_asked_for_authorization_add">伺服器要求授權。請在「串流 › 標頭與 DRM」下方新增提供者給您的 Cookie 或 Authorization 標頭。</string>
     <string name="access_refused_fetching_a_fresh_link">拒絕存取 — 正在取得新連結</string>
@@ -4822,4 +4822,11 @@
     <string name="ext_shelf_empty">還沒有%1$s擴充功能</string>
     <string name="ext_shelf_empty_hint">從你信任的提供者新增儲存庫，然後安裝你想要的。</string>
     <string name="ext_all_repos_hint">你新增的所有儲存庫，涵蓋每個提供者</string>
+    <string name="prov_video">影片</string>
+    <string name="prov_sora_about">Sora 模組</string>
+    <string name="prov_nuvio_about">Nuvio 提供者</string>
+    <string name="prov_legacy">舊版腳本儲存庫</string>
+    <string name="prov_legacy_about">SkyStream、Zangetsu 與 Hikari 儲存庫</string>
+    <string name="prov_home_server">家用伺服器</string>
+    <string name="prov_novel_about">小說外掛</string>
 </resources>

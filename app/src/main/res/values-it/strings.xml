@@ -84,7 +84,7 @@
     <string name="view">Visualizza</string>
     <string name="yumix_mix">Mix Yumix</string>
     <string name="change_extension">Cambia estensione</string>
-    <string name="if_you_like">\"Se ti piace \"</string>
+    <string name="if_you_like">"Se ti piace "</string>
     <string name="nothing_similar_listed_yet_pick_another">Ancora nulla di simile. Scegli un altro titolo.</string>
     <string name="yumeiro_cloud_didnt_answer">Yumeiro Cloud non ha risposto.</string>
     <string name="nothing_listed_here_yet">Ancora nulla qui.</string>
@@ -301,7 +301,7 @@
     <string name="online_subtitles">Sottotitoli online</string>
     <string name="movie_or_episode_name">Nome film o episodio</string>
     <string name="no_subtitles_found_try_a_shorter">Nessun sottotitolo trovato. Prova un titolo più breve o un\'altra lingua.</string>
-    <string name="exact_match">\"Corrispondenza esatta · \"</string>
+    <string name="exact_match">"Corrispondenza esatta · "</string>
     <string name="dynamic_range_compressor">Compressore gamma dinamica</string>
     <string name="loud_protect_your_hearing">Volume alto: proteggi il tuo udito</string>
     <string name="resumed_at">Ripreso a %1$s</string>
@@ -1658,7 +1658,7 @@
     <string name="stop_selecting">Interrompi selezione</string>
     <string name="select_extensions">Seleziona estensioni</string>
     <string name="no_extensions_installed">Nessuna estensione installata</string>
-    <string name="extensions_add_more_online_sources_home">Le estensioni aggiungono più sorgenti online: righe nella Home, ricerca, dettagli e streaming. Le sorgenti integrate di Yumeiro sono qui sotto.</string>
+    <string name="extensions_add_more_online_sources_home">Le estensioni aggiungono più sorgenti online: righe nella Home, ricerca, dettagli e streaming. Le sorgenti integrate di Yumeiro sono qui sopra.</string>
     <string name="no_extension_matches_2">Nessuna estensione corrisponde</string>
     <string name="no_extension_is_in_this_state">Nessuna estensione in questo stato.</string>
     <string name="extension_link">Link estensione</string>
@@ -1730,7 +1730,7 @@
     <string name="install_or_turn_on_an_extension">Installa o attiva prima un\'estensione.</string>
     <string name="couldnt_search">Impossibile cercare con %1$s</string>
     <string name="no_results_for">Nessun risultato per “%1$s”</string>
-    <string name="couldnt_search_2">\"Impossibile cercare: \"</string>
+    <string name="couldnt_search_2">"Impossibile cercare: "</string>
     <string name="nothing_came_back_from_this_extension">Nessun risultato da questa estensione</string>
     <string name="no_extensions_yet">Nessuna estensione ancora</string>
     <string name="all_extensions_off">Tutte le estensioni disattivate</string>
@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">Traduzione fallita. Controlla il pacchetto lingua nelle impostazioni di traduzione Manga.</string>
     <string name="titles_on_home">%1$s titoli nella Home</string>
     <string name="search_returned_nothing">La ricerca non ha prodotto risultati</string>
-    <string name="yumeiro_source_status">\"Stato sorgente Yumeiro — \"</string>
+    <string name="yumeiro_source_status">"Stato sorgente Yumeiro — "</string>
     <string name="source_type_status_time_details">| Sorgente | Tipo | Stato | Tempo | Dettagli |</string>
     <string name="source_status">Stato sorgente</string>
     <string name="no_sources_installed_yet">Nessuna sorgente installata ancora</string>
@@ -2004,7 +2004,7 @@
     <string name="selected_subtitle_track">Traccia sottotitoli selezionata</string>
     <string name="subtitles_turned_off">Sottotitoli disattivati</string>
     <string name="system_dns">DNS di sistema</string>
-    <string name="every_source_for_this_video_refused">\"Tutte le sorgenti per questo video hanno rifiutato la riproduzione (%1$s). Yumeiro ha già riprovato ogni link con browser, sito e lettore\"</string>
+    <string name="every_source_for_this_video_refused">"Tutte le sorgenti per questo video hanno rifiutato la riproduzione (%1$s). Yumeiro ha già riprovato ogni link con browser, sito e lettore"</string>
     <string name="kept_until_you_delete_it_the">Conservato finché non lo elimini. Il timer non lo toccherà mai.</string>
     <string name="stays_until_you_delete_it_pick">Resta finché non lo elimini. Scegli un timer per la pulizia automatica.</string>
     <string name="hide_details">Nascondi dettagli</string>
@@ -2193,11 +2193,11 @@
     <string name="blocked_for_yumeiro_android_wont_ask">%1$s bloccato per Yumeiro. Android non lo chiederà più; consentilo nelle impostazioni di Android</string>
     <string name="yumeiro_is_free_keeping_it_alive">Yumeiro è gratuito. Mantenerlo attivo non lo è.</string>
     <string name="donating_is_never_required_yumeiro_stays">Le donazioni non sono mai obbligatorie. Yumeiro resta gratuito per tutti, senza pubblicità e senza tracciamento, a prescindere dal tuo contributo.</string>
-    <string name="we_all_spend_a_little_on">\"Tutti spendiamo qualcosa per cose che rendono la giornata più piacevole: un caffè, uno snack, un abbonamento in più. \"</string>
+    <string name="we_all_spend_a_little_on">"Tutti spendiamo qualcosa per cose che rendono la giornata più piacevole: un caffè, uno snack, un abbonamento in più. "</string>
     <string name="if_yumeiro_has_given_you_a">Se Yumeiro ti ha regalato una bella serata, una canzone in loop o anche solo un episodio in più, forse si è guadagnato anche un caffè.</string>
-    <string name="your_support_keeps_the_community_alive">\"Il tuo supporto mantiene viva la community, motiva il nostro sviluppatore e permette l\'arrivo di nuove funzionalità. \"</string>
+    <string name="your_support_keeps_the_community_alive">"Il tuo supporto mantiene viva la community, motiva il nostro sviluppatore e permette l\'arrivo di nuove funzionalità. "</string>
     <string name="cant_donate_a_star_on_github">Non puoi donare? Una stella su GitHub non costa nulla e significa molto. Grazie per essere qui e per amare Yumeiro.</string>
-    <string name="donating_is_never_required_and_yumeiro">\"Le donazioni non sono mai obbligatorie e Yumeiro sarà sempre gratuito e senza pubblicità. Ma è ancora in fase di sviluppo, \"</string>
+    <string name="donating_is_never_required_and_yumeiro">"Le donazioni non sono mai obbligatorie e Yumeiro sarà sempre gratuito e senza pubblicità. Ma è ancora in fase di sviluppo, "</string>
     <string name="a_star_costs_nothing_helps_more">Una stella non costa nulla, aiuta più persone a trovare Yumeiro e dice al nostro sviluppatore che le nottate passate a lavorare ne valgono la pena.</string>
     <string name="add_yumix_sources">Aggiungi sorgenti Yumix</string>
     <string name="install_extensions_for_anime_movies_and">Installa estensioni per anime, film e serie. Appariranno in Video → Yumix.</string>
@@ -2274,12 +2274,12 @@
     <string name="search_this_chat">Cerca in questa chat</string>
     <string name="telegram_api_keys">Chiavi API Telegram</string>
     <string name="from_my_telegram_org">Da my.telegram.org</string>
-    <string name="telegram_asks_every_app_for_its">\"Telegram richiede a ogni app le proprie chiavi. Ottieni le tue in un minuto: accedi su my.telegram.org, apri \"</string>
+    <string name="telegram_asks_every_app_for_its">"Telegram richiede a ogni app le proprie chiavi. Ottieni le tue in un minuto: accedi su my.telegram.org, apri "</string>
     <string name="api_development_tools_create_an_app">\"API development tools\", crea un\'app (qualsiasi nome), quindi copia qui App api_id e App api_hash.</string>
-    <string name="the_hash_is_kept_encrypted_on">\"L\'hash viene conservato crittografato su questo telefono e non lascia mai il dispositivo se non verso Telegram. Il salvataggio delle nuove chiavi firma \"</string>
+    <string name="the_hash_is_kept_encrypted_on">"L\'hash viene conservato crittografato su questo telefono e non lascia mai il dispositivo se non verso Telegram. Il salvataggio delle nuove chiavi firma "</string>
     <string name="no_video_posts_match_in">Nessun video corrisponde a \"%1$s\" in @%2$s.</string>
     <string name="no_video_posts_in_the_latest">Nessun video nei post recenti di @%1$s.</string>
-    <string name="try_older_posts">\" Prova post meno recenti.\"</string>
+    <string name="try_older_posts">" Prova post meno recenti."</string>
     <string name="public_posts">\@%1$s · post pubblici</string>
     <string name="open_my_account">Apri il mio account</string>
     <string name="sign_in_to_play">Accedi per riprodurre</string>
@@ -2308,7 +2308,7 @@
     <string name="yumeiro_forgets_this_login_on_this">Yumeiro dimenticherà questo accesso su questo telefono</string>
     <string name="telegram_sends_the_code_yumeiro_never">Telegram invia il codice; Yumeiro non vedrà mai la tua password</string>
     <string name="watch_videos_from_your_chats_groups_2">Guarda i video dalle tue chat, gruppi e dai canali privati a cui ti sei unito, oltre ai video lunghi dei canali pubblici per utenti registrati.</string>
-    <string name="or_sign_in_to_watch_your">\" Oppure accedi per guardare le tue chat.\"</string>
+    <string name="or_sign_in_to_watch_your">" Oppure accedi per guardare le tue chat."</string>
     <string name="channels_added">%1$s canali aggiunti</string>
     <string name="your_telegram">Il tuo Telegram</string>
     <string name="find_a_chat">Trova una chat</string>
@@ -2319,8 +2319,8 @@
     <string name="search_playlists_countries_repos">Cerca playlist, paesi, repository</string>
     <string name="no_playlists_found">Nessuna playlist trovata</string>
     <string name="nothing_in_this_section_yet">Ancora nulla in questa sezione.</string>
-    <string name="playlists_are_collected_from_public_github">\"Le playlist sono raccolte da repository GitHub pubbliche, riparate e verificate ogni 3 giorni. \"</string>
-    <string name="responding_is_measured_from_githubs_servers">\"\"Risposta\" è misurata dai server di GitHub, quindi le liste con restrizioni regionali (es. BDIX) potrebbero funzionare solo nel loro paese. \"</string>
+    <string name="playlists_are_collected_from_public_github">"Le playlist sono raccolte da repository GitHub pubbliche, riparate e verificate ogni 3 giorni. "</string>
+    <string name="responding_is_measured_from_githubs_servers">"\"Risposta\" è misurata dai server di GitHub, quindi le liste con restrizioni regionali (es. BDIX) potrebbero funzionare solo nel loro paese. "</string>
     <string name="yumeiro_does_not_host_or_bypass">Yumeiro non ospita né aggira le protezioni degli stream.</string>
     <string name="start_playback_on_the_page_detected">\n\nAvvia la riproduzione sulla pagina; gli stream rilevati appariranno qui sotto. Tocca per nascondere.</string>
     <string name="no_stream_detected_yet_start_the">Nessuno stream rilevato — avvia il video sulla pagina.</string>
@@ -2769,7 +2769,7 @@
     <string name="backups_on_this_phone">Backup su questo telefono</string>
     <string name="tap_one_to_see_whats_inside">Toccane uno per vedere il contenuto e ripristinarlo</string>
     <string name="automatic_backups">Backup automatici</string>
-    <string name="last_one">\"Ultimo: \"</string>
+    <string name="last_one">"Ultimo: "</string>
     <string name="back_up_automatically">Backup automatico</string>
     <string name="only_when_something_changed_while_the">Solo quando ci sono modifiche e il telefono è inattivo</string>
     <string name="saved_pages_and_cache">Pagine salvate e cache</string>
@@ -2782,7 +2782,7 @@
     <string name="cookies_cleared">Cookie eliminati</string>
     <string name="erase_everything_2">Cancella tutto</string>
     <string name="like_a_fresh_install_backups_in">Come una nuova installazione. I backup in Download › Yumeiro rimangono</string>
-    <string name="never_in_a_backup_downloaded_videos">\"Mai nel backup: video scaricati, accessi agli account (sono bloccati su questo telefono) e blocco app.\"</string>
+    <string name="never_in_a_backup_downloaded_videos">"Mai nel backup: video scaricati, accessi agli account (sono bloccati su questo telefono) e blocco app."</string>
     <string name="extensions_are_saved_as_a_list">Le estensioni vengono salvate come elenco e scaricate nuovamente dai rispettivi repository dopo un ripristino.</string>
     <string name="saving_a_backup_first">Salvataggio backup in corso</string>
     <string name="download_them_again_recommended">Scaricale di nuovo (consigliato)</string>
@@ -2940,7 +2940,7 @@
     <string name="free_and_optional_uses_the_open">Gratuito e opzionale. Usa l\'app open-source ntfy invece dei servizi Google. Ideale se gli avvisi arrivano in ritardo</string>
     <string name="reliable_alerts_are_off">Avvisi affidabili disattivati</string>
     <string name="connected_via">Connesso via %1$s</string>
-    <string name="last_wake_up">\". Ultimo risveglio: \"</string>
+    <string name="last_wake_up">". Ultimo risveglio: "</string>
     <string name="send_test">Invia test</string>
     <string name="sends_one_wake_up_through_the">Invia un risveglio tramite il server push. L\'orario dell\'ultimo risveglio si aggiorna in pochi secondi</string>
     <string name="downloads_library">Download e libreria</string>
@@ -3175,13 +3175,13 @@
     <string name="chrome_android">Chrome (Android)</string>
     <string name="chrome_desktop">Chrome (Desktop)</string>
     <string name="safari_iphone">Safari (iPhone)</string>
-    <string name="this_is_a_short_link_open">\"Questo è un link breve. Aprilo nel browser della pagina: Yumeiro passa attraverso il suo \"</string>
+    <string name="this_is_a_short_link_open">"Questo è un link breve. Aprilo nel browser della pagina: Yumeiro passa attraverso il suo "</string>
     <string name="this_is_a_short_link">Questo è un link breve</string>
     <string name="the_site_asks_for_a_check">Il sito richiede una verifica</string>
     <string name="open_the_links_page_to_finish">Apri la pagina del link per completare</string>
-    <string name="terabox_only_gives_the_full_video">\"TeraBox fornisce il video completo solo agli account che hanno effettuato l\'accesso; senza di esso riproduce un\'anteprima di 30 secondi, \"</string>
-    <string name="youre_signed_in_to_terabox_but">\"Hai effettuato l\'accesso a TeraBox, ma fornisce comunque solo l\'anteprima di 30 secondi di questo file, \"</string>
-    <string name="terabox_wants_you_to_confirm_youre">\"TeraBox vuole che confermi di essere una persona prima di elencare questo file. \"</string>
+    <string name="terabox_only_gives_the_full_video">"TeraBox fornisce il video completo solo agli account che hanno effettuato l\'accesso; senza di esso riproduce un\'anteprima di 30 secondi, "</string>
+    <string name="youre_signed_in_to_terabox_but">"Hai effettuato l\'accesso a TeraBox, ma fornisce comunque solo l\'anteprima di 30 secondi di questo file, "</string>
+    <string name="terabox_wants_you_to_confirm_youre">"TeraBox vuole che confermi di essere una persona prima di elencare questo file. "</string>
     <string name="do_teraboxs_check_on_this_page">Esegui la verifica di TeraBox su questa pagina, poi torna indietro e riproduci di nuovo il link.</string>
     <string name="not_a_terabox_share_link">Non è un link di condivisione TeraBox</string>
     <string name="terabox_page_didnt_load">La pagina TeraBox non è stata caricata</string>
@@ -3200,11 +3200,11 @@
     <string name="audio_file_stream">File audio / stream</string>
     <string name="web_page">Pagina web</string>
     <string name="aac_adts">AAC (ADTS)</string>
-    <string name="this_site_checks_visitors_before_it">\"Questo sito verifica i visitatori prima di mostrare la pagina. Aprilo nel browser della pagina: \"</string>
+    <string name="this_site_checks_visitors_before_it">"Questo sito verifica i visitatori prima di mostrare la pagina. Aprilo nel browser della pagina: "</string>
     <string name="torrent_cant_play">Impossibile riprodurre il torrent</string>
     <string name="the_torrent_didnt_start">Il torrent non è partito.</string>
-    <string name="torrents_play_in_yumeiro_once_you">\"I torrent vengono riprodotti in Yumeiro una volta attivato il motore torrent integrato in \"</string>
-    <string name="settings_video_quality_playback_torrent_streamin">\"Impostazioni › Qualità video &amp; riproduzione › Streaming torrent (spiega prima cosa significa condividere un torrent). Puoi anche aggiungere un indirizzo TorrServer lì, \"</string>
+    <string name="torrents_play_in_yumeiro_once_you">"I torrent vengono riprodotti in Yumeiro una volta attivato il motore torrent integrato in "</string>
+    <string name="settings_video_quality_playback_torrent_streamin">"Impostazioni › Qualità video &amp; riproduzione › Streaming torrent (spiega prima cosa significa condividere un torrent). Puoi anche aggiungere un indirizzo TorrServer lì, "</string>
     <string name="telegram_post_cant_play">Impossibile riprodurre il post di Telegram</string>
     <string name="sign_in_to_telegram_to_play">Accedi a Telegram per riprodurlo</string>
     <string name="diskwala_link_cant_play">Impossibile riprodurre il link DiskWala</string>
@@ -4822,4 +4822,11 @@
     <string name="ext_shelf_empty">Ancora nessuna estensione %1$s</string>
     <string name="ext_shelf_empty_hint">Aggiungi un repository di un provider di cui ti fidi, poi installa ciò che vuoi.</string>
     <string name="ext_all_repos_hint">Ogni repository che hai aggiunto, per ogni provider</string>
+    <string name="prov_video">Video</string>
+    <string name="prov_sora_about">Moduli Sora</string>
+    <string name="prov_nuvio_about">Provider Nuvio</string>
+    <string name="prov_legacy">Repo di script legacy</string>
+    <string name="prov_legacy_about">Repository SkyStream, Zangetsu e Hikari</string>
+    <string name="prov_home_server">Server domestico</string>
+    <string name="prov_novel_about">Plugin per romanzi</string>
 </resources>

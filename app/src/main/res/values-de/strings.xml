@@ -84,7 +84,7 @@
     <string name="view">Ansehen</string>
     <string name="yumix_mix">Yumix-Mix</string>
     <string name="change_extension">Erweiterung ändern</string>
-    <string name="if_you_like">\"Wenn dir das gefällt: \"</string>
+    <string name="if_you_like">"Wenn dir das gefällt: "</string>
     <string name="nothing_similar_listed_yet_pick_another">Noch nichts Ähnliches gelistet. Wähle einen anderen Titel.</string>
     <string name="yumeiro_cloud_didnt_answer">Yumeiro Cloud hat nicht geantwortet.</string>
     <string name="nothing_listed_here_yet">Hier ist noch nichts gelistet.</string>
@@ -301,7 +301,7 @@
     <string name="online_subtitles">Online-Untertitel</string>
     <string name="movie_or_episode_name">Film- oder Folgenname</string>
     <string name="no_subtitles_found_try_a_shorter">Keine Untertitel gefunden. Versuche einen kürzeren Titel oder andere Sprache.</string>
-    <string name="exact_match">\"Genaue Übereinstimmung · \"</string>
+    <string name="exact_match">"Genaue Übereinstimmung · "</string>
     <string name="dynamic_range_compressor">Dynamikkompression</string>
     <string name="loud_protect_your_hearing">Laut: Schütze dein Gehör</string>
     <string name="resumed_at">Fortgesetzt bei %1$s</string>
@@ -1300,7 +1300,7 @@
     <string name="this_is_a_private_telegram_link">Dies ist ein privater Telegram-Link. Yumeiro liest nur öffentliche Kanäle ohne Telegram-Account aus.</string>
     <string name="couldnt_reach_telegram_check_the_connection">Telegram konnte nicht erreicht werden. Überprüfe die Verbindung und versuche es erneut.</string>
     <string name="telegram_shows_this_video_only_in">Telegram zeigt dieses Video nur in der eigenen App und nicht in der Web-Vorschau an, daher kann Yumeiro es nicht abspielen.</string>
-    <string name="telegram_shows_no_public_posts_for">\"Telegram zeigt keine öffentlichen Beiträge für @%1$s an. Der Kanal ist möglicherweise privat, wurde umbenannt oder hat keine Web-Vorschau. \"</string>
+    <string name="telegram_shows_no_public_posts_for">"Telegram zeigt keine öffentlichen Beiträge für @%1$s an. Der Kanal ist möglicherweise privat, wurde umbenannt oder hat keine Web-Vorschau. "</string>
     <string name="if_you_are_a_member_open">Wenn du Mitglied bist, öffne ihn über deinen eigenen angemeldeten Telegram-Account.</string>
     <string name="post_of_has_no_video_on">Beitrag %1$s von @%2$s hat kein Video in der Telegram-Web-Vorschau.</string>
     <string name="telegrams_web_preview_changed_and_yumeiro">Die Telegram-Web-Vorschau hat sich geändert und Yumeiro konnte sie nicht lesen. Öffne den Beitrag stattdessen in Telegram.</string>
@@ -1313,8 +1313,8 @@
     <string name="the_telegram_engine_download_was_damaged">Der Download der Telegram-Engine war beschädigt und wurde gelöscht. Versuche es erneut.</string>
     <string name="the_telegram_engine_cant_run_on">Die Telegram-Engine kann auf diesem Gerät nicht ausgeführt werden.</string>
     <string name="couldnt_download_the_telegram_engine_check">Telegram-Engine konnte nicht heruntergeladen werden. Überprüfe deine Verbindung und versuche es erneut.</string>
-    <string name="this_opens_a_telegram_bots_mini">\"Dies öffnet die Mini-App eines Telegram-Bots in Yumeiro, wie es auch die Telegram-App tun würde. \"</string>
-    <string name="the_bot_is_run_by_a">\"Der Bot wird von einem Drittanbieter betrieben, nicht von Yumeiro oder DiskWala. Telegram übermittelt ihm deinen Telegram-Namen, \"</string>
+    <string name="this_opens_a_telegram_bots_mini">"Dies öffnet die Mini-App eines Telegram-Bots in Yumeiro, wie es auch die Telegram-App tun würde. "</string>
+    <string name="the_bot_is_run_by_a">"Der Bot wird von einem Drittanbieter betrieben, nicht von Yumeiro oder DiskWala. Telegram übermittelt ihm deinen Telegram-Namen, "</string>
     <string name="that_phone_number_isnt_valid_include">Diese Telefonnummer ist ungültig. Gib den Ländercode an, z. B. +880…</string>
     <string name="type_the_code_telegram_sent_you">Gib den Code ein, den Telegram dir gesendet hat.</string>
     <string name="type_your_telegram_password_two_step">Gib dein Telegram-Passwort ein (Zwei-Schritt-Verifizierung).</string>
@@ -1342,7 +1342,7 @@
     <string name="waiting_for_the_sites_timer">Auf den Timer der Website wird gewartet</string>
     <string name="opening_the_real_link">Echter Link wird geöffnet</string>
     <string name="tap_on_the_page_to_continue">Tippe auf „%1$s“ auf der Seite, um fortzufahren</string>
-    <string name="opening_the_real_link_step">\"Echter Link wird geöffnet · Schritt \"</string>
+    <string name="opening_the_real_link_step">"Echter Link wird geöffnet · Schritt "</string>
     <string name="verified_yumeiro_reuses_this_pass_until">Verifiziert. Yumeiro verwendet diesen Pass wieder, bis die Seite erneut nachfragt.</string>
     <string name="waiting_for_you_to_tap_the">Es wird darauf gewartet, dass du die Überprüfung der Website antippst.</string>
     <string name="you_closed_the_check_it_wont">Du hast die Überprüfung geschlossen. Sie öffnet sich für %1$s nicht von selbst.</string>
@@ -1353,7 +1353,7 @@
     <string name="s_firewall_refused_this_source_so">Die Firewall von %1$s hat diese Quelle abgelehnt, daher hat Yumeiro sie übersprungen. Das Deaktivieren eines VPN oder benutzerdefinierten DNS kann helfen.</string>
     <string name="type_channel_or_a_t_me">Gib @channel oder einen t.me-Link ein. Websites gehören auf die Website-Seite.</string>
     <string name="thats_a_telegram_channel_add_it">Das ist ein Telegram-Kanal. Füge ihn auf der Telegram-Seite hinzu.</string>
-    <string name="thats_a_private_chat_or_invite">\"Das ist ein privater Chat oder Einladungslink. Nur Mitglieder können ihn sehen, daher öffnet er sich nur in deinem eigenen \"</string>
+    <string name="thats_a_private_chat_or_invite">"Das ist ein privater Chat oder Einladungslink. Nur Mitglieder können ihn sehen, daher öffnet er sich nur in deinem eigenen "</string>
     <string name="that_doesnt_look_like_a_web">Das sieht nicht nach einer Webadresse aus</string>
     <string name="a_website_copy_needs_a_web">Eine Website-Kopie benötigt eine Webadresse</string>
     <string name="this_page_makes_the_file_itself">Diese Seite erstellt die Datei selbst, daher kann sie hier nicht gespeichert werden. Öffne die Seite in deinem Browser, um sie zu speichern.</string>
@@ -1409,7 +1409,7 @@
     <string name="skystream_plugin_sky">SkyStream-Plugin (.sky)</string>
     <string name="nuvio_scrapers_repository">Nuvio-Scrapers-Repository</string>
     <string name="vega_providers_repository">Vega-Providers-Repository</string>
-    <string name="couldnt_open_that_link">\"Dieser Link konnte nicht geöffnet werden: \"</string>
+    <string name="couldnt_open_that_link">"Dieser Link konnte nicht geöffnet werden: "</string>
     <string name="yumeiro_couldnt_find_an_extension_repository">Yumeiro hat unter diesem Link keine Erweiterung, kein Repository, Add-on oder keinen Server gefunden</string>
     <string name="javascript_repository_added_sources">JavaScript-Repository hinzugefügt (%1$s Quellen)</string>
     <string name="this_source_took_too_long_and">Diese Quelle hat zu lange gebraucht und wurde gestoppt</string>
@@ -1512,7 +1512,7 @@
     <string name="the_update_server_didnt_answer_properly">Der Update-Server hat nicht richtig geantwortet. Bitte versuche es in wenigen Minuten noch einmal.</string>
     <string name="the_update_file_couldnt_be_saved">Die Update-Datei konnte nicht gespeichert werden. Gib etwas Speicherplatz frei und versuche es erneut.</string>
     <string name="the_download_didnt_finish_check_your">Der Download wurde nicht abgeschlossen. Prüfe deine Verbindung und tippe auf Wiederholen.</string>
-    <string name="about_the_play_protect_scan_app">\"Informationen zur Play Protect-Meldung „App scannen“: Google zeigt sie für App-Versionen an, die dem Dienst noch unbekannt sind, was \"</string>
+    <string name="about_the_play_protect_scan_app">"Informationen zur Play Protect-Meldung „App scannen“: Google zeigt sie für App-Versionen an, die dem Dienst noch unbekannt sind, was "</string>
     <string name="s_left">%1$s s verbleibend</string>
     <string name="just_now">Gerade eben</string>
     <string name="update_available">Update verfügbar</string>
@@ -1658,7 +1658,7 @@
     <string name="stop_selecting">Auswahl beenden</string>
     <string name="select_extensions">Erweiterungen auswählen</string>
     <string name="no_extensions_installed">Keine Erweiterungen installiert</string>
-    <string name="extensions_add_more_online_sources_home">Erweiterungen fügen weitere Online-Quellen hinzu: Startseiten-Reihen, Suche, Details und Streams. Yumeiros eigene integrierte Quellen findest du unten.</string>
+    <string name="extensions_add_more_online_sources_home">Erweiterungen fügen weitere Online-Quellen hinzu: Startseiten-Reihen, Suche, Details und Streams. Yumeiros eigene integrierte Quellen findest du oben.</string>
     <string name="no_extension_matches_2">Keine Erweiterung stimmt überein</string>
     <string name="no_extension_is_in_this_state">Keine Erweiterung befindet sich in diesem Zustand.</string>
     <string name="extension_link">Erweiterungs-Link</string>
@@ -1730,7 +1730,7 @@
     <string name="install_or_turn_on_an_extension">Installiere oder aktiviere zuerst eine Erweiterung.</string>
     <string name="couldnt_search">%1$s konnte nicht suchen</string>
     <string name="no_results_for">Keine Ergebnisse für „%1$s“</string>
-    <string name="couldnt_search_2">\"Suche fehlgeschlagen: \"</string>
+    <string name="couldnt_search_2">"Suche fehlgeschlagen: "</string>
     <string name="nothing_came_back_from_this_extension">Keine Rückmeldung von dieser Erweiterung</string>
     <string name="no_extensions_yet">Noch keine Erweiterungen</string>
     <string name="all_extensions_off">Alle Erweiterungen aus</string>
@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">Übersetzung fehlgeschlagen. Überprüfe das Sprachpaket in den Manga-Übersetzungseinstellungen.</string>
     <string name="titles_on_home">%1$s Titel auf der Startseite</string>
     <string name="search_returned_nothing">Suche ergab keine Treffer</string>
-    <string name="yumeiro_source_status">\"Yumeiro-Quellenstatus — \"</string>
+    <string name="yumeiro_source_status">"Yumeiro-Quellenstatus — "</string>
     <string name="source_type_status_time_details">| Quelle | Typ | Status | Zeit | Details |</string>
     <string name="source_status">Quellenstatus</string>
     <string name="no_sources_installed_yet">Noch keine Quellen installiert</string>
@@ -2004,7 +2004,7 @@
     <string name="selected_subtitle_track">Ausgewählte Untertitelspur</string>
     <string name="subtitles_turned_off">Untertitel deaktiviert</string>
     <string name="system_dns">System-DNS</string>
-    <string name="every_source_for_this_video_refused">\"Jede Quelle für dieses Video hat die Wiedergabe verweigert (%1$s). Yumeiro hat jeden Link bereits über Browser, Website und Player versucht.\"</string>
+    <string name="every_source_for_this_video_refused">"Jede Quelle für dieses Video hat die Wiedergabe verweigert (%1$s). Yumeiro hat jeden Link bereits über Browser, Website und Player versucht."</string>
     <string name="kept_until_you_delete_it_the">Bleibt erhalten, bis du sie löschst. Der Timer hat keinen Einfluss darauf.</string>
     <string name="stays_until_you_delete_it_pick">Bleibt erhalten, bis du sie löschst. Wähle einen Timer für die automatische Bereinigung.</string>
     <string name="hide_details">Details ausblenden</string>
@@ -2569,8 +2569,8 @@
     <string name="some_sources_block_whole_regions_dns">Einige Quellen blockieren ganze Regionen; DNS kann das nicht beheben – ein VPN schon.</string>
     <string name="only_when_system_dns_fails">Nur wenn System-DNS fehlschlägt</string>
     <string name="check_that_the_selected_resolver_answers">Prüfe, ob der ausgewählte Resolver in diesem Netzwerk antwortet.</string>
-    <string name="this_only_changes_name_lookups_it">\"Dies ändert nur Namensauflösungen – es ist kein VPN und ändert weder deine IP-Adresse noch deine Region. \"</string>
-    <string name="cloudflare_dns_1_1_1_1">\"Cloudflare DNS (1.1.1.1) ist kostenlos und unabhängig von Cloudflare WARP; es ist kein Konto oder Abonnement erforderlich. \"</string>
+    <string name="this_only_changes_name_lookups_it">"Dies ändert nur Namensauflösungen – es ist kein VPN und ändert weder deine IP-Adresse noch deine Region. "</string>
+    <string name="cloudflare_dns_1_1_1_1">"Cloudflare DNS (1.1.1.1) ist kostenlos und unabhängig von Cloudflare WARP; es ist kein Konto oder Abonnement erforderlich. "</string>
     <string name="for_the_whole_device_use_androids">Verwende für das gesamte Gerät die Android-Einstellungen → Netzwerk → Privates DNS.</string>
     <string name="ask_before_each_download">Vor jedem Download fragen</string>
     <string name="shows_where_its_saved_and_lets">Zeigt den Speicherort und lässt dich Permanent oder Offline wählen</string>
@@ -2769,7 +2769,7 @@
     <string name="backups_on_this_phone">Backups auf diesem Telefon</string>
     <string name="tap_one_to_see_whats_inside">Tippe auf eins, um den Inhalt anzuzeigen und es wiederherzustellen</string>
     <string name="automatic_backups">Automatische Backups</string>
-    <string name="last_one">\"Letztes: \"</string>
+    <string name="last_one">"Letztes: "</string>
     <string name="back_up_automatically">Automatisch ein Backup erstellen</string>
     <string name="only_when_something_changed_while_the">Nur bei Änderungen, während das Gerät im Leerlauf ist</string>
     <string name="saved_pages_and_cache">Gespeicherte Seiten und Cache</string>
@@ -2782,7 +2782,7 @@
     <string name="cookies_cleared">Cookies gelöscht</string>
     <string name="erase_everything_2">Alles löschen</string>
     <string name="like_a_fresh_install_backups_in">Wie eine Neuinstallation. Backups in Download › Yumeiro bleiben erhalten</string>
-    <string name="never_in_a_backup_downloaded_videos">\"Niemals im Backup: heruntergeladene Videos, Anmeldungen (gerätespezifisch) und die App-Sperre. \"</string>
+    <string name="never_in_a_backup_downloaded_videos">"Niemals im Backup: heruntergeladene Videos, Anmeldungen (gerätespezifisch) und die App-Sperre. "</string>
     <string name="extensions_are_saved_as_a_list">Erweiterungen werden als Liste gespeichert und nach der Wiederherstellung aus ihren Repositories neu heruntergeladen.</string>
     <string name="saving_a_backup_first">Backup wird zuerst gespeichert</string>
     <string name="download_them_again_recommended">Erneut herunterladen (empfohlen)</string>
@@ -3246,10 +3246,10 @@
     <string name="a_session_cookie_is_required_add">• Ein Sitzungs-Cookie ist erforderlich – füge den Cookie-Header hinzu.\n</string>
     <string name="the_stream_is_limited_to_some">• Der Stream ist auf einige Länder beschränkt. Yumeiro umgeht keine Geoblocking- oder Zugriffskontrollen.</string>
     <string name="google_drive">Google Drive</string>
-    <string name="terabox_only_gives_the_video_to">\"TeraBox gibt das Video nur an den eigenen Webplayer weiter. Yumeiro öffnet die Freigabe, startet diesen Player und spielt den Stream hier ab. \"</string>
+    <string name="terabox_only_gives_the_video_to">"TeraBox gibt das Video nur an den eigenen Webplayer weiter. Yumeiro öffnet die Freigabe, startet diesen Player und spielt den Stream hier ab. "</string>
     <string name="if_terabox_asks_you_to_sign">Wenn TeraBox dich auffordert, dich anzumelden oder eine Prüfung zu lösen, erscheint die Seite, damit du dies einmal tun kannst.</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWala spielt seine Dateien nur innerhalb der DiskWala-App ab; Yumeiro überprüft den Link und öffnet ihn dort.</string>
-    <string name="toffee_is_available_in_bangladesh_only">\"(Toffee ist nur in Bangladesch verfügbar). Öffne die Seite im Seiten-Browser von Yumeiro, melde dich an, falls Toffee dies verlangt, \"</string>
+    <string name="toffee_is_available_in_bangladesh_only">"(Toffee ist nur in Bangladesch verfügbar). Öffne die Seite im Seiten-Browser von Yumeiro, melde dich an, falls Toffee dies verlangt, "</string>
     <string name="drm_protected_channels_and_anything_outside">DRM-geschützte Kanäle und alles außerhalb deiner Region bleiben nicht verfügbar.</string>
     <string name="content_is_drm_protected_and_licensed">%1$s-Inhalte sind DRM-geschützt und nur für die eigenen Apps und Websites von %2$s lizenziert, sodass Yumeiro sie nicht abspielen kann.</string>
     <string name="youtube_videos_can_only_be_played">YouTube-Videos können nur über den eigenen YouTube-Player abgespielt werden (dessen Bedingungen erlauben es anderen Playern nicht, die Streams abzurufen). Öffne sie stattdessen in der YouTube-App.</string>
@@ -3264,7 +3264,7 @@
     <string name="the_torrent_engine_download_was_damaged">Der Download der Torrent-Engine war beschädigt und wurde gelöscht. Versuche es erneut.</string>
     <string name="the_torrent_engine_cant_run_on">Die Torrent-Engine kann auf diesem Gerät nicht ausgeführt werden.</string>
     <string name="couldnt_download_the_torrent_engine_check">Die Torrent-Engine konnte nicht heruntergeladen werden. Überprüfe deine Verbindung und versuche es erneut.</string>
-    <string name="torrents_are_shared_between_the_people">\"Torrents werden zwischen den Personen geteilt, die sie haben. Während ein Torrent abgespielt wird, können andere Personen, die ihn teilen, sehen, \"</string>
+    <string name="torrents_are_shared_between_the_people">"Torrents werden zwischen den Personen geteilt, die sie haben. Während ein Torrent abgespielt wird, können andere Personen, die ihn teilen, sehen, "</string>
     <string name="the_torrent_engine_didnt_start">Die Torrent-Engine wurde nicht gestartet.</string>
     <string name="that_torrent_file_is_too_large">Diese .torrent-Datei ist zu groß.</string>
     <string name="that_isnt_a_valid_torrent_file">Das ist keine gültige .torrent-Datei.</string>
@@ -3273,10 +3273,10 @@
     <string name="no_peers_found_for_this_torrent">Keine Peers für diesen Torrent gefunden. Möglicherweise gibt es im Moment keine Seeder.</string>
     <string name="peers_were_found_but_didnt_send">Es wurden Peers gefunden, aber die Dateiliste des Torrents wurde nicht rechtzeitig gesendet.</string>
     <string name="simkl_answered_http">Simkl hat mit HTTP %1$s geantwortet</string>
-    <string name="your_chosen_folder">\"Dein gewählter Ordner: \"</string>
+    <string name="your_chosen_folder">"Dein gewählter Ordner: "</string>
     <string name="phone_storage_download_yumeiro_backups">Gerätespeicher › Download › Yumeiro › Backups</string>
     <string name="app_storage_removed_if_you_uninstall">App-Speicher (wird bei der Deinstallation entfernt). Erlaube den Speicherzugriff, um Backups in Downloads zu speichern</string>
-    <string name="extensions_are_downloading_again_from_their">\" Erweiterungen werden erneut von ihren Quellen heruntergeladen.\"</string>
+    <string name="extensions_are_downloading_again_from_their">" Erweiterungen werden erneut von ihren Quellen heruntergeladen."</string>
     <string name="library_and_history">Mediathek und Verlauf</string>
     <string name="continue_watching_my_list_playlists_and">Weiterschauen, Meine Liste, Playlists und Favoriten, Wiedergabezahlen, Manga-Fortschritt, gespeicherte Songtexte</string>
     <string name="extension_files">Erweiterungsdateien</string>
@@ -3347,7 +3347,7 @@
     <string name="the_server_cant_jump_to_that">Der Server kann nicht zu dieser Position springen. Wiederhole ab dem Start oder versuche eine andere Quelle.%1$s</string>
     <string name="the_player_stopped_unexpectedly_retry_if">Der Player hat unerwartet angehalten. Wiederhole den Vorgang; wenn dies weiterhin passiert, probiere eine andere Qualität oder Quelle.%1$s</string>
     <string name="unsupported_video_format">Nicht unterstütztes Videoformat</string>
-    <string name="this_devices_hardware_decoders_could_not">\"Die Hardware-Decoder dieses Geräts konnten diese Datei nicht wiedergeben, oder der Medienstream ist beschädigt. \"</string>
+    <string name="this_devices_hardware_decoders_could_not">"Die Hardware-Decoder dieses Geräts konnten diese Datei nicht wiedergeben, oder der Medienstream ist beschädigt. "</string>
     <string name="try_another_quality_or_source">Probiere eine andere Qualität oder Quelle.</string>
     <string name="the_server_asked_for_authorization_add">Der Server hat nach Autorisierung gefragt. Füge den vom Anbieter bereitgestellten Cookie- oder Authorization-Header unter Stream → Header &amp; DRM hinzu.</string>
     <string name="access_refused_fetching_a_fresh_link">Zugriff verweigert – Neuer Link wird abgerufen</string>
@@ -3397,12 +3397,12 @@
     <string name="not_available_in_this_build">In dieser Version nicht verfügbar</string>
     <string name="needs_google_play_services">Erfordert Google Play-Dienste</string>
     <string name="couldnt_connect_will_retry">Keine Verbindung möglich – wird wiederholt</string>
-    <string name="settings_is_now_grouped_by_subject">\"Einstellungen sind jetzt nach Themen gruppiert: Du, Video, Musik, Downloads &amp; Mediathek, Quellen &amp; Konten, System. \"</string>
-    <string name="private_downloads_the_lock_at_the">\"Private Downloads: das Schloss oben in Downloads oder unter Einstellungen → Downloads. \"</string>
-    <string name="telegram_channels_no_login_settings_telegram">\"Telegram-Kanäle (kein Login): Einstellungen → Telegram, dann @Kanal oder t.me-Link eingeben. TeraBox- und DiskWala-Links funktionieren dort ebenfalls. \"</string>
-    <string name="script_repos_vega_nuvio_skystream_the">\"Skript-Repos (Vega, Nuvio, SkyStream): der Tab „Skript-Repos“ in Quellen. \"</string>
-    <string name="video_quality_anime4k_and_torrents_settings">\"Videoqualität, Anime4K und Torrents: Einstellungen → Videoqualität &amp; Wiedergabe. Untertitel und Intro überspringen: Einstellungen → Untertitel &amp; Intros. \"</string>
-    <string name="hi_res_audio_equalizer_and_lyrics">\"Hi-Res-Audio, Equalizer und Songtexte: Einstellungen → Musik &amp; Sound. DNS-Fallback und Proxy: Einstellungen → Netzwerk. \"</string>
+    <string name="settings_is_now_grouped_by_subject">"Einstellungen sind jetzt nach Themen gruppiert: Du, Video, Musik, Downloads &amp; Mediathek, Quellen &amp; Konten, System. "</string>
+    <string name="private_downloads_the_lock_at_the">"Private Downloads: das Schloss oben in Downloads oder unter Einstellungen → Downloads. "</string>
+    <string name="telegram_channels_no_login_settings_telegram">"Telegram-Kanäle (kein Login): Einstellungen → Telegram, dann @Kanal oder t.me-Link eingeben. TeraBox- und DiskWala-Links funktionieren dort ebenfalls. "</string>
+    <string name="script_repos_vega_nuvio_skystream_the">"Skript-Repos (Vega, Nuvio, SkyStream): der Tab „Skript-Repos“ in Quellen. "</string>
+    <string name="video_quality_anime4k_and_torrents_settings">"Videoqualität, Anime4K und Torrents: Einstellungen → Videoqualität &amp; Wiedergabe. Untertitel und Intro überspringen: Einstellungen → Untertitel &amp; Intros. "</string>
+    <string name="hi_res_audio_equalizer_and_lyrics">"Hi-Res-Audio, Equalizer und Songtexte: Einstellungen → Musik &amp; Sound. DNS-Fallback und Proxy: Einstellungen → Netzwerk. "</string>
     <string name="hold_the_video_for_2x_speed">Video gedrückt halten für 2fache Geschwindigkeit.</string>
     <string name="saved_series_with_new_episodes">Gespeicherte Serien mit neuen Folgen</string>
     <string name="new_extensions_streams">Neue Erweiterungen &amp; Streams</string>
@@ -4822,4 +4822,11 @@
     <string name="ext_shelf_empty">Noch keine %1$s-Erweiterungen</string>
     <string name="ext_shelf_empty_hint">Füge ein Repository eines Anbieters hinzu, dem du vertraust, und installiere, was du möchtest.</string>
     <string name="ext_all_repos_hint">Jedes Repository, das du hinzugefügt hast, für jeden Anbieter</string>
+    <string name="prov_video">Video</string>
+    <string name="prov_sora_about">Sora-Module</string>
+    <string name="prov_nuvio_about">Nuvio-Anbieter</string>
+    <string name="prov_legacy">Ältere Skript-Repos</string>
+    <string name="prov_legacy_about">SkyStream-, Zangetsu- und Hikari-Repositorys</string>
+    <string name="prov_home_server">Heimserver</string>
+    <string name="prov_novel_about">Roman-Plugins</string>
 </resources>

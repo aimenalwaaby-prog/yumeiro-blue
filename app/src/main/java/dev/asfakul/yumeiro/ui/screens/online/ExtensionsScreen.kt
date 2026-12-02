@@ -310,7 +310,7 @@ fun ExtensionsScreen(
                         tr(R.string.ext_shelf_empty_hint, "Add a repository from a provider you trust, then install what you want."),
                         primary = stringResource(R.string.more_sources) to { if (media == ExtensionShelf.Media.MANGA) onOpenHubTab(1) else onOpenNovels() },
                         secondary = tr(R.string.add_a_repository, "Add a repository") to { showAnyDialog = true }, testTag = "extensions_empty")
-                    else StateMessage(Icons.Default.Extension, tr(R.string.no_extensions_installed, "No extensions installed"), tr(R.string.extensions_add_more_online_sources_home, "Extensions add more online sources: home rows, search, details and streams. Yumeiro's own built-in sources are below."),
+                    else StateMessage(Icons.Default.Extension, tr(R.string.no_extensions_installed, "No extensions installed"), tr(R.string.extensions_add_more_online_sources_home, "Extensions add more online sources: home rows, search, details and streams. Yumeiro's own built-in sources are above."),
                         primary = tr(R.string.browse_market, "Browse market") to onOpenMarket, secondary = tr(R.string.add_a_repository, "Add a repository") to { showRepoDialog = true }, testTag = "extensions_empty")
                 }
                 if (!shelfEmpty && (!showCs || shown.isEmpty()) && otherRows.isEmpty() && (query.isNotBlank() || status != "all" || providers.isNotEmpty())) item("no_match") {

@@ -301,7 +301,7 @@
     <string name="online_subtitles">Napisy online</string>
     <string name="movie_or_episode_name">Nazwa filmu lub odcinka</string>
     <string name="no_subtitles_found_try_a_shorter">Nie znaleziono napisów. Spróbuj użyć krótszego tytułu lub innego języka.</string>
-    <string name="exact_match">\"Dokładne dopasowanie · \"</string>
+    <string name="exact_match">"Dokładne dopasowanie · "</string>
     <string name="dynamic_range_compressor">Kompresor zakresu dynamicznego</string>
     <string name="loud_protect_your_hearing">Głośno: chroń swój słuch</string>
     <string name="resumed_at">Wznowiono w %1$s</string>
@@ -1658,7 +1658,7 @@
     <string name="stop_selecting">Zakończ wybieranie</string>
     <string name="select_extensions">Wybierz rozszerzenia</string>
     <string name="no_extensions_installed">Brak zainstalowanych rozszerzeń</string>
-    <string name="extensions_add_more_online_sources_home">Rozszerzenia dodają więcej źródeł online: wiersze na stronie głównej, wyszukiwanie, szczegóły i strumienie. Wbudowane źródła Yumeiro znajdują się poniżej.</string>
+    <string name="extensions_add_more_online_sources_home">Rozszerzenia dodają więcej źródeł online: wiersze na stronie głównej, wyszukiwanie, szczegóły i strumienie. Wbudowane źródła Yumeiro znajdują się powyżej.</string>
     <string name="no_extension_matches_2">Brak pasujących rozszerzeń</string>
     <string name="no_extension_is_in_this_state">Brak rozszerzeń w tym stanie.</string>
     <string name="extension_link">Link do rozszerzenia</string>
@@ -1730,7 +1730,7 @@
     <string name="install_or_turn_on_an_extension">Najpierw zainstaluj lub włącz rozszerzenie.</string>
     <string name="couldnt_search">%1$s nie mógł wyszukać</string>
     <string name="no_results_for">Brak wyników dla „%1$s”</string>
-    <string name="couldnt_search_2">\"Nie udało się wyszukać: \"</string>
+    <string name="couldnt_search_2">"Nie udało się wyszukać: "</string>
     <string name="nothing_came_back_from_this_extension">To rozszerzenie nie zwróciło żadnych wyników</string>
     <string name="no_extensions_yet">Brak rozszerzeń</string>
     <string name="all_extensions_off">Wszystkie rozszerzenia wyłączone</string>
@@ -1773,7 +1773,7 @@
     <string name="translation_failed_check_the_language_pack">Tłumaczenie nie powiodło się. Sprawdź pakiet językowy w ustawieniach tłumaczenia mangi.</string>
     <string name="titles_on_home">%1$s tytułów na stronie głównej</string>
     <string name="search_returned_nothing">Wyszukiwanie nie zwróciło żadnych wyników</string>
-    <string name="yumeiro_source_status">\"Status źródła Yumeiro — \"</string>
+    <string name="yumeiro_source_status">"Status źródła Yumeiro — "</string>
     <string name="source_type_status_time_details">| Źródło | Typ | Status | Czas | Szczegóły |</string>
     <string name="source_status">Status źródła</string>
     <string name="no_sources_installed_yet">Brak zainstalowanych źródeł</string>
@@ -2279,7 +2279,7 @@
     <string name="the_hash_is_kept_encrypted_on">Hash jest przechowywany w zaszyfrowanej formie na tym telefonie i nigdy go nie opuszcza, z wyjątkiem komunikacji z Telegramem. Zapisanie nowych kluczy podpisuje</string>
     <string name="no_video_posts_match_in">Brak postów wideo pasujących do \"%1$s\" w @%2$s.</string>
     <string name="no_video_posts_in_the_latest">Brak postów wideo w najnowszych postach @%1$s.</string>
-    <string name="try_older_posts">\" Spróbuj starszych postów.\"</string>
+    <string name="try_older_posts">" Spróbuj starszych postów."</string>
     <string name="public_posts">\@%1$s · posty publiczne</string>
     <string name="open_my_account">Otwórz moje konto</string>
     <string name="sign_in_to_play">Zaloguj się, aby odtworzyć</string>
@@ -2308,7 +2308,7 @@
     <string name="yumeiro_forgets_this_login_on_this">Yumeiro zapomina ten login na tym telefonie</string>
     <string name="telegram_sends_the_code_yumeiro_never">Telegram wysyła kod; Yumeiro nigdy nie widzi Twojego hasła</string>
     <string name="watch_videos_from_your_chats_groups_2">Oglądaj wideo ze swoich czatów, grup i prywatnych kanałów, do których dołączyłeś, oraz duże pliki wideo z kanałów publicznych dla zalogowanych użytkowników.</string>
-    <string name="or_sign_in_to_watch_your">\" Lub zaloguj się, aby oglądać własne czaty.\"</string>
+    <string name="or_sign_in_to_watch_your">" Lub zaloguj się, aby oglądać własne czaty."</string>
     <string name="channels_added">Dodano %1$s kanałów</string>
     <string name="your_telegram">Twój Telegram</string>
     <string name="find_a_chat">Znajdź czat</string>
@@ -2319,8 +2319,8 @@
     <string name="search_playlists_countries_repos">Szukaj playlist, krajów, repozytoriów</string>
     <string name="no_playlists_found">Nie znaleziono playlist</string>
     <string name="nothing_in_this_section_yet">W tej sekcji jeszcze nic nie ma.</string>
-    <string name="playlists_are_collected_from_public_github">\"Playlisty są zbierane z publicznych repozytoriów GitHub, naprawiane i sprawdzane co 3 dni. \"</string>
-    <string name="responding_is_measured_from_githubs_servers">\"\"Odpowiedź\" jest mierzona z serwerów GitHub, więc listy z blokadą regionalną (np. BDIX) mogą działać tylko w swoim kraju. \"</string>
+    <string name="playlists_are_collected_from_public_github">"Playlisty są zbierane z publicznych repozytoriów GitHub, naprawiane i sprawdzane co 3 dni. "</string>
+    <string name="responding_is_measured_from_githubs_servers">"\"Odpowiedź\" jest mierzona z serwerów GitHub, więc listy z blokadą regionalną (np. BDIX) mogą działać tylko w swoim kraju. "</string>
     <string name="yumeiro_does_not_host_or_bypass">Yumeiro nie hostuje ani nie omija zabezpieczeń żadnego strumienia.</string>
     <string name="start_playback_on_the_page_detected">\n\nRozpocznij odtwarzanie na stronie; wykryte strumienie pojawią się poniżej. Dotknij, aby ukryć.</string>
     <string name="no_stream_detected_yet_start_the">Nie wykryto jeszcze strumienia — rozpocznij wideo na stronie.</string>
@@ -2940,7 +2940,7 @@
     <string name="free_and_optional_uses_the_open">Darmowe i opcjonalne. Używa aplikacji open-source ntfy zamiast usług Google. Najlepsze, jeśli powiadomienia przychodzą z opóźnieniem</string>
     <string name="reliable_alerts_are_off">Niezawodne powiadomienia są wyłączone</string>
     <string name="connected_via">Połączono przez %1$s</string>
-    <string name="last_wake_up">\". Ostatnie wybudzenie: \"</string>
+    <string name="last_wake_up">". Ostatnie wybudzenie: "</string>
     <string name="send_test">Wyślij test</string>
     <string name="sends_one_wake_up_through_the">Wysyła jedno wybudzenie przez serwer push. Czas ostatniego wybudzenia zaktualizuje się w ciągu kilku sekund</string>
     <string name="downloads_library">Pobrane i biblioteka</string>
@@ -4822,4 +4822,11 @@
     <string name="ext_shelf_empty">Brak rozszerzeń: %1$s</string>
     <string name="ext_shelf_empty_hint">Dodaj repozytorium zaufanego dostawcy, a potem zainstaluj, co chcesz.</string>
     <string name="ext_all_repos_hint">Każde dodane repozytorium, dla każdego dostawcy</string>
+    <string name="prov_video">Wideo</string>
+    <string name="prov_sora_about">Moduły Sora</string>
+    <string name="prov_nuvio_about">Dostawcy Nuvio</string>
+    <string name="prov_legacy">Starsze repozytoria skryptów</string>
+    <string name="prov_legacy_about">Repozytoria SkyStream, Zangetsu i Hikari</string>
+    <string name="prov_home_server">Serwer domowy</string>
+    <string name="prov_novel_about">Wtyczki powieści</string>
 </resources>
