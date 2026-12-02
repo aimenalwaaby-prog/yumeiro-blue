@@ -65,3 +65,5 @@ dev.asfakul.yumeiro.r31.GroupR31LibraryTest
 dev.asfakul.yumeiro.r31.GroupR31DetailsTest
 # Group H (§10 Player page)
 dev.asfakul.yumeiro.r31.GroupR31PlayerTest
+# Group I (§11 Telegram rebuild + cache)
+dev.asfakul.yumeiro.online.telegram.td.GroupR31TelegramCacheTest
