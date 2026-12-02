@@ -102,7 +102,7 @@ class GroupR31DetailsDeviceTest {
     private fun hasText(t: String, sub: Boolean = true) = rule.onAllNodesWithText(t, substring = sub, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun list(): SemanticsNodeInteraction = rule.onNodeWithTag("online_detail_list")
     private fun scrollTo(t: String) = runCatching { list().performScrollToNode(hasTestTag(t)); rule.waitForIdle(); true }.getOrDefault(false)
-    private fun scrollToTile(n: Int) = runCatching { list().performScrollToNode(hasTestTag("online_episode") and hasText("$n")); rule.waitForIdle(); true }.getOrDefault(false)
+    private fun scrollToTile(n: Int) = runCatching { list().performScrollToNode(hasTestTag("online_episode") and androidx.compose.ui.test.hasText("$n")); rule.waitForIdle(); true }.getOrDefault(false)
     private fun bounds(t: String) = rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().firstOrNull()?.let { n -> rule.runOnUiThread { n.boundsInRoot } }
     private fun selected(t: String) = rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().firstOrNull()?.config?.getOrElse(SemanticsProperties.Selected) { false } == true
     private fun settle(ms: Long = 600) { rule.waitForIdle(); SystemClock.sleep(ms); rule.waitForIdle() }
