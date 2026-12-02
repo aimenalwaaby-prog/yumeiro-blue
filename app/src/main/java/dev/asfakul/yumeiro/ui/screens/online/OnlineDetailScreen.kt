@@ -197,7 +197,9 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     }
     if (version !in versions && versions.isNotEmpty()) version = versions.first()
     val seasons = remember(d, version) { d.seasons(version) }
-    var seasonIndex by rememberSaveable(d.url, version) { mutableIntStateOf(0) }
+    // r31 §9: the picked season is kept by its number, so switching Sub / Dub stays on the same season when it has one.
+    var pickedSeason by rememberSaveable(d.url) { mutableIntStateOf(NO_SEASON) }
+    val seasonIndex = seasons.indexOfFirst { (it.number ?: UNNUMBERED) == pickedSeason }.coerceAtLeast(0)
     val season = seasons.getOrNull(seasonIndex) ?: seasons.firstOrNull()
     // NBUG-5: a list that mixes language runs keeps each run together and labels its tiles.
     val labelled = remember(d, version) { OnlineSession.labelledEpisodes(d, version) }
@@ -359,7 +361,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (seasons.size > 1) DetailDropdown(
                             tr(R.string.sf_season, "Season"), season?.title.orEmpty(), seasons.map { it.title }, seasonIndex, "online_seasons", Modifier.weight(1f),
-                        ) { seasonIndex = it }
+                        ) { pickedSeason = seasons.getOrNull(it)?.let { s -> s.number ?: UNNUMBERED } ?: NO_SEASON }
                         if (showAudio) DetailDropdown(
                             stringResource(R.string.audio), version.ifBlank { "Default" }, versions.map { it.ifBlank { "Default" } }, versions.indexOf(version), "online_audio",
                             Modifier.weight(1f), optionTag = { "online_version_" + versions[it] },
@@ -653,3 +655,7 @@ private fun RatingChips(list: List<dev.asfakul.yumeiro.online.meta.TitleFacts.Ra
         }
     }
 }
+
+/** Season picker state: nothing picked yet, and the season without a number ("Episodes"). */
+private const val NO_SEASON = Int.MIN_VALUE
+private const val UNNUMBERED = Int.MIN_VALUE + 1

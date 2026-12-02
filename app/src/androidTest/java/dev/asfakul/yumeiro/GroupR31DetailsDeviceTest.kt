@@ -185,17 +185,18 @@ class GroupR31DetailsDeviceTest {
         scrollTo("online_audio"); tap("online_audio")
         check("audio_menu", waitOk { has("online_version_Dub") && has("online_version_Sub") })
         tap("online_version_Dub")
-        check("audio_dub", waitOk { rule.onAllNodes(hasTestTag("online_audio") and hasText("Dub", substring = true), true).fetchSemanticsNodes().isNotEmpty() })
+        check("audio_dub", waitOk { rule.onAllNodes(hasTestTag("online_audio") and androidx.compose.ui.test.hasAnyDescendant(hasText("Dub", substring = true)), true).fetchSemanticsNodes().isNotEmpty() })
         FirstRun.shot("r31_det_e_dub")
+        check("dub_keeps_season", waitOk { rule.onAllNodes(hasTestTag("online_seasons") and androidx.compose.ui.test.hasAnyDescendant(hasText("Season 2", substring = true)), true).fetchSemanticsNodes().isNotEmpty() })
 
         // Relations and Cast tabs.
         scrollTo("online_detail_tabs"); tap("online_tab_relations")
         check("relations_list", waitOk { selected("online_tab_relations") && has("online_relation") && hasText("Yu Sequel $tag") })
         FirstRun.shot("r31_det_f_relations")
         scrollTo("online_detail_tabs"); tap("online_tab_cast")
-        check("cast_voice", waitOk { has("online_detail_cast") && hasText("Yu Voice $show") })
+        check("cast_voice", waitOk { scrollTo("online_detail_cast") && hasText("Yu Voice $show") })
         scrollTo("online_detail_tabs"); tap("online_tab_details")
-        check("details_about", waitOk { has("online_detail_about") })
+        check("details_about", waitOk { scrollTo("online_detail_about") })
 
         // Kept: More like this.
         check("more_like_this", runCatching { list().performScrollToNode(hasText("Rec 1 $show", substring = true)); true }.getOrDefault(false))

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollToKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -74,27 +75,33 @@ class GroupR31PlayerDeviceTest {
         compose.setContent { FirstRun.AppBackground { Box(Modifier.fillMaxSize()) { OnlineWatchPanel(player = null, onOpenItem = {}) } } }
         waitFor(8_000) { has("online_watch_panel") }
     }
+    /** TV emulators have no touch screen ("Failed to inject touch input"): click through semantics there, as the remote does. */
+    private fun click(tag: String) = compose.onNodeWithTag(tag, true).let { n ->
+        if (dev.asfakul.yumeiro.Edition.isTv) n.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) else n.performClick()
+    }
     private fun canReach(key: String) = runCatching { compose.onNodeWithTag("online_watch_panel", true).performScrollToKey(key); true }.getOrDefault(false)
 
     @Test fun a_switchesAndStepsLiveInTheThreeDotMenu() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         WatchPrefs.init(ctx); WatchPrefs.setAutoPlay(ctx, false)
         open(index = 1)
+        // TV opens the panel on the playing episode; the tab row sits above it.
+        canReach("tabs")
         FirstRun.shot("r31ply_a_page")
         val bar = has("watch_control_bar"); val loose = has("watch_light")
         log("R31PLY_A bar=$bar looseSwitch=$loose more=${has("online_watch_more")}")
         assertFalse("no control bar on the page", bar || loose)
         assertTrue("three-dot More next to the tabs", has("online_watch_more"))
-        compose.onNodeWithTag("online_watch_more", true).performClick()
+        click("online_watch_more")
         assertTrue("menu opens", waitFor(5_000) { has("watch_light") })
         FirstRun.shot("r31ply_a_menu")
         val items = listOf("watch_light", "watch_autoplay", "watch_autonext", "watch_autoskip", "watch_prev", "watch_next").associateWith { has(it) }
         log("R31PLY_A items=$items")
         assertTrue("Dim, Autoplay, Auto-advance, Skip intros, Previous, Next in the menu · $items", items.values.all { it })
-        compose.onNodeWithTag("watch_autoplay", true).performClick()
+        click("watch_autoplay")
         assertTrue("Autoplay switches on from the menu", waitFor(3_000) { WatchPrefs.autoPlay.value })
         assertTrue("switch reads on", waitFor(3_000) { selected("watch_autoplay") })
-        compose.onNodeWithTag("watch_next", true).performClick()
+        click("watch_next")
         assertTrue("Next plays the next episode", waitFor(5_000) { OnlineSession.state.value?.index == 2 })
         WatchPrefs.setAutoPlay(ctx, false)
         log("R31PLY_RESULT_A PASS")
@@ -110,11 +117,11 @@ class GroupR31PlayerDeviceTest {
         assertTrue("Details is the default", selected("online_watch_tab_details"))
         assertTrue("sources under Details", has("watch_server_box"))
         assertTrue("Now playing stays", canReach("we_0") && textShown("Now playing"))
-        compose.onNodeWithTag("online_watch_subtitles", true).performClick()
+        canReach("tabs"); click("online_watch_subtitles")
         assertTrue("subtitle finder inline", waitFor(5_000) { has("online_subtitle_panel") })
         assertFalse("Details content hidden", has("watch_server_box"))
         FirstRun.shot("r31ply_b_subtitles")
-        compose.onNodeWithTag("online_watch_tab_rate", true).performClick()
+        click("online_watch_tab_rate")
         assertTrue("rate picks inline", waitFor(5_000) { has("taste_fb_loved") })
         FirstRun.shot("r31ply_b_rate")
         log("R31PLY_RESULT_B PASS")
