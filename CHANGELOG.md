@@ -11,6 +11,28 @@ Yumeiro Beta installs next to the stable app with its own data (yumeiro.click/be
 real app on Android emulators (phone API 36, phone API 33 low-RAM, Android TV API 34 and API 24); checks on real
 phones and TVs are listed as open. The full list is on [yumeiro.click/changelog](https://yumeiro.click/changelog).
 
+### New (Beta r31 redesign, branch `beta-r31`)
+- Yumix replaces Home: a turning fan of five featured titles (swipe or remote, View details), a floating header that hides
+  while you scroll, and the device Gallery while offline. Tap the logo for Yumeiro Space, a launcher for every tool, with
+  + Add tool to add, remove and reorder; new Gallery (device videos) and Audio (device music) tools.
+- A floating deep-glass bottom bar (Yumix, Music, Reading, Library, Settings, plus your own links) and one icon family,
+  HugeIcons, across the app.
+- One bottom sheet for every popup (handle, swipe, tap outside or Back to close) and one toast style.
+- One Music page; the Audio tool and offline mode open device music.
+- Settings in six groups; Extensions pages for Anime, Manga and Novels with provider tags and one tools sheet.
+- Library opens on My List and Reading shelves; Reading has Manga and Novels tabs; Live TV has new icons and tinted tiles.
+- Title pages: Play / Download / Favourite under the banner, My List top-right, tabs Audio and Season (5 episodes, Show
+  more), Details, Relations (AniList), Cast, Production, Trailer.
+- Player page: one three-dot menu (Dim, Autoplay, Auto-advance, Skip intros, Previous, Next), tabs Details / Find
+  subtitles / Rate, a Season dropdown with 12 episodes and Load more.
+- Telegram rebuilt: Home / Chats / Channels, QR or phone sign-in, starred chats, Continue watching, automatic cleanup of
+  played videos, and Telegram storage with size and Clear.
+- Reddit opens the real reddit.com inside Yumeiro (subreddits, Hot / New / Top / Rising, search, Home, Popular,
+  sign-in) with the Reddit logo; videos play in Yumeiro's player. The old feed broke because Reddit now requires approved
+  API access.
+- A full-screen animated opening on phone and TV: Yumeiro's night sky with dusk, aurora and stars around the logo, one
+  colour from the system splash on, no black frame.
+
 ### New (Beta r27, owner list B1–B23, branch `beta-r27`)
 - Live TV › Tools › Sports: live scores, yesterday / today / tomorrow, sport filters (football, cricket, basketball,
   volleyball, handball, tennis, rugby and more) and a match page with score and statistics where the feed has them.
