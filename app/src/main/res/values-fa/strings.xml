@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">افزونه Yumeiro را روشن کنید</string>
     <string name="yumix_needs_yumeiro_message">Yumix فید خود را از افزونه Yumeiro می‌سازد. برای دیدن تازه‌ها آن را روشن کنید.</string>
     <string name="because_of_what_you_played">بر اساس آنچه پخش کردید</string>
+    <string name="sg_profile_feel">نمایه و ظاهر</string>
+    <string name="sg_providers_extensions">ارائه‌دهندگان و افزونه‌ها</string>
+    <string name="sg_video_music">ویدیو و موسیقی</string>
+    <string name="sg_download_library">دانلود و کتابخانه</string>
+    <string name="sg_account_social">حساب و اجتماعی</string>
+    <string name="sg_about_developer">درباره و توسعه‌دهنده</string>
 </resources>

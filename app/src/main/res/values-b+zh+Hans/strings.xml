@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">开启 Yumeiro 扩展</string>
     <string name="yumix_needs_yumeiro_message">Yumix 的内容来自 Yumeiro 扩展。开启后即可查看最新内容。</string>
     <string name="because_of_what_you_played">根据你播放过的内容</string>
+    <string name="sg_profile_feel">个人资料与外观</string>
+    <string name="sg_providers_extensions">提供方与扩展</string>
+    <string name="sg_video_music">视频与音乐</string>
+    <string name="sg_download_library">下载与媒体库</string>
+    <string name="sg_account_social">账号与社交</string>
+    <string name="sg_about_developer">关于与开发者</string>
 </resources>

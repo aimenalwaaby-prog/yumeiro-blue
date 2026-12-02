@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">เปิดส่วนขยาย Yumeiro</string>
     <string name="yumix_needs_yumeiro_message">Yumix สร้างฟีดจากส่วนขยาย Yumeiro เปิดเพื่อดูสิ่งใหม่</string>
     <string name="because_of_what_you_played">จากสิ่งที่คุณเล่น</string>
+    <string name="sg_profile_feel">โปรไฟล์และหน้าตา</string>
+    <string name="sg_providers_extensions">ผู้ให้บริการและส่วนขยาย</string>
+    <string name="sg_video_music">วิดีโอและเพลง</string>
+    <string name="sg_download_library">ดาวน์โหลดและคลัง</string>
+    <string name="sg_account_social">บัญชีและโซเชียล</string>
+    <string name="sg_about_developer">เกี่ยวกับและนักพัฒนา</string>
 </resources>

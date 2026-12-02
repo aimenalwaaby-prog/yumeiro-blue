@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Attiva l\'estensione Yumeiro</string>
     <string name="yumix_needs_yumeiro_message">Yumix crea il suo feed dall\'estensione Yumeiro. Attivala per vedere le novità.</string>
     <string name="because_of_what_you_played">In base a ciò che hai riprodotto</string>
+    <string name="sg_profile_feel">Profilo e aspetto</string>
+    <string name="sg_providers_extensions">Provider ed estensioni</string>
+    <string name="sg_video_music">Video e musica</string>
+    <string name="sg_download_library">Download e libreria</string>
+    <string name="sg_account_social">Account e social</string>
+    <string name="sg_about_developer">Info e sviluppatore</string>
 </resources>

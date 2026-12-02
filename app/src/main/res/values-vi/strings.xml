@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Bật tiện ích Yumeiro</string>
     <string name="yumix_needs_yumeiro_message">Yumix tạo bảng tin từ tiện ích Yumeiro. Bật lên để xem nội dung mới.</string>
     <string name="because_of_what_you_played">Dựa trên những gì bạn đã phát</string>
+    <string name="sg_profile_feel">Hồ sơ &amp; giao diện</string>
+    <string name="sg_providers_extensions">Nhà cung cấp &amp; tiện ích</string>
+    <string name="sg_video_music">Video &amp; nhạc</string>
+    <string name="sg_download_library">Tải xuống &amp; thư viện</string>
+    <string name="sg_account_social">Tài khoản &amp; xã hội</string>
+    <string name="sg_about_developer">Giới thiệu &amp; nhà phát triển</string>
 </resources>

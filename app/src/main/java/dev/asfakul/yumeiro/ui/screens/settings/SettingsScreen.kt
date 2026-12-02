@@ -123,7 +123,7 @@ import dev.asfakul.yumeiro.youtube.YtAccount
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
- * Settings home: a search box, a quick health strip and five groups of categories. Each category
+ * Settings home: header search and six groups of categories (R31 §7: no top shortcuts; statuses sit on the rows). Each category
  * opens its own focused page (inside this screen) or an existing full screen via [onOpenPage].
  */
 @Composable
@@ -320,8 +320,6 @@ private fun SettingsHome(
                 return@LazyColumn
             }
 
-            item("health") { HealthStrip(statuses, onOpen) }
-
             SettingsCatalog.byGroup().forEach { (group, cats) ->
                 item("g_${group.name}") {
                     Column {
@@ -441,10 +439,10 @@ private fun SettingsGroupBar(groups: List<SettingsCatalog.Group>, listState: and
     }
 }
 
-/** Index of a group's item in the home list: hero, health, then one item per group with "support" after Downloads. */
-private fun groupIndex(g: SettingsCatalog.Group): Int {
+/** Index of a group's item in the home list: hero, then one item per group with "support" after Download & library. */
+internal fun groupIndex(g: SettingsCatalog.Group): Int {
     val groups = SettingsCatalog.byGroup().map { it.first }
-    var idx = 2
+    var idx = 1
     for (x in groups) {
         if (x == g) return idx
         idx += 1 + if (x == SettingsCatalog.Group.DOWNLOADS) 1 else 0
@@ -463,29 +461,6 @@ private fun CategoryList(cats: List<Category>, statuses: Map<Category, Status>, 
 }
 
 /** Three tiles that answer "is anything wrong?" at a glance: notifications, battery, network. */
-@Composable
-private fun HealthStrip(statuses: Map<Category, Status>, onOpen: (Category) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Category.NOTIFICATIONS, Category.BACKGROUND, Category.NETWORK).forEach { c ->
-            val s = statuses[c]
-            val look = c.look()
-            val warn = s?.ok == false
-            val warnColor = dev.asfakul.yumeiro.ui.theme.WarnTone
-            Column(
-                Modifier.weight(1f).clip(yuRound(18))
-                    .background(Brush.verticalGradient(listOf(look.tint.copy(alpha = if (warn) 0.10f else 0.16f), GlassFill)))
-                    .border(1.dp, if (warn) warnColor.copy(alpha = 0.55f) else BrandGold.copy(alpha = 0.22f), yuRound(18))
-                    .clickable { onOpen(c) }.padding(12.dp).testTag("settings_health_${c.name.lowercase()}"),
-            ) {
-                Icon(look.icon, null, tint = if (warn) warnColor else look.tint.legibleOnTheme(), modifier = Modifier.size(20.dp))
-                Spacer(Modifier.height(6.dp))
-                Text(when (c) { Category.BACKGROUND -> tr(R.string.battery, "Battery"); else -> c.title }, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
-                Text(s?.text ?: "—", color = if (warn) warnColor else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
-        }
-    }
-}
-
 // endregion
 
 // region category pages

@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Yumeiro-Erweiterung einschalten</string>
     <string name="yumix_needs_yumeiro_message">Yumix baut seinen Feed aus der Yumeiro-Erweiterung. Schalte sie ein, um Neues zu sehen.</string>
     <string name="because_of_what_you_played">Weil du das abgespielt hast</string>
+    <string name="sg_profile_feel">Profil &amp; Aussehen</string>
+    <string name="sg_providers_extensions">Anbieter &amp; Erweiterungen</string>
+    <string name="sg_video_music">Video &amp; Musik</string>
+    <string name="sg_download_library">Download &amp; Mediathek</string>
+    <string name="sg_account_social">Konto &amp; Soziales</string>
+    <string name="sg_about_developer">Info &amp; Entwickler</string>
 </resources>

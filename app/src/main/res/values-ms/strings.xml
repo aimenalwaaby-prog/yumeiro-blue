@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Hidupkan sambungan Yumeiro</string>
     <string name="yumix_needs_yumeiro_message">Yumix membina suapannya daripada sambungan Yumeiro. Hidupkan untuk melihat yang baharu.</string>
     <string name="because_of_what_you_played">Kerana apa yang anda mainkan</string>
+    <string name="sg_profile_feel">Profil &amp; rupa</string>
+    <string name="sg_providers_extensions">Penyedia &amp; sambungan</string>
+    <string name="sg_video_music">Video &amp; muzik</string>
+    <string name="sg_download_library">Muat turun &amp; pustaka</string>
+    <string name="sg_account_social">Akaun &amp; sosial</string>
+    <string name="sg_about_developer">Perihal &amp; pembangun</string>
 </resources>

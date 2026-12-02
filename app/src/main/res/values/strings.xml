@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Turn on the Yumeiro extension</string>
     <string name="yumix_needs_yumeiro_message">Yumix builds its feed from the Yumeiro extension. Turn it on to see what\'s new.</string>
     <string name="because_of_what_you_played">Because of what you played</string>
+    <string name="sg_profile_feel">Profile &amp; feel</string>
+    <string name="sg_providers_extensions">Providers &amp; extensions</string>
+    <string name="sg_video_music">Video &amp; music</string>
+    <string name="sg_download_library">Download &amp; library</string>
+    <string name="sg_account_social">Account &amp; social</string>
+    <string name="sg_about_developer">About &amp; developer</string>
 </resources>

@@ -25,7 +25,7 @@ class SettingsDiscoverabilityTest {
         assertEquals(Category.PROFILES, SettingsCatalog.search("profile").first())
         assertEquals(Category.PROFILES, SettingsCatalog.search("who's watching").first())
         assertTrue(Category.PROFILES in SettingsCatalog.search("kids"))
-        assertEquals(SettingsCatalog.Group.YOU, Category.PROFILES.group)
+        assertEquals(SettingsCatalog.Group.PROFILE, Category.PROFILES.group)
     }
 
     @Test fun `statistics opens the stats screen`() {
@@ -54,10 +54,10 @@ class SettingsDiscoverabilityTest {
         assertTrue("Hide the Private entry" in Category.DOWNLOADS.settings)
         assertTrue("Show 18+ content" in Category.PROFILES.settings)
         assertFalse(Category.PRIVACY.settings.any { "Private entry" in it || "18+ content" in it })
-        assertEquals(SettingsCatalog.Group.VIDEO, Category.PLAYER.group)
-        assertEquals(SettingsCatalog.Group.VIDEO, Category.VIDEO_QUALITY.group)
-        assertEquals(SettingsCatalog.Group.VIDEO, Category.SUBTITLES.group)
-        assertEquals(SettingsCatalog.Group.MUSIC, Category.MUSIC.group)
+        assertEquals(SettingsCatalog.Group.MEDIA, Category.PLAYER.group)
+        assertEquals(SettingsCatalog.Group.MEDIA, Category.VIDEO_QUALITY.group)
+        assertEquals(SettingsCatalog.Group.MEDIA, Category.SUBTITLES.group)
+        assertEquals(SettingsCatalog.Group.MEDIA, Category.MUSIC.group)
         assertTrue("Anime4K enhancement" in Category.VIDEO_QUALITY.settings)
         assertFalse(Category.MUSIC.settings.any { "Anime4K" in it || "Default quality" in it })
         assertTrue("Find lyrics online" in Category.MUSIC.settings)

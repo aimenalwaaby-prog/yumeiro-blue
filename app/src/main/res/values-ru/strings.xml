@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Включите расширение Yumeiro</string>
     <string name="yumix_needs_yumeiro_message">Yumix собирает ленту из расширения Yumeiro. Включите его, чтобы увидеть новое.</string>
     <string name="because_of_what_you_played">На основе того, что вы слушали</string>
+    <string name="sg_profile_feel">Профиль и оформление</string>
+    <string name="sg_providers_extensions">Источники и расширения</string>
+    <string name="sg_video_music">Видео и музыка</string>
+    <string name="sg_download_library">Загрузки и медиатека</string>
+    <string name="sg_account_social">Аккаунт и общение</string>
+    <string name="sg_about_developer">О приложении и разработчик</string>
 </resources>

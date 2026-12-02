@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Увімкніть розширення Yumeiro</string>
     <string name="yumix_needs_yumeiro_message">Yumix будує стрічку з розширення Yumeiro. Увімкніть його, щоб побачити нове.</string>
     <string name="because_of_what_you_played">На основі того, що ви слухали</string>
+    <string name="sg_profile_feel">Профіль і вигляд</string>
+    <string name="sg_providers_extensions">Джерела й розширення</string>
+    <string name="sg_video_music">Відео й музика</string>
+    <string name="sg_download_library">Завантаження й медіатека</string>
+    <string name="sg_account_social">Обліковий запис і спілкування</string>
+    <string name="sg_about_developer">Про застосунок і розробник</string>
 </resources>

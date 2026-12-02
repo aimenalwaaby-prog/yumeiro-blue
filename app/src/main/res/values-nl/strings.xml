@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Zet de Yumeiro-extensie aan</string>
     <string name="yumix_needs_yumeiro_message">Yumix bouwt zijn feed met de Yumeiro-extensie. Zet hem aan om te zien wat er nieuw is.</string>
     <string name="because_of_what_you_played">Omdat je dit hebt afgespeeld</string>
+    <string name="sg_profile_feel">Profiel &amp; uiterlijk</string>
+    <string name="sg_providers_extensions">Aanbieders &amp; extensies</string>
+    <string name="sg_video_music">Video &amp; muziek</string>
+    <string name="sg_download_library">Download &amp; bibliotheek</string>
+    <string name="sg_account_social">Account &amp; sociaal</string>
+    <string name="sg_about_developer">Over &amp; ontwikkelaar</string>
 </resources>

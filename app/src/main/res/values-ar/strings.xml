@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">شغّل إضافة Yumeiro</string>
     <string name="yumix_needs_yumeiro_message">يبني Yumix موجزه من إضافة Yumeiro. شغّلها لترى الجديد.</string>
     <string name="because_of_what_you_played">بناءً على ما شغّلته</string>
+    <string name="sg_profile_feel">الملف الشخصي والمظهر</string>
+    <string name="sg_providers_extensions">المزوّدون والإضافات</string>
+    <string name="sg_video_music">الفيديو والموسيقى</string>
+    <string name="sg_download_library">التنزيل والمكتبة</string>
+    <string name="sg_account_social">الحساب والتواصل</string>
+    <string name="sg_about_developer">حول التطبيق والمطوّر</string>
 </resources>

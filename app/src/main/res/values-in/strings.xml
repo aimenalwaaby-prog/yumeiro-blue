@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Aktifkan ekstensi Yumeiro</string>
     <string name="yumix_needs_yumeiro_message">Yumix menyusun feed dari ekstensi Yumeiro. Aktifkan untuk melihat yang baru.</string>
     <string name="because_of_what_you_played">Karena yang kamu putar</string>
+    <string name="sg_profile_feel">Profil &amp; tampilan</string>
+    <string name="sg_providers_extensions">Penyedia &amp; ekstensi</string>
+    <string name="sg_video_music">Video &amp; musik</string>
+    <string name="sg_download_library">Unduhan &amp; pustaka</string>
+    <string name="sg_account_social">Akun &amp; sosial</string>
+    <string name="sg_about_developer">Tentang &amp; pengembang</string>
 </resources>

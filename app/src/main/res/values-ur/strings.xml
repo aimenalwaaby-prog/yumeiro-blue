@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Yumeiro ایکسٹینشن آن کریں</string>
     <string name="yumix_needs_yumeiro_message">Yumix اپنی فیڈ Yumeiro ایکسٹینشن سے بناتا ہے۔ نیا دیکھنے کے لیے اسے آن کریں۔</string>
     <string name="because_of_what_you_played">آپ نے جو چلایا اس کی بنیاد پر</string>
+    <string name="sg_profile_feel">پروفائل اور انداز</string>
+    <string name="sg_providers_extensions">فراہم کنندگان اور ایکسٹینشنز</string>
+    <string name="sg_video_music">ویڈیو اور موسیقی</string>
+    <string name="sg_download_library">ڈاؤن لوڈ اور لائبریری</string>
+    <string name="sg_account_social">اکاؤنٹ اور سوشل</string>
+    <string name="sg_about_developer">تعارف اور ڈویلپر</string>
 </resources>

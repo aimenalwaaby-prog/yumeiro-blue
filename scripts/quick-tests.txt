@@ -52,3 +52,7 @@ dev.asfakul.yumeiro.ui.AppNavigationCrashTest.barMovesBetweenTabsAndBackReturnsT
 # Group D (§6 one Music page, offline device audio)
 dev.asfakul.yumeiro.r31.GroupR31MusicTest
 dev.asfakul.yumeiro.round13.Round13LogicTest.music_mode_follows_connection
+# Group E1 (§7 Settings: six groups, no top shortcuts)
+dev.asfakul.yumeiro.r31.GroupR31SettingsTest
+dev.asfakul.yumeiro.ui.settings.SettingsDiscoverabilityTest
+dev.asfakul.yumeiro.ui.settings.SettingsCatalogTest

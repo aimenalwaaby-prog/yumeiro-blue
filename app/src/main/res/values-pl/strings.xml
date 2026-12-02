@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Włącz rozszerzenie Yumeiro</string>
     <string name="yumix_needs_yumeiro_message">Yumix tworzy swój kanał z rozszerzenia Yumeiro. Włącz je, aby zobaczyć nowości.</string>
     <string name="because_of_what_you_played">Na podstawie tego, co odtwarzałeś</string>
+    <string name="sg_profile_feel">Profil i wygląd</string>
+    <string name="sg_providers_extensions">Dostawcy i rozszerzenia</string>
+    <string name="sg_video_music">Wideo i muzyka</string>
+    <string name="sg_download_library">Pobrane i biblioteka</string>
+    <string name="sg_account_social">Konto i społeczność</string>
+    <string name="sg_about_developer">Informacje i deweloper</string>
 </resources>

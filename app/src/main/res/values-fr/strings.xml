@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Activez l\'extension Yumeiro</string>
     <string name="yumix_needs_yumeiro_message">Yumix construit son fil à partir de l\'extension Yumeiro. Activez-la pour voir les nouveautés.</string>
     <string name="because_of_what_you_played">D\'après ce que vous avez écouté</string>
+    <string name="sg_profile_feel">Profil et apparence</string>
+    <string name="sg_providers_extensions">Fournisseurs et extensions</string>
+    <string name="sg_video_music">Vidéo et musique</string>
+    <string name="sg_download_library">Téléchargements et bibliothèque</string>
+    <string name="sg_account_social">Compte et social</string>
+    <string name="sg_about_developer">À propos et développeur</string>
 </resources>

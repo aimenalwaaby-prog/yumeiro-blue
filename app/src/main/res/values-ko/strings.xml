@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Yumeiro 확장 프로그램 켜기</string>
     <string name="yumix_needs_yumeiro_message">Yumix는 Yumeiro 확장 프로그램으로 피드를 만듭니다. 켜면 새 소식을 볼 수 있어요.</string>
     <string name="because_of_what_you_played">재생한 음악 기반</string>
+    <string name="sg_profile_feel">프로필 및 화면</string>
+    <string name="sg_providers_extensions">제공자 및 확장 프로그램</string>
+    <string name="sg_video_music">동영상 및 음악</string>
+    <string name="sg_download_library">다운로드 및 보관함</string>
+    <string name="sg_account_social">계정 및 소셜</string>
+    <string name="sg_about_developer">정보 및 개발자</string>
 </resources>

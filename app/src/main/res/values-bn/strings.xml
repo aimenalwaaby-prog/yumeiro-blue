@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Yumeiro এক্সটেনশন চালু করুন</string>
     <string name="yumix_needs_yumeiro_message">Yumix তার ফিড Yumeiro এক্সটেনশন থেকে তৈরি করে। নতুন কী আছে দেখতে এটি চালু করুন।</string>
     <string name="because_of_what_you_played">আপনি যা চালিয়েছেন তার ভিত্তিতে</string>
+    <string name="sg_profile_feel">প্রোফাইল ও অনুভূতি</string>
+    <string name="sg_providers_extensions">প্রোভাইডার ও এক্সটেনশন</string>
+    <string name="sg_video_music">ভিডিও ও মিউজিক</string>
+    <string name="sg_download_library">ডাউনলোড ও লাইব্রেরি</string>
+    <string name="sg_account_social">অ্যাকাউন্ট ও সোশ্যাল</string>
+    <string name="sg_about_developer">অ্যাপ সম্পর্কে ও ডেভেলপার</string>
 </resources>

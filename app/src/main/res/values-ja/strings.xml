@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Yumeiro 拡張機能をオンにする</string>
     <string name="yumix_needs_yumeiro_message">Yumix のフィードは Yumeiro 拡張機能から作られます。オンにすると新着が表示されます。</string>
     <string name="because_of_what_you_played">再生した曲から</string>
+    <string name="sg_profile_feel">プロフィールと外観</string>
+    <string name="sg_providers_extensions">プロバイダーと拡張機能</string>
+    <string name="sg_video_music">動画と音楽</string>
+    <string name="sg_download_library">ダウンロードとライブラリ</string>
+    <string name="sg_account_social">アカウントとソーシャル</string>
+    <string name="sg_about_developer">情報と開発者</string>
 </resources>

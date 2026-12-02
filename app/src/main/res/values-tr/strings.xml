@@ -4805,4 +4805,10 @@
     <string name="yumix_needs_yumeiro">Yumeiro uzantısını aç</string>
     <string name="yumix_needs_yumeiro_message">Yumix akışını Yumeiro uzantısından oluşturur. Yenilikleri görmek için aç.</string>
     <string name="because_of_what_you_played">Çaldıklarına göre</string>
+    <string name="sg_profile_feel">Profil ve görünüm</string>
+    <string name="sg_providers_extensions">Sağlayıcılar ve uzantılar</string>
+    <string name="sg_video_music">Video ve müzik</string>
+    <string name="sg_download_library">İndirme ve kitaplık</string>
+    <string name="sg_account_social">Hesap ve sosyal</string>
+    <string name="sg_about_developer">Hakkında ve geliştirici</string>
 </resources>
