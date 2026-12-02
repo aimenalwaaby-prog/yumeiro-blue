@@ -14,6 +14,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import dev.asfakul.yumeiro.online.ExtensionManager
@@ -75,6 +77,9 @@ class OnlinePagesTest {
     @Test fun extensionsPageShowsEmptyStateAndAddMenu() {
         var market = 0
         rule.setContent { MTPlayerTheme { ExtensionsScreen(onBack = {}, onOpenMarket = { market++ }) } }
+        // R31 §7: built-in cards sit on top of the Anime shelf, so the empty state is below the 470 dp window.
+        settle { has("extensions_list") }
+        runCatching { rule.onNodeWithTag("extensions_list").performScrollToNode(hasTestTag("extensions_empty")) }
         runCatching { settle { has("extensions_empty") } }.onFailure {
             throw AssertionError("no empty state; shelf rows = " + dev.asfakul.yumeiro.ui.screens.online.ExtensionShelf.rows().map { r -> r.provider.name + ":" + r.name }, it)
         }
