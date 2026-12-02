@@ -107,6 +107,8 @@ fun MTBottomBar(
      * and a tap on it goes back to that page instead of being ignored.
      */
     onSubPage: Boolean = false,
+    /** r31 corrections item 15: a tap on the link already shown (e.g. Yumix goes back to its top). */
+    onReselect: (String) -> Unit = {},
 ) {
     val palette = LocalMtPalette.current
     val reduced = reducedMotion()
@@ -160,7 +162,7 @@ fun MTBottomBar(
                         if (!isSelected || onSubPage) {
                             haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
                             onNavigateToRoute(item.route)
-                        }
+                        } else onReselect(item.route)
                     }
                 }
             }

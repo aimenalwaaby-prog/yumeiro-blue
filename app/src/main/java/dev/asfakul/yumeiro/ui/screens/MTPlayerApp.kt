@@ -741,6 +741,14 @@ fun MTPlayerApp(
             }
     }
     val barLayoutRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    // r31 corrections item 15: Yumix tapped while Yumix is on screen goes back to its very top. The bar sends a tap
+    // on the selected link through onReselect (device run 46916157395: it never reached onBarNavigate).
+    val yumixRetap: (String) -> Unit = { route ->
+        if (route == Screen.Videos.route && dev.asfakul.yumeiro.ui.navigation.TabIsolation.isRetap(
+                navRoute, tabPager.currentPage.let { pageItemsNow.getOrNull(it)?.route }, videoSource.tag, isSubpage)) {
+            dev.asfakul.yumeiro.ui.screens.online.YumixHeader.askTop()
+        }
+    }
     val onBarNavigate: (String) -> Unit = { route ->
         // r28 item 9: which side the tapped item sits on, from the item lit now (before barIntent changes).
         val barSide = dev.asfakul.yumeiro.ui.navigation.BarMotion.direction(
@@ -762,11 +770,7 @@ fun MTPlayerApp(
                 }.onFailure { navigateSub(sub) }
             }
         }
-        // r31 corrections item 15: Yumix tapped while Yumix is on screen goes back to its very top.
-        if (route == Screen.Videos.route && dev.asfakul.yumeiro.ui.navigation.TabIsolation.isRetap(
-                navRoute, tabPager.currentPage.let { pageItemsNow.getOrNull(it)?.route }, videoSource.tag, isSubpage)) {
-            dev.asfakul.yumeiro.ui.screens.online.YumixHeader.askTop()
-        }
+        yumixRetap(route)
         // r31 corrections item 13: a page pinned as its own link (YouTube, Gallery, Live TV; Audio, YT Music,
         // Mix) never stays inside the fixed tab: the Yumix and Music tabs open their own page again.
         if (route == Screen.Videos.route) dev.asfakul.yumeiro.ui.navigation.TabIsolation.yumixSource(videoSource.tag, barItems.map { it.route })?.let {
@@ -850,6 +854,7 @@ fun MTPlayerApp(
                             // R28 item 28: Home (or the tab a sub-page came from) takes you back there.
                             // A pinned shortcut lit for this very sub-page stays a no-op.
                             onSubPage = isSubpage && !barActive.startsWith(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX),
+                            onReselect = yumixRetap,
                         )
                     }
                     }
@@ -1244,6 +1249,7 @@ fun MTPlayerApp(
                                 selectedFocus = railFocus,
                                 items = barItemsShown,
                                 onNavigate = onBarNavigate,
+                                onReselect = yumixRetap,
                                 onSettings = { navigateSub(Screen.Settings.route) },
                                 modifier = Modifier.align(Alignment.CenterStart),
                             )

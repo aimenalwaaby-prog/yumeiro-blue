@@ -125,4 +125,24 @@ class GroupR31cTopNavTest {
         rule.onNodeWithTag("top_nav_switch_inbox", true).assertIsOff()
         assertEquals(listOf(Action.SEARCH, Action.ASSISTANT, Action.SHOW_VIDEOS), TopNavPrefs.on.value)
     }
+
+    /** Item 15: a tap on the bar link already shown reaches the app (device run 46916157395: it was dropped). */
+    @Test fun retapOnTheShownLinkIsReported() {
+        val items = dev.asfakul.yumeiro.ui.navigation.bottomNavItems
+        val shown = items.first()
+        val navigated = mutableListOf<String>(); val reselected = mutableListOf<String>()
+        rule.setContent {
+            MTPlayerTheme {
+                dev.asfakul.yumeiro.ui.components.MTBottomBar(currentRoute = shown.route,
+                    onNavigateToRoute = { navigated += it }, onReselect = { reselected += it })
+            }
+        }
+        rule.onNodeWithTag(shown.testTag).performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(shown.route), reselected)
+        assertTrue("a re-tap is not a navigation", navigated.isEmpty())
+        rule.onNodeWithTag(items[1].testTag).performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(items[1].route), navigated)
+    }
 }

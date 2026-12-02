@@ -86,6 +86,8 @@ fun TvNavRail(
     onNavigate: (String) -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    /** r31 corrections item 15: OK on the tab already shown (Yumix goes back to its top). */
+    onReselect: (String) -> Unit = {},
     selectedFocus: FocusRequester = remember { FocusRequester() },
 ) {
     val palette = LocalMtPalette.current
@@ -138,7 +140,7 @@ fun TvNavRail(
                     icon = { sel -> if (sel) item.selectedIcon else item.unselectedIcon },
                     tag = "tv_${item.testTag}",
                     focusRequester = if (i == selectedIndex) selectedFocus else null,
-                ) { if (currentRoute != item.route) onNavigate(item.route) }
+                ) { if (currentRoute != item.route) onNavigate(item.route) else onReselect(item.route) }
             }
             Spacer(Modifier.weight(1f))
             RailItem(
