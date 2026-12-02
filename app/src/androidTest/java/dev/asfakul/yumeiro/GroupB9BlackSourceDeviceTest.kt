@@ -114,7 +114,10 @@ class GroupB9BlackSourceDeviceTest {
     /** Search from the sheet when it is open, else from the page. */
     private fun go() {
         val sheet = compose.onAllNodesWithTag("bs_filters_sheet", true).fetchSemanticsNodes().isNotEmpty()
-        compose.onNodeWithTag(if (sheet) "bs_sheet_search" else "blacksource_search", true).performScrollTo().performClick(); compose.waitForIdle()
+        // The sheet's Search is in its fixed footer (outside the scrolling list); the page's is in the list.
+        if (sheet) compose.onNodeWithTag("bs_sheet_search", true).performClick()
+        else compose.onNodeWithTag("blacksource_search", true).performScrollTo().performClick()
+        compose.waitForIdle()
     }
 
     @Before fun setUp() {
@@ -187,7 +190,8 @@ class GroupB9BlackSourceDeviceTest {
         compose.onNodeWithTag("bs_eco_CloudStream", true).performClick(); compose.waitForIdle()
         FirstRun.shot("gb9_b_sheet")
         assertTrue("CloudStream sources still ticked", BlackSource.sourcesOff(ctx) == setOf("Yu CS One", "Yu CS Two"))
-        androidx.test.espresso.Espresso.pressBack(); compose.waitForIdle()
+        compose.waitForIdle(); android.os.SystemClock.sleep(500) // the switch's own animation ends first, as a person's Back would
+        androidx.test.espresso.Espresso.pressBackUnconditionally(); compose.waitForIdle()
         assertTrue("sheet still open", waitFor(5_000) { !has("bs_sources_sheet") })
         assertTrue("count did not follow: ${texts("bs_sources")}", texts("bs_sources").any { it.contains("1 of 3") })
         compose.onNodeWithTag("blacksource_words", true).performTextInput("frieren")

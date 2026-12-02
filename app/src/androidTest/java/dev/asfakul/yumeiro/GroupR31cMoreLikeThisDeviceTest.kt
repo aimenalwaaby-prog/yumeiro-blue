@@ -86,7 +86,7 @@ class GroupR31cMoreLikeThisDeviceTest {
     private fun bounds(t: String) = rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().firstOrNull()?.let { n -> rule.runOnUiThread { n.boundsInRoot } }
     private fun settle(ms: Long = 600) { rule.waitForIdle(); SystemClock.sleep(ms); rule.waitForIdle() }
     private fun waitOk(ms: Long = 15_000, ok: () -> Boolean) = runCatching { rule.waitUntil(ms) { runCatching(ok).getOrDefault(false) }; true }.getOrDefault(false)
-    private fun height() = rule.runOnUiThread { rule.onAllNodes(isRoot(), true).fetchSemanticsNodes().maxOf { it.size.height } }
+    private fun height() = rule.onAllNodes(isRoot(), true).fetchSemanticsNodes().maxOf { it.size.height }
 
     @Test fun moreLikeThisOpensTheNewTitleAtTheTop() {
         FirstRun.toTabs(rule)

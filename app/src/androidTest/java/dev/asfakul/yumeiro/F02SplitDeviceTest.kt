@@ -38,11 +38,17 @@ class F02SplitDeviceTest {
     private fun hasText(t: String) = runCatching { rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun waitFor(tag: String, ms: Long = 15_000) = runCatching { rule.waitUntil(ms) { has(tag) }; true }.getOrDefault(false)
     private fun back() { FirstRun.dismissForeignDialog(rule); FirstRun.shell("input keyevent 4"); rule.waitForIdle() }
-    private fun home() { repeat(4) { if (!has("home_screen_root")) back() }; waitFor("home_screen_root", 10_000) }
+    // r31: the start page is Yumix (online_home), opened from the bar's Yumix tab (the TV rail's twin on TV).
+    private val yumixTab get() = if (Edition.isTv) "tv_nav_tab_yumix" else "nav_tab_yumix"
+    private fun home() {
+        repeat(4) { if (!has(yumixTab)) back() }
+        runCatching { FirstRun.clickTag(rule, yumixTab, 10_000) }
+        waitFor("online_home", 10_000)
+    }
 
     @Before fun setUp() {
         FirstRun.toTabs(rule)
-        waitFor("home_screen_root", 20_000)
+        waitFor("online_home", 20_000)
     }
 
     @Test fun telegramAndWebsitesAreTwoPagesThatRefuseTheOtherKind() {

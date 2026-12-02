@@ -100,7 +100,7 @@ class GroupR31cPlayerDeviceTest {
 
     @Test fun b_rateIsALikeIcon() {
         open()
-        val like = compose.onAllNodes(hasTestTag("online_watch_tab_rate") and hasContentDescription("Like"), true).fetchSemanticsNodes().size
+        val like = compose.onAllNodes(hasTestTag("online_watch_tab_rate") and hasContentDescription("Like"), false).fetchSemanticsNodes().size
         val rateWord = texts("Rate").size
         val b = bounds("online_watch_tab_rate")
         log("R31CQ_B like=$like rateWord=$rateWord bounds=$b")
