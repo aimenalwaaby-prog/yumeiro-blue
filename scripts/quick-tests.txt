@@ -72,3 +72,7 @@ dev.asfakul.yumeiro.ui.screens.sites.GroupFTelegramTest
 dev.asfakul.yumeiro.ui.screens.sites.TelegramGalleryTest
 # Group J (§12 Reddit)
 dev.asfakul.yumeiro.r31.GroupR31RedditTest
+# Stage K (§13 Splash)
+dev.asfakul.yumeiro.r31.GroupR31SplashTest
+dev.asfakul.yumeiro.groups.GroupB17SplashTest
+dev.asfakul.yumeiro.ui.splash.SplashTest

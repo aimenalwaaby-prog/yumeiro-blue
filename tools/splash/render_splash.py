@@ -14,7 +14,8 @@ animation on the main thread while Home composes underneath.
 
 Layout: the clip is a square of VIEW_DP (360 dp) at 2 px / dp. The mark's 288-unit canvas is 288 dp in the centre,
 exactly where the Android 12+ system splash draws ic_launch_moon, so the first frame continues the system splash.
-The edges are pure black (#000000), which survives YUV encoding exactly, so the square never shows on the page.
+The clip is the mark on pure black. r31 K: the app draws the full-screen sky and lighten-blends the clip onto it, so
+black shows the sky and the square never shows; stars and the dusk wash are no longer in the clip.
 """
 import math, os, shutil, subprocess, sys, tempfile
 import cairo
@@ -111,22 +112,8 @@ def linear(stops, x0, y0, x1, y1, alpha):
 def draw(cr, f, t):
     cr.set_source_rgb(*BG); cr.paint()
     c = SIZE / 2
-    edge = lambda x, y: min(1.0, min(x, y, SIZE - x, SIZE - y) / (SIZE * 0.12))  # soft fade to the black edges
-    # Twilight wash: a low amber glow under the mark, gone well before the edges (no visible square).
-    if f["wash"] > 0 and f["sky"] > 0:
-        g = cairo.RadialGradient(c, SIZE * 0.86, 0, c, SIZE * 0.86, SIZE * 0.5)
-        a = 0.22 * f["wash"] * f["sky"]
-        g.add_color_stop_rgba(0, 0xF0 / 255, 0xB4 / 255, 0x55 / 255, a)
-        g.add_color_stop_rgba(1, 0xF0 / 255, 0xB4 / 255, 0x55 / 255, 0)
-        cr.set_source(g); cr.paint()
-    rise = 10 * PX_PER_DP
-    for s in STARS:
-        x, y = s[0] * SIZE, s[1] * SIZE - rise * t
-        a = star_alpha(s, t) * f["sky"] * edge(x, y)
-        if a <= 0: continue
-        r, g_, b = MOON_COLORS[0]
-        cr.set_source_rgba(r / 255, g_ / 255, b / 255, a)
-        cr.arc(x, y, s[2] * PX_PER_DP, 0, 2 * math.pi); cr.fill()
+    # r31 K: only the mark is in the clip. The full-screen sky (dusk, aurora, stars) is drawn by the app
+    # (SplashScreen.kt drawSky), and the clip is lighten-blended onto it: its black shows the sky, so no square shows.
     m = f["mark"]
     if m["alpha"] <= 0: return
     cr.save()

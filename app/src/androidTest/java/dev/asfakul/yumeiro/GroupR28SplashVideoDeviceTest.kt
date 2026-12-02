@@ -33,7 +33,7 @@ import java.io.File
 
 /**
  * r28 item 10 on the device, real cold launches: the opening is a video (a TextureView is on screen while it plays),
- * it moves, and it looks the same in a light and a dark theme (the sky around the mark is the same black; before,
+ * it moves, and it looks the same in a light and a dark theme (the sky around the mark is the same night sky; before,
  * the light theme opened on its cream page colour). Log tag YuR28Splash; R28_SPLASH_RESULT_<x> PASS; shots r28_splash_*.
  */
 @RunWith(AndroidJUnit4::class)
@@ -43,6 +43,8 @@ class GroupR28SplashVideoDeviceTest {
     private val device = UiDevice.getInstance(inst)
     private val ctx get() = inst.targetContext
     private fun log(s: String) = Log.i("YuR28Splash", s)
+    /** r31 K: the sky is Yumeiro's dusk now (plum and aurora reach about 100), still far from a light page (246). */
+    private val SKY_MAX = 140
     private val scales = listOf("window_animation_scale", "transition_animation_scale", "animator_duration_scale")
     private val saved = HashMap<String, String>()
     private var savedMode: ThemeMode? = null
@@ -128,7 +130,7 @@ class GroupR28SplashVideoDeviceTest {
         val s = open("light", ThemeMode.LIGHT)
         assertTrue("too few screenshots (${s.shots})", s.shots >= 3)
         assertTrue("the opening is a video (a TextureView on screen), saw ${s.textures}", s.textures >= 1)
-        assertTrue("a light theme opens on the fixed night sky, not its page colour (brightest sky pixel ${s.skyMax})", s.skyMax <= 24)
+        assertTrue("a light theme opens on the fixed night sky, not its page colour (brightest sky pixel ${s.skyMax})", s.skyMax <= SKY_MAX)
         // Run 46187473053 (api36, SwiftShader): screenshots took 2 s each, so only 3 fit in the opening; two different
         // centres out of three is then the most a moving clip can show.
         assertTrue("the opening moved (${s.distinct} different centre frames of ${s.shots})", s.distinct >= (if (s.shots < 5) 2 else 3))
@@ -139,7 +141,7 @@ class GroupR28SplashVideoDeviceTest {
         val s = open("dark", ThemeMode.DARK)
         assertTrue("too few screenshots (${s.shots})", s.shots >= 3)
         assertTrue("the opening is a video, saw ${s.textures}", s.textures >= 1)
-        assertTrue("a dark theme opens on the same sky (brightest sky pixel ${s.skyMax})", s.skyMax <= 24)
+        assertTrue("a dark theme opens on the same sky (brightest sky pixel ${s.skyMax})", s.skyMax <= SKY_MAX)
         log("R28_SPLASH_RESULT_B PASS")
     }
 }

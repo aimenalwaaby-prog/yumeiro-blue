@@ -1,0 +1,121 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.util.Log
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import dev.asfakul.yumeiro.ui.screens.splash.SplashGate
+import dev.asfakul.yumeiro.ui.screens.splash.SplashProbe
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import kotlin.math.abs
+
+/**
+ * r31 §13 (stage K) on phones and TV, real cold launches with animations on:
+ *  - full screen: during the opening the sky reaches every edge and is Yumeiro's dusk (lighter and warmer at the
+ *    bottom than at the top), not a flat black page;
+ *  - no square: just inside and just outside the clip's square the sky is the same colour;
+ *  - no black frame: no screenshot from launch to hand-over is pure black at the edges;
+ *  - the opening moves and hands over to the app.
+ * Old code: a 360 dp clip on a pure black page (no dusk, black edges). Log tag YuR31Splash, R31SPLASH_RESULT PASS.
+ */
+@RunWith(AndroidJUnit4::class)
+class GroupR31SplashDeviceTest {
+    private val inst = InstrumentationRegistry.getInstrumentation()
+    private val device = UiDevice.getInstance(inst)
+    private val ctx get() = inst.targetContext
+    private fun log(s: String) = Log.i("YuR31Splash", s)
+    private val scales = listOf("window_animation_scale", "transition_animation_scale", "animator_duration_scale")
+    private val saved = HashMap<String, String>()
+
+    @Before fun setUp() {
+        FirstRun.grant()
+        runCatching { dev.asfakul.yumeiro.notify.ReliabilityGuide.markPrompted(ctx) }
+        for (k in scales) saved[k] = FirstRun.shell("settings get global $k").trim()
+        for (k in scales) FirstRun.shell("settings put global $k 1")
+    }
+
+    @After fun tearDown() {
+        for ((k, v) in saved) FirstRun.shell("settings put global $k ${if (v == "null" || v.isBlank()) "1" else v}")
+    }
+
+    private fun save(name: String, b: Bitmap) = runCatching {
+        val dir = File(ctx.getExternalFilesDir(null), "shots/GroupR31SplashDeviceTest").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 80, it) }
+    }
+
+    private fun rgb(c: Int) = intArrayOf((c shr 16) and 0xff, (c shr 8) and 0xff, c and 0xff)
+    private fun lum(c: Int) = rgb(c).let { (it[0] * 3 + it[1] * 6 + it[2]) / 10 }
+
+    /** Edge samples: four corners and the middle of the sides, inset past the status and navigation bars. */
+    private fun edges(b: Bitmap): List<Int> {
+        val ix = b.width * 6 / 100; val iy = b.height * 8 / 100
+        return listOf(ix to iy, b.width - ix to iy, ix to b.height - iy, b.width - ix to b.height - iy,
+            b.width / 2 to iy, ix to b.height / 2, b.width - ix to b.height / 2)
+            .map { (x, y) -> b.getPixel(x.coerceIn(0, b.width - 1), y.coerceIn(0, b.height - 1)) }
+    }
+
+    /** Largest channel step across the clip square's left and right sides (6 dp inside vs 6 dp outside). */
+    private fun seam(b: Bitmap): Int {
+        val d = ctx.resources.displayMetrics.density
+        val half = (180 * d).toInt(); val off = (6 * d).toInt()
+        val cx = b.width / 2; val cy = b.height / 2
+        var worst = 0
+        for (side in listOf(-1, 1)) for (dy in listOf(-(60 * d).toInt(), 0, (60 * d).toInt())) {
+            val xin = cx + side * (half - off); val xout = cx + side * (half + off)
+            if (xout !in 0 until b.width) continue
+            val a = rgb(b.getPixel(xin, cy + dy)); val o = rgb(b.getPixel(xout, cy + dy))
+            worst = maxOf(worst, (0..2).maxOf { abs(a[it] - o[it]) })
+        }
+        return worst
+    }
+
+    @Test fun fullScreenSkyNoSquareNoBlackFrame() {
+        device.pressHome(); SystemClock.sleep(600)
+        SplashGate.resetForTest(); SplashProbe.reset()
+        ctx.startActivity(ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        var shots = 0; var black = 0; var duskShots = 0; var worstSeam = 0; var bestDusk = 0
+        val end = SystemClock.uptimeMillis() + 12_000
+        while (SystemClock.uptimeMillis() < end && SplashProbe.finishedAtNs == 0L) {
+            val b = inst.uiAutomation.takeScreenshot() ?: continue
+            if (SplashProbe.finishedAtNs != 0L) break
+            val shown = SplashProbe.shownAtNs != 0L
+            val e = edges(b)
+            if (e.all { c -> rgb(c).max() <= 4 }) black++
+            // Once the motion has run a while, the dusk is up: bottom warmer and lighter than the top.
+            val since = if (SplashProbe.motionAtNs != 0L) (System.nanoTime() - SplashProbe.motionAtNs) / 1_000_000 else -1
+            if (shown && since >= 450) {
+                val top = lum(e[0]) + lum(e[1]); val bottom = lum(e[2]) + lum(e[3])
+                bestDusk = maxOf(bestDusk, bottom - top)
+                if (bottom - top >= 16 && rgb(e[2])[0] > rgb(e[0])[0]) duskShots++
+                worstSeam = maxOf(worstSeam, seam(b))
+                save("r31_splash_${"%02d".format(shots)}", b)
+            } else if (shots % 3 == 0) save("r31_splash_${"%02d".format(shots)}", b)
+            shots++
+        }
+        log("R31SPLASH shots=$shots black=$black duskShots=$duskShots bestDusk=$bestDusk seam=$worstSeam moving=${SplashProbe.movingFrames} frames=${SplashProbe.videoFrames} tv=${Edition.isTv}")
+        val end2 = SystemClock.uptimeMillis() + 15_000
+        while (SplashProbe.finishedAtNs == 0L && SystemClock.uptimeMillis() < end2) SystemClock.sleep(20)
+        assertTrue("the opening handed over to the app", SplashProbe.finishedAtNs != 0L)
+        SystemClock.sleep(800)
+        inst.uiAutomation.takeScreenshot()?.let { save("r31_splash_after", it) }
+        assertTrue("too few screenshots ($shots)", shots >= 3)
+        assertTrue("no pure black frame at the edges ($black of $shots)", black == 0)
+        assertTrue("full-screen dusk: bottom warmer and lighter than the top (best step $bestDusk, $duskShots shots)", duskShots >= 1)
+        assertTrue("no visible square around the clip (largest step $worstSeam)", worstSeam <= 14)
+        assertTrue("the opening moved (${SplashProbe.movingFrames} frames)", SplashProbe.movingFrames >= 8)
+        log("R31SPLASH_RESULT PASS")
+    }
+}
