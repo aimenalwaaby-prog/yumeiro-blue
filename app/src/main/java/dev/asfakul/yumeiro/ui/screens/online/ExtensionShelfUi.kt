@@ -180,6 +180,7 @@ private fun ToolRow(title: String, icon: ImageVector, tag: String, trailing: Str
  * R31 §7: search, filter, sources (providers), add and help in one tools sheet instead of a row of header icons.
  * Add and Help open in place (help lists every provider).
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun ExtensionToolsSheet(
     onDismiss: () -> Unit,
