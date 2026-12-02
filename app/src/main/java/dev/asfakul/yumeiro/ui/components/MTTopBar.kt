@@ -29,6 +29,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action as TopNavAction
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -311,16 +312,15 @@ fun MTTopBar(
                 // G12 X8: 4 dp, not 2: Compose widens each 40 dp tile to a 48 dp touch target only
                 // when the neighbours leave room; at 2 dp the accessibility check measured 46 dp.
                 Row(Modifier.tourTarget("topbar_actions"), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val A = dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action
-                    fun picked(a: dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action) = topActions == null || a in topActions
+                    fun picked(a: TopNavAction) = topActions == null || a in topActions
                     // Catalogue order: Search, Inbox, Yumeiro AI, Extensions, Show videos (the bar never reshuffles).
-                    if (showSearch && picked(A.SEARCH)) TopAction(
+                    if (showSearch && picked(TopNavAction.SEARCH)) TopAction(
                         icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Search01,
                         contentDescription = searchDescription,
                         onClick = { if (onSearchClick != null) onSearchClick() else isSearchExpanded = true },
                         modifier = Modifier.testTag("topbar_search_action")
                     )
-                    if (picked(A.INBOX)) TopAction(
+                    if (picked(TopNavAction.INBOX)) TopAction(
                         icon = if (unreadCount > 0) dev.asfakul.yumeiro.ui.icons.HugeIcons.Notification01Duo else dev.asfakul.yumeiro.ui.icons.HugeIcons.Notification01,
                         contentDescription = if (unreadCount > 0) tr(R.string.notifications_new, "Notifications, %1\$s new", unreadCount) else tr(R.string.notifications, "Notifications"),
                         onClick = onInboxClick,
@@ -328,19 +328,19 @@ fun MTTopBar(
                         badgeTag = "topbar_inbox_badge",
                         modifier = Modifier.testTag("topbar_inbox_action")
                     )
-                    if (onAssistantClick != null && picked(A.ASSISTANT)) TopAction(
+                    if (onAssistantClick != null && picked(TopNavAction.ASSISTANT)) TopAction(
                         icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.AiMagic,
                         contentDescription = tr(R.string.ask_yumeiro_ai, "Ask Yumeiro AI"),
                         onClick = onAssistantClick,
                         modifier = Modifier.testTag("topbar_assistant_action")
                     )
-                    if (onExtensionsPageClick != null && topActions != null && A.EXTENSIONS in topActions) TopAction(
+                    if (onExtensionsPageClick != null && topActions != null && TopNavAction.EXTENSIONS in topActions) TopAction(
                         icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Puzzle,
                         contentDescription = tr(R.string.extensions, "Extensions"),
                         onClick = onExtensionsPageClick,
                         modifier = Modifier.testTag("topbar_extensions_action")
                     )
-                    if (onExtensionsClick != null && picked(A.SHOW_VIDEOS)) TopAction(
+                    if (onExtensionsClick != null && picked(TopNavAction.SHOW_VIDEOS)) TopAction(
                         icon = if (extensionsActive) dev.asfakul.yumeiro.ui.icons.HugeIcons.Video01Duo else dev.asfakul.yumeiro.ui.icons.HugeIcons.Video01,
                         contentDescription = tr(R.string.show_videos_from, "Show videos from"),
                         onClick = onExtensionsClick,
