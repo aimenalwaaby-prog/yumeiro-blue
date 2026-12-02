@@ -1250,6 +1250,7 @@ fun MTPlayerApp(
                                 items = barItemsShown,
                                 onNavigate = onBarNavigate,
                                 onReselect = yumixRetap,
+                                activeRoute = barActive,
                                 onSettings = { navigateSub(Screen.Settings.route) },
                                 modifier = Modifier.align(Alignment.CenterStart),
                             )

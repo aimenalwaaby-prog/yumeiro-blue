@@ -25,6 +25,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.FixMethodOrder
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,6 +88,10 @@ class GroupR31cTopNavDeviceTest {
     }
 
     @Test fun b_headerStaysHiddenUntilBackAtTopAndRetapScrollsUp() {
+        // The floating Yumix header (and its hide-on-scroll) is phone-only: TV keeps the rail and a fixed top bar
+        // (yumixFloats = !tv). TV run 46924231813 failed here for that reason only; the rail re-tap is covered by
+        // GroupR31cTopNavTest.railLightsThePinnedPageAndReportsRetap.
+        assumeFalse("TV has no floating Yumix header", Edition.isTv)
         openYumix()
         wait("feed list", 120_000) { has("online_home_list") }
         settle(1_500)

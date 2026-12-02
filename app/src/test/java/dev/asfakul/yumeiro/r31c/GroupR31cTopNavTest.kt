@@ -145,4 +145,23 @@ class GroupR31cTopNavTest {
         rule.waitForIdle()
         assertEquals(listOf(items[1].route), navigated)
     }
+
+    /** Items 13 + 15 on TV: the rail lights the page open now and reports OK on it as a re-tap. */
+    @Test fun railLightsThePinnedPageAndReportsRetap() {
+        val items = dev.asfakul.yumeiro.ui.navigation.bottomNavItems
+        val tab = items[0]; val pinned = items[1]
+        val navigated = mutableListOf<String>(); val reselected = mutableListOf<String>()
+        rule.setContent {
+            MTPlayerTheme {
+                dev.asfakul.yumeiro.ui.tv.TvNavRail(currentRoute = tab.route, items = items,
+                    onNavigate = { navigated += it }, onSettings = {}, onReselect = { reselected += it }, activeRoute = pinned.route)
+            }
+        }
+        rule.onNodeWithTag("tv_${tab.testTag}").performClick()
+        rule.waitForIdle()
+        assertEquals("the tab under a pinned page opens again", listOf(tab.route), navigated)
+        rule.onNodeWithTag("tv_${pinned.testTag}").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(pinned.route), reselected)
+    }
 }
