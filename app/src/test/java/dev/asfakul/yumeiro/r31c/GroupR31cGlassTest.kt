@@ -120,7 +120,9 @@ class GroupR31cGlassTest {
         val upNext = controls.substring(controls.indexOf("fun UpNextCard("), controls.indexOf("fun VideoPlayerBottomBar("))
         assertFalse(upNext.contains("Color.White"))
         val hud = src("ui/screens/video/VideoPlayerHUD.kt")
-        val resume = hud.substring(hud.indexOf("fun ResumePill("), hud.indexOf("fun ResumePill(") + 2200)
+        val at = hud.indexOf("fun ResumePill(")
+        assertTrue("ResumePill exists", at >= 0)
+        val resume = hud.substring(at, minOf(hud.length, at + 2200))
         assertFalse(resume.contains("Color.White"))
         assertFalse(src("ui/screens/video/SubtitleStyleDialog.kt").contains("Color.White.copy(alpha = 0.3f), CircleShape"))
     }
