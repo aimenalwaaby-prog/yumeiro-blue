@@ -1471,7 +1471,6 @@ fun MTPlayerApp(
                                     onBrowseOnline = popSub,
                                     onOpenHistory = { navigateSub(Screen.OnlineHistory.route) },
                                     onOpenDownloads = { navigateSub(Screen.Downloads.route) },
-                                    onOpenDownloadedTitle = { a, u, t -> navigateSub(Screen.DownloadedTitle.route(a, u, t)) },
                                     // The old Library "Videos" tab header (stats + History / Downloads /
                                     // Watch together / Sources) moved here with the tab.
                                     header = {
