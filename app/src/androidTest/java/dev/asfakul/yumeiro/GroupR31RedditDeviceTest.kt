@@ -41,7 +41,7 @@ import java.util.Collections
 /**
  * r31 §12 (group J) on a device, phones and TV. Reddit blocks datacenter addresses, so a local server stands in for
  * reddit.com (the real site is in MANUAL_TESTS.md, R31-J-REAL).
- *  a) the hub: Reddit mark, search, sort pills, Home and Popular, saved subreddits, the note. A bad name in the add
+ *  a) the hub: search behind its icon (r31c: no Reddit mark), sort pills, Home and Popular, saved subreddits, the note. A bad name in the add
  *     sheet shows the error; a good one is saved and opens r/yumeirotest in Yumeiro's browser tab.
  *  b) the sort picked is kept and used: New opens /r/yumeirotest/new/. The page's video plays in Yumeiro's player,
  *     the tab is kept while it plays and comes back when the player closes. Close returns to the hub; removing the
@@ -68,7 +68,11 @@ class GroupR31RedditDeviceTest {
     }
     /** A 1080p TV lays out less of the list: scroll to a row before looking for it. */
     private fun reach(tag: String): Boolean {
-        runCatching { compose.onNodeWithTag("reddit_list", true).performScrollToNode(hasTestTag(tag)) }
+        // r31c item 17: saved subreddits are on the dock's Subreddits page, the rest on Home.
+        val subs = tag.startsWith("reddit_sub_") || tag.startsWith("reddit_remove_")
+        val list = if (subs) "reddit_subs_list" else "reddit_list"
+        if (!has(list)) { click(if (subs) "reddit_nav_subs" else "reddit_nav_home"); waitTag(list, 5_000) }
+        runCatching { compose.onNodeWithTag(list, true).performScrollToNode(hasTestTag(tag)) }
         compose.waitForIdle()
         return has(tag)
     }
@@ -145,7 +149,9 @@ class GroupR31RedditDeviceTest {
 
     @Test fun a_hubAddSubOpensTheRealSite() {
         log("R31RD_A tv=$tv")
-        for (t in listOf("reddit_brand", "reddit_search", "reddit_sign_in", "reddit_add", "reddit_home", "reddit_popular")) assertTrue(fail("hub: $t"), reach(t))
+        for (t in listOf("reddit_search_toggle", "reddit_sign_in", "reddit_add", "reddit_home", "reddit_popular")) assertTrue(fail("hub: $t"), reach(t))
+        click("reddit_search_toggle")
+        assertTrue(fail("search behind its icon"), waitTag("reddit_search", 5_000))
         for (i in 0..3) assertTrue(fail("sort $i"), has("reddit_sort_$i"))
         assertTrue(fail("default subs"), reach("reddit_sub_anime"))
         assertTrue(fail("note"), reach("reddit_note"))
@@ -163,6 +169,7 @@ class GroupR31RedditDeviceTest {
     @Test fun b_sortIsKeptVideoPlaysInYumeiroAndTabComesBack() {
         log("R31RD_B tv=$tv")
         inst.runOnMainSync { val (c, o) = obj("RedditPrefs"); c.getMethod("add", android.content.Context::class.java, String::class.java).invoke(o, ctx, SUB) }
+        if (!has("reddit_list")) click("reddit_nav_home")
         click("reddit_sort_1")
         assertTrue("sort saved: ${savedSort()}", waitFor(5_000) { savedSort() == "NEW" })
         assertTrue(fail("row"), reach("reddit_sub_$SUB"))

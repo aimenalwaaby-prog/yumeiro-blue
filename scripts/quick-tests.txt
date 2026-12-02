@@ -97,3 +97,4 @@ dev.asfakul.yumeiro.ui.WebsitesPageTest
 dev.asfakul.yumeiro.r31c.GroupR31cReadingTest
 dev.asfakul.yumeiro.r31c.GroupR31cTelegramTest
 dev.asfakul.yumeiro.ui.screens.sites.GroupFTelegramTest
+dev.asfakul.yumeiro.r31c.GroupR31cRedditTest
