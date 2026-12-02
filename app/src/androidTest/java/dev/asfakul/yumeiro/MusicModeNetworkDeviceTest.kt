@@ -58,6 +58,7 @@ class MusicModeNetworkDeviceTest {
     @After fun restore() = net(true)
 
     @Test fun pickedModeSurvivesAConnectionDrop() {
+        org.junit.Assume.assumeFalse("Ethernet stays up when Wi-Fi and data go off (TV emulator)", FirstRun.hasEthernet())
         FirstRun.toTabs(rule)
         assumeTrue("emulator has no connection to start with", waitFor(20_000) { Connectivity.online.value })
         tap("nav_tab_music")

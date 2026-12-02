@@ -64,7 +64,7 @@ class MusicAccessDeviceTest {
         FirstRun.clickTag(rule, FirstRun.navTag(rule, "nav_tab_music")); rule.waitForIdle(); SystemClock.sleep(1_000)
         if (!has("music_screen_root")) {
             // r31 §6: one Music page; Device music opens from the Mix.
-            assertTrue("no Device music link on the Mix", waitFor(10_000) { has("music_mix_device") })
+            assertTrue("no Device music link on the Mix · ${FirstRun.onScreen(rule)}", waitFor(10_000) { has("music_mix_device") })
             tap("music_mix_device"); rule.waitForIdle()
         }
         assertTrue("device music library not shown", waitFor(10_000) { has("music_screen_root") })
