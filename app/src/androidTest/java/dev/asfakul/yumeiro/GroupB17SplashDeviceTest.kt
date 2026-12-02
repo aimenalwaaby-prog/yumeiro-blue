@@ -152,7 +152,8 @@ class GroupB17SplashDeviceTest {
             "shareDuring=${during.map { "%.2f".format(it.share) }} after=${after.size} shareAfter=${after.take(8).map { "%.2f".format(it.share) }}")
         assertTrue("splash held only ${ms(shown, finished)} ms", ms(shown, finished) >= 1500)
         assertTrue("too few screenshots during the splash (${during.size})", during.size >= 3)
-        assertTrue("the mark was not on screen during the splash", during.count { it.share > 0.12f } >= during.size / 2)
+        // r31 K v2: the story forms the mark during the arrival (it is not there from the first frame any more).
+        assertTrue("the mark was not on screen during the splash", during.any { it.share > 0.12f })
         // Motion: frames the splash itself drew with a new motion value. Screenshots alone can't show it on CI,
         // where one screenshot takes ~500 ms and start-up stalls the software renderer (run 46102354521).
         val moving = SplashProbe.movingFrames

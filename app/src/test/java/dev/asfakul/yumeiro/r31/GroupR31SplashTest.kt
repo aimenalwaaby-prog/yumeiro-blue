@@ -11,12 +11,15 @@ import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.screens.splash.SplashLook
 import dev.asfakul.yumeiro.ui.screens.splash.SplashMotion
 import dev.asfakul.yumeiro.ui.screens.splash.SplashSky
+import dev.asfakul.yumeiro.ui.screens.splash.SplashTiming
+import dev.asfakul.yumeiro.ui.theme.Palettes
 import dev.asfakul.yumeiro.ui.theme.LaunchLook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** r31 §13 (stage K): the full-screen sky of the opening. */
 @RunWith(RobolectricTestRunner::class)
@@ -50,5 +53,36 @@ class GroupR31SplashTest {
         }
         assertTrue("stars spread over the whole width", SplashMotion.stars.any { it.x < 0.2f } && SplashMotion.stars.any { it.x > 0.8f })
         assertEquals("reduced motion: the still sky is complete", 1f, SplashSky.Still.dusk, 0f)
+    }
+
+    /** v2 (owner, 2 Dec 2026): "a little more darker, like the actual background Yumeiro uses". */
+    @Test fun skyIsYumeirosOwnDarkBackground() {
+        assertEquals("the base is Tsuki Night's background", Palettes.Dark.background.toArgb(), SplashLook.Sky.toArgb())
+        assertTrue("veils are only a hint of colour", SplashLook.AURORA_A <= 0.1f && SplashLook.ROSE_A <= 0.1f && SplashLook.KANA_A <= 0.1f)
+        assertTrue("stars dimmer than v1", SplashLook.STAR_A < 1f)
+    }
+
+    /** v2: the story starts from the dark, so the Android 12+ system splash shows only the sky colour. */
+    @Config(sdk = [36])
+    @Test fun systemSplashHasNoIcon() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        for (style in listOf(R.style.Theme_MyApplication, R.style.Theme_Yumeiro_Launch_Light, R.style.Theme_Yumeiro_Launch_Dark, R.style.Theme_Yumeiro_Launch_Black)) {
+            val a = ctx.obtainStyledAttributes(style, intArrayOf(android.R.attr.windowSplashScreenAnimatedIcon))
+            val id = a.getResourceId(0, 0); a.recycle()
+            assertEquals("style $style: no moon on the system splash", R.drawable.ic_launch_blank, id)
+        }
+        val d = androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.ic_launch_blank)!!
+        val bmp = android.graphics.Bitmap.createBitmap(32, 32, android.graphics.Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, 32, 32); d.draw(android.graphics.Canvas(bmp))
+        assertEquals("the blank icon draws nothing", 0, bmp.getPixel(16, 16) ushr 24)
+    }
+
+    /** v2: the clip's story (lights, moon, play button) takes 2 s; the words wait until the play button has formed. */
+    @Test fun storyFirstThenTheWords() {
+        assertTrue(SplashTiming.ANIM_MS >= 2000)
+        assertTrue("hold covers the story and the leave", SplashTiming.hold(false, 36) >= SplashTiming.ANIM_MS + SplashTiming.LEAVE_MS)
+        for (t in listOf(0f, 0.3f, 0.6f, 0.72f)) assertEquals("no words at $t", 0f, SplashMotion.at(t, true).title, 0f)
+        val end = SplashMotion.at(1f, true)
+        assertEquals(1f, end.title, 1e-4f); assertEquals(1f, end.tagline, 1e-4f); assertEquals(1f, end.byline, 1e-4f)
     }
 }

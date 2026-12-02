@@ -28,8 +28,10 @@ import kotlin.math.abs
  *    bottom than at the top), not a flat black page;
  *  - no square: just inside and just outside the clip's square the sky is the same colour;
  *  - no black frame: no screenshot from launch to hand-over is pure black at the edges;
- *  - the opening moves and hands over to the app.
- * Old code: a 360 dp clip on a pure black page (no dusk, black edges). Log tag YuR31Splash, R31SPLASH_RESULT PASS.
+ *  - the opening moves and hands over to the app;
+ *  - v2 story (owner, 2 Dec 2026): it starts from the dark (no logo in the centre yet: the lights gather first) and
+ *    then forms the logo.
+ * Old code: a 360 dp clip on a pure black page (no dusk, black edges), and the whole logo from the first frame. Log tag YuR31Splash, R31SPLASH_RESULT PASS.
  */
 @RunWith(AndroidJUnit4::class)
 class GroupR31SplashDeviceTest {
@@ -58,6 +60,23 @@ class GroupR31SplashDeviceTest {
 
     private fun rgb(c: Int) = intArrayOf((c shr 16) and 0xff, (c shr 8) and 0xff, c and 0xff)
     private fun lum(c: Int) = rgb(c).let { (it[0] * 3 + it[1] * 6 + it[2]) / 10 }
+
+    /** Share of the centre that is the mark's amber (as GroupB17SplashDeviceTest). */
+    private fun markShare(b: Bitmap): Float {
+        val cx = b.width / 2; val cy = b.height / 2; val r = minOf(b.width, b.height) / 6
+        var n = 0; var amber = 0
+        var y = cy - r
+        while (y < cy + r) {
+            var x = cx - r
+            while (x < cx + r) {
+                val c = rgb(b.getPixel(x, y))
+                if (c[0] > 200 && c[1] in 120..215 && c[2] < 140 && c[0] - c[2] > 90) amber++
+                n++; x += 4
+            }
+            y += 4
+        }
+        return if (n == 0) 0f else amber.toFloat() / n
+    }
 
     /** Edge samples: four corners and the middle of the sides, inset past the status and navigation bars. */
     private fun edges(b: Bitmap): List<Int> {
@@ -88,6 +107,7 @@ class GroupR31SplashDeviceTest {
         ctx.startActivity(ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         var shots = 0; var black = 0; var duskShots = 0; var worstSeam = 0; var bestDusk = 0
         val skies = HashSet<List<Int>>()
+        var darkStart = 0; var formed = 0; var bestShare = 0f
         val end = SystemClock.uptimeMillis() + 12_000
         while (SystemClock.uptimeMillis() < end && SplashProbe.finishedAtNs == 0L) {
             val b = inst.uiAutomation.takeScreenshot() ?: continue
@@ -97,10 +117,17 @@ class GroupR31SplashDeviceTest {
             if (e.all { c -> rgb(c).max() <= 4 }) black++
             // Once the motion has run a while, the dusk is up: bottom warmer and lighter than the top.
             val since = if (SplashProbe.motionAtNs != 0L) (System.nanoTime() - SplashProbe.motionAtNs) / 1_000_000 else -1
+            // The story: dark in the centre while the lights gather (before the motion and in its first 0.5 s), the
+            // logo there once it has formed (from 1.6 s, before the leave).
+            if (shown && SplashProbe.leaveAtNs == 0L) {
+                val share = markShare(b); bestShare = maxOf(bestShare, share)
+                if (since in -1L..500L && share < 0.03f) darkStart++
+                if (since >= 1600L && share > 0.12f) formed++
+            }
             if (shown && since >= 450) {
                 val top = lum(e[0]) + lum(e[1]); val bottom = lum(e[2]) + lum(e[3])
                 bestDusk = maxOf(bestDusk, bottom - top)
-                if (bottom - top >= 16 && rgb(e[2])[0] > rgb(e[0])[0]) duskShots++
+                if (bottom - top >= 8 && rgb(e[2])[0] > rgb(e[0])[0]) duskShots++
                 worstSeam = maxOf(worstSeam, seam(b))
                 skies += e.map { lum(it) / 3 }
                 save("r31_splash_${"%02d".format(shots)}", b)
@@ -110,7 +137,7 @@ class GroupR31SplashDeviceTest {
             // drawn while GroupB17 saw 12-15 in the same run), so leave the splash room to draw between them.
             SystemClock.sleep(250)
         }
-        log("R31SPLASH shots=$shots black=$black duskShots=$duskShots bestDusk=$bestDusk seam=$worstSeam moving=${SplashProbe.movingFrames} skies=${skies.size} frames=${SplashProbe.videoFrames} tv=${Edition.isTv}")
+        log("R31SPLASH shots=$shots black=$black duskShots=$duskShots bestDusk=$bestDusk seam=$worstSeam darkStart=$darkStart formed=$formed bestShare=$bestShare moving=${SplashProbe.movingFrames} skies=${skies.size} frames=${SplashProbe.videoFrames} tv=${Edition.isTv}")
         val end2 = SystemClock.uptimeMillis() + 15_000
         while (SplashProbe.finishedAtNs == 0L && SystemClock.uptimeMillis() < end2) SystemClock.sleep(20)
         assertTrue("the opening handed over to the app", SplashProbe.finishedAtNs != 0L)
@@ -122,6 +149,8 @@ class GroupR31SplashDeviceTest {
         assertTrue("no visible square around the clip (largest step $worstSeam)", worstSeam <= 14)
         // Motion: the splash drew 8 new motion values, or the sky itself changed across the screenshots (as GroupB17 a).
         assertTrue("the opening moved (${SplashProbe.movingFrames} frames, ${skies.size} different skies)", SplashProbe.movingFrames >= 8 || skies.size >= 3)
+        assertTrue("the story starts from the dark, no logo yet ($darkStart shots)", darkStart >= 1)
+        assertTrue("the logo forms in the centre (best share $bestShare, $formed shots)", formed >= 1)
         log("R31SPLASH_RESULT PASS")
     }
 }

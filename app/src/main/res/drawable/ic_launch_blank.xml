@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- r31 K v2: an empty Android 12+ system splash icon. The opening starts from the dark and forms the logo itself
+     (SplashScreen.kt, tools/splash/render_splash.py), so the system splash shows only the sky colour. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+    <size android:width="288dp" android:height="288dp" />
+</shape>
