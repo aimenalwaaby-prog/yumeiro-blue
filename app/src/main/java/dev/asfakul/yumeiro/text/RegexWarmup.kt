@@ -59,7 +59,7 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.intel.ai.Assistant", // B21 question parsing
         "dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate", // r28 subtitle translation
         "dev.asfakul.yumeiro.online.ServerMemory", // r28 item 26 server names
-        "dev.asfakul.yumeiro.online.reddit.RedditFeed", // r28 item 23 subreddit names
+        "dev.asfakul.yumeiro.online.reddit.RedditWeb", // r28 item 23 / r31 §12 subreddit names
         "dev.asfakul.yumeiro.intel.ai.AiPersonal", // r28 item 31 instructions
         "dev.asfakul.yumeiro.intel.ai.AiKeys", // r28 item 15 key shapes
         "dev.asfakul.yumeiro.intel.ai.AiCatalog", // r28 item 15 model names

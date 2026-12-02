@@ -1,0 +1,186 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro
+
+import android.util.Log
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.asfakul.yumeiro.stream.IncomingMedia
+import dev.asfakul.yumeiro.ui.screens.sites.RedditScreen
+import dev.asfakul.yumeiro.ui.screens.sites.WebsiteTab
+import dev.asfakul.yumeiro.ui.theme.MTPlayerTheme
+import dev.asfakul.yumeiro.ui.tv.LocalTvMode
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okio.Buffer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.Collections
+
+/**
+ * r31 §12 (group J) on a device, phones and TV. Reddit blocks datacenter addresses, so a local server stands in for
+ * reddit.com (the real site is in MANUAL_TESTS.md, R31-J-REAL).
+ *  a) the hub: Reddit mark, search, sort pills, Home and Popular, saved subreddits, the note. A bad name in the add
+ *     sheet shows the error; a good one is saved and opens r/yumeirotest in Yumeiro's browser tab.
+ *  b) the sort picked is kept and used: New opens /r/yumeirotest/new/. The page's video plays in Yumeiro's player,
+ *     the tab is kept while it plays and comes back when the player closes. Close returns to the hub; removing the
+ *     subreddit takes its row away.
+ * RedditWeb / RedditPrefs by reflection, so the test compiles on the code before the change (and fails there).
+ */
+@RunWith(AndroidJUnit4::class)
+class GroupR31RedditDeviceTest {
+    @get:Rule val compose = createComposeRule()
+    private val inst get() = InstrumentationRegistry.getInstrumentation()
+    private val ctx get() = inst.targetContext
+    private val tv = Edition.isTv
+    private lateinit var server: MockWebServer
+    private val paths = Collections.synchronizedList(mutableListOf<String>())
+    private val SUB = "yumeirotest"
+
+    private fun log(s: String) = Log.i("YuR31Reddit", s)
+    private fun has(tag: String) = runCatching { compose.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+    private fun waitFor(ms: Long = 15_000, ok: () -> Boolean) = runCatching { compose.waitUntil(ms) { runCatching(ok).getOrDefault(false) }; true }.getOrDefault(false)
+    private fun waitTag(tag: String, ms: Long = 15_000) = waitFor(ms) { has(tag) }
+    private fun click(tag: String) {
+        compose.onAllNodesWithTag(tag, true).onFirst().let { n -> if (tv) n.performSemanticsAction(SemanticsActions.OnClick) else n.performClick() }
+        compose.waitForIdle()
+    }
+    /** A 1080p TV lays out less of the list: scroll to a row before looking for it. */
+    private fun reach(tag: String): Boolean {
+        runCatching { compose.onNodeWithTag("reddit_list", true).performScrollToNode(hasTestTag(tag)) }
+        compose.waitForIdle()
+        return has(tag)
+    }
+    private fun fail(what: String): String { FirstRun.shot("r31reddit_fail_" + what.filter { it.isLetterOrDigit() }.take(30)); return what }
+
+    private fun obj(name: String): Pair<Class<*>, Any> = Class.forName("dev.asfakul.yumeiro.online.reddit.$name").let { it to it.getField("INSTANCE").get(null)!! }
+    private fun setBase(url: String) { val (c, o) = obj("RedditWeb"); c.getMethod("setBase", String::class.java).invoke(o, url) }
+    private fun prefsReset() { val (c, o) = obj("RedditPrefs"); c.getMethod("reset", android.content.Context::class.java).invoke(o, ctx) }
+    private fun savedSort(): String {
+        val (c, o) = obj("RedditPrefs")
+        val s = (c.getMethod("getSettings").invoke(o) as kotlinx.coroutines.flow.StateFlow<*>).value!!
+        return s.javaClass.getMethod("getSort").invoke(s).toString()
+    }
+    @Suppress("UNCHECKED_CAST")
+    private fun savedSubs(): List<String> { val (c, o) = obj("RedditPrefs"); return (c.getMethod("getSubs").invoke(o) as kotlinx.coroutines.flow.StateFlow<List<String>>).value }
+
+    private val page = """
+<!doctype html><html><head><title>r/yumeirotest</title></head>
+<body style="background:#0b1416;color:#fff"><h1>r/yumeirotest</h1>
+<video id="v" title="Yu clip" src="/media/clip.mp4" muted preload="auto" width="320" height="180"></video>
+</body></html>
+""".trimIndent()
+
+    @Before fun setUp() {
+        server = MockWebServer()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.url.encodedPath
+                paths += path
+                return when {
+                    path.startsWith("/r/") -> MockResponse.Builder().addHeader("Content-Type", "text/html; charset=utf-8").body(page).build()
+                    path.startsWith("/media/") -> MockResponse.Builder().addHeader("Content-Type", "video/mp4").body(Buffer().write(ByteArray(2048))).build()
+                    else -> MockResponse.Builder().code(404).build()
+                }
+            }
+        }
+        server.start()
+        // Without the new code there is no RedditWeb: the test fails here, on purpose (fail-before).
+        val base = server.url("/").toString().trimEnd('/')
+        val ready = runCatching { setBase(base); true }.getOrDefault(false)
+        assertTrue("no RedditWeb: Reddit still uses its own feed", ready)
+        inst.runOnMainSync { WebsiteTab.close(); prefsReset() }
+        IncomingMedia.consume()
+        compose.setContent { CompositionLocalProvider(LocalTvMode provides tv) { MTPlayerTheme { RedditScreen(onBack = {}) } } }
+        assertTrue(fail("the Reddit page did not open"), waitTag("reddit_screen"))
+    }
+
+    @After fun tearDown() {
+        runCatching { inst.runOnMainSync { while (WebsiteTab.tab.value != null) WebsiteTab.close() } }
+        runCatching { setBase("https://www.reddit.com") }
+        runCatching { inst.runOnMainSync { prefsReset() } }
+        IncomingMedia.consume()
+        runCatching { server.close() }
+    }
+
+    private fun addSub() {
+        click("reddit_add")
+        assertTrue(fail("add sheet"), waitTag("reddit_add_input", 8_000))
+        compose.onAllNodesWithTag("reddit_add_input", true).onFirst().performTextInput("not a name!")
+        click("reddit_add_ok")
+        assertTrue(fail("bad name error"), waitTag("reddit_add_error", 5_000))
+        compose.onAllNodesWithTag("reddit_add_input", true).onFirst().let { n ->
+            n.performSemanticsAction(SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString("r/$SUB")) }
+        }
+        click("reddit_add_ok")
+    }
+
+    private fun opened(path: String, what: String) {
+        val tabOk = waitFor(15_000) { WebsiteTab.tab.value?.let { it.visible && it.keep.pageUrl == server.url(path).toString() } == true }
+        assertTrue(fail("$what: tab=${WebsiteTab.tab.value?.keep?.pageUrl}"), tabOk)
+        assertTrue(fail("$what: server saw $paths"), waitFor(15_000) { path in paths })
+        assertTrue(fail("$what: browser not shown"), waitTag("page_finder_close", 10_000))
+    }
+
+    @Test fun a_hubAddSubOpensTheRealSite() {
+        log("R31RD_A tv=$tv")
+        for (t in listOf("reddit_brand", "reddit_search", "reddit_sign_in", "reddit_add", "reddit_home", "reddit_popular")) assertTrue(fail("hub: $t"), reach(t))
+        for (i in 0..3) assertTrue(fail("sort $i"), has("reddit_sort_$i"))
+        assertTrue(fail("default subs"), reach("reddit_sub_anime"))
+        assertTrue(fail("note"), reach("reddit_note"))
+        FirstRun.shot("r31reddit_a_hub")
+        addSub()
+        assertTrue("saved: ${savedSubs()}", savedSubs().any { it.equals(SUB, true) })
+        opened("/r/$SUB/hot/", "add opens the sub")
+        FirstRun.shot("r31reddit_a_site")
+        click("page_finder_close")
+        assertTrue(fail("close returns to the hub"), waitFor(10_000) { WebsiteTab.tab.value == null && has("reddit_screen") && !has("page_finder_close") })
+        assertTrue(fail("row for the new sub"), reach("reddit_sub_$SUB"))
+        log("R31RD_RESULT_A PASS")
+    }
+
+    @Test fun b_sortIsKeptVideoPlaysInYumeiroAndTabComesBack() {
+        log("R31RD_B tv=$tv")
+        inst.runOnMainSync { val (c, o) = obj("RedditPrefs"); c.getMethod("add", android.content.Context::class.java, String::class.java).invoke(o, ctx, SUB) }
+        click("reddit_sort_1")
+        assertTrue("sort saved: ${savedSort()}", waitFor(5_000) { savedSort() == "NEW" })
+        assertTrue(fail("row"), reach("reddit_sub_$SUB"))
+        click("reddit_sub_$SUB")
+        opened("/r/$SUB/new/", "the sub opens in New")
+        assertTrue(fail("the page's video is listed"), waitTag("page_finder_stream", 25_000))
+        compose.onAllNodesWithTag("page_finder_stream", true).onFirst().let { n -> if (tv) n.performSemanticsAction(SemanticsActions.OnClick) else n.performClick() }
+        assertTrue(fail("plays in Yumeiro: ${IncomingMedia.pending.value?.uri}"), waitFor(15_000) { IncomingMedia.pending.value?.uri?.endsWith("/media/clip.mp4") == true })
+        assertTrue(fail("tab kept while playing"), waitFor(10_000) { WebsiteTab.tab.value?.visible == false })
+        IncomingMedia.consume()
+        inst.runOnMainSync { WebsiteTab.onPlayerClosed() }
+        assertTrue(fail("page back after the player"), waitFor(10_000) { WebsiteTab.tab.value?.visible == true && has("page_finder_close") })
+        click("page_finder_close")
+        assertTrue(fail("hub again"), waitFor(10_000) { WebsiteTab.tab.value == null && has("reddit_screen") })
+        assertTrue(fail("row before remove"), reach("reddit_remove_$SUB"))
+        click("reddit_remove_$SUB")
+        assertTrue(fail("row removed"), waitFor(5_000) { !has("reddit_sub_$SUB") })
+        assertEquals("saved subs after remove", false, savedSubs().any { it.equals(SUB, true) })
+        log("R31RD_RESULT_B PASS")
+    }
+}

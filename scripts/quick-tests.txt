@@ -70,3 +70,5 @@ dev.asfakul.yumeiro.online.telegram.td.GroupR31TelegramCacheTest
 dev.asfakul.yumeiro.r31.GroupR31TelegramTest
 dev.asfakul.yumeiro.ui.screens.sites.GroupFTelegramTest
 dev.asfakul.yumeiro.ui.screens.sites.TelegramGalleryTest
+# Group J (§12 Reddit)
+dev.asfakul.yumeiro.r31.GroupR31RedditTest
