@@ -41,7 +41,9 @@ class GroupR31cSplashTest {
 
     @Test fun c_streamLoaderIsTheDetailsPageSkeleton() {
         val s = src("ui/screens/online/OnlinePlayerUi.kt")
-        val opening = s.substring(s.indexOf("opening?.let { item ->"), s.indexOf("val state = s ?: return"))
+        val start = s.indexOf("opening?.let { item ->")
+        assertTrue("the opening layer is there", start >= 0)
+        val opening = s.substring(start, s.indexOf("val state = s ?: return", start))
         assertTrue("not direct: the title page skeleton", "if (kind != dev.asfakul.yumeiro.ui.screens.watch.WatchKind.DIRECT)" in opening && "DetailSkeleton(item" in opening)
         assertTrue("the same skeleton as the page", "internal fun DetailSkeleton(preview: OnlineItem?" in src("ui/screens/online/OnlineDetailScreen.kt"))
         assertTrue("no page / series / neutral player loaders left", "opening_the_title_page" !in opening && "loading_episodes" !in opening)
