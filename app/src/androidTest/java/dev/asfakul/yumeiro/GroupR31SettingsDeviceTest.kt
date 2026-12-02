@@ -59,7 +59,11 @@ class GroupR31SettingsDeviceTest {
 
     @Test fun b_sixGroupsInOrder() {
         openSettings()
-        for (g in groups) wait("group bar chip $g") { has("settings_jump_$g") }
+        // The bar is a LazyRow: on a phone the later chips start off-screen, so scroll it to each one.
+        for (g in groups) {
+            runCatching { rule.onNodeWithTag("settings_group_bar", true).performScrollToNode(hasTestTag("settings_jump_$g")) }
+            wait("group bar chip $g") { has("settings_jump_$g") }
+        }
         for (g in groups) {
             rule.onNodeWithTag("settings_home", true).performScrollToNode(hasTestTag("settings_group_$g"))
             settle(400)
