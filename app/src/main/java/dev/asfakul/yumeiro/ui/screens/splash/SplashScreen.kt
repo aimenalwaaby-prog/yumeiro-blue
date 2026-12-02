@@ -352,7 +352,9 @@ fun SplashScreen(
         val lagged = playing && !video.failed && SplashLook.clipLagging(video.frames)
         if (lagged) {
             android.util.Log.i("YuSplash", "clip lagging (${video.frames} frames halfway): still mark instead")
-            scope.launch { video.fadeOut(SplashLook.LAG_FADE_MS) }
+            // Hidden at once, not faded: a TextureView under alpha loses its "lighten" blend, so its dark frame
+            // would show as a darker square over the sky while it faded (TV run 46830142903, shot 17).
+            video.hide()
             scope.launch { stillMark.fadeTo(1f, SplashLook.LAG_FADE_MS) }
         }
         clock.runOnFrames(SplashTiming.ANIM_MS / 2)

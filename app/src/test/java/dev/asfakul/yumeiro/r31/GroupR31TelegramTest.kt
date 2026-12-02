@@ -38,7 +38,7 @@ class GroupR31TelegramTest {
         assertFalse(TgQr.isLoginLink("tg://login?token="))
         assertFalse(TgQr.isLoginLink("https://evil.example/login"))
         assertNull(TgQr.matrix("https://evil.example", 256))
-        val m = TgQr.matrix("tg://login?token=AQIDBAUGBwgJCgsMDQ4PEA", 256)
+        val m = TgQr.matrix("tg://login?token=" + "AQIDBA".repeat(6), 256)
         assertNotNull(m); m!!
         assertEquals(256, m.width); assertEquals(256, m.height)
         // A real QR code: dark and light modules both present, finder pattern in the top-left corner.
