@@ -479,7 +479,7 @@ internal fun TelegramToolsSheet(hasSites: Boolean, storage: Boolean, onDismiss: 
     dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("tg_tools_sheet")) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Text(tr(R.string.telegram, "Telegram"), color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
-            SettingLink(Icons.AutoMirrored.Filled.PlaylistAdd, tr(R.string.add_channels_from_a_list, "Add channels from a list"), tr(R.string.paste_names_or_t_me_links, "Paste names or t.me links"), "site_import") { onImport() }
+            SettingLink(Icons.AutoMirrored.Filled.PlaylistAdd, tr(R.string.add_channels_from_a_list, "Add channels from a list"), tr(R.string.paste_names_or_t_me_links, "Paste @names or t.me links, one per line. Channels you already saved stay as they are."), "site_import") { onImport() }
             if (hasSites) SettingLink(Icons.Default.FileUpload, tr(R.string.share_channel_list, "Share channel list"), tr(R.string.send_your_saved_channels, "Send your saved channels as text"), "site_export") { onExport() }
             SettingLink(Icons.AutoMirrored.Filled.HelpOutline, tr(R.string.how_telegram_works, "How Telegram works"), tr(R.string.channels_sign_in_and_storage, "Channels, sign-in and storage"), "site_help") { onHelp() }
             if (storage) TelegramStorageCard(Modifier.padding(top = 10.dp))

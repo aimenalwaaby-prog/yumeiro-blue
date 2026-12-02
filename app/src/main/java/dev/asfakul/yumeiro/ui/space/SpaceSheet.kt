@@ -169,7 +169,7 @@ fun SpaceEditSheet(onDismiss: () -> Unit) {
                         Icon(Icons.Default.KeyboardArrowDown, tr(R.string.move_down, "Move down"))
                     }
                     IconButton(onClick = { SpacePrefs.remove(ctx, s) }, modifier = Modifier.testTag("space_remove_${s.id}")) {
-                        Icon(Icons.Default.Close, tr(R.string.remove, "Remove"))
+                        Icon(Icons.Default.Close, tr(R.string.remove_2, "Remove"))
                     }
                 }
             }

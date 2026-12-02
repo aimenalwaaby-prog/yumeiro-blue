@@ -254,7 +254,7 @@ internal fun AllReposPage(onBack: () -> Unit, onChanged: () -> Unit) {
         dev.asfakul.yumeiro.ui.components.SubPageHeader(title = tr(R.string.ext_all_repos, "All repos"), onBack = onBack, subtitle = tr(R.string.ext_repos_count, "%1\$d repositories", repos.size))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (repos.isEmpty()) item("empty") {
-                Text(tr(R.string.no_repositories_added_the_market_already, "No repositories added. The market already lists the default ones."), color = p.textTertiary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("ext_all_repos_empty"))
+                Text(tr(R.string.no_repositories_added_the_market_already, "No repositories added. The market already includes verified ones."), color = p.textTertiary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("ext_all_repos_empty"))
             }
             items(repos, key = { it.provider.name + "|" + it.url }) { r ->
                 Surface(shape = yuRound(16), color = p.glass, modifier = Modifier.fillMaxWidth().testTag("ext_repo_row")) {
@@ -278,7 +278,7 @@ internal fun AllReposPage(onBack: () -> Unit, onChanged: () -> Unit) {
             tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
             onDismissRequest = { confirm = null },
             title = { Text(tr(R.string.remove_repository, "Remove repository?")) },
-            text = { Text(tr(R.string.wont_appear_in_the_market_anymore, "%1\$s won't appear in the market anymore.", r.name)) },
+            text = { Text(tr(R.string.wont_appear_in_the_market_anymore, "%1\$s won't appear in the market anymore. Extensions you installed from it stay installed.", r.name)) },
             confirmButton = {
                 TextButton(onClick = { confirm = null; scope.launch { runCatching { ExtensionShelf.removeRepo(context, r) }; onChanged() } }, modifier = Modifier.testTag("ext_repo_confirm_remove")) {
                     Text(tr(R.string.remove_2, "Remove"), color = ErrorColor)
