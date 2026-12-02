@@ -185,6 +185,9 @@ class ExtensionsDeviceTest {
             val dock = rule.onAllNodesWithTag("sub_dock", true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
             log("E4 toggle bounds=$b dock=$dock")
         }
+        // Run 46795169591: the "Turned on 1 extension" toast from the bulk step sat on the switch and took the tap
+        // (a tap on a toast closes it). A person waits for it; so does the test.
+        waitGone("app_message", 15_000)
         FirstRun.shot("ext_e4_before_toggle")
         tap("extension_toggle_$second")
         waitFor("second on by its switch") { enabled(second) }
