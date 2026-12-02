@@ -402,7 +402,7 @@ private fun GroupTitle(title: String, hint: String? = null) {
 }
 
 /**
- * A genre card: the backdrop of the genre's most popular title (looked up once per genre and kind, kept for the
+ * A genre card: the backdrop of the genre's most popular title that no other genre card wears (looked up once per genre and kind, kept for the
  * session; a failed lookup is remembered too, so it is not asked again), under a shade and the name. Fixed size.
  */
 @Composable
@@ -413,7 +413,9 @@ internal fun GenreArtCard(genre: GenreCatalog.Genre?, kind: GenreCatalog.Kind, l
         val g = genre ?: return@produceState
         if (artKey == null || Discover.genreArt.containsKey(artKey)) return@produceState
         val page = DiscoverFilter(kind = kind, genres = listOf(g.key)).load(1)
-        val url = page?.items?.firstOrNull { it.backdrop != null }?.backdrop
+        // r31c group P (item 6): a picture of this genre only, not the one blockbuster every genre shares.
+        val url = page?.items?.mapNotNull { it.backdrop }?.let { Discover.pickGenreArt(it, Discover.genreArtUsed) }
+        url?.let { Discover.genreArtUsed += it }
         // Only a real answer is kept (a failed call is asked again next time the page opens).
         if (page != null) Discover.genreArt[artKey] = url.orEmpty()
         value = url.orEmpty()

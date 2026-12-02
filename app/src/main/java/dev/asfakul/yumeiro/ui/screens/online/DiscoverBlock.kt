@@ -172,6 +172,15 @@ object Discover {
     internal val providerRegion = ConcurrentHashMap<String, String>()
     /** Group W (B2): genre card art ("" = the genre has none), per kind and genre. */
     internal val genreArt = ConcurrentHashMap<String, String>()
+    /** r31c group P (item 6): backdrops already worn by a genre card, so the next genre picks its own picture. */
+    internal val genreArtUsed: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /**
+     * Pure (r31c group P, item 6): the genre's picture — the most popular of its titles whose backdrop no other genre
+     * card shows yet (one blockbuster tops Action, Adventure and Sci-Fi alike). None free: no picture (the genre's own
+     * colour shows), never another genre's image.
+     */
+    internal fun pickGenreArt(backdrops: List<String>, used: Set<String>): String? = backdrops.firstOrNull { it.isNotBlank() && it !in used }
 
     /**
      * r31 §3: today's hot titles (the Discover "Hot right now" row) for the Yumix banner when the user's own sources
