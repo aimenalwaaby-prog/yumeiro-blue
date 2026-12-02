@@ -52,7 +52,7 @@ class GroupR31cPlayerTest {
         val b = rule.onNodeWithTag("q_like", true).getUnclippedBoundsInRoot()
         assertEquals("48 dp wide", 48f, b.width.value, 0.5f)
         assertEquals("48 dp tall", 48f, b.height.value, 0.5f)
-        assertEquals("read as Like", 1, rule.onAllNodes(hasTestTag("q_like") and hasContentDescription("Like"), true).fetchSemanticsNodes().size)
+        assertEquals("read as Like", 1, rule.onAllNodes(hasTestTag("q_like") and hasContentDescription("Like"), useUnmergedTree = false).fetchSemanticsNodes().size)
         assertEquals("an icon, no word", 0, rule.onAllNodesWithText("Like", useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 
