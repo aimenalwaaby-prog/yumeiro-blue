@@ -105,7 +105,8 @@ class GroupR31cPlayerTest {
 
     @Test fun e_moreLikeThisOpensAtTheTop() {
         val s = src("ui/screens/online/OnlineDetailScreen.kt")
-        assertTrue("the title page list belongs to the title", "rememberSaveable(d.api, d.url, saver = androidx.compose.foundation.lazy.LazyListState.Saver)" in s)
+        // The single-top entry keeps its id, so the saved scroll must be keyed by the title, not only by the inputs.
+        assertTrue("the title page list belongs to the title", "saver = androidx.compose.foundation.lazy.LazyListState.Saver, key = \"online_detail_list|\${d.api}|\${d.url}\")" in s)
         assertTrue("the list uses it", "testTag(\"online_detail_list\"), state = listState" in s)
     }
 }
