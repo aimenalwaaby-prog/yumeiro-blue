@@ -203,6 +203,8 @@ fun OnlineHomeScreen(
     onOpenRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -> Unit)? = null,
     /** r31 §3: height of the floating Yumix header the page runs under (0 = the header sits above the page). */
     topInset: androidx.compose.ui.unit.Dp = 0.dp,
+    /** r31c item 2: height of the glass dock the feed runs under (0 = the dock sits below the page). */
+    bottomInset: androidx.compose.ui.unit.Dp = 0.dp,
     /** r31 §3: plays a YouTube video or song from the feed's YouTube sections; null = no YouTube sections. */
     onPlayYouTube: ((dev.asfakul.yumeiro.youtube.YtItem, List<dev.asfakul.yumeiro.youtube.YtItem>) -> Unit)? = null,
     onOpenYouTube: (() -> Unit)? = null,
@@ -470,7 +472,7 @@ fun OnlineHomeScreen(
         // r31 §3: nothing in Yumix until the Yumeiro extension is on (it is on by default).
         val yumeiroOn = remember(engine.generation, hubAsk) { dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(context) }
         when {
-            !yumeiroOn -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset)) { StateMessage(
+            !yumeiroOn -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) { StateMessage(
                 icon = Icons.Default.Extension,
                 title = tr(R.string.yumix_needs_yumeiro, "Turn on the Yumeiro extension"),
                 message = tr(R.string.yumix_needs_yumeiro_message, "Yumix builds its feed from the Yumeiro extension. Turn it on to see what's new."),
@@ -480,9 +482,9 @@ fun OnlineHomeScreen(
                 },
                 testTag = "yumix_needs_yumeiro",
             ) }
-            !engine.ready && providers.isEmpty() -> LazyColumn(Modifier.fillMaxSize().padding(top = topInset)) { items(3) { PosterGridSkeleton(); Spacer(Modifier.height(12.dp)) } }
-            engine.installed.isEmpty() && providers.isEmpty() -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset)) { GetStarted(onOpenMarket = onOpenMarket, onAddManually = onOpenExtensions) }
-            providers.isEmpty() -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset)) { StateMessage(
+            !engine.ready && providers.isEmpty() -> LazyColumn(Modifier.fillMaxSize().padding(top = topInset, bottom = bottomInset)) { items(3) { PosterGridSkeleton(); Spacer(Modifier.height(12.dp)) } }
+            engine.installed.isEmpty() && providers.isEmpty() -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) { GetStarted(onOpenMarket = onOpenMarket, onAddManually = onOpenExtensions) }
+            providers.isEmpty() -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) { StateMessage(
                 icon = Icons.Default.Extension,
                 title = tr(R.string.all_extensions_are_turned_off, "All extensions are turned off"),
                 message = tr(R.string.turn_an_extension_on_to_see, "Turn an extension on to see its videos here."),
@@ -670,7 +672,7 @@ fun OnlineHomeScreen(
                         if (cats.isNotEmpty()) CategoryBar(cats, cat, onPick = { cat = it })
                     }) { overlayTop ->
                     if (pullTop != overlayTop) androidx.compose.runtime.SideEffect { pullTop = overlayTop }
-                    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(top = if (bannerOn) 0.dp else overlayTop, bottom = 160.dp)) {
+                    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(top = if (bannerOn) 0.dp else overlayTop, bottom = maxOf(160.dp, bottomInset + 24.dp))) {
                         val st = dev.asfakul.yumeiro.ui.components.StagedList(this, staged.intValue, late)
                         if (catItems != null) {
                             st.items(categoryGridRows(catItems), key = { r -> "cat_" + cat + "_" + r.first().key }) { r -> CategoryGridRow(r, openInfo) }
@@ -796,7 +798,7 @@ fun OnlineHomeScreen(
                                 ?.let { dev.asfakul.yumeiro.online.OtherCopy.pick(mine, engine.installed, it) }
                         }
                     }
-                    androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset)) {
+                    androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) {
                     HuePage(
                         name = name, api = api,
                         rows = (h as? ProviderHome.Ready)?.rows,

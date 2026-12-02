@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.equalizer
 
+import dev.asfakul.yumeiro.ui.theme.glass
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -73,7 +74,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.player.equalizer.EqualizerBand
 import dev.asfakul.yumeiro.player.equalizer.EqualizerState
-import dev.asfakul.yumeiro.ui.theme.DarkBackground
 import dev.asfakul.yumeiro.ui.theme.DarkOutline
 import dev.asfakul.yumeiro.ui.theme.DarkOutlineVariant
 import dev.asfakul.yumeiro.ui.theme.DarkSurface
@@ -236,8 +236,7 @@ fun EqualizerScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(120.dp)
-                                .clip(yuRound(20))
-                                .background(DarkBackground)
+                                .glass(yuRound(20))
                         )
                     }
                 }

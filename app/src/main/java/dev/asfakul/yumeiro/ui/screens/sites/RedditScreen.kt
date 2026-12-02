@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -134,7 +135,7 @@ fun RedditScreen(onBack: () -> Unit) {
         )
     }
 
-    Column(Modifier.fillMaxSize().background(p.background).testTag("reddit_screen")) {
+    Column(Modifier.fillMaxSize().pageBackground().testTag("reddit_screen")) {
         SubPageHeader(
             title = tr(R.string.reddit, "Reddit"), onBack = onBack,
             subtitle = tr(R.string.reddit_hub_line, "The real Reddit, inside Yumeiro"),

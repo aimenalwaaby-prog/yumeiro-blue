@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -80,7 +81,7 @@ fun BrowserCheckHost() {
     var openInPage by remember(p) { mutableStateOf<((String) -> Unit)?>(null) }
     Dialog(onDismissRequest = { BrowserCheck.cancel() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         FullScreenDialogBars()
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("browser_check")) {
+        Column(Modifier.fillMaxSize().pageBackground().testTag("browser_check")) {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.VerifiedUser, null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
@@ -207,7 +208,7 @@ fun BrowserCheckHost() {
                     onRelease = { openInPage = null; SafeWebView.dispose(it) },
                 )
                 if (!visible) Column(
-                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("browser_check_loading"),
+                    Modifier.fillMaxSize().pageBackground().testTag("browser_check_loading"),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 ) {
                     androidx.compose.material3.CircularProgressIndicator(color = SpotifyGreen, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))

@@ -81,3 +81,4 @@ dev.asfakul.yumeiro.cast.Issue63CastTest
 dev.asfakul.yumeiro.r31c.GroupR31cTopNavTest
 dev.asfakul.yumeiro.r31c.GroupR31cNavTest
 dev.asfakul.yumeiro.r31.GroupR31YumixHeaderTest
+dev.asfakul.yumeiro.ui.theme.GlassRemovedTest

@@ -159,11 +159,6 @@ fun TsukiDialog(
             ),
         )
     }
-    // In the sheet the wash fades into the one sheet colour, so no band shows at the bottom edge.
-    val sheetBase = p.surfaceContainerHigh
-    val sheetWash = remember(sheetBase, glow, p.isDark) {
-        Brush.verticalGradient(listOf(lerpColor(sheetBase, glow, if (p.isDark) 0.14f else 0.07f), sheetBase, sheetBase))
-    }
     val seal = if (tone == DialogTone.NEUTRAL) BrandGold else toneColor
     val hairline = remember(glow, p.isDark, seal) {
         Brush.linearGradient(listOf(seal.copy(alpha = if (p.isDark) 0.55f else 0.7f), glow.copy(alpha = 0.18f), p.textPrimary.copy(alpha = 0.06f)))
@@ -254,7 +249,8 @@ fun TsukiDialog(
             dismissOnClickOutside = properties.dismissOnClickOutside,
         ) {
             Column(
-                modifier.fillMaxWidth().background(sheetWash).navigationBarsPadding()
+                // r31c item 11: no ambient wash; every modal is the one YuSheet glass, nothing else.
+                modifier.fillMaxWidth().navigationBarsPadding()
                     .padding(start = 24.dp, end = 24.dp, top = 0.dp, bottom = 16.dp),
             ) { body(this, true) }
         }

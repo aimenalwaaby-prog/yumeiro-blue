@@ -631,6 +631,7 @@ fun UpNextCard(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // r31c item 7: the card is the theme's tone, so its text is the theme's ink (white text was unreadable on light themes).
     androidx.compose.material3.Surface(
         shape = dev.asfakul.yumeiro.ui.theme.yuRound(24),
         color = dev.asfakul.yumeiro.ui.theme.PlayerCardTone,
@@ -642,7 +643,7 @@ fun UpNextCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(Color.White),
+                Modifier.size(44.dp).clip(CircleShape).background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -655,17 +656,17 @@ fun UpNextCard(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.up_next), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.up_next), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    next.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    next.title, color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
             androidx.compose.material3.TextButton(onClick = onCancel, modifier = Modifier.testTag("video_up_next_cancel")) {
-                Text(stringResource(R.string.cancel), color = Color.White.copy(alpha = 0.8f), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.cancel), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary, fontWeight = FontWeight.SemiBold)
             }
             androidx.compose.material3.TextButton(onClick = onPlayNow, modifier = Modifier.testTag("video_up_next_play_now")) {
-                Text(stringResource(R.string.play_now), color = dev.asfakul.yumeiro.ui.theme.SpotifyGreenBright, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.play_now), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.let { if (it.isDark) it.accentBright else it.accent }, fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material.icons.filled.QrCode2
@@ -139,7 +140,7 @@ fun TelegramAccountScreen(onBack: () -> Unit, onSignedIn: () -> Unit = onBack, p
             ?: tr(R.string.telegram_could_not_start_on_this, "Telegram could not start on this device.") else session = s
     }
 
-    Column(Modifier.fillMaxSize().background(p.background).testTag("tg_account")) {
+    Column(Modifier.fillMaxSize().pageBackground().testTag("tg_account")) {
         val s = session
         if (s == null) {
             SubPageHeader(title = tr(R.string.sign_in_to_telegram, "Sign in to Telegram"), subtitle = tr(R.string.getting_ready, "Getting ready"), onBack = onBack)
@@ -396,7 +397,7 @@ private fun TelegramKeysStep(onBack: () -> Unit, onSaved: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     val hasOwn = remember { dev.asfakul.yumeiro.online.telegram.td.TgKeys.hasOwn(context) }
     val hasBuild = remember { dev.asfakul.yumeiro.online.telegram.td.TgKeys.build() != null }
-    Column(Modifier.fillMaxSize().background(p.background).testTag("tg_keys")) {
+    Column(Modifier.fillMaxSize().pageBackground().testTag("tg_keys")) {
         SubPageHeader(title = tr(R.string.telegram_api_keys, "Telegram API keys"), subtitle = tr(R.string.from_my_telegram_org, "From my.telegram.org"), onBack = onBack)
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Text(

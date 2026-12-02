@@ -308,13 +308,13 @@ fun ResumePill(
             Text(
                 text = stringResource(R.string.resumed_at, formatDuration(playbackPositionMs)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = androidx.compose.ui.graphics.Color.White,
+                color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary,
                 fontWeight = FontWeight.Medium
             )
             Spacer(modifier = Modifier.width(6.dp))
             TextButton(
                 onClick = onRestart,
-                colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen),
+                colors = ButtonDefaults.textButtonColors(contentColor = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.let { if (it.isDark) it.accentBright else it.accent }),
                 modifier = Modifier.height(40.dp).testTag("video_resume_start_over")
             ) {
                 Icon(
@@ -336,7 +336,7 @@ fun ResumePill(
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.dismiss_resume_notice),
-                    tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
+                    tint = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary,
                     modifier = Modifier.size(16.dp)
                 )
             }

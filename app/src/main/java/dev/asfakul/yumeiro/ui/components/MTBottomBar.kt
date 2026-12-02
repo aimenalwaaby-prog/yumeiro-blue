@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import dev.asfakul.yumeiro.ui.theme.liquidChrome
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import dev.asfakul.yumeiro.ui.screens.extras.tourTarget
@@ -88,8 +89,8 @@ val DockJunctionCorner = 6.dp
  * - Active link: a wide pill holding its filled icon and its label; inactive links: icon only
  *   (the label stays the TalkBack name). The pill grows and fades in with one spring; with
  *   reduced motion it jumps.
- * - Opaque deep glass: a near-black surface from the one palette, a soft top sheen and a gold
- *   hairline; the music bar above uses the same look (see [DockGlass]).
+ * - Liquid glass (r31c item 2, [dev.asfakul.yumeiro.ui.theme.LiquidGlass]): see-through, blurred where the
+ *   device allows, a soft top sheen and a gold hairline; the music bar above uses the same look.
  * Routes, test tags and TalkBack labels follow the items.
  */
 @Composable
@@ -125,9 +126,10 @@ fun MTBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(DockNavHeight)
-                .shadow(if (joinedWithMiniPlayer) 2.dp else 10.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
+                // r31c item 2: liquid glass, the feed shows (blurred) through the bar; no solid parent, no
+                // drop shadow (a shadow under a see-through bar reads as a dark slab).
                 .clip(shape)
-                .background(glass.fill, shape)
+                .liquidChrome()
                 .background(glass.sheen, shape)
                 .border(1.dp, glass.rim, shape)
         ) {
@@ -272,9 +274,9 @@ private fun Modifier.androidxBringIntoView(r: androidx.compose.foundation.reloca
     this.bringIntoViewRequester(r)
 
 /**
- * r31 §4: the deep-glass look shared by the navigation bar and the music bar. Opaque (no blur:
- * the same on low-RAM phones and TV), from the one palette: a near-black fill, a soft top sheen,
- * a gold hairline, a gold-tinted pill and gold active content.
+ * r31 §4 + r31c item 2: the glass look shared by the navigation bar and the music bar, from the one
+ * palette: the liquid-glass fill ([fill], used where no blur runs), a soft top sheen, a gold hairline,
+ * a gold-tinted pill and gold active content.
  */
 object DockGlass {
     class Colors(
@@ -288,9 +290,8 @@ object DockGlass {
 
     fun colors(p: dev.asfakul.yumeiro.ui.theme.MtPalette): Colors {
         val gold = if (p.isDark) p.accentBright else p.accent
-        val base = if (p.isDark) androidx.compose.ui.graphics.lerp(p.surfaceContainerHigh, Color.Black, 0.55f) else p.surface
         return Colors(
-            fill = base,
+            fill = dev.asfakul.yumeiro.ui.theme.LiquidGlass.fill(p, dev.asfakul.yumeiro.ui.theme.LiquidGlass.Level.CHROME),
             sheen = androidx.compose.ui.graphics.Brush.verticalGradient(
                 listOf(Color.White.copy(alpha = if (p.isDark) 0.06f else 0.20f), Color.Transparent),
             ),

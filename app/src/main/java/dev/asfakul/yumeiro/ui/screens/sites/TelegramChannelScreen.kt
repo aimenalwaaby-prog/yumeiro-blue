@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -200,7 +201,7 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
 
     androidx.activity.compose.BackHandler(enabled = query.isNotEmpty() || searchOpen) { if (query.isNotEmpty()) { input = ""; search("") } else searchOpen = false }
 
-    Column(Modifier.fillMaxSize().background(p.background).testTag("tg_channel")) {
+    Column(Modifier.fillMaxSize().pageBackground().testTag("tg_channel")) {
         SubPageHeader(
             title = title,
             subtitle = tr(R.string.public_posts, "@%1\$s · public posts", channel) + if (withheld > 0) " · " + dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.Words.withheld(withheld, signedIn) else "",

@@ -361,6 +361,7 @@ dependencies {
   implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.ui)
+  implementation(libs.haze)
   implementation(libs.androidx.compose.ui.graphics)
   implementation(libs.androidx.core.ktx)
   // CloudStream extensions build their settings screens with AppCompat / Fragment / Material views.

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -84,10 +85,12 @@ fun YuSheet(
     CompositionLocalProvider(LocalMtPalette provides palette) {
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
-            modifier = modifier.testTag(YU_SHEET_TAG),
+            // r31c items 2 + 11: the one modal style, liquid glass (see-through sheet fill and the glass rim).
+            modifier = modifier.testTag(YU_SHEET_TAG)
+                .border(dev.asfakul.yumeiro.ui.theme.LiquidGlass.Rim, dev.asfakul.yumeiro.ui.theme.LiquidGlass.rim(palette), Yume.shapeSheet),
             sheetState = sheetState,
             shape = Yume.shapeSheet,
-            containerColor = palette.surfaceContainerHigh,
+            containerColor = YuSheetDefaults.container(palette),
             contentColor = palette.textPrimary,
             tonalElevation = 0.dp,
             scrimColor = Color.Black.copy(alpha = if (palette.isDark) 0.56f else 0.40f),
@@ -195,3 +198,8 @@ fun YuMenuItem(
 
 /** Menu rows are thumb-sized (Material touch target 48dp, plus breathing room). */
 private val SheetItemMinHeight: Dp = 56.dp
+
+/** The one modal fill (r31c items 2 + 11), shared by every sheet, menu and dialog. */
+object YuSheetDefaults {
+    fun container(p: MtPalette): Color = dev.asfakul.yumeiro.ui.theme.LiquidGlass.fill(p, dev.asfakul.yumeiro.ui.theme.LiquidGlass.Level.SHEET)
+}

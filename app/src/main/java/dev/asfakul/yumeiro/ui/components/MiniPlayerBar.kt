@@ -56,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import dev.asfakul.yumeiro.ui.theme.liquidChrome
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -113,10 +114,9 @@ fun MiniPlayerBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = DockHorizontalPadding, end = DockHorizontalPadding, top = 4.dp, bottom = if (attachedToNav) DockGap else DockPillGap)
-                    .shadow(10.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
                     .clip(shape)
-                    // r31 §4: the same opaque deep glass and gold rim as the navigation bar.
-                    .background(if (palette.isDark) glass.fill else palette.miniPlayer)
+                    // r31 §4 + r31c item 2: the same liquid glass and gold rim as the navigation bar.
+                    .liquidChrome()
                     .background(glass.sheen)
                     .border(1.dp, if (palette.isDark) androidx.compose.ui.graphics.SolidColor(glass.rim) else border, shape)
                     .drawWithContent {

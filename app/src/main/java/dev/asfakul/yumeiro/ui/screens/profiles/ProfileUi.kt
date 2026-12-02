@@ -2,6 +2,7 @@
 
 package dev.asfakul.yumeiro.ui.screens.profiles
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import androidx.compose.foundation.layout.navigationBarsPadding
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
@@ -71,7 +72,6 @@ import dev.asfakul.yumeiro.FeatureFlags
 import dev.asfakul.yumeiro.profiles.Profiles
 import dev.asfakul.yumeiro.security.Privacy
 import dev.asfakul.yumeiro.ui.theme.DangerTone
-import dev.asfakul.yumeiro.ui.theme.DarkBackground
 import dev.asfakul.yumeiro.ui.theme.DarkSurfaceContainer
 import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
@@ -188,7 +188,7 @@ fun WhoIsWatching(activity: Activity, onManage: (() -> Unit)?) {
     val first = remember { FocusRequester() }
     BackHandler { activity.moveTaskToBack(true) }
     Column(
-        Modifier.fillMaxSize().background(DarkBackground)
+        Modifier.fillMaxSize().pageBackground()
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
             .verticalScroll(rememberScrollState()).padding(24.dp).testTag("profile_gate"),
         horizontalAlignment = Alignment.CenterHorizontally,

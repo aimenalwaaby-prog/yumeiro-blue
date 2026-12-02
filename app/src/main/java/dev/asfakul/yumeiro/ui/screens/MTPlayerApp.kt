@@ -6,6 +6,8 @@
 package dev.asfakul.yumeiro.ui.screens
 
 import androidx.compose.ui.draw.drawBehind
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.screens.watch.StreamPlayerOverlay
@@ -634,6 +636,8 @@ fun MTPlayerApp(
     val onMainDestination = !innerPageOpen && dev.asfakul.yumeiro.ui.navigation.NavActive.isMainDestination(navState, barItems.map { it.route })
     var tabTopH by remember { mutableStateOf(0.dp) }
     var tabBottomH by remember { mutableStateOf(0.dp) }
+    // r31c item 2: backdrop blur for the glass chrome (Android 12+, not on low-RAM devices).
+    val glassHaze = dev.chrisbanes.haze.rememberHazeState(blurEnabled = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(navContext) })
     val tabTopBar: @Composable () -> Unit = {
                 val kanaOn = dev.asfakul.yumeiro.ui.components.kanaEnabled()
                 run {
@@ -888,7 +892,8 @@ fun MTPlayerApp(
                 innerPadding.calculateStartPadding(layoutDir) + (if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvRailWidth else 0.dp),
                 // The banner runs under the transparent status bar; the header (status bar included) is tabTopH.
                 if (yumixFloats) 0.dp else maxOf(tabTopH, innerPadding.calculateTopPadding()),
-                innerPadding.calculateEndPadding(layoutDir), maxOf(tabBottomH, innerPadding.calculateBottomPadding()),
+                // r31c item 2: the Yumix feed also runs under the glass dock (no solid parent behind the bar).
+                innerPadding.calculateEndPadding(layoutDir), if (yumixFloats) 0.dp else maxOf(tabBottomH, innerPadding.calculateBottomPadding()),
             )
             val tabPad = remember { mutableStateOf(tabNow) }
             val subPad = remember { mutableStateOf(nowPad) }
@@ -1017,6 +1022,7 @@ fun MTPlayerApp(
                                     onOpenExtensions = { navigateSub(Screen.Extensions.route) },
                                     onOpenMarket = { navigateSub(Screen.ExtensionMarket.route) },
                                     topInset = if (yumixFloats) tabTopH else 0.dp,
+                                    bottomInset = if (yumixFloats) maxOf(tabBottomH, innerPadding.calculateBottomPadding()) else 0.dp,
                                     onOpenRow = { row -> navigateSub(Screen.OnlineRow.route(row.api, row.title, row.pageName.orEmpty(), row.pageData.orEmpty())) },
                                     onOpenHistory = { navigateSub(Screen.OnlineHistory.route) },
                                     onOpenInfo = { navigateSub(Screen.OnlineTitle.route(it.api, it.url)) },
@@ -1160,7 +1166,8 @@ fun MTPlayerApp(
                                 // Rows and carousels keep their own drags; the pager still follows the
                                 // finger through its own scrollable.
                                 pageNestedScrollConnection = TabPagerNoNestedScroll,
-                                modifier = Modifier.fillMaxSize().padding(tabPad.value).consumeWindowInsets(tabPad.value)
+                                // r31c item 2: the pages are what the glass dock and header blur.
+                                modifier = Modifier.fillMaxSize().hazeSource(glassHaze).padding(tabPad.value).consumeWindowInsets(tabPad.value)
                                     .graphicsLayer { alpha = tabFade.value; translationX = tabShift.value * 28.dp.toPx() }
                                     .testTag("tab_pager"),
                             ) { page ->
@@ -1197,6 +1204,8 @@ fun MTPlayerApp(
                             }
                             val railPad = if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvRailWidth else 0.dp
                             val headerScrim = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background
+                            val headerGlass = dev.asfakul.yumeiro.ui.theme.LiquidGlass.fill(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current,
+                                dev.asfakul.yumeiro.ui.theme.LiquidGlass.Level.CHROME, glassHaze.blurEnabled)
                             // r31 §3 + corrections item 1: the floating Yumix header slides up once the feed scrolls down and returns at the top.
                             val headerAway by androidx.compose.animation.core.animateFloatAsState(
                                 if (yumixFloats && yumixHeaderHidden) 1f else 0f,
@@ -1209,16 +1218,27 @@ fun MTPlayerApp(
                                 label = "yumix_header_scrim")
                             Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabTopH) tabTopH = h } }
                                 .graphicsLayer { translationY = -headerAway * size.height; alpha = 1f - headerAway }
-                                .then(if (yumixFloats) Modifier.testTag("yumix_header").drawBehind {
-                                    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(
-                                        // Light over the banner at the top; solid down to the chips once the feed scrolls.
-                                        0f to headerScrim.copy(alpha = 0.55f + 0.45f * scrimSolid),
-                                        0.7f to headerScrim.copy(alpha = 0.22f + 0.78f * scrimSolid),
-                                        1f to headerScrim.copy(alpha = scrimSolid)))
-                                } else Modifier)) { tabTopBar() }
+                                .then(if (yumixFloats) Modifier.testTag("yumix_header")
+                                    // r31c item 2: over the feed the header turns to liquid glass (the feed blurred
+                                    // through it); at the top it stays a light scrim over the banner.
+                                    .then(if (glassHaze.blurEnabled) Modifier.hazeEffect(glassHaze) {
+                                        alpha = scrimSolid
+                                        blurRadius = dev.asfakul.yumeiro.ui.theme.LiquidGlass.BlurRadius
+                                        noiseFactor = 0f
+                                        tints = listOf(dev.chrisbanes.haze.HazeTint(headerGlass))
+                                    } else Modifier)
+                                    .drawBehind {
+                                        if (!glassHaze.blurEnabled && scrimSolid > 0f) drawRect(headerGlass.copy(alpha = headerGlass.alpha * scrimSolid))
+                                        drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(
+                                            0f to headerScrim.copy(alpha = 0.55f * (1f - scrimSolid)),
+                                            0.7f to headerScrim.copy(alpha = 0.22f * (1f - scrimSolid)),
+                                            1f to Color.Transparent))
+                                    } else Modifier)) { tabTopBar() }
                             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabBottomH) tabBottomH = h } }
                                 // B13: while a sub-page slides in, its own dock (same place, same look) takes over.
-                                .graphicsLayer { alpha = if (subBarOn) 0f else 1f }) { tabBottomBar(true) }
+                                .graphicsLayer { alpha = if (subBarOn) 0f else 1f }) {
+                                androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.theme.LocalGlassHaze provides glassHaze) { tabBottomBar(true) }
+                            }
                             if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvNavRail(
                                 currentRoute = tabRoute,
                                 selectedFocus = railFocus,

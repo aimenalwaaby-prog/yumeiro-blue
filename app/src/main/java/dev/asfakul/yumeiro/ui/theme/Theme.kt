@@ -99,19 +99,18 @@ fun rememberMtPalette(): MtPalette {
     }
     // TH-1: the chosen accent over every Yumeiro theme; Material You keeps the system's own colours.
     val toned = if (mode == ThemeMode.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) palette else palette.withAccent(accent)
-    return (if (amoled) toned.amoled() else toned).solidSurfaces()
+    return (if (amoled) toned.amoled() else toned).liquidSurfaces()
 }
 
 /**
- * R19 THEME-1 (owner 2026-11-23: no glassmorphism anywhere for now). Card / pill / round-button fills, the dock
- * and the mini player used to be see-through on every theme (white 7-10 % on dark, 80 % white on light, 96 %
- * bars), so pages, artwork and the backdrop showed through them. They are now the same colour made solid
- * (composited over the page colour once): each theme keeps its tone, nothing bleeds through.
+ * r31c item 2 (owner, r31 corrections chapter): liquid glass everywhere. Reverses R19 THEME-1 "solid surfaces":
+ * card / pill / round-button fills stay the palette's see-through [MtPalette.glass], and the dock / music bar
+ * fills come from [LiquidGlass] (translucent, the no-blur level so text keeps 4.5:1 without a backdrop blur).
+ * Page backgrounds stay solid (one constant backdrop, see pageBackground) so pages never show through each other.
  */
-fun MtPalette.solidSurfaces(): MtPalette = copy(
-    glass = glass.compositeOver(background),
-    navBar = navBar.compositeOver(background),
-    miniPlayer = miniPlayer.compositeOver(background),
+fun MtPalette.liquidSurfaces(): MtPalette = copy(
+    navBar = LiquidGlass.fill(this, LiquidGlass.Level.CHROME),
+    miniPlayer = LiquidGlass.fill(this, LiquidGlass.Level.CHROME),
 )
 
 /** The palette a theme mode would use, for previews in Settings (Material You shows the current one). */

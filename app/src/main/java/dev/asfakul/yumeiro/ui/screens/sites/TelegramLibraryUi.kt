@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -352,7 +353,7 @@ internal fun TelegramChatVideos(s: TgSession, library: TgLibrary, chat: TgChat, 
     var searchOpen by rememberSaveable(chat.id) { mutableStateOf(false) }
     val counts by produceState<TgCounts?>(null, chat.id) { value = runCatching { library.counts(chat.id) }.getOrNull() }
     val isStarred = chat.id in starred
-    Column(Modifier.fillMaxSize().background(p.background).testTag("tg_chat_videos")) {
+    Column(Modifier.fillMaxSize().pageBackground().testTag("tg_chat_videos")) {
         TgSearchHeader(
             title = chat.title.ifBlank { tr(R.string.chat, "Chat") }, subtitle = counts?.label()?.ifBlank { null } ?: tr(R.string.videos_and_audio, "Videos and audio"),
             searching = searchOpen, onSearching = { searchOpen = it },
