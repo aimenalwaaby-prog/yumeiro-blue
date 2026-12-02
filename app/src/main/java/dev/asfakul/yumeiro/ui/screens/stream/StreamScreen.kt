@@ -8,6 +8,8 @@ package dev.asfakul.yumeiro.ui.screens.stream
 import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import android.net.Uri
@@ -656,7 +658,7 @@ fun StreamScreen(
         LiveTool("market_entry", tr(R.string.market, "Market"), "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, liveHue("market"), onOpenMarket),
         LiveTool("stream_websites", tr(R.string.websites, "Websites"), tr(R.string.saved_sites, "Saved sites"), Icons.Default.Language, liveHue("websites"), onOpenWebsites),
         LiveTool("stream_telegram", tr(R.string.telegram, "Telegram"), tr(R.string.public_channels, "Public channels"), Icons.AutoMirrored.Filled.Send, liveHue("telegram"), onOpenTelegram),
-        LiveTool("stream_reddit", tr(R.string.reddit, "Reddit"), tr(R.string.reddit_tool, "Subreddit feeds"), androidx.compose.ui.graphics.vector.ImageVector.vectorResource(R.drawable.ic_brand_reddit), liveHue("reddit"), onOpenReddit),
+        LiveTool("stream_reddit", tr(R.string.reddit, "Reddit"), tr(R.string.reddit_tool, "Subreddit feeds"), ImageVector.vectorResource(R.drawable.ic_brand_reddit), liveHue("reddit"), onOpenReddit),
         LiveTool("live_tool_sports", stringResource(R.string.sports_title), stringResource(R.string.sports_tool_status), Icons.Default.SportsSoccer, liveHue("sports"), onOpenSports),
         LiveTool("live_tool_add_url", tr(R.string.add_url, "Add URL"), tr(R.string.remote_list, "Remote list"), Icons.Default.AddLink, liveHue("addurl")) { addingRemote = true },
         LiveTool("live_tool_new", tr(R.string.new_list, "New list"), tr(R.string.your_own, "Your own"), Icons.AutoMirrored.Filled.PlaylistAdd, liveHue("newlist")) { creatingLocal = true },

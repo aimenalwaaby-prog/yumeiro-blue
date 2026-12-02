@@ -252,6 +252,7 @@ private fun SubRow(name: String, onOpen: () -> Unit, onRemove: () -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun AddSubSheet(onDismiss: () -> Unit, onAdded: (String) -> Unit) {
     val context = LocalContext.current
