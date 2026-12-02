@@ -366,6 +366,8 @@ fun TelegramHome(onBack: () -> Unit) {
                         }
                         else -> {
                             item("hero") { TelegramSignInHero(enabled = accountEnabled, unavailable = accountUnavailable, tv = tv, onQr = { signIn(true) }, onPhone = { signIn(false) }) }
+                            // Public channels need no account: with none saved, Home still says how to add one.
+                            if (sites.isEmpty()) item("empty") { TelegramEmpty(signInOffered = false, onAdd = { adding = true }, onSignIn = {}) }
                             if (sites.isNotEmpty()) {
                                 item("ch_head") { dev.asfakul.yumeiro.ui.components.YuSectionHeader(tr(R.string.your_channels, "Your channels"), hint = tr(R.string.public_channels_no_login, "Public channels, no login")) }
                                 items(SavedSites.ordered(sites).take(4), key = { "h_" + it.url }) { site ->
