@@ -506,7 +506,7 @@ internal fun TelegramStorageCard(modifier: Modifier = Modifier) {
             Text(tr(R.string.telegram_storage, "Telegram storage"), color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             Text(
                 size?.let { tr(R.string.used_on_this_phone, "%1\$s on this phone · cleaned after you watch", TgCache.Rules.label(it)) } ?: tr(R.string.measuring, "Measuring…"),
-                color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.testTag("tg_storage_size").semantics { contentDescription = "size:${size ?: -1}" },
+                color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.testTag("tg_storage_size"),
             )
         }
         TextButton(
