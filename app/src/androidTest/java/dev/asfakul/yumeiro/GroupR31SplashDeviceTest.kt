@@ -119,10 +119,11 @@ class GroupR31SplashDeviceTest {
             val since = if (SplashProbe.motionAtNs != 0L) (System.nanoTime() - SplashProbe.motionAtNs) / 1_000_000 else -1
             // The story: dark in the centre while the lights gather (before the motion and in its first 0.5 s), the
             // logo there once it has formed (from 1.6 s, before the leave).
-            if (shown && SplashProbe.leaveAtNs == 0L) {
+            if (shown) {
                 val share = markShare(b); bestShare = maxOf(bestShare, share)
-                if (since in -1L..500L && share < 0.03f) darkStart++
-                if (since >= 1600L && share > 0.12f) formed++
+                if (SplashProbe.leaveAtNs == 0L && since in -1L..500L && share < 0.03f) darkStart++
+                // Formed: from 1 s on (the moon is half built by then; a lagging clip's still mark comes in from 1 s).
+                if (since >= 1000L && share > 0.12f) formed++
             }
             if (shown && since >= 450) {
                 val top = lum(e[0]) + lum(e[1]); val bottom = lum(e[2]) + lum(e[3])

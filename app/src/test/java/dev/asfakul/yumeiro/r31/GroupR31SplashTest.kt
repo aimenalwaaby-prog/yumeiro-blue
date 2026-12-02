@@ -85,4 +85,12 @@ class GroupR31SplashTest {
         val end = SplashMotion.at(1f, true)
         assertEquals(1f, end.title, 1e-4f); assertEquals(1f, end.tagline, 1e-4f); assertEquals(1f, end.byline, 1e-4f)
     }
+
+    /** v2: a starved decoder (CI 46828437946: 2-5 clip frames) must not leave a dark screen with no logo. */
+    @Test fun aLaggingClipGivesWayToTheStillMark() {
+        assertTrue("2 frames halfway is lagging", SplashLook.clipLagging(2))
+        assertTrue(SplashLook.clipLagging(SplashLook.MIN_CLIP_FRAMES_HALFWAY - 1))
+        assertTrue("a real screen (~60 frames halfway) plays the story", !SplashLook.clipLagging(60))
+        assertTrue("threshold well under a real screen's 60", SplashLook.MIN_CLIP_FRAMES_HALFWAY in 10..40)
+    }
 }

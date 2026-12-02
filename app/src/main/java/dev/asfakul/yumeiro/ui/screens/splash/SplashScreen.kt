@@ -282,6 +282,11 @@ object SplashLook {
     const val ROSE_A = 0.06f
     const val KANA_A = 0.07f
     const val STAR_A = 0.75f
+    /** Halfway through the arrival a playing clip has delivered at least this many frames, or the still mark takes over. */
+    const val MIN_CLIP_FRAMES_HALFWAY = 20
+    const val LAG_FADE_MS = 300
+    /** Pure, unit-tested: the clip is too far behind halfway through the arrival. */
+    fun clipLagging(framesHalfway: Int): Boolean = framesHalfway < MIN_CLIP_FRAMES_HALFWAY
     /** The clip lasts ANIM_MS + LEAVE_MS; a clip that has not finished this long after it started is given up. */
     const val VIDEO_SLACK_MS = 1200L
 }
@@ -340,12 +345,22 @@ fun SplashScreen(
             kotlinx.coroutines.withTimeoutOrNull(800) { video.firstFrame.await() }
             if (video.failed) stillMark.floatValue = 1f
         }
-        clock.runOnFrames(SplashTiming.ANIM_MS)
+        // r31 K v2: halfway through the story the clip must be on its way (about 60 frames by now on a real screen).
+        // A starved decoder (CI software GPU: 2-5 frames, run 46828437946; slow low-RAM phones) would leave the dark
+        // sky with no logo, so the clip gives way to the still mark, which forms the logo instead.
+        clock.runOnFrames(SplashTiming.ANIM_MS / 2, to = 0.5f)
+        val lagged = playing && !video.failed && SplashLook.clipLagging(video.frames)
+        if (lagged) {
+            android.util.Log.i("YuSplash", "clip lagging (${video.frames} frames halfway): still mark instead")
+            scope.launch { video.fadeOut(SplashLook.LAG_FADE_MS) }
+            scope.launch { stillMark.fadeTo(1f, SplashLook.LAG_FADE_MS) }
+        }
+        clock.runOnFrames(SplashTiming.ANIM_MS / 2)
         SplashProbe.leaveAtNs = System.nanoTime()
         if (video.failed) stillMark.floatValue = 1f
         leaving.runOnFrames(SplashTiming.LEAVE_MS)
         // The clip ends on an empty sky; wait for its last frame so the hand-over never cuts the leave short.
-        if (playing && !video.failed) kotlinx.coroutines.withTimeoutOrNull(SplashLook.VIDEO_SLACK_MS) { video.done.await() }
+        if (playing && !video.failed && !lagged) kotlinx.coroutines.withTimeoutOrNull(SplashLook.VIDEO_SLACK_MS) { video.done.await() }
         // A slow decoder (low-RAM phones) can still be showing the mark here: the clip's surface fades out itself, so
         // the logo is gone before Home takes over (B17), whatever frame the clip reached.
         // Only a clip that is really playing needs it; without one the still mark has already dissolved with the leave.
@@ -432,6 +447,8 @@ internal class SplashVideo {
     val firstFrame = kotlinx.coroutines.CompletableDeferred<Unit>()
     val done = kotlinx.coroutines.CompletableDeferred<Unit>()
     @Volatile var failed = false; private set
+    /** Frames the clip has delivered to its view so far. */
+    @Volatile var frames = 0; private set
     private var player: android.media.MediaPlayer? = null
     private var surface: android.view.Surface? = null
     private var texture: android.view.TextureView? = null
@@ -451,7 +468,7 @@ internal class SplashVideo {
             override fun onSurfaceTextureSizeChanged(st: android.graphics.SurfaceTexture, w: Int, h: Int) {}
             override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean { release(); return true }
             override fun onSurfaceTextureUpdated(st: android.graphics.SurfaceTexture) {
-                SplashProbe.videoFrames++
+                SplashProbe.videoFrames++; frames++
                 if (!firstFrame.isCompleted) firstFrame.complete(Unit)
             }
         }
@@ -521,14 +538,26 @@ internal class SplashVideo {
     }
 }
 
-/** Runs this value from where it is to 1 over [ms] of frame time (vsync timestamps), one step per frame. */
-private suspend fun Animatable<Float, *>.runOnFrames(ms: Int) {
+/** Runs this value from where it is to [to] over [ms] of frame time (vsync timestamps), one step per frame. */
+private suspend fun Animatable<Float, *>.runOnFrames(ms: Int, to: Float = 1f) {
     val from = value
     val start = withFrameNanos { it }
     while (true) {
         val t = withFrameNanos { it }
         val f = ((t - start) / 1_000_000.0 / ms).coerceIn(0.0, 1.0).toFloat()
-        snapTo(from + (1f - from) * f)
+        snapTo(from + (to - from) * f)
+        if (f >= 1f) break
+    }
+}
+
+/** Moves this draw-phase value to [to] over [ms] of frame time. */
+private suspend fun androidx.compose.runtime.MutableFloatState.fadeTo(to: Float, ms: Int) {
+    val from = floatValue
+    val start = withFrameNanos { it }
+    while (true) {
+        val t = withFrameNanos { it }
+        val f = ((t - start) / 1_000_000.0 / ms).coerceIn(0.0, 1.0).toFloat()
+        floatValue = from + (to - from) * f
         if (f >= 1f) break
     }
 }
