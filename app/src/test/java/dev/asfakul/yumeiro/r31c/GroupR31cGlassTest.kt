@@ -87,7 +87,7 @@ class GroupR31cGlassTest {
         val app = src("ui/screens/MTPlayerApp.kt")
         assertTrue(app.contains("if (yumixFloats) 0.dp else maxOf(tabBottomH"))
         assertTrue(app.contains(".hazeSource(glassHaze)"))
-        assertTrue(app.contains("LocalGlassHaze provides glassHaze"))
+        assertTrue("the one dock blurs the tab pages", app.contains("LocalGlassHaze provides (if (dockOnHome) glassHaze else null)"))
         assertTrue(app.contains("Modifier.hazeEffect(glassHaze)"))
         val bar = src("ui/components/MTBottomBar.kt")
         assertTrue(bar.contains(".liquidChrome()"))

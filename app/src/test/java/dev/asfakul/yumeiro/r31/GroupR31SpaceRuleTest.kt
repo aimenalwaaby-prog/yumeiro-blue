@@ -22,7 +22,7 @@ class GroupR31SpaceRuleTest {
 
     @Test fun b_logoOpensSpace() {
         val app = File(main, "ui/screens/MTPlayerApp.kt").readText()
-        assertTrue("Yumix title must be the logo", "titleIsLogo = tabRoute == Screen.Videos.route" in app)
+        assertTrue("Yumix title must be the logo", "titleIsLogo = barTitle == null && tabRoute == Screen.Videos.route" in app)
         assertTrue("Space sheet not shown from the app", "SpaceSheet(" in app && "spaceOpen = true" in app)
         assertFalse("Videos still has a source label", "Screen.Videos.route -> videoSource.label" in app)
     }
