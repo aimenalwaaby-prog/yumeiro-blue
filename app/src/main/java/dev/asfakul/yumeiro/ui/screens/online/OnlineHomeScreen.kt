@@ -959,6 +959,9 @@ private fun YumixScrollTop(listState: androidx.compose.foundation.lazy.LazyListS
                 if (listState.firstVisibleItemIndex > 6) listState.scrollToItem(3)
                 listState.animateScrollToItem(0)
             }
+            // Device run 46901085745: a heavy row composing mid-animation can leave the list short of the top
+            // (the header then stays hidden); finish with a snap so a re-tap always lands at the very top.
+            if (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0) runCatching { listState.scrollToItem(0) }
         }
     }
 }
