@@ -180,6 +180,12 @@ class ExtensionsDeviceTest {
         // the floating bar; bring it to the top of the list first.
         runCatching { rule.onNodeWithTag("extensions_list", true).performScrollToNode(hasTestTag("extension_$second")) }
         rule.waitForIdle()
+        runCatching {
+            val b = rule.onAllNodesWithTag("extension_toggle_$second", true).fetchSemanticsNodes().first().boundsInRoot
+            val dock = rule.onAllNodesWithTag("sub_dock", true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+            log("E4 toggle bounds=$b dock=$dock")
+        }
+        FirstRun.shot("ext_e4_before_toggle")
         tap("extension_toggle_$second")
         waitFor("second on by its switch") { enabled(second) }
 
