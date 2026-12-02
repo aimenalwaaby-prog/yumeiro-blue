@@ -5,6 +5,21 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.mutableStateListOf
+import dev.asfakul.yumeiro.online.telegram.td.TgShelf
+import dev.asfakul.yumeiro.online.telegram.td.TgSession
+import dev.asfakul.yumeiro.online.telegram.td.TgAuthState
+import dev.asfakul.yumeiro.online.telegram.td.TgAuth
+import dev.asfakul.yumeiro.online.telegram.td.TgLibrary
+import dev.asfakul.yumeiro.online.telegram.td.TgChat
+import dev.asfakul.yumeiro.online.telegram.td.TgVideo
+import dev.asfakul.yumeiro.ui.components.PillTabRow
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -97,18 +112,22 @@ import kotlinx.coroutines.withContext
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
- * GROUP F: the Telegram page, on its own (it used to be a mode of the Websites screen).
+ * r31 §11 (group I): the Telegram page, rebuilt. Under the header the real Telegram mark and three tabs:
  *
- * The header holds icons only: search, add, the user button and a menu (list import / export, how it works).
- * The list is the saved channels and nothing else. Everything about the account (who is signed in, your chats,
- * bot mini apps, sign out) sits behind the user button; with nobody signed in that button goes straight to sign-in.
+ * - Home: signed out, a sign-in card (scan a QR code with Telegram on a phone, the TV's way, or the phone number);
+ *   signed in, Continue watching and the newest videos from the chats the user starred, then Storage.
+ * - Chats: the account's chats with a star each and how many videos they hold; a chat opens its video grid.
+ * - Channels: the saved public channels (no login), as before.
+ *
+ * The header keeps search, add, the user button and a tools sheet (list import / export, how it works, storage).
  * A channel post that needs the account sends the user to sign-in and, once signed in, back to that channel.
  */
 @Composable
 fun TelegramHome(onBack: () -> Unit) {
     val context = LocalContext.current
     val p = LocalMtPalette.current
-    LaunchedEffect(Unit) { SavedSites.init(context) }
+    val tv = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
+    LaunchedEffect(Unit) { SavedSites.init(context); TgShelf.Favorites.load(context); TgShelf.Watched.load(context) }
     val allSites by SavedSites.sites.collectAsState()
     val sites = remember(allSites) { SavedSites.ofKind(allSites, SavedSites.Kind.TELEGRAM) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -116,30 +135,69 @@ fun TelegramHome(onBack: () -> Unit) {
     var adding by rememberSaveable { mutableStateOf(false) }
     var importing by rememberSaveable { mutableStateOf(false) }
     var help by rememberSaveable { mutableStateOf(false) }
-    var menu by remember { mutableStateOf(false) }
+    var tools by rememberSaveable { mutableStateOf(false) }
     var userSheet by rememberSaveable { mutableStateOf(false) }
     var openUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var renaming by remember { mutableStateOf<SavedSites.Site?>(null) }
-    // The account screen (sign-in when signed out, your chats when signed in) and the channel to go back to after it.
+    // The sign-in screen and the channel to go back to after it.
     var account by rememberSaveable { mutableStateOf(false) }
+    var preferQr by rememberSaveable { mutableStateOf(false) }
     var backTo by rememberSaveable { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
+    // -1 until the first sign-in check: signed in → Home; signed out with saved channels → Channels; else Home.
+    var tab by rememberSaveable { mutableStateOf(-1) }
+    var openChatId by rememberSaveable { mutableStateOf<Long?>(null) }
     val shown = remember(sites, query) { SavedSites.filter(SavedSites.ordered(sites), query) }
 
     val accountEnabled = remember { TgAccounts.enabled(context) }
     val accountUnavailable = remember { TgAccounts.unavailableReason(context) }
-    // Read off the main thread; refreshed every time the page comes back from the account screen.
-    val signedIn by produceState(false, accountEnabled, account, refresh) {
-        if (accountEnabled) value = withContext(Dispatchers.IO) { TgAccounts.signedInHint(context) }
+    // Read off the main thread; refreshed every time the page comes back from sign-in or signs out.
+    val signedIn by produceState<Boolean?>(null, accountEnabled, account, refresh) {
+        value = if (accountEnabled) withContext(Dispatchers.IO) { TgAccounts.signedInHint(context) } else false
     }
     val me by produceState<TgAccounts.MeHint?>(null, accountEnabled, account, signedIn) {
-        value = if (accountEnabled && signedIn) withContext(Dispatchers.IO) { TgAccounts.meHint(context) } else null
+        value = if (accountEnabled && signedIn == true) withContext(Dispatchers.IO) { TgAccounts.meHint(context) } else null
+    }
+    LaunchedEffect(signedIn) {
+        val si = signedIn ?: return@LaunchedEffect
+        if (tab == -1) tab = if (si || !accountEnabled) (if (accountEnabled) 0 else 2) else if (sites.isNotEmpty()) 2 else 0
+    }
+
+    // Signed in: the account's session (TDLib opens once per profile and stays open while the app runs).
+    val session by produceState<TgSession?>(null, signedIn, refresh) {
+        value = if (signedIn == true) runCatching { TgAccounts.session(context) }.getOrNull() else null
+    }
+    val idle = remember { kotlinx.coroutines.flow.MutableStateFlow<TgAuthState>(TgAuthState.Starting) }
+    val auth by (session?.state ?: idle).collectAsState()
+    val ready = session != null && auth is TgAuthState.Ready
+    val library = remember(session) { session?.let { TgLibrary(it.client) } }
+    val chats = remember(session) { mutableStateListOf<TgChat>() }
+    var chatsLoading by remember(session) { mutableStateOf(true) }
+    var chatsError by remember(session) { mutableStateOf<String?>(null) }
+    var chatsTick by remember { mutableStateOf(0) }
+    LaunchedEffect(ready, library, chatsTick) {
+        val lib = library ?: return@LaunchedEffect
+        if (!ready) return@LaunchedEffect
+        chatsLoading = true; chatsError = null
+        runCatching { lib.chats() }.onSuccess { chats.clear(); chats.addAll(it) }.onFailure { chatsError = TgAuth.errorText(it) }
+        chatsLoading = false
+        // TG-ME-1: who is signed in, with their photo, remembered for the header and the user sheet.
+        lib.me()?.let { m -> val photo = lib.smallFile(m.photoFileId); withContext(Dispatchers.IO) { TgAccounts.rememberMe(context.applicationContext, m.name, photo) } }
+    }
+    val starred by TgShelf.Favorites.ids.collectAsState()
+    val watched by TgShelf.Watched.entries.collectAsState()
+    val newest by produceState<List<TgVideo>?>(null, ready, library, starred) {
+        val lib = library
+        value = if (!ready || lib == null || starred.isEmpty()) null else coroutineScope {
+            starred.takeLast(8).map { id -> async { runCatching { lib.videos(id, "", 0, 8).videos }.getOrDefault(emptyList()) } }.awaitAll()
+        }.let { TgShelf.newest(it) }
     }
 
     if (account && accountEnabled) {
         TelegramAccountScreen(
-            onBack = { account = false; backTo?.let { openUrl = it }; backTo = null },
-            onPlay = { req -> IncomingMedia.open(context, req) },
+            onBack = { account = false; refresh++; backTo?.let { openUrl = it }; backTo = null },
+            onSignedIn = { account = false; refresh++; val b = backTo; backTo = null; if (b != null) openUrl = b else tab = 0 },
+            preferQr = preferQr,
         )
         return
     }
@@ -150,8 +208,15 @@ fun TelegramHome(onBack: () -> Unit) {
         TelegramChannelScreen(
             channel = channel, name = open.name, onBack = { openUrl = null },
             onPlay = { req -> IncomingMedia.open(context, req) },
-            onSignIn = if (accountEnabled) ({ backTo = open.url; openUrl = null; account = true }) else null,
+            onSignIn = if (accountEnabled) ({ backTo = open.url; openUrl = null; preferQr = tv; account = true }) else null,
         )
+        return
+    }
+
+    val s = session
+    val chatOpen = openChatId?.let { id -> chats.firstOrNull { it.id == id } }
+    if (ready && s != null && library != null && chatOpen != null) {
+        TelegramChatVideos(s, library, chatOpen, onBack = { openChatId = null })
         return
     }
 
@@ -166,7 +231,7 @@ fun TelegramHome(onBack: () -> Unit) {
         showRetry = false,
         onAdd = { false },
         // The reason goes straight into the sheet (it was posted as a bottom message and read back).
-        reasonOf = { typed -> SavedSites.wrongPage(typed, SavedSites.Kind.TELEGRAM) ?: SavedSites.add(context, typed) },
+        reasonOf = { typed -> SavedSites.wrongPage(typed, SavedSites.Kind.TELEGRAM) ?: SavedSites.add(context, typed).also { if (it == null) tab = 2 } },
     )
 
     if (help) TsukiDialog(
@@ -215,77 +280,207 @@ fun TelegramHome(onBack: () -> Unit) {
             .putExtra(android.content.Intent.EXTRA_TEXT, SavedSites.export(sites))
         runCatching { context.startActivity(android.content.Intent.createChooser(send, tr(R.string.share_channel_list, "Share channel list")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
+    fun signIn(qr: Boolean) { preferQr = qr; account = true }
 
     /** The user button: signed out → sign-in at once; signed in (or sign-in unavailable) → the user sheet. */
     fun onUser() {
-        if (accountEnabled && !signedIn) account = true else userSheet = true
+        if (accountEnabled && signedIn != true) signIn(tv) else userSheet = true
     }
 
     if (userSheet) TelegramUserSheet(
-        signedIn = signedIn, me = me, unavailable = accountUnavailable,
+        signedIn = signedIn == true, me = me, unavailable = accountUnavailable,
         onDismiss = { userSheet = false },
-        onChats = { userSheet = false; account = true },
-        onSignIn = { userSheet = false; account = true },
-        onSignedOut = { userSheet = false; refresh++ },
+        onChats = { userSheet = false; tab = 1 },
+        onSignIn = { userSheet = false; signIn(tv) },
+        onSignedOut = { userSheet = false; refresh++; openChatId = null; chats.clear() },
     )
 
+    if (tools) TelegramToolsSheet(
+        hasSites = sites.isNotEmpty(), storage = accountEnabled,
+        onDismiss = { tools = false },
+        onImport = { tools = false; importing = true },
+        onExport = { tools = false; exportList() },
+        onHelp = { tools = false; help = true },
+    )
+
+    val tabs = if (accountEnabled) listOf(tr(R.string.home, "Home"), tr(R.string.chats, "Chats"), tr(R.string.channels_2, "Channels")) else emptyList()
+    val current = if (accountEnabled) tab.coerceIn(0, 2) else 2
     Column(Modifier.fillMaxSize().testTag("telegram_screen")) {
         SubPageHeader(
             title = tr(R.string.telegram, "Telegram"), onBack = onBack,
-            subtitle = if (sites.isNotEmpty()) "${sites.size} saved" else tr(R.string.public_channels_no_login, "Public channels, no login"),
+            subtitle = when {
+                signedIn == true && me != null -> me!!.name
+                sites.isNotEmpty() -> "${sites.size} saved"
+                else -> tr(R.string.public_channels_no_login, "Public channels, no login")
+            },
         ) {
-            if (sites.isNotEmpty()) dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen, { searchOpen = !searchOpen; if (!searchOpen) query = "" }, "tg_home_search_toggle", tr(R.string.search_your_channels, "Search your channels"))
+            if (current != 0) dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen, { searchOpen = !searchOpen; if (!searchOpen) query = "" }, "tg_home_search_toggle",
+                if (current == 1) tr(R.string.find_a_chat, "Find a chat") else tr(R.string.search_your_channels, "Search your channels"))
             IconButton(onClick = { adding = true }, modifier = Modifier.testTag("tg_add_open")) { Icon(Icons.Default.Add, stringResource(R.string.add_channel), tint = p.textPrimary) }
             IconButton(
                 onClick = { onUser() },
-                modifier = Modifier.testTag("tg_user").semantics { stateDescription = if (signedIn) "Signed in" else "Not signed in" },
+                modifier = Modifier.testTag("tg_user").semantics { stateDescription = if (signedIn == true) "Signed in" else "Not signed in" },
             ) {
-                if (signedIn) TelegramAvatar(me?.photoPath, me?.name ?: "Telegram", size = 28.dp, modifier = Modifier.testTag("tg_user_avatar"))
+                if (signedIn == true) TelegramAvatar(me?.photoPath, me?.name ?: "Telegram", size = 28.dp, modifier = Modifier.testTag("tg_user_avatar"))
                 else Icon(Icons.Default.Person, if (accountEnabled) tr(R.string.sign_in_to_telegram, "Sign in to Telegram") else tr(R.string.telegram_account, "Telegram account"), tint = p.textSecondary)
             }
-            Box {
-                IconButton(onClick = { menu = true }, modifier = Modifier.testTag("tg_more")) { Icon(Icons.Default.MoreVert, stringResource(R.string.more), tint = p.textSecondary) }
-                dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.add_channels_from_a_list)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) }, onClick = { menu = false; importing = true }, modifier = Modifier.testTag("site_import"))
-                    if (sites.isNotEmpty()) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.share_channel_list)) }, leadingIcon = { Icon(Icons.Default.FileUpload, null) }, onClick = { menu = false; exportList() }, modifier = Modifier.testTag("site_export"))
-                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.how_telegram_works)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, null) }, onClick = { menu = false; help = true }, modifier = Modifier.testTag("site_help"))
+            IconButton(onClick = { tools = true }, modifier = Modifier.testTag("tg_more")) { Icon(Icons.Default.MoreVert, stringResource(R.string.more), tint = p.textSecondary) }
+        }
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            TelegramMark(30.dp, Modifier.testTag("tg_brand"))
+            if (tabs.isNotEmpty()) PillTabRow(tabs = tabs, selectedIndex = current, onSelect = { tab = it; query = ""; searchOpen = false }, tagPrefix = "tg_tab", modifier = Modifier.weight(1f))
+            else Text(tr(R.string.public_channels_no_login, "Public channels, no login"), color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp))
+        }
+        val search: @Composable () -> Unit = {
+            val focus = remember { FocusRequester() }
+            LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+            OutlinedTextField(
+                value = query, onValueChange = { query = it }, singleLine = true,
+                placeholder = { Text(if (current == 1) stringResource(R.string.find_a_chat) else stringResource(R.string.search_your_channels)) },
+                leadingIcon = { Icon(Icons.Default.Search, null, tint = p.textSecondary) },
+                shape = yuRound(16),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = p.accent, cursorColor = p.accent),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus).testTag("tg_home_search"),
+            )
+        }
+        androidx.compose.animation.AnimatedContent(
+            targetState = current, label = "tg_tab",
+            transitionSpec = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) },
+            modifier = Modifier.fillMaxSize(),
+        ) { t ->
+            when (t) {
+                0 -> LazyColumn(
+                    Modifier.fillMaxSize().testTag("tg_home"), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    when {
+                        ready && s != null && library != null -> {
+                            telegramHomeSignedIn(
+                                context, s, library, watched, newest, starred.size,
+                                chatTitle = { id -> chats.firstOrNull { it.id == id }?.title.orEmpty() }, onChats = { tab = 1 },
+                            )
+                            item("storage") { TelegramStorageCard(Modifier.padding(top = 8.dp)) }
+                        }
+                        signedIn == true && auth.let { it is TgAuthState.Starting || it is TgAuthState.Ready } -> item("connecting") {
+                            dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.fillMaxWidth().padding(48.dp).testTag("tg_connecting"), size = 48.dp, label = "Connecting to Telegram")
+                        }
+                        else -> {
+                            item("hero") { TelegramSignInHero(enabled = accountEnabled, unavailable = accountUnavailable, tv = tv, onQr = { signIn(true) }, onPhone = { signIn(false) }) }
+                            if (sites.isNotEmpty()) {
+                                item("ch_head") { dev.asfakul.yumeiro.ui.components.YuSectionHeader(tr(R.string.your_channels, "Your channels"), hint = tr(R.string.public_channels_no_login, "Public channels, no login")) }
+                                items(SavedSites.ordered(sites).take(4), key = { "h_" + it.url }) { site ->
+                                    SiteRow(site, onOpen = { openUrl = site.url }, onRename = { renaming = site }, onRemove = { SavedSites.remove(context, site.url) }, onPin = { SavedSites.setPinned(context, site.url, !site.pinned) }, onMove = null)
+                                }
+                                if (sites.size > 4) item("ch_all") { TextButton(onClick = { tab = 2 }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_home_all_channels")) { Text(tr(R.string.see_all, "See all")) } }
+                            }
+                        }
+                    }
+                }
+                1 -> Column(Modifier.fillMaxSize()) {
+                    if (searchOpen) search()
+                    when {
+                        ready && library != null -> TelegramChatsList(
+                            chats = chats.toList(), starred = starred, loading = chatsLoading, error = chatsError, query = query,
+                            photo = { library.smallFile(it) }, counts = { library.counts(it) },
+                            onOpen = { openChatId = it.id }, onStar = { TgShelf.Favorites.toggle(context, it.id) }, onRetry = { chatsTick++ },
+                        )
+                        signedIn == true && auth.let { it is TgAuthState.Starting || it is TgAuthState.Ready } ->
+                            dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.fillMaxWidth().padding(48.dp).testTag("tg_connecting"), size = 48.dp, label = "Connecting to Telegram")
+                        else -> Column(Modifier.padding(16.dp)) {
+                            TelegramSignInHero(enabled = accountEnabled, unavailable = accountUnavailable, tv = tv, onQr = { signIn(true) }, onPhone = { signIn(false) })
+                        }
+                    }
+                }
+                else -> Column(Modifier.fillMaxSize()) {
+                if (searchOpen) search()
+                LazyColumn(
+                    Modifier.fillMaxSize().testTag("tg_home_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("telegram"),
+                    contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 140.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    if (sites.isNotEmpty() && shown.isEmpty()) item("no_match") {
+                        Text(tr(R.string.l_no_saved_channel, "No saved channel matches \"%1\$s\"", query), color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("site_no_match"))
+                    }
+                    if (sites.isEmpty()) item("empty") {
+                        TelegramEmpty(
+                            signInOffered = accountEnabled && signedIn != true,
+                            onAdd = { adding = true }, onSignIn = { signIn(tv) },
+                        )
+                    } else items(shown, key = { it.url }) { site ->
+                        SiteRow(
+                            site, onOpen = { openUrl = site.url },
+                            onRename = { renaming = site }, onRemove = { SavedSites.remove(context, site.url) },
+                            onPin = { SavedSites.setPinned(context, site.url, !site.pinned) },
+                            onMove = if (query.isBlank()) ({ up -> SavedSites.moveSite(context, site.url, up) }) else null,
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
                 }
             }
         }
-        LazyColumn(
-            Modifier.fillMaxSize().testTag("tg_home_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("telegram"),
-            contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 140.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            if (searchOpen) item("search") {
-                val focus = remember { FocusRequester() }
-                LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-                OutlinedTextField(
-                    value = query, onValueChange = { query = it }, singleLine = true,
-                    placeholder = { Text(stringResource(R.string.search_your_channels)) },
-                    leadingIcon = { Icon(Icons.Default.Search, null, tint = p.textSecondary) },
-                    shape = yuRound(16),
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = p.accent, cursorColor = p.accent),
-                    modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("tg_home_search"),
-                )
+    }
+}
+
+/**
+ * r31 §11: the way in for an account. On a TV the QR code comes first (nothing to type with a remote); on a phone the
+ * phone number does, with the QR code one tap away for a second phone already signed in.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun TelegramSignInHero(enabled: Boolean, unavailable: String?, tv: Boolean, onQr: () -> Unit, onPhone: () -> Unit) {
+    val p = LocalMtPalette.current
+    Column(
+        Modifier.fillMaxWidth().clip(yuRound(24))
+            .background(Brush.linearGradient(listOf(TelegramBlue.copy(alpha = 0.22f), p.accent.copy(alpha = 0.14f), p.surfaceContainerHigh)))
+            .padding(20.dp).testTag("tg_signin_hero"),
+    ) {
+        TelegramMark(52.dp)
+        Spacer(Modifier.height(14.dp))
+        Text(tr(R.string.watch_your_telegram_videos, "Watch your Telegram videos"), color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+        Text(TelegramHomeWords.SIGN_IN_LINE, color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+        Spacer(Modifier.height(16.dp))
+        if (!enabled) {
+            Text(stringResource(R.string.sign_in_isnt_available_here), color = p.textPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("tg_account_unavailable"))
+            unavailable?.let { Text(it, color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp)) }
+            return@Column
+        }
+        val qrFirst = tv
+        val first: @Composable (Modifier) -> Unit = { m ->
+            Button(
+                onClick = if (qrFirst) onQr else onPhone, colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
+                modifier = m.heightIn(min = 48.dp).testTag(if (qrFirst) "tg_hero_qr" else "tg_hero_phone"),
+            ) {
+                Icon(if (qrFirst) Icons.Default.QrCode2 else Icons.Default.Phone, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                Text(if (qrFirst) tr(R.string.scan_a_qr_code, "Scan a QR code") else tr(R.string.use_phone_number, "Use phone number"), fontWeight = FontWeight.SemiBold)
             }
-            if (sites.isNotEmpty() && shown.isEmpty()) item("no_match") {
-                Text(tr(R.string.l_no_saved_channel, "No saved channel matches \"%1\$s\"", query), color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("site_no_match"))
+        }
+        val second: @Composable (Modifier) -> Unit = { m ->
+            OutlinedButton(onClick = if (qrFirst) onPhone else onQr, modifier = m.heightIn(min = 48.dp).testTag(if (qrFirst) "tg_hero_phone" else "tg_hero_qr")) {
+                Icon(if (qrFirst) Icons.Default.Phone else Icons.Default.QrCode2, null, tint = p.textPrimary, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                Text(if (qrFirst) tr(R.string.use_phone_number, "Use phone number") else tr(R.string.scan_a_qr_code, "Scan a QR code"), color = p.textPrimary, fontWeight = FontWeight.SemiBold)
             }
-            if (sites.isEmpty()) item("empty") {
-                TelegramEmpty(
-                    signInOffered = accountEnabled && !signedIn,
-                    onAdd = { adding = true }, onSignIn = { account = true },
-                )
-            } else items(shown, key = { it.url }) { site ->
-                SiteRow(
-                    site, onOpen = { openUrl = site.url },
-                    onRename = { renaming = site }, onRemove = { SavedSites.remove(context, site.url) },
-                    onPin = { SavedSites.setPinned(context, site.url, !site.pinned) },
-                    onMove = if (query.isBlank()) ({ up -> SavedSites.moveSite(context, site.url, up) }) else null,
-                    modifier = Modifier.animateItem(),
-                )
-            }
+        }
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            first(Modifier); second(Modifier)
+        }
+        Text(tr(R.string.telegram_sends_the_code_yumeiro_never, "Telegram sends the code; Yumeiro never sees your password"), color = p.textTertiary, fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp))
+    }
+}
+
+/** r31 §11: the header's tools, one sheet in the app's sheet style: list import / export, how it works, storage. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun TelegramToolsSheet(hasSites: Boolean, storage: Boolean, onDismiss: () -> Unit, onImport: () -> Unit, onExport: () -> Unit, onHelp: () -> Unit) {
+    val p = LocalMtPalette.current
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("tg_tools_sheet")) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
+            Text(tr(R.string.telegram, "Telegram"), color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
+            SettingLink(Icons.AutoMirrored.Filled.PlaylistAdd, tr(R.string.add_channels_from_a_list, "Add channels from a list"), tr(R.string.paste_names_or_t_me_links, "Paste names or t.me links"), "site_import") { onImport() }
+            if (hasSites) SettingLink(Icons.Default.FileUpload, tr(R.string.share_channel_list, "Share channel list"), tr(R.string.send_your_saved_channels, "Send your saved channels as text"), "site_export") { onExport() }
+            SettingLink(Icons.AutoMirrored.Filled.HelpOutline, tr(R.string.how_telegram_works, "How Telegram works"), tr(R.string.channels_sign_in_and_storage, "Channels, sign-in and storage"), "site_help") { onHelp() }
+            if (storage) TelegramStorageCard(Modifier.padding(top = 10.dp))
         }
     }
 }

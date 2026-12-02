@@ -168,7 +168,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
         value = if (accountEnabled && signedIn) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.online.telegram.td.TgAccounts.meHint(context) } else null
     }
     if (account && accountEnabled) {
-        TelegramAccountScreen(onBack = { account = false }, onPlay = { req -> IncomingMedia.open(context, req) })
+        TelegramAccountScreen(onBack = { account = false }, preferQr = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current)
         return
     }
 

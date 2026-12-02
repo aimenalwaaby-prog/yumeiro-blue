@@ -384,6 +384,7 @@ dependencies {
   implementation(libs.androidx.navigation.fragment)
   implementation(libs.coil.compose)
   implementation(libs.coil.svg) // NB14-OB1: SVG channel logos
+  implementation(libs.zxing.core) // r31 §11: Telegram QR sign-in (Apache-2.0)
 
   // Media3
   implementation(libs.media3.exoplayer)

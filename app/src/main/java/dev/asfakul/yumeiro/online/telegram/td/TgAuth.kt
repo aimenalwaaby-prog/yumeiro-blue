@@ -27,6 +27,8 @@ sealed interface TgAuthState {
      * in an official Telegram app once, then signs in here.
      */
     data class Unsupported(val step: String) : TgAuthState
+    /** r31 §11: sign in by scanning [link] (tg://login?token=…) with Telegram on a phone (Settings → Devices). */
+    data class WaitQr(val link: String) : TgAuthState
     data object Ready : TgAuthState
     data object LoggingOut : TgAuthState
     data object Closed : TgAuthState
@@ -59,7 +61,7 @@ object TgAuth {
             )
             "authorizationStateWaitEmailAddress", "authorizationStateWaitEmailCode" -> TgAuthState.Unsupported("email")
             "authorizationStateWaitPremiumPurchase" -> TgAuthState.Unsupported("premium")
-            "authorizationStateWaitOtherDeviceConfirmation" -> TgAuthState.Unsupported("qr")
+            "authorizationStateWaitOtherDeviceConfirmation" -> TgAuthState.WaitQr(state.str("link"))
             "authorizationStateReady" -> TgAuthState.Ready
             "authorizationStateLoggingOut" -> TgAuthState.LoggingOut
             "authorizationStateClosing", "authorizationStateClosed" -> TgAuthState.Closed

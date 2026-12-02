@@ -6,6 +6,13 @@
 package dev.asfakul.yumeiro.ui.screens.sites
 
 import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.contentDescription
+import dev.asfakul.yumeiro.online.telegram.td.TgQr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.activity.compose.BackHandler
@@ -98,17 +105,22 @@ import kotlinx.coroutines.launch
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
- * F-02 (ADR-052): sign in to Telegram, then the user's chats and the videos in each. Every step has its own Back:
- * code → phone, chat → chats, chats → Telegram page. Paste and autofill work in every field (WCAG 2.2 3.3.8).
+ * F-02 (ADR-052), rebuilt in r31 §11: signing in to Telegram, and only that. Two ways in: scan a QR code with
+ * Telegram on a phone (the TV's way, no typing) or the phone number and code. Every step has its own Back:
+ * code → phone, QR → back out, phone → Telegram page. Once signed in [onSignedIn] runs and the Telegram page
+ * shows the account (Home, Chats). Paste and autofill work in every field (WCAG 2.2 3.3.8).
  */
 @Composable
-fun TelegramAccountScreen(onBack: () -> Unit, onPlay: (StreamRequest) -> Unit) {
+fun TelegramAccountScreen(onBack: () -> Unit, onSignedIn: () -> Unit = onBack, preferQr: Boolean = false) {
     val context = LocalContext.current
     val p = LocalMtPalette.current
     var session by remember { mutableStateOf<TgSession?>(null) }
     var startFailed by remember { mutableStateOf<String?>(null) }
     var attempt by remember { mutableStateOf(0) }
     val engine by TdEngine.state.collectAsState()
+    // "qr" or "phone": the way the user picked. A QR sign-in left for the phone number starts over (restarting).
+    var method by rememberSaveable { mutableStateOf(if (preferQr) "qr" else "phone") }
+    var restarting by remember { mutableStateOf(false) }
     // OWN-3: the user's own API ID / hash (my.telegram.org), asked first when the build has none.
     var keysForm by remember { mutableStateOf(dev.asfakul.yumeiro.online.telegram.td.TgAccounts.needsKeys(context)) }
     val keyScope = rememberCoroutineScope()
@@ -130,7 +142,7 @@ fun TelegramAccountScreen(onBack: () -> Unit, onPlay: (StreamRequest) -> Unit) {
     Column(Modifier.fillMaxSize().background(p.background).testTag("tg_account")) {
         val s = session
         if (s == null) {
-            SubPageHeader(title = tr(R.string.your_telegram_account, "Your Telegram account"), subtitle = tr(R.string.getting_ready, "Getting ready"), onBack = onBack)
+            SubPageHeader(title = tr(R.string.sign_in_to_telegram, "Sign in to Telegram"), subtitle = tr(R.string.getting_ready, "Getting ready"), onBack = onBack)
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 when {
                     startFailed != null -> {
@@ -153,9 +165,36 @@ fun TelegramAccountScreen(onBack: () -> Unit, onPlay: (StreamRequest) -> Unit) {
         }
         val state by s.state.collectAsState()
         val editingPhone by s.editingPhone.collectAsState()
+        LaunchedEffect(state) {
+            if (state is TgAuthState.Ready) onSignedIn()
+            // A left QR sign-in closes TDLib; open a fresh one, which starts at the phone question.
+            if (state is TgAuthState.Closed && restarting) { restarting = false; session = null; attempt++ }
+        }
+        // The way the user picked drives TDLib: QR asks for a login link, phone leaves a QR code that is up.
+        LaunchedEffect(state is TgAuthState.WaitPhone || state is TgAuthState.WaitCode, state is TgAuthState.WaitQr, method) {
+            when {
+                method == "qr" && (state is TgAuthState.WaitPhone || (state is TgAuthState.WaitCode && !editingPhone)) -> s.requestQr()
+                method == "phone" && state is TgAuthState.WaitQr && !restarting -> { restarting = true; if (!s.restartSignIn()) restarting = false }
+            }
+        }
         when {
-            state is TgAuthState.Ready -> TelegramLibrary(s, onBack, onPlay)
-            state is TgAuthState.WaitPhone -> PhoneStep(s, onBack, onOwnKeys = { keysForm = true })
+            state is TgAuthState.Ready -> dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.fillMaxWidth().padding(48.dp).testTag("tg_signed_in"), size = 48.dp, label = "Signed in")
+            state is TgAuthState.WaitQr && method == "qr" -> QrStep(s, state as TgAuthState.WaitQr, onBack, onPhone = { method = "phone" })
+            method == "qr" && (state is TgAuthState.WaitPhone || state is TgAuthState.WaitCode || state is TgAuthState.Starting) -> {
+                SubPageHeader(title = tr(R.string.sign_in_to_telegram, "Sign in to Telegram"), subtitle = tr(R.string.scan_with_telegram, "Scan with Telegram"), onBack = onBack)
+                Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    val error by s.error.collectAsState()
+                    if (error == null) dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.testTag("tg_qr_waiting"), size = 48.dp, label = "Getting a code")
+                    ErrorLine(s)
+                    TextButton(onClick = { s.clearError(); method = "phone" }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_qr_phone")) { Text(tr(R.string.use_phone_number_instead, "Use the phone number instead")) }
+                }
+            }
+            method == "phone" && (state is TgAuthState.WaitQr || restarting) -> {
+                SubPageHeader(title = tr(R.string.sign_in_to_telegram, "Sign in to Telegram"), subtitle = tr(R.string.getting_ready, "Getting ready"), onBack = onBack)
+                dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.fillMaxWidth().padding(48.dp).testTag("tg_starting"), size = 48.dp, label = "Starting Telegram")
+                BackHandler { onBack() }
+            }
+            state is TgAuthState.WaitPhone -> PhoneStep(s, onBack, onOwnKeys = { keysForm = true }, onQr = { method = "qr" })
             editingPhone && state is TgAuthState.WaitCode -> PhoneStep(s, onBack = { s.cancelPhoneEdit() })
             else -> {
                 val title = tr(R.string.sign_in_to_telegram, "Sign in to Telegram")
@@ -186,6 +225,49 @@ fun TelegramAccountScreen(onBack: () -> Unit, onPlay: (StreamRequest) -> Unit) {
     }
 }
 
+/**
+ * r31 §11: the QR sign-in. TDLib renews the link while the code is up, so the picture follows [TgAuthState.WaitQr].
+ * Dark modules on white with a quiet zone, the size a phone camera reads from a sofa on a TV.
+ */
+@Composable
+private fun QrStep(s: TgSession, st: TgAuthState.WaitQr, onBack: () -> Unit, onPhone: () -> Unit) {
+    val p = LocalMtPalette.current
+    val tv = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
+    val qr = remember(st.link) { TgQr.bitmap(st.link, 512)?.asImageBitmap() }
+    SubPageHeader(title = tr(R.string.sign_in_to_telegram, "Sign in to Telegram"), subtitle = tr(R.string.scan_with_telegram, "Scan with Telegram"), onBack = onBack)
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(if (tv) 300.dp else 248.dp).clip(yuRound(24)).background(Color.White).padding(14.dp)
+                .semantics { contentDescription = tr(R.string.telegram_sign_in_code, "Telegram sign-in code") }.testTag("tg_qr_code"),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (qr != null) androidx.compose.foundation.Image(qr, null, modifier = Modifier.fillMaxSize(), filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
+            Box(Modifier.size(52.dp).clip(yuRound(26)).background(Color.White).padding(4.dp), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_brand_telegram), null, tint = TelegramBlue, modifier = Modifier.fillMaxSize().clip(yuRound(22)).background(Color.White))
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(tr(R.string.scan_this_code_with_telegram, "Scan this code with Telegram"), color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        TgQr.steps().forEachIndexed { i, line ->
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.Top) {
+                Box(Modifier.size(24.dp).clip(yuRound(12)).background(p.accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", color = p.accentBright, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(line, color = p.textSecondary, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            }
+        }
+        ErrorLine(s)
+        TextButton(onClick = onPhone, modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp).testTag("tg_qr_phone")) {
+            Text(tr(R.string.use_phone_number_instead, "Use the phone number instead"))
+        }
+    }
+    BackHandler { onBack() }
+}
+
 @Composable
 private fun ErrorLine(s: TgSession) {
     val error by s.error.collectAsState()
@@ -205,7 +287,7 @@ private fun SubmitButton(label: String, s: TgSession, enabled: Boolean, tag: Str
 }
 
 @Composable
-private fun PhoneStep(s: TgSession, onBack: () -> Unit, onOwnKeys: (() -> Unit)? = null) {
+private fun PhoneStep(s: TgSession, onBack: () -> Unit, onOwnKeys: (() -> Unit)? = null, onQr: (() -> Unit)? = null) {
     val p = LocalMtPalette.current
     var phone by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -226,6 +308,11 @@ private fun PhoneStep(s: TgSession, onBack: () -> Unit, onOwnKeys: (() -> Unit)?
             stringResource(R.string.yumeiro_signs_in_with_telegrams_official),
             color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 16.dp),
         )
+        if (onQr != null) OutlinedButton(onClick = onQr, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 8.dp).testTag("tg_use_qr")) {
+            Icon(Icons.Default.QrCode2, null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(tr(R.string.scan_a_qr_code_instead, "Scan a QR code instead"))
+        }
         if (onOwnKeys != null) TextButton(onClick = onOwnKeys, modifier = Modifier.padding(top = 4.dp).testTag("tg_own_keys")) {
             Text(if (dev.asfakul.yumeiro.online.telegram.td.TgKeys.hasOwn(LocalContext.current)) tr(R.string.change_your_api_id_and_hash, "Change your API ID and hash") else tr(R.string.use_your_own_api_id_and, "Use your own API ID and hash"))
         }
@@ -294,194 +381,6 @@ private fun RegisterStep(s: TgSession, st: TgAuthState.WaitRegistration) {
     ErrorLine(s)
     SubmitButton(tr(R.string.create_account, "Create account"), s, first.isNotBlank(), "tg_register_go") { s.register(first, last) }
 }
-
-/** Signed in: chats (filtered on the phone), then a chat's videos (searched by Telegram). */
-@Composable
-private fun TelegramLibrary(s: TgSession, onBack: () -> Unit, onPlay: (StreamRequest) -> Unit) {
-    val library = remember(s) { TgLibrary(s.client) }
-    val scope = rememberCoroutineScope()
-    val chats = remember(s) { mutableStateListOf<TgChat>() }
-    var loading by remember(s) { mutableStateOf(true) }
-    var error by remember(s) { mutableStateOf<String?>(null) }
-    var openChat by remember { mutableStateOf<TgChat?>(null) }
-    var confirmLogout by remember { mutableStateOf(false) }
-
-    fun load() {
-        loading = true; error = null
-        scope.launch {
-            runCatching { library.chats() }
-                .onSuccess { chats.clear(); chats.addAll(it) }
-                .onFailure { error = TgAuth.errorText(it) }
-            loading = false
-        }
-    }
-    LaunchedEffect(s) { load() }
-    // TG-ME-1 (owner list 8A): who is signed in, with their photo; remembered for the Telegram page's account card.
-    val appContext = LocalContext.current.applicationContext
-    val me by produceState<Pair<TgMe, String?>?>(null, s) {
-        val m = library.me() ?: return@produceState
-        value = m to null
-        val photo = library.smallFile(m.photoFileId)
-        value = m to photo
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { TgAccounts.rememberMe(appContext, m.name, photo) }
-    }
-
-    openChat?.let { chat ->
-        TelegramChatVideos(s, library, chat, onBack = { openChat = null }, onPlay = onPlay)
-        return
-    }
-
-    if (confirmLogout) dev.asfakul.yumeiro.ui.components.TsukiDialog(
-        onDismissRequest = { confirmLogout = false },
-        title = { Text(stringResource(R.string.sign_out_of_telegram)) },
-        text = { Text(stringResource(R.string.yumeiro_forgets_this_login_and_its)) },
-        confirmButton = { TextButton(onClick = { confirmLogout = false; scope.launch { s.logOut() } }, modifier = Modifier.testTag("tg_logout_confirm")) { Text(stringResource(R.string.sign_out)) } },
-        dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.cancel)) } },
-    )
-
-    // B8 (beta chapter): account and search moved into the header as icons (TelegramChatsPage).
-    TelegramChatsPage(
-        chats = chats.toList(), me = me, loading = loading, error = error,
-        photo = { library.smallFile(it) }, onOpen = { openChat = it }, onRetry = { load() },
-        onSignOut = { confirmLogout = true }, onBack = onBack,
-    )
-}
-
-@Composable
-private fun TelegramChatVideos(s: TgSession, library: TgLibrary, chat: TgChat, onBack: () -> Unit, onPlay: (StreamRequest) -> Unit) {
-    val p = LocalMtPalette.current
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val videos = remember(chat.id) { mutableStateListOf<TgVideo>() }
-    var next by remember(chat.id) { mutableStateOf(0L) }
-    var loading by remember(chat.id) { mutableStateOf(true) }
-    var error by remember(chat.id) { mutableStateOf<String?>(null) }
-    var input by rememberSaveable(chat.id) { mutableStateOf("") }
-    var query by remember(chat.id) { mutableStateOf("") }
-    var job by remember(chat.id) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    var pages by remember(chat.id) { mutableStateOf(0) }
-    val list = rememberLazyGridState()
-
-    fun load(from: Long) {
-        loading = true; error = null
-        val q = query
-        job?.cancel()
-        job = scope.launch {
-            runCatching { library.videos(chat.id, q, from) }
-                .onSuccess { page ->
-                    val known = videos.map { it.messageId }.toHashSet()
-                    videos.addAll(page.videos.filter { it.messageId !in known })
-                    next = page.next
-                    if (videos.isEmpty() && page.next == 0L) error = if (q.isNotBlank()) tr(R.string.no_videos_or_audio_match_in, "No videos or audio match \"%1\$s\" in this chat.", q) else tr(R.string.no_videos_or_audio_in_this, "No videos or audio in this chat.")
-                }
-                .onFailure { if (it !is kotlinx.coroutines.CancellationException) error = TgAuth.errorText(it) }
-            loading = false
-        }
-    }
-    fun search(text: String) {
-        if (text.trim() == query) return
-        query = text.trim(); videos.clear(); next = 0; pages = 0
-        load(0)
-    }
-    LaunchedEffect(chat.id) { load(0) }
-    // Next page when the end comes into view (capped so a chat without videos doesn't page through all history unasked).
-    LaunchedEffect(list, chat.id) {
-        snapshotFlow { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index to list.layoutInfo.totalItemsCount }
-            .collect { (last, total) ->
-                if (!loading && next != 0L && pages < 5 && last != null && last >= total - 2) { pages++; load(next) }
-            }
-    }
-    var searchOpen by rememberSaveable(chat.id) { mutableStateOf(false) }
-
-    // TG-COUNT-1 (owner list 8B): what the chat holds, from Telegram's own counts.
-    val counts by produceState<TgCounts?>(null, chat.id) { value = runCatching { library.counts(chat.id) }.getOrNull() }
-    Column(Modifier.fillMaxSize().testTag("tg_chat_videos")) {
-        // B8: the chat's search sits behind the header's search icon too.
-        TgSearchHeader(
-            title = chat.title.ifBlank { tr(R.string.chat, "Chat") }, subtitle = counts?.label()?.ifBlank { null } ?: tr(R.string.videos_and_audio, "Videos and audio"),
-            searching = searchOpen, onSearching = { searchOpen = it },
-            query = input, onQuery = { input = it }, placeholder = tr(R.string.search_this_chat, "Search this chat"),
-            onBack = onBack, onSubmit = { search(it) },
-        )
-        // TG-GRID-1 (owner list 8C): a gallery. Each video shows its own preview frame with the length on it; tap plays
-        // (no autoplay, so no data is spent on previews beyond Telegram's small thumbnail).
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(160.dp), state = list, modifier = Modifier.fillMaxSize().testTag("tg_video_grid"),
-            contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            gridItems(videos, key = { it.messageId }) { v ->
-                val title = v.caption.lineSequence().firstOrNull()?.take(80)?.ifBlank { null } ?: v.name.ifBlank { chat.title }
-                TgVideoTile(
-                    v, title = v.caption.lineSequence().firstOrNull()?.ifBlank { null } ?: v.name.ifBlank { if (v.audio) tr(R.string.audio, "Audio") else tr(R.string.video, "Video") },
-                    thumb = { library.smallFile(v.thumbFileId) },
-                    onPlay = { onPlay(StreamRequest(url = TgAccounts.streamUrl(s, v), title = title, format = StreamFormat.PROGRESSIVE)) },
-                    onDownload = {
-                        val req = StreamRequest(url = TgAccounts.downloadUrl(s, v), title = title, format = StreamFormat.PROGRESSIVE)
-                        // OL-4: the same Offline / Permanent popup as every other download.
-                        dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, req, sourceUrl = "https://t.me/c/${chat.id}/${v.messageId}") { dev.asfakul.yumeiro.ui.components.AppMessages.info(context, it) }
-                    },
-                )
-            }
-            error?.let { e -> item("error", span = { GridItemSpan(maxLineSpan) }) {
-                Text(e, color = p.textSecondary, modifier = Modifier.padding(16.dp).testTag("tg_videos_error"))
-            } }
-            // SKELETON-2: video-tile placeholders in the grid's own shape.
-            if (loading) items(dev.asfakul.yumeiro.ui.components.skeletonCells(videos.isNotEmpty()), key = { "sk_$it" }, contentType = { "skeleton" }) {
-                dev.asfakul.yumeiro.ui.components.CoverSkeleton(aspect = 16f / 9f)
-            } else if (next != 0L) item("more", span = { GridItemSpan(maxLineSpan) }) {
-                TextButton(onClick = { pages = 0; load(next) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("tg_videos_more")) { Text(stringResource(R.string.older)) }
-            }
-        }
-    }
-}
-
-/** TG-GRID-1: one gallery tile: 16:9 preview (or a music tile), length and quality on the picture, title, size, download. */
-@Composable
-private fun TgVideoTile(v: TgVideo, title: String, thumb: suspend () -> String?, onPlay: () -> Unit, onDownload: () -> Unit) {
-    val p = LocalMtPalette.current
-    val path by produceState<String?>(null, v.thumbFileId) { if (v.thumbFileId != 0) value = thumb() }
-    Column(Modifier.fillMaxWidth().testTag("tg_video_${v.messageId}")) {
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(yuRound(14)).background(p.surfaceContainerHigh)
-                .clickable(onClickLabel = tr(R.string.play_3, "Play %1\$s", title), onClick = onPlay),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (v.audio) Icon(Icons.Default.MusicNote, null, tint = p.accentBright, modifier = Modifier.size(34.dp))
-            else Icon(Icons.Default.PlayArrow, null, tint = p.textTertiary, modifier = Modifier.size(34.dp))
-            path?.let { AsyncImage(model = java.io.File(it), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
-            tileBadges(v).takeIf { it.isNotBlank() }?.let { b ->
-                Text(
-                    b, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(yuRound(6))
-                        .background(Color.Black.copy(alpha = 0.68f)).padding(horizontal = 6.dp, vertical = 2.dp),
-                )
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Text(title, color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                sizeText(v.size)?.let { Text(it, color = p.textSecondary, fontSize = 11.sp) }
-            }
-            IconButton(onClick = onDownload, modifier = Modifier.size(40.dp).testTag("tg_download_${v.messageId}")) {
-                Icon(Icons.Default.Download, stringResource(R.string.download_2, title), tint = p.textSecondary, modifier = Modifier.size(20.dp))
-            }
-        }
-    }
-}
-
-/** Length and quality shown on the picture: "12:04 · 720p"; audio shows only its length. */
-internal fun tileBadges(v: TgVideo): String = buildList {
-    if (v.durationSec > 0) add(if (v.durationSec >= 3600) "%d:%02d:%02d".format(v.durationSec / 3600, v.durationSec / 60 % 60, v.durationSec % 60) else "%d:%02d".format(v.durationSec / 60, v.durationSec % 60))
-    if (!v.audio && v.height > 0) add("${v.height}p")
-}.joinToString(" · ")
-
-internal fun sizeText(size: Long): String? = when {
-    size <= 0 -> null
-    size >= 1_000_000_000 -> "%.1f GB".format(size / 1e9)
-    else -> "${maxOf(1, size / 1_000_000)} MB"
-}
-
 
 /**
  * OWN-3: the user's own Telegram API ID and API hash (my.telegram.org -> API development tools), like Hikari.

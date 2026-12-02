@@ -25,6 +25,8 @@ unifiedpush = "3.3.5"
 
 # Third-party
 coil = "2.7.0"
+# r31 §11: QR sign-in code for Telegram (Apache-2.0), core only (no camera, no Android parts).
+zxing = "3.5.3"
 kotlinxCoroutines = "1.11.0"
 # Shared HTTP stack: Media3 OkHttp data source + configurable DNS (DoH) for streams
 okhttp = "5.5.1"
@@ -123,6 +125,7 @@ okhttp-zstd = { group = "com.squareup.okhttp3", name = "okhttp-zstd", version.re
 okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver3", version.ref = "okhttp" }
 
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 coil-svg = { group = "io.coil-kt", name = "coil-svg", version.ref = "coil" } # NB14-OB1, Apache-2.0
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }

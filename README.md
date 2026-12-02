@@ -296,7 +296,7 @@ inside the app, so install only those you trust. See [DISCLAIMER.md](DISCLAIMER.
 
 ## Tech stack
 
-Kotlin, Jetpack Compose (Material 3), Media3 / ExoPlayer, OkHttp with DNS over HTTPS, WorkManager, Coil, Firebase Cloud
+Kotlin, Jetpack Compose (Material 3), Media3 / ExoPlayer, OkHttp with DNS over HTTPS, WorkManager, Coil, ZXing core (QR codes), Firebase Cloud
 Messaging for push only (no Analytics), and on-device ML Kit for translation. Extensions run through the CloudStream,
 Aniyomi, Mihon, LNReader, Stremio and JavaScript runtimes Yumeiro ships.
 
