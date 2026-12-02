@@ -54,7 +54,7 @@ class Issue62OfflineLibraryTest {
 
     private fun ep(id: String, title: String, url: String, order: Int, at: Long, status: Status = Status.DONE, hidden: Boolean = false, api: String = "Hikari") = Item(
         id, title, api, url, "Episode $order", "https://img.example.org/$id.jpg", emptyMap(), "https://cdn.example.org/$id.mp4", false, emptyMap(), "$id.mp4",
-        status = status, bytes = 4, total = 4, kind = Kind.EPISODE, folder = "$title ($api)", order = order, finishedAt = at, hidden = hidden, data = "ep$id",
+        status = status, bytes = 4, total = 4, kind = Kind.EPISODE, folder = "$title ($api)", order = order, finishedAt = at, hidden = hidden, data = "ep$id", createdAt = 0,
     )
 
     private fun detail() = OnlineDetail(
