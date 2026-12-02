@@ -130,6 +130,8 @@ internal object TgPlay {
         )
         val req = StreamRequest(url = TgAccounts.streamUrl(s, v), title = title, format = StreamFormat.PROGRESSIVE)
         val id = TgShelf.playId(v.chatId, v.messageId)
+        // r31c item 16: the stream player's Download saves this video from its own download link.
+        dev.asfakul.yumeiro.ui.screens.watch.StreamWatch.setSave(req.url) { c -> download(c, s, v, chatTitle) }
         IncomingMedia.open(context, req, id = id, positionMs = positionMs(context, id), folder = chatTitle.ifBlank { null })
     }
 

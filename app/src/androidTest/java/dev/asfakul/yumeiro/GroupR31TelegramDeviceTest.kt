@@ -86,7 +86,7 @@ class GroupR31TelegramDeviceTest {
         val enabled = TgAccounts.enabled(ctx); val signedIn = TgAccounts.signedInHint(ctx)
         log("R31TG_A enabled=$enabled signedIn=$signedIn tv=$tv")
         hub()
-        assertTrue("Telegram mark in the header", has("tg_brand"))
+        assertFalse("r31c item 16: no Telegram logo in the header", has("tg_brand"))
         if (enabled) {
             for (i in 0..2) assertTrue("tab $i", has("tg_tab_$i"))
             // Signed out with a saved channel: the page opens on Channels.

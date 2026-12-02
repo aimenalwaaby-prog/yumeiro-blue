@@ -57,6 +57,13 @@ import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -157,6 +164,12 @@ fun TelegramHome(onBack: () -> Unit) {
     }
     val me by produceState<TgAccounts.MeHint?>(null, accountEnabled, account, signedIn) {
         value = if (accountEnabled && signedIn == true) withContext(Dispatchers.IO) { TgAccounts.meHint(context) } else null
+    }
+    // r31c item 16: signed in, the page has its own dock (Home, Chats, Channels, Delete); the app's dock steps aside.
+    val ownDock = accountEnabled && signedIn == true
+    androidx.compose.runtime.DisposableEffect(ownDock) {
+        dev.asfakul.yumeiro.ui.navigation.InnerPage.set(ownDock)
+        onDispose { dev.asfakul.yumeiro.ui.navigation.InnerPage.set(false) }
     }
     LaunchedEffect(signedIn) {
         val si = signedIn ?: return@LaunchedEffect
@@ -304,7 +317,7 @@ fun TelegramHome(onBack: () -> Unit) {
     )
 
     val tabs = if (accountEnabled) listOf(tr(R.string.home, "Home"), tr(R.string.chats, "Chats"), tr(R.string.channels_2, "Channels")) else emptyList()
-    val current = if (accountEnabled) tab.coerceIn(0, 2) else 2
+    val current = if (accountEnabled) tab.coerceIn(0, TelegramNav.lastTab(ownDock)) else 2
     Column(Modifier.fillMaxSize().testTag("telegram_screen")) {
         SubPageHeader(
             title = tr(R.string.telegram, "Telegram"), onBack = onBack,
@@ -326,8 +339,8 @@ fun TelegramHome(onBack: () -> Unit) {
             }
             IconButton(onClick = { tools = true }, modifier = Modifier.testTag("tg_more")) { Icon(Icons.Default.MoreVert, stringResource(R.string.more), tint = p.textSecondary) }
         }
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            TelegramMark(30.dp, Modifier.testTag("tg_brand"))
+        // r31c item 16: no Telegram logo in the header. Signed out the tabs stay on top; signed in they are the dock.
+        if (!ownDock) Row(Modifier.fillMaxWidth().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (tabs.isNotEmpty()) PillTabRow(tabs = tabs, selectedIndex = current, onSelect = { tab = it; query = ""; searchOpen = false }, tagPrefix = "tg_tab", modifier = Modifier.weight(1f))
             else Text(tr(R.string.public_channels_no_login, "Public channels, no login"), color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp))
         }
@@ -346,7 +359,7 @@ fun TelegramHome(onBack: () -> Unit) {
         androidx.compose.animation.AnimatedContent(
             targetState = current, label = "tg_tab",
             transitionSpec = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxWidth().weight(1f),
         ) { t ->
             when (t) {
                 0 -> LazyColumn(
@@ -359,7 +372,6 @@ fun TelegramHome(onBack: () -> Unit) {
                                 context, s, library, watched, newest, starred.size,
                                 chatTitle = { id -> chats.firstOrNull { it.id == id }?.title.orEmpty() }, onChats = { tab = 1 },
                             )
-                            item("storage") { TelegramStorageCard(Modifier.padding(top = 8.dp)) }
                         }
                         signedIn == true && auth.let { it is TgAuthState.Starting || it is TgAuthState.Ready } -> item("connecting") {
                             dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.fillMaxWidth().padding(48.dp).testTag("tg_connecting"), size = 48.dp, label = "Connecting to Telegram")
@@ -393,6 +405,7 @@ fun TelegramHome(onBack: () -> Unit) {
                         }
                     }
                 }
+                3 -> TelegramDeletePage()
                 else -> Column(Modifier.fillMaxSize()) {
                 if (searchOpen) search()
                 LazyColumn(
@@ -421,6 +434,46 @@ fun TelegramHome(onBack: () -> Unit) {
                 }
             }
         }
+        if (ownDock) TelegramDock(current) { tab = it; query = ""; searchOpen = false }
+    }
+}
+
+/** r31c item 16: the signed-in page's own links, in dock order; signed out there is no Delete page. */
+internal object TelegramNav {
+    const val HOME = 0
+    const val CHATS = 1
+    const val CHANNELS = 2
+    const val DELETE = 3
+    fun lastTab(ownDock: Boolean): Int = if (ownDock) DELETE else CHANNELS
+    val tags = listOf("tg_nav_home", "tg_nav_chats", "tg_nav_channels", "tg_nav_delete")
+}
+
+/** r31c item 16: the signed-in dock, the app's own dock (same capsule, glass and motion) with Telegram's four links. */
+@Composable
+internal fun TelegramDock(current: Int, onSelect: (Int) -> Unit) {
+    val items = listOf(
+        dev.asfakul.yumeiro.ui.navigation.BottomNavItem("tg/home", tr(R.string.home, "Home"), Icons.Filled.Home, Icons.Outlined.Home, TelegramNav.tags[0]),
+        dev.asfakul.yumeiro.ui.navigation.BottomNavItem("tg/chats", tr(R.string.chats, "Chats"), Icons.AutoMirrored.Filled.Chat, Icons.AutoMirrored.Outlined.Chat, TelegramNav.tags[1]),
+        dev.asfakul.yumeiro.ui.navigation.BottomNavItem("tg/channels", tr(R.string.channels_2, "Channels"), Icons.Filled.Campaign, Icons.Outlined.Campaign, TelegramNav.tags[2]),
+        dev.asfakul.yumeiro.ui.navigation.BottomNavItem("tg/delete", tr(R.string.delete, "Delete"), Icons.Filled.Delete, Icons.Outlined.Delete, TelegramNav.tags[3]),
+    )
+    Box(Modifier.fillMaxWidth().testTag("tg_dock")) {
+        dev.asfakul.yumeiro.ui.components.MTBottomBar(
+            currentRoute = items[current.coerceIn(0, items.lastIndex)].route,
+            onNavigateToRoute = { r -> items.indexOfFirst { it.route == r }.takeIf { it >= 0 }?.let(onSelect) },
+            items = items,
+        )
+    }
+}
+
+/** r31c item 16: the Delete page: Telegram's storage on this device and the button that clears it. */
+@Composable
+internal fun TelegramDeletePage() {
+    val p = LocalMtPalette.current
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).testTag("tg_delete_page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        dev.asfakul.yumeiro.ui.components.YuSectionHeader(tr(R.string.telegram_storage, "Telegram storage"))
+        TelegramStorageCard()
+        Text(tr(R.string.clear_telegram_storage_body, "Watched video data and pictures are removed from this phone. You stay signed in, and your downloads are kept."), color = p.textSecondary, fontSize = 13.sp)
     }
 }
 

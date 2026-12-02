@@ -1817,7 +1817,8 @@ fun MTPlayerApp(
                 // details / episodes / related below). Device videos keep the classic full player.
                 val isYt = video.id.startsWith("yt:")
                 // Stream tab: previous / next channel of the open playlist, like episodes.
-                val isStream = video.id.startsWith("stream:")
+                // r31c item 16: a signed-in Telegram video ("tg:" id, kept for resume) plays in the same stream player.
+                val isStream = video.id.startsWith("stream:") || video.id.startsWith("tg:")
                 val streamPlaylist by dev.asfakul.yumeiro.stream.StreamRepository.playlist.collectAsStateWithLifecycle()
                 val streamQueue by dev.asfakul.yumeiro.ui.screens.watch.StreamWatch.queue.collectAsStateWithLifecycle()
                 // UP-NEXT-1: next / previous only within the list this video belongs to, never the last Live TV playlist.
