@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.ui.components.YU_SHEET_TAG
+import dev.asfakul.yumeiro.profiles.Profiles
+import dev.asfakul.yumeiro.ui.theme.AccentTone
 import dev.asfakul.yumeiro.ui.navigation.NavPrefs
 import dev.asfakul.yumeiro.ui.navigation.TopNavPrefs
 import dev.asfakul.yumeiro.ui.theme.LiquidGlass
@@ -85,11 +87,26 @@ class GroupR31cGlassDeviceTest {
 
     /** A modal from the top bar opens as the one glass sheet. */
     @Test fun c_modalOpensAsTheOneSheet() {
-        openYumix()
-        wait("sources filter icon") { has("online_filter") }
-        FirstRun.clickTag(rule, "online_filter"); settle(1_200)
-        wait("the one sheet") { has(YU_SHEET_TAG) }
-        FirstRun.shot("r31c_m_c_sheet")
-        log("R31CM_RESULT_C PASS")
+        // The Yumix source picker only shows with 2+ pickable sources (clean emulator: Yumeiro only, run 46906601458),
+        // so use a popup every install has: a locked profile's PIN pad.
+        val p = Profiles.add(ctx, "R31c glass", AccentTone.entries.first())
+        try {
+            assertTrue("PIN set", Profiles.setPin(ctx, p.id, "4826"))
+            FirstRun.toTabs(rule)
+            if (!Edition.isTv) FirstRun.touchMode()
+            FirstRun.tapVisible(rule, if (Edition.isTv) "tv_nav_settings" else "nav_tab_settings")
+            wait("Settings") { has("settings_home") }
+            FirstRun.scrollTo(rule, "settings_cat_profiles")
+            FirstRun.tapVisible(rule, "settings_cat_profiles")
+            wait("Profiles page") { has("profiles_settings") }
+            FirstRun.scrollTo(rule, "profile_row_${p.id}")
+            repeat(3) { if (!has("pin_pad")) { FirstRun.tapVisible(rule, "profile_row_${p.id}"); runCatching { rule.waitUntil(5_000) { has("pin_pad") } } } }
+            wait("the one sheet") { has(YU_SHEET_TAG) && has("pin_pad") }
+            settle()
+            FirstRun.shot("r31c_m_c_sheet")
+            log("R31CM_RESULT_C PASS")
+        } finally {
+            runCatching { Profiles.remove(ctx, p.id) }
+        }
     }
 }
