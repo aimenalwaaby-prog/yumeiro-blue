@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">%1$s op deze telefoon · gewist na het kijken</string>
     <string name="watch_your_telegram_videos">Bekijk je Telegram-video\'s</string>
     <string name="your_channels">Je kanalen</string>
+    <string name="cast_unreachable">Deze bron speelt alleen op dit apparaat af, dus de tv kan hem niet openen. Kies een andere bron en cast opnieuw</string>
+    <string name="cast_tv_refused">De tv kon deze bron niet afspelen. Kies een andere bron en cast opnieuw</string>
+    <string name="cast_not_connected">Kan geen verbinding maken met de tv. Controleer of hij op hetzelfde wifi-netwerk zit en probeer het opnieuw</string>
 </resources>

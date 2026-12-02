@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">%1$s روی این گوشی · پس از تماشا پاک می‌شود</string>
     <string name="watch_your_telegram_videos">ویدیوهای تلگرام خود را تماشا کنید</string>
     <string name="your_channels">کانال‌های شما</string>
+    <string name="cast_unreachable">این منبع فقط روی همین دستگاه پخش می‌شود، پس تلویزیون نمی‌تواند آن را باز کند. منبع دیگری انتخاب کنید و دوباره پخش کنید</string>
+    <string name="cast_tv_refused">تلویزیون نتوانست این منبع را پخش کند. منبع دیگری انتخاب کنید و دوباره پخش کنید</string>
+    <string name="cast_not_connected">اتصال به تلویزیون ممکن نشد. مطمئن شوید روی همان Wi-Fi است و دوباره امتحان کنید</string>
 </resources>

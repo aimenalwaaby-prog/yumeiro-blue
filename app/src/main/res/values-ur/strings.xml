@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">اس فون پر %1$s · دیکھنے کے بعد صاف ہو جاتا ہے</string>
     <string name="watch_your_telegram_videos">اپنی ٹیلیگرام ویڈیوز دیکھیں</string>
     <string name="your_channels">آپ کے چینلز</string>
+    <string name="cast_unreachable">یہ سورس صرف اسی ڈیوائس پر چلتا ہے، اس لیے ٹی وی اسے نہیں کھول سکتا۔ کوئی اور سورس چنیں اور دوبارہ کاسٹ کریں</string>
+    <string name="cast_tv_refused">ٹی وی یہ سورس نہیں چلا سکا۔ کوئی اور سورس چنیں اور دوبارہ کاسٹ کریں</string>
+    <string name="cast_not_connected">ٹی وی سے کنکٹ نہیں ہو سکا۔ یقینی بنائیں کہ وہ اسی Wi-Fi پر ہے اور دوبارہ کوشش کریں</string>
 </resources>

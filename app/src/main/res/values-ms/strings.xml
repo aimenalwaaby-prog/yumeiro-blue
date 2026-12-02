@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">%1$s pada telefon ini · dibersihkan selepas menonton</string>
     <string name="watch_your_telegram_videos">Tonton video Telegram anda</string>
     <string name="your_channels">Saluran anda</string>
+    <string name="cast_unreachable">Sumber ini hanya dimainkan pada peranti ini, jadi TV tidak dapat membukanya. Pilih sumber lain dan hantar semula</string>
+    <string name="cast_tv_refused">TV tidak dapat memainkan sumber ini. Pilih sumber lain dan hantar semula</string>
+    <string name="cast_not_connected">Tidak dapat menyambung ke TV. Pastikan ia pada Wi-Fi yang sama dan cuba lagi</string>
 </resources>

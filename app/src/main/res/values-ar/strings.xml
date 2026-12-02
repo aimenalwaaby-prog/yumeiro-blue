@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">%1$s على هذا الهاتف · يُنظَّف بعد المشاهدة</string>
     <string name="watch_your_telegram_videos">شاهد فيديوهات تيليجرام الخاصة بك</string>
     <string name="your_channels">قنواتك</string>
+    <string name="cast_unreachable">هذا المصدر يعمل على هذا الجهاز فقط، لذا لا يستطيع التلفاز فتحه. اختر مصدرًا آخر وأعد البث</string>
+    <string name="cast_tv_refused">تعذّر على التلفاز تشغيل هذا المصدر. اختر مصدرًا آخر وأعد البث</string>
+    <string name="cast_not_connected">تعذّر الاتصال بالتلفاز. تأكد أنه على شبكة Wi-Fi نفسها ثم حاول مجددًا</string>
 </resources>

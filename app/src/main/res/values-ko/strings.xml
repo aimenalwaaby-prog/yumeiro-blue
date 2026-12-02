@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">이 기기에서 %1$s · 시청 후 정리됨</string>
     <string name="watch_your_telegram_videos">내 Telegram 동영상 보기</string>
     <string name="your_channels">내 채널</string>
+    <string name="cast_unreachable">이 소스는 이 기기에서만 재생되어 TV에서 열 수 없습니다. 다른 소스를 골라 다시 전송하세요</string>
+    <string name="cast_tv_refused">TV에서 이 소스를 재생하지 못했습니다. 다른 소스를 골라 다시 전송하세요</string>
+    <string name="cast_not_connected">TV에 연결하지 못했습니다. 같은 Wi-Fi에 연결되어 있는지 확인한 뒤 다시 시도하세요</string>
 </resources>

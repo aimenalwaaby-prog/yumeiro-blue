@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">%1$s на телефоні · очищається після перегляду</string>
     <string name="watch_your_telegram_videos">Дивіться свої відео з Telegram</string>
     <string name="your_channels">Ваші канали</string>
+    <string name="cast_unreachable">Це джерело відтворюється лише на цьому пристрої, тож телевізор не може його відкрити. Виберіть інше джерело й повторіть трансляцію</string>
+    <string name="cast_tv_refused">Телевізор не зміг відтворити це джерело. Виберіть інше джерело й повторіть трансляцію</string>
+    <string name="cast_not_connected">Не вдалося під\'єднатися до телевізора. Переконайтеся, що він у тій самій мережі Wi-Fi, і спробуйте ще раз</string>
 </resources>

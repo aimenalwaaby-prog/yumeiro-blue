@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">%1$s en este teléfono · se limpia al terminar de ver</string>
     <string name="watch_your_telegram_videos">Mira tus vídeos de Telegram</string>
     <string name="your_channels">Tus canales</string>
+    <string name="cast_unreachable">Esta fuente solo se reproduce en este dispositivo, así que la TV no puede abrirla. Elige otra fuente y vuelve a transmitir</string>
+    <string name="cast_tv_refused">La TV no pudo reproducir esta fuente. Elige otra fuente y vuelve a transmitir</string>
+    <string name="cast_not_connected">No se pudo conectar con la TV. Comprueba que esté en la misma red Wi-Fi e inténtalo de nuevo</string>
 </resources>

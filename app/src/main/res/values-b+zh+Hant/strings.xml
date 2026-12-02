@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">這支手機上 %1$s · 看完後自動清理</string>
     <string name="watch_your_telegram_videos">觀看你的 Telegram 影片</string>
     <string name="your_channels">你的頻道</string>
+    <string name="cast_unreachable">此片源只能在本裝置上播放，電視無法開啟。請換一個片源後重新投放</string>
+    <string name="cast_tv_refused">電視無法播放此片源。請換一個片源後重新投放</string>
+    <string name="cast_not_connected">無法連線到電視。請確認它與本裝置在同一個 Wi-Fi 下，然後再試一次</string>
 </resources>

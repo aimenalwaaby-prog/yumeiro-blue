@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">%1$s on this phone · cleaned after you watch</string>
     <string name="watch_your_telegram_videos">Watch your Telegram videos</string>
     <string name="your_channels">Your channels</string>
+    <string name="cast_unreachable">This source only plays on this device, so the TV can\'t open it. Pick another source and cast again</string>
+    <string name="cast_tv_refused">The TV couldn\'t play this source. Pick another source and cast again</string>
+    <string name="cast_not_connected">Couldn\'t connect to the TV. Make sure it is on the same Wi-Fi and try again</string>
 </resources>

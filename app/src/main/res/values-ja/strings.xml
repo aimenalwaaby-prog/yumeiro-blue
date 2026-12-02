@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">この端末で %1$s · 視聴後に自動で消去</string>
     <string name="watch_your_telegram_videos">Telegram の動画を見よう</string>
     <string name="your_channels">あなたのチャンネル</string>
+    <string name="cast_unreachable">このソースはこの端末でしか再生できないため、テレビでは開けません。別のソースを選んでもう一度キャストしてください</string>
+    <string name="cast_tv_refused">テレビでこのソースを再生できませんでした。別のソースを選んでもう一度キャストしてください</string>
+    <string name="cast_not_connected">テレビに接続できませんでした。同じWi-Fiにつながっているか確認して、もう一度お試しください</string>
 </resources>

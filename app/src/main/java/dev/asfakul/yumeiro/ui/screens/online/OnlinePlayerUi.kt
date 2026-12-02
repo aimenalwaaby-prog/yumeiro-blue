@@ -1181,11 +1181,24 @@ private fun castCurrent(context: android.content.Context, state: OnlineSession.S
                 subtitles = subs,
             ),
         )
-        if (ok) { player.pause(); dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.casting, "Casting %1\$s", state.detail.name)) }
-        else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Couldn't start casting")
+        val am = dev.asfakul.yumeiro.ui.components.AppMessages
+        when (ok) {
+            dev.asfakul.yumeiro.cast.CastSupport.Outcome.OK -> { player.pause(); am.success(context, tr(R.string.casting, "Casting %1\$s", state.detail.name)) }
+            dev.asfakul.yumeiro.cast.CastSupport.Outcome.UNREACHABLE -> am.error(context, tr(R.string.cast_unreachable, "This source only plays on this device, so the TV can't open it. Pick another source and cast again"))
+            dev.asfakul.yumeiro.cast.CastSupport.Outcome.TV_REFUSED -> am.error(context, tr(R.string.cast_tv_refused, "The TV couldn't play this source. Pick another source and cast again"))
+            dev.asfakul.yumeiro.cast.CastSupport.Outcome.NOT_CONNECTED -> am.error(context, tr(R.string.cast_not_connected, "Couldn't connect to the TV. Make sure it is on the same Wi-Fi and try again"))
+        }
     } }
+    if (!dev.asfakul.yumeiro.cast.CastSupport.reachableByTv(link.url)) {
+        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.cast_unreachable, "This source only plays on this device, so the TV can't open it. Pick another source and cast again"))
+        return
+    }
     if (dev.asfakul.yumeiro.cast.CastSupport.connected(context)) start()
-    else { dev.asfakul.yumeiro.cast.CastSupport.whenConnected(context) { activity.runOnUiThread { start() } }; dev.asfakul.yumeiro.cast.CastSupport.pickDevice(activity) }
+    else {
+        val failed = { activity.runOnUiThread { dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.cast_not_connected, "Couldn't connect to the TV. Make sure it is on the same Wi-Fi and try again")) } }
+        dev.asfakul.yumeiro.cast.CastSupport.whenConnected(context, onFailed = failed) { activity.runOnUiThread { start() } }
+        if (!dev.asfakul.yumeiro.cast.CastSupport.pickDevice(activity)) failed()
+    }
 }
 
 /** "Download" in the player: asks where/how first ([dev.asfakul.yumeiro.ui.screens.downloads.DownloadPrompt]). */

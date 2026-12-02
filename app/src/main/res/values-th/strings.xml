@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">%1$s บนโทรศัพท์นี้ · ล้างหลังดูจบ</string>
     <string name="watch_your_telegram_videos">ดูวิดีโอ Telegram ของคุณ</string>
     <string name="your_channels">ช่องของคุณ</string>
+    <string name="cast_unreachable">แหล่งนี้เล่นได้เฉพาะบนอุปกรณ์นี้ ทีวีจึงเปิดไม่ได้ เลือกแหล่งอื่นแล้วแคสต์อีกครั้ง</string>
+    <string name="cast_tv_refused">ทีวีเล่นแหล่งนี้ไม่ได้ เลือกแหล่งอื่นแล้วแคสต์อีกครั้ง</string>
+    <string name="cast_not_connected">เชื่อมต่อกับทีวีไม่ได้ ตรวจสอบว่าอยู่ใน Wi-Fi เดียวกันแล้วลองอีกครั้ง</string>
 </resources>

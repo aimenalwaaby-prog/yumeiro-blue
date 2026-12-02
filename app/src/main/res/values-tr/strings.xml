@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">Bu telefonda %1$s · izledikten sonra temizlenir</string>
     <string name="watch_your_telegram_videos">Telegram videolarını izle</string>
     <string name="your_channels">Kanalların</string>
+    <string name="cast_unreachable">Bu kaynak yalnızca bu cihazda oynatılabiliyor, bu yüzden TV açamıyor. Başka bir kaynak seçip yeniden yayınlayın</string>
+    <string name="cast_tv_refused">TV bu kaynağı oynatamadı. Başka bir kaynak seçip yeniden yayınlayın</string>
+    <string name="cast_not_connected">TV\'ye bağlanılamadı. Aynı Wi-Fi ağında olduğundan emin olup tekrar deneyin</string>
 </resources>

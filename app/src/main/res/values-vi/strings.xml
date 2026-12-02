@@ -4859,4 +4859,7 @@
     <string name="used_on_this_phone">%1$s trên điện thoại này · tự dọn sau khi xem</string>
     <string name="watch_your_telegram_videos">Xem video Telegram của bạn</string>
     <string name="your_channels">Kênh của bạn</string>
+    <string name="cast_unreachable">Nguồn này chỉ phát được trên thiết bị này nên TV không mở được. Hãy chọn nguồn khác rồi truyền lại</string>
+    <string name="cast_tv_refused">TV không phát được nguồn này. Hãy chọn nguồn khác rồi truyền lại</string>
+    <string name="cast_not_connected">Không kết nối được với TV. Hãy kiểm tra TV có cùng Wi-Fi rồi thử lại</string>
 </resources>
