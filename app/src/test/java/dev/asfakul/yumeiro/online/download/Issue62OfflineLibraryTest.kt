@@ -64,7 +64,11 @@ class Issue62OfflineLibraryTest {
         score = 9.1, contentRating = "PG-13", playData = null, episodes = emptyMap(), seasonNames = emptyMap(), recommendations = emptyList(),
     )
 
-    @After fun tearDown() { OnlineDownloads.unloadForTests(); dev.asfakul.yumeiro.network.Connectivity.overrideForTests(true) }
+    // Put the real (offline) Robolectric state back: later tests in the same JVM read it (AppNavigationCrashTest).
+    @After fun tearDown() {
+        OnlineDownloads.unloadForTests()
+        dev.asfakul.yumeiro.network.Connectivity.overrideForTests(dev.asfakul.yumeiro.network.Connectivity.isOnline(ctx))
+    }
 
     @Test fun a_shelfGroupsFinishedEpisodesPerTitleNewestFirst() {
         val items = listOf(
