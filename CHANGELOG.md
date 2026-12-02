@@ -11,6 +11,29 @@ Yumeiro Beta installs next to the stable app with its own data (yumeiro.click/be
 real app on Android emulators (phone API 36, phone API 33 low-RAM, Android TV API 34 and API 24); checks on real
 phones and TVs are listed as open. The full list is on [yumeiro.click/changelog](https://yumeiro.click/changelog).
 
+### Changed (Beta r31 corrections, branch `beta-r31`)
+- Top bar: no greeting, the Yumeiro name and logo, hides while you scroll down and comes back at the top, no AI-setup
+  dot; Navigation bar settings gain Top bar icons (up to 3 of Search, Inbox, Yumeiro AI, Extensions, Show video).
+  Tapping Yumix again goes back to the very top; Bar links added to the bottom bar no longer show up inside Yumix.
+- Liquid glass across the app with one background and one fixed colour palette in light and dark; the feed shows under
+  the bottom bar; one sheet style and one toast style; light sheets are solid and text is a little larger.
+- Music opens online audio; its icon opens Online / Offline / Mix. Settings icons were removed from page headers.
+- Library has one Tools sheet (Video, Reading, Equalizer and more) and one bottom bar; changing pages no longer reloads
+  the bars.
+- Yumeiro Space and Live TV Tools use the same icons and buttons, with real service logos where they apply.
+- Genre cards each have their own picture; banner titles stay on one or two lines.
+- Player page: Find subtitles and Rate (now a Like icon) line up; the source line moved under Details; theme colours
+  follow every theme. Title pages: new Season and Audio pickers; More like this opens the new title at the top.
+- Search: the box opens from a Search icon next to Filters and hides after results; the view row moved into Filters;
+  filter sections fold; Kind takes several picks. BlackSource follows the same pattern.
+- Opening: a short logo animation on the app's background, full screen on phone and TV. Stream loading shows the title
+  page skeleton.
+- Yumeiro AI: Model sits behind the History icon. Websites: Search, Add and the other options are in one Tools sheet.
+- Reading always opens on Manga, Novels when picked; the Browse yourself card is gone from both.
+- Telegram: signed in, its own bottom bar (Home, Chats, Channels, Delete with storage and Clear), no header logo, and
+  chat or channel videos open in the stream player with Download.
+- Reddit: search behind an icon next to Sign in, no logo, and its own bottom bar (Home, Subreddits).
+
 ### New (Beta r31 redesign, branch `beta-r31`)
 - Yumix replaces Home: a turning fan of five featured titles (swipe or remote, View details), a floating header that hides
   while you scroll, and the device Gallery while offline. Tap the logo for Yumeiro Space, a launcher for every tool, with
@@ -25,13 +48,13 @@ phones and TVs are listed as open. The full list is on [yumeiro.click/changelog]
   more), Details, Relations (AniList), Cast, Production, Trailer.
 - Player page: one three-dot menu (Dim, Autoplay, Auto-advance, Skip intros, Previous, Next), tabs Details / Find
   subtitles / Rate, a Season dropdown with 12 episodes and Load more.
-- Telegram rebuilt: Home / Chats / Channels, QR or phone sign-in, starred chats, Continue watching, automatic cleanup of
-  played videos, and Telegram storage with size and Clear.
-- Reddit opens the real reddit.com inside Yumeiro (subreddits, Hot / New / Top / Rising, search, Home, Popular,
-  sign-in) with the Reddit logo; videos play in Yumeiro's player. The old feed broke because Reddit now requires approved
-  API access.
-- A full-screen animated opening on phone and TV: Yumeiro's night sky with dusk, aurora and stars around the logo, one
-  colour from the system splash on, no black frame.
+- Telegram rebuilt: QR or phone sign-in, starred chats, Continue watching, automatic cleanup of played videos; signed in,
+  its own bottom bar (Home, Chats, Channels, Delete) with Telegram storage, size and Clear on the Delete page.
+- Reddit opens the real reddit.com inside Yumeiro (subreddits, Hot / New / Top / Rising, Home, Popular, sign-in) with
+  its own bottom bar (Home, Subreddits) and search behind an icon; videos play in Yumeiro's player. The old feed broke
+  because Reddit now requires approved API access.
+- A short, quiet opening on phone and TV: the Yumeiro logo animates on the app's background, one colour from the system
+  splash on, no black frame.
 
 ### New (Beta r27, owner list B1–B23, branch `beta-r27`)
 - Live TV › Tools › Sports: live scores, yesterday / today / tomorrow, sport filters (football, cricket, basketball,
