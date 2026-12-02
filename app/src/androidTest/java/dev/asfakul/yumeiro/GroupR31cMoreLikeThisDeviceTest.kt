@@ -74,8 +74,10 @@ class GroupR31cMoreLikeThisDeviceTest {
                 year = 2026
                 tags = listOf("Drama")
                 addEpisodes(DubStatus.Subbed, (1..14).map { e -> newEpisode("$url/e$e", { name = "Ep $e"; episode = e; season = 1 }, false) })
-                // Only the first title has picks, so the two pages differ: a pick's page has no "More like this".
-                recommendations = if (n != null) emptyList() else (1..6).map { r -> newAnimeSearchResponse("Pick $r $show", "$mainUrl/rec/$r", TvType.Anime) }
+                // Both pages are as long (six picks), but the names differ: the first title's picks are "Pick r", a
+                // pick's own are "Next r", so a page that did not change can't pass for a new one kept at the old scroll.
+                recommendations = (1..6).map { r -> if (n == null) newAnimeSearchResponse("Pick $r $show", "$mainUrl/rec/$r", TvType.Anime)
+                    else newAnimeSearchResponse("Next $r $show", "$mainUrl/next/$r", TvType.Anime) }
             }
         }
         override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit) = false
@@ -102,7 +104,9 @@ class GroupR31cMoreLikeThisDeviceTest {
         // Down to "More like this": the banner and Play are scrolled away.
         // The poster card is clickable, so its name is merged into it: match it on the merged tree.
         val pick = hasTestTag("online_poster") and hasText("Pick 2 $show", substring = true)
-        val reached = runCatching { rule.onNodeWithTag("online_detail_list").performScrollToNode(pick); settle(); true }
+        // To the end of the page (the last pick), so the banner and Play are well out of view.
+        val last = hasTestTag("online_poster") and hasText("Pick 6 $show", substring = true)
+        val reached = runCatching { rule.onNodeWithTag("online_detail_list").performScrollToNode(last); settle(); true }
             .onFailure { log("R31CQ_MORE scroll ${it.message?.take(200)}") }.getOrDefault(false)
         val playGone = bounds("online_detail_play").let { it == null || it.bottom <= 0f }
         check("scrolled_to_more_like_this", reached && playGone, "reached=$reached play=${bounds("online_detail_play")}")
