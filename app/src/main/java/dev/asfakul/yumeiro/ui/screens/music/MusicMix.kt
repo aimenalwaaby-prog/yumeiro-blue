@@ -219,6 +219,13 @@ fun MusicMixScreen(
                 ) { Icon(Icons.Default.PlayArrow, stringResource(R.string.play_your_mix), tint = if (canMix) p.onAccent else p.textTertiary, modifier = Modifier.size(28.dp)) }
             }
         }
+        // r31 §6: the one Music page always reaches the full device library and YouTube Music from here.
+        item("links") {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MixLink(tr(R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice, "music_mix_device")
+                MixLink(tr(R.string.online_music, "Online music"), Icons.Default.Album, onOpenOnline, "music_mix_online")
+            }
+        }
         if (tracks.isEmpty() && onlinePool.isEmpty() && !loading) item("empty") {
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.nothing_to_mix_yet), style = MaterialTheme.typography.titleMedium, color = p.textPrimary)
@@ -226,11 +233,6 @@ fun MusicMixScreen(
                     if (online) tr(R.string.add_songs_to_this_phone_or, "Add songs to this phone or play something on YouTube Music.") else tr(R.string.connect_to_the_internet_for_online, "Connect to the internet for online picks, or add songs to this phone."),
                     style = MaterialTheme.typography.bodySmall, color = p.textSecondary,
                 )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MixLink(tr(R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice, "music_mix_device")
-                    MixLink(tr(R.string.online_music, "Online music"), Icons.Default.Album, onOpenOnline, "music_mix_online")
-                }
             }
         }
         if (woven.isNotEmpty()) {

@@ -33,6 +33,8 @@ class GroupR31MusicTest {
         val app = src("src/main/java/dev/asfakul/yumeiro/ui/screens/MTPlayerApp.kt")
         assertFalse("Music title still opens a source menu", "\"music_source_switch\"" in app)
         assertFalse("the source drop-down is still in the shell", "SourceMenu(" in app)
+        val mix = src("src/main/java/dev/asfakul/yumeiro/ui/screens/music/MusicMix.kt")
+        org.junit.Assert.assertTrue("the Mix always links the device library and YouTube Music", "item(\"links\")" in mix)
         assertFalse("the tour still points at the source pill", "\"topbar_source_pill\"" in src("src/main/java/dev/asfakul/yumeiro/ui/screens/extras/ExploreTour.kt"))
     }
 }
