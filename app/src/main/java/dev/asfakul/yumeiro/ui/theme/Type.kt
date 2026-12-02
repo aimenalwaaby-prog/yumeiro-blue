@@ -75,18 +75,20 @@ val SectionTitleStyle = u(16, 22, FontWeight.SemiBold, -0.01f)
 val PageTitleStyle = u(22, 28, FontWeight.SemiBold, -0.02f)
 val PageTitleCompactStyle = u(19, 24, FontWeight.SemiBold, -0.02f)
 
+// r31c item 2 (font audit): the scale sat 1-2 sp under AnymeX / SkyStream / Material (titleLarge 20-22, body 14,
+// label 14); moved to their average. Numbers and sources in the docs repo, audits/AUDIT_R31C_M.md.
 val Typography = Typography(
     displaySmall = u(26, 32, FontWeight.SemiBold, -0.02f),
     headlineLarge = u(22, 28, FontWeight.SemiBold, -0.02f),
     headlineMedium = d(20, 26, FontWeight.ExtraBold, -0.01f),
     headlineSmall = d(18, 24, FontWeight.Bold, -0.01f),
-    titleLarge = d(16, 22, FontWeight.ExtraBold, -0.01f),
-    titleMedium = s(14, 20, FontWeight.Bold),
+    titleLarge = d(18, 24, FontWeight.ExtraBold, -0.01f),
+    titleMedium = s(15, 21, FontWeight.Bold),
     titleSmall = s(13, 18, FontWeight.Bold),
-    bodyLarge = s(14, 20, FontWeight.Medium),
-    bodyMedium = s(13, 18, FontWeight.Medium),
+    bodyLarge = s(15, 21, FontWeight.Medium),
+    bodyMedium = s(14, 20, FontWeight.Medium),
     bodySmall = s(12, 16, FontWeight.Medium),
-    labelLarge = s(13, 18, FontWeight.Bold),
+    labelLarge = s(14, 20, FontWeight.Bold),
     labelMedium = s(12, 16, FontWeight.Bold, 0.02f),
     labelSmall = s(11, 14, FontWeight.Bold, 0.06f),
 )

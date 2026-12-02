@@ -124,4 +124,13 @@ class GroupR31cGlassTest {
         assertFalse(resume.contains("Color.White"))
         assertFalse(src("ui/screens/video/SubtitleStyleDialog.kt").contains("Color.White.copy(alpha = 0.3f), CircleShape"))
     }
+
+    /** Font / tab audit: the type scale and the nav sizes sit at the AnymeX / SkyStream / Zangetsu / Material average. */
+    @Test fun i_sizesAtTheBenchmarkAverage() {
+        val type = src("ui/theme/Type.kt")
+        for (t in listOf("titleLarge = d(18, 24,", "titleMedium = s(15, 21,", "bodyLarge = s(15, 21,", "bodyMedium = s(14, 20,", "labelLarge = s(14, 20,"))
+            assertTrue(t, type.contains(t))
+        val bar = src("ui/components/MTBottomBar.kt")
+        assertTrue(bar.contains("val Icon = 24.dp")); assertTrue(bar.contains("val LabelSize = 12.sp"))
+    }
 }
