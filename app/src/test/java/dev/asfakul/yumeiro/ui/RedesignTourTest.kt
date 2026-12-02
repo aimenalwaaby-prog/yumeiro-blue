@@ -321,7 +321,10 @@ class RedesignTourTest {
         // Library
         stop("library") {
             home(); tap("nav_tab_library"); snap("50_library")
-            listOf("lib_sc_videos", "lib_sc_reading").forEachIndexed { i, t -> if (exists(t)) { tap(t); snap("51_library_tab_${i + 1}"); back() } }
+            listOf("lib_sc_videos", "lib_sc_reading").forEachIndexed { i, t ->
+                if (exists("library_tools_action")) { tap("library_tools_action"); waitFor("library_tools_sheet") } // r31c item 4
+                if (exists(t)) { tap(t); snap("51_library_tab_${i + 1}"); back() }
+            }
         }
         stop("downloads") { home(); tap("quick_card_downloads"); waitFor("downloads_screen"); snap("52_downloads"); back() }
         stop("store") { home(); tap("quick_card_store"); settle(1_500); snap("53_hue_store"); back() }

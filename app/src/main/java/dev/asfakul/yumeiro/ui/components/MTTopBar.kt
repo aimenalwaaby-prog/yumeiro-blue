@@ -33,7 +33,6 @@ import dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action as TopNavAction
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -106,7 +105,6 @@ fun MTTopBar(
     title: String,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    onSettingsClick: () -> Unit,
     /** Opens the notification inbox (bell). */
     onInboxClick: () -> Unit,
     showBackButton: Boolean = false,
@@ -143,8 +141,11 @@ fun MTTopBar(
     onExtensionsClick: (() -> Unit)? = null,
     /** The feed is narrowed to one extension: the Extensions icon is lit. */
     extensionsActive: Boolean = false,
-    /** r31 §3: Yumix has no Settings action (Settings is in the bar). */
-    showSettings: Boolean = true,
+    /**
+     * r31 corrections items 3 + 4: the page's own action where Settings used to sit (Music: Online / Offline,
+     * Library: Tools). Settings itself lives only in the bar (a fixed link), never twice. Null = none.
+     */
+    pageAction: TopPageAction? = null,
     /**
      * r31 corrections item 1: the right-side icons the person picked (Settings → Navigation → Top
      * navigation, at most 3). Null = every icon this page offers (previews and old callers).
@@ -347,15 +348,12 @@ fun MTTopBar(
                         active = extensionsActive,
                         modifier = Modifier.tourTarget("yumix_sources").testTag("online_filter")
                     )
-                    // On TV the rail already has Settings at the bottom; one entry is enough.
-                    if (showSettings && !showBackButton && !dev.asfakul.yumeiro.ui.tv.LocalTvMode.current) {
-                        TopAction(
-                            icon = Icons.Outlined.Settings,
-                            contentDescription = tr(R.string.open_settings_2, "Open Settings"),
-                            onClick = onSettingsClick,
-                            modifier = Modifier.testTag("topbar_settings_action")
-                        )
-                    }
+                    if (pageAction != null && !showBackButton) TopAction(
+                        icon = pageAction.icon,
+                        contentDescription = pageAction.contentDescription,
+                        onClick = pageAction.onClick,
+                        modifier = Modifier.testTag(pageAction.tag)
+                    )
                 }
             }
         }
@@ -508,3 +506,12 @@ object TopBarSearch {
         return q.take(MAX)
     }
 }
+
+/** r31 corrections items 3 + 4: one page action in the top bar (icon, TalkBack name, test tag, what it opens). */
+@androidx.compose.runtime.Immutable
+data class TopPageAction(
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val contentDescription: String,
+    val tag: String,
+    val onClick: () -> Unit,
+)

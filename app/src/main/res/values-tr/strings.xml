@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">Üst çubuk %1$d simge alır. Önce birini kapatın.</string>
     <string name="top_nav_search_detail">Bulunduğunuz sayfada arayın</string>
     <string name="top_nav_show_videos_detail">Seçilecek eklenti olduğunda Yumix\'te kendiliğinden görünür</string>
+    <string name="play_music_from">Müziği şuradan çal</string>
+    <string name="library_tools">Kitaplık araçları</string>
+    <string name="songs_on_this_phone">Bu telefondaki şarkılar, albümler ve klasörler</string>
 </resources>

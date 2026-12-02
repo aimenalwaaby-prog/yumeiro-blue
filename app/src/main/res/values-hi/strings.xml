@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">ऊपरी बार में %1$d आइकन आते हैं। पहले एक बंद करें।</string>
     <string name="top_nav_search_detail">जिस पेज पर हैं उसमें खोजें</string>
     <string name="top_nav_show_videos_detail">चुनने के लिए एक्सटेंशन हों तो Yumix पर अपने आप दिखता है</string>
+    <string name="play_music_from">संगीत यहाँ से चलाएँ</string>
+    <string name="library_tools">लाइब्रेरी टूल</string>
+    <string name="songs_on_this_phone">इस फ़ोन के गाने, एल्बम और फ़ोल्डर</string>
 </resources>

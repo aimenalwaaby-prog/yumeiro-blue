@@ -16,16 +16,16 @@ class GroupR31MusicTest {
     private fun src(rel: String) = (java.io.File(rel).takeIf { it.exists() } ?: java.io.File("app/$rel")).readText()
 
     @Test fun a_onlineTheMusicPageIsTheMixOfflineTheDeviceAudio() {
-        assertEquals(MusicMode.MIX, MusicMode.defaultFor(online = true))
+        assertEquals(MusicMode.ONLINE, MusicMode.defaultFor(online = true)) // r31c item 3
         assertEquals(MusicMode.DEVICE, MusicMode.defaultFor(online = false))
         for (m in MusicMode.entries) assertEquals("offline from $m", MusicMode.DEVICE, MusicMode.follow(m, online = false, picked = m))
-        assertEquals(MusicMode.MIX, MusicMode.follow(MusicMode.DEVICE, online = true, picked = null))
+        assertEquals(MusicMode.ONLINE, MusicMode.follow(MusicMode.DEVICE, online = true, picked = null))
     }
 
     @Test fun b_backFromTheDeviceOrOnlineViewReturnsToTheMix() {
-        assertEquals(MusicMode.MIX, MusicMode.backTo(MusicMode.DEVICE, online = true))
-        assertEquals(MusicMode.MIX, MusicMode.backTo(MusicMode.ONLINE, online = true))
-        assertNull("the Mix itself leaves the page", MusicMode.backTo(MusicMode.MIX, online = true))
+        assertEquals(MusicMode.ONLINE, MusicMode.backTo(MusicMode.DEVICE, online = true))
+        assertEquals(MusicMode.ONLINE, MusicMode.backTo(MusicMode.MIX, online = true))
+        assertNull("online audio itself leaves the page", MusicMode.backTo(MusicMode.ONLINE, online = true))
         assertNull("offline the device audio is the page", MusicMode.backTo(MusicMode.DEVICE, online = false))
     }
 

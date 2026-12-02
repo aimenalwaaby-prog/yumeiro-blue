@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">نوار بالا %1$d نماد جا دارد. اول یکی را خاموش کنید.</string>
     <string name="top_nav_search_detail">در صفحه‌ای که هستید جستجو کنید</string>
     <string name="top_nav_show_videos_detail">وقتی افزونه‌ای برای انتخاب باشد، خودکار در Yumix نمایش داده می‌شود</string>
+    <string name="play_music_from">پخش موسیقی از</string>
+    <string name="library_tools">ابزارهای کتابخانه</string>
+    <string name="songs_on_this_phone">آهنگ‌ها، آلبوم‌ها و پوشه‌های این گوشی</string>
 </resources>

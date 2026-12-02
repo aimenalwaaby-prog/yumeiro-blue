@@ -466,10 +466,12 @@ fun MTPlayerApp(
     // Which tab's source menu is open (Music or Videos route), null = closed.
     // r31 §5: Yumeiro Space, opened from the Yumix logo.
     var spaceOpen by rememberSaveable { mutableStateOf(false) }
+    // r31 corrections item 3: the Music Online / Offline sheet.
+    var musicSourceOpen by rememberSaveable { mutableStateOf(false) }
     // r31 §6: a view of the one Music page the user opens (device or online) is their pick until Back to the Mix.
     fun pickMusic(mode: dev.asfakul.yumeiro.ui.screens.music.MusicMode) {
         musicModeKey = mode.key
-        musicModePicked = mode.key.takeIf { mode != dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX }
+        musicModePicked = mode.key.takeIf { mode != dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE }
     }
     fun openMusic(mode: dev.asfakul.yumeiro.ui.screens.music.MusicMode) { pickMusic(mode); navigateTop(Screen.Music.route) }
     fun openVideos(source: dev.asfakul.yumeiro.ui.screens.online.VideoSource) { videoSourcePicked = true; videoSource = source; navigateTop(Screen.Videos.route) }
@@ -638,21 +640,24 @@ fun MTPlayerApp(
     var tabBottomH by remember { mutableStateOf(0.dp) }
     // r31c item 2: backdrop blur for the glass chrome (Android 12+, not on low-RAM devices).
     val glassHaze = dev.chrisbanes.haze.rememberHazeState(blurEnabled = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(navContext) })
-    val tabTopBar: @Composable () -> Unit = {
+    // r31 corrections item 4: a bar page that is a sub-page (Reading) wears the same top nav as the tabs, titled
+    // [barTitle] (no back arrow, no tab-only actions), so changing pages from the bar does not swap the header style.
+    val pageTopBar: @Composable (String?) -> Unit = { barTitle ->
                 val kanaOn = dev.asfakul.yumeiro.ui.components.kanaEnabled()
                 run {
                     MTTopBar(
                         // Home keeps the signature mark; Music and Videos show their source as the title.
-                        title = when (tabRoute) {
+                        title = barTitle ?: when (tabRoute) {
                             Screen.Home.route -> greetingForNow()
                             // r31 §6: one Music page; its device and online views name themselves.
-                            Screen.Music.route -> if (musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX) tr(R.string.music, "Music") else musicSourceTitle(musicMode)
+                            Screen.Music.route -> if (musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE) tr(R.string.music, "Music") else musicSourceTitle(musicMode)
                             // r31 corrections item 1: the top nav reads "Yumeiro" with the official mark.
                             Screen.Videos.route -> tr(R.string.app_name, "Yumeiro")
                             else -> topBarTitle
                         },
                         sourceLabel = null,
-                        overline = when (tabRoute) {
+                        overline = if (barTitle != null) dev.asfakul.yumeiro.ui.components.Kana.overline(androidx.compose.runtime.remember(barTitle) { dev.asfakul.yumeiro.ui.components.Kana.forTitle(barTitle) }, null, kanaOn)
+                        else when (tabRoute) {
                             Screen.Home.route -> tr(R.string.yumeiro_4, "夢色 · YUMEIRO")
                             Screen.Music.route -> dev.asfakul.yumeiro.ui.components.Kana.overline("音楽", "LISTEN", kanaOn)
                             // r31 corrections item 1: no "Good morning / Good evening" line in the top nav.
@@ -660,22 +665,34 @@ fun MTPlayerApp(
                             else -> dev.asfakul.yumeiro.ui.components.Kana.overline(androidx.compose.runtime.remember(topBarTitle) { dev.asfakul.yumeiro.ui.components.Kana.forTitle(topBarTitle) }, null, kanaOn)
                         },
                         // r31 §5: on Yumix the title is the logo and opens Yumeiro Space (the source menu is gone).
-                        onTitleClick = when (tabRoute) {
+                        onTitleClick = if (barTitle != null) null else when (tabRoute) {
                             // r31 §6: one Music page, no online/device/mix menu on its title.
                             Screen.Videos.route -> ({ spaceOpen = true })
                             else -> null
                         },
                         titleExpanded = false,
-                        titleTag = when (tabRoute) { Screen.Music.route -> "music_title"; Screen.Videos.route -> "yumix_logo"; else -> null },
-                        titleIsLogo = tabRoute == Screen.Videos.route,
+                        titleTag = if (barTitle != null) "bar_page_title" else when (tabRoute) { Screen.Music.route -> "music_title"; Screen.Videos.route -> "yumix_logo"; else -> null },
+                        titleIsLogo = barTitle == null && tabRoute == Screen.Videos.route,
                         searchQuery = searchQuery,
                         onSearchQueryChange = viewModel::onSearchQueryChange,
                         suggestions = topBarSuggestions,
                         onSubmit = { q -> dev.asfakul.yumeiro.ui.components.RecentSearches.add(context, "library", q); recentTick++ },
-                        onSettingsClick = { navigateSub(Screen.Settings.route) },
-                        // r31 §3: Search, Notifications, Extensions on the right; Settings lives in the bar.
-                        showSettings = tabRoute != Screen.Videos.route,
-                        onExtensionsClick = if (dev.asfakul.yumeiro.ui.screens.online.YumixHeader.showExtensions(
+                        // r31 corrections items 3 + 4: Settings lives only in the bar (never twice); Music offers
+                        // Online / Offline and Library its Tools in that slot.
+                        pageAction = if (barTitle != null) null else when (tabRoute) {
+                            Screen.Music.route -> dev.asfakul.yumeiro.ui.components.TopPageAction(
+                                icon = when (musicMode) { dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Wifi01; dev.asfakul.yumeiro.ui.screens.music.MusicMode.DEVICE -> dev.asfakul.yumeiro.ui.icons.HugeIcons.WifiOff01; dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02 },
+                                contentDescription = tr(R.string.play_music_from, "Play music from"), tag = "music_source_action",
+                                onClick = { musicSourceOpen = true },
+                            )
+                            Screen.Library.route -> dev.asfakul.yumeiro.ui.components.TopPageAction(
+                                icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Tools,
+                                contentDescription = tr(R.string.library_tools, "Library tools"), tag = "library_tools_action",
+                                onClick = { dev.asfakul.yumeiro.ui.screens.library.LibraryTools.ask() },
+                            )
+                            else -> null
+                        },
+                        onExtensionsClick = if (barTitle == null && dev.asfakul.yumeiro.ui.screens.online.YumixHeader.showExtensions(
                                 tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE, yumixPickable, yumeiroSelected = yumixOnYumeiro))
                             ({ dev.asfakul.yumeiro.ui.screens.online.YumixHeader.askPicker() }) else null,
                         extensionsActive = yumixNarrowed,
@@ -686,7 +703,7 @@ fun MTPlayerApp(
                         unreadCount = inboxUnread,
                         // Videos (Hues / YouTube / device) and Stream have their own search box, so does online Music.
                         // One search entry per tab, always the magnifier up here (no fixed boxes on the page).
-                        showSearch = when (tabRoute) {
+                        showSearch = if (barTitle != null) false else when (tabRoute) {
                             Screen.Stream.route -> false
                             // GROUP G2: one search on a single-extension page: its own box, so no second magnifier up here.
                             Screen.Videos.route -> videoSource != dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE &&
@@ -694,7 +711,7 @@ fun MTPlayerApp(
                             Screen.Music.route -> true
                             else -> true
                         },
-                        onSearchClick = when {
+                        onSearchClick = if (barTitle != null) null else when {
                             tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE -> ({ navigateSub(Screen.OnlineSearch.route) })
                             tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE -> ({ dev.asfakul.yumeiro.ui.components.TabSearch.toggle(dev.asfakul.yumeiro.ui.components.TabSearch.YT_VIDEO) })
                             tabRoute == Screen.Music.route && musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE -> ({ dev.asfakul.yumeiro.ui.components.TabSearch.toggle(dev.asfakul.yumeiro.ui.components.TabSearch.YT_MUSIC) })
@@ -712,7 +729,7 @@ fun MTPlayerApp(
                         offline = !isOnline,
                         // r31 corrections item 1: Yumeiro AI is a top-nav icon only when the person picks it
                         // (Settings → Navigation → Top navigation); no setup sparkle on every page.
-                        onAssistantClick = if (dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.ASSISTANT in topNavActions) ({
+                        onAssistantClick = if (barTitle == null && dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.ASSISTANT in topNavActions) ({
                             openAssistant(when {
                                 tabRoute == Screen.Music.route -> dev.asfakul.yumeiro.intel.MediaCategory.MUSIC
                                 tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE -> dev.asfakul.yumeiro.intel.MediaCategory.YOUTUBE
@@ -826,6 +843,7 @@ fun MTPlayerApp(
             }
         }
     }
+    val tabTopBar: @Composable () -> Unit = { pageTopBar(null) }
     val tabBottomBar: @Composable (Boolean) -> Unit = { showNav ->
                 run {
                     // One floating dock: the mini player joins the nav bar while music is playing.
@@ -877,9 +895,8 @@ fun MTPlayerApp(
                 .fillMaxSize()
                 .testTag("app_root_scaffold"),
             containerColor = Color.Transparent,
-            // B13: the same dock stays under every sub-page (not over readers, players, Now Playing,
-            // the splash, the TV layout or an open keyboard). Pages get its height as bottom padding.
-            bottomBar = { if (subBarOn) Box(Modifier.fillMaxWidth().testTag("sub_dock")) { tabBottomBar(subNavOn) } },
+            // r31 corrections item 4: no Scaffold bottom bar. The one dock is drawn over the NavHost (below), so a
+            // bar page that is a sub-page (Reading, Settings) keeps the same dock instance instead of a new one.
         ) { innerPadding ->
             // Each layer keeps its own padding through the page transition. The bars disappear the
             // moment a sub-page opens; with one shared padding the outgoing tab (e.g. Yumix) jumped
@@ -888,7 +905,9 @@ fun MTPlayerApp(
             val layoutDir = androidx.compose.ui.platform.LocalLayoutDirection.current
             val nowPad = PaddingValues(
                 innerPadding.calculateStartPadding(layoutDir), innerPadding.calculateTopPadding(),
-                innerPadding.calculateEndPadding(layoutDir), innerPadding.calculateBottomPadding(),
+                innerPadding.calculateEndPadding(layoutDir),
+                // B13: sub-pages get the dock's height as bottom padding while it stands under them.
+                if (subBarOn) maxOf(tabBottomH, innerPadding.calculateBottomPadding()) else innerPadding.calculateBottomPadding(),
             )
             val density = androidx.compose.ui.platform.LocalDensity.current
             // r31 §3: Yumix (online, phone) runs under its floating header; the page pads its own first row.
@@ -915,10 +934,10 @@ fun MTPlayerApp(
                     when (pageItems[page].route) {
                         // r31 §3: the old Home page is gone; Yumix (Screen.Videos) is the first tab.
                         Screen.Music.route -> {
-                            // r31 §6: the device and online views of the one Music page go back to the Mix.
+                            // r31 corrections item 3: the other Music views go back to online audio (the default).
                             androidx.activity.compose.BackHandler(enabled = currentRoute == Screen.Music.route &&
                                 dev.asfakul.yumeiro.ui.screens.music.MusicMode.backTo(musicMode, isOnline) != null) {
-                                pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX)
+                                pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE)
                             }
                             OpaquePage {
                             Column(Modifier.fillMaxSize()) {
@@ -1239,11 +1258,6 @@ fun MTPlayerApp(
                                             0.7f to headerScrim.copy(alpha = 0.22f * (1f - scrimSolid)),
                                             1f to Color.Transparent))
                                     } else Modifier)) { tabTopBar() }
-                            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabBottomH) tabBottomH = h } }
-                                // B13: while a sub-page slides in, its own dock (same place, same look) takes over.
-                                .graphicsLayer { alpha = if (subBarOn) 0f else 1f }) {
-                                androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.theme.LocalGlassHaze provides glassHaze) { tabBottomBar(true) }
-                            }
                             if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvNavRail(
                                 currentRoute = tabRoute,
                                 selectedFocus = railFocus,
@@ -1541,7 +1555,9 @@ fun MTPlayerApp(
                     page(subPad, Screen.ReadingLibrary.route) {
                         OpaquePage {
                             Column(Modifier.fillMaxSize()) {
-                                dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar(tr(R.string.reading, "Reading"), onBack = popSub)
+                                // r31 corrections item 4: Reading is a bar link, so it keeps the tabs' top nav (no back arrow).
+                                if (barItemsShown.any { it.route == dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + "reading" }) pageTopBar(tr(R.string.reading, "Reading"))
+                                else dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar(tr(R.string.reading, "Reading"), onBack = popSub)
                                 // r31 §8 (F2): Reading = Manga + Novels tabs.
                                 dev.asfakul.yumeiro.ui.screens.library.ReadingPage(
                                     onBrowseManga = { navigateSub(Screen.Manga.route) },
@@ -1629,6 +1645,39 @@ fun MTPlayerApp(
                     onDismiss = { spaceOpen = false },
                     onOpen = { tool -> onBarNavigate(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + tool.id) },
                 )
+                // r31 corrections item 3: the Music icon opens Online / Offline (and the Mix) as the one sheet.
+                if (musicSourceOpen) dev.asfakul.yumeiro.ui.components.SourceSheet(
+                    heading = tr(R.string.play_music_from, "Play music from"),
+                    options = dev.asfakul.yumeiro.ui.screens.music.musicSourceOptions(rawTracks.size, isOnline),
+                    selectedKey = musicMode.key,
+                    onSelect = { key -> musicSourceOpen = false; pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.of(key)) },
+                    onDismiss = { musicSourceOpen = false },
+                    sheetTag = "music_source_sheet",
+                )
+            }
+        }
+
+        // r31 corrections item 4: ONE dock for the whole app. It used to be two (one inside the Home page, one as the
+        // Scaffold bar of sub-pages), so going from Library to Reading or Settings (bar links that are sub-pages)
+        // swapped in a new bar: the lit pill jumped without its slide, the row scroll reset and the page under it
+        // re-measured. Now the same instance stays and only its lit item moves.
+        val dockOnHome = navRoute == Screen.Home.route
+        val dockShown = dockOnHome || subBarOn
+        val dockDensity = androidx.compose.ui.platform.LocalDensity.current
+        AnimatedVisibility(
+            visible = dockShown,
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .padding(start = if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvRailWidth else 0.dp)
+                .testTag("app_dock"),
+            enter = fadeIn(tween(if (reducedMotionOn) 0 else 150)),
+            exit = fadeOut(tween(if (reducedMotionOn) 0 else 120)),
+        ) {
+            Box(Modifier.fillMaxWidth().onSizeChanged { with(dockDensity) { it.height.toDp() }.let { h -> if (h != tabBottomH) tabBottomH = h } }
+                .then(if (isSubpage) Modifier.testTag("sub_dock") else Modifier)) {
+                // The tab pages are the blur source; over sub-pages the dock uses its denser fill.
+                androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.theme.LocalGlassHaze provides (if (dockOnHome) glassHaze else null)) {
+                    tabBottomBar(dockOnHome || subNavOn)
+                }
             }
         }
 

@@ -53,7 +53,7 @@ class GroupR28UiDeviceTest {
         log("GR28_UI home from settings ok")
 
         tap("nav_tab_library")
-        wait("Library") { !has("home_screen_root") || has("library_shortcuts") }
+        wait("Library") { !has("home_screen_root") || has("library_tools_action") }
         openSettings()
         if (has("settings_home_button")) { tap("settings_home_button") } else tap("nav_tab_library")
         wait("back from Settings") { !has("settings_screen_root") }
@@ -69,6 +69,9 @@ class GroupR28UiDeviceTest {
         rule.waitForIdle()
         FirstRun.shot("gr28ui_home_spaces")
         tap("nav_tab_library")
+        // r31 corrections item 4: the shortcuts live in the Library Tools sheet.
+        wait("Library tools") { has("library_tools_action") }
+        tap("library_tools_action")
         wait("Library shortcuts") { has("library_shortcuts") }
         rule.waitForIdle()
         FirstRun.shot("gr28ui_library_shortcuts")

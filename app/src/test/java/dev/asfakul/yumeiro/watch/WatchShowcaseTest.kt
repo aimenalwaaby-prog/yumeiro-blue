@@ -100,7 +100,7 @@ class WatchShowcaseTest {
             MTPlayerTheme { ForceDarkTheme {
                 Column(Modifier.fillMaxSize().pageBackground()) {
                     dev.asfakul.yumeiro.ui.components.MTTopBar(
-                        title = "Music", searchQuery = "", onSearchQueryChange = {}, onSettingsClick = {}, onInboxClick = {}, overline = "ミュージック · Listen",
+                        title = "Music", searchQuery = "", onSearchQueryChange = {}, onInboxClick = {}, overline = "ミュージック · Listen",
                     )
                     dev.asfakul.yumeiro.ui.components.SuggestionList("moon", list, {}, {})
                 }

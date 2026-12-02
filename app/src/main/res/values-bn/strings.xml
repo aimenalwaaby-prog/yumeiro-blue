@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">উপরের বারে %1$dটি আইকন ধরে। আগে একটি বন্ধ করুন।</string>
     <string name="top_nav_search_detail">আপনি যে পাতায় আছেন সেখানে খুঁজুন</string>
     <string name="top_nav_show_videos_detail">বাছাই করার মতো এক্সটেনশন থাকলে Yumix-এ নিজে থেকেই দেখায়</string>
+    <string name="play_music_from">গান চালান যেখান থেকে</string>
+    <string name="library_tools">লাইব্রেরি টুলস</string>
+    <string name="songs_on_this_phone">এই ফোনের গান, অ্যালবাম ও ফোল্ডার</string>
 </resources>

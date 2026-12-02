@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">اوپری بار میں %1$d آئیکن آتے ہیں۔ پہلے ایک بند کریں۔</string>
     <string name="top_nav_search_detail">جس صفحے پر ہیں اس میں تلاش کریں</string>
     <string name="top_nav_show_videos_detail">منتخب کرنے کو ایکسٹینشن ہوں تو Yumix پر خود دکھتا ہے</string>
+    <string name="play_music_from">موسیقی یہاں سے چلائیں</string>
+    <string name="library_tools">لائبریری ٹولز</string>
+    <string name="songs_on_this_phone">اس فون کے گانے، البم اور فولڈر</string>
 </resources>

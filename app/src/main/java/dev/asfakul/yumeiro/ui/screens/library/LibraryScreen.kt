@@ -320,6 +320,20 @@ fun LibraryScreen(
         )
     }
 
+    // r31 corrections item 4: the tools moved from the page into the Tools sheet (top-bar Tools icon).
+    var toolsOpen by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val seen = LibraryTools.asks.value
+        LibraryTools.asks.collect { n -> if (n != seen) toolsOpen = true }
+    }
+    if (toolsOpen) LibraryToolsSheet(
+        libraryShortcuts(
+            scanning = stats.isScanning, onVideos = onOpenVideos, onReading = onOpenReading, onEqualizer = onNavigateToEqualizer,
+            onNewPlaylist = { showCreateDialog = true }, onRescan = onRescanClick, onHistory = onOpenHistory,
+            onDownloads = onOpenDownloads, onTogether = onOpenTogether,
+        ),
+        onDismiss = { toolsOpen = false },
+    )
     if (selectedPlaylist != null) {
         // Detailed Playlist View
         BackHandler { selectedPlaylistId = null }
@@ -547,11 +561,6 @@ fun LibraryScreen(
                 recentlyPlayed = recentlyPlayed, mostPlayed = mostPlayed, currentPlayingTrack = currentPlayingTrack,
                 onPlay = onTrackClick, onOpenMusic = onNavigateToMusic, onOpenEqualizer = onNavigateToEqualizer,
                 onRescan = onRescanClick, onCreatePlaylist = { showCreateDialog = true }, onOpenPlaylist = { selectedPlaylistId = it },
-                shortcuts = libraryShortcuts(
-                    scanning = stats.isScanning, onVideos = onOpenVideos, onReading = onOpenReading, onEqualizer = onNavigateToEqualizer,
-                    onNewPlaylist = { showCreateDialog = true }, onRescan = onRescanClick, onHistory = onOpenHistory,
-                    onDownloads = onOpenDownloads, onTogether = onOpenTogether,
-                ),
                 listenedMs = listenedMs,
                 statsEntry = onOpenStats?.let { open -> { dev.asfakul.yumeiro.ui.screens.stats.StatsEntryCard(open) } },
                 shelves = {

@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">上部バーに置けるのは%1$d個までです。先に1つオフにしてください。</string>
     <string name="top_nav_search_detail">今いるページを検索</string>
     <string name="top_nav_show_videos_detail">選べる拡張機能があるとき、Yumixに自動で表示されます</string>
+    <string name="play_music_from">音楽の再生元</string>
+    <string name="library_tools">ライブラリのツール</string>
+    <string name="songs_on_this_phone">この端末の曲・アルバム・フォルダ</string>
 </resources>

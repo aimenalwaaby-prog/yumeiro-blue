@@ -134,6 +134,34 @@ fun SourceMenu(
     }
 }
 
+/**
+ * r31 corrections item 3: a tab's source picker as the one Yumeiro sheet ([YuSheet]), opened from a top-bar
+ * icon (Music: Online / Offline / Mix). Same rows as [SourceMenu]; picking one closes the sheet.
+ */
+@Composable
+fun SourceSheet(
+    heading: String,
+    options: List<SourceOption>,
+    selectedKey: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+    sheetTag: String,
+) {
+    val p = LocalMtPalette.current
+    val reduced = reducedMotion()
+    YuSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().semantics { paneTitle = heading }.testTag(sheetTag).padding(horizontal = 12.dp).padding(bottom = 16.dp)) {
+            Text(
+                heading, style = MaterialTheme.typography.titleMedium, color = p.textPrimary, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 10.dp),
+            )
+            options.forEachIndexed { i, o ->
+                SourceRow(o, o.key == selectedKey, index = i, reduced = reduced) { onSelect(o.key) }
+            }
+        }
+    }
+}
+
 @Composable
 private fun SourceRow(o: SourceOption, selected: Boolean, index: Int, reduced: Boolean, onClick: () -> Unit) {
     val p = LocalMtPalette.current

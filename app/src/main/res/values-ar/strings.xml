@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">يتسع الشريط العلوي لـ %1$d أيقونات. أوقف واحدة أولاً.</string>
     <string name="top_nav_search_detail">ابحث في الصفحة التي أنت فيها</string>
     <string name="top_nav_show_videos_detail">يظهر تلقائيًا في Yumix عندما تتوفر إضافات للاختيار منها</string>
+    <string name="play_music_from">تشغيل الموسيقى من</string>
+    <string name="library_tools">أدوات المكتبة</string>
+    <string name="songs_on_this_phone">الأغاني والألبومات والمجلدات على هذا الهاتف</string>
 </resources>

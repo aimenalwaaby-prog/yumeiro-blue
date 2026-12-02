@@ -65,28 +65,32 @@ class MusicModeReconnectTest {
         settle(1_000)
         rule.onNodeWithTag("nav_tab_music", true).performClick(); settle(1_000)
         waitFor("music_title")
-        waitFor("music_mix")
+        // r31 corrections item 3: online, Music opens on online audio (YouTube Music).
+        waitFor("youtube_music_home")
         assertTrue("no source menu on the title", !exists("music_source_switch"))
-        assertTrue("online the page is the Mix: [${modeTitle()}]", modeTitle() == "Music")
+        assertTrue("online the page is online audio: [${modeTitle()}]", modeTitle() == "Music")
 
         Connectivity.overrideForTests(false); settle(1_000)
         waitFor("music_screen_root")
         assertTrue("offline shows the device audio: [${modeTitle()}]", "On device" in modeTitle())
 
         Connectivity.overrideForTests(true); settle(1_000)
-        waitFor("music_mix")
-        assertTrue("the Mix comes back: [${modeTitle()}]", modeTitle() == "Music")
+        waitFor("youtube_music_home")
+        assertTrue("online audio comes back: [${modeTitle()}]", modeTitle() == "Music")
 
-        // G6-MO1: the user opens Online music from the Mix; it returns after a drop.
-        rule.onNodeWithTag("music_mix_online", true).performClick(); settle()
-        assertTrue("Online not opened: [${modeTitle()}]", "Online" in modeTitle())
-        Connectivity.overrideForTests(false); settle(1_000)
-        assertTrue("offline must leave Online: [${modeTitle()}]", "On device" in modeTitle())
-        Connectivity.overrideForTests(true); settle(1_000)
-        assertTrue("the opened Online must return: [${modeTitle()}]", "Online" in modeTitle())
-        // Back returns to the Mix.
-        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }; settle(1_000)
+        // G6-MO1: the user opens the Mix from the Online / Offline sheet; it returns after a drop.
+        rule.onNodeWithTag("music_source_action", true).performClick(); settle()
+        waitFor("music_source_sheet")
+        rule.onNodeWithTag("music_source_mix", true).performClick(); settle(1_000)
         waitFor("music_mix")
-        assertTrue("Back returns to the Mix: [${modeTitle()}]", modeTitle() == "Music")
+        assertTrue("Mix not opened: [${modeTitle()}]", "Mix" in modeTitle())
+        Connectivity.overrideForTests(false); settle(1_000)
+        assertTrue("offline must leave the Mix: [${modeTitle()}]", "On device" in modeTitle())
+        Connectivity.overrideForTests(true); settle(1_000)
+        assertTrue("the opened Mix must return: [${modeTitle()}]", "Mix" in modeTitle())
+        // Back returns to online audio.
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }; settle(1_000)
+        waitFor("youtube_music_home")
+        assertTrue("Back returns to online audio: [${modeTitle()}]", modeTitle() == "Music")
     }
 }

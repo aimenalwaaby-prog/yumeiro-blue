@@ -124,3 +124,28 @@ internal fun libraryShortcuts(
     LibraryShortcut(tr(R.string.downloads, "Downloads"), Icons.Default.CloudDownload, Color(0xFF4F46E5), Color(0xFF7C8CFF), "lib_sc_downloads", onClick = onDownloads),
     LibraryShortcut(tr(R.string.together, "Together"), Icons.Default.Groups, Color(0xFF22B455), Color(0xFF9BE15D), "lib_sc_together", onClick = onTogether),
 )
+
+/** r31 corrections item 4: the Library Tools icon in the top bar asks the Library page to open its Tools sheet. */
+object LibraryTools {
+    val asks = kotlinx.coroutines.flow.MutableStateFlow(0)
+    fun ask() { asks.value = asks.value + 1 }
+}
+
+/**
+ * r31 corrections item 4: the Library tools (Videos, Reading, Equalizer, ...) open from the Tools icon as the one
+ * sheet instead of sitting on the page. A tap closes the sheet, then opens the tool.
+ */
+@Composable
+internal fun LibraryToolsSheet(shortcuts: List<LibraryShortcut>, onDismiss: () -> Unit) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().testTag("library_tools_sheet").padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
+            Text(
+                tr(R.string.library_tools, "Library tools"), style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 14.dp),
+            )
+            LibraryShortcutGrid(shortcuts.map { s -> s.copy(onClick = { onDismiss(); s.onClick() }) })
+        }
+    }
+}
+

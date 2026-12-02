@@ -56,8 +56,8 @@ class GroupR31YumixHeaderTest {
             MTPlayerTheme {
                 MTTopBar(
                     title = "Yumix", overline = "映像 · Good evening", searchQuery = "", onSearchQueryChange = {},
-                    onSettingsClick = {}, onInboxClick = {}, onTitleClick = {}, titleIsLogo = true, titleTag = "yumix_logo",
-                    onSearchClick = {}, showSettings = false, onExtensionsClick = { asked++ },
+                    onInboxClick = {}, onTitleClick = {}, titleIsLogo = true, titleTag = "yumix_logo",
+                    onSearchClick = {}, onExtensionsClick = { asked++ },
                 )
             }
         }
@@ -74,12 +74,13 @@ class GroupR31YumixHeaderTest {
     @Test fun d_noExtensionsIconWhenTheRuleSaysHidden() {
         rule.setContent {
             MTPlayerTheme {
-                MTTopBar(title = "Music", searchQuery = "", onSearchQueryChange = {}, onSettingsClick = {}, onInboxClick = {})
+                MTTopBar(title = "Music", searchQuery = "", onSearchQueryChange = {}, onInboxClick = {})
             }
         }
         rule.waitForIdle()
         assertEquals(0, count("online_filter"))
-        assertEquals("other pages keep Settings", 1, count("topbar_settings_action"))
+        // r31 corrections item 3: Settings is a fixed bar link, so no page header repeats it.
+        assertEquals("no page repeats Settings", 0, count("topbar_settings_action"))
     }
 
     @Test fun e_settingsHasExtensionsAndMarket() {

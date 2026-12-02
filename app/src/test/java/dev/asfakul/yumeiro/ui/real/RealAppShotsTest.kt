@@ -99,7 +99,8 @@ class RealAppShotsTest {
             rule.mainClock.advanceTimeBy(200); rule.waitForIdle(); Thread.sleep(100)
         }
     }
-    private fun t(tag: String) = if (!tv) tag else when (tag) {
+    // r31 corrections item 3: Settings lives only in the bar (phone) / rail (TV).
+    private fun t(tag: String) = if (!tv) (if (tag == "topbar_settings_action") "nav_tab_settings" else tag) else when (tag) {
         "nav_tab_yumix", "nav_tab_music", "nav_tab_yumix", "nav_tab_library" -> "tv_$tag"
         "topbar_settings_action" -> "tv_nav_settings"
         else -> tag

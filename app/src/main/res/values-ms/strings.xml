@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">Bar atas memuatkan %1$d ikon. Matikan satu dahulu.</string>
     <string name="top_nav_search_detail">Cari dalam halaman semasa</string>
     <string name="top_nav_show_videos_detail">Dipaparkan sendiri pada Yumix apabila ada sambungan untuk dipilih</string>
+    <string name="play_music_from">Main muzik daripada</string>
+    <string name="library_tools">Alat pustaka</string>
+    <string name="songs_on_this_phone">Lagu, album dan folder pada telefon ini</string>
 </resources>

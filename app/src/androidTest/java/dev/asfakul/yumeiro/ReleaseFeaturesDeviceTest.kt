@@ -71,7 +71,7 @@ class ReleaseFeaturesDeviceTest {
                 MTPlayerTheme {
                     var q by remember { mutableStateOf("") }
                     dev.asfakul.yumeiro.ui.components.MTTopBar(
-                        title = "Home", searchQuery = q, onSearchQueryChange = { q = it }, onSettingsClick = {}, onInboxClick = {},
+                        title = "Home", searchQuery = q, onSearchQueryChange = { q = it }, onInboxClick = {},
                         onSearchOnline = { handed = it },
                     )
                 }

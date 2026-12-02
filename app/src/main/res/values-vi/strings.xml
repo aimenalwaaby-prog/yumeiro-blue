@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">Thanh trên chứa được %1$d biểu tượng. Hãy tắt một cái trước.</string>
     <string name="top_nav_search_detail">Tìm trong trang bạn đang xem</string>
     <string name="top_nav_show_videos_detail">Tự hiện trên Yumix khi có tiện ích để chọn</string>
+    <string name="play_music_from">Phát nhạc từ</string>
+    <string name="library_tools">Công cụ thư viện</string>
+    <string name="songs_on_this_phone">Bài hát, album và thư mục trên điện thoại này</string>
 </resources>

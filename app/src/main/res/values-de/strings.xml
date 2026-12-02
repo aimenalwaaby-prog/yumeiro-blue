@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">Die obere Leiste fasst %1$d Symbole. Schalte zuerst eines aus.</string>
     <string name="top_nav_search_detail">Die aktuelle Seite durchsuchen</string>
     <string name="top_nav_show_videos_detail">Erscheint auf Yumix von selbst, wenn es Erweiterungen zur Auswahl gibt</string>
+    <string name="play_music_from">Musik abspielen von</string>
+    <string name="library_tools">Bibliothek-Werkzeuge</string>
+    <string name="songs_on_this_phone">Songs, Alben und Ordner auf diesem Telefon</string>
 </resources>

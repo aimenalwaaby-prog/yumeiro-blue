@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">상단 바에는 아이콘 %1$d개까지 들어갑니다. 먼저 하나를 끄세요.</string>
     <string name="top_nav_search_detail">지금 보고 있는 페이지에서 검색</string>
     <string name="top_nav_show_videos_detail">고를 확장 프로그램이 있으면 Yumix에 자동으로 표시됩니다</string>
+    <string name="play_music_from">음악 재생 위치</string>
+    <string name="library_tools">보관함 도구</string>
+    <string name="songs_on_this_phone">이 휴대전화의 노래, 앨범, 폴더</string>
 </resources>

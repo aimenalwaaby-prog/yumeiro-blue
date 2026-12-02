@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">La barre du haut contient %1$d icônes. Désactivez-en une d’abord.</string>
     <string name="top_nav_search_detail">Rechercher dans la page actuelle</string>
     <string name="top_nav_show_videos_detail">S’affiche tout seul sur Yumix quand des extensions sont disponibles</string>
+    <string name="play_music_from">Lire la musique depuis</string>
+    <string name="library_tools">Outils de la bibliothèque</string>
+    <string name="songs_on_this_phone">Titres, albums et dossiers de ce téléphone</string>
 </resources>

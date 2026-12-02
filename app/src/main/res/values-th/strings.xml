@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">แถบด้านบนใส่ได้ %1$d ไอคอน ปิดหนึ่งรายการก่อน</string>
     <string name="top_nav_search_detail">ค้นหาในหน้าที่เปิดอยู่</string>
     <string name="top_nav_show_videos_detail">แสดงเองใน Yumix เมื่อมีส่วนขยายให้เลือก</string>
+    <string name="play_music_from">เล่นเพลงจาก</string>
+    <string name="library_tools">เครื่องมือคลัง</string>
+    <string name="songs_on_this_phone">เพลง อัลบั้ม และโฟลเดอร์ในโทรศัพท์นี้</string>
 </resources>

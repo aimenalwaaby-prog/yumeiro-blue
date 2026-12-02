@@ -732,19 +732,22 @@ fun MusicScreen(
 enum class MusicMode(val key: String) { DEVICE("device"), ONLINE("online"), MIX("mix");
     companion object {
         fun of(key: String?): MusicMode = entries.firstOrNull { it.key == key } ?: DEVICE
-        /** r31 §6: one Music page. Online it is the Mix (your songs + YouTube Music); offline it is your device audio. */
-        fun defaultFor(online: Boolean): MusicMode = if (online) MIX else DEVICE
+        /**
+         * r31 corrections item 3 (replaces r31 §6 "Mix by default"): Music opens on online audio (YouTube Music)
+         * when there is internet; offline it is your device audio. The Online / Offline sheet picks another.
+         */
+        fun defaultFor(online: Boolean): MusicMode = if (online) ONLINE else DEVICE
         /**
          * The mode after the connection changes. r31 §6: offline always shows the device audio (Online and the Mix
-         * need the internet for their YouTube Music half); online, a mode the user opened stays, else the Mix. Pure.
+         * need the internet for their YouTube Music half); online, a mode the user opened stays, else online audio. Pure.
          */
         fun follow(current: MusicMode, online: Boolean, picked: MusicMode?): MusicMode = when {
             !online -> DEVICE
             picked != null -> picked
             else -> defaultFor(online)
         }
-        /** r31 §6: Back on the device or online view of the Music page returns to the Mix while online. */
-        fun backTo(current: MusicMode, online: Boolean): MusicMode? = if (online && current != MIX) MIX else null
+        /** Back on another view of the Music page returns to the default (online audio, item 3) while online. */
+        fun backTo(current: MusicMode, online: Boolean): MusicMode? = if (online && current != ONLINE) ONLINE else null
     }
 }
 
@@ -753,20 +756,21 @@ fun musicSourceTitle(mode: MusicMode): String = when (mode) { MusicMode.DEVICE -
 
 /** The Music source menu: where songs come from, each with its live status. */
 fun musicSourceOptions(songCount: Int, online: Boolean): List<dev.asfakul.yumeiro.ui.components.SourceOption> = listOf(
-    dev.asfakul.yumeiro.ui.components.SourceOption(
-        "device", tr(R.string.on_device, "On device"), tr(R.string.songs_albums_artists_and_folders_on, "Songs, albums, artists and folders on this phone"),
-        if (songCount == 1) "1 song" else "$songCount songs",
-        androidx.compose.material.icons.Icons.Default.LibraryMusic, "music_source_device", attention = songCount == 0,
-    ),
+    // r31 corrections item 3: the Online / Offline sheet (the Mix of both stays as the third choice).
     dev.asfakul.yumeiro.ui.components.SourceOption(
         "online", tr(R.string.online, "Online"), tr(R.string.search_and_stream_from_youtube_music, "Search and stream from YouTube Music"),
         if (online) tr(R.string.streaming, "Streaming") else tr(R.string.needs_internet, "Needs internet"),
-        androidx.compose.material.icons.Icons.Default.Album, "music_source_online", attention = !online,
+        dev.asfakul.yumeiro.ui.icons.HugeIcons.Wifi01, "music_source_online", attention = !online,
+    ),
+    dev.asfakul.yumeiro.ui.components.SourceOption(
+        "device", tr(R.string.offline, "Offline"), tr(R.string.songs_on_this_phone, "Songs, albums and folders on this phone"),
+        if (songCount == 1) "1 song" else "$songCount songs",
+        dev.asfakul.yumeiro.ui.icons.HugeIcons.WifiOff01, "music_source_device", attention = songCount == 0,
     ),
     dev.asfakul.yumeiro.ui.components.SourceOption(
         "mix", tr(R.string.mix, "Mix"), tr(R.string.your_songs_and_online_picks_in, "Your songs and online picks in one place"),
         if (online) tr(R.string.device_online, "Device + online") else tr(R.string.device_part_only, "Device part only"),
-        androidx.compose.material.icons.Icons.Default.Album, "music_source_mix",
+        dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02, "music_source_mix",
     ),
 )
 

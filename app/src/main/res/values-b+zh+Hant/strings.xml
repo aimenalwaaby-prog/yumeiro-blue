@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">頂欄最多放 %1$d 個圖示，請先關閉一個。</string>
     <string name="top_nav_search_detail">搜尋目前頁面</string>
     <string name="top_nav_show_videos_detail">有可選擴充功能時會在 Yumix 自動顯示</string>
+    <string name="play_music_from">音樂播放來源</string>
+    <string name="library_tools">媒體庫工具</string>
+    <string name="songs_on_this_phone">本機的歌曲、專輯和資料夾</string>
 </resources>

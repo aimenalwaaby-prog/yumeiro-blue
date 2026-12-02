@@ -4871,4 +4871,7 @@
     <string name="top_nav_full">La barra superior admite %1$d iconos. Desactiva uno primero.</string>
     <string name="top_nav_search_detail">Busca en la página en la que estás</string>
     <string name="top_nav_show_videos_detail">Aparece solo en Yumix cuando hay extensiones para elegir</string>
+    <string name="play_music_from">Reproducir música desde</string>
+    <string name="library_tools">Herramientas de la biblioteca</string>
+    <string name="songs_on_this_phone">Canciones, álbumes y carpetas de este teléfono</string>
 </resources>

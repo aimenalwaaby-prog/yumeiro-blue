@@ -74,8 +74,8 @@ class GroupR31cTopNavTest {
             MTPlayerTheme {
                 MTTopBar(
                     title = "Yumeiro", overline = null, searchQuery = "", onSearchQueryChange = {},
-                    onSettingsClick = {}, onInboxClick = {}, onTitleClick = {}, titleIsLogo = true, titleTag = "yumix_logo",
-                    onSearchClick = {}, showSettings = false, onExtensionsClick = {}, onAssistantClick = {},
+                    onInboxClick = {}, onTitleClick = {}, titleIsLogo = true, titleTag = "yumix_logo",
+                    onSearchClick = {}, onExtensionsClick = {}, onAssistantClick = {},
                     onExtensionsPageClick = {}, topActions = listOf(Action.SEARCH, Action.ASSISTANT, Action.EXTENSIONS),
                 )
             }
@@ -96,7 +96,7 @@ class GroupR31cTopNavTest {
     @Test fun e_assistantHiddenUnlessPicked() {
         rule.setContent {
             MTPlayerTheme {
-                MTTopBar(title = "Music", searchQuery = "", onSearchQueryChange = {}, onSettingsClick = {}, onInboxClick = {},
+                MTTopBar(title = "Music", searchQuery = "", onSearchQueryChange = {}, onInboxClick = {},
                     onAssistantClick = {}, topActions = TopNavPrefs.DEFAULT)
             }
         }
