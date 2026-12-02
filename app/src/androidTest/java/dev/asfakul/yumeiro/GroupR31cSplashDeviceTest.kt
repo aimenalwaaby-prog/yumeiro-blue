@@ -58,24 +58,27 @@ class GroupR31cSplashDeviceTest {
         android.os.Build.HARDWARE.let { it == "ranchu" || it == "goldfish" } || FirstRun.shell("getprop ro.kernel.qemu").trim() == "1"
 
     /**
-     * Bright dots on the sky: pixels much lighter than the sky, in the band from under the status bar down to the
-     * mark's glow, left and right of the mark (the mark, its halo and the words are in the centre and below it).
+     * Star dots on the sky: pixels at least 20 levels brighter than the sky 8 px away on every side (a dot, not the
+     * smooth dusk or the horizon glow). The whole screen is read, pixel by pixel, except the status bar, the bottom
+     * (navigation bar and byline; portrait the lowest 12 %) and the mark with its words in the centre (portrait 200 dp
+     * each side and 260 dp above and below the centre; landscape TV the mark fills the height, so 210 dp each side).
      */
     private fun dots(b: Bitmap): Int {
         val d = ctx.resources.displayMetrics.density
-        // Portrait: the band is above the clip's square (it starts at the centre minus 180 dp), so the whole width is
-        // read. Landscape (TV): the mark reaches into the band, so 210 dp each side of the centre are left out.
-        val cx = b.width / 2; val keep = if (b.width > b.height) (210 * d).toInt() else -1
-        val y0 = b.height * 9 / 100; val y1 = b.height * 26 / 100
+        val w = b.width; val h = b.height; val cx = w / 2; val cy = h / 2
+        val px = IntArray(w * h); b.getPixels(px, 0, w, 0, 0, w, h)
+        val land = w > h
+        val keepX = ((if (land) 210 else 200) * d).toInt(); val keepY = if (land) h else (260 * d).toInt()
+        val r = 8
         var n = 0
-        var y = y0
-        while (y < y1) {
-            var x = b.width * 3 / 100
-            while (x < b.width * 97 / 100) {
-                if (kotlin.math.abs(x - cx) > keep && lum(b.getPixel(x, y)) > 40) n++
-                x += 2
+        for (y in maxOf(r, h * 5 / 100) until minOf(h - r, h * (if (land) 95 else 88) / 100)) {
+            val row = y * w
+            for (x in r until w - r) {
+                if (kotlin.math.abs(x - cx) < keepX && kotlin.math.abs(y - cy) < keepY) continue
+                val v = lum(px[row + x]); if (v < 30) continue
+                val m = maxOf(maxOf(lum(px[row + x - r]), lum(px[row + x + r])), maxOf(lum(px[row - r * w + x]), lum(px[row + r * w + x])))
+                if (v - m >= 20) n++
             }
-            y += 2
         }
         return n
     }
