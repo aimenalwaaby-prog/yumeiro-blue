@@ -161,6 +161,8 @@ class GroupR31SplashDeviceTest {
             SystemClock.sleep(250)
         }
         log("R31SPLASH shots=$shots black=$black duskShots=$duskShots bestDusk=$bestDusk seam=$worstSeam darkStart=$darkStart formed=$formed bestShare=$bestShare formWindow=$formWindow duskWindow=$duskWindow moving=${SplashProbe.movingFrames} skies=${skies.size} frames=${SplashProbe.videoFrames} tv=${Edition.isTv}")
+        // The frames drawn while the screenshots were taken (the splash keeps drawing after, while the test waits).
+        val drawn = SplashProbe.movingFrames
         val end2 = SystemClock.uptimeMillis() + 15_000
         while (SplashProbe.finishedAtNs == 0L && SystemClock.uptimeMillis() < end2) SystemClock.sleep(20)
         assertTrue("the opening handed over to the app", SplashProbe.finishedAtNs != 0L)
@@ -173,14 +175,14 @@ class GroupR31SplashDeviceTest {
         // are left to MANUAL_TESTS R31-K-REAL; a screenshot that did land must show them.
         // Also starved: fewer than 8 frames drawn in the whole opening (api36 run 46832704244: 6 frames in 4 s, so every
         // screenshot still showed the first, dark frame). The TV emulator draws enough and is checked in full.
-        val starved = emulator() && (duskWindow == 0 || formWindow == 0 || SplashProbe.movingFrames < 8)
-        if (starved && (duskWindow == 0 || SplashProbe.movingFrames < 8)) log("R31SPLASH UNVERIFIED-DUSK softwareGpu: no screenshot of a drawn dusk frame (${SplashProbe.movingFrames} frames)")
+        val starved = emulator() && (duskWindow == 0 || formWindow == 0 || drawn < 8)
+        if (starved && (duskWindow == 0 || drawn < 8)) log("R31SPLASH UNVERIFIED-DUSK softwareGpu: no screenshot of a drawn dusk frame ($drawn frames)")
         else assertTrue("full-screen dusk: bottom warmer and lighter than the top (best step $bestDusk, $duskShots shots)", duskShots >= 1)
         assertTrue("no visible square around the clip (largest step $worstSeam)", worstSeam <= 14)
         // Motion: the splash drew 8 new motion values, or the sky itself changed across the screenshots (as GroupB17 a).
         assertTrue("the opening moved (${SplashProbe.movingFrames} frames, ${skies.size} different skies)", SplashProbe.movingFrames >= 8 || skies.size >= 3)
         assertTrue("the story starts from the dark, no logo yet ($darkStart shots)", darkStart >= 1)
-        if (starved && (formWindow == 0 || SplashProbe.movingFrames < 8)) log("R31SPLASH UNVERIFIED-FORMED softwareGpu: no screenshot of a drawn formed frame (${SplashProbe.movingFrames} frames)")
+        if (starved && (formWindow == 0 || drawn < 8)) log("R31SPLASH UNVERIFIED-FORMED softwareGpu: no screenshot of a drawn formed frame ($drawn frames)")
         else assertTrue("the logo forms in the centre (best share $bestShare, $formed of $formWindow shots)", formed >= 1)
         log("R31SPLASH_RESULT PASS")
     }
