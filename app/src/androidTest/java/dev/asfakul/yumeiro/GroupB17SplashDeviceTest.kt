@@ -157,7 +157,8 @@ class GroupB17SplashDeviceTest {
         // formed (from 1 s into the motion); only then it is left to MANUAL_TESTS R31-K-REAL.
         val motion = SplashProbe.motionAtNs
         val formedPart = during.filter { motion != 0L && it.atNs >= motion + 1_000_000_000L }
-        if (emulator() && formedPart.isEmpty()) log("GB17 a UNVERIFIED-MARK softwareGpu: no screenshot after the logo formed")
+        // Or the renderer drew fewer than 8 frames in all (api36 run 46832704244: 6), so no screenshot shows a formed frame.
+        if (emulator() && (formedPart.isEmpty() || SplashProbe.movingFrames < 8)) log("GB17 a UNVERIFIED-MARK softwareGpu: no screenshot of a drawn formed frame (${SplashProbe.movingFrames} frames)")
         else assertTrue("the mark was not on screen during the splash", during.any { it.share > 0.12f })
         // Motion: frames the splash itself drew with a new motion value. Screenshots alone can't show it on CI,
         // where one screenshot takes ~500 ms and start-up stalls the software renderer (run 46102354521).
