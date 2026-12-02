@@ -65,11 +65,7 @@ class GroupB17SplashTest {
             assertTrue("glow breathes after the bloom ($peak)", peak > 0.35f)
             assertEquals(1f, z.mark.moon, 0f); assertEquals(1f, z.mark.play, 0f)
         }
-        val starsMid = SplashMotion.stars.count { SplashMotion.starAlpha(it, 0.4f) > 0.3f }
-        assertTrue("stars twinkle ($starsMid)", starsMid >= 3)
-        assertTrue(SplashMotion.stars.size == 18)
-        // Stars stay off the mark in the centre.
-        assertTrue(SplashMotion.stars.none { val dx = it.x - 0.5f; val dy = it.y - 0.45f; dx * dx + dy * dy < 0.045f })
+        // r31c S: the stars are gone (minimal splash, GroupR31cSplashTest).
     }
 
     /** B17 r27: the two logo parts move differently, and both start and end at rest (no jump from the system splash). */

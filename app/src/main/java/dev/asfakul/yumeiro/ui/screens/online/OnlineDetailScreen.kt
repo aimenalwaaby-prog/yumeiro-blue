@@ -475,7 +475,7 @@ private fun EpisodeRow(e: OnlineEpisode, d: OnlineDetail, stills: Map<String, St
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DetailSkeleton(preview: OnlineItem?, onBack: () -> Unit) {
+internal fun DetailSkeleton(preview: OnlineItem?, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().testTag("online_detail_loading")) {
         DetailHero(
             name = preview?.name.orEmpty(), api = preview?.api.orEmpty(), poster = preview?.posterUrl, background = preview?.posterUrl,

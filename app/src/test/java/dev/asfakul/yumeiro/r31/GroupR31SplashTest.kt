@@ -35,31 +35,15 @@ class GroupR31SplashTest {
     @Test fun skyRisesFromTheFlatBase() {
         val start = SplashSky.at(0f, 0f)
         assertEquals("first frame: only the flat base (= the system splash)", 0f, start.dusk, 0f)
-        assertEquals(0f, start.drift, 0f)
         assertEquals(1f, SplashSky.at(0.75f, 0f).dusk, 1e-4f)
         assertEquals(1f, SplashSky.at(1f, 1f).dusk, 1e-4f)
-        var last = -1f
-        for (i in 0..20) { val d = SplashSky.at(i / 20f, 0f).drift; assertTrue("aurora drifts one way", d >= last); last = d }
-        for (i in 0..10) { val d = SplashSky.at(1f, i / 10f).drift; assertTrue("and keeps going in the leave", d >= last); last = d }
-        assertEquals("ends at 1", 1f, last, 1e-4f)
-    }
-
-    @Test fun starsFillTheScreenAndLeaveWithTheMark() {
-        assertEquals(1f, SplashSky.at(0.5f, 0f).starFade, 0f)
-        assertEquals("stars gone at the end of the leave", 0f, SplashSky.at(1f, 1f).starFade, 1e-4f)
-        for (s in SplashMotion.stars) {
-            val (x, y) = SplashSky.starAt(s, 1f)
-            assertTrue("star inside the screen: $x,$y", x in 0f..1f && y in -0.02f..1f)
-        }
-        assertTrue("stars spread over the whole width", SplashMotion.stars.any { it.x < 0.2f } && SplashMotion.stars.any { it.x > 0.8f })
         assertEquals("reduced motion: the still sky is complete", 1f, SplashSky.Still.dusk, 0f)
     }
 
     /** v2 (owner, 2 Dec 2026): "a little more darker, like the actual background Yumeiro uses". */
     @Test fun skyIsYumeirosOwnDarkBackground() {
         assertEquals("the base is Tsuki Night's background", Palettes.Dark.background.toArgb(), SplashLook.Sky.toArgb())
-        assertTrue("veils are only a hint of colour", SplashLook.AURORA_A <= 0.1f && SplashLook.ROSE_A <= 0.1f && SplashLook.KANA_A <= 0.1f)
-        assertTrue("stars dimmer than v1", SplashLook.STAR_A < 1f)
+        assertTrue("the horizon glow is only a hint of colour", SplashLook.KANA_A <= 0.1f)
     }
 
     /** v2: the story starts from the dark, so the Android 12+ system splash shows only the sky colour. */

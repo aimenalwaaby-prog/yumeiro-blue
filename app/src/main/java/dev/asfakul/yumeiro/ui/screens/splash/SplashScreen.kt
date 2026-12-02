@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
  *
  * - One clock (0..1 over [SplashTiming.ANIM_MS]) drives everything, and it is read only in draw and
  *   graphicsLayer blocks: no recomposition per frame, so the splash keeps 60 fps while Home composes below.
- * - A twilight wash rises from the bottom in the theme's accent, a few stars twinkle and drift up, the mark
+ * - A twilight wash rises from the bottom (r31c S: no stars or veils any more, see [SplashSky]), the mark
  *   rises a little while its glow breathes, and the wordmark, tagline and by-line rise in one after another.
  * - Android 7–11 (no system splash icon): the crescent is drawn in by a sweep of moonlight first.
  *   Android 12+: the system splash has just shown the whole mark at 288 dp on the page colour, so the
@@ -62,8 +62,8 @@ import kotlinx.coroutines.launch
  */
 object SplashTiming {
     /**
-     * r31 K v2: the arrival, the clip's story: story lights wake, gather into the moon, three become the play button,
-     * it presses and settles on the logo (tools/splash/render_splash.py); the sky and the words run on the same clock.
+     * The arrival. r31c S (item 10, minimal): a point of light traces the crescent and the moon fills in behind it,
+     * the play button glides in and presses once (tools/splash/render_splash.py); the sky and the words share the clock.
      */
     const val ANIM_MS = 2000
     /**
@@ -161,29 +161,6 @@ object SplashMotion {
             sky = fade,
         )
     }
-
-    /** One star: place (fractions of the screen), size (dp) and when it twinkles (clock start). */
-    data class Star(val x: Float, val y: Float, val r: Float, val start: Float)
-
-    /** A fixed, hand-free field (same every launch): a small LCG, spread away from the mark in the centre. */
-    val stars: List<Star> by lazy {
-        var seed = 0x2545F491L
-        fun next(): Float { seed = (seed * 1103515245L + 12345L) and 0x7fffffffL; return seed / 2147483647f }
-        val out = ArrayList<Star>(18)
-        while (out.size < 18) {
-            val x = next(); val y = next() * 0.9f
-            val dx = x - 0.5f; val dy = y - 0.45f
-            if (dx * dx + dy * dy < 0.045f) continue
-            out += Star(x, y, 1f + next() * 1.3f, next() * 0.55f)
-        }
-        out
-    }
-
-    /** Star alpha at clock [t]: fades in, twinkles once, settles at a soft glow. */
-    fun starAlpha(s: Star, t: Float): Float {
-        val p = phase(t, s.start, s.start + 0.45f)
-        return (0.25f * ease(p) + 0.55f * bell(p)).coerceIn(0f, 1f)
-    }
 }
 
 /**
@@ -259,7 +236,7 @@ object SplashGate {
 object SplashLook {
     /**
      * r31 K: Yumeiro's night sky, full screen on phones and TV, the same in every theme. [Sky] is the flat base (and the
-     * Android 12+ system splash colour), so the first frame continues the system splash; dusk, aurora and stars rise
+     * Android 12+ system splash colour), so the first frame continues the system splash; the dusk rises
      * over it. The clip carries only the mark on black and is lighten-blended onto the sky, so its square never shows.
      * v2 (owner, 2 Dec 2026): darker, on Tsuki Night's own background (Color.kt Dark.background 0E0E11); the veils
      * are only a hint of colour.
@@ -267,9 +244,6 @@ object SplashLook {
     val Sky = Color(0xFF0E0E11)
     val Indigo = Color(0xFF12111A)
     val Plum = Color(0xFF18131A)
-    val Aurora = Color(0xFF5B47C9)
-    val Rose = Color(0xFFC9607F)
-    val Star = Color(0xFFFFF1D6)
     val Kana = Color(0xFFF0B455)
     val Title = Color(0xFFF4F1EA)
     val Tagline = Color(0xFFB9B4AA)
@@ -277,11 +251,11 @@ object SplashLook {
     /** The clip's square and the mark inside it (the 288 dp system splash icon). */
     const val VIEW_DP = 360
     const val MARK_DP = 288
-    /** Veil strengths over the dusk (v2: much fainter than r31 K v1's 0.22 / 0.14 / 0.18) and the stars' share. */
-    const val AURORA_A = 0.10f
-    const val ROSE_A = 0.06f
+    /**
+     * r31c S (item 10, minimal): the low amber glow on the horizon is the only light on the dusk; v2's two drifting
+     * aurora veils and its 18 stars are gone, so nothing moves but the logo.
+     */
     const val KANA_A = 0.07f
-    const val STAR_A = 0.75f
     /** Halfway through the arrival a playing clip has delivered at least this many frames, or the still mark takes over. */
     const val MIN_CLIP_FRAMES_HALFWAY = 20
     const val LAG_FADE_MS = 300
@@ -565,46 +539,26 @@ private suspend fun androidx.compose.runtime.MutableFloatState.fadeTo(to: Float,
 }
 
 /**
- * r31 K: the full-screen sky at a moment of the opening (pure, unit-tested). [dusk] is the dusk gradient's strength,
- * [drift] moves the aurora (0..1 over the whole opening), [stars] is the star clock and [starFade] what the leave
- * leaves of them. At the very start only the flat base shows: the same picture as the system splash.
+ * r31 K: the full-screen sky at a moment of the opening (pure, unit-tested). [dusk] is the dusk gradient's strength.
+ * At the very start only the flat base shows: the same picture as the system splash. r31c S: a still sky (no drift, no
+ * stars), only the dusk rising once under the logo.
  */
 object SplashSky {
-    data class Frame(val dusk: Float, val drift: Float, val stars: Float, val starFade: Float)
+    data class Frame(val dusk: Float)
 
-    val Still = Frame(dusk = 1f, drift = 0.5f, stars = 1f, starFade = 1f)
+    val Still = Frame(dusk = 1f)
 
-    fun at(t: Float, leave: Float): Frame {
-        val e = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.ease(dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, 0f, 0.75f))
-        val all = (t + leave * SplashTiming.LEAVE_MS / SplashTiming.ANIM_MS.toFloat()) /
-            (1f + SplashTiming.LEAVE_MS / SplashTiming.ANIM_MS.toFloat())
-        return Frame(dusk = e, drift = all.coerceIn(0f, 1f), stars = t, starFade = 1f - dev.asfakul.yumeiro.ui.components.YuMarkGeometry.ease(leave))
-    }
-
-    /** Star position on screen: a fraction of the width and height, drifting up a little as the opening goes on. */
-    fun starAt(s: SplashMotion.Star, drift: Float): Pair<Float, Float> = s.x to (s.y - 0.02f * drift)
+    @Suppress("UNUSED_PARAMETER")
+    fun at(t: Float, leave: Float): Frame =
+        Frame(dusk = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.ease(dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, 0f, 0.75f)))
 }
 
 /** r31 K: draws [f] full screen (draw phase only: no recomposition per frame). Works for portrait and landscape. */
 internal fun DrawScope.drawSky(f: SplashSky.Frame) {
+    if (f.dusk <= 0f) return
     val w = size.width; val h = size.height; val big = maxOf(w, h)
-    if (f.dusk > 0f) {
-        drawRect(Brush.verticalGradient(0f to SplashLook.Sky, 0.55f to SplashLook.Indigo, 1f to SplashLook.Plum), alpha = f.dusk)
-        // Two slow aurora veils crossing the sky, and a low amber glow on the horizon.
-        val a1 = Offset(w * (0.18f + 0.10f * f.drift), h * 0.30f)
-        drawCircle(Brush.radialGradient(listOf(SplashLook.Aurora.copy(alpha = SplashLook.AURORA_A), Color.Transparent), a1, big * 0.62f), big * 0.62f, a1, alpha = f.dusk)
-        val a2 = Offset(w * (0.86f - 0.12f * f.drift), h * 0.64f)
-        drawCircle(Brush.radialGradient(listOf(SplashLook.Rose.copy(alpha = SplashLook.ROSE_A), Color.Transparent), a2, big * 0.5f), big * 0.5f, a2, alpha = f.dusk)
-        val hz = Offset(w * 0.5f, h * 1.02f)
-        drawCircle(Brush.radialGradient(listOf(SplashLook.Kana.copy(alpha = SplashLook.KANA_A), Color.Transparent), hz, big * 0.55f), big * 0.55f, hz, alpha = f.dusk)
-    }
-    if (f.starFade > 0f) {
-        val unit = minOf(w, h) / 360f
-        for (s in SplashMotion.stars) {
-            val a = SplashMotion.starAlpha(s, f.stars) * f.starFade * SplashLook.STAR_A
-            if (a <= 0f) continue
-            val (x, y) = SplashSky.starAt(s, f.drift)
-            drawCircle(SplashLook.Star, s.r * unit, Offset(x * w, y * h), alpha = a)
-        }
-    }
+    drawRect(Brush.verticalGradient(0f to SplashLook.Sky, 0.55f to SplashLook.Indigo, 1f to SplashLook.Plum), alpha = f.dusk)
+    // One low amber glow on the horizon (the mark's amber): the only light on the sky.
+    val hz = Offset(w * 0.5f, h * 1.02f)
+    drawCircle(Brush.radialGradient(listOf(SplashLook.Kana.copy(alpha = SplashLook.KANA_A), Color.Transparent), hz, big * 0.55f), big * 0.55f, hz, alpha = f.dusk)
 }

@@ -91,3 +91,4 @@ dev.asfakul.yumeiro.r31c.GroupR31cGenreBannerTest
 dev.asfakul.yumeiro.r31c.GroupR31cPlayerTest
 dev.asfakul.yumeiro.r31c.GroupR31cSearchTest
 dev.asfakul.yumeiro.groups.GroupR28SearchFiltersTest
+dev.asfakul.yumeiro.r31c.GroupR31cSplashTest

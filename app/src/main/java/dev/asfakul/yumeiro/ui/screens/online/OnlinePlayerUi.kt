@@ -439,22 +439,27 @@ fun OnlineResolveLayer(playerOpen: Boolean, onOpenTitle: (api: String, url: Stri
         val ctx = LocalContext.current
         // Round 13: the skeleton follows what's coming (direct video, film, series, or a title page).
         val kind = remember(item.key, item.type) { dev.asfakul.yumeiro.ui.screens.watch.WatchKind.forOpening(item.type, item.url, dev.asfakul.yumeiro.online.OpeningKinds.opensPage(ctx, item)) }
-        // Details still loading: the watch page appears right away with skeletons.
+        // r31c S (item 10): unless the title is known to play straight away, the loader is the title page's own
+        // skeleton (the same hero from the tapped card, then placeholders), not the player: almost every stream
+        // opens its details page, which then slides in under this layer showing the same picture.
+        if (kind != dev.asfakul.yumeiro.ui.screens.watch.WatchKind.DIRECT) {
+            androidx.activity.compose.BackHandler(enabled = !handoff) { OnlineSession.cancelOpening() }
+            val app = dev.asfakul.yumeiro.ui.theme.LocalAppPalette.current ?: dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+            Box(
+                Modifier.fillMaxSize().background(app.background)
+                    .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
+                    .testTag("online_opening"),
+            ) { DetailSkeleton(item, onBack = { if (!handoff) OnlineSession.cancelOpening() }) }
+            return
+        }
+        // Plays straight away (a media link, a live channel, or a source that played directly before): the watch page.
         dev.asfakul.yumeiro.ui.screens.watch.WatchScaffold(
             backdrop = item.posterUrl, backdropHeaders = item.posterHeaders,
             onBack = { OnlineSession.cancelOpening() }, tag = "online_opening",
             // OWN-1: during the hand-off the title page is already pushed; a Back must close that page (it used
             // to only hide this layer, leaving the page open: HomeNavigationDeviceTest h2, device run 45032861815).
             backEnabled = !handoff,
-            screen = {
-                when (kind) {
-                    dev.asfakul.yumeiro.ui.screens.watch.WatchKind.MOVIE -> WatchScreenStatus(tr(R.string.opening_the_film, "Opening the film…"), onCancel = { OnlineSession.cancelOpening() }, overline = tr(R.string.movie, "映画 · MOVIE"))
-                    dev.asfakul.yumeiro.ui.screens.watch.WatchKind.SERIES -> WatchScreenStatus(tr(R.string.loading_episodes, "Loading episodes…"), onCancel = { OnlineSession.cancelOpening() }, overline = tr(R.string.series, "連続 · SERIES"))
-                    dev.asfakul.yumeiro.ui.screens.watch.WatchKind.DIRECT -> WatchScreenStatus(tr(R.string.starting_the_video, "Starting the video…"), onCancel = { OnlineSession.cancelOpening() }, overline = tr(R.string.play_2, "再生 · PLAY"))
-                    dev.asfakul.yumeiro.ui.screens.watch.WatchKind.PAGE -> WatchScreenStatus(tr(R.string.opening_the_title_page, "Opening the title page…"), onCancel = { OnlineSession.cancelOpening() }, overline = tr(R.string.title_2, "作品 · TITLE"))
-                    else -> WatchScreenStatus(tr(R.string.getting_it_ready, "Getting it ready…"), onCancel = { OnlineSession.cancelOpening() }, overline = "夢色 · ${item.api}")
-                }
-            },
+            screen = { WatchScreenStatus(tr(R.string.starting_the_video, "Starting the video…"), onCancel = { OnlineSession.cancelOpening() }, overline = tr(R.string.play_2, "再生 · PLAY")) },
         ) {
             dev.asfakul.yumeiro.ui.screens.watch.WatchTitle(item.name, overline = item.api, meta = listOfNotNull(item.type, item.quality).joinToString(" · "))
             dev.asfakul.yumeiro.ui.screens.watch.WatchDetailsSkeleton(kind)
