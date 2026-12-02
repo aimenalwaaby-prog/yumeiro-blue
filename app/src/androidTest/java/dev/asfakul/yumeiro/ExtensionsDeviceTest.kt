@@ -9,6 +9,8 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import android.content.Context
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.percentOffset
@@ -174,7 +176,10 @@ class ExtensionsDeviceTest {
         waitTag("extension_$second")
         log("search + select all on shown only: pass")
 
-        // E4: the single switch.
+        // E4: the single switch. R31 §7: the shelf tabs push the list down, so on a phone the second card can sit under
+        // the floating bar; bring it to the top of the list first.
+        runCatching { rule.onNodeWithTag("extensions_list", true).performScrollToNode(hasTestTag("extension_$second")) }
+        rule.waitForIdle()
         tap("extension_toggle_$second")
         waitFor("second on by its switch") { enabled(second) }
 
