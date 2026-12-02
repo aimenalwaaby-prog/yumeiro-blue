@@ -4875,4 +4875,11 @@
     <string name="library_tools">Bibliotheekhulpmiddelen</string>
     <string name="songs_on_this_phone">Nummers, albums en mappen op deze telefoon</string>
     <string name="watch_like">Leuk</string>
+    <string name="sf_view">Weergave</string>
+    <string name="sf_view_individual">Apart</string>
+    <string name="sf_view_combined">Samen</string>
+    <string name="sf_view_order">Volgorde van bronnen</string>
+    <string name="sf_expanded">Uitgeklapt</string>
+    <string name="sf_collapsed">Ingeklapt</string>
+    <string name="bs_tags">Tags</string>
 </resources>

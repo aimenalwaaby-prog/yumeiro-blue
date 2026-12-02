@@ -4875,4 +4875,11 @@
     <string name="library_tools">লাইব্রেরি টুলস</string>
     <string name="songs_on_this_phone">এই ফোনের গান, অ্যালবাম ও ফোল্ডার</string>
     <string name="watch_like">পছন্দ</string>
+    <string name="sf_view">দেখার ধরন</string>
+    <string name="sf_view_individual">আলাদা</string>
+    <string name="sf_view_combined">একসাথে</string>
+    <string name="sf_view_order">সোর্সের ক্রম</string>
+    <string name="sf_expanded">খোলা</string>
+    <string name="sf_collapsed">বন্ধ</string>
+    <string name="bs_tags">ট্যাগ</string>
 </resources>

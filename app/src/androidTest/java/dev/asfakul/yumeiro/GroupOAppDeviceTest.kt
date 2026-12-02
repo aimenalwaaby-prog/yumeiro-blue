@@ -185,7 +185,9 @@ class GroupOAppDeviceTest {
             node.config.getOrNull(SemanticsProperties.TestTag)?.let { it.startsWith("online_search_group_") && it.removePrefix("online_search_group_") in setOf(A, B) } == true
         }, true).fetchSemanticsNodes().minByOrNull { it.boundsInRoot.top }?.config?.get(SemanticsProperties.TestTag)?.removePrefix("online_search_group_")
         val best = firstGroup()
-        FirstRun.tapVisible(rule, "online_search_sort_most")
+        // R31c item 9: the order of sources is chosen in the Filters sheet.
+        FirstRun.tapVisible(rule, "online_search_filters"); assertTrue("Filters sheet", waitTag("sf_sheet", 10_000))
+        FirstRun.tapVisible(rule, "online_search_sort_most"); FirstRun.tapVisible(rule, "sf_apply"); rule.waitForIdle()
         val most = firstGroup()
         log("GROUPO_F13 f order best=$best most=$most")
         assertTrue("F13: best match puts $B (exact title) first, got $best", best == B)

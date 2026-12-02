@@ -22,7 +22,8 @@ import org.json.JSONObject
  */
 data class SearchFilters(
     val sort: Sort = Sort.BEST,
-    val kind: Kind = Kind.ALL,
+    /** R31c item 9: several kinds at once (Anime + Movies); empty = every kind. [Kind.ALL] is never stored here. */
+    val kinds: Set<Kind> = emptySet(),
     val yearFrom: Int? = null,
     val yearTo: Int? = null,
     val statuses: Set<Status> = emptySet(),
@@ -43,17 +44,19 @@ data class SearchFilters(
 ) {
     enum class Sort { BEST, POPULAR, TOP_RATED, NEWEST, OLDEST, TRENDING, A_Z, Z_A }
     enum class Kind { ALL, ANIME, MOVIE, SERIES }
+    /** True when this kind is asked for (no kind chosen = every kind). */
+    fun wants(k: Kind): Boolean = kinds.isEmpty() || k in kinds
     enum class Status { AIRING, FINISHED, UPCOMING, CANCELLED, HIATUS }
     enum class Format { TV, MOVIE, OVA, ONA, SPECIAL, SHORT, MUSIC, DOCUMENTARY }
     enum class Season { WINTER, SPRING, SUMMER, FALL }
 
     /** Everything at its default except the sort: no result is hidden. */
-    val narrows: Boolean get() = kind != Kind.ALL || yearFrom != null || yearTo != null || statuses.isNotEmpty() ||
+    val narrows: Boolean get() = kinds.isNotEmpty() || yearFrom != null || yearTo != null || statuses.isNotEmpty() ||
         minScore != null || formats.isNotEmpty() || genres.isNotEmpty() || services.isNotEmpty() || extensions.isNotEmpty() ||
         season != null || episodesMin != null || episodesMax != null
     val active: Boolean get() = narrows || sort != Sort.BEST
     /** The badge on the Filters button. */
-    val count: Int get() = (if (sort != Sort.BEST) 1 else 0) + (if (kind != Kind.ALL) 1 else 0) +
+    val count: Int get() = (if (sort != Sort.BEST) 1 else 0) + kinds.size +
         (if (yearFrom != null || yearTo != null) 1 else 0) + statuses.size + (if (minScore != null) 1 else 0) + formats.size +
         genres.size + services.size + extensions.size + (if (season != null) 1 else 0) + (if (episodesMin != null || episodesMax != null) 1 else 0)
 
@@ -64,7 +67,7 @@ data class SearchFilters(
         val eLo = episodesMin?.takeIf { it in 1..5000 }; val eHi = episodesMax?.takeIf { it in 1..5000 }
         val (c, d) = if (eLo != null && eHi != null && eLo > eHi) eHi to eLo else eLo to eHi
         return copy(
-            yearFrom = a, yearTo = b, minScore = minScore?.takeIf { it in 1..9 },
+            kinds = kinds - Kind.ALL, yearFrom = a, yearTo = b, minScore = minScore?.takeIf { it in 1..9 },
             genres = genres.mapNotNull { g -> GENRES.firstOrNull { it.equals(g.trim(), true) } }.toSet(),
             episodesMin = c, episodesMax = d,
         )
@@ -102,9 +105,9 @@ data class SearchFilters(
         var unsure = false
         fun check(known: Boolean, ok: Boolean): Boolean { if (!known) { unsure = true; return true }; return ok }
         val fmt = formatOf(i.type)
-        if (kind != Kind.ALL) {
+        if (kinds.isNotEmpty()) {
             val k = kindOf(i.type)
-            if (!check(k != null, k == kind)) return Verdict.NO
+            if (!check(k != null, k in kinds)) return Verdict.NO
         }
         if (formats.isNotEmpty() && !check(fmt != null, fmt in formats)) return Verdict.NO
         val year = i.year ?: m?.year ?: yearInName(i.name)
@@ -144,7 +147,7 @@ data class SearchFilters(
     fun encode(): String = JSONObject().apply {
         put("v", 1)
         if (sort != Sort.BEST) put("sort", sort.name)
-        if (kind != Kind.ALL) put("kind", kind.name)
+        if (kinds.isNotEmpty()) put("kinds", JSONArray(kinds.map { it.name }.sorted()))
         yearFrom?.let { put("yf", it) }; yearTo?.let { put("yt", it) }
         if (statuses.isNotEmpty()) put("st", JSONArray(statuses.map { it.name }.sorted()))
         minScore?.let { put("ms", it) }
@@ -193,7 +196,7 @@ data class SearchFilters(
             fun <E : Enum<E>> set(k: String, all: Array<E>): Set<E> = strs(k).mapNotNull { n -> all.firstOrNull { it.name == n } }.toSet()
             fun int(k: String) = if (o.has(k)) o.optInt(k).takeIf { o.opt(k) is Number } else null
             SearchFilters(
-                sort = one("sort", Sort.values()) ?: Sort.BEST, kind = one("kind", Kind.values()) ?: Kind.ALL,
+                sort = one("sort", Sort.values()) ?: Sort.BEST, kinds = set("kinds", Kind.values()) + listOfNotNull(one("kind", Kind.values())),
                 yearFrom = int("yf"), yearTo = int("yt"), statuses = set("st", Status.values()), minScore = int("ms"),
                 formats = set("fm", Format.values()), genres = strs("g").toSet(),
                 services = o.optJSONArray("sv")?.let { a -> (0 until a.length()).mapNotNull { a.optInt(it).takeIf { v -> v > 0 } } }.orEmpty().toSet(),

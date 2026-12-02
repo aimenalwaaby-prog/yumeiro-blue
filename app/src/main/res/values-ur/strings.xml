@@ -4875,4 +4875,11 @@
     <string name="library_tools">لائبریری ٹولز</string>
     <string name="songs_on_this_phone">اس فون کے گانے، البم اور فولڈر</string>
     <string name="watch_like">پسند</string>
+    <string name="sf_view">منظر</string>
+    <string name="sf_view_individual">الگ الگ</string>
+    <string name="sf_view_combined">یکجا</string>
+    <string name="sf_view_order">ذرائع کی ترتیب</string>
+    <string name="sf_expanded">کھلا ہوا</string>
+    <string name="sf_collapsed">بند</string>
+    <string name="bs_tags">ٹیگز</string>
 </resources>

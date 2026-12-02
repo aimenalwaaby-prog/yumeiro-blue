@@ -4875,4 +4875,11 @@
     <string name="library_tools">Strumenti della libreria</string>
     <string name="songs_on_this_phone">Brani, album e cartelle su questo telefono</string>
     <string name="watch_like">Mi piace</string>
+    <string name="sf_view">Vista</string>
+    <string name="sf_view_individual">Separata</string>
+    <string name="sf_view_combined">Combinata</string>
+    <string name="sf_view_order">Ordine delle fonti</string>
+    <string name="sf_expanded">Espanso</string>
+    <string name="sf_collapsed">Compresso</string>
+    <string name="bs_tags">Tag</string>
 </resources>

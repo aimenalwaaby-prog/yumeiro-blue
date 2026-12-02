@@ -4875,4 +4875,11 @@
     <string name="library_tools">Alat pustaka</string>
     <string name="songs_on_this_phone">Lagu, album dan folder pada telefon ini</string>
     <string name="watch_like">Suka</string>
+    <string name="sf_view">Paparan</string>
+    <string name="sf_view_individual">Berasingan</string>
+    <string name="sf_view_combined">Gabungan</string>
+    <string name="sf_view_order">Susunan sumber</string>
+    <string name="sf_expanded">Dibuka</string>
+    <string name="sf_collapsed">Ditutup</string>
+    <string name="bs_tags">Tag</string>
 </resources>

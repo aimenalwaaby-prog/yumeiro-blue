@@ -78,9 +78,18 @@ class GroupR28SearchFiltersDeviceTest {
         return if (kotlin.math.abs(ra.top - rb.top) < 8f) ra.left < rb.left else ra.top < rb.top
     }
     private fun tap(tag: String) {
+        // R31c item 9: filter sections fold; open the chip's section first, as a user would.
+        sectionOf(tag)?.let { sec -> if (!has(tag) && has("sf_group_$sec")) {
+            runCatching { rule.onAllNodesWithTag("sf_group_$sec", true).onFirst().performScrollTo() }
+            rule.waitForIdle(); FirstRun.tapVisible(rule, "sf_group_$sec"); rule.waitForIdle()
+        } }
         runCatching { rule.onAllNodesWithTag(tag, true).onFirst().performScrollTo() }
         rule.waitForIdle(); FirstRun.tapVisible(rule, tag); rule.waitForIdle()
     }
+
+    private fun sectionOf(tag: String): String? = mapOf("sf_sort_" to "sort", "sf_status_" to "status", "sf_kind_" to "kind",
+        "sf_format_" to "format", "sf_season_" to "season", "sf_score_" to "score", "sf_genre_" to "genres", "sf_eps_" to "eps",
+        "sf_year_" to "year", "sf_service_" to "services", "sf_ext_" to "ext").entries.firstOrNull { tag.startsWith(it.key) }?.value
 
     private data class Film(val name: String, val year: Int?, val score: Double?)
     private class Local(override var name: String, private val films: List<Film>) : MainAPI() {
@@ -154,7 +163,8 @@ class GroupR28SearchFiltersDeviceTest {
         assertTrue("the filter sheet opens", waitTag("sf_sheet", 10_000))
         val sections = listOf("sf_sort_popular", "sf_sort_top", "sf_sort_newest", "sf_sort_trending", "sf_sort_az", "sf_status_airing",
             "sf_status_finished", "sf_status_upcoming", "sf_status_cancelled", "sf_kind_anime", "sf_format_ova", "sf_season_fall", "sf_score_7",
-            "sf_genre_action", "sf_eps_13_26").filter { t -> !(has(t) || runCatching { rule.onAllNodesWithTag(t, true).onFirst().performScrollTo(); has(t) }.getOrDefault(false)) }
+            "sf_genre_action", "sf_eps_13_26").filter { t -> sectionOf(t)?.let { sec -> if (!has(t)) { runCatching { rule.onAllNodesWithTag("sf_group_$sec", true).onFirst().performScrollTo() }; FirstRun.tapVisible(rule, "sf_group_$sec"); rule.waitForIdle() } }
+                !(has(t) || runCatching { rule.onAllNodesWithTag(t, true).onFirst().performScrollTo(); has(t) }.getOrDefault(false)) }
         log("GR28_FILTERS missing=$sections")
         assertTrue("every filter group is in the sheet, missing: $sections", sections.isEmpty())
         tap("sf_year_2020_0"); tap("sf_score_7")
@@ -208,7 +218,9 @@ class GroupR28SearchFiltersDeviceTest {
         log("GR28_FILTERS saved=$saved")
         assertTrue("the filters are saved: $saved", "\"A_Z\"" in saved && "\"yf\":2020" in saved && "\"ms\":7" in saved)
 
-        // No words: browse the catalogues by filters.
+        // No words: browse the catalogues by filters. R31c item 9: the box stepped aside after the results; the icon brings it back.
+        if (!has("online_search_input")) tap("online_search_open")
+        assertTrue("the search icon brings the box back", waitTag("online_search_input", 10_000))
         rule.onAllNodesWithTag("online_search_input", true).onFirst().performTextReplacement("")
         rule.waitForIdle()
         val browse = waitTag("sf_browse", 20_000) && runCatching { rule.waitUntil(10_000) { n("sf_browse_hit") >= 2 }; true }.getOrDefault(false)

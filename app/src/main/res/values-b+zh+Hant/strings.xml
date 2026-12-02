@@ -4875,4 +4875,11 @@
     <string name="library_tools">媒體庫工具</string>
     <string name="songs_on_this_phone">本機的歌曲、專輯和資料夾</string>
     <string name="watch_like">按讚</string>
+    <string name="sf_view">檢視</string>
+    <string name="sf_view_individual">分開</string>
+    <string name="sf_view_combined">合併</string>
+    <string name="sf_view_order">來源順序</string>
+    <string name="sf_expanded">已展開</string>
+    <string name="sf_collapsed">已收合</string>
+    <string name="bs_tags">標籤</string>
 </resources>

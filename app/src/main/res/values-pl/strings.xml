@@ -4875,4 +4875,11 @@
     <string name="library_tools">Narzędzia biblioteki</string>
     <string name="songs_on_this_phone">Utwory, albumy i foldery na tym telefonie</string>
     <string name="watch_like">Lubię to</string>
+    <string name="sf_view">Widok</string>
+    <string name="sf_view_individual">Osobno</string>
+    <string name="sf_view_combined">Razem</string>
+    <string name="sf_view_order">Kolejność źródeł</string>
+    <string name="sf_expanded">Rozwinięte</string>
+    <string name="sf_collapsed">Zwinięte</string>
+    <string name="bs_tags">Tagi</string>
 </resources>

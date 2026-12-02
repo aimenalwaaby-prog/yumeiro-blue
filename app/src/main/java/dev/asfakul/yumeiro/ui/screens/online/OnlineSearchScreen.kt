@@ -142,6 +142,13 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
     val bookmarks by dev.asfakul.yumeiro.online.OnlineBookmarks.items.collectAsState()
     val watched by dev.asfakul.yumeiro.online.OnlineHistory.entries.collectAsState()
     LaunchedEffect(Unit) { if (submitted.isEmpty()) runCatching { focus.requestFocus() } }
+    // R31c item 9: once a search has answers the box steps aside (the results get the room); the search icon next to
+    // Filters brings it back, focused. It stays while typing, while nothing has answered yet and when nothing is asked.
+    var fieldOpen by rememberSaveable { mutableStateOf(false) }
+    val answered = results.values.any { it is ProviderResult.Done }
+    val showField = fieldOpen || typing || submitted.isBlank() || !answered
+    var focusAsk by remember { mutableStateOf(0) }
+    LaunchedEffect(focusAsk) { if (focusAsk > 0) runCatching { focus.requestFocus() } }
 
     // F3 (Group T): a pasted link, magnet or info-hash is played, not searched as words (and not kept in history).
     val link = remember(text) { dev.asfakul.yumeiro.stream.SearchLink.parse(text) }
@@ -228,7 +235,7 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
     if (blackSource) {
         BlackSourceScreen(
             onBack = { blackSource = false }, onOpenTitle = onOpenTitle,
-            onSearchWords = { w -> blackSource = false; text = w; submitted = w; typing = false },
+            onSearchWords = { w -> blackSource = false; text = w; submitted = w; typing = false; fieldOpen = false },
             providers = { latestProviders.value },
         )
         return
@@ -236,17 +243,27 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
 
     Column(Modifier.fillMaxSize().imePadding().testTag("online_search_screen")) {
         SubPageHeader(
-            title = tr(R.string.search_online, "Search online"), onBack = onBack, subtitle = if (providers.isEmpty()) null else "${providers.size} source${if (providers.size == 1) "" else "s"}",
+            title = tr(R.string.search_online, "Search online"), onBack = onBack,
+            subtitle = if (providers.isEmpty()) null else listOfNotNull(submitted.takeIf { !showField && it.isNotBlank() }?.let { "“$it”" },
+                "${providers.size} source${if (providers.size == 1) "" else "s"}").joinToString(" · "),
             actions = {
-                TextButton(onClick = { filtersOpen = true }, modifier = Modifier.testTag("online_search_filters")) {
-                    Text(if (sf.count > 0) stringResource(R.string.sf_filters_n, sf.count) else stringResource(R.string.filters),
-                        color = SpotifyGreen, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                }
+                // R31c item 9: the search box sits behind the search icon, next to Filters (the shared header icons).
+                val closable = showField && answered && submitted.isNotBlank()
+                dev.asfakul.yumeiro.ui.components.SearchIconButton(closable, {
+                    if (closable) { fieldOpen = false; typing = false; keyboard?.hide() } else { fieldOpen = true; focusAsk++ }
+                }, "online_search_open")
+                dev.asfakul.yumeiro.ui.components.FilterIconButton(sf.count, { filtersOpen = true }, "online_search_filters")
                 TextButton(onClick = { blackSource = true }, modifier = Modifier.testTag("online_search_blacksource")) {
                     Text(stringResource(R.string.bs_open), color = SpotifyGreen, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
             },
         )
+        androidx.compose.animation.AnimatedVisibility(
+            showField,
+            enter = if (dev.asfakul.yumeiro.ui.components.reducedMotion()) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+            exit = if (dev.asfakul.yumeiro.ui.components.reducedMotion()) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
+            label = "search_field",
+        ) { Column {
         OutlinedTextField(
             value = text, onValueChange = { text = it.take(120); typing = true },
             placeholder = { Text(stringResource(R.string.title_series_or_anime), color = TextTertiary, fontSize = 13.sp) },
@@ -254,7 +271,7 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
             trailingIcon = { if (text.isNotEmpty()) IconButton(onClick = { text = ""; submitted = "" }) { Icon(Icons.Default.Close, stringResource(R.string.clear), tint = TextSecondary) } },
             singleLine = true, shape = yuRound(24),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { val l = link; if (l != null) playLink(l) else { submitted = text.trim(); typing = false; keyboard?.hide() } }),
+            keyboardActions = KeyboardActions(onSearch = { val l = link; if (l != null) playLink(l) else { submitted = text.trim(); typing = false; fieldOpen = false; keyboard?.hide() } }),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = SpotifyGreen, unfocusedBorderColor = DarkOutline,
                 focusedContainerColor = GlassFill, unfocusedContainerColor = GlassFill,
@@ -263,15 +280,16 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).focusRequester(focus).testTag("online_search_input"),
         )
         Spacer(Modifier.height(8.dp))
+        } }
         if (link != null) {
             SearchLinkCard(busy = linkBusy, error = linkError, onPlay = { playLink(link) })
             return@Column
         }
-        if (filtersOpen) SearchFiltersSheet(sf, providers.map { it.name }.sorted(), onDismiss = { filtersOpen = false },
+        if (filtersOpen) SearchFiltersSheet(sf, providers.map { it.name }.sorted(), view = true, onDismiss = { filtersOpen = false },
             onApply = { SearchFilterStore.set(context, it); filtersOpen = false })
         ActiveFiltersBar(sf, onOpen = { filtersOpen = true }, onClear = { SearchFilterStore.set(context, SearchFilters(showUnknown = sf.showUnknown)) })
         val catalogue = rememberCatalogue(submitted, sf)
-        val searchWords: (String) -> Unit = { w -> text = w; submitted = w; typing = false }
+        val searchWords: (String) -> Unit = { w -> text = w; submitted = w; typing = false; fieldOpen = false }
 
         val searching = results.values.count { it is ProviderResult.Searching }
         // SEARCH-CAP-1 (A0): how each source is searched (its own search, a title lookup, or its catalog here).
@@ -321,7 +339,7 @@ fun OnlineSearchScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, on
         if (typing && text.isNotBlank()) {
             dev.asfakul.yumeiro.ui.components.SuggestionList(
                 query = text, suggestions = suggestions,
-                onPick = { sg -> text = sg.text; submitted = sg.text; typing = false; keyboard?.hide() },
+                onPick = { sg -> text = sg.text; submitted = sg.text; typing = false; fieldOpen = false; keyboard?.hide() },
                 onFill = { sg -> text = sg.text },
                 tag = "online_search_suggestions",
             )
@@ -475,8 +493,7 @@ private fun SearchResultsBody(
         shown.isEmpty() -> StateMessage(Icons.Default.SearchOff, tr(R.string.no_results_for, "No results for “%1\$s”", submitted), tr(R.string.try_another_spelling_or_a_shorter, "Try another spelling or a shorter title."), testTag = "online_search_empty")
         filter == null && names.size > 1 -> {
             // R28 item 4: Individual (one row per extension) or Combined (one card per title, every extension that
-            // has it inside). The bar stays put; the body cross-fades so switching never jumps or reloads.
-            SearchViewBar()
+            // has it inside); chosen in the Filters sheet (R31c item 9). The body cross-fades so switching never jumps.
             androidx.compose.animation.Crossfade(SearchView.grouped, animationSpec = androidx.compose.animation.core.tween(180), label = "search_view") { grouped ->
                 if (grouped) GroupedResults(results, all, onFilter, onRetry, onOpenTitle)
                 else CombinedResults(all, searching, onOpenTitle)
@@ -576,18 +593,6 @@ internal object SearchView {
     fun save(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("search_grouped", grouped).putString("search_sort", sort.name).apply()
     /** Tests only. */
     internal fun resetForTest() { loaded = false; grouped = true; sort = dev.asfakul.yumeiro.online.SearchGroups.Sort.BEST }
-}
-
-@Composable
-private fun SearchViewBar() {
-    val c = androidx.compose.ui.platform.LocalContext.current
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("online_search_view")) {
-        item { OnlineChip("Individual", SearchView.grouped, { SearchView.grouped = true; SearchView.save(c) }, Modifier.testTag("online_search_mode_grouped")) }
-        item { OnlineChip("Combined", !SearchView.grouped, { SearchView.grouped = false; SearchView.save(c) }, Modifier.testTag("online_search_mode_mixed")) }
-        if (SearchView.grouped) items(dev.asfakul.yumeiro.online.SearchGroups.Sort.entries, key = { it.name }) { s ->
-            OnlineChip(s.label, SearchView.sort == s, { SearchView.sort = s; SearchView.save(c) }, Modifier.testTag("online_search_sort_${s.name.lowercase()}"))
-        }
-    }
 }
 
 /** F13: one row per extension (name, count, See all), the ones with nothing folded into summary lines. */

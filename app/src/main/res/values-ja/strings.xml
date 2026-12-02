@@ -4875,4 +4875,11 @@
     <string name="library_tools">ライブラリのツール</string>
     <string name="songs_on_this_phone">この端末の曲・アルバム・フォルダ</string>
     <string name="watch_like">いいね</string>
+    <string name="sf_view">表示</string>
+    <string name="sf_view_individual">個別</string>
+    <string name="sf_view_combined">まとめて</string>
+    <string name="sf_view_order">ソースの並び順</string>
+    <string name="sf_expanded">展開中</string>
+    <string name="sf_collapsed">折りたたみ中</string>
+    <string name="bs_tags">タグ</string>
 </resources>

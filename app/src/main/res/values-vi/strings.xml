@@ -4875,4 +4875,11 @@
     <string name="library_tools">Công cụ thư viện</string>
     <string name="songs_on_this_phone">Bài hát, album và thư mục trên điện thoại này</string>
     <string name="watch_like">Thích</string>
+    <string name="sf_view">Chế độ xem</string>
+    <string name="sf_view_individual">Riêng lẻ</string>
+    <string name="sf_view_combined">Gộp chung</string>
+    <string name="sf_view_order">Thứ tự nguồn</string>
+    <string name="sf_expanded">Đã mở rộng</string>
+    <string name="sf_collapsed">Đã thu gọn</string>
+    <string name="bs_tags">Thẻ</string>
 </resources>

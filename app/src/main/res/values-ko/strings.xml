@@ -4875,4 +4875,11 @@
     <string name="library_tools">보관함 도구</string>
     <string name="songs_on_this_phone">이 휴대전화의 노래, 앨범, 폴더</string>
     <string name="watch_like">좋아요</string>
+    <string name="sf_view">보기</string>
+    <string name="sf_view_individual">개별</string>
+    <string name="sf_view_combined">통합</string>
+    <string name="sf_view_order">소스 순서</string>
+    <string name="sf_expanded">펼쳐짐</string>
+    <string name="sf_collapsed">접힘</string>
+    <string name="bs_tags">태그</string>
 </resources>

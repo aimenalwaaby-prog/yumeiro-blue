@@ -4875,4 +4875,11 @@
     <string name="library_tools">ابزارهای کتابخانه</string>
     <string name="songs_on_this_phone">آهنگ‌ها، آلبوم‌ها و پوشه‌های این گوشی</string>
     <string name="watch_like">پسندیدن</string>
+    <string name="sf_view">نمایش</string>
+    <string name="sf_view_individual">جداگانه</string>
+    <string name="sf_view_combined">یکجا</string>
+    <string name="sf_view_order">ترتیب منابع</string>
+    <string name="sf_expanded">باز</string>
+    <string name="sf_collapsed">بسته</string>
+    <string name="bs_tags">برچسب‌ها</string>
 </resources>

@@ -4875,4 +4875,11 @@
     <string name="library_tools">أدوات المكتبة</string>
     <string name="songs_on_this_phone">الأغاني والألبومات والمجلدات على هذا الهاتف</string>
     <string name="watch_like">إعجاب</string>
+    <string name="sf_view">العرض</string>
+    <string name="sf_view_individual">منفصل</string>
+    <string name="sf_view_combined">مدمج</string>
+    <string name="sf_view_order">ترتيب المصادر</string>
+    <string name="sf_expanded">مفتوح</string>
+    <string name="sf_collapsed">مطوي</string>
+    <string name="bs_tags">الوسوم</string>
 </resources>

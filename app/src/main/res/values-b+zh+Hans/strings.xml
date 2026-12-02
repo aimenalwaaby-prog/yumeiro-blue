@@ -4875,4 +4875,11 @@
     <string name="library_tools">媒体库工具</string>
     <string name="songs_on_this_phone">本机的歌曲、专辑和文件夹</string>
     <string name="watch_like">点赞</string>
+    <string name="sf_view">视图</string>
+    <string name="sf_view_individual">分开</string>
+    <string name="sf_view_combined">合并</string>
+    <string name="sf_view_order">来源顺序</string>
+    <string name="sf_expanded">已展开</string>
+    <string name="sf_collapsed">已收起</string>
+    <string name="bs_tags">标签</string>
 </resources>

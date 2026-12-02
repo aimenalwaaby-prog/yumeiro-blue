@@ -103,7 +103,12 @@ class GroupR28SearchViewDeviceTest {
         runCatching { rule.waitUntil(60_000) { has("online_search_group_$A") || has("online_search_group_$B") } }
         fun row(x: String) = waitTag("online_search_group_$x", 5_000) || run { FirstRun.scrollTo(rule, "online_search_group_$x"); waitTag("online_search_group_$x", 20_000) }
         val individual = row(A) && row(B)
-        val chips = has("online_search_mode_grouped") && has("online_search_mode_mixed")
+        // R31c item 9: the view chips left the results page for the Filters sheet.
+        val offPage = !has("online_search_mode_grouped") && !has("online_search_mode_mixed")
+        assertTrue("no Individual / Combined row on the results page", offPage)
+        FirstRun.tapVisible(rule, "online_search_filters"); rule.waitForIdle()
+        assertTrue("the Filters sheet opens", waitTag("sf_sheet", 10_000))
+        val chips = waitTag("online_search_mode_grouped", 5_000) && has("online_search_mode_mixed")
         val chipText = texts("online_search_mode_grouped") + texts("online_search_mode_mixed")
         FirstRun.shot("gr28search_individual")
         log("GR28_SEARCH individual=$individual chips=$chips text=$chipText")
@@ -111,6 +116,7 @@ class GroupR28SearchViewDeviceTest {
 
         // Combined: one card per title, Solo Leveling found on three extensions.
         FirstRun.tapVisible(rule, "online_search_mode_mixed"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "sf_apply"); rule.waitForIdle()
         val combined = waitTag("online_search_combined", 10_000)
         runCatching { rule.waitUntil(20_000) { n("online_search_combined_card") >= 3 } }
         val cards = n("online_search_combined_card")

@@ -89,3 +89,5 @@ dev.asfakul.yumeiro.r31c.GroupR31cSpaceTest
 dev.asfakul.yumeiro.r31.GroupR31LibraryTest
 dev.asfakul.yumeiro.r31c.GroupR31cGenreBannerTest
 dev.asfakul.yumeiro.r31c.GroupR31cPlayerTest
+dev.asfakul.yumeiro.r31c.GroupR31cSearchTest
+dev.asfakul.yumeiro.groups.GroupR28SearchFiltersTest
