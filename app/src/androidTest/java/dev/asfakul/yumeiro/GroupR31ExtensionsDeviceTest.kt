@@ -39,7 +39,7 @@ class GroupR31ExtensionsDeviceTest {
     private fun log(s: String) = Log.i("YuR31Ext", s)
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
     private fun selected(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes()
-        .firstOrNull()?.config?.getOrNull(SemanticsProperties.Selected) == true
+        .firstOrNull()?.config?.getOrElse(SemanticsProperties.Selected) { false } == true
     private fun settle(ms: Long = 900) { rule.waitForIdle(); SystemClock.sleep(ms); rule.waitForIdle() }
     private fun wait(what: String, ms: Long = 20_000, ok: () -> Boolean) {
         val done = runCatching { rule.waitUntil(ms) { runCatching(ok).getOrDefault(false) }; true }.getOrDefault(false)
