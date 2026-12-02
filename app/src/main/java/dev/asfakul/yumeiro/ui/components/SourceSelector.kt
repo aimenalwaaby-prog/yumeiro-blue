@@ -138,6 +138,7 @@ fun SourceMenu(
  * r31 corrections item 3: a tab's source picker as the one Yumeiro sheet ([YuSheet]), opened from a top-bar
  * icon (Music: Online / Offline / Mix). Same rows as [SourceMenu]; picking one closes the sheet.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun SourceSheet(
     heading: String,

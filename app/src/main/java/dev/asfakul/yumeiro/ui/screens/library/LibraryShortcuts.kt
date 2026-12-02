@@ -135,6 +135,7 @@ object LibraryTools {
  * r31 corrections item 4: the Library tools (Videos, Reading, Equalizer, ...) open from the Tools icon as the one
  * sheet instead of sitting on the page. A tap closes the sheet, then opens the tool.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun LibraryToolsSheet(shortcuts: List<LibraryShortcut>, onDismiss: () -> Unit) {
     dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
