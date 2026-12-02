@@ -18,6 +18,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import dev.asfakul.yumeiro.ui.icons.HugeIcons
 import dev.asfakul.yumeiro.ui.screens.online.DetailDropdown
 import dev.asfakul.yumeiro.ui.screens.online.PillTab
