@@ -85,3 +85,5 @@ dev.asfakul.yumeiro.ui.theme.GlassRemovedTest
 dev.asfakul.yumeiro.r31c.GroupR31cGlassTest
 dev.asfakul.yumeiro.r31c.GroupR31cMusicLibraryTest
 dev.asfakul.yumeiro.ui.screens.library.LibraryShortcutsTest
+dev.asfakul.yumeiro.r31c.GroupR31cSpaceTest
+dev.asfakul.yumeiro.r31.GroupR31LibraryTest

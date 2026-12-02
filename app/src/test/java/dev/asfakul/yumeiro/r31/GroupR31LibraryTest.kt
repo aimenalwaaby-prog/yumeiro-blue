@@ -73,8 +73,8 @@ class GroupR31LibraryTest {
     @Test fun e_liveTools_useHugeIcons() {
         assertSame(HugeIcons.Link01, LiveLogo.toolIcon("live_tool_link"))
         assertSame(HugeIcons.Football, LiveLogo.toolIcon("live_tool_sports"))
-        assertSame(HugeIcons.Telegram, LiveLogo.toolIcon("stream_telegram"))
+        assertNull("group O: brands use their real mark from ToolLooks, not an outline", LiveLogo.toolIcon("stream_telegram"))
         assertSame(HugeIcons.Store01, LiveLogo.toolIcon("market_entry"))
-        assertNull("no match in the set keeps the tile's icon", LiveLogo.toolIcon("live_tool_sync"))
+        assertSame("group O: Update all joins the same icon family", HugeIcons.Refresh, LiveLogo.toolIcon("live_tool_sync"))
     }
 }

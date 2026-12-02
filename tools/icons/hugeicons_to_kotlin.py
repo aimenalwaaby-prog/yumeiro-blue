@@ -22,6 +22,8 @@ ICONS = [
     # r31 corrections: tools sheets, filters, Like, Telegram/Reddit bars, online/offline, dropdowns
     "Tools", "FilterHorizontal", "ThumbsUp", "Home01", "Message01", "Megaphone01", "Delete02", "Wifi01",
     "WifiOff01", "Logout01", "Cancel01", "ArrowDown01", "Tick02",
+    # r31 corrections group O: Live TV "Update all" in the same family
+    "Refresh",
 ]
 
 def to_path(tag, a):

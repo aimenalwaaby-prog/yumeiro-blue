@@ -649,21 +649,21 @@ fun StreamScreen(
 
     // Round 8: the hub (channels first, tools as shortcuts) and the link player on its own page.
     val tools = listOf(
-        LiveTool("live_tool_playlists", "Playlists", tr(R.string.lists, "%1\$s lists", playlists.size), Icons.AutoMirrored.Filled.PlaylistPlay, liveHue("playlists")) { pane = "playlists" },
-        LiveTool("live_tool_link", tr(R.string.play_link, "Play link"), tr(R.string.url_magnet, "URL · magnet"), Icons.Default.ContentPaste, liveHue("link")) { advanced = false; pane = "link" },
-        LiveTool("live_tool_file", tr(R.string.m3u_file, "M3U file"), tr(R.string.from_storage, "From storage"), Icons.Default.FolderOpen, liveHue("file")) {
+        LiveTool("live_tool_playlists", "Playlists", tr(R.string.lists, "%1\$s lists", playlists.size), Icons.AutoMirrored.Filled.PlaylistPlay) { pane = "playlists" },
+        LiveTool("live_tool_link", tr(R.string.play_link, "Play link"), tr(R.string.url_magnet, "URL · magnet"), Icons.Default.ContentPaste) { advanced = false; pane = "link" },
+        LiveTool("live_tool_file", tr(R.string.m3u_file, "M3U file"), tr(R.string.from_storage, "From storage"), Icons.Default.FolderOpen) {
             runCatching { filePicker.launch(arrayOf("audio/x-mpegurl", "application/x-mpegurl", "audio/mpegurl", "application/vnd.apple.mpegurl", "text/plain", "*/*")) }
                 .onFailure { toast(tr(R.string.no_app_available_to_pick_files, "No app available to pick files")) }
         },
-        LiveTool("market_entry", tr(R.string.market, "Market"), "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, liveHue("market"), onOpenMarket),
-        LiveTool("stream_websites", tr(R.string.websites, "Websites"), tr(R.string.saved_sites, "Saved sites"), Icons.Default.Language, liveHue("websites"), onOpenWebsites),
-        LiveTool("stream_telegram", tr(R.string.telegram, "Telegram"), tr(R.string.public_channels, "Public channels"), Icons.AutoMirrored.Filled.Send, liveHue("telegram"), onOpenTelegram),
-        LiveTool("stream_reddit", tr(R.string.reddit, "Reddit"), tr(R.string.reddit_tool, "Subreddit feeds"), ImageVector.vectorResource(R.drawable.ic_brand_reddit), liveHue("reddit"), onOpenReddit),
-        LiveTool("live_tool_sports", stringResource(R.string.sports_title), stringResource(R.string.sports_tool_status), Icons.Default.SportsSoccer, liveHue("sports"), onOpenSports),
-        LiveTool("live_tool_add_url", tr(R.string.add_url, "Add URL"), tr(R.string.remote_list, "Remote list"), Icons.Default.AddLink, liveHue("addurl")) { addingRemote = true },
-        LiveTool("live_tool_new", tr(R.string.new_list, "New list"), tr(R.string.your_own, "Your own"), Icons.AutoMirrored.Filled.PlaylistAdd, liveHue("newlist")) { creatingLocal = true },
-        LiveTool("live_tool_sync", tr(R.string.update_all_2, "Update all"), if (syncing) tr(R.string.updating, "Updating…") else tr(R.string.every_playlist, "Every playlist"), Icons.Default.Sync, liveHue("sync")) { sync() },
-        LiveTool("live_tool_recent", tr(R.string.recent_links, "Recent links"), if (history.isEmpty()) tr(R.string.headers_drm_2, "Headers · DRM") else "${history.size} streams", Icons.Default.History, liveHue("recent")) { pane = "link" },
+        LiveTool("market_entry", tr(R.string.market, "Market"), "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, onOpenMarket),
+        LiveTool("stream_websites", tr(R.string.websites, "Websites"), tr(R.string.saved_sites, "Saved sites"), Icons.Default.Language, onOpenWebsites),
+        LiveTool("stream_telegram", tr(R.string.telegram, "Telegram"), tr(R.string.public_channels, "Public channels"), Icons.AutoMirrored.Filled.Send, onOpenTelegram),
+        LiveTool("stream_reddit", tr(R.string.reddit, "Reddit"), tr(R.string.reddit_tool, "Subreddit feeds"), ImageVector.vectorResource(R.drawable.ic_brand_reddit), onOpenReddit),
+        LiveTool("live_tool_sports", stringResource(R.string.sports_title), stringResource(R.string.sports_tool_status), Icons.Default.SportsSoccer, onOpenSports),
+        LiveTool("live_tool_add_url", tr(R.string.add_url, "Add URL"), tr(R.string.remote_list, "Remote list"), Icons.Default.AddLink) { addingRemote = true },
+        LiveTool("live_tool_new", tr(R.string.new_list, "New list"), tr(R.string.your_own, "Your own"), Icons.AutoMirrored.Filled.PlaylistAdd) { creatingLocal = true },
+        LiveTool("live_tool_sync", tr(R.string.update_all_2, "Update all"), if (syncing) tr(R.string.updating, "Updating…") else tr(R.string.every_playlist, "Every playlist"), Icons.Default.Sync) { sync() },
+        LiveTool("live_tool_recent", tr(R.string.recent_links, "Recent links"), if (history.isEmpty()) tr(R.string.headers_drm_2, "Headers · DRM") else "${history.size} streams", Icons.Default.History) { pane = "link" },
     ).map { t -> LiveLogo.toolIcon(t.tag)?.let { t.copy(icon = it) } ?: t } // r31 §8 (F3): HugeIcons where the set has one
     dev.asfakul.yumeiro.ui.components.TabSwap(pane, { when (it) { "hub" -> 0; "playlists" -> 1; else -> 2 } }, modifier.fillMaxSize(), label = "live_pane") { pn ->
     if (pn == "playlists") {

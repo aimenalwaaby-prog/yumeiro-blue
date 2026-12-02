@@ -87,7 +87,9 @@ internal object LiveTvMemory {
 
 /** One shortcut tile in the Live TV "Tools" grid. */
 @Immutable
-internal data class LiveTool(val tag: String, val title: String, val status: String, val icon: ImageVector, val hue: Color, val onClick: () -> Unit)
+internal data class LiveTool(val tag: String, val title: String, val status: String, val icon: ImageVector, val onClick: () -> Unit) {
+    val look: dev.asfakul.yumeiro.ui.components.ToolLook get() = dev.asfakul.yumeiro.ui.components.ToolLooks.ofLive(tag)
+}
 
 /** Stable per-playlist colour for its avatar. */
 internal fun liveHue(name: String): Color {
@@ -117,11 +119,10 @@ internal object LiveLogo {
         "live_tool_file" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Folder01
         "market_entry" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Store01
         "stream_websites" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02
-        "stream_telegram" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Telegram
-        "stream_reddit" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Reddit
         "live_tool_sports" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Football
         "live_tool_add_url" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Download01
         "live_tool_new" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Add01
+        "live_tool_sync" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Refresh
         "live_tool_recent" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Clock01
         else -> null
     }
@@ -228,20 +229,8 @@ internal fun LiveToolsGrid(tools: List<LiveTool>, columns: Int = 4) {
         tools.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 row.forEach { t ->
-                    val source = remember(t.tag) { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                    Column(
-                        Modifier.weight(1f).clip(yuRound(16))
-                            .clickable(interactionSource = source, indication = androidx.compose.material3.ripple(), role = Role.Button, onClickLabel = t.title, onClick = t.onClick)
-                            .semantics(mergeDescendants = true) { contentDescription = "${t.title}, ${t.status}" }
-                            .padding(vertical = 4.dp).testTag(t.tag),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        // R28 item 30: same seal as Home › Spaces.
-                        dev.asfakul.yumeiro.ui.components.SpaceSeal(t.icon, t.hue, source, size = 54.dp)
-                        Spacer(Modifier.height(7.dp))
-                        Text(t.title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                        Text(t.status, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                    }
+                    // Group O (item 5): the same tile and looks as Yumeiro Space.
+                    dev.asfakul.yumeiro.ui.components.ToolTile(t.title, t.icon, t.look, t.tag, Modifier.weight(1f), status = t.status, onClick = t.onClick)
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }

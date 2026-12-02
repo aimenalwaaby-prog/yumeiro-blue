@@ -57,7 +57,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.ui.components.SpaceSeal
+import dev.asfakul.yumeiro.ui.components.TOOL_SEAL
+import dev.asfakul.yumeiro.ui.components.ToolLooks
+import dev.asfakul.yumeiro.ui.components.ToolTile
 import dev.asfakul.yumeiro.ui.components.YuSheet
+import dev.asfakul.yumeiro.ui.components.glyph
 import dev.asfakul.yumeiro.ui.components.yuPressScale
 import dev.asfakul.yumeiro.ui.icons.HugeIcons
 import dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut
@@ -102,13 +107,14 @@ fun SpaceSheet(onDismiss: () -> Unit, onOpen: (Shortcut) -> Unit) {
                     maxItemsInEachRow = SPACE_COLUMNS,
                 ) {
                     tools.orEmpty().forEach { s ->
-                        SpaceTile(s.label, s.item.selectedIcon, "space_tile_${s.id}", tileW) {
+                        // Group O (item 5): the decorated seal of the stable Space, the same tile as Live TV › Tools.
+                        ToolTile(s.label, s.item.selectedIcon, ToolLooks.of(s.id), "space_tile_${s.id}", Modifier.width(tileW)) {
                             // Open at once and slide the sheet away over it (no wait for the hide animation).
                             onOpen(s)
                             scope.launch { state.hide() }.invokeOnCompletion { onDismiss() }
                         }
                     }
-                    SpaceTile(tr(R.string.add_tool, "Add tool"), HugeIcons.Add01Duo, "space_add_tool", tileW, dashed = true) { editing = true }
+                    AddToolTile(tileW) { editing = true }
                 }
             }
         }
@@ -116,28 +122,30 @@ fun SpaceSheet(onDismiss: () -> Unit, onOpen: (Shortcut) -> Unit) {
     if (editing) SpaceEditSheet { editing = false }
 }
 
+/** "+ Add tool": the same size and type as a tool, drawn as an empty dashed seal so it never reads as a tool. */
 @Composable
-private fun SpaceTile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tag: String, width: androidx.compose.ui.unit.Dp, dashed: Boolean = false, onClick: () -> Unit) {
+private fun AddToolTile(width: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     val p = LocalMtPalette.current
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
+    val label = tr(R.string.add_tool, "Add tool")
     Column(
-        Modifier.width(width).yuPressScale(source).clip(yuRound(14))
+        Modifier.width(width).yuPressScale(source).clip(yuRound(16))
             .clickable(interactionSource = source, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
-            .padding(vertical = 6.dp).testTag(tag),
+            .padding(vertical = 4.dp).testTag("space_add_tool"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(52.dp).background(if (dashed) p.surfaceContainer else p.accent.copy(alpha = if (p.isDark) 0.16f else 0.12f), yuRound(16))
-                .border(if (focused) 2.dp else 1.dp, if (focused) p.accent else p.outlineVariant.copy(alpha = if (dashed) 0.9f else 0.35f), yuRound(16)),
+            Modifier.size(TOOL_SEAL).background(p.surfaceContainer, yuRound(18))
+                .border(if (focused) 2.dp else 1.dp, if (focused) p.accent else p.outlineVariant.copy(alpha = 0.9f), yuRound(18)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, tint = if (dashed) p.textSecondary else p.accent, modifier = Modifier.size(26.dp))
+            Icon(HugeIcons.Add01, null, tint = p.textSecondary, modifier = Modifier.size(TOOL_SEAL * 0.45f))
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(7.dp))
         Text(
-            label, color = if (focused) p.textPrimary else p.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium,
-            maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, lineHeight = 13.sp,
+            label, color = p.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp,
+            maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
         )
     }
 }
@@ -199,8 +207,9 @@ private fun Header(text: String) {
 private fun ToolRow(s: Shortcut, tag: String, actions: @Composable () -> Unit) {
     val p = LocalMtPalette.current
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 24.dp, end = 8.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
-        Icon(s.item.selectedIcon, null, tint = p.accent, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(16.dp))
+        val look = ToolLooks.of(s.id)
+        SpaceSeal(look.glyph(s.item.selectedIcon), androidx.compose.ui.graphics.Color(look.hue), remember { MutableInteractionSource() }, size = 36.dp)
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(s.label, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(s.detail, color = p.textTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

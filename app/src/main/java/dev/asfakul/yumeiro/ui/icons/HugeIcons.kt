@@ -163,4 +163,7 @@ object HugeIcons {
     private val Tick02Spec = listOf(P("M5 14L8.5 17.5L19 6.5", true, false, false, 1.5f))
     val Tick02: ImageVector by lazy { build("hi_tick02", Tick02Spec, duo = false) }
     val Tick02Duo: ImageVector by lazy { build("hi_tick02_duo", Tick02Spec, duo = true) }
+    private val RefreshSpec = listOf(P("M20.0092 2V5.13219C20.0092 5.42605 19.6418 5.55908 19.4537 5.33333C17.6226 3.2875 14.9617 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12", true, false, false, 1.5f))
+    val Refresh: ImageVector by lazy { build("hi_refresh", RefreshSpec, duo = false) }
+    val RefreshDuo: ImageVector by lazy { build("hi_refresh_duo", RefreshSpec, duo = true) }
 }
