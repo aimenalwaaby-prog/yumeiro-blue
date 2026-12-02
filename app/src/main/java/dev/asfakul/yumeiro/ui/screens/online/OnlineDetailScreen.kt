@@ -268,9 +268,11 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val shownEpisodes = episodes.take(EpisodeWindow.shown(epLimit, episodes.size))
     val showAudio = versions.size > 1 || versions.firstOrNull()?.isNotEmpty() == true && versions.size == 1 && d.kind == OnlineKind.ANIME
 
-    // r31c Q (item 8): "More like this" reuses this page (single-top) for the new title; the list is the title's own,
-    // so the new title opens at its top instead of where the last one was scrolled to.
-    val listState = androidx.compose.runtime.saveable.rememberSaveable(d.api, d.url, saver = androidx.compose.foundation.lazy.LazyListState.Saver) {
+    // r31c Q (item 8): "More like this" opens the new title single-top, so its back-stack entry keeps the old one's id
+    // and the page's saved state comes back under the same position key: the inputs alone still restored the last
+    // title's scroll. The list's saved state is keyed by the title, so a new title opens at its top and Back to an
+    // earlier title still finds that title's own place.
+    val listState = androidx.compose.runtime.saveable.rememberSaveable(d.api, d.url, saver = androidx.compose.foundation.lazy.LazyListState.Saver, key = "online_detail_list|${d.api}|${d.url}") {
         androidx.compose.foundation.lazy.LazyListState()
     }
     LazyColumn(Modifier.fillMaxSize().testTag("online_detail_list"), state = listState, contentPadding = PaddingValues(bottom = 48.dp)) {
