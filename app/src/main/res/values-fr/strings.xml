@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">Dépôts SkyStream, Zangetsu et Hikari</string>
     <string name="prov_home_server">Serveur domestique</string>
     <string name="prov_novel_about">Plugins de romans</string>
+    <string name="lib_shelf_count">%1$s enregistrés</string>
+    <string name="reading_novels_sub">Lisez depuis les sources LNReader, Legado et Mangayomi</string>
+    <string name="reading_progress">%1$s enregistrés · %2$s en cours</string>
+    <string name="browse_novels">Parcourir les romans</string>
 </resources>

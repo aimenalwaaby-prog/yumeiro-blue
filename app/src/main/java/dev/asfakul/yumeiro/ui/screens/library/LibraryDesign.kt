@@ -227,6 +227,7 @@ internal fun LazyListScope.musicOverview(
     listenedMs: Long = 0L,
     allPlaylists: List<Playlist> = playlists,
     statsEntry: (@Composable () -> Unit)? = null,
+    shelves: (LazyListScope.() -> Unit)? = null,
 ) {
     // Round 2: only what the user did. Liked = songs they hearted; playlists = ones they made
     // (the internal liked list is shown as the hero, not counted twice); play time = measured.
@@ -235,6 +236,8 @@ internal fun LazyListScope.musicOverview(
     if (shortcuts.isNotEmpty()) item(key = "shortcuts") { LibraryShortcutGrid(shortcuts, Modifier.padding(top = 4.dp)) }
     // F-17: profile statistics entry.
     if (statsEntry != null) item(key = "stats_entry") { statsEntry() }
+    // r31 §8 (F1): the cover shelves (My List, Reading) stand right under the shortcuts.
+    shelves?.invoke(this)
     item(key = "hero") {
         LibraryHero(
             overline = tr(R.string.your_music, "Your music"), title = tr(R.string.liked_songs, "Liked songs"),
@@ -345,7 +348,7 @@ fun ReadingLibraryContent(onBrowse: () -> Unit, onOpenTitle: (MangaItem) -> Unit
     val saved = remember(entries) { entries.filter { it.saved }.sortedBy { it.title.lowercase() } }
     LazyColumn(modifier.fillMaxSize().testTag("reading_library"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_library"), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item("hero") {
-            LibraryHero(overline = tr(R.string.your_shelf, "Your shelf"), title = tr(R.string.manga_comics, "Manga & comics"), subtitle = if (entries.isEmpty()) tr(R.string.read_from_mihon_aniyomi_and_javascript, "Read from Mihon, Aniyomi and JavaScript sources") else "${saved.size} saved · ${reading.size} in progress",
+            LibraryHero(overline = tr(R.string.your_shelf, "Your shelf"), title = tr(R.string.manga_comics, "Manga & comics"), subtitle = if (entries.isEmpty()) tr(R.string.read_from_mihon_aniyomi_and_javascript, "Read from Mihon, Aniyomi and JavaScript sources") else tr(R.string.reading_progress, "%1\$s saved · %2\$s in progress", saved.size, reading.size),
                 glyph = "本", testTag = "lib_reading_hero", onClick = onBrowse,
                 trailing = { RoundAction(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.browse_manga, "Browse manga"), filled = true, testTag = "lib_browse_manga", onClick = onBrowse) })
         }

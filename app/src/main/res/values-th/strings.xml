@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">คลัง SkyStream, Zangetsu และ Hikari</string>
     <string name="prov_home_server">เซิร์ฟเวอร์ที่บ้าน</string>
     <string name="prov_novel_about">ปลั๊กอินนิยาย</string>
+    <string name="lib_shelf_count">บันทึกไว้ %1$s เรื่อง</string>
+    <string name="reading_novels_sub">อ่านจากแหล่ง LNReader, Legado และ Mangayomi</string>
+    <string name="reading_progress">บันทึกไว้ %1$s เรื่อง · กำลังอ่าน %2$s เรื่อง</string>
+    <string name="browse_novels">เลือกดูนิยาย</string>
 </resources>

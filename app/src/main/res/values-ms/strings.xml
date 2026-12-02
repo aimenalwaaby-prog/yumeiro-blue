@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">Repositori SkyStream, Zangetsu dan Hikari</string>
     <string name="prov_home_server">Pelayan rumah</string>
     <string name="prov_novel_about">Pemalam novel</string>
+    <string name="lib_shelf_count">%1$s disimpan</string>
+    <string name="reading_novels_sub">Baca daripada sumber LNReader, Legado dan Mangayomi</string>
+    <string name="reading_progress">%1$s disimpan · %2$s sedang dibaca</string>
+    <string name="browse_novels">Layari novel</string>
 </resources>

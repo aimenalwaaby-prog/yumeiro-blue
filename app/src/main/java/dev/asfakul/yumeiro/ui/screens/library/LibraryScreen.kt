@@ -125,6 +125,9 @@ fun LibraryScreen(
     onOpenDownloads: () -> Unit = {},
     onOpenTogether: () -> Unit = {},
     onOpenStats: (() -> Unit)? = null,
+    onOpenOnlineTitle: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit = {},
+    onOpenManga: (dev.asfakul.yumeiro.sources.manga.MangaItem) -> Unit = {},
+    onOpenNovel: (dev.asfakul.yumeiro.sources.novel.NovelItem) -> Unit = {},
 ) {
     var selectedPlaylistId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // kept across rotation
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -138,6 +141,22 @@ fun LibraryScreen(
     val trackMap = remember(allTracks) { allTracks.associateBy { it.id } }
     val selectedPlaylist = playlists.firstOrNull { it.id == selectedPlaylistId }
     val listenedMs by dev.asfakul.yumeiro.player.ListeningTime.total.collectAsState()
+    // r31 §8 (F1): the shelves read the saved shows and books (loaded off the main thread).
+    val shelfContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { dev.asfakul.yumeiro.online.OnlineBookmarks.ensureLoaded(shelfContext) }
+            runCatching { dev.asfakul.yumeiro.sources.manga.MangaLibrary.load(shelfContext) }
+            runCatching { dev.asfakul.yumeiro.sources.novel.NovelLibrary.ensureLoaded(shelfContext) }
+        }
+    }
+    val shelfBookmarks by dev.asfakul.yumeiro.online.OnlineBookmarks.items.collectAsState()
+    val shelfManga by dev.asfakul.yumeiro.sources.manga.MangaLibrary.entries.collectAsState()
+    val shelfNovels by dev.asfakul.yumeiro.sources.novel.NovelLibrary.entries.collectAsState()
+    val shelfMyList = remember(shelfBookmarks) { LibraryShelves.myList(shelfBookmarks) }
+    val shelfSaved = remember(shelfBookmarks) { shelfBookmarks.count { it.listed || it.favorite } }
+    val shelfBooks = remember(shelfManga, shelfNovels) { LibraryShelves.reading(shelfManga, shelfNovels.values) }
+    val shelfBooksCount = remember(shelfManga, shelfNovels) { LibraryShelves.readingCount(shelfManga, shelfNovels.values) }
 
     // Dialog: Create Playlist
     if (showCreateDialog) {
@@ -528,6 +547,17 @@ fun LibraryScreen(
                 ),
                 listenedMs = listenedMs,
                 statsEntry = onOpenStats?.let { open -> { dev.asfakul.yumeiro.ui.screens.stats.StatsEntryCard(open) } },
+                shelves = {
+                    libraryShelves(
+                        shelfMyList, shelfBooks, shelfBooksCount, shelfSaved,
+                        onOpenTitle = { onOpenOnlineTitle(it.toItem()) },
+                        onOpenBook = { b ->
+                            if (b.kind == LibraryShelves.Kind.MANGA) onOpenManga(dev.asfakul.yumeiro.sources.manga.MangaItem(b.owner, b.url, b.title, b.cover))
+                            else onOpenNovel(dev.asfakul.yumeiro.sources.novel.NovelItem(b.owner, b.title, b.url, b.cover))
+                        },
+                        onSeeMyList = onOpenVideos, onSeeReading = onOpenReading,
+                    )
+                },
             )
         }
     }

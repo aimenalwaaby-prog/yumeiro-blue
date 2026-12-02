@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">SkyStream، Zangetsu اور Hikari ریپوزیٹریز</string>
     <string name="prov_home_server">ہوم سرور</string>
     <string name="prov_novel_about">ناول پلگ اِنز</string>
+    <string name="lib_shelf_count">%1$s محفوظ</string>
+    <string name="reading_novels_sub">LNReader، Legado اور Mangayomi ذرائع سے پڑھیں</string>
+    <string name="reading_progress">%1$s محفوظ · %2$s زیرِ مطالعہ</string>
+    <string name="browse_novels">ناول دیکھیں</string>
 </resources>

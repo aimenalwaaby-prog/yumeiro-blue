@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">مستودعات SkyStream وZangetsu وHikari</string>
     <string name="prov_home_server">خادم منزلي</string>
     <string name="prov_novel_about">إضافات الروايات</string>
+    <string name="lib_shelf_count">%1$s محفوظ</string>
+    <string name="reading_novels_sub">اقرأ من مصادر LNReader وLegado وMangayomi</string>
+    <string name="reading_progress">%1$s محفوظ · %2$s قيد القراءة</string>
+    <string name="browse_novels">تصفّح الروايات</string>
 </resources>

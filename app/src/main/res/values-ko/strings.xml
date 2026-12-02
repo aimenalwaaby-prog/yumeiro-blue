@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">SkyStream, Zangetsu, Hikari 저장소</string>
     <string name="prov_home_server">홈 서버</string>
     <string name="prov_novel_about">소설 플러그인</string>
+    <string name="lib_shelf_count">%1$s개 저장됨</string>
+    <string name="reading_novels_sub">LNReader, Legado, Mangayomi 소스에서 읽기</string>
+    <string name="reading_progress">%1$s개 저장됨 · %2$s개 읽는 중</string>
+    <string name="browse_novels">소설 둘러보기</string>
 </resources>

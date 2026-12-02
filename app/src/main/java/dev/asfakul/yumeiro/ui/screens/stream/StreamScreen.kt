@@ -26,7 +26,6 @@ import dev.asfakul.yumeiro.stream.PinnedPlaylists
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import dev.asfakul.yumeiro.ui.screens.online.filterByTitle
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Apps
 import dev.asfakul.yumeiro.stream.StreamPlaylist
 import dev.asfakul.yumeiro.stream.guessTitle
@@ -65,11 +64,8 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Stream
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.SportsSoccer
@@ -667,7 +663,7 @@ fun StreamScreen(
         LiveTool("live_tool_new", tr(R.string.new_list, "New list"), tr(R.string.your_own, "Your own"), Icons.AutoMirrored.Filled.PlaylistAdd, liveHue("newlist")) { creatingLocal = true },
         LiveTool("live_tool_sync", tr(R.string.update_all_2, "Update all"), if (syncing) tr(R.string.updating, "Updating…") else tr(R.string.every_playlist, "Every playlist"), Icons.Default.Sync, liveHue("sync")) { sync() },
         LiveTool("live_tool_recent", tr(R.string.recent_links, "Recent links"), if (history.isEmpty()) tr(R.string.headers_drm_2, "Headers · DRM") else "${history.size} streams", Icons.Default.History, liveHue("recent")) { pane = "link" },
-    )
+    ).map { t -> LiveLogo.toolIcon(t.tag)?.let { t.copy(icon = it) } ?: t } // r31 §8 (F3): HugeIcons where the set has one
     dev.asfakul.yumeiro.ui.components.TabSwap(pane, { when (it) { "hub" -> 0; "playlists" -> 1; else -> 2 } }, modifier.fillMaxSize(), label = "live_pane") { pn ->
     if (pn == "playlists") {
         // NBUG-15 (c): playlist management, opened from Tools → Playlists.
@@ -797,16 +793,16 @@ fun StreamScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (activePlaylists.isNotEmpty()) {
                             LiveIconButton(
-                                Icons.Default.Search, if (liveSearching) tr(R.string.close_channel_search, "Close channel search") else tr(R.string.search_channels, "Search channels"), "live_search_button",
+                                dev.asfakul.yumeiro.ui.icons.HugeIcons.Search01, if (liveSearching) tr(R.string.close_channel_search, "Close channel search") else tr(R.string.search_channels, "Search channels"), "live_search_button",
                                 onClick = { if (liveSearching) { liveSearching = false; liveQuery = "" } else liveSearching = true }, active = liveSearching,
                             )
                             if (liveCountries.size > 1) LiveIconButton(
-                                Icons.Default.Public, countryPicked?.let { "Showing ${it.label}. Change country" } ?: tr(R.string.pick_a_country, "Pick a country"), "live_country_button",
+                                dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02, countryPicked?.let { "Showing ${it.label}. Change country" } ?: tr(R.string.pick_a_country, "Pick a country"), "live_country_button",
                                 onClick = { countryOpen = true }, active = countryPicked != null,
                                 label = countryPicked?.let { c -> listOfNotNull(dev.asfakul.yumeiro.stream.LiveFind.flag(c.code), c.label).joinToString(" ") },
                             )
                             LiveIconButton(
-                                Icons.Default.FilterList, if (selName != null) tr(R.string.showing_change_filter, "Showing %1\$s. Change filter", selName) else tr(R.string.show_videos_from, "Show videos from"), "live_filter_button",
+                                dev.asfakul.yumeiro.ui.icons.HugeIcons.SlidersHorizontal, if (selName != null) tr(R.string.showing_change_filter, "Showing %1\$s. Change filter", selName) else tr(R.string.show_videos_from, "Show videos from"), "live_filter_button",
                                 onClick = { filterOpen = true }, active = selName != null, label = selName,
                             )
                         }
@@ -991,7 +987,7 @@ internal fun StreamRow(
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(yuRound(12)).background(GlassFill), contentAlignment = Alignment.Center) {
                 if (item.logoUrl != null) AsyncImage(model = item.logoUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(36.dp))
-                else Icon(Icons.Default.LiveTv, null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
+                else Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.Tv01, null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

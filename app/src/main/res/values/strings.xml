@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">SkyStream, Zangetsu and Hikari repositories</string>
     <string name="prov_home_server">Home server</string>
     <string name="prov_novel_about">Novel plugins</string>
+    <string name="lib_shelf_count">%1$s saved</string>
+    <string name="reading_novels_sub">Read from LNReader, Legado and Mangayomi sources</string>
+    <string name="reading_progress">%1$s saved · %2$s in progress</string>
+    <string name="browse_novels">Browse novels</string>
 </resources>

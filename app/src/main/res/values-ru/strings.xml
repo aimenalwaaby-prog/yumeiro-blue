@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">Репозитории SkyStream, Zangetsu и Hikari</string>
     <string name="prov_home_server">Домашний сервер</string>
     <string name="prov_novel_about">Плагины ранобэ</string>
+    <string name="lib_shelf_count">Сохранено: %1$s</string>
+    <string name="reading_novels_sub">Читайте из источников LNReader, Legado и Mangayomi</string>
+    <string name="reading_progress">Сохранено: %1$s · читаете: %2$s</string>
+    <string name="browse_novels">Обзор ранобэ</string>
 </resources>

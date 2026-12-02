@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">Kho SkyStream, Zangetsu và Hikari</string>
     <string name="prov_home_server">Máy chủ tại nhà</string>
     <string name="prov_novel_about">Plugin tiểu thuyết</string>
+    <string name="lib_shelf_count">Đã lưu %1$s</string>
+    <string name="reading_novels_sub">Đọc từ nguồn LNReader, Legado và Mangayomi</string>
+    <string name="reading_progress">Đã lưu %1$s · đang đọc %2$s</string>
+    <string name="browse_novels">Duyệt tiểu thuyết</string>
 </resources>

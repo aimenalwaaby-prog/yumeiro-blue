@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">SkyStream、Zangetsu 和 Hikari 仓库</string>
     <string name="prov_home_server">家庭服务器</string>
     <string name="prov_novel_about">小说插件</string>
+    <string name="lib_shelf_count">已保存 %1$s 部</string>
+    <string name="reading_novels_sub">从 LNReader、Legado 和 Mangayomi 来源阅读</string>
+    <string name="reading_progress">已保存 %1$s 部 · 在读 %2$s 部</string>
+    <string name="browse_novels">浏览小说</string>
 </resources>

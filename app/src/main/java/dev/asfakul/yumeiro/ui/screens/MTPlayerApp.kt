@@ -1078,6 +1078,9 @@ fun MTPlayerApp(
                                 onOpenDownloads = { navigateSub(Screen.Downloads.route) },
                                 onOpenTogether = { navigateSub(Screen.WatchTogether.route) },
                                 onOpenStats = if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_STATS)) ({ navigateSub(Screen.Stats.route) }) else null,
+                                onOpenOnlineTitle = openOnline,
+                                onOpenManga = { navigateSub(Screen.MangaTitle.route(it.providerId, it.url, it.title, it.cover)) },
+                                onOpenNovel = { navigateSub(Screen.NovelTitle.route(it.pluginId, it.path, it.name, it.cover)) },
                             )
                             }
                         }
@@ -1480,11 +1483,16 @@ fun MTPlayerApp(
                         OpaquePage {
                             Column(Modifier.fillMaxSize()) {
                                 dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar(tr(R.string.reading, "Reading"), onBack = popSub)
-                                dev.asfakul.yumeiro.ui.screens.library.ReadingLibraryContent(
-                                    onBrowse = { navigateSub(Screen.Manga.route) },
-                                    onOpenTitle = { navigateSub(Screen.MangaTitle.route(it.providerId, it.url, it.title, it.cover)) },
-                                    onOpenSources = { navigateSub(Screen.SourcesHub.route(1)) },
-                                    onResume = { e -> navigateSub(Screen.MangaReader.route(e.providerId, e.url, e.title, e.lastChapterUrl.orEmpty(), e.lastChapterName.orEmpty())) },
+                                // r31 §8 (F2): Reading = Manga + Novels tabs.
+                                dev.asfakul.yumeiro.ui.screens.library.ReadingPage(
+                                    onBrowseManga = { navigateSub(Screen.Manga.route) },
+                                    onOpenManga = { navigateSub(Screen.MangaTitle.route(it.providerId, it.url, it.title, it.cover)) },
+                                    onOpenMangaSources = { navigateSub(Screen.SourcesHub.route(1)) },
+                                    onResumeManga = { e -> navigateSub(Screen.MangaReader.route(e.providerId, e.url, e.title, e.lastChapterUrl.orEmpty(), e.lastChapterName.orEmpty())) },
+                                    onBrowseNovels = { navigateSub(Screen.Novels.route) },
+                                    onOpenNovel = { navigateSub(Screen.NovelTitle.route(it.pluginId, it.path, it.name, it.cover)) },
+                                    onOpenNovelSources = { navigateSub(Screen.NovelSources.route) },
+                                    onResumeNovel = { e -> navigateSub(Screen.NovelReader.route(e.pluginId, e.path, e.name, e.chapterPath.orEmpty())) },
                                 )
                             }
                         }

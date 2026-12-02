@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">SkyStream, Zangetsu ve Hikari depoları</string>
     <string name="prov_home_server">Ev sunucusu</string>
     <string name="prov_novel_about">Roman eklentileri</string>
+    <string name="lib_shelf_count">%1$s kayıtlı</string>
+    <string name="reading_novels_sub">LNReader, Legado ve Mangayomi kaynaklarından okuyun</string>
+    <string name="reading_progress">%1$s kayıtlı · %2$s okunuyor</string>
+    <string name="browse_novels">Romanlara göz at</string>
 </resources>

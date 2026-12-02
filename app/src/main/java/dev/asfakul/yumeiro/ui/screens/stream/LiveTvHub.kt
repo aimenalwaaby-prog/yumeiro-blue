@@ -34,7 +34,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -93,23 +95,64 @@ internal fun liveHue(name: String): Color {
     return Color(hues[(name.hashCode() and 0x7fffffff) % hues.size])
 }
 
-/** One channel: logo on a glass tile (logos are fitted, never cropped), a live dot and the name. */
+/**
+ * r31 §8 (group F3): Live TV logos and icons. The monogram is only a stand-in: it shows while there is no logo or
+ * the logo has not loaded (it never shows through a transparent logo). Pure, so it is unit-tested.
+ */
+internal object LiveLogo {
+    /** Two letters for a channel without a logo: the first letters of its first two words, else its first two. */
+    fun monogram(title: String): String {
+        val words = title.trim().split(' ', '-', '_', '.', '|').filter { w -> w.any { it.isLetterOrDigit() } }
+        val m = if (words.size >= 2) "" + words[0].first { it.isLetterOrDigit() } + words[1].first { it.isLetterOrDigit() }
+        else title.filter { it.isLetterOrDigit() }.take(2)
+        return m.uppercase().ifEmpty { "TV" }
+    }
+
+    fun showMonogram(logoUrl: String?, loaded: Boolean): Boolean = logoUrl.isNullOrBlank() || !loaded
+
+    /** HugeIcons for the Tools tiles; null keeps the tile's own icon (the set has no match). */
+    fun toolIcon(tag: String): ImageVector? = when (tag) {
+        "live_tool_playlists" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Tv01
+        "live_tool_link" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Link01
+        "live_tool_file" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Folder01
+        "market_entry" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Store01
+        "stream_websites" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02
+        "stream_telegram" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Telegram
+        "stream_reddit" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Reddit
+        "live_tool_sports" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Football
+        "live_tool_add_url" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Download01
+        "live_tool_new" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Add01
+        "live_tool_recent" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Clock01
+        else -> null
+    }
+}
+
+/** One channel: logo fitted (never cropped) on a soft plate in the channel's own hue, a live dot and the name. */
 @Composable
 internal fun LiveChannelTile(ch: StreamRequest, onClick: () -> Unit, modifier: Modifier = Modifier, tag: String = "live_channel") {
+    val hue = remember(ch.displayTitle) { liveHue(ch.displayTitle) }
+    var loaded by remember(ch.logoUrl) { androidx.compose.runtime.mutableStateOf(false) }
     Column(
         modifier.clip(yuRound(16)).clickable(onClickLabel = tr(R.string.play_3, "Play %1\$s", ch.displayTitle), onClick = onClick)
             .padding(bottom = 6.dp).testTag(tag).feedCard("live", ch.url),
     ) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(16f / 11f).clip(yuRound(16)).background(GlassFill)
-                .border(1.dp, Color.White.copy(alpha = 0.06f), yuRound(16)),
+            Modifier.fillMaxWidth().aspectRatio(16f / 11f).clip(yuRound(16))
+                .background(Brush.linearGradient(listOf(hue.copy(alpha = 0.30f), hue.copy(alpha = 0.08f))))
+                .background(GlassFill)
+                .border(1.dp, hue.copy(alpha = 0.22f), yuRound(16))
+                .testTag("live_plate"),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                ch.displayTitle.trim().take(2).uppercase(), color = TextTertiary, fontWeight = FontWeight.Black, fontSize = 18.sp, maxLines = 1,
+            // A soft light behind the logo, so dark logos stay readable on the dark theme.
+            Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent))))
+            if (LiveLogo.showMonogram(ch.logoUrl, loaded)) Text(
+                LiveLogo.monogram(ch.displayTitle), color = hue.copy(alpha = 0.9f), fontWeight = FontWeight.Black, fontSize = 20.sp, maxLines = 1,
+                modifier = Modifier.testTag("live_monogram"),
             )
             if (!ch.logoUrl.isNullOrBlank()) AsyncImage(
                 model = ch.logoUrl, contentDescription = null, contentScale = ContentScale.Fit,
+                onSuccess = { loaded = true }, onError = { loaded = false },
                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
             )
             Row(

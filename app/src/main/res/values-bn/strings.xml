@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">SkyStream, Zangetsu ও Hikari রিপোজিটরি</string>
     <string name="prov_home_server">হোম সার্ভার</string>
     <string name="prov_novel_about">উপন্যাস প্লাগইন</string>
+    <string name="lib_shelf_count">%1$sটি সংরক্ষিত</string>
+    <string name="reading_novels_sub">LNReader, Legado ও Mangayomi সোর্স থেকে পড়ুন</string>
+    <string name="reading_progress">%1$sটি সংরক্ষিত · %2$sটি পড়া চলছে</string>
+    <string name="browse_novels">উপন্যাস ব্রাউজ করুন</string>
 </resources>

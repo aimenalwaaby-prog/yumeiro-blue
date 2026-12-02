@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">مخزن‌های SkyStream، Zangetsu و Hikari</string>
     <string name="prov_home_server">سرور خانگی</string>
     <string name="prov_novel_about">افزونه‌های رمان</string>
+    <string name="lib_shelf_count">%1$s ذخیره‌شده</string>
+    <string name="reading_novels_sub">از منابع LNReader، Legado و Mangayomi بخوانید</string>
+    <string name="reading_progress">%1$s ذخیره‌شده · %2$s در حال خواندن</string>
+    <string name="browse_novels">مرور رمان‌ها</string>
 </resources>

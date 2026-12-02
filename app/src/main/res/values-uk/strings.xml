@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">Репозиторії SkyStream, Zangetsu і Hikari</string>
     <string name="prov_home_server">Домашній сервер</string>
     <string name="prov_novel_about">Плагіни романів</string>
+    <string name="lib_shelf_count">Збережено: %1$s</string>
+    <string name="reading_novels_sub">Читайте з джерел LNReader, Legado і Mangayomi</string>
+    <string name="reading_progress">Збережено: %1$s · читаєте: %2$s</string>
+    <string name="browse_novels">Огляд романів</string>
 </resources>

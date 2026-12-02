@@ -4829,4 +4829,8 @@
     <string name="prov_legacy_about">Repositórios do SkyStream, Zangetsu e Hikari</string>
     <string name="prov_home_server">Servidor doméstico</string>
     <string name="prov_novel_about">Plugins de romances</string>
+    <string name="lib_shelf_count">%1$s salvos</string>
+    <string name="reading_novels_sub">Leia de fontes do LNReader, Legado e Mangayomi</string>
+    <string name="reading_progress">%1$s salvos · %2$s em andamento</string>
+    <string name="browse_novels">Explorar romances</string>
 </resources>
