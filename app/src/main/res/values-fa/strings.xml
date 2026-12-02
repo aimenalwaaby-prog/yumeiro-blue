@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">از منابع LNReader، Legado و Mangayomi بخوانید</string>
     <string name="reading_progress">%1$s ذخیره‌شده · %2$s در حال خواندن</string>
     <string name="browse_novels">مرور رمان‌ها</string>
+    <string name="ds_tab_audio_season">صدا و فصل</string>
+    <string name="ds_relations">آثار مرتبط</string>
+    <string name="rel_sequel">دنباله</string>
+    <string name="rel_prequel">پیش‌درآمد</string>
+    <string name="rel_side_story">داستان فرعی</string>
+    <string name="rel_spin_off">اسپین‌آف</string>
+    <string name="rel_adaptation">اقتباس</string>
+    <string name="rel_source">منبع</string>
+    <string name="rel_alternative">نسخهٔ جایگزین</string>
+    <string name="rel_summary">خلاصه</string>
+    <string name="rel_parent">داستان اصلی</string>
+    <string name="rel_other">مرتبط</string>
 </resources>

@@ -54,25 +54,32 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * META-1 (owner list 13): the About rows (release date, IMDb votes, country, language, director, writers, companies,
- * network), Cast and Trailers of a title, each only when it has something. Used by the extension title page
- * (tags `online_detail_*`). Group Y (B7): no longer shown on the watch page under the player.
+ * network), Production, Cast and Trailers of a title, each only when it has something. r31 §9 (group G): each is its
+ * own tab on the extension title page (tags `online_detail_*`), so each is its own function.
  */
+internal fun aboutRows(d: OnlineDetail, facts: TitleFacts.Facts): List<Pair<String, String>> =
+    (dev.asfakul.yumeiro.online.meta.DetailFacts.rows(d) + TitleFacts.rows(facts, d.kind)).distinctBy { it.first }
+
+/** All four, one after another (the movie-details check draws them on one list). */
 internal fun LazyListScope.titleFactsItems(
-    context: Context,
-    d: OnlineDetail,
-    facts: TitleFacts.Facts,
-    tagPrefix: String,
-    loading: Boolean = false,
+    context: Context, d: OnlineDetail, facts: TitleFacts.Facts, tagPrefix: String, loading: Boolean = false,
     header: @Composable (title: String, trailing: String?) -> Unit,
 ) {
+    aboutItems(d, facts, tagPrefix)
+    productionItems(facts, tagPrefix, loading, header)
+    castItems(facts, tagPrefix, header)
+    trailerItems(context, d, facts, tagPrefix, header)
+}
+
+internal fun LazyListScope.aboutItems(d: OnlineDetail, facts: TitleFacts.Facts, tagPrefix: String) {
     // R28-47: the extension's own facts (status, next episode, other names, counts, ids) lead the card and show at once.
-    val aboutRows = (dev.asfakul.yumeiro.online.meta.DetailFacts.rows(d) + TitleFacts.rows(facts, d.kind)).distinctBy { it.first }
-    if (aboutRows.isNotEmpty()) item(key = "about") {
+    val rows = aboutRows(d, facts)
+    if (rows.isNotEmpty()) item(key = "about") {
         Column(
             Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 12.dp).fillMaxWidth().clip(yuRound(16))
                 .background(TextPrimary.copy(alpha = 0.05f)).padding(horizontal = 14.dp, vertical = 10.dp).testTag("${tagPrefix}_about"),
         ) {
-            aboutRows.forEach { (label, value) ->
+            rows.forEach { (label, value) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
                     Text(label, color = TextTertiary, fontSize = 12.sp, modifier = Modifier.width(118.dp).padding(end = 10.dp)) // a gap even when a label fills its column
                     Text(value, color = TextPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f))
@@ -80,6 +87,9 @@ internal fun LazyListScope.titleFactsItems(
             }
         }
     }
+}
+
+internal fun LazyListScope.productionItems(facts: TitleFacts.Facts, tagPrefix: String, loading: Boolean, header: @Composable (title: String, trailing: String?) -> Unit) {
     // R28-47 (owner: "add production house details if they exist"): studios and networks, logos when TMDB has them,
     // above the cast. While the free sources are still being read a placeholder holds the row's place.
     val production = TitleFacts.production(facts)
@@ -98,6 +108,9 @@ internal fun LazyListScope.titleFactsItems(
             repeat(3) { dev.asfakul.yumeiro.ui.components.SkeletonBlock(120.dp, 64.dp, shape = yuRound(14)) }
         }
     }
+}
+
+internal fun LazyListScope.castItems(facts: TitleFacts.Facts, tagPrefix: String, header: @Composable (title: String, trailing: String?) -> Unit) {
     if (facts.cast.isNotEmpty()) item(key = "cast") {
         Column(Modifier.padding(bottom = 8.dp)) {
             header(tr(R.string.cast, "Cast"), "${facts.cast.size}")
@@ -119,6 +132,9 @@ internal fun LazyListScope.titleFactsItems(
             }
         }
     }
+}
+
+internal fun LazyListScope.trailerItems(context: Context, d: OnlineDetail, facts: TitleFacts.Facts, tagPrefix: String, header: @Composable (title: String, trailing: String?) -> Unit) {
     if (facts.trailers.isNotEmpty()) item(key = "trailers") {
         Column(Modifier.padding(bottom = 8.dp)) {
             header(if (facts.trailers.size == 1) tr(R.string.trailer, "Trailer") else tr(R.string.trailers, "Trailers"), null)

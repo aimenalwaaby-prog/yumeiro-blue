@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">Đọc từ nguồn LNReader, Legado và Mangayomi</string>
     <string name="reading_progress">Đã lưu %1$s · đang đọc %2$s</string>
     <string name="browse_novels">Duyệt tiểu thuyết</string>
+    <string name="ds_tab_audio_season">Âm thanh và mùa</string>
+    <string name="ds_relations">Liên quan</string>
+    <string name="rel_sequel">Phần tiếp theo</string>
+    <string name="rel_prequel">Tiền truyện</string>
+    <string name="rel_side_story">Ngoại truyện</string>
+    <string name="rel_spin_off">Spin-off</string>
+    <string name="rel_adaptation">Chuyển thể</string>
+    <string name="rel_source">Nguyên tác</string>
+    <string name="rel_alternative">Phiên bản khác</string>
+    <string name="rel_summary">Tóm tắt</string>
+    <string name="rel_parent">Cốt truyện chính</string>
+    <string name="rel_other">Liên quan</string>
 </resources>

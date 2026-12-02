@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">LNReader・Legado・Mangayomi のソースで読む</string>
     <string name="reading_progress">保存 %1$s 件 · 読書中 %2$s 件</string>
     <string name="browse_novels">小説を探す</string>
+    <string name="ds_tab_audio_season">音声とシーズン</string>
+    <string name="ds_relations">関連作品</string>
+    <string name="rel_sequel">続編</string>
+    <string name="rel_prequel">前日譚</string>
+    <string name="rel_side_story">外伝</string>
+    <string name="rel_spin_off">スピンオフ</string>
+    <string name="rel_adaptation">映像化</string>
+    <string name="rel_source">原作</string>
+    <string name="rel_alternative">別バージョン</string>
+    <string name="rel_summary">総集編</string>
+    <string name="rel_parent">本編</string>
+    <string name="rel_other">関連</string>
 </resources>

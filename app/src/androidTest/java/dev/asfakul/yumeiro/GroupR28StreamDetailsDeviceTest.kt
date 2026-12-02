@@ -101,6 +101,8 @@ class GroupR28StreamDetailsDeviceTest {
     private fun hasText(t: String, sub: Boolean = true) = rule.onAllNodesWithText(t, substring = sub, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun scrollTo(tagName: String) = runCatching { rule.onNodeWithTag("online_detail_list").performScrollToNode(hasTestTag(tagName)); rule.waitForIdle(); true }.getOrDefault(false)
     private fun scrollToText(t: String) = runCatching { rule.onNodeWithTag("online_detail_list").performScrollToNode(hasText(t, substring = true)); rule.waitForIdle(); true }.getOrDefault(false)
+    /** r31 §9 (group G): About, Production, Cast and the episodes are tabs; open one (no-op on a page without tabs). */
+    private fun tab(id: String) { if (scrollTo("online_detail_tabs")) runCatching { FirstRun.tapVisible(rule, "online_tab_$id", 10_000) }; rule.waitForIdle() }
     private fun titleTop(): Float? = rule.onAllNodesWithTag("online_detail_title", true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.let { it.top + it.left / 10_000f }
 
     /** The AniList answer TitleFacts reads, replaced with a local one when the hook exists (fail-before: it doesn't). */
@@ -136,18 +138,24 @@ class GroupR28StreamDetailsDeviceTest {
         check("status", has("online_detail_status") && hasText("Ongoing", false))
         check("next_airing", has("online_detail_next_airing") && hasText("S1E4"))
         check("alt_titles", has("online_detail_alt_titles") && hasText("$show English"))
+        tab("details")
         scrollTo("online_detail_about")
         FirstRun.shot("details_about")
         check("about_listed_on", hasText("MyAnimeList") && hasText("AniList"))
+        // The Production tab appears when the studios arrive.
+        runCatching { rule.waitUntil(20_000) { has("online_tab_production") || has("online_detail_production") } }
+        if (has("online_tab_production")) tab("production")
         val prod = runCatching { rule.waitUntil(20_000) { scrollTo("online_detail_production") && hasText("Yu Studio $tag") }; true }.getOrDefault(false)
         FirstRun.shot("details_production")
         check("production", prod)
+        tab("cast")
         scrollTo("online_detail_cast")
         check("voice_actor", hasText("Yu Voice $show"))
         // The score and date show on the list rows, not on the number tiles the page starts with. The layout
         // button says what it switches to ("Show as list" on tiles), so tap it once only when it offers the list
         // (runs 46328012858 / 46331594200 / 46333687540 toggled it blindly and ended on tiles).
         fun desc(t: String) = rule.onAllNodesWithContentDescription(t, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        tab("episodes")
         scrollTo("online_episode_layout")
         if (desc("Show as list")) {
             runCatching { FirstRun.tapVisible(rule, "online_episode_layout") }

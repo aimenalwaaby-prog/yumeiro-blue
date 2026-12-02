@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">اقرأ من مصادر LNReader وLegado وMangayomi</string>
     <string name="reading_progress">%1$s محفوظ · %2$s قيد القراءة</string>
     <string name="browse_novels">تصفّح الروايات</string>
+    <string name="ds_tab_audio_season">الصوت والموسم</string>
+    <string name="ds_relations">العلاقات</string>
+    <string name="rel_sequel">تكملة</string>
+    <string name="rel_prequel">جزء سابق</string>
+    <string name="rel_side_story">قصة جانبية</string>
+    <string name="rel_spin_off">عمل مشتق</string>
+    <string name="rel_adaptation">اقتباس</string>
+    <string name="rel_source">المصدر</string>
+    <string name="rel_alternative">نسخة بديلة</string>
+    <string name="rel_summary">ملخص</string>
+    <string name="rel_parent">القصة الرئيسية</string>
+    <string name="rel_other">ذو صلة</string>
 </resources>

@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">Читайте из источников LNReader, Legado и Mangayomi</string>
     <string name="reading_progress">Сохранено: %1$s · читаете: %2$s</string>
     <string name="browse_novels">Обзор ранобэ</string>
+    <string name="ds_tab_audio_season">Озвучка и сезон</string>
+    <string name="ds_relations">Связанные</string>
+    <string name="rel_sequel">Продолжение</string>
+    <string name="rel_prequel">Предыстория</string>
+    <string name="rel_side_story">Побочная история</string>
+    <string name="rel_spin_off">Спин-офф</string>
+    <string name="rel_adaptation">Адаптация</string>
+    <string name="rel_source">Первоисточник</string>
+    <string name="rel_alternative">Альтернатива</string>
+    <string name="rel_summary">Пересказ</string>
+    <string name="rel_parent">Основная история</string>
+    <string name="rel_other">Связанное</string>
 </resources>

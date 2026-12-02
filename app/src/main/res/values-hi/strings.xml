@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">LNReader, Legado और Mangayomi स्रोतों से पढ़ें</string>
     <string name="reading_progress">%1$s सहेजे गए · %2$s पढ़ रहे हैं</string>
     <string name="browse_novels">उपन्यास देखें</string>
+    <string name="ds_tab_audio_season">ऑडियो और सीज़न</string>
+    <string name="ds_relations">संबंधित</string>
+    <string name="rel_sequel">सीक्वल</string>
+    <string name="rel_prequel">प्रीक्वल</string>
+    <string name="rel_side_story">साइड स्टोरी</string>
+    <string name="rel_spin_off">स्पिन-ऑफ़</string>
+    <string name="rel_adaptation">रूपांतरण</string>
+    <string name="rel_source">मूल स्रोत</string>
+    <string name="rel_alternative">वैकल्पिक</string>
+    <string name="rel_summary">सारांश</string>
+    <string name="rel_parent">मुख्य कहानी</string>
+    <string name="rel_other">संबंधित</string>
 </resources>

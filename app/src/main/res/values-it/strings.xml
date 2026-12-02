@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">Leggi dalle fonti LNReader, Legado e Mangayomi</string>
     <string name="reading_progress">%1$s salvati · %2$s in lettura</string>
     <string name="browse_novels">Sfoglia romanzi</string>
+    <string name="ds_tab_audio_season">Audio e stagione</string>
+    <string name="ds_relations">Correlati</string>
+    <string name="rel_sequel">Sequel</string>
+    <string name="rel_prequel">Prequel</string>
+    <string name="rel_side_story">Storia parallela</string>
+    <string name="rel_spin_off">Spin-off</string>
+    <string name="rel_adaptation">Adattamento</string>
+    <string name="rel_source">Opera originale</string>
+    <string name="rel_alternative">Alternativa</string>
+    <string name="rel_summary">Riassunto</string>
+    <string name="rel_parent">Storia principale</string>
+    <string name="rel_other">Correlato</string>
 </resources>

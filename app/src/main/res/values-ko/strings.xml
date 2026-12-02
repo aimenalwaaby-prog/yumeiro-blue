@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">LNReader, Legado, Mangayomi 소스에서 읽기</string>
     <string name="reading_progress">%1$s개 저장됨 · %2$s개 읽는 중</string>
     <string name="browse_novels">소설 둘러보기</string>
+    <string name="ds_tab_audio_season">오디오 및 시즌</string>
+    <string name="ds_relations">관련 작품</string>
+    <string name="rel_sequel">속편</string>
+    <string name="rel_prequel">프리퀄</string>
+    <string name="rel_side_story">외전</string>
+    <string name="rel_spin_off">스핀오프</string>
+    <string name="rel_adaptation">각색</string>
+    <string name="rel_source">원작</string>
+    <string name="rel_alternative">다른 버전</string>
+    <string name="rel_summary">총집편</string>
+    <string name="rel_parent">본편</string>
+    <string name="rel_other">관련</string>
 </resources>

@@ -61,3 +61,5 @@ dev.asfakul.yumeiro.ui.Own5ScriptSourcesListTest
 dev.asfakul.yumeiro.r31.GroupR31ProvidersTest
 # Group F (§8 Library shelves, Reading tabs, Live TV polish)
 dev.asfakul.yumeiro.r31.GroupR31LibraryTest
+# Group G (§9 Stream details tabs)
+dev.asfakul.yumeiro.r31.GroupR31DetailsTest

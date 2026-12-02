@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">LNReader, Legado ve Mangayomi kaynaklarından okuyun</string>
     <string name="reading_progress">%1$s kayıtlı · %2$s okunuyor</string>
     <string name="browse_novels">Romanlara göz at</string>
+    <string name="ds_tab_audio_season">Ses ve sezon</string>
+    <string name="ds_relations">İlişkili</string>
+    <string name="rel_sequel">Devam</string>
+    <string name="rel_prequel">Öncesi</string>
+    <string name="rel_side_story">Yan hikâye</string>
+    <string name="rel_spin_off">Yan yapım</string>
+    <string name="rel_adaptation">Uyarlama</string>
+    <string name="rel_source">Kaynak</string>
+    <string name="rel_alternative">Alternatif</string>
+    <string name="rel_summary">Özet</string>
+    <string name="rel_parent">Ana hikâye</string>
+    <string name="rel_other">İlgili</string>
 </resources>

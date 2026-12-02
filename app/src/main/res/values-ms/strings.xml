@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">Baca daripada sumber LNReader, Legado dan Mangayomi</string>
     <string name="reading_progress">%1$s disimpan · %2$s sedang dibaca</string>
     <string name="browse_novels">Layari novel</string>
+    <string name="ds_tab_audio_season">Audio dan musim</string>
+    <string name="ds_relations">Berkaitan</string>
+    <string name="rel_sequel">Sekuel</string>
+    <string name="rel_prequel">Prekuel</string>
+    <string name="rel_side_story">Cerita sampingan</string>
+    <string name="rel_spin_off">Spin-off</string>
+    <string name="rel_adaptation">Adaptasi</string>
+    <string name="rel_source">Sumber</string>
+    <string name="rel_alternative">Alternatif</string>
+    <string name="rel_summary">Ringkasan</string>
+    <string name="rel_parent">Cerita utama</string>
+    <string name="rel_other">Berkaitan</string>
 </resources>

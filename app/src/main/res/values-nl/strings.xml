@@ -4833,4 +4833,16 @@
     <string name="reading_novels_sub">Lees uit LNReader-, Legado- en Mangayomi-bronnen</string>
     <string name="reading_progress">%1$s bewaard · %2$s bezig</string>
     <string name="browse_novels">Romans bekijken</string>
+    <string name="ds_tab_audio_season">Audio en seizoen</string>
+    <string name="ds_relations">Verwant</string>
+    <string name="rel_sequel">Vervolg</string>
+    <string name="rel_prequel">Prequel</string>
+    <string name="rel_side_story">Zijverhaal</string>
+    <string name="rel_spin_off">Spin-off</string>
+    <string name="rel_adaptation">Bewerking</string>
+    <string name="rel_source">Bron</string>
+    <string name="rel_alternative">Alternatief</string>
+    <string name="rel_summary">Samenvatting</string>
+    <string name="rel_parent">Hoofdverhaal</string>
+    <string name="rel_other">Verwant</string>
 </resources>
