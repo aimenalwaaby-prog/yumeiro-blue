@@ -42,6 +42,10 @@ class OnlinePagesTest {
     @Before fun reset() {
         java.io.File(context.filesDir, "extensions").deleteRecursively()
         ExtensionManager.resetForTests(); ExtensionMarket.resetForTests()
+        // R31 §7: the Extensions shelves gather every provider, so clear what earlier tests in this JVM left behind.
+        dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.resetForTests()
+        dev.asfakul.yumeiro.sources.js.JsSources.resetForTests()
+        dev.asfakul.yumeiro.sources.stremio.StremioAddons.resetForTests()
     }
 
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
@@ -71,7 +75,9 @@ class OnlinePagesTest {
     @Test fun extensionsPageShowsEmptyStateAndAddMenu() {
         var market = 0
         rule.setContent { MTPlayerTheme { ExtensionsScreen(onBack = {}, onOpenMarket = { market++ }) } }
-        settle { has("extensions_empty") }
+        runCatching { settle { has("extensions_empty") } }.onFailure {
+            throw AssertionError("no empty state; shelf rows = " + dev.asfakul.yumeiro.ui.screens.online.ExtensionShelf.rows().map { r -> r.provider.name + ":" + r.name }, it)
+        }
         // Robolectric's 320 dp screen: the header icons wrap to a second line (Z-HEADER), so the empty state can sit
         // below the 470 dp window. Use the button's click action instead of a touch at its position.
         rule.onNodeWithTag("extensions_empty_primary").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
