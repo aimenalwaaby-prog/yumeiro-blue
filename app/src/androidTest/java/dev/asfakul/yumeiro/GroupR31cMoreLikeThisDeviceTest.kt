@@ -5,9 +5,10 @@
  */
 package dev.asfakul.yumeiro
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import android.os.SystemClock
 import android.util.Log
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -73,7 +74,8 @@ class GroupR31cMoreLikeThisDeviceTest {
                 year = 2026
                 tags = listOf("Drama")
                 addEpisodes(DubStatus.Subbed, (1..14).map { e -> newEpisode("$url/e$e", { name = "Ep $e"; episode = e; season = 1 }, false) })
-                recommendations = (1..6).map { r -> newAnimeSearchResponse("Pick $r $show", "$mainUrl/rec/$r", TvType.Anime) }
+                // Only the first title has picks, so the two pages differ: a pick's page has no "More like this".
+                recommendations = if (n != null) emptyList() else (1..6).map { r -> newAnimeSearchResponse("Pick $r $show", "$mainUrl/rec/$r", TvType.Anime) }
             }
         }
         override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit) = false
@@ -98,18 +100,22 @@ class GroupR31cMoreLikeThisDeviceTest {
         settle(1_500)
 
         // Down to "More like this": the banner and Play are scrolled away.
-        val pick = hasTestTag("online_poster") and hasAnyDescendant(hasText("Pick 2 $show", substring = true))
-        val reached = runCatching { rule.onNodeWithTag("online_detail_list").performScrollToNode(pick); settle(); true }.getOrDefault(false)
+        // The poster card is clickable, so its name is merged into it: match it on the merged tree.
+        val pick = hasTestTag("online_poster") and hasText("Pick 2 $show", substring = true)
+        val reached = runCatching { rule.onNodeWithTag("online_detail_list").performScrollToNode(pick); settle(); true }
+            .onFailure { log("R31CQ_MORE scroll ${it.message?.take(200)}") }.getOrDefault(false)
         val playGone = bounds("online_detail_play").let { it == null || it.bottom <= 0f }
         check("scrolled_to_more_like_this", reached && playGone, "reached=$reached play=${bounds("online_detail_play")}")
         FirstRun.shot("r31cq_more_a_scrolled")
 
-        rule.onAllNodes(pick, true)[0].let { n -> if (Edition.isTv) n.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) else n.performClick() }
-        val opened = waitOk(60_000) { hasText("Pick 2 $show") && has("online_detail_play") && !has("online_detail_loading") }
+        rule.onAllNodes(pick)[0].let { n -> if (Edition.isTv) n.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) else n.performClick() }
+        // Opened = the first page's picks are gone and the new page has loaded (its name is in the tree once its top shows).
+        val opened = waitOk(60_000) { rule.onAllNodes(pick).fetchSemanticsNodes().isEmpty() && has("online_detail_list") && !has("online_detail_loading") }
         settle(1_500)
         val h = height()
         val play = bounds("online_detail_play")
-        log("R31CQ_MORE after play=$play h=$h")
+        val name = rule.onAllNodesWithTag("online_detail_title", true).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.Text)?.joinToString()
+        log("R31CQ_MORE after opened=$opened play=$play h=$h name=$name opening=${dev.asfakul.yumeiro.online.OnlineSession.opening.value?.name}")
         check("new_title_opened", opened)
         check("opens_at_the_top", play != null && play.top >= 0f && play.bottom <= h, "play=$play h=$h")
         check("its_name_in_view", hasText("Pick 2 $show"))
