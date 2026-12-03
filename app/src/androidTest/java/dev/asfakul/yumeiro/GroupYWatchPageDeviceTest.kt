@@ -94,15 +94,15 @@ class GroupYWatchPageDeviceTest {
         FirstRun.shot("gy_f_actions")
         val next = has("online_watch_next"); val src = has("online_watch_sources"); val subs = has("online_watch_subtitles")
         val more = has("online_watch_more"); val box = has("watch_server_box")
-        val subLabel = textShown("Find subtitles")
-        var download = false
-        if (more) { compose.onNodeWithTag("online_watch_more", true).performClick(); compose.waitForIdle(); download = has("online_watch_download"); FirstRun.shot("gy_f_more") }
+        // r32 item 20: the bar names it "Subtitles", and Download sits in the bar after it (not under More).
+        val subLabel = textShown("Subtitles")
+        val download = has("online_watch_download")
         android.util.Log.i("YuGroupY", "GY_CASE_F next=$next sources=$src subtitles=$subs label=$subLabel more=$more download=$download serverBox=$box")
         assertFalse("Next episode is on the control bar, not again as an action", next)
         assertFalse("the source box chooses the source; no Source x/y action", src)
         assertTrue("one subtitle finder, clearly named", subs && subLabel)
         assertTrue("the source box is still there", box)
-        assertTrue("Download is under More", more && download)
+        assertTrue("More and Download are in the action bar", more && download)
         android.util.Log.i("YuGroupY", "GY_RESULT_F PASS")
     }
 

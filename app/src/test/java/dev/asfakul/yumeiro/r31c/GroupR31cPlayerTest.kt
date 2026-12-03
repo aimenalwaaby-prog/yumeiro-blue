@@ -97,7 +97,8 @@ class GroupR31cPlayerTest {
         val title = s.indexOf("item(key = \"title\") {\n            val ep = state.episode")
         val tabs = s.indexOf("item(key = \"tabs\")")
         assertTrue("the tabs come first, the title block inside Details · tabs=$tabs details=$details title=$title", tabs in 0 until details && title > details)
-        assertTrue("the Rate tab is the Like icon", "WatchTab.RATE -> tr(R.string.watch_like, \"Like\")" in s && "HugeIcons.ThumbsUp" in s)
+        // r32 item 20: the Like segment of the full-width bar (icon + the word, GroupR32PlayerBarTest).
+        assertTrue("the Rate tab is the Like icon", "tr(R.string.watch_like, \"Like\")" in s && "HugeIcons.ThumbsUp" in s)
         assertTrue("no weight push before the More", "Modifier.weight(1f).horizontalScroll(rememberScrollState())" !in s)
         val en = File("src/main/res/values/strings.xml").readText()
         assertTrue("Like string", "name=\"watch_like\">Like<" in en)

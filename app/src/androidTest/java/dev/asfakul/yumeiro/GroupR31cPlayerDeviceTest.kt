@@ -38,8 +38,7 @@ import org.junit.runner.RunWith
 
 /**
  * r31c group Q (items 7 and 8), the watch page under the player:
- *  a. Details, Find subtitles, Like and the three-dot More sit in one row, all as tall, one even 8 dp gap apart.
- *  b. Rate is now a Like icon (TalkBack reads "Like"), not the word "Rate".
+ *  a, b: replaced by r32 item 20 (GroupR32PlayerBarDeviceTest).
  *  c. The extension · S1 E1 line and the title's name are inside Details, under the tabs (gone on other tabs).
  *  d. The Season dropdown: icon, 52 dp, the current season ticked in its menu.
  * Log tag YuR31cPlayer: R31CQ_RESULT_<case> PASS. Shots r31cq_*.
@@ -81,40 +80,8 @@ class GroupR31cPlayerDeviceTest {
     }
     private fun canReach(key: String) = runCatching { compose.onNodeWithTag("online_watch_panel", true).performScrollToKey(key); compose.waitForIdle(); true }.getOrDefault(false)
 
-    @Test fun a_tabRowIsOneEvenRow() {
-        open()
-        FirstRun.shot("r31cq_a_row")
-        val tags = listOf("online_watch_tab_details", "online_watch_subtitles", "online_watch_tab_rate", "online_watch_more")
-        val b = tags.map { bounds(it) }
-        log("R31CQ_A bounds=$b density=$density")
-        assertTrue("all four controls are on the page · $b", b.all { it != null })
-        val r = b.map { it!! }
-        val tol = 2f * density
-        assertTrue("one row (same centre line) · $r", r.all { kotlin.math.abs(it.center.y - r[0].center.y) < tol })
-        assertTrue("all as tall (48 dp) · $r", r.all { kotlin.math.abs(it.height - 48f * density) < tol })
-        val gaps = r.zipWithNext { x, y -> y.left - x.right }
-        log("R31CQ_A gaps=${gaps.map { it / density }}dp")
-        assertTrue("one even 8 dp gap, the More straight after Like · gaps=${gaps.map { it / density }}dp", gaps.all { kotlin.math.abs(it - 8f * density) < tol })
-        log("R31CQ_RESULT_A PASS")
-    }
-
-    @Test fun b_rateIsALikeIcon() {
-        open()
-        val like = compose.onAllNodes(hasTestTag("online_watch_tab_rate") and hasContentDescription("Like"), false).fetchSemanticsNodes().size
-        val rateWord = texts("Rate").size
-        val b = bounds("online_watch_tab_rate")
-        log("R31CQ_B like=$like rateWord=$rateWord bounds=$b")
-        assertEquals("the tab is the Like icon (read as \"Like\")", 1, like)
-        assertEquals("no \"Rate\" word in the row", 0, rateWord)
-        assertTrue("round icon tab (square bounds) · $b", b != null && kotlin.math.abs(b.width - b.height) < 2f * density)
-        click("online_watch_tab_rate")
-        assertTrue("Like opens the rating picks inline", waitFor(5_000) { has("taste_fb_loved") })
-        assertTrue("Like reads selected", waitFor(3_000) {
-            compose.onAllNodesWithTag("online_watch_tab_rate", true).fetchSemanticsNodes().first().config.getOrElse(SemanticsProperties.Selected) { false }
-        })
-        FirstRun.shot("r31cq_b_like")
-        log("R31CQ_RESULT_B PASS")
-    }
+    // a (one even 8 dp pill row) and b (the round Like icon tab) were replaced by r32 item 20's full-width
+    // segmented bar; GroupR32PlayerBarDeviceTest checks the new bar.
 
     @Test fun c_titleSitsUnderDetails() {
         open()

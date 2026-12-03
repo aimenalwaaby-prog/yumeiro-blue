@@ -243,6 +243,8 @@ fun WatchMoreMenu(
     autoNextLabel: String = tr(R.string.watch_auto_advance, "Auto-advance"),
     autoSkip: Boolean? = null,
     onAutoSkip: (Boolean) -> Unit = {},
+    /** r32 item 20: the button that opens the menu (the action bar's More segment); null = the round 48 dp button. */
+    button: (@Composable (open: () -> Unit) -> Unit)? = null,
     extra: @Composable (close: () -> Unit) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -254,7 +256,7 @@ fun WatchMoreMenu(
     var open by remember { mutableStateOf(false) }
     val close = { open = false }
     Box(modifier) {
-        Box(
+        if (button != null) button { open = true } else Box(
             // r31c Q: as tall as the pill tabs beside it (PILL_TAB_HEIGHT), so its gap matches the gap between them.
             Modifier.size(48.dp).clip(CircleShape).background(p.glass).border(1.dp, p.accent.copy(alpha = 0.22f), CircleShape)
                 .clickable(onClickLabel = tr(R.string.more, "More")) { open = true }.testTag(tag),
@@ -688,5 +690,71 @@ fun BoxScope.WatchLightsOverlay() {
                 Text(stringResource(R.string.dimmed_for_focus_tap_to_brighten), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
             }
         }
+    }
+}
+
+/**
+ * r32 item 20: the action bar under the player. One full-width glass bar split into even segments (icon over a
+ * short label), so Details, Subtitles, Download, Like and More always fill the screen's width with no hole at
+ * the end. Its own look (a segmented bar), not the round pill / icon tabs of the title page.
+ */
+@Composable
+fun WatchActionBar(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val p = LocalMtPalette.current
+    val shape = RoundedCornerShape(22.dp)
+    Row(
+        modifier.fillMaxWidth().heightIn(min = WATCH_BAR_HEIGHT).clip(shape).background(p.glass)
+            .border(1.dp, p.accent.copy(alpha = 0.16f), shape).padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/** The bar's height (also the tap size of each segment, well over 48 dp). */
+val WATCH_BAR_HEIGHT = 64.dp
+
+/**
+ * One segment of [WatchActionBar]. [selected]: the tab on screen (a soft accent wash). [active]: a state that is
+ * on, e.g. the title is liked (the icon is the filled one, in the accent colour). [role]: Tab for the page tabs,
+ * Button for actions (Download, More).
+ */
+@Composable
+fun androidx.compose.foundation.layout.RowScope.WatchBarSegment(
+    icon: ImageVector,
+    label: String,
+    tag: String,
+    selected: Boolean = false,
+    active: Boolean = false,
+    activeIcon: ImageVector? = null,
+    stateText: String? = null,
+    role: androidx.compose.ui.semantics.Role = androidx.compose.ui.semantics.Role.Button,
+    onClick: () -> Unit,
+) {
+    val p = LocalMtPalette.current
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    val wash by androidx.compose.animation.animateColorAsState(
+        if (selected) p.accent.copy(alpha = 0.18f) else Color.Transparent,
+        androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "watch_bar_wash")
+    val ink by androidx.compose.animation.animateColorAsState(
+        if (selected || active) p.accent else p.textSecondary,
+        androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "watch_bar_ink")
+    val segShape = RoundedCornerShape(18.dp)
+    Column(
+        Modifier.weight(1f).heightIn(min = WATCH_BAR_HEIGHT - 8.dp).clip(segShape).background(wash)
+            .clickable(role = role, onClickLabel = label, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                if (role == androidx.compose.ui.semantics.Role.Tab) this.selected = selected
+                stateText?.let { stateDescription = it }
+            }
+            .testTag(tag)
+            .padding(horizontal = 2.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(if (active && activeIcon != null) activeIcon else icon, null, tint = ink, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(
+            label, color = if (selected || active) p.accent else p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
     }
 }

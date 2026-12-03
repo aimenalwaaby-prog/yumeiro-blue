@@ -53,6 +53,9 @@ internal fun TasteSignals.Feedback.icon(): ImageVector = when (this) {
     TasteSignals.Feedback.NOT_FOR_ME -> Icons.Default.ThumbDown
 }
 
+/** r32 item 21: the filled icon of a picked rating (the player's Like segment shows it once a rating is set). */
+internal fun ratingIcon(f: TasteSignals.Feedback): ImageVector = f.icon()
+
 /**
  * B20: "Loved it / Liked it / It was okay / Not for me" on a title page. Tapping the chosen one again clears it.
  * The rating is this profile's own and only shapes its For You picks (and its AI context when AI is set up).
@@ -126,7 +129,7 @@ fun TasteFeedbackSheet(ref: TasteSignals.Ref, title: String?, onDismiss: () -> U
 
 /** The "How was it?" picks: in the sheet above, and inline in the player's Rate tab (r31 §10). */
 @Composable
-fun TasteFeedbackBody(ref: TasteSignals.Ref, title: String?, modifier: Modifier = Modifier, onPicked: () -> Unit = {}) {
+fun TasteFeedbackBody(ref: TasteSignals.Ref, title: String?, modifier: Modifier = Modifier, onPicked: () -> Unit = {}, onChange: (TasteSignals.Feedback?) -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
@@ -147,6 +150,7 @@ fun TasteFeedbackBody(ref: TasteSignals.Ref, title: String?, modifier: Modifier 
                             if (incognito) return@FilterPill
                             val next = if (current == f) null else f
                             current = next
+                            onChange(next)
                             scope.launch(Dispatchers.IO) { TasteSignals.setFeedback(context, ref, next) }
                             if (next != null) onPicked()
                         },
