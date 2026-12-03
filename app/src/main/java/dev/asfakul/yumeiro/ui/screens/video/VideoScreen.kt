@@ -461,7 +461,7 @@ fun VideoScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .testTag("video_folders_list"),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 items(visibleFolders, key = { "vf_${it.id}" }) { folder ->
@@ -570,7 +570,7 @@ fun VideoListOrGrid(
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag("video_grid"),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -594,7 +594,7 @@ fun VideoListOrGrid(
             modifier = modifier
                 .fillMaxSize()
                 .testTag("video_list"),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (header != null) item(key = "header", contentType = "header") { header() }

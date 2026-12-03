@@ -211,7 +211,7 @@ internal fun HuePage(
         if (query.isNotBlank() && !pagingBusy && canLoadMore && fullFeed.size < SECTION_SEARCH_CAP) { kotlinx.coroutines.delay(250); loadMore() }
     }
 
-    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
         item("channels") { strip() }
         item("channel_header") { ChannelHeader(name, feeds.size, fullFeed.size, onChangeFilter, onClearFilter) }
         // GROUP G2: the page's one search box (the top bar's magnifier hides while one extension is picked).

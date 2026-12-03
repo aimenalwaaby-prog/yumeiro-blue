@@ -679,7 +679,7 @@ fun StreamScreen(
             val off = disabledPlaylists.filter(::match)
             LazyColumn(
                 Modifier.fillMaxSize().testTag("playlists_list"),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item(key = "playlists_header") {
@@ -732,7 +732,7 @@ fun StreamScreen(
             }
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item(key = "input") { linkCard() }
@@ -770,7 +770,7 @@ fun StreamScreen(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().testTag("stream_screen"),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp)),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "live_header") {

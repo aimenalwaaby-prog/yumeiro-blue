@@ -307,7 +307,7 @@ private fun SettingsHome(
         if (query.isBlank()) SettingsGroupBar(groups, listState)
         LazyColumn(
             Modifier.fillMaxSize().testTag("settings_home"), state = listState,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp)),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item("hero") { SettingsHero() }
@@ -494,7 +494,7 @@ private fun CategoryPage(
         SubPageHeader(title = c.title, onBack = onBack, subtitle = c.group.label)
         LazyColumn(
             Modifier.fillMaxSize(), state = pageList,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp)),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item("hero") { CategoryHero(look.icon, look.tint.legibleOnTheme(), c.title, c.summary, c.kana()) }

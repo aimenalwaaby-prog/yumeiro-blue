@@ -134,7 +134,7 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
     fun item(e: NovelLibrary.Entry) = NovelItem(e.pluginId, e.name, e.path, e.cover)
     LazyColumn(
         modifier.fillMaxSize().testTag("reading_novels"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_novels"),
-        contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp, 8.dp, 16.dp, 140.dp)), verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // r31c item 14: no "Your shelf · Browse" card; the page is the shelf itself.
         if (reading.isNotEmpty()) {

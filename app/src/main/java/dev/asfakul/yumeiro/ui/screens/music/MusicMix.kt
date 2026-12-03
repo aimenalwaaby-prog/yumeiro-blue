@@ -164,7 +164,7 @@ fun MusicMixScreen(
     Box(modifier.fillMaxSize()) {
     if (query.isNotBlank()) LazyColumn(
         Modifier.fillMaxSize().testTag("music_mix_results"),
-        contentPadding = PaddingValues(top = dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H, bottom = 170.dp),
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(top = dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H, bottom = 170.dp)),
     ) {
         item("dev_head") { MixHeader(tr(R.string.on_this_phone, "On this phone"), if (deviceHits.isEmpty()) tr(R.string.no_matching_songs, "No matching songs") else "${deviceHits.size} song${if (deviceHits.size == 1) "" else "s"}") }
         itemsIndexed(deviceHits.take(50), key = { _, t -> "sd" + t.id }) { _, t -> MixRow(MixEntry.Device(t), t.id == currentTrackId) { onPlayTrack(t, deviceHits) } }
@@ -187,7 +187,7 @@ fun MusicMixScreen(
         itemsIndexed(onlineHits, key = { _, y -> "so" + y.id }) { _, y -> MixRow(MixEntry.Online(y), YouTubePlayback.toTrack(y).id == currentTrackId) { onPlayOnline(y, onlineHits) } }
     } else LazyColumn(
         Modifier.fillMaxSize().testTag("music_mix"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("music_mix"),
-        contentPadding = PaddingValues(top = if (searching) dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H else 0.dp, bottom = 170.dp),
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(top = if (searching) dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H else 0.dp, bottom = 170.dp)),
     ) {
         item("hero") {
             val shape = yuRound(22)

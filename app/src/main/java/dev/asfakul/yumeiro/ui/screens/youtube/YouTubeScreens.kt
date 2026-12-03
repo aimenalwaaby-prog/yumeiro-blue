@@ -398,7 +398,7 @@ private fun YtBrowse(
             val relatedSearches = store.related
             YtEndlessTrigger(listState, res.canLoadMore) { res.more() }
             val rcols = if (music) 1 else ytVideoColumns()
-            LazyColumn(Modifier.fillMaxSize().testTag("youtube_results"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+            LazyColumn(Modifier.fillMaxSize().testTag("youtube_results"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 item("res_head") {
                     YtFeedHeader(
                         title = sub, overline = if (music) tr(R.string.songs_2, "Songs · 検索") else tr(R.string.results, "Results · 検索"),
@@ -459,7 +459,7 @@ private fun YtBrowse(
             val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("yt_feed:" + selected.id)
             YtEndlessTrigger(listState, selected.pages && page.started && page.canLoadMore) { page.more() }
             val fcols = if (music) 1 else ytVideoColumns()
-            LazyColumn(Modifier.fillMaxSize().testTag("youtube_feed_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+            LazyColumn(Modifier.fillMaxSize().testTag("youtube_feed_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 item("feed_head") {
                     YtFeedHeader(
                         title = selected.title, overline = selected.overline,
@@ -508,7 +508,7 @@ private fun YtBrowse(
             }
             val cols = ytVideoColumns()
             val rows = if (cols == 1) null else remember(videos.size, videos.firstOrNull()?.id, cols) { videos.toList().chunked(cols) }
-            LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+            LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 if (videos.isEmpty() && anyLoading && netOnline) itemsIndexed(List(4) { it }, key = { i, _ -> "hsk$i" }) { _, _ ->
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                         SkeletonBlock(null, 200.dp, shape = yuRound(18))
@@ -558,7 +558,7 @@ private fun YtBrowse(
                     )
                 }
             }
-        } else LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("youtube_home"), contentPadding = PaddingValues(bottom = 160.dp)) {
+        } else LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("youtube_home"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
             item("for_you_head") {
                 Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

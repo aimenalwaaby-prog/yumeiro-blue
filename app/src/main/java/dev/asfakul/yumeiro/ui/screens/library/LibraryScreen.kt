@@ -344,7 +344,7 @@ fun LibraryScreen(
             modifier = modifier
                 .fillMaxSize()
                 .testTag("playlist_detail_view"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp)),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
@@ -553,7 +553,7 @@ fun LibraryScreen(
             modifier = modifier
                 .fillMaxSize()
                 .testTag("library_screen_root"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp)),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             musicOverview(

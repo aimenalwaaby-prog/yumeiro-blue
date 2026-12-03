@@ -21,6 +21,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import dev.asfakul.yumeiro.ui.components.Suggestion.Kind as SuggestionKind
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.graphicsLayer
 import dev.asfakul.yumeiro.ui.theme.pageBackground
 import dev.asfakul.yumeiro.ui.components.greetingForNow
@@ -550,6 +553,10 @@ fun MTPlayerApp(
     // r31 §3 (C2a): the floating Yumix header (hide on scroll down, back when scrolling stops; Extensions icon).
     val yumixHeaderHidden by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.hidden.collectAsStateWithLifecycle()
     val yumixScrolled by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.scrolled.collectAsStateWithLifecycle()
+    // r32 item 18: the other bar pages hide the top nav on scroll too (same rule as Yumix).
+    val chromeHidden by dev.asfakul.yumeiro.ui.components.PageChrome.hidden.collectAsStateWithLifecycle()
+    // A new page (tab, Music view, Yumix source) never opens under a hidden nav.
+    LaunchedEffect(currentRoute, musicMode, videoSource) { dev.asfakul.yumeiro.ui.components.PageChrome.reset() }
     val yumixPickable by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.pickable.collectAsStateWithLifecycle()
     val yumixNarrowed by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.narrowed.collectAsStateWithLifecycle()
     val yumixOnYumeiro by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.yumeiroSelected.collectAsStateWithLifecycle()
@@ -887,6 +894,7 @@ fun MTPlayerApp(
     // r31 §4: on a main destination the whole dock; elsewhere only the music bar while a song plays.
     val subNavOn = subDockAllowed && onMainDestination
     val subBarOn = subDockAllowed && (onMainDestination || playbackState.currentTrack != null)
+    val subRunsUnderDock = subNavOn && (currentRoute == Screen.ReadingLibrary.route || currentRoute == Screen.Settings.route)
     Box(modifier = Modifier.fillMaxSize().pageBackground()) {
         // GATE-1-RENDER: first-use GPU programs compile in idle frames, drawn under every page.
         dev.asfakul.yumeiro.ui.components.ShaderPrewarmHost(remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.SHADER_PREWARM) })
@@ -907,17 +915,29 @@ fun MTPlayerApp(
                 innerPadding.calculateStartPadding(layoutDir), innerPadding.calculateTopPadding(),
                 innerPadding.calculateEndPadding(layoutDir),
                 // B13: sub-pages get the dock's height as bottom padding while it stands under them.
-                if (subBarOn) maxOf(tabBottomH, innerPadding.calculateBottomPadding()) else innerPadding.calculateBottomPadding(),
+                // r32 item 18: the bar pages Reading and Settings run under the see-through dock instead.
+                if (subRunsUnderDock) 0.dp
+                else if (subBarOn) maxOf(tabBottomH, innerPadding.calculateBottomPadding()) else innerPadding.calculateBottomPadding(),
             )
             val density = androidx.compose.ui.platform.LocalDensity.current
             // r31 §3: Yumix (online, phone) runs under its floating header; the page pads its own first row.
             val yumixFloats = !tvLayout && isOnline && lastTabRoute.value == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE
+            // r32 item 18: on the phone every tab page hides the top nav on scroll and runs under the see-through dock.
+            val chromeFollows = !tvLayout && !yumixFloats
+            // r31 §3 + corrections item 1: the header slides up once the page scrolls down and returns at the top.
+            val headerAway by androidx.compose.animation.core.animateFloatAsState(
+                if ((yumixFloats && yumixHeaderHidden) || (chromeFollows && chromeHidden)) 1f else 0f,
+                androidx.compose.animation.core.tween(if (reducedMotionOn) 0 else if (yumixHeaderHidden || chromeHidden) 160 else 220, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),
+                label = "yumix_header")
+            val dockInset = if (tvLayout) 0.dp else maxOf(tabBottomH, innerPadding.calculateBottomPadding())
             val tabNow = PaddingValues(
                 innerPadding.calculateStartPadding(layoutDir) + (if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvRailWidth else 0.dp),
                 // The banner runs under the transparent status bar; the header (status bar included) is tabTopH.
+                // The other pages give up the header's room as it slides away (chromeLift below).
                 if (yumixFloats) 0.dp else maxOf(tabTopH, innerPadding.calculateTopPadding()),
-                // r31c item 2: the Yumix feed also runs under the glass dock (no solid parent behind the bar).
-                innerPadding.calculateEndPadding(layoutDir), if (yumixFloats) 0.dp else maxOf(tabBottomH, innerPadding.calculateBottomPadding()),
+                // r31c item 2 + r32 item 18: every phone page runs under the glass dock (no solid parent behind the bar);
+                // its lists pad their last row by LocalDockInset.
+                innerPadding.calculateEndPadding(layoutDir), if (!tvLayout) 0.dp else maxOf(tabBottomH, innerPadding.calculateBottomPadding()),
             )
             val tabPad = remember { mutableStateOf(tabNow) }
             val subPad = remember { mutableStateOf(nowPad) }
@@ -931,6 +951,8 @@ fun MTPlayerApp(
                 val tabSwipeEnabled = false
                 val nextFramePages = remember { dev.asfakul.yumeiro.ui.components.NextFramePages(dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.TAB_NEXT_FRAME)) }
                 val tabPage: @Composable (Int) -> Unit = { page ->
+                    // r32 item 18: the page runs under the dock; its lists pad their last row by this.
+                    androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.components.LocalDockInset provides dockInset) {
                     when (pageItems[page].route) {
                         // r31 §3: the old Home page is gone; Yumix (Screen.Videos) is the first tab.
                         Screen.Music.route -> {
@@ -1046,7 +1068,7 @@ fun MTPlayerApp(
                                     onOpenExtensions = { navigateSub(Screen.Extensions.route) },
                                     onOpenMarket = { navigateSub(Screen.ExtensionMarket.route) },
                                     topInset = if (yumixFloats) tabTopH else 0.dp,
-                                    bottomInset = if (yumixFloats) maxOf(tabBottomH, innerPadding.calculateBottomPadding()) else 0.dp,
+                                    bottomInset = dockInset,
                                     onOpenRow = { row -> navigateSub(Screen.OnlineRow.route(row.api, row.title, row.pageName.orEmpty(), row.pageData.orEmpty())) },
                                     onOpenHistory = { navigateSub(Screen.OnlineHistory.route) },
                                     onOpenInfo = { navigateSub(Screen.OnlineTitle.route(it.api, it.url)) },
@@ -1137,6 +1159,7 @@ fun MTPlayerApp(
                             }
                         }
                     }
+                    }
                 }
                 NavHost(
                     navController = navController,
@@ -1191,7 +1214,17 @@ fun MTPlayerApp(
                                 // finger through its own scrollable.
                                 pageNestedScrollConnection = TabPagerNoNestedScroll,
                                 // r31c item 2: the pages are what the glass dock and header blur.
-                                modifier = Modifier.fillMaxSize().hazeSource(glassHaze).padding(tabPad.value).consumeWindowInsets(tabPad.value)
+                                modifier = Modifier.fillMaxSize().hazeSource(glassHaze)
+                                    // r32 item 18: as the top nav slides away the page grows up into its room, in
+                                    // layout only (the animation never recomposes the app).
+                                    .then(if (chromeFollows) Modifier.layout { m, c ->
+                                        // The status bar keeps its strip; only the nav's own height is given up.
+                                        val give = ((tabTopH - innerPadding.calculateTopPadding()).coerceAtLeast(0.dp).roundToPx() * headerAway).toInt()
+                                        val pl = m.measure(if (c.hasBoundedHeight) c.copy(minHeight = c.maxHeight + give, maxHeight = c.maxHeight + give) else c)
+                                        layout(pl.width, if (c.hasBoundedHeight) c.maxHeight else pl.height) { pl.placeRelative(0, -give) }
+                                    } else Modifier)
+                                    .padding(tabPad.value).consumeWindowInsets(tabPad.value)
+                                    .then(if (chromeFollows) Modifier.nestedScroll(dev.asfakul.yumeiro.ui.components.PageChrome.connection) else Modifier)
                                     .graphicsLayer { alpha = tabFade.value; translationX = tabShift.value * 28.dp.toPx() }
                                     .testTag("tab_pager"),
                             ) { page ->
@@ -1230,11 +1263,6 @@ fun MTPlayerApp(
                             val headerScrim = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background
                             val headerGlass = dev.asfakul.yumeiro.ui.theme.LiquidGlass.fill(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current,
                                 dev.asfakul.yumeiro.ui.theme.LiquidGlass.Level.CHROME, glassHaze.blurEnabled)
-                            // r31 §3 + corrections item 1: the floating Yumix header slides up once the feed scrolls down and returns at the top.
-                            val headerAway by androidx.compose.animation.core.animateFloatAsState(
-                                if (yumixFloats && yumixHeaderHidden) 1f else 0f,
-                                androidx.compose.animation.core.tween(if (reducedMotionOn) 0 else if (yumixHeaderHidden) 160 else 220, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),
-                                label = "yumix_header")
                             // Over the feed the backing firms up so the name and icons stay readable on posters; at the top it stays light.
                             val scrimSolid by androidx.compose.animation.core.animateFloatAsState(
                                 if (yumixScrolled) 1f else 0f,
@@ -1242,6 +1270,7 @@ fun MTPlayerApp(
                                 label = "yumix_header_scrim")
                             Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(start = railPad).onSizeChanged { with(density) { it.height.toDp() }.let { h -> if (h != tabTopH) tabTopH = h } }
                                 .graphicsLayer { translationY = -headerAway * size.height; alpha = 1f - headerAway }
+                                .then(if (!yumixFloats) Modifier.testTag("app_top_nav") else Modifier)
                                 .then(if (yumixFloats) Modifier.testTag("yumix_header")
                                     // r31c item 2: over the feed the header turns to liquid glass (the feed blurred
                                     // through it); at the top it stays a light scrim over the banner.
@@ -1554,9 +1583,20 @@ fun MTPlayerApp(
 
                     page(subPad, Screen.ReadingLibrary.route) {
                         OpaquePage {
-                            Column(Modifier.fillMaxSize()) {
+                            val readingOnBar = barItemsShown.any { it.route == dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + "reading" }
+                            // r32 item 18: like the tabs, Reading's top nav slides away on scroll and returns at the top.
+                            val navAway by androidx.compose.animation.core.animateFloatAsState(
+                                if (readingOnBar && !tvLayout && chromeHidden) 1f else 0f,
+                                androidx.compose.animation.core.tween(if (reducedMotionOn) 0 else if (chromeHidden) 160 else 220, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),
+                                label = "reading_nav")
+                            androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.components.LocalDockInset provides if (subRunsUnderDock) dockInset else 0.dp) {
+                            Column(Modifier.fillMaxSize().then(if (readingOnBar && !tvLayout) Modifier.nestedScroll(dev.asfakul.yumeiro.ui.components.PageChrome.connection) else Modifier)) {
                                 // r31 corrections item 4: Reading is a bar link, so it keeps the tabs' top nav (no back arrow).
-                                if (barItemsShown.any { it.route == dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + "reading" }) pageTopBar(tr(R.string.reading, "Reading"))
+                                if (readingOnBar) Box(Modifier.clipToBounds().layout { m, c ->
+                                    val pl = m.measure(c)
+                                    val h = (pl.height * (1f - navAway)).toInt()
+                                    layout(pl.width, h) { pl.placeRelative(0, h - pl.height) }
+                                }.graphicsLayer { alpha = 1f - navAway }.testTag("app_top_nav")) { pageTopBar(tr(R.string.reading, "Reading")) }
                                 else dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar(tr(R.string.reading, "Reading"), onBack = popSub)
                                 // r31 §8 (F2): Reading = Manga + Novels tabs.
                                 dev.asfakul.yumeiro.ui.screens.library.ReadingPage(
@@ -1567,6 +1607,7 @@ fun MTPlayerApp(
                                     onOpenNovelSources = { navigateSub(Screen.NovelSources.route) },
                                     onResumeNovel = { e -> navigateSub(Screen.NovelReader.route(e.pluginId, e.path, e.name, e.chapterPath.orEmpty())) },
                                 )
+                            }
                             }
                         }
                     }
@@ -1596,6 +1637,7 @@ fun MTPlayerApp(
 
                     page(subPad, Screen.Settings.route) {
                         OpaquePage {
+                        androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.components.LocalDockInset provides if (subRunsUnderDock) dockInset else 0.dp) {
                         SettingsScreen(
                             onBackClick = popSub,
                             onHome = { navigateTop(Screen.Home.route) },
@@ -1621,6 +1663,7 @@ fun MTPlayerApp(
                                 })
                             },
                         )
+                        }
                         }
                     }
 

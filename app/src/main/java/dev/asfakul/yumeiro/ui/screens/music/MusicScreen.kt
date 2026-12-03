@@ -315,7 +315,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("music_tracks_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 4.dp)),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         items(currentTrackList, key = { "t_${it.id}" }) { track ->
@@ -356,7 +356,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("albums_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(albums, key = { "al_${it.id}_${it.name}" }) { album ->
@@ -489,7 +489,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("artists_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(artists, key = { "ar_${it.name}" }) { artist ->
@@ -611,7 +611,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("music_folders_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(folders, key = { "f_${it.path}_${it.name}" }) { folder ->
