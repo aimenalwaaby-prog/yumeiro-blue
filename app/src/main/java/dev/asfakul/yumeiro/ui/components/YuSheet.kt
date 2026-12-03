@@ -5,7 +5,6 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +40,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -83,24 +86,43 @@ fun YuSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     CompositionLocalProvider(LocalMtPalette provides palette) {
+        val handleH = remember { androidx.compose.runtime.mutableIntStateOf(0) }
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             // r31c items 2 + 11: the one modal style, liquid glass (see-through sheet fill and the glass rim).
-            modifier = modifier.testTag(YU_SHEET_TAG)
-                .border(dev.asfakul.yumeiro.ui.theme.LiquidGlass.Rim, dev.asfakul.yumeiro.ui.theme.LiquidGlass.rim(palette), Yume.shapeSheet),
+            // r32 item 19: no rim on this modifier. Material places the sheet (its drag offset) after it, so a
+            // border here stayed at the top of the screen: two long vertical lines and a stray edge over the
+            // page behind every sheet. The rim is drawn inside the sheet instead (sheetRim).
+            modifier = modifier.testTag(YU_SHEET_TAG),
             sheetState = sheetState,
             shape = Yume.shapeSheet,
             containerColor = YuSheetDefaults.container(palette),
             contentColor = palette.textPrimary,
             tonalElevation = 0.dp,
             scrimColor = Color.Black.copy(alpha = if (palette.isDark) 0.56f else 0.40f),
-            dragHandle = sheetDragHandle(),
+            dragHandle = sheetDragHandle()?.let { handle -> @Composable { Box(Modifier.onSizeChanged { handleH.intValue = it.height }) { handle() } } },
             properties = ModalBottomSheetProperties(
                 shouldDismissOnBackPress = dismissOnBackPress,
                 shouldDismissOnClickOutside = dismissOnClickOutside,
             ),
-            content = content,
-        )
+        ) {
+            Column(Modifier.fillMaxWidth().sheetRim({ handleH.intValue }, dev.asfakul.yumeiro.ui.theme.LiquidGlass.rim(palette)), content = content)
+        }
+    }
+}
+
+/**
+ * r32 item 19: the sheet's glass rim, drawn from the content (it moves with the sheet). It starts above the
+ * content by the drag handle's height and runs past the bottom, so the sheet's own clip leaves one clean
+ * outline: the rounded top and the two sides, no bottom edge and no second line.
+ */
+internal fun Modifier.sheetRim(handleHeight: () -> Int, color: Color): Modifier = drawBehind {
+    val w = dev.asfakul.yumeiro.ui.theme.LiquidGlass.Rim.toPx()
+    val top = -handleHeight().toFloat()
+    val outline = Yume.shapeSheet.createOutline(
+        androidx.compose.ui.geometry.Size(size.width - w, size.height - top + w * 8), layoutDirection, this)
+    translate(left = w / 2, top = top + w / 2) {
+        drawOutline(outline, color, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
     }
 }
 
