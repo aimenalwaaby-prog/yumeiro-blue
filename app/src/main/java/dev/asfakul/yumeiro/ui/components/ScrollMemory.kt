@@ -46,6 +46,24 @@ object ScrollMemory {
     @Synchronized fun clear() { spots.clear(); kept.clear(); seen.clear() }
 
     /**
+     * r33b (owner, 4 Dec): a fresh start of the app (a new task: opened from the launcher after it was swiped away
+     * from recents, or after Back left it) always starts every page at the very top. The process can outlive its
+     * task, and the spots kept here used to bring Yumix back to where it was half an hour earlier.
+     */
+    fun onFreshStart() = clear()
+
+    /**
+     * r33b: a list that starts at the very top stays at the top while sections arrive above what it shows. Yumix
+     * draws Continue watching (local data) before the hero and the card hand (network); LazyColumn follows the key
+     * of its first visible item, so the inserted sections pushed the top out of view and the app opened on Continue
+     * watching. Pure rule: [was] = (index, offset, key) at the top before, [nowIndex]/[nowKey] = the first visible
+     * item now. True = the same item moved down because rows were inserted above it, so go back to the top.
+     * A scroll by the person or by the app shows a different first item, which is left alone.
+     */
+    fun pushedFromTop(was: Triple<Int, Int, Any?>?, nowIndex: Int, nowKey: Any?): Boolean =
+        was != null && was.first == 0 && was.second == 0 && was.third != null && nowIndex > 0 && nowKey == was.third
+
+    /**
      * r33 item 29 (run 47277756711, api33-lowram): following the first card's key is not enough when that card and the
      * shelves around it shrink while the page is away (a Discover shelf that finished loading empty collapses); the
      * list then lands thousands of pixels further on. So the cards on screen when the page left are remembered
@@ -89,6 +107,27 @@ object ScrollMemory {
         }
     }
     private const val ANCHOR_WATCH_MS = 3_000L
+
+    /** Keeps a fresh list at the top while sections arrive above its first item ([pushedFromTop]), until the first drag. */
+    @Composable
+    private fun StayOnTop(key: String, state: LazyListState) {
+        LaunchedEffect(key, state) {
+            kotlinx.coroutines.coroutineScope {
+                val watch = launch {
+                    var was: Triple<Int, Int, Any?>? = null
+                    snapshotFlow { Triple(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset, state.layoutInfo.visibleItemsInfo.firstOrNull()?.key) }
+                        .collect { now ->
+                            if (pushedFromTop(was, now.first, now.third)) {
+                                runCatching { state.scrollToItem(0) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                                was = Triple(0, 0, state.layoutInfo.visibleItemsInfo.firstOrNull()?.key)
+                            } else was = now.takeIf { it.first == 0 && it.second == 0 }
+                        }
+                }
+                state.interactionSource.interactions.first { it is androidx.compose.foundation.interaction.DragInteraction.Start }
+                watch.cancel()
+            }
+        }
+    }
 
     /**
      * r33 item 29: the list states themselves, kept while their page is away (a title, a stream, the player).
@@ -138,6 +177,7 @@ object ScrollMemory {
         val state = remember(key) { reuse ?: LazyListState(saved?.index ?: 0, saved?.offset ?: 0) }
         Keep(key, state)
         Anchor(key, state, reuse != null)
+        if (reuse == null && saved == null) StayOnTop(key, state)
         if (dev.asfakul.yumeiro.BuildConfig.DEBUG) Trace(key, state, reuse != null)
         Track(key, saved, { state.layoutInfo.totalItemsCount }, { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset },
             { state.isScrollInProgress }, { i, o -> state.scrollToItem(i, o) })

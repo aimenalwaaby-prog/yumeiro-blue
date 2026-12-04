@@ -47,7 +47,8 @@ import java.util.Collections
  *  a the hand shows the seven cards in that order, each with its picture loaded from its own address, and a tap
  *    reports the card;
  *  b the pictures are dynamic: within a few turns the cards ask for their next pictures;
- *  c a Discover card brings its shelf, far down a lazy list, into view.
+ *  c the If you like card (no See all page) brings its shelf, far down a lazy list, into view.
+ *  The other cards open pages in the real app: GroupR33DeckPagesDeviceTest.
  */
 @RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
 class GroupR33DeckDeviceTest {
@@ -103,11 +104,11 @@ class GroupR33DeckDeviceTest {
             MTPlayerTheme {
                 val state = rememberLazyListState()
                 val scope = rememberCoroutineScope()
-                go = { scope.launch { YumixDeck.scrollToKey(state, YumixDeck.targetKey(YumixDeck.Card.GENRES)!!) } }
+                go = { scope.launch { YumixDeck.scrollToKey(state, YumixDeck.targetKey(YumixDeck.Card.IF_YOU_LIKE)!!) } }
                 Column(Modifier.fillMaxSize()) {
                     LazyColumn(Modifier.fillMaxSize(), state = state) {
                         items(60, key = { "row_$it" }) { Text("row $it", Modifier.fillMaxWidth().height(120.dp)) }
-                        item("discover_DISCOVER_genres_all") { Text("Genres shelf", Modifier.fillMaxWidth().height(200.dp).testTag("genres_shelf")) }
+                        item("discover_DISCOVER_if_you_like") { Text("If you like shelf", Modifier.fillMaxWidth().height(200.dp).testTag("genres_shelf")) }
                         items(20, key = { "tail_$it" }) { Text("tail $it", Modifier.fillMaxWidth().height(120.dp)) }
                     }
                 }

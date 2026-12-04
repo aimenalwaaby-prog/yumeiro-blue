@@ -44,11 +44,15 @@ class GroupR33DeckTest {
         assertNull(YumixDeck.imageAt(YumixDeck.Face(Card.GENRES, emptyList()), 3, 0, 4))
     }
 
-    @Test fun discoverCardsScrollToTheirShelf() {
-        assertEquals("discover_DISCOVER_genres_all", YumixDeck.targetKey(Card.GENRES))
-        assertEquals("discover_DISCOVER_services_all", YumixDeck.targetKey(Card.SERVICES))
+    /** r33b: Genres, Streaming service and Discover open their "See all" page instead of scrolling the feed. */
+    @Test fun sectionCardsOpenTheirSeeAllPage() {
+        assertEquals(YumixDeck.Page.GENRES, YumixDeck.page(Card.GENRES))
+        assertEquals(YumixDeck.Page.SERVICES, YumixDeck.page(Card.SERVICES))
+        assertEquals(YumixDeck.Page.DISCOVER, YumixDeck.page(Card.DISCOVER))
+        listOf(Card.GENRES, Card.SERVICES, Card.DISCOVER).forEach { assertNull("$it does not scroll", YumixDeck.targetKey(it)) }
+        // If you like has no See all page: it still brings its row into view.
+        assertNull(YumixDeck.page(Card.IF_YOU_LIKE))
         assertEquals("discover_DISCOVER_if_you_like", YumixDeck.targetKey(Card.IF_YOU_LIKE))
-        assertEquals("discover_bar", YumixDeck.targetKey(Card.DISCOVER))
-        assertNull(YumixDeck.targetKey(Card.COMING_UP))
+        listOf(Card.COMING_UP, Card.LAST_WATCHED, Card.RANDOM_FOR_YOU).forEach { assertNull(YumixDeck.page(it)); assertNull(YumixDeck.targetKey(it)) }
     }
 }

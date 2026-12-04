@@ -696,7 +696,8 @@ fun OnlineHomeScreen(
                             YumixDeck.Card.COMING_UP -> onOpenUpcoming?.invoke()
                             YumixDeck.Card.LAST_WATCHED -> continueItems.firstOrNull()?.let { onOpenTitle(it.toItem()) }
                             YumixDeck.Card.RANDOM_FOR_YOU -> deckRec?.let { r -> onOpenRec?.invoke(r) }
-                            else -> YumixDeck.targetKey(card)?.let { key -> Discover.section = Discover.Section.DISCOVER; scope.launch { YumixDeck.scrollToKey(listState, key) } }
+                            else -> YumixDeck.page(card)?.let(YumixDeck::open)
+                                ?: YumixDeck.targetKey(card)?.let { key -> Discover.section = Discover.Section.DISCOVER; scope.launch { YumixDeck.scrollToKey(listState, key) } }
                         }
                     }
                     val bannerOn = catItems == null && (banner.first.isNotEmpty() || loadingNames.isNotEmpty())
