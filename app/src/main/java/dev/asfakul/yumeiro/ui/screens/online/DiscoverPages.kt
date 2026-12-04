@@ -288,7 +288,7 @@ private fun FilterSheet(current: DiscoverFilter, onDismiss: () -> Unit, onApply:
                             selected = on, enabled = on || draft.services.size < DiscoverFilter.MAX_SERVICES,
                             onClick = { draft = draft.copy(services = if (on) draft.services - p.id else draft.services + p.id, region = Discover.providerRegion[region] ?: region) },
                             label = { Text(p.name, fontSize = 12.sp, maxLines = 1) },
-                            leadingIcon = p.logo?.let { l -> { AsyncImage(l, null, Modifier.size(18.dp).clip(yuRound(4))) } },
+                            leadingIcon = p.logo?.let { l -> { dev.asfakul.yumeiro.ui.components.AdaptiveLogo(l, null, Modifier.size(18.dp).clip(yuRound(4)), contentScale = ContentScale.Crop, shape = yuRound(4)) } },
                             modifier = Modifier.testTag("discover_sheet_service_${p.id}"),
                         )
                     }

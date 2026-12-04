@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import androidx.compose.ui.graphics.compositeOver
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.ui.theme.glass
 import androidx.compose.ui.res.stringResource
@@ -563,9 +564,9 @@ internal fun SiteRow(
             TelegramAvatar(photo, site.name, size = 44.dp, modifier = Modifier.testTag("site_avatar"))
         } else Box(Modifier.size(44.dp).clip(yuRound(14)).background(p.accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
             Text(site.name.take(1).uppercase(), color = p.accentBright, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-            AsyncImage(
-                model = site.iconUrl ?: "https://www.google.com/s2/favicons?domain=${site.host}&sz=64", contentDescription = null,
-                modifier = Modifier.size(26.dp).clip(yuRound(6)),
+            dev.asfakul.yumeiro.ui.components.AdaptiveLogo(
+                site.iconUrl ?: "https://www.google.com/s2/favicons?domain=${site.host}&sz=64", null,
+                Modifier.size(28.dp).clip(yuRound(6)), surface = p.accent.copy(alpha = 0.14f).compositeOver(p.surface),
             )
         }
         Spacer(Modifier.width(12.dp))
@@ -618,7 +619,7 @@ private fun RecentRow(v: dev.asfakul.yumeiro.online.web.SiteHistory.Visit, onOpe
     ) {
         Box(Modifier.size(36.dp).clip(yuRound(12)).background(p.accent.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
             Text(v.name.take(1).uppercase(), color = p.accentBright, fontWeight = FontWeight.Bold)
-            AsyncImage(model = v.iconUrl ?: "https://www.google.com/s2/favicons?domain=$host&sz=64", contentDescription = null, modifier = Modifier.size(22.dp).clip(yuRound(5)))
+            dev.asfakul.yumeiro.ui.components.AdaptiveLogo(v.iconUrl ?: "https://www.google.com/s2/favicons?domain=$host&sz=64", null, Modifier.size(24.dp).clip(yuRound(5)), shape = yuRound(5))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

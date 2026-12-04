@@ -987,7 +987,7 @@ internal fun StreamRow(
     Surface(shape = yuRound(20), color = GlassFill, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(yuRound(12)).background(GlassFill), contentAlignment = Alignment.Center) {
-                if (item.logoUrl != null) AsyncImage(model = item.logoUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(36.dp))
+                if (item.logoUrl != null) dev.asfakul.yumeiro.ui.components.AdaptiveLogo(item.logoUrl, null, Modifier.size(40.dp), shape = yuRound(10), inset = 3.dp)
                 else Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.Tv01, null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
