@@ -95,6 +95,22 @@ class GroupR34NavLagDeviceTest {
             moves += move("r$round reading->library", "nav_tab_library")
             moves += move("r$round library->yumix", "nav_tab_yumix")
         }
+        // A/B (diagnostic, logged only): the same moves with the chrome's backdrop blur off, to show how much of
+        // a move's cost is the blur itself.
+        rule.runOnUiThread { dev.asfakul.yumeiro.ui.theme.LiquidGlass.testBlurOff.value = true }
+        UiLiveness.pump(rule, 1_000)
+        val noBlur = ArrayList<Move>()
+        try {
+            noBlur += move("nb yumix->music", "nav_tab_music")
+            noBlur += move("nb music->settings", "nav_tab_settings")
+            noBlur += move("nb settings->yumix", "nav_tab_yumix")
+            noBlur += move("nb yumix->reading", "nav_tab_reading")
+            noBlur += move("nb reading->library", "nav_tab_library")
+            noBlur += move("nb library->yumix", "nav_tab_yumix")
+        } finally {
+            rule.runOnUiThread { dev.asfakul.yumeiro.ui.theme.LiquidGlass.testBlurOff.value = false }
+        }
+        log("R34NAV_AB blurOn(r1)=${moves.filter { it.name.startsWith("r1") }.map { it.lagMs }} blurOff=${noBlur.map { it.lagMs }}")
         FirstRun.shot("r34nav_end")
         // Budget: a page move may hold the main thread for at most 2 frames' worth of work beyond one long
         // frame on the emulator (software rendering). 250 ms is already a visible hitch.

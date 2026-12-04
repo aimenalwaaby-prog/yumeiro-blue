@@ -651,7 +651,10 @@ fun MTPlayerApp(
     var tabTopH by remember { mutableStateOf(0.dp) }
     var tabBottomH by remember { mutableStateOf(0.dp) }
     // r31c item 2: backdrop blur for the glass chrome (Android 12+, not on low-RAM devices).
-    val glassHaze = dev.chrisbanes.haze.rememberHazeState(blurEnabled = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(navContext) })
+    val blurAllowedHere = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(navContext) }
+    val glassHaze = dev.chrisbanes.haze.rememberHazeState(blurEnabled = blurAllowedHere)
+    val blurTestOff by dev.asfakul.yumeiro.ui.theme.LiquidGlass.testBlurOff
+    LaunchedEffect(blurTestOff) { glassHaze.blurEnabled = blurAllowedHere && !blurTestOff }
     // r31 corrections item 4: a bar page that is a sub-page (Reading) wears the same top nav as the tabs, titled
     // [barTitle] (no back arrow, no tab-only actions), so changing pages from the bar does not swap the header style.
     val pageTopBar: @Composable (String?) -> Unit = { barTitle ->
@@ -1290,6 +1293,7 @@ fun MTPlayerApp(
                                     .then(if (glassHaze.blurEnabled) Modifier.hazeEffect(glassHaze) {
                                         alpha = scrimSolid
                                         blurRadius = dev.asfakul.yumeiro.ui.theme.LiquidGlass.BlurRadius
+                                        inputScale = dev.asfakul.yumeiro.ui.theme.LiquidGlass.InputScale
                                         noiseFactor = 0f
                                         tints = listOf(dev.chrisbanes.haze.HazeTint(headerGlass))
                                     } else Modifier)
