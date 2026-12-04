@@ -100,10 +100,14 @@ class GroupR29ReaderDeviceTest {
         override suspend fun latest(page: Int) = MangaListPage(emptyList(), false)
         override suspend fun search(query: String, page: Int) = MangaListPage(emptyList(), false)
         override suspend fun details(url: String) = MangaDetails(id, url, "R29", null)
-        override suspend fun chapters(url: String) = listOf(MangaChapter("$url/1", "R29 Chapter 1", 1f))
-        override suspend fun pages(chapterUrl: String) = colours.indices.map { MangaPageRef(it, "$chapterUrl/p$it", "r29://$it") }
+        // r33 (carried item 22): the "swipe" title has two chapters, to swipe between.
+        override suspend fun chapters(url: String) = if (url.endsWith("swipe")) listOf(MangaChapter("$url/2", "R29 Chapter 2", 2f), MangaChapter("$url/1", "R29 Chapter 1", 1f))
+            else listOf(MangaChapter("$url/1", "R29 Chapter 1", 1f))
+        override suspend fun pages(chapterUrl: String) = colours.indices.map { MangaPageRef(it, "$chapterUrl/p$it", "r29://$it") }.also { pagesAsked += chapterUrl }
         override suspend fun image(page: MangaPageRef) = MangaImage(png(720, 1_100, colours[page.index]), "image/png")
     }
+
+    private val pagesAsked: MutableList<String> = Collections.synchronizedList(ArrayList())
 
     private fun png(w: Int, h: Int, rgb: IntArray): ByteArray {
         val out = ByteArrayOutputStream()
@@ -420,9 +424,83 @@ exports.default = new Yu();
         log("RESULT_J PASS")
     }
 
+    // ---- r33 (carried r32 item 22): swipe left / right between chapters ------------------------------------
+    private fun swipeOn(tag: String, leftward: Boolean) = compose.onNodeWithTag(tag, true).performTouchInput {
+        val y = height * 0.45f
+        val a = Offset(width * 0.9f, y); val b = Offset(width * 0.1f, y)
+        swipe(if (leftward) a else b, if (leftward) b else a, durationMillis = 300)
+    }
+
+    @Test fun k_novelSwipeLeftNextChapterRightPrevious() {
+        startNovel(); openNovel()
+        assertEquals("Chapter 1", chapterTitle())
+        swipeOn("novel_swipe", leftward = true); compose.waitForIdle()
+        val next = runCatching { compose.waitUntil(20_000) { chapterTitle() == "Chapter 2" && topParaLabel()?.startsWith("C2") == true }; true }.getOrDefault(false)
+        FirstRun.shot("r33_swipe_novel_next")
+        log("R_K after swipe left title=${chapterTitle()} top=${topParaLabel()}")
+        assertTrue("a swipe to the left did not open the next chapter (${chapterTitle()})", next)
+        swipeOn("novel_swipe", leftward = false); compose.waitForIdle()
+        val back = runCatching { compose.waitUntil(20_000) { chapterTitle() == "Chapter 1" }; true }.getOrDefault(false)
+        log("R_K after swipe right title=${chapterTitle()}")
+        assertTrue("a swipe to the right did not open the previous chapter (${chapterTitle()})", back)
+        // A short sideways nudge does not turn the chapter.
+        compose.onNodeWithTag("novel_swipe", true).performTouchInput { swipe(Offset(width * 0.55f, height * 0.45f), Offset(width * 0.45f, height * 0.45f), durationMillis = 600) }
+        compose.waitForIdle(); SystemClock.sleep(1_500)
+        assertEquals("a short nudge turned the chapter", "Chapter 1", chapterTitle())
+        log("RESULT_K PASS")
+    }
+
+    private fun openSwipeManga() {
+        pagesAsked.clear()
+        MangaLibrary.load(ctx)
+        SourceHub.publishManga("yu_r29_reader_bridge", listOf(provider))
+        compose.setContent { FirstRun.AppBackground { Box(Modifier.fillMaxSize()) { MangaReaderScreen(provider.id, "r29://swipe", "R29 swipe", "r29://swipe/1", "R29 Chapter 1", onBack = {}) } } }
+        compose.waitUntil(60_000) { pagesAsked.isNotEmpty() && (shown("reader_strip") || shown("reader_pager")) }
+        SystemClock.sleep(2_000); compose.waitForIdle()
+    }
+
+    @Test fun l_mangaStripSwipeLeftNextChapterRightPrevious() {
+        mangaPrefs(vertical = true, paged = null); openSwipeManga()
+        log("R_L opened asked=$pagesAsked")
+        swipeOn("reader_swipe", leftward = true); compose.waitForIdle()
+        val next = runCatching { compose.waitUntil(20_000) { pagesAsked.lastOrNull() == "r29://swipe/2" }; true }.getOrDefault(false)
+        FirstRun.shot("r33_swipe_manga_next")
+        log("R_L after swipe left asked=$pagesAsked")
+        assertTrue("strip: a swipe to the left did not open the next chapter ($pagesAsked)", next)
+        SystemClock.sleep(1_500); compose.waitForIdle()
+        swipeOn("reader_swipe", leftward = false); compose.waitForIdle()
+        val back = runCatching { compose.waitUntil(20_000) { pagesAsked.lastOrNull() == "r29://swipe/1" && pagesAsked.size >= 3 }; true }.getOrDefault(false)
+        log("R_L after swipe right asked=$pagesAsked")
+        assertTrue("strip: a swipe to the right did not open the previous chapter ($pagesAsked)", back)
+        log("RESULT_L PASS")
+    }
+
+    @Test fun m_mangaPagedSwipePastFirstPageIsPreviousChapter() {
+        mangaPrefs(vertical = false, paged = "ltr"); pagesAsked.clear()
+        MangaLibrary.load(ctx)
+        SourceHub.publishManga("yu_r29_reader_bridge", listOf(provider))
+        compose.setContent { FirstRun.AppBackground { Box(Modifier.fillMaxSize()) { MangaReaderScreen(provider.id, "r29://swipe", "R29 swipe", "r29://swipe/2", "R29 Chapter 2", onBack = {}) } } }
+        compose.waitUntil(60_000) { pageOnScreen() != null }
+        SystemClock.sleep(1_500); compose.waitForIdle()
+        assertEquals("Page 1", pageOnScreen())
+        // Pages still turn as before.
+        swipeReader(leftward = true); compose.waitForIdle()
+        assertTrue("paged: the swipe no longer turns the page", waitPage("Page 2"))
+        swipeReader(leftward = false); compose.waitForIdle()
+        assertTrue("paged: the swipe back no longer returns to page 1", waitPage("Page 1"))
+        assertEquals("a page swipe changed the chapter ($pagesAsked)", listOf("r29://swipe/2"), pagesAsked.toList())
+        // On the first page, swiping on towards the start opens the chapter before.
+        swipeOn("reader_swipe", leftward = false); compose.waitForIdle()
+        val prev = runCatching { compose.waitUntil(20_000) { pagesAsked.lastOrNull() == "r29://swipe/1" }; true }.getOrDefault(false)
+        FirstRun.shot("r33_swipe_manga_paged_prev")
+        log("R_M asked=$pagesAsked")
+        assertTrue("paged: swiping past the first page did not open the previous chapter ($pagesAsked)", prev)
+        log("RESULT_M PASS")
+    }
+
     @After fun tearDown() {
         runCatching { SourceHub.remove("yu_r29_reader_bridge") }
-        for (t in listOf("a", "b", "c", "d", "e")) runCatching { MangaLibrary.remove(ctx, "${provider.id}|r29://$t") }
+        for (t in listOf("a", "b", "c", "d", "e", "swipe")) runCatching { MangaLibrary.remove(ctx, "${provider.id}|r29://$t") }
         if (::server.isInitialized) {
             runCatching { NovelSources.uninstall(ctx, "yur29") }
             runCatching { NovelSources.state.value.repos.filter { it.startsWith(base()) }.forEach { NovelSources.removeRepo(ctx, it) } }

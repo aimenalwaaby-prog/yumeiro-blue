@@ -32,6 +32,18 @@ import kotlinx.coroutines.withContext
  */
 object YumixYouTube {
     const val ROW_MAX = 12
+    private const val KEEP_MS = 30L * 60 * 1000
+    private val last = HashMap<String, Pair<Long, List<YtItem>>>()
+
+    /** The row last shown for [seedId] (kept for half an hour, only when it had cards). */
+    @Synchronized fun lastFor(seedId: String, music: Boolean, now: Long = System.currentTimeMillis()): List<YtItem>? =
+        last["$music:$seedId"]?.takeIf { now - it.first <= KEEP_MS && it.second.isNotEmpty() }?.second
+
+    @Synchronized fun keep(seedId: String, music: Boolean, rows: List<YtItem>, now: Long = System.currentTimeMillis()) {
+        if (rows.isEmpty()) return
+        if (last.size > 8) last.clear()
+        last["$music:$seedId"] = now to rows
+    }
 
     /** Pure: the history entry a row follows (the latest of its kind, never a live stream). */
     fun seed(history: List<YtItem>, music: Boolean): YtItem? = history.firstOrNull { it.music == music && !it.live }
@@ -47,11 +59,14 @@ fun rememberYumixYouTube(music: Boolean): List<YtItem> {
     val context = LocalContext.current
     val history by YtHistory.items.collectAsState()
     val seed = YumixYouTube.seed(history, music)
-    var rows by remember { mutableStateOf<List<YtItem>>(emptyList()) }
+    // r33 item 29: the last answer for this seed is shown at once when Yumix comes back (no row popping in later).
+    var rows by remember { mutableStateOf(seed?.let { YumixYouTube.lastFor(it.id, music) }.orEmpty()) }
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { YtHistory.load(context) } }
     LaunchedEffect(seed?.id) {
         val s = seed ?: return@LaunchedEffect
+        YumixYouTube.lastFor(s.id, music)?.let { rows = it; return@LaunchedEffect }
         rows = YumixYouTube.shown(runCatching { YouTube.related(context, s.id, music) }.getOrDefault(emptyList()), s.id)
+        YumixYouTube.keep(s.id, music, rows)
     }
     return if (seed == null) emptyList() else rows
 }

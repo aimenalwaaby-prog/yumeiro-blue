@@ -182,6 +182,12 @@ object Discover {
      */
     internal fun pickGenreArt(backdrops: List<String>, used: Set<String>): String? = backdrops.firstOrNull { it.isNotBlank() && it !in used }
 
+    /** r33 item 29: the hot titles already loaded, without waiting (null before the first load). */
+    internal fun hotTodayNow(): List<OnlineItem>? = runCatching {
+        val row = shelves(Section.DISCOVER).filterIsInstance<Row>().first { it.shelf == "hot_today" }
+        memory[row.key + row.query + row.shelf]?.let { page -> with(HubDiscover) { page.items.filter { !it.poster.isNullOrBlank() }.map { it.toOnlineItem() } } }
+    }.getOrNull()
+
     /**
      * r31 §3: today's hot titles (the Discover "Hot right now" row) for the Yumix banner when the user's own sources
      * have none to offer; shares the row's page cache, so the shelf below does not load it twice.

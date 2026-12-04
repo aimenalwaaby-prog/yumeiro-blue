@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.ui.screens.watch.WatchBarSegment
 import dev.asfakul.yumeiro.ui.screens.watch.WatchLightsOverlay
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -591,20 +592,20 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
             // Subtitles), Like, then More. Every segment takes an even share, so nothing leaves a hole at the end.
             dev.asfakul.yumeiro.ui.screens.watch.WatchActionBar(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp).testTag("online_watch_tabs")) {
                 val tabs = WatchTab.available(rateRef != null)
-                if (WatchTab.DETAILS in tabs) dev.asfakul.yumeiro.ui.screens.watch.WatchBarSegment(
+                if (WatchTab.DETAILS in tabs) WatchBarSegment(
                     androidx.compose.material.icons.Icons.Outlined.Info, tr(R.string.details, "Details"), "online_watch_tab_details",
                     selected = tab == WatchTab.DETAILS, role = androidx.compose.ui.semantics.Role.Tab,
                 ) { tabId = WatchTab.DETAILS.id }
                 // The subtitle tab keeps the old button's tag so older checks still find it.
-                if (WatchTab.SUBTITLES in tabs) dev.asfakul.yumeiro.ui.screens.watch.WatchBarSegment(
+                if (WatchTab.SUBTITLES in tabs) WatchBarSegment(
                     Icons.Default.ClosedCaption, tr(R.string.subtitles, "Subtitles"), "online_watch_subtitles",
                     selected = tab == WatchTab.SUBTITLES, role = androidx.compose.ui.semantics.Role.Tab,
                 ) { tabId = WatchTab.SUBTITLES.id }
-                if (canDownload) dev.asfakul.yumeiro.ui.screens.watch.WatchBarSegment(
+                if (canDownload) WatchBarSegment(
                     Icons.Default.Download, tr(R.string.download, "Download"), "online_watch_download",
                 ) { askDownloadCurrent(context, state) }
                 // r32 item 21: once a rating is picked the Like segment stays filled (the picked rating's icon).
-                if (WatchTab.RATE in tabs) dev.asfakul.yumeiro.ui.screens.watch.WatchBarSegment(
+                if (WatchTab.RATE in tabs) WatchBarSegment(
                     dev.asfakul.yumeiro.ui.icons.HugeIcons.ThumbsUp, tr(R.string.watch_like, "Like"), "online_watch_tab_rate",
                     selected = tab == WatchTab.RATE, active = liked != null, activeIcon = liked?.let { dev.asfakul.yumeiro.ui.screens.intel.ratingIcon(it) },
                     stateText = liked?.label, role = androidx.compose.ui.semantics.Role.Tab,
@@ -617,7 +618,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                     autoSkip = autoSkip,
                     onAutoSkip = { dev.asfakul.yumeiro.online.OnlineSettings.setAutoSkip(context, it) },
                     button = { openMenu ->
-                        Row(Modifier.fillMaxWidth()) { dev.asfakul.yumeiro.ui.screens.watch.WatchBarSegment(Icons.Default.MoreHoriz, tr(R.string.more, "More"), "online_watch_more", onClick = openMenu) }
+                        Row(Modifier.fillMaxWidth()) { WatchBarSegment(Icons.Default.MoreHoriz, tr(R.string.more, "More"), "online_watch_more", onClick = openMenu) }
                     },
                 ) { close ->
                     if (canCast) dev.asfakul.yumeiro.ui.components.YuMenuItem(

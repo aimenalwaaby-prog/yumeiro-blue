@@ -463,7 +463,7 @@ fun OnlineHomeScreen(
 
         // GATE-1-VIDEOS-LOWRAM: the strip above shows in the page's first frame, the feed one frame later
         // (api33-lowram composed both in one 790 ms message, run 44939433464).
-        val feedNextFrame = remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.TAB_NEXT_FRAME) }
+        val feedNextFrame = remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.TAB_NEXT_FRAME) && !dev.asfakul.yumeiro.ui.components.NextFramePages.returning() }
         val pullState = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
         var hubAsk by remember { androidx.compose.runtime.mutableIntStateOf(0) }
         // The spinner comes down below what floats over the feed (header and chips).
@@ -562,7 +562,7 @@ fun OnlineHomeScreen(
                     val latestAll = remember(feedReady) { YumixFeed.latest(feedReady, 30) }
                     // r31 §3: five titles in the cover-flow; the rest stay in the shelves below. When the user's sources
                     // have fewer than five, the Yumeiro extension's hot titles fill the rest.
-                    val hotFill by androidx.compose.runtime.produceState(emptyList<OnlineItem>(), discoverOnNow) {
+                    val hotFill by androidx.compose.runtime.produceState(remember(discoverOnNow) { if (discoverOnNow) Discover.hotTodayNow().orEmpty() else emptyList() }, discoverOnNow) {
                         if (discoverOnNow) value = runCatching { Discover.hotToday() }.getOrDefault(emptyList())
                     }
                     val banner = remember(hero, latestAll, hotFill) { YumixFeed.bannerSlides(YumixFeed.bannerFill(hero, hotFill, COVER_FLOW_CARDS), latestAll, max = COVER_FLOW_CARDS) }

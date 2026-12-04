@@ -804,6 +804,11 @@ private fun MangaReaderChapter(
             .focusRequester(surface).focusable(),
     ) {
         val list = pages
+        // Carried r32 item 22: swipe left / right to the next / previous chapter (strip: anywhere; pages: past the
+        // first or last page, where the pager stops).
+        val zoomed = remember { booleanArrayOf(false) }
+        val swipePrev = prev?.let { stringResource(R.string.previous_chapter) + " · " + it.name }
+        val swipeNext = next?.let { stringResource(R.string.next_chapter) + " · " + it.name }
         when {
             error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_open_chapter, "Couldn't open chapter"), error, primary = tr(R.string.retry, "Retry") to { attempt++ })
@@ -823,13 +828,16 @@ private fun MangaReaderChapter(
                     restored = true
                     snapshotFlow { MangaSpot.read(state, list.size) }.collect { (page, w) -> current = page; within = w }
                 }
-                ZoomBox(strip = true, onTap = { at, box -> tapAt(at, box) }) {
+                dev.asfakul.yumeiro.ui.components.ChapterSwipeBox(swipePrev, swipeNext, onPrev = { prev?.let(onGo) }, onNext = { next?.let(onGo) },
+                    modifier = Modifier.fillMaxSize().testTag("reader_swipe"), blocked = { zoomed[0] }) {
+                ZoomBox(strip = true, onTap = { at, box -> tapAt(at, box) }, zoomed = zoomed) {
                     LazyColumn(state = state, modifier = Modifier.fillMaxSize().testTag("reader_strip"),
                         verticalArrangement = Arrangement.spacedBy(if (rs.webtoonGap) 8.dp else 0.dp)) {
                         itemsIndexed(list, key = { i, _ -> i }) { _, p -> PageImage(provider!!, p, fillWidth = true, tl = tlUse) }
                         if (next != null) item(key = "next_chapter") { NextChapterCard(next) { onGo(next) } }
                         else if (provider?.ecosystem == "offline") item(key = "saved_end") { SavedEndCard() }
                     }
+                }
                 }
             }
             else -> {
@@ -848,10 +856,14 @@ private fun MangaReaderChapter(
                     // vertical returns to the same line when the page did not change).
                     snapshotFlow { pager.currentPage }.collect { val p = it.coerceAtMost(list.size - 1); if (p != current) within = 0f; current = p }
                 }
+                dev.asfakul.yumeiro.ui.components.ChapterSwipeBox(swipePrev, swipeNext, onPrev = { prev?.let(onGo) }, onNext = { next?.let(onGo) },
+                    modifier = Modifier.fillMaxSize().testTag("reader_swipe"), rtl = mode == MangaReaderControls.Mode.PAGED_RTL, observeOnly = true,
+                    canPrev = { pager.currentPage == 0 }, canNext = { pager.currentPage >= pager.pageCount - 1 }, blocked = { zoomed[0] }) {
                 HorizontalPager(pager, modifier = Modifier.fillMaxSize().testTag("reader_pager"), reverseLayout = mode == MangaReaderControls.Mode.PAGED_RTL,
                     beyondViewportPageCount = 1) { i ->
                     if (i >= list.size) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { next?.let { n -> NextChapterCard(n) { onGo(n) } } ?: SavedEndCard() }
-                    else ZoomBox(strip = false, onTap = { at, box -> tapAt(at, box) }) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PageImage(provider!!, list[i], fillWidth = false, tl = tlUse) } }
+                    else ZoomBox(strip = false, onTap = { at, box -> tapAt(at, box) }, zoomed = if (i == pager.currentPage) zoomed else null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PageImage(provider!!, list[i], fillWidth = false, tl = tlUse) } }
+                }
                 }
             }
         }
@@ -1088,8 +1100,10 @@ private class ReaderNav {
  * sideways part pans. A single tap reports where it landed, for the tap zones.
  */
 @Composable
-private fun ZoomBox(strip: Boolean, onTap: (androidx.compose.ui.geometry.Offset, androidx.compose.ui.unit.IntSize) -> Unit, content: @Composable () -> Unit) {
+private fun ZoomBox(strip: Boolean, onTap: (androidx.compose.ui.geometry.Offset, androidx.compose.ui.unit.IntSize) -> Unit, zoomed: BooleanArray? = null, content: @Composable () -> Unit) {
     var scale by remember { mutableFloatStateOf(1f) }
+    // Carried r32 item 22: the chapter swipe stays out of a zoomed page (a drag there pans it).
+    if (zoomed != null) androidx.compose.runtime.SideEffect { zoomed[0] = scale > 1.01f }
     var offsetX by remember { mutableFloatStateOf(0f) }
     var offsetY by remember { mutableFloatStateOf(0f) }
     Box(

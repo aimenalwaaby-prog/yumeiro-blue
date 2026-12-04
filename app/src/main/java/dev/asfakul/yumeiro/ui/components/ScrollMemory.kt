@@ -41,13 +41,55 @@ object ScrollMemory {
         if (index <= 0 && offset <= 0) spots.remove(key) else spots[key] = Spot(index, offset, now)
     }
 
-    @Synchronized fun clear() = spots.clear()
+    @Synchronized fun clear() { spots.clear(); kept.clear() }
+
+    /**
+     * r33 item 29: the list states themselves, kept while their page is away (a title, a stream, the player).
+     * A fresh state built from an index lands on the wrong card when a section above the spot arrives a moment
+     * later (Continue, Coming up, YouTube rows load asynchronously): the index stays, the cards move. The same
+     * state object keeps the key of its first visible card, so the list follows that card and the page comes
+     * back exactly as it was, in the first frame. One page at a time uses a state; few are kept.
+     */
+    private class Kept(val state: Any, var at: Long, var users: Int)
+    private const val MAX_KEPT = 8
+    private val kept = object : LinkedHashMap<String, Kept>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Kept>?) = size > MAX_KEPT && eldest?.value?.users == 0
+    }
+
+    /** Pure rule: a kept state is reused when nobody holds it and it is recent. */
+    fun reusable(users: Int, at: Long, now: Long): Boolean = users == 0 && now - at <= TTL_MS
+
+    @Synchronized private fun <T : Any> take(key: String, type: Class<T>, now: Long = System.currentTimeMillis()): T? {
+        val k = kept[key] ?: return null
+        if (!reusable(k.users, k.at, now) || !type.isInstance(k.state)) return null
+        return type.cast(k.state)
+    }
+
+    @Synchronized private fun hold(key: String, state: Any) {
+        val k = kept[key]
+        if (k != null && k.state === state) k.users++ else if (k == null || k.users == 0) kept[key] = Kept(state, System.currentTimeMillis(), 1)
+    }
+
+    @Synchronized private fun release(key: String, state: Any) {
+        val k = kept[key] ?: return
+        if (k.state === state) { k.users = (k.users - 1).coerceAtLeast(0); k.at = System.currentTimeMillis() }
+    }
+
+    @Composable
+    private fun Keep(key: String, state: Any) {
+        DisposableEffect(key, state) {
+            hold(key, state)
+            onDispose { release(key, state) }
+        }
+    }
 
     /** A [LazyListState] that comes back to where [key] was left. */
     @Composable
     fun list(key: String): LazyListState {
-        val saved = remember(key) { get(key) }
-        val state = remember(key) { LazyListState(saved?.index ?: 0, saved?.offset ?: 0) }
+        val reuse = remember(key) { take(key, LazyListState::class.java) }
+        val saved = remember(key) { if (reuse != null) null else get(key) }
+        val state = remember(key) { reuse ?: LazyListState(saved?.index ?: 0, saved?.offset ?: 0) }
+        Keep(key, state)
         Track(key, saved, { state.layoutInfo.totalItemsCount }, { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset },
             { state.isScrollInProgress }, { i, o -> state.scrollToItem(i, o) })
         return state
@@ -56,8 +98,10 @@ object ScrollMemory {
     /** A [LazyGridState] that comes back to where [key] was left. */
     @Composable
     fun grid(key: String): LazyGridState {
-        val saved = remember(key) { get(key) }
-        val state = remember(key) { LazyGridState(saved?.index ?: 0, saved?.offset ?: 0) }
+        val reuse = remember(key) { take(key, LazyGridState::class.java) }
+        val saved = remember(key) { if (reuse != null) null else get(key) }
+        val state = remember(key) { reuse ?: LazyGridState(saved?.index ?: 0, saved?.offset ?: 0) }
+        Keep(key, state)
         Track(key, saved, { state.layoutInfo.totalItemsCount }, { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset },
             { state.isScrollInProgress }, { i, o -> state.scrollToItem(i, o) })
         return state
