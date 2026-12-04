@@ -1021,6 +1021,11 @@
     <string name="nav_edit_reset_title">Balk resetten?</string>
     <string name="nav_edit_reset_text">Home, Muziek, Video\'s en Bibliotheek, in die volgorde, zonder snelkoppelingen.</string>
     <string name="nav_edit_reset">Resetten</string>
+    <string name="nav_edit_fixed">Altijd op de balk</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Muziek, Lezen, Bibliotheek en Instellingen blijven altijd staan. Sleep een greep of gebruik de pijlen om je eigen links te ordenen.</string>
+    <string name="nav_edit_more_hint2">Links naar pagina’s die je vaak opent. Bij meer dan vijf scrolt de balk opzij.</string>
+    <string name="nav_edit_kind_custom">Jouw link</string>
+    <string name="nav_edit_reset_text2">Yumix, Muziek, Lezen, Bibliotheek en Instellingen, zonder eigen links.</string>
     <string name="nav_edit_cancel">Annuleren</string>
     <string name="nav_edit_reset_done">Navigatiebalk hersteld</string>
     <string name="sports_title">Sport</string>
@@ -3755,6 +3760,7 @@
     <string name="engine">Engine</string>
     <string name="choose">Kies %1$s</string>
     <string name="yumix">Yumix</string>
+    <string name="gallery">Galerij</string>
     <string name="device">Apparaat</string>
     <string name="read">Lezen</string>
     <string name="available">Beschikbaar</string>
@@ -4763,12 +4769,6 @@
     <string name="novel_tts_continue">Voorlezen gaat door naar het volgende hoofdstuk</string>
     <string name="novel_tts_speed">Voorleessnelheid</string>
     <string name="novel_translate_to">Vertalen naar</string>
-    <string name="gallery">Galerij</string>
-    <string name="nav_edit_fixed">Altijd op de balk</string>
-    <string name="nav_edit_on_bar_hint2">Yumix, Muziek, Lezen, Bibliotheek en Instellingen blijven altijd staan. Sleep een greep of gebruik de pijlen om je eigen links te ordenen.</string>
-    <string name="nav_edit_more_hint2">Links naar pagina’s die je vaak opent. Bij meer dan vijf scrolt de balk opzij.</string>
-    <string name="nav_edit_kind_custom">Jouw link</string>
-    <string name="nav_edit_reset_text2">Yumix, Muziek, Lezen, Bibliotheek en Instellingen, zonder eigen links.</string>
     <string name="yumeiro_space">Yumeiro Space</string>
     <string name="add_tool">Tool toevoegen</string>
     <string name="space_in_your_space">In je Space</string>

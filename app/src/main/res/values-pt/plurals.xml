@@ -46,4 +46,9 @@
         <item quantity="many">Suas %1$d extensões padrão, em um único feed</item>
         <item quantity="other">Suas %1$d extensões padrão, em um único feed</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
 </resources>

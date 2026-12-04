@@ -1021,6 +1021,11 @@
     <string name="nav_edit_reset_title">Leiste zurücksetzen?</string>
     <string name="nav_edit_reset_text">Startseite, Musik, Videos und Mediathek, in dieser Reihenfolge und ohne Verknüpfungen.</string>
     <string name="nav_edit_reset">Zurücksetzen</string>
+    <string name="nav_edit_fixed">Immer in der Leiste</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Musik, Lesen, Mediathek und Einstellungen bleiben immer. Ziehe einen Griff oder nutze die Pfeile, um deine eigenen Links zu ordnen.</string>
+    <string name="nav_edit_more_hint2">Links zu Seiten, die du oft öffnest. Bei mehr als fünf scrollt die Leiste seitlich.</string>
+    <string name="nav_edit_kind_custom">Dein Link</string>
+    <string name="nav_edit_reset_text2">Yumix, Musik, Lesen, Mediathek und Einstellungen, ohne eigene Links.</string>
     <string name="nav_edit_cancel">Abbrechen</string>
     <string name="nav_edit_reset_done">Navigationsleiste zurückgesetzt</string>
     <string name="sports_title">Sport</string>
@@ -3755,6 +3760,7 @@
     <string name="engine">Engine</string>
     <string name="choose">%1$s wählen</string>
     <string name="yumix">Yumix</string>
+    <string name="gallery">Galerie</string>
     <string name="device">Gerät</string>
     <string name="read">Lesen</string>
     <string name="available">Verfügbar</string>
@@ -4763,12 +4769,6 @@
     <string name="novel_tts_continue">Vorlesen beim nächsten Kapitel fortsetzen</string>
     <string name="novel_tts_speed">Vorlesegeschwindigkeit</string>
     <string name="novel_translate_to">Übersetzen nach</string>
-    <string name="gallery">Galerie</string>
-    <string name="nav_edit_fixed">Immer in der Leiste</string>
-    <string name="nav_edit_on_bar_hint2">Yumix, Musik, Lesen, Mediathek und Einstellungen bleiben immer. Ziehe einen Griff oder nutze die Pfeile, um deine eigenen Links zu ordnen.</string>
-    <string name="nav_edit_more_hint2">Links zu Seiten, die du oft öffnest. Bei mehr als fünf scrollt die Leiste seitlich.</string>
-    <string name="nav_edit_kind_custom">Dein Link</string>
-    <string name="nav_edit_reset_text2">Yumix, Musik, Lesen, Mediathek und Einstellungen, ohne eigene Links.</string>
     <string name="yumeiro_space">Yumeiro Space</string>
     <string name="add_tool">Tool hinzufügen</string>
     <string name="space_in_your_space">In deinem Space</string>

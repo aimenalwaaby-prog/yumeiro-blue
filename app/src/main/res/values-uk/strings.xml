@@ -1021,6 +1021,11 @@
     <string name="nav_edit_reset_title">Скинути панель?</string>
     <string name="nav_edit_reset_text">Головна, Музика, Відео та Бібліотека в такому порядку, без ярликів.</string>
     <string name="nav_edit_reset">Скинути</string>
+    <string name="nav_edit_fixed">Завжди на панелі</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Музика, Читання, Бібліотека й Налаштування залишаються завжди. Перетягніть ручку або скористайтеся стрілками, щоб упорядкувати свої посилання.</string>
+    <string name="nav_edit_more_hint2">Посилання на сторінки, які ви часто відкриваєте. Якщо їх більше п’яти, панель прокручується вбік.</string>
+    <string name="nav_edit_kind_custom">Ваше посилання</string>
+    <string name="nav_edit_reset_text2">Yumix, Музика, Читання, Бібліотека й Налаштування, без ваших посилань.</string>
     <string name="nav_edit_cancel">Скасувати</string>
     <string name="nav_edit_reset_done">Панель навігації скинуто</string>
     <string name="sports_title">Спорт</string>
@@ -3755,6 +3760,7 @@
     <string name="engine">Рушій</string>
     <string name="choose">Виберіть %1$s</string>
     <string name="yumix">Yumix</string>
+    <string name="gallery">Галерея</string>
     <string name="device">Пристрій</string>
     <string name="read">Читати</string>
     <string name="available">Доступно</string>
@@ -4763,12 +4769,6 @@
     <string name="novel_tts_continue">Продовжувати читання вголос на наступному розділі</string>
     <string name="novel_tts_speed">Швидкість читання вголос</string>
     <string name="novel_translate_to">Перекладати на</string>
-    <string name="gallery">Галерея</string>
-    <string name="nav_edit_fixed">Завжди на панелі</string>
-    <string name="nav_edit_on_bar_hint2">Yumix, Музика, Читання, Бібліотека й Налаштування залишаються завжди. Перетягніть ручку або скористайтеся стрілками, щоб упорядкувати свої посилання.</string>
-    <string name="nav_edit_more_hint2">Посилання на сторінки, які ви часто відкриваєте. Якщо їх більше п’яти, панель прокручується вбік.</string>
-    <string name="nav_edit_kind_custom">Ваше посилання</string>
-    <string name="nav_edit_reset_text2">Yumix, Музика, Читання, Бібліотека й Налаштування, без ваших посилань.</string>
     <string name="yumeiro_space">Yumeiro Space</string>
     <string name="add_tool">Додати інструмент</string>
     <string name="space_in_your_space">У вашому Space</string>

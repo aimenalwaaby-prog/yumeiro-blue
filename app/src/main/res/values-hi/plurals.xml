@@ -37,4 +37,8 @@
         <item quantity="one">आपका %1$d डिफ़ॉल्ट एक्सटेंशन, एक ही फ़ीड में</item>
         <item quantity="other">आपके %1$d डिफ़ॉल्ट एक्सटेंशन, एक ही फ़ीड में</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d शीर्षक</item>
+        <item quantity="other">%d शीर्षक</item>
+    </plurals>
 </resources>

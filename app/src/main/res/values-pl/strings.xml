@@ -1021,6 +1021,11 @@
     <string name="nav_edit_reset_title">Zresetować pasek?</string>
     <string name="nav_edit_reset_text">Strona główna, Muzyka, Wideo i Biblioteka w tej kolejności, bez skrótów.</string>
     <string name="nav_edit_reset">Resetuj</string>
+    <string name="nav_edit_fixed">Zawsze na pasku</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Muzyka, Czytanie, Biblioteka i Ustawienia zostają zawsze. Przeciągnij uchwyt lub użyj strzałek, aby ułożyć własne linki.</string>
+    <string name="nav_edit_more_hint2">Linki do stron, które często otwierasz. Przy więcej niż pięciu pasek przewija się na boki.</string>
+    <string name="nav_edit_kind_custom">Twój link</string>
+    <string name="nav_edit_reset_text2">Yumix, Muzyka, Czytanie, Biblioteka i Ustawienia, bez własnych linków.</string>
     <string name="nav_edit_cancel">Anuluj</string>
     <string name="nav_edit_reset_done">Pasek nawigacji zresetowany</string>
     <string name="sports_title">Sport</string>
@@ -3755,6 +3760,7 @@
     <string name="engine">Silnik</string>
     <string name="choose">Wybierz %1$s</string>
     <string name="yumix">Yumix</string>
+    <string name="gallery">Galeria</string>
     <string name="device">Urządzenie</string>
     <string name="read">Czytaj</string>
     <string name="available">Dostępne</string>
@@ -4763,12 +4769,6 @@
     <string name="novel_tts_continue">Czytaj na głos kolejny rozdział</string>
     <string name="novel_tts_speed">Prędkość czytania</string>
     <string name="novel_translate_to">Tłumacz na</string>
-    <string name="gallery">Galeria</string>
-    <string name="nav_edit_fixed">Zawsze na pasku</string>
-    <string name="nav_edit_on_bar_hint2">Yumix, Muzyka, Czytanie, Biblioteka i Ustawienia zostają zawsze. Przeciągnij uchwyt lub użyj strzałek, aby ułożyć własne linki.</string>
-    <string name="nav_edit_more_hint2">Linki do stron, które często otwierasz. Przy więcej niż pięciu pasek przewija się na boki.</string>
-    <string name="nav_edit_kind_custom">Twój link</string>
-    <string name="nav_edit_reset_text2">Yumix, Muzyka, Czytanie, Biblioteka i Ustawienia, bez własnych linków.</string>
     <string name="yumeiro_space">Yumeiro Space</string>
     <string name="add_tool">Dodaj narzędzie</string>
     <string name="space_in_your_space">W Twoim Space</string>

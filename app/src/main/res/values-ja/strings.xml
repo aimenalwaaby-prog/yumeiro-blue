@@ -1021,6 +1021,11 @@
     <string name="nav_edit_reset_title">バーをリセットしますか？</string>
     <string name="nav_edit_reset_text">ホーム、音楽、動画、ライブラリの順になり、ショートカットはなくなります。</string>
     <string name="nav_edit_reset">リセット</string>
+    <string name="nav_edit_fixed">常にバーに表示</string>
+    <string name="nav_edit_on_bar_hint2">Yumix、音楽、読書、ライブラリ、設定は常に表示されます。ハンドルをドラッグするか矢印を使って、自分のリンクを並べ替えます。</string>
+    <string name="nav_edit_more_hint2">よく開くページへのリンク。5 個を超えると、バーは横にスクロールします。</string>
+    <string name="nav_edit_kind_custom">あなたのリンク</string>
+    <string name="nav_edit_reset_text2">Yumix、音楽、読書、ライブラリ、設定（自分のリンクなし）。</string>
     <string name="nav_edit_cancel">キャンセル</string>
     <string name="nav_edit_reset_done">ナビゲーションバーをリセットしました</string>
     <string name="sports_title">スポーツ</string>
@@ -3755,6 +3760,7 @@
     <string name="engine">エンジン</string>
     <string name="choose">%1$sを選択</string>
     <string name="yumix">Yumix</string>
+    <string name="gallery">ギャラリー</string>
     <string name="device">デバイス</string>
     <string name="read">読む</string>
     <string name="available">利用可能</string>
@@ -4763,12 +4769,6 @@
     <string name="novel_tts_continue">次のチャプターも続けて読み上げる</string>
     <string name="novel_tts_speed">読み上げ速度</string>
     <string name="novel_translate_to">翻訳先</string>
-    <string name="gallery">ギャラリー</string>
-    <string name="nav_edit_fixed">常にバーに表示</string>
-    <string name="nav_edit_on_bar_hint2">Yumix、音楽、読書、ライブラリ、設定は常に表示されます。ハンドルをドラッグするか矢印を使って、自分のリンクを並べ替えます。</string>
-    <string name="nav_edit_more_hint2">よく開くページへのリンク。5 個を超えると、バーは横にスクロールします。</string>
-    <string name="nav_edit_kind_custom">あなたのリンク</string>
-    <string name="nav_edit_reset_text2">Yumix、音楽、読書、ライブラリ、設定（自分のリンクなし）。</string>
     <string name="yumeiro_space">Yumeiro スペース</string>
     <string name="add_tool">ツールを追加</string>
     <string name="space_in_your_space">あなたのスペース</string>

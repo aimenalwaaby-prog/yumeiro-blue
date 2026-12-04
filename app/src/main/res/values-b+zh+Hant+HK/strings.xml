@@ -1,7 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- R28-24: Traditional Chinese as used in Hong Kong (zh-Hant-HK). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
+    <string name="widget_empty_body">開啟 Yumeiro 並開始觀看</string>
+    <string name="youll_get_a_notification_when_its">準備好安裝時，你會收到通知。</string>
+    <string name="android_will_ask_you_to_allow">Android 將要求你允許 Yumeiro 安裝更新。此操作只需執行一次。</string>
+    <string name="ads_and_pop_ups_are_blocked">已為你封鎖廣告與彈出式視窗。</string>
+    <string name="this_calendar_has_no_genres_country">此日曆不含類型。請查看國家/地區時間表 (影集 › 國家/地區)。</string>
+    <string name="the_calendar_is_worldwide_schedules_by">%1$s 日曆為全球通用。國家/地區時間表適用於影集與電影。</string>
     <string name="couldnt_load_the_calendar_check_your">無法載入行事曆。請檢查您的網絡連線。</string>
+    <string name="offline_showing_the_last_saved_calendar">離線狀態 — 顯示最後儲存的日曆。</string>
+    <string name="pick_what_you_watch">挑選你想看的內容</string>
+    <string name="yumeiro_doesnt_host_own_or_check">Yumeiro 不代管、不擁有也不審核擴充功能顯示的內容。請僅使用你所在地區合法授權的來源。</string>
+    <string name="yumix_opens_with_these_pick_at">Yumix 將以此開啟。請至少選擇一個；你稍後仍可從此清單中選擇任何擴充功能。</string>
+    <string name="if_you_like">如果你喜歡 </string>
+    <string name="sites_that_asked_to_confirm_youre">要求確認你是真人的網站。每個網站僅詢問一次；Yumeiro 會重複使用驗證結果，若你關閉檢查，該視窗會暫時不再出現。</string>
+    <string name="extensions_are_third_party_code_found">擴充功能是自動尋得的第三方代碼。Yumeiro 不代管或審核其內容，且絕不繞過 DRM 或登入。請僅安裝你信任且獲得授權觀看的內容。</string>
     <string name="checks_run_on_your_phone_and">檢查是在您的裝置與網絡上進行。若您所在地點封鎖了該網站，來源可能會在其他地方正常但在這裡失效。</string>
     <string name="lp_search">搜尋語言或國家/地區</string>
     <string name="lp_languages">語言</string>

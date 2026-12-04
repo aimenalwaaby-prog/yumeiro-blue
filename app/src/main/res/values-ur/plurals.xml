@@ -37,4 +37,8 @@
         <item quantity="one">آپ کا %1$d ڈیفالٹ এক্সটেনশন، ایک ہی فیڈ میں شامل</item>
         <item quantity="other">آپ کے %1$d ڈیفالٹ এক্সটেনশনز، ایک ہی فیڈ میں شامل</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d عنوان</item>
+        <item quantity="other">%d عنوانات</item>
+    </plurals>
 </resources>

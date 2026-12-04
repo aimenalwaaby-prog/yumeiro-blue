@@ -1021,6 +1021,11 @@
     <string name="nav_edit_reset_title">รีเซ็ตแถบเมนู?</string>
     <string name="nav_edit_reset_text">จัดเรียงเป็น หน้าแรก, เพลง, วิดีโอ และคลัง โดยไม่มีทางลัด</string>
     <string name="nav_edit_reset">รีเซ็ต</string>
+    <string name="nav_edit_fixed">อยู่บนแถบเสมอ</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, เพลง, การอ่าน, คลัง และการตั้งค่าจะอยู่เสมอ ลากที่จับหรือใช้ลูกศรเพื่อเรียงลิงก์ของคุณเอง</string>
+    <string name="nav_edit_more_hint2">ลิงก์ไปยังหน้าที่คุณเปิดบ่อย หากมีมากกว่าห้ารายการ แถบจะเลื่อนไปด้านข้าง</string>
+    <string name="nav_edit_kind_custom">ลิงก์ของคุณ</string>
+    <string name="nav_edit_reset_text2">Yumix, เพลง, การอ่าน, คลัง และการตั้งค่า โดยไม่มีลิงก์ของคุณเอง</string>
     <string name="nav_edit_cancel">ยกเลิก</string>
     <string name="nav_edit_reset_done">รีเซ็ตแถบเมนูแล้ว</string>
     <string name="sports_title">กีฬา</string>
@@ -3755,6 +3760,7 @@
     <string name="engine">เอ็นจิ้น</string>
     <string name="choose">เลือก %1$s</string>
     <string name="yumix">Yumix</string>
+    <string name="gallery">แกลเลอรี</string>
     <string name="device">อุปกรณ์</string>
     <string name="read">อ่าน</string>
     <string name="available">ใช้งานได้</string>
@@ -4763,12 +4769,6 @@
     <string name="novel_tts_continue">อ่านออกเสียงไปยังตอนถัดไป</string>
     <string name="novel_tts_speed">ความเร็วการอ่านออกเสียง</string>
     <string name="novel_translate_to">แปลเป็น</string>
-    <string name="gallery">แกลเลอรี</string>
-    <string name="nav_edit_fixed">อยู่บนแถบเสมอ</string>
-    <string name="nav_edit_on_bar_hint2">Yumix, เพลง, การอ่าน, คลัง และการตั้งค่าจะอยู่เสมอ ลากที่จับหรือใช้ลูกศรเพื่อเรียงลิงก์ของคุณเอง</string>
-    <string name="nav_edit_more_hint2">ลิงก์ไปยังหน้าที่คุณเปิดบ่อย หากมีมากกว่าห้ารายการ แถบจะเลื่อนไปด้านข้าง</string>
-    <string name="nav_edit_kind_custom">ลิงก์ของคุณ</string>
-    <string name="nav_edit_reset_text2">Yumix, เพลง, การอ่าน, คลัง และการตั้งค่า โดยไม่มีลิงก์ของคุณเอง</string>
     <string name="yumeiro_space">Yumeiro Space</string>
     <string name="add_tool">เพิ่มเครื่องมือ</string>
     <string name="space_in_your_space">ใน Space ของคุณ</string>

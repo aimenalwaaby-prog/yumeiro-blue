@@ -37,4 +37,8 @@
         <item quantity="one">আপনার %1$dটি ডিফল্ট এক্সটেনশন, এক ফিডে মেশানো</item>
         <item quantity="other">আপনার %1$dটি ডিফল্ট এক্সটেনশন, এক ফিডে মেশানো</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%dটি শিরোনাম</item>
+        <item quantity="other">%dটি শিরোনাম</item>
+    </plurals>
 </resources>

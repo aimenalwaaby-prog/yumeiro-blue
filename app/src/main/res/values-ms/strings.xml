@@ -1021,6 +1021,11 @@
     <string name="nav_edit_reset_title">Set semula bar?</string>
     <string name="nav_edit_reset_text">Utama, Muzik, Video dan Pustaka, mengikut urutan itu, tanpa pintasan.</string>
     <string name="nav_edit_reset">Set semula</string>
+    <string name="nav_edit_fixed">Sentiasa pada bar</string>
+    <string name="nav_edit_on_bar_hint2">Yumix, Muzik, Membaca, Pustaka dan Tetapan sentiasa kekal. Seret pemegang atau gunakan anak panah untuk menyusun pautan anda sendiri.</string>
+    <string name="nav_edit_more_hint2">Pautan ke halaman yang kerap anda buka. Jika lebih daripada lima, bar akan menatal ke sisi.</string>
+    <string name="nav_edit_kind_custom">Pautan anda</string>
+    <string name="nav_edit_reset_text2">Yumix, Muzik, Membaca, Pustaka dan Tetapan, tanpa pautan anda sendiri.</string>
     <string name="nav_edit_cancel">Batal</string>
     <string name="nav_edit_reset_done">Bar navigasi diset semula</string>
     <string name="sports_title">Sukan</string>
@@ -3755,6 +3760,7 @@
     <string name="engine">Enjin</string>
     <string name="choose">Pilih %1$s</string>
     <string name="yumix">Yumix</string>
+    <string name="gallery">Galeri</string>
     <string name="device">Peranti</string>
     <string name="read">Baca</string>
     <string name="available">Tersedia</string>
@@ -4763,12 +4769,6 @@
     <string name="novel_tts_continue">Baca kuat diteruskan ke bab seterusnya</string>
     <string name="novel_tts_speed">Kelajuan baca kuat</string>
     <string name="novel_translate_to">Terjemah kepada</string>
-    <string name="gallery">Galeri</string>
-    <string name="nav_edit_fixed">Sentiasa pada bar</string>
-    <string name="nav_edit_on_bar_hint2">Yumix, Muzik, Membaca, Pustaka dan Tetapan sentiasa kekal. Seret pemegang atau gunakan anak panah untuk menyusun pautan anda sendiri.</string>
-    <string name="nav_edit_more_hint2">Pautan ke halaman yang kerap anda buka. Jika lebih daripada lima, bar akan menatal ke sisi.</string>
-    <string name="nav_edit_kind_custom">Pautan anda</string>
-    <string name="nav_edit_reset_text2">Yumix, Muzik, Membaca, Pustaka dan Tetapan, tanpa pautan anda sendiri.</string>
     <string name="yumeiro_space">Yumeiro Space</string>
     <string name="add_tool">Tambah alat</string>
     <string name="space_in_your_space">Dalam Space anda</string>
