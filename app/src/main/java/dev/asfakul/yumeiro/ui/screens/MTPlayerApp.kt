@@ -1847,6 +1847,12 @@ fun MTPlayerApp(
         // Full-screen Video Player Modal
         // Media opened from the Stream tab or from other apps ("Open with" / "Share")
         val incoming by IncomingMedia.pending.collectAsStateWithLifecycle()
+        // r34 item 8/9: decorative tickers behind a full-screen video stop (PlayingNow.covered).
+        val playerCovers = activePlayingVideo != null && !videoMinimized
+        androidx.compose.runtime.DisposableEffect(playerCovers) {
+            dev.asfakul.yumeiro.online.PlayingNow.cover(playerCovers)
+            onDispose { dev.asfakul.yumeiro.online.PlayingNow.cover(false) }
+        }
         LaunchedEffect(activePlayingVideo == null) {
             if (activePlayingVideo == null) {
                 videoMinimized = false

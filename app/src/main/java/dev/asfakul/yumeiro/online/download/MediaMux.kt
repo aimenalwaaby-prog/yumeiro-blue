@@ -61,7 +61,7 @@ object MediaMux {
     }
 
     private class Media3Reader(path: String) : Reader {
-        private val ex = MediaExtractorCompat(DefaultExtractorsFactory(), FileDataSource.Factory())
+        private val ex = MediaExtractorCompat(dev.asfakul.yumeiro.stream.SampleGuardExtractorsFactory(DefaultExtractorsFactory()), FileDataSource.Factory())
         init { try { ex.setDataSource(path) } catch (t: Throwable) { ex.release(); throw t } }
         override val trackCount get() = ex.trackCount
         override fun format(i: Int): MediaFormat = ex.getTrackFormat(i)
@@ -190,7 +190,7 @@ object MediaMux {
         onProgress: (Float) -> Unit = {},
     ) {
         out.delete()
-        val ex = MediaExtractorCompat(DefaultExtractorsFactory(), dataSourceFactory ?: FileDataSource.Factory())
+        val ex = MediaExtractorCompat(dev.asfakul.yumeiro.stream.SampleGuardExtractorsFactory(DefaultExtractorsFactory()), dataSourceFactory ?: FileDataSource.Factory())
         var muxer: MediaMuxerCompat? = null
         var ok = false
         try {

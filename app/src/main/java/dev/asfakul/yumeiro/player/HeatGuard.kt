@@ -80,8 +80,9 @@ object HeatGuard {
     /** Once a video plays, collecting more backup links stops at this many. */
     fun linkCap(level: Level = _level.value): Int = when (level) { Level.COOL -> 12; Level.WARM -> 8; Level.HOT -> 5 }
 
-    /** Decorative motion (hero auto-advance) pauses when warm or hot. */
-    fun allowDecorativeMotion(level: Level = _level.value): Boolean = level == Level.COOL
+    /** Decorative motion (hero auto-advance) pauses when warm or hot, and while the full-screen player covers the app. */
+    fun allowDecorativeMotion(level: Level = _level.value): Boolean =
+        level == Level.COOL && !dev.asfakul.yumeiro.online.PlayingNow.covered
 
     /**
      * FE-2c (docs/FEED-ENGINE-2.1.md): the shared limit of 6 extension calls serves the lanes by priority
