@@ -99,6 +99,7 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalogKt",
         "dev.asfakul.yumeiro.ui.screens.stream.StreamPlaylistUiKt",
         "dev.asfakul.yumeiro.ui.screens.stream.StreamScreenKt",
+        "dev.asfakul.yumeiro.sources.novel.NovelSpeech",
         "dev.asfakul.yumeiro.ui.screens.watch.StreamWatch",
         "dev.asfakul.yumeiro.ui.screens.watch.StreamWatchPanelKt",
         "dev.asfakul.yumeiro.ui.screens.watch.WatchKind",

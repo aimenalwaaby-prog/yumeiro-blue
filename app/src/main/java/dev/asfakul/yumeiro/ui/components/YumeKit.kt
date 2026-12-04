@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
@@ -218,7 +219,7 @@ fun TopAction(
     val shape = yuRound(14)
     // r33 (TV run 47279520268): the click sits on the tagged 44 dp target itself, so the whole target (and a D-pad,
     // TalkBack or a semantics click on the tag) acts; the ripple still draws inside the 40 dp shape.
-    Box(modifier.size(44.dp).clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = contentDescription, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(modifier.size(44.dp).minimumInteractiveComponentSize().clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = contentDescription, onClick = onClick), contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(40.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape)
                 .background(if (active) p.accent.copy(alpha = if (p.isDark) 0.20f else 0.14f) else p.textPrimary.copy(alpha = if (p.isDark) 0.07f else 0.05f))
