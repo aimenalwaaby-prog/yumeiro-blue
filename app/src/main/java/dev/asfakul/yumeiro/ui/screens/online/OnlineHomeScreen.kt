@@ -429,7 +429,7 @@ fun OnlineHomeScreen(
         YumixHeader.pickerAsks.collect { if (it != seen) showFilter = true }
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { YumixHeader.reset(); YumixHeader.pickable.value = 0; YumixHeader.narrowed.value = false; YumixHeader.yumeiroSelected.value = false } }
-    androidx.compose.foundation.layout.Box(modifier.fillMaxSize().testTag("online_home")) {
+    androidx.compose.foundation.layout.Box(modifier.fillMaxSize().recordLaunchPoint().testTag("online_home")) { // r33 item 31
         // R15 Phase 5: favourite extensions come first in "Show videos from" (only those that are on).
         // PIN-1 (2.1.0, owner's master list): the extra row of pinned chips on the feed is gone; pins
         // order the filter sheet and the feed, the sheet is the one place to pick an extension.

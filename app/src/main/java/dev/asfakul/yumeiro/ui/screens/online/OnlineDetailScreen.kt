@@ -75,6 +75,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -509,8 +510,16 @@ private fun DetailHero(
     name: String, api: String, poster: String?, background: String?, headers: Map<String, String>, logo: String?, onBack: () -> Unit,
     pills: @Composable () -> Unit, topEnd: @Composable () -> Unit = {}, extra: @Composable () -> Unit,
 ) {
+    // r33 item 31: opened from a Yumix card, the hero lands in three beats (backdrop settles, poster rises,
+    // title follows); opened any other way it is simply there.
+    val intro = rememberDetailIntro()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val rise = with(density) { 28.dp.toPx() }
     Box(Modifier.fillMaxWidth().testTag("online_detail_hero")) {
-        Box(Modifier.fillMaxWidth().height(260.dp)) {
+        Box(Modifier.fillMaxWidth().height(260.dp).graphicsLayer {
+            val b = DetailLaunch.beat(intro(), 0); val k = 1.12f - 0.12f * b
+            scaleX = k; scaleY = k; clip = true
+        }) {
             if (background != null) PosterImage(background, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(0)))
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, DarkBackground))))
         }
@@ -534,11 +543,16 @@ private fun DetailHero(
             modifier = Modifier.padding(start = 140.dp, end = 16.dp, top = 118.dp).fillMaxWidth().height(44.dp).testTag("online_detail_logo"),
         )
         Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 170.dp), verticalAlignment = Alignment.Top) {
-            Box(Modifier.width(110.dp).aspectRatio(2f / 3f).clip(yuRound(14)).testTag("online_detail_poster")) {
+            Box(Modifier.width(110.dp).aspectRatio(2f / 3f).graphicsLayer {
+                val b = DetailLaunch.beat(intro(), 1); translationY = rise * (1f - b); val k = 0.9f + 0.1f * b
+                scaleX = k; scaleY = k; alpha = 0.2f + 0.8f * b
+            }.clip(yuRound(14)).testTag("online_detail_poster")) {
                 if (poster != null) PosterImage(poster, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(14)))
             }
             Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f).padding(top = 6.dp, bottom = 4.dp)) {
+            Column(Modifier.weight(1f).graphicsLayer {
+                val b = DetailLaunch.beat(intro(), 2); translationY = rise * 0.6f * (1f - b); alpha = b
+            }.padding(top = 6.dp, bottom = 4.dp)) {
                 if (name.isNotEmpty()) Text(name, color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 25.sp, modifier = Modifier.testTag("online_detail_title"))
                 else SkeletonBlock(180.dp, 22.dp)
                 Spacer(Modifier.height(6.dp))

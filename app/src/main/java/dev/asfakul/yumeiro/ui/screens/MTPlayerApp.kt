@@ -296,7 +296,12 @@ fun MTPlayerApp(
     LaunchedEffect(navController) { dev.asfakul.yumeiro.ui.navigation.NavRequests.requests.collect { navigateSub(it) } }
     // Tap on an online title: movies play straight away; series open their episode list.
     val openOnline: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit = remember(navigateSub) {
-        { item -> dev.asfakul.yumeiro.online.OnlineSession.open(context, item) { navigateSub(Screen.OnlineTitle.route(it.api, it.url)) } }
+        { item ->
+            // r33 item 31: from Yumix the page opens out of the tapped card; any other way in is the normal push.
+            val DL = dev.asfakul.yumeiro.ui.screens.online.DetailLaunch
+            if (navController.currentDestination?.route == Screen.Home.route) DL.arm(android.os.SystemClock.uptimeMillis()) else DL.clear()
+            dev.asfakul.yumeiro.online.OnlineSession.open(context, item) { navigateSub(Screen.OnlineTitle.route(it.api, it.url)) }
+        }
     }
 
     // B20: a For You / Similar pick opens its catalog title page (films, series, anime found by name and year);
@@ -1173,18 +1178,24 @@ fun MTPlayerApp(
                     // underneath drifting a little (no dim layer since B3); Back is the same motion reversed (OWN-14).
                     // r28 item 9: a bar tap (BarMotion armed for exactly this from → to pair) slides like a tab instead.
                     enterTransition = {
+                        val from = launchFrom(initialState.destination.route, targetState.destination.route)
+                        if (from != null) return@NavHost dev.asfakul.yumeiro.ui.screens.online.DetailLaunch.open(reducedMotionOn, from)
                         val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
                         if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralIn(d) else dev.asfakul.yumeiro.ui.components.PageMotion.push(reducedMotionOn)
                     },
                     exitTransition = {
+                        if (launchFrom(initialState.destination.route, targetState.destination.route) != null) return@NavHost dev.asfakul.yumeiro.ui.screens.online.DetailLaunch.underExit(reducedMotionOn)
                         val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
                         if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralOut(d) else dev.asfakul.yumeiro.ui.components.PageMotion.pushExit(reducedMotionOn)
                     },
                     popEnterTransition = {
+                        if (launchFrom(targetState.destination.route, initialState.destination.route) != null) return@NavHost dev.asfakul.yumeiro.ui.screens.online.DetailLaunch.underEnter(reducedMotionOn)
                         val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
                         if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralIn(d) else dev.asfakul.yumeiro.ui.components.PageMotion.popEnter(reducedMotionOn)
                     },
                     popExitTransition = {
+                        val to = launchFrom(targetState.destination.route, initialState.destination.route)
+                        if (to != null) return@NavHost dev.asfakul.yumeiro.ui.screens.online.DetailLaunch.close(reducedMotionOn, to)
                         val d = if (reducedMotionOn) 0 else dev.asfakul.yumeiro.ui.navigation.BarMotion.lateral(initialState.destination.route, targetState.destination.route)
                         if (d != 0) dev.asfakul.yumeiro.ui.components.PageMotion.lateralOut(d) else dev.asfakul.yumeiro.ui.components.PageMotion.popExit(reducedMotionOn)
                     },
@@ -2237,3 +2248,7 @@ private fun android.content.Context.findActivityOrNull(): android.app.Activity? 
 
 /** The tab pager takes no nested scroll from its pages (see the HorizontalPager in [MTPlayerApp]). */
 private val TabPagerNoNestedScroll = object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {}
+
+/** r33 item 31: the point a Yumix → Stream Details page opens from (and folds back into); null = normal push. */
+private fun launchFrom(from: String?, to: String?): androidx.compose.ui.graphics.TransformOrigin? =
+    if (from == Screen.Home.route && to == Screen.OnlineTitle.route) dev.asfakul.yumeiro.ui.screens.online.DetailLaunch.origin else null
