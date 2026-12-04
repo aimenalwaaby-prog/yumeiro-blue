@@ -186,6 +186,34 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
         return c
     }
 
+    /**
+     * r34 item 6: players inside frames (cinefreak's vidzer, many file hosts) fetch whole files from addresses with no
+     * extension and no playlist, so neither the address nor the page tap names them. A GET that asks for a byte range
+     * or for video/audio is a candidate; its first bytes decide ([probeVerdict]). Bounded per page.
+     */
+    private val probed = HashSet<String>()
+    fun probeCandidate(url: String, method: String, headers: Map<String, String>): Boolean {
+        if (!method.equals("GET", true) || !url.startsWith("http", true) || url.length > MAX_URL) return false
+        if (probed.size >= MAX_PROBES || seen.size >= MAX_CAPTURES) return false
+        val key = url.lowercase().substringBefore('#')
+        if (key in seen || key in probed) return false
+        if (dev.asfakul.yumeiro.online.web.AdFilter.isAd(url) || dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.isWebVirtual(url)) return false
+        if (StreamSniffer.fromUrl(url) != null) return false // the address already decided
+        val path = key.substringBefore('?')
+        if (NOT_MEDIA_EXT.any { path.endsWith(it) }) return false
+        val h = headers.entries.associate { it.key.lowercase() to it.value.lowercase() }
+        val asks = "range" in h || h["accept"].orEmpty().let { a -> "video/" in a || "audio/" in a || "mpegurl" in a || "dash+xml" in a }
+        if (!asks) return false
+        probed += key
+        return true
+    }
+
+    /** What the probe read: offered when it is a whole media file or a manifest. */
+    fun onProbed(url: String, headers: Map<String, String>, contentType: String?, head: ByteArray, totalBytes: Long?): CapturedStream? {
+        val sniff = probeVerdict(contentType, head, totalBytes) ?: return null
+        return onRequest(url, "GET", headers, sniff)
+    }
+
     fun all(): List<CapturedStream> = seen.values.sortedBy { rank(it.kind) }
 
     /** OL-2 Rescan: forgets every capture so the page's streams are offered again from scratch. DRM info stays. */
@@ -254,6 +282,32 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
         /** More than any real page offers (qualities × audio tracks × mirrors). */
         const val MAX_CAPTURES = 64
         const val MAX_URL = 8_192
+        const val MAX_PROBES = 24
+        /** A whole file, not an init segment: the smallest file a probe offers. */
+        const val MIN_WHOLE_FILE = 2L * 1024 * 1024
+        private val NOT_MEDIA_EXT = listOf(".js", ".css", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".json", ".html", ".htm", ".php", ".vtt", ".srt", ".xml", ".wasm")
+
+        /**
+         * r34 item 6 (pure): the probe's verdict. Manifests by their first line; containers by magic bytes; a bare
+         * video/audio type counts too. Segments (moof/styp, MPEG-TS packets) and small init files are never the
+         * stream: [totalBytes] (from Content-Range) must reach [MIN_WHOLE_FILE] for a container.
+         */
+        fun probeVerdict(contentType: String?, head: ByteArray, totalBytes: Long?): Sniff? {
+            val text = String(head, 0, minOf(head.size, 512), Charsets.ISO_8859_1).trimStart('\uFEFF', ' ', '\n', '\r', '\t')
+            if (text.startsWith("#EXTM3U")) return Sniff(MediaKind.HLS, if ("#EXT-X-STREAM-INF" in text) "master" else null, "probe")
+            if (text.startsWith("<?xml") && "<MPD" in text || text.startsWith("<MPD")) return Sniff(MediaKind.DASH, null, "probe")
+            val box = if (head.size >= 8) String(head, 4, 4, Charsets.ISO_8859_1) else ""
+            if (box == "moof" || box == "styp") return null
+            if (head.isNotEmpty() && (head[0].toInt() and 0xFF) == 0x47) return null
+            val whole = totalBytes == null || totalBytes >= MIN_WHOLE_FILE
+            StreamSniffer.fromContent(head)?.let { s -> return if ((s.kind == MediaKind.VIDEO || s.kind == MediaKind.AUDIO) && whole) s.copy(source = "probe") else null }
+            val mime = StreamSniffer.fromMime(contentType) ?: return null
+            return when (mime.kind) {
+                MediaKind.HLS, MediaKind.DASH -> mime
+                MediaKind.VIDEO, MediaKind.AUDIO -> if (whole && totalBytes != null) mime else null
+                else -> null
+            }
+        }
         const val MAX_TITLE = 200
         /** OL-3: on a video switch, captures newer than this stay (the new video's own manifest). */
         const val NEW_MEDIA_GRACE_MS = 1_500L
@@ -742,6 +796,31 @@ fun PageStreamFinderDialog(
     fun record(url: String, method: String, headers: Map<String, String>) {
         synchronized(capture) { capture.onRequest(url, method, headers) }?.let { c ->
             main.post { if (found.none { it.url == c.url }) { found.clear(); found.addAll(synchronized(capture) { capture.all() }) } }
+            return
+        }
+        // r34 item 6: an address that names nothing but asks for a byte range / video: read its first bytes.
+        if (!synchronized(capture) { capture.probeCandidate(url, method, headers) }) return
+        val pageAt = currentUrl
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val got = runCatching {
+                val cookie = runCatching { CookieManager.getInstance().getCookie(url) }.getOrNull()
+                val req = okhttp3.Request.Builder().url(url).get().apply {
+                    headers.forEach { (k, v) -> if (!k.equals("Range", true) && !k.equals("Cookie", true) && !k.equals("Accept-Encoding", true)) header(k, v) }
+                    header("Range", "bytes=0-2047")
+                    if (headers.keys.none { it.equals("Referer", true) }) header("Referer", pageAt)
+                    if (!cookie.isNullOrBlank()) header("Cookie", cookie)
+                }.build()
+                dev.asfakul.yumeiro.network.NetworkClient.get(appContext).newCall(req).execute().use { r ->
+                    if (!r.isSuccessful) return@use null
+                    val head = r.body.source().let { src -> src.request(2048); val n = minOf(2048L, src.buffer.size); src.buffer.readByteArray(n) }
+                    val total = r.header("Content-Range")?.substringAfterLast('/')?.trim()?.toLongOrNull() ?: r.body.contentLength().takeIf { it > 2048 }
+                    Triple(r.header("Content-Type"), head, total)
+                }
+            }.getOrNull() ?: return@launch
+            synchronized(capture) { capture.onProbed(url, headers, got.first, got.second, got.third) }?.let { c ->
+                android.util.Log.i("YuFinder", "probe found ${c.kind} ${c.label} on ${dev.asfakul.yumeiro.online.web.ChainDestination.hostOf(url)}")
+                main.post { if (found.none { it.url == c.url }) { found.clear(); found.addAll(synchronized(capture) { capture.all() }) } }
+            }
         }
     }
 
