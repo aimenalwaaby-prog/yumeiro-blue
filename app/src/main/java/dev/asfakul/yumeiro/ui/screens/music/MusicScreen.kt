@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.music
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -143,6 +144,8 @@ fun MusicScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("music_screen_root")
+            // r33 item 28: swipe left / right switches tabs.
+            .tabSwipe(activeTab, tabs.size, onTabChange, enabled = true)
     ) {
         // Tab Row
         PillTabRow(tabs = tabs, selectedIndex = activeTab, onSelect = onTabChange, tagPrefix = "music_tab")

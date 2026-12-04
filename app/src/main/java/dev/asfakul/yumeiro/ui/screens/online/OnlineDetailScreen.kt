@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -275,7 +276,9 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val listState = androidx.compose.runtime.saveable.rememberSaveable(d.api, d.url, saver = androidx.compose.foundation.lazy.LazyListState.Saver, key = "online_detail_list|${d.api}|${d.url}") {
         androidx.compose.foundation.lazy.LazyListState()
     }
-    LazyColumn(Modifier.fillMaxSize().testTag("online_detail_list"), state = listState, contentPadding = PaddingValues(bottom = 48.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("online_detail_list")
+        // r33 item 28: swipe left / right on the page moves to the next / previous detail tab.
+        .tabSwipe(tabs.indexOf(tab).coerceAtLeast(0), tabs.size, { pickedTab = tabs[it].id }), state = listState, contentPadding = PaddingValues(bottom = 48.dp)) {
         item("hero") {
             DetailHero(
                 name = d.name, api = d.api, poster = d.posterUrl, background = d.backgroundUrl ?: d.posterUrl, headers = d.posterHeaders,

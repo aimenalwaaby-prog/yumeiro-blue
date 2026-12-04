@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -283,7 +284,9 @@ fun ExtensionsScreen(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { repeat(4) { SkeletonRow(trailing = true) } }
             return@Column
         }
-        PullToRefreshBox(isRefreshing = checking, onRefresh = { scope.launch { check(true) } }, modifier = Modifier.fillMaxSize()) {
+        PullToRefreshBox(isRefreshing = checking, onRefresh = { scope.launch { check(true) } }, modifier = Modifier.fillMaxSize()
+            // r33 item 28: swipe left / right moves between the Anime / Manga / Novel shelves.
+            .tabSwipe(media.ordinal, ExtensionShelf.Media.entries.size, { i -> val m = ExtensionShelf.Media.entries[i]; if (m != media) { mediaKey = m.name; providerKeys = emptyList(); if (selecting) endSelection() } })) {
             LazyColumn(Modifier.fillMaxSize().testTag("extensions_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("extensions"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 // R31 §7: the built-in extension sits on top of the Anime shelf.
                 if (media == ExtensionShelf.Media.ANIME) {

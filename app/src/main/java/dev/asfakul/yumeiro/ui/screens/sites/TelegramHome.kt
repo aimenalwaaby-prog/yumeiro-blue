@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.animation.togetherWith
@@ -359,7 +360,9 @@ fun TelegramHome(onBack: () -> Unit) {
         androidx.compose.animation.AnimatedContent(
             targetState = current, label = "tg_tab",
             transitionSpec = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) },
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            // r33 item 28: swipe left / right switches Home / Chats / Channels (and Delete on the dock).
+            modifier = Modifier.fillMaxWidth().weight(1f)
+                .tabSwipe(current, if (accountEnabled) TelegramNav.lastTab(ownDock) + 1 else 0, { tab = it; query = ""; searchOpen = false }),
         ) { t ->
             when (t) {
                 0 -> LazyColumn(

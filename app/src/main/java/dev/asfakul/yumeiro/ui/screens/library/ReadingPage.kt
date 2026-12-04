@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.library
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -81,26 +82,12 @@ enum class ReadingTab(val tag: String) {
 
 @Composable
 private fun ReadingTabs(tab: ReadingTab, onPick: (ReadingTab) -> Unit) {
-    val p = LocalMtPalette.current
-    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).testTag("reading_tabs"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ReadingTab.entries.forEach { t ->
-            val on = t == tab
-            val bg by animateColorAsState(if (on) p.accent else p.glass, tween(if (reduced) 0 else 180), label = "reading_tab")
-            Box(
-                Modifier.weight(1f).heightIn(min = 44.dp).clip(yuRound(18)).background(bg)
-                    .border(1.dp, if (on) Color.Transparent else p.accent.copy(alpha = 0.22f), yuRound(18))
-                    .clickable(role = Role.Tab) { onPick(t) }.semantics { selected = on }
-                    .padding(horizontal = 10.dp, vertical = 10.dp).testTag("reading_tab_${t.tag}"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    if (t == ReadingTab.MANGA) tr(R.string.manga, "Manga") else tr(R.string.novels, "Novels"),
-                    color = if (on) p.onAccent else p.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                )
-            }
-        }
-    }
+    // r33 item 28: the one sliding-pill tab style.
+    dev.asfakul.yumeiro.ui.components.SegmentedTabs(
+        labels = ReadingTab.entries.map { if (it == ReadingTab.MANGA) tr(R.string.manga, "Manga") else tr(R.string.novels, "Novels") },
+        selected = tab.ordinal, onSelect = { onPick(ReadingTab.entries[it]) }, tagFor = { "reading_tab_${ReadingTab.entries[it].tag}" },
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp), containerTag = "reading_tabs",
+    )
 }
 
 /** The Reading page body under its top bar: the tabs, then the Manga or the Novels shelf. */
@@ -114,7 +101,7 @@ fun ReadingPage(
     var tab by rememberSaveable { mutableStateOf(ReadingTab.MANGA) }
     Column(modifier.fillMaxSize().testTag("reading_page")) {
         ReadingTabs(tab) { t -> tab = t }
-        dev.asfakul.yumeiro.ui.components.TabSwap(tab, { it.ordinal }, Modifier.fillMaxSize(), label = "reading_tab_swap") { t ->
+        dev.asfakul.yumeiro.ui.components.TabSwap(tab, { it.ordinal }, Modifier.fillMaxSize().tabSwipe(tab.ordinal, ReadingTab.entries.size, { tab = ReadingTab.entries[it] }), label = "reading_tab_swap") { t ->
             when (t) {
                 ReadingTab.MANGA -> ReadingLibraryContent(onOpenTitle = onOpenManga, onOpenSources = onOpenMangaSources, onResume = onResumeManga)
                 ReadingTab.NOVELS -> NovelShelfContent(onOpenNovel = onOpenNovel, onOpenSources = onOpenNovelSources, onResume = onResumeNovel)

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -139,6 +140,8 @@ fun VideoScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("video_screen_root")
+            // r33 item 28: swipe left / right switches tabs.
+            .tabSwipe(activeTab, tabs.size, onTabChange, enabled = selectedFolder == null)
     ) {
         // Search is the top-bar magnifier (same query), so the page starts with its tabs.
         // Tab Row (only if not drilling down in folder)

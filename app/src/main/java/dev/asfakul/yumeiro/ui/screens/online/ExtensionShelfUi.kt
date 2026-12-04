@@ -105,21 +105,12 @@ object ProviderHelps {
 /** Anime / Manga / Novel switch under the header (one tab per shelf, D-pad reachable). */
 @Composable
 internal fun ShelfTabs(media: Media, onPick: (Media) -> Unit, modifier: Modifier = Modifier) {
-    val p = LocalMtPalette.current
-    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
-    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).testTag("ext_shelf_tabs"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Media.entries.forEach { m ->
-            val on = m == media
-            val bg by animateColorAsState(if (on) p.accent else p.glass, tween(if (reduced) 0 else 180), label = "shelf_tab")
-            Box(
-                Modifier.weight(1f).heightIn(min = 44.dp).clip(yuRound(18)).background(bg)
-                    .border(1.dp, if (on) Color.Transparent else p.accent.copy(alpha = 0.22f), yuRound(18))
-                    .clickable(role = Role.Tab) { onPick(m) }.semantics { selected = on }
-                    .padding(horizontal = 10.dp, vertical = 10.dp).testTag("ext_shelf_${m.tag}"),
-                contentAlignment = Alignment.Center,
-            ) { Text(ExtensionShelf.mediaLabel(m), color = if (on) p.onAccent else p.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
-        }
-    }
+    // r33 item 28: the one sliding-pill tab style.
+    dev.asfakul.yumeiro.ui.components.SegmentedTabs(
+        labels = Media.entries.map { ExtensionShelf.mediaLabel(it) }, selected = media.ordinal,
+        onSelect = { onPick(Media.entries[it]) }, tagFor = { "ext_shelf_${Media.entries[it].tag}" },
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 6.dp), containerTag = "ext_shelf_tabs",
+    )
 }
 
 /** Provider tag on a row: the provider's name in its own tint. */
