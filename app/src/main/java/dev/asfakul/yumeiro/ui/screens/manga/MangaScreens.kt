@@ -37,6 +37,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -177,6 +178,8 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
     val provider = providers.firstOrNull { it.id == selectedId } ?: providers.firstOrNull()
     var feed by rememberSaveable { mutableStateOf(Feed.POPULAR) }
     var savedOnly by rememberSaveable { mutableStateOf(false) }
+    // r34 item 1: the reading history as its own list, with remove and clear.
+    var historyOnly by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var submitted by rememberSaveable { mutableStateOf("") }
@@ -193,7 +196,7 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
         if (q.isEmpty()) { submitted = ""; if (feed == Feed.SEARCH) feed = Feed.POPULAR; return@LaunchedEffect }
         if (q.length < 2) return@LaunchedEffect
         kotlinx.coroutines.delay(650)
-        submitted = q; feed = Feed.SEARCH; savedOnly = false
+        submitted = q; feed = Feed.SEARCH; savedOnly = false; historyOnly = false
     }
     val barHide = dev.asfakul.yumeiro.ui.components.rememberHideOnScrollState()
     // B20: a For You pick from elsewhere (Home) arrives as a search of the chosen source.
@@ -223,7 +226,7 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
         val online by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
         if (!online) dev.asfakul.yumeiro.ui.components.OfflineNotice(tr(R.string.reading_from_manga_sources, "Reading from manga sources"), tag = "offline_notice_manga")
         // B2/B3: the search field and filter chips move with the scroll (no expand/shrink layout animation).
-        dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(Modifier.fillMaxSize(), state = barHide, enabled = query.isEmpty(), showKey = feed to savedOnly, header = {
+        dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(Modifier.fillMaxSize(), state = barHide, enabled = query.isEmpty(), showKey = Triple(feed, savedOnly, historyOnly), header = {
                 Column {
                     dev.asfakul.yumeiro.ui.components.HeaderSearchField(
                         searchOpen || query.isNotEmpty(), query, { query = it.take(80) }, tr(R.string.search_2, "Search %1\$s", provider?.name.orEmpty()), "manga_search",
@@ -235,9 +238,10 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
                                 FilterPill(if (mangaFilters.count > 0) stringResource(R.string.sf_filters_n, mangaFilters.count) else stringResource(R.string.filters), mangaFilters.active, { mangaFiltersOpen = true })
                             }
                         }
-                        item("f_pop") { FilterPill(tr(R.string.bs9_sort_popular, "Popular"), feed == Feed.POPULAR && !savedOnly, { query = ""; feed = Feed.POPULAR; savedOnly = false }) }
-                        if (provider?.supportsLatest == true) item("f_new") { FilterPill(tr(R.string.latest, "Latest"), feed == Feed.LATEST && !savedOnly, { query = ""; feed = Feed.LATEST; savedOnly = false }) }
-                        item("f_saved") { FilterPill(tr(R.string.saved, "Saved"), savedOnly, { query = ""; savedOnly = true }) }
+                        item("f_pop") { FilterPill(tr(R.string.bs9_sort_popular, "Popular"), feed == Feed.POPULAR && !savedOnly && !historyOnly, { query = ""; feed = Feed.POPULAR; savedOnly = false; historyOnly = false }) }
+                        if (provider?.supportsLatest == true) item("f_new") { FilterPill(tr(R.string.latest, "Latest"), feed == Feed.LATEST && !savedOnly && !historyOnly, { query = ""; feed = Feed.LATEST; savedOnly = false; historyOnly = false }) }
+                        item("f_saved") { FilterPill(tr(R.string.saved, "Saved"), savedOnly, { query = ""; savedOnly = true; historyOnly = false }) }
+                        item("f_hist") { FilterPill(tr(R.string.history, "History"), historyOnly, { query = ""; historyOnly = true; savedOnly = false }, testTag = "manga_feed_history") }
                     }
                 }
             }) {
@@ -250,9 +254,34 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
                     prefs.edit().putString("search_filters_v1", c.encode()).apply(); mangaFiltersOpen = false }, mangaOnly = true)
             val saved = library.filter { it.saved }
             when {
+                historyOnly -> MangaHistoryGrid(library, onOpenTitle, onResume)
                 savedOnly -> SavedGrid(saved, onOpenTitle)
                 provider != null -> MangaGrid(provider, feed, submitted, library, onOpenTitle, onResume, onRec = { r -> query = r.title.take(80); searchOpen = true },
                     filterKey = if (feed == Feed.SEARCH) dev.asfakul.yumeiro.online.search.NativeFilters.key(mangaFilters) else "")
+            }
+        }
+    }
+}
+
+/** r34 item 1: every title in the reading history (all sources), newest first; long-press removes, Clear empties. */
+@Composable
+private fun MangaHistoryGrid(library: List<MangaLibrary.Entry>, onOpen: (MangaItem) -> Unit, onResume: ((MangaLibrary.Entry) -> Unit)?) {
+    val context = LocalContext.current
+    val history = remember(library) { library.filter { it.lastChapterUrl != null }.sortedByDescending { it.updatedAt } }
+    var asking by remember { mutableStateOf<MangaLibrary.Entry?>(null) }
+    dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(asking?.title, { asking?.let { dev.asfakul.yumeiro.ui.components.ReadingHistory.removeManga(context, it) } }, { asking = null })
+    if (history.isEmpty()) {
+        StateMessage(Icons.AutoMirrored.Filled.MenuBook, tr(R.string.nothing_read_yet, "Nothing read yet"), tr(R.string.rh_manga_empty, "Titles you read are listed here with the chapter you reached."), testTag = "manga_history_empty")
+        return
+    }
+    LazyVerticalGrid(GridCells.Adaptive(108.dp), modifier = Modifier.fillMaxSize().testTag("manga_history_grid"),
+        contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }, key = "clear") {
+            dev.asfakul.yumeiro.ui.components.ClearHistoryBar(history.size, { dev.asfakul.yumeiro.ui.components.ReadingHistory.clearManga(context) }, "manga_history_clear")
+        }
+        items(history, key = { it.key }, contentType = { "cover" }) { e ->
+            Cover(MangaItem(e.providerId, e.url, e.title, e.cover), subtitle = e.lastChapterName, tag = "manga_history_${e.url}", onLongClick = { asking = e }) {
+                if (onResume != null) onResume(e) else onOpen(it)
             }
         }
     }
@@ -337,6 +366,9 @@ private fun MangaSourceSheet(providers: List<MangaProvider>, selected: String?, 
 @Composable
 private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, library: List<MangaLibrary.Entry>, onOpen: (MangaItem) -> Unit, onResume: ((MangaLibrary.Entry) -> Unit)? = null, onRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -> Unit)? = null, filterKey: String = "") {
     val items = remember(provider.id, feed, query, filterKey) { mutableStateListOf<MangaItem>() }
+    val historyContext = LocalContext.current
+    var asking by remember { mutableStateOf<MangaLibrary.Entry?>(null) }
+    dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(asking?.title, { asking?.let { dev.asfakul.yumeiro.ui.components.ReadingHistory.removeManga(historyContext, it) } }, { asking = null })
     var page by remember(provider.id, feed, query, filterKey) { mutableStateOf(0) }
     var hasNext by remember(provider.id, feed, query, filterKey) { mutableStateOf(true) }
     var loading by remember(provider.id, feed, query, filterKey) { mutableStateOf(false) }
@@ -375,7 +407,7 @@ private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, librar
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(continueReading, key = { it.key }) { e ->
                         Cover(MangaItem(e.providerId, e.url, e.title, e.cover), subtitle = listOfNotNull(e.lastChapterName, stringResource(R.string.xr_page, e.lastPage + 1)).joinToString(" · "), width = 96.dp,
-                            tag = "manga_continue_${e.url}") { if (onResume != null) onResume(e) else onOpen(it) }
+                            tag = "manga_continue_${e.url}", onLongClick = { asking = e }) { if (onResume != null) onResume(e) else onOpen(it) }
                     }
                 }
             }
@@ -399,8 +431,9 @@ private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, librar
 }
 
 @Composable
-private fun Cover(m: MangaItem, subtitle: String?, width: androidx.compose.ui.unit.Dp? = null, tag: String? = null, onClick: (MangaItem) -> Unit) {
-    Column((if (width != null) Modifier.width(width) else Modifier.fillMaxWidth()).clickable { onClick(m) }.then(if (tag != null) Modifier.testTag(tag) else Modifier)) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun Cover(m: MangaItem, subtitle: String?, width: androidx.compose.ui.unit.Dp? = null, tag: String? = null, onLongClick: (() -> Unit)? = null, onClick: (MangaItem) -> Unit) {
+    Column((if (width != null) Modifier.width(width) else Modifier.fillMaxWidth()).combinedClickable(onLongClick = onLongClick) { onClick(m) }.then(if (tag != null) Modifier.testTag(tag) else Modifier)) {
         Box(Modifier.fillMaxWidth().aspectRatio(0.7f).clip(yuRound(12)).background(GlassFill), contentAlignment = Alignment.Center) {
             MangaCoverImage(m.providerId, m.cover, Modifier.fillMaxSize())
         }

@@ -11,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -119,6 +120,9 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
     val reading = remember(library) { library.values.filter { it.readAt > 0 && !it.chapterPath.isNullOrBlank() }.sortedByDescending { it.readAt } }
     val saved = remember(library) { library.values.filter { it.saved }.sortedBy { it.name.lowercase() } }
     fun item(e: NovelLibrary.Entry) = NovelItem(e.pluginId, e.name, e.path, e.cover)
+    // r34 item 1: same history delete as Manga.
+    var asking by remember { mutableStateOf<NovelLibrary.Entry?>(null) }
+    dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(asking?.name, { asking?.let { dev.asfakul.yumeiro.ui.components.ReadingHistory.removeNovel(context, it) } }, { asking = null })
     LazyColumn(
         modifier.fillMaxSize().testTag("reading_novels"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_novels"),
         contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp, 8.dp, 16.dp, 140.dp)), verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -126,10 +130,11 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
         // r31c item 14: no "Your shelf · Browse" card; the page is the shelf itself.
         if (reading.isNotEmpty()) {
             item("cr_h") { LibrarySectionHeader("Continue reading") }
+            item("cr_clear") { dev.asfakul.yumeiro.ui.components.ClearHistoryBar(reading.size, { dev.asfakul.yumeiro.ui.components.ReadingHistory.clearNovels(context) }, "reading_novel_history_clear") }
             item("cr") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(reading.take(20), key = { "ncr_" + it.key }) { e ->
-                        NovelShelfCover(e, e.chapterName) { val r = onResume; if (r != null) r(e) else onOpenNovel(item(e)) }
+                        NovelShelfCover(e, e.chapterName, onLongClick = { asking = e }) { val r = onResume; if (r != null) r(e) else onOpenNovel(item(e)) }
                     }
                 }
             }
@@ -155,11 +160,12 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun NovelShelfCover(e: NovelLibrary.Entry, subtitle: String?, fill: Boolean = false, onClick: () -> Unit) {
+private fun NovelShelfCover(e: NovelLibrary.Entry, subtitle: String?, fill: Boolean = false, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     Column(
         (if (fill) Modifier.fillMaxWidth() else Modifier.width(108.dp)).clip(yuRound(14))
-            .clickable(role = Role.Button, onClickLabel = e.name, onClick = onClick).padding(bottom = 10.dp).testTag("reading_novel_cover"),
+            .combinedClickable(role = Role.Button, onClickLabel = e.name, onLongClick = onLongClick, onClick = onClick).padding(bottom = 10.dp).testTag("reading_novel_cover"),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(0.7f).clip(yuRound(14)).background(GlassFill)) {
             dev.asfakul.yumeiro.ui.screens.online.PosterImage(

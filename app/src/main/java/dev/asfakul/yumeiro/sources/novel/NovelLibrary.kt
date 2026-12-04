@@ -86,6 +86,18 @@ object NovelLibrary {
         if (position >= 1f) dev.asfakul.yumeiro.tracking.v2.TrackV2.onNovelChapter(c, item.pluginId, item.path, item.name, chapter.name, chapter.number, index)
     }
 
+    /** r34 item 1: see MangaLibrary.forgetHistory. [keys] null = the whole novel reading history. */
+    fun forgetHistory(c: Context, keys: Set<String>? = null): Map<String, Entry> = synchronized(lock) {
+        ensureLoaded(c)
+        val before = _entries.value
+        _entries.value = dev.asfakul.yumeiro.sources.HistoryRules.forgetNovels(before, keys)
+        write(c)
+        before
+    }
+
+    /** Undo of [forgetHistory]. */
+    fun restore(c: Context, snapshot: Map<String, Entry>) = synchronized(lock) { ensureLoaded(c); _entries.value = snapshot; write(c) }
+
     fun forget(c: Context, pluginId: String, path: String) = synchronized(lock) {
         ensureLoaded(c)
         _entries.value = _entries.value - key(pluginId, path)
