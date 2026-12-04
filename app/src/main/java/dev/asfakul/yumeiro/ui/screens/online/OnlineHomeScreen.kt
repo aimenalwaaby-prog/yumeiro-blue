@@ -1037,7 +1037,7 @@ private fun YumixFeedFrame(
     content: @Composable (overlayTop: androidx.compose.ui.unit.Dp) -> Unit,
 ) {
     if (!floating) {
-        dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(showKey = showKey, header = chips) { content(0.dp) }
+        dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(state = YumixHeader.chipBar, showKey = showKey, header = chips) { content(0.dp) }
         return
     }
     val density = androidx.compose.ui.platform.LocalDensity.current

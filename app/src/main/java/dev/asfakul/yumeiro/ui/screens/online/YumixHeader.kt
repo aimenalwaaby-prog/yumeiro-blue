@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * is the small shared state between them, plus the pure rules the tests pin.
  */
 object YumixHeader {
+    /** The TV feed's category chip bar: kept across Stream Details so Back finds it hidden or shown as it was. */
+    val chipBar = dev.asfakul.yumeiro.ui.components.HideOnScrollState()
     /** True once the feed scrolled down; the header comes back only at the very top (corrections item 1). */
     val hidden = MutableStateFlow(false)
     /** The feed is away from its top, so the header needs a solid backing to stay readable over posters. */
