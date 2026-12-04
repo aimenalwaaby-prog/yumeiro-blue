@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro
 
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
 import android.os.SystemClock
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -69,17 +72,31 @@ class GroupR33YumixBackDeviceTest {
         }
         wait("a poster on screen after scrolling", 60_000) { cards().keys.any { it.isNotEmpty() } }
         settle(2_000)
+        // Pick a poster in the middle of the screen: the one most on screen with its centre on screen
+        // (TV posters are tall next to a 540 dp screen).
+        fun pick(): Int {
+            val nodes = rule.onAllNodesWithTag("online_poster", true).fetchSemanticsNodes()
+            return nodes.withIndex().filter { (_, n) -> val c = (n.boundsInRoot.top + n.boundsInRoot.bottom) / 2f; n.layoutInfo.isPlaced && c > screenH * 0.15f && c < screenH * 0.9f }
+                .maxByOrNull { (_, n) -> minOf(n.boundsInRoot.bottom, screenH.toFloat()) - maxOf(n.boundsInRoot.top, 0f) }?.index ?: -1
+        }
+        var i = pick()
+        assertTrue("a poster in the middle of the screen", i >= 0)
+        if (Edition.isTv) {
+            // On TV the person reaches a card with the D-pad first: it is focused (and scrolled fully into view)
+            // before OK opens it, so "where it was" is the screen with that card focused.
+            rule.onAllNodesWithTag("online_poster", true)[i].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.RequestFocus)
+            settle(1_500)
+        }
         val before = cards(); val sBefore = scrollValue()
         log("R33BACK before scroll=$sBefore cards=${before.size} ${before.entries.take(6)}")
         FirstRun.shot("r33_back_a_before")
         assertTrue("the feed scrolled down (scroll $sBefore)", sBefore > 200f)
-        // Open a poster in the middle of the screen.
-        val nodes = rule.onAllNodesWithTag("online_poster", true).fetchSemanticsNodes()
-        // The poster most on screen with its centre on screen (TV posters are tall next to a 540 dp screen).
-        val i = nodes.withIndex().filter { (_, n) -> val c = (n.boundsInRoot.top + n.boundsInRoot.bottom) / 2f; n.layoutInfo.isPlaced && c > screenH * 0.15f && c < screenH * 0.9f }
-            .maxByOrNull { (_, n) -> minOf(n.boundsInRoot.bottom, screenH.toFloat()) - maxOf(n.boundsInRoot.top, 0f) }?.index ?: -1
-        assertTrue("a poster in the middle of the screen", i >= 0)
-        rule.onAllNodesWithTag("online_poster", true)[i].performClick()
+        if (Edition.isTv) {
+            val focused = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("online_poster") and androidx.compose.ui.test.isFocused(), true)
+            assertTrue("a poster has the D-pad focus", focused.fetchSemanticsNodes().isNotEmpty())
+            @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+            focused[0].performKeyInput { pressKey(androidx.compose.ui.input.key.Key.DirectionCenter) }
+        } else rule.onAllNodesWithTag("online_poster", true)[i].performClick()
         wait("Stream Details opened", 60_000) { has("online_detail_screen") }
         settle(2_500)
         FirstRun.shot("r33_back_a_details")

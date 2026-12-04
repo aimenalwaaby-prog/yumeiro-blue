@@ -62,7 +62,20 @@ class GroupR33RedditDeviceTest {
     private fun waitFor(what: String, ms: Long = 15_000, ok: () -> Boolean) {
         val done = runCatching { compose.waitUntil(ms) { runCatching(ok).getOrDefault(false) }; true }.getOrDefault(false)
         if (!done) FirstRun.shot("r33_reddit_fail_" + what.filter { it.isLetterOrDigit() }.take(30))
-        if (!done) runCatching { compose.onRoot(useUnmergedTree = true).printToLog("YuR33Reddit") }
+        if (!done) {
+            runCatching { compose.onRoot(useUnmergedTree = true).printToLog("YuR33Reddit") }
+            // Diagnostics (TV run 47287291232): which activity is resumed, which window is on top, and whether a frame fixes it.
+            runCatching {
+                inst.runOnMainSync {
+                    val resumed = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                    log("diag resumed=${resumed.map { it.javaClass.name + " focus=" + it.hasWindowFocus() }}")
+                }
+                log("diag windows=${inst.uiAutomation.windows.map { "${it.type}:${it.title}:${it.isFocused}:${it.isActive}" }}")
+                compose.mainClock.advanceTimeBy(2_000)
+                log("diag after 2 s of frames: ok=${runCatching(ok).getOrDefault(false)}")
+            }.onFailure { log("diag failed: $it") }
+        }
         assertTrue("$what · asked=$asked", done)
     }
     private fun click(tag: String) {
