@@ -1062,6 +1062,12 @@
     <string name="sports_starts">starts %1$s</string>
     <string name="sport_volleyball">Volleyball</string>
     <string name="sport_handball">Handball</string>
+    <string name="ym_err_bot">YouTube asked to confirm you\'re not a bot. Try again later or sign in to YouTube in Settings.</string>
+    <string name="ym_err_unavailable">This song isn\'t available on YouTube Music.</string>
+    <string name="ym_err_age">This song is age-restricted. Sign in to YouTube in Settings to play it.</string>
+    <string name="ym_err_network">Couldn\'t reach YouTube. Check your connection.</string>
+    <string name="ym_err_other">This song couldn\'t be played.</string>
+    <string name="ym_skipped">Skipped \"%1$s\": %2$s</string>
     <string name="sports_pick_sport">Sports</string>
     <string name="sports_pick_day">Days</string>
     <string name="sports_where_watch">Where to watch</string>

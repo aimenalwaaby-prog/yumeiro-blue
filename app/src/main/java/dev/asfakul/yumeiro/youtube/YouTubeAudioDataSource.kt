@@ -48,7 +48,19 @@ class YouTubeAudioDataSource private constructor(
     }
 
     private fun openResolved(spec: DataSpec, id: String, force: Boolean): Long {
-        val (url, headers) = YouTubeStreams.audioBlocking(id, force)
+        // r34 item 10: YouTube page / extraction failures are not IOExceptions, so the player treated them as a
+        // crash-like "unexpected" error and never retried. Raised as a network-class error they get the player's
+        // normal retries and then the music recovery (fresh link, then next song).
+        val (url, headers) = try {
+            YouTubeStreams.audioBlocking(id, force)
+        } catch (e: java.io.IOException) {
+            throw e
+        } catch (e: Exception) {
+            throw HttpDataSource.HttpDataSourceException(
+                e.message ?: "YouTube did not give a stream", java.io.IOException(e), spec,
+                androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, HttpDataSource.HttpDataSourceException.TYPE_OPEN,
+            )
+        }
         val resolved = spec.buildUpon()
             .setUri(Uri.parse(url))
             .setHttpRequestHeaders(spec.httpRequestHeaders + headers)
