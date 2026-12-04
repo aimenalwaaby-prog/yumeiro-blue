@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.update
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.security.TrustedSources
 import android.app.DownloadManager
 import android.content.Context
@@ -60,6 +62,16 @@ class UpdateManager private constructor(context: Context) {
     private val _lastChecked = MutableStateFlow(prefs.lastCheckedAt)
     val lastCheckedAt: StateFlow<Long> = _lastChecked.asStateFlow()
 
+    // R28 item 36: loaded before any check, so the very first check already uses the right channel.
+    private val _betaUpdates = MutableStateFlow(prefs.betaUpdates.also { UpdateConfig.betaUpdates = it })
+    val betaUpdates: StateFlow<Boolean> = _betaUpdates.asStateFlow()
+
+    /** R28 item 36: set by [returnToStable] when the newest Stable is older than this Beta (Android blocks that). */
+    private val _rollback = MutableStateFlow<RollbackState?>(null)
+    val rollback: StateFlow<RollbackState?> = _rollback.asStateFlow()
+
+    val isBetaBuild: Boolean get() = UpdateConfig.isBetaBuild
+
     val usesAuthenticatedChannel: Boolean get() = UpdateConfig.hasToken
     val currentVersionName: String get() = UpdateConfig.currentVersionName
     val releasesPageUrl: String get() = UpdateConfig.releasesPage
@@ -84,6 +96,8 @@ class UpdateManager private constructor(context: Context) {
         cleanupStaleApks()
         // N3-1: restoring asks the system DownloadManager (a provider call) — never on the main thread.
         scope.launch {
+            // R28 item 36: the old separate Beta app is still here: say once that its data can come over.
+            withContext(Dispatchers.IO) { runCatching { LegacyBetaMigration.postInboxOnce(app) } }
             if (restoreDownload()) return@launch
             if (autoCheckAllowedForBuild && prefs.autoCheckEnabled) checkForUpdates(userInitiated = false)
         }
@@ -124,6 +138,63 @@ class UpdateManager private constructor(context: Context) {
 
     internal val isSilentFlow: Boolean get() = silentFlow
 
+    /**
+     * R28 item 36: the "Beta updates" switch. Changing it forgets what the other channel found (a Beta waiting or
+     * downloading is dropped when Betas are turned off) and checks again; nothing is uninstalled, no data is touched.
+     */
+    fun setBetaUpdates(enabled: Boolean, check: Boolean = true) {
+        prefs.betaUpdates = enabled
+        UpdateConfig.betaUpdates = enabled
+        _betaUpdates.value = enabled
+        _rollback.value = null
+        checkJob?.cancel()
+        val pending = when (val s = _state.value) {
+            is UpdateState.Available -> s.release
+            is UpdateState.Downloading -> s.release
+            is UpdateState.ReadyToInstall -> s.release
+            is UpdateState.Failed -> s.release
+            else -> null
+        }
+        if (!enabled && pending != null && pending.tagName.startsWith(UpdateConfig.BETA_TAG_PREFIX)) {
+            pollJob?.cancel()
+            val id = prefs.downloadId
+            if (id >= 0) runCatching { downloadManager.remove(id) }
+            prefs.clearDownload()
+            UpdateNotifier.cancel(app)
+        }
+        if (_state.value !is UpdateState.Installing) _state.value = UpdateState.Idle
+        prefs.clearSnooze()
+        if (check) checkForUpdates(userInitiated = true)
+    }
+
+    /**
+     * R28 item 36, rollback: turns Beta updates off and looks for the newest Stable. If it is newer than this Beta it is
+     * offered as a normal update. If not, Android refuses to install an older versionCode over a newer one, so
+     * [rollback] tells the UI to guide the user: save a backup, remove this Beta, install the Stable, restore.
+     */
+    fun returnToStable() {
+        setBetaUpdates(false, check = false)
+        if (checkJob?.isActive == true) return
+        checkJob = scope.launch {
+            _state.value = UpdateState.Checking
+            try {
+                val release = client.fetchLatestRelease()
+                markChecked()
+                if (isNewer(release)) {
+                    _state.value = UpdateState.Available(release)
+                    _dialogVisible.value = true
+                } else {
+                    _state.value = UpdateState.UpToDate(System.currentTimeMillis())
+                    if (UpdateConfig.isBetaBuild) _rollback.value = RollbackState(release)
+                }
+            } catch (t: Throwable) {
+                _state.value = UpdateState.Failed(dev.asfakul.yumeiro.online.OnlineErrors.friendly(t, tr(R.string.update_check_failed, "Update check failed.")))
+            }
+        }
+    }
+
+    fun dismissRollback() { _rollback.value = null }
+
     fun setAutoCheckEnabled(enabled: Boolean) {
         prefs.autoCheckEnabled = enabled
         _autoCheck.value = enabled
@@ -152,8 +223,8 @@ class UpdateManager private constructor(context: Context) {
                     runCatching {
                         dev.asfakul.yumeiro.notify.Inbox.add(app, dev.asfakul.yumeiro.notify.Inbox.Item(
                             id = "update-${release.versionName}", kind = dev.asfakul.yumeiro.notify.Inbox.Kind.UPDATE,
-                            title = if (GitHubReleaseClient.isTvAsset(release.asset.name) && !dev.asfakul.yumeiro.Edition.isTv) "Yumeiro TV is ready for this TV" else "Yumeiro v${release.versionName} is available",
-                            body = "Tap to see what's new and update. Nothing installs without your OK.",
+                            title = if (GitHubReleaseClient.isTvAsset(release.asset.name) && !dev.asfakul.yumeiro.Edition.isTv) tr(R.string.yumeiro_tv_is_ready_for_this, "Yumeiro TV is ready for this TV") else "Yumeiro v${release.versionName} is available",
+                            body = tr(R.string.tap_to_see_whats_new_and, "Tap to see what's new and update. Nothing installs without your OK."),
                             at = System.currentTimeMillis(), link = "update",
                         ))
                     }
@@ -165,7 +236,7 @@ class UpdateManager private constructor(context: Context) {
             } catch (t: Throwable) {
                 // Silent on automatic checks: never bother the user with a popup for a failed check.
                 _state.value = if (userInitiated) {
-                    UpdateState.Failed(dev.asfakul.yumeiro.online.OnlineErrors.friendly(t, "Update check failed."))
+                    UpdateState.Failed(dev.asfakul.yumeiro.online.OnlineErrors.friendly(t, tr(R.string.update_check_failed, "Update check failed.")))
                 } else UpdateState.Idle
             }
         }
@@ -230,7 +301,7 @@ class UpdateManager private constructor(context: Context) {
                 }
                 val request = DownloadManager.Request(Uri.parse(resolved.url))
                     .setTitle("Yumeiro ${release.tagName}")
-                    .setDescription("Downloading update…")
+                    .setDescription(tr(R.string.downloading_update, "Downloading update…"))
                     .setMimeType(APK_MIME)
                     // Always visible: an update download is never hidden from the user (no
                     // DOWNLOAD_WITHOUT_NOTIFICATION permission; see docs/security/AUDIT.md).
@@ -250,7 +321,7 @@ class UpdateManager private constructor(context: Context) {
                 pollDownload(id, release)
             } catch (t: Throwable) {
                 prefs.clearDownload()
-                _state.value = UpdateState.Failed(dev.asfakul.yumeiro.online.OnlineErrors.friendly(t, "Couldn't start the download."), release)
+                _state.value = UpdateState.Failed(dev.asfakul.yumeiro.online.OnlineErrors.friendly(t, tr(R.string.couldnt_start_the_download, "Couldn't start the download.")), release)
             }
         }
     }
@@ -334,7 +405,7 @@ class UpdateManager private constructor(context: Context) {
         } catch (t: Throwable) {
             withContext(Dispatchers.IO) { file.delete() }
             prefs.clearDownload()
-            val msg = t.message ?: "The downloaded update could not be verified."
+            val msg = t.message ?: tr(R.string.the_downloaded_update_could_not_be, "The downloaded update could not be verified.")
             if (silentFlow) {
                 _state.value = UpdateState.Idle
             } else {
@@ -381,7 +452,7 @@ class UpdateManager private constructor(context: Context) {
                 UpdateNotifier.cancel(app)
             } catch (t: Throwable) {
                 prefs.pendingUpdatedVersion = null
-                _state.value = UpdateState.Failed(dev.asfakul.yumeiro.online.OnlineErrors.friendly(t, "The update couldn't be installed."), s.release)
+                _state.value = UpdateState.Failed(dev.asfakul.yumeiro.online.OnlineErrors.friendly(t, tr(R.string.the_update_couldnt_be_installed, "The update couldn't be installed.")), s.release)
             }
         }
     }

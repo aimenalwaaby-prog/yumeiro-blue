@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import android.Manifest
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -35,7 +38,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
@@ -79,6 +82,7 @@ import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.launch
 import java.io.InputStream
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * Backup, storage & reset (Round 12, rebuilt). Backups are saved in the phone's own storage
@@ -93,7 +97,12 @@ fun BackupScreen(onBack: () -> Unit) {
     var items by remember { mutableStateOf<List<BackupStore.Item>>(emptyList()) }
     var refresh by remember { mutableIntStateOf(0) }
     var sections by remember { mutableStateOf(Backup.Section.entries.toSet() - Backup.Section.EXTENSION_FILES) }
-    var preview by remember { mutableStateOf<Pair<Backup.Info, () -> InputStream?>?>(null) }
+    var preview by remember { mutableStateOf<Triple<Backup.Info, () -> InputStream?, CharArray?>?>(null) }
+    // B20 S7: password lock for new backups, and the password a locked backup asks for.
+    var lock by remember { mutableStateOf(false) }
+    var pw by remember { mutableStateOf("") }
+    var pw2 by remember { mutableStateOf("") }
+    var askPassword by remember { mutableStateOf<(() -> InputStream?)?>(null) }
     var deleting by remember { mutableStateOf<BackupStore.Item?>(null) }
     var resetting by remember { mutableStateOf<ResetCenter.Scope?>(null) }
     var erase by remember { mutableStateOf(false) }
@@ -117,13 +126,14 @@ fun BackupScreen(onBack: () -> Unit) {
         }
     }
 
-    fun openPreview(open: () -> InputStream?) = work("Reading backup") {
+    fun openPreview(open: () -> InputStream?) = work(tr(R.string.reading_backup, "Reading backup")) {
+        if (kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.backup.BackupCrypt.isLocked(open) }) { askPassword = open; return@work }
         val info = Backup.inspect(open)
-        preview = info to open
+        preview = Triple(info, open, null)
     }
 
     val folder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) { BackupStore.rememberFolder(context, uri); AppMessages.success(context, "Backups will be saved there"); refresh++ }
+        if (uri != null) { BackupStore.rememberFolder(context, uri); AppMessages.success(context, tr(R.string.backups_will_be_saved_there, "Backups will be saved there")); refresh++ }
     }
     val file = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) openPreview { BackupStore.open(context, uri) }
@@ -131,7 +141,7 @@ fun BackupScreen(onBack: () -> Unit) {
     val storage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
 
     Column(Modifier.fillMaxSize()) {
-        SubPageHeader(title = "Backup, storage & reset", onBack = onBack)
+        SubPageHeader(title = tr(R.string.backup_storage_reset, "Backup, storage & reset"), onBack = onBack)
         if (busy != null) {
             LinearProgressIndicator(color = SpotifyGreen, trackColor = GlassFill, modifier = Modifier.fillMaxWidth().testTag("backup_busy"))
         }
@@ -141,90 +151,108 @@ fun BackupScreen(onBack: () -> Unit) {
         ) {
             busy?.let { Text("$it…", color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp)) }
             repair?.let { (done, total) ->
-                Text("Downloading your extensions again: $done of $total", color = TextSecondary, fontSize = 13.sp,
+                Text(stringResource(R.string.downloading_your_extensions_again_of, done, total), color = TextSecondary, fontSize = 13.sp,
                     modifier = Modifier.padding(top = 8.dp).testTag("backup_repair_progress"))
             }
 
             // Round 13: Restore gets its own block at the top, so it's never hidden behind the list.
             // After a reinstall Android may hide the old backups from the app; "Choose a backup file"
             // always works because the user picks the file in the system file picker.
-            Block("Restore", "Bring back your settings, lists, sources and extensions from a backup") {
+            Block(tr(R.string.restore, "Restore"), tr(R.string.bring_back_your_settings_lists_sources, "Bring back your settings, lists, sources and extensions from a backup")) {
                 val latest = items.firstOrNull()
                 if (latest != null) {
                     Button(
                         onClick = { openPreview { BackupStore.open(context, latest) } },
-                        enabled = busy == null, shape = RoundedCornerShape(20.dp),
+                        enabled = busy == null, shape = yuRound(20),
                         colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                         modifier = Modifier.fillMaxWidth().testTag("restore_latest"),
-                    ) { Text("Restore latest backup · ${whenText(latest.modified)}", maxLines = 1) }
+                    ) { Text(stringResource(R.string.restore_latest_backup, whenText(latest.modified)), maxLines = 1) }
                     Spacer(Modifier.height(8.dp))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(
                         onClick = { file.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
-                        enabled = busy == null, shape = RoundedCornerShape(20.dp), modifier = Modifier.weight(1f).testTag("restore_pick_file"),
-                    ) { Text("Choose a backup file", maxLines = 1) }
+                        enabled = busy == null, shape = yuRound(20), modifier = Modifier.weight(1f).testTag("restore_pick_file"),
+                    ) { Text(stringResource(R.string.choose_a_backup_file), maxLines = 1) }
                     OutlinedButton(
                         onClick = { runCatching { folder.launch(BackupStore.pickerStart()) } },
-                        enabled = busy == null, shape = RoundedCornerShape(20.dp), modifier = Modifier.weight(1f).testTag("restore_find_folder"),
-                    ) { Text("Find my backups", maxLines = 1) }
+                        enabled = busy == null, shape = yuRound(20), modifier = Modifier.weight(1f).testTag("restore_find_folder"),
+                    ) { Text(stringResource(R.string.find_my_backups), maxLines = 1) }
                 }
                 Text(
-                    "You see what's inside and pick what to bring back before anything changes. Your current data is backed up first.",
+                    stringResource(R.string.you_see_whats_inside_and_pick),
                     color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp),
                 )
             }
 
             // Make a backup
-            Block("Back up", "Saved to: $location") {
-                Backup.Section.entries.forEach { s ->
+            Block(tr(R.string.back_up, "Back up"), tr(R.string.saved_to, "Saved to: %1\$s", location)) {
+                Backup.Section.entries.filter { it != Backup.Section.SECRETS || lock }.forEach { s ->
                     CheckRow(s.label, s.hint, s in sections, "backup_section_${s.name.lowercase()}") { on ->
                         sections = if (on) sections + s else sections - s
                     }
+                }
+                SettingsDivider()
+                CheckRow(tr(R.string.lock_with_a_password, "Lock with a password"), tr(R.string.encrypts_the_whole_backup_needed_to, "Encrypts the whole backup. Needed to include keys and sign-ins"), lock, "backup_lock") { on ->
+                    lock = on; if (!on) { pw = ""; pw2 = "" }
+                }
+                val pwProblem = if (lock) dev.asfakul.yumeiro.backup.BackupCrypt.passwordProblem(pw.toCharArray(), pw2.toCharArray()) else null
+                if (lock) {
+                    PasswordField(pw, tr(R.string.password, "Password"), "backup_password") { pw = it }
+                    PasswordField(pw2, tr(R.string.password_again, "Password again"), "backup_password_again") { pw2 = it }
+                    Text(
+                        if (pw.isNotEmpty() && pwProblem != null) pwProblem
+                        else tr(R.string.yumeiro_never_saves_this_password_without, "Yumeiro never saves this password. Without it, nobody (not even you) can open this backup."),
+                        color = if (pw.isNotEmpty() && pwProblem != null) dev.asfakul.yumeiro.ui.theme.DangerTone else TextTertiary,
+                        fontSize = 12.sp, modifier = Modifier.padding(vertical = 4.dp).testTag("backup_password_hint"),
+                    )
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(
                         onClick = {
-                            work("Backing up") {
-                                val saved = BackupStore.save(context, "manual", sections)
-                                AppMessages.success(context, "Backup saved · ${formatFileSize(saved.size)}")
+                            val password = if (lock) pw.toCharArray() else null
+                            work(if (lock) tr(R.string.locking_and_backing_up, "Locking and backing up") else tr(R.string.backing_up, "Backing up")) {
+                                try {
+                                    val saved = BackupStore.save(context, "manual", sections, password)
+                                    AppMessages.success(context, (if (password != null) tr(R.string.locked_backup_saved, "Locked backup saved · ") else tr(R.string.backup_saved, "Backup saved · ")) + formatFileSize(saved.size))
+                                } finally { password?.fill(' ') }
                             }
                         },
-                        enabled = busy == null && sections.isNotEmpty(),
-                        shape = RoundedCornerShape(20.dp),
+                        enabled = busy == null && sections.any { it != Backup.Section.SECRETS || lock } && pwProblem == null,
+                        shape = yuRound(20),
                         colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                         modifier = Modifier.testTag("backup_now"),
-                    ) { Text("Back up now") }
-                    OutlinedButton(onClick = { runCatching { folder.launch(BackupStore.pickerStart()) } }, shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier.testTag("backup_choose_folder")) { Text("Choose folder") }
+                    ) { Text(stringResource(R.string.back_up_now)) }
+                    OutlinedButton(onClick = { runCatching { folder.launch(BackupStore.pickerStart()) } }, shape = yuRound(20),
+                        modifier = Modifier.testTag("backup_choose_folder")) { Text(stringResource(R.string.choose_folder)) }
                 }
                 if (BackupStore.folderUri(context) != null) {
                     TextButton(onClick = { BackupStore.forgetFolder(context); refresh++ }, modifier = Modifier.testTag("backup_forget_folder")) {
-                        Text("Use Download › Yumeiro › Backups again")
+                        Text(stringResource(R.string.use_download_yumeiro_backups_again))
                     }
                 }
                 if (BackupStore.legacyNeedsPermission(context)) {
                     TextButton(onClick = { storage.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) }, modifier = Modifier.testTag("backup_allow_storage")) {
-                        Text("Allow storage access so backups survive an uninstall")
+                        Text(stringResource(R.string.allow_storage_access_so_backups_survive))
                     }
                 }
             }
 
             // Backups on this phone
-            Block("Backups on this phone", if (items.isEmpty()) null else "Tap one to see what's inside and restore it") {
+            Block(tr(R.string.backups_on_this_phone, "Backups on this phone"), if (items.isEmpty()) null else tr(R.string.tap_one_to_see_whats_inside, "Tap one to see what's inside and restore it")) {
                 if (items.isEmpty()) {
-                    Text("No backups found yet. After reinstalling, tap Find my backups and open the Yumeiro › Backups folder.",
+                    Text(stringResource(R.string.no_backups_found_yet_after_reinstalling),
                         color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(vertical = 10.dp).testTag("backup_list_empty"))
                 }
                 items.forEachIndexed { i, item ->
                     BackupRow(item, i, onRestore = { openPreview { BackupStore.open(context, item) } }, onDelete = { deleting = item })
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 6.dp)) {
-                    OutlinedButton(onClick = { runCatching { folder.launch(BackupStore.pickerStart()) } }, shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier.testTag("backup_find")) { Text("Find my backups") }
-                    OutlinedButton(onClick = { file.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }, shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier.testTag("backup_pick_file")) { Text("Open a file") }
+                    OutlinedButton(onClick = { runCatching { folder.launch(BackupStore.pickerStart()) } }, shape = yuRound(20),
+                        modifier = Modifier.testTag("backup_find")) { Text(stringResource(R.string.find_my_backups)) }
+                    OutlinedButton(onClick = { file.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }, shape = yuRound(20),
+                        modifier = Modifier.testTag("backup_pick_file")) { Text(stringResource(R.string.open_a_file)) }
                 }
             }
 
@@ -232,14 +260,14 @@ fun BackupScreen(onBack: () -> Unit) {
             var autoOn by remember { mutableStateOf(BackupMeta.autoEnabled(context)) }
             var autoDays by remember { mutableIntStateOf(BackupMeta.autoEveryDays(context)) }
             var autoKeep by remember { mutableIntStateOf(BackupMeta.autoKeep(context)) }
-            Block("Automatic backups", BackupMeta.lastAutoAt(context).takeIf { it > 0 }?.let { "Last one: " + whenText(it) }) {
-                SettingsToggleRow("Back up automatically", "Only when something changed, while the phone is idle", autoOn, {
+            Block(tr(R.string.automatic_backups, "Automatic backups"), BackupMeta.lastAutoAt(context).takeIf { it > 0 }?.let { tr(R.string.last_one, "Last one: ") + whenText(it) }) {
+                SettingsToggleRow(tr(R.string.back_up_automatically, "Back up automatically"), tr(R.string.only_when_something_changed_while_the, "Only when something changed, while the phone is idle"), autoOn, {
                     autoOn = it; BackupMeta.setAutoEnabled(context, it); AutoBackupWorker.schedule(context, replace = true)
                 }, "backup_auto")
-                ChoiceRow("How often", listOf(1 to "Daily", 3 to "Every 3 days", 7 to "Weekly"), autoDays, "backup_auto_days", autoOn) {
+                ChoiceRow(tr(R.string.how_often, "How often"), listOf(1 to tr(R.string.daily, "Daily"), 3 to tr(R.string.every_3_days, "Every 3 days"), 7 to tr(R.string.weekly, "Weekly")), autoDays, "backup_auto_days", autoOn) {
                     autoDays = it; BackupMeta.setAutoEveryDays(context, it); AutoBackupWorker.schedule(context, replace = true)
                 }
-                ChoiceRow("Keep", listOf(3 to "3", 5 to "5", 10 to "10"), autoKeep, "backup_auto_keep", autoOn) {
+                ChoiceRow(tr(R.string.keep, "Keep"), listOf(3 to "3", 5 to "5", 10 to "10"), autoKeep, "backup_auto_keep", autoOn) {
                     autoKeep = it; BackupMeta.setAutoKeep(context, it)
                 }
             }
@@ -250,59 +278,74 @@ fun BackupScreen(onBack: () -> Unit) {
             var keep by remember { mutableIntStateOf(DataCache.Settings.keepDays) }
             var maxMb by remember { mutableIntStateOf((DataCache.Settings.maxBytes / (1024 * 1024)).toInt()) }
             var cookieDays by remember { mutableIntStateOf(DataCache.Settings.cookieDays) }
-            Block("Saved pages and cache", "Using ${formatFileSize(cacheBytes).let { if (it == "Unknown") "0 MB" else it }}. Home rows, details and searches open instantly instead of loading every time") {
-                SettingsToggleRow("Save loaded pages on the phone", "Opens Yumix pages instantly, refreshes them when they're old", cacheOn, {
+            Block(tr(R.string.saved_pages_and_cache, "Saved pages and cache"), "Using ${if (cacheBytes <= 0) "0 MB" else formatFileSize(cacheBytes)}. Home rows, details and searches open instantly instead of loading every time") {
+                SettingsToggleRow(tr(R.string.save_loaded_pages_on_the_phone, "Save loaded pages on the phone"), tr(R.string.opens_yumix_pages_instantly_refreshes_them, "Opens Yumix pages instantly, refreshes them when they're old"), cacheOn, {
                     cacheOn = it; DataCache.Settings.set(enabled = it)
                 }, "cache_enabled")
-                ChoiceRow("Refresh after", listOf(1 to "1 h", 6 to "6 h", 12 to "12 h", 24 to "1 day"), fresh, "cache_fresh", cacheOn) {
+                ChoiceRow(tr(R.string.refresh_after, "Refresh after"), listOf(1 to "1 h", 6 to "6 h", 12 to "12 h", 24 to "1 day"), fresh, "cache_fresh", cacheOn) {
                     fresh = it; DataCache.Settings.set(freshHours = it)
                 }
-                ChoiceRow("Delete after", listOf(3 to "3 days", 7 to "7 days", 14 to "14 days", 30 to "30 days"), keep, "cache_keep", cacheOn) {
+                ChoiceRow(tr(R.string.delete_after, "Delete after"), listOf(3 to "3 days", 7 to "7 days", 14 to "14 days", 30 to "30 days"), keep, "cache_keep", cacheOn) {
                     keep = it; DataCache.Settings.set(keepDays = it)
                 }
-                ChoiceRow("Up to", listOf(64 to "64 MB", 128 to "128 MB", 256 to "256 MB", 512 to "512 MB"), maxMb, "cache_max", cacheOn) {
+                ChoiceRow(tr(R.string.up_to, "Up to"), listOf(64 to "64 MB", 128 to "128 MB", 256 to "256 MB", 512 to "512 MB"), maxMb, "cache_max", cacheOn) {
                     maxMb = it; DataCache.Settings.set(maxMb = it)
                 }
-                ChoiceRow("Clear website cookies every", listOf(7 to "7 days", 30 to "30 days", 90 to "90 days", 0 to "Never"), cookieDays, "cookie_days", true) {
+                ChoiceRow(tr(R.string.clear_website_cookies_every, "Clear website cookies every"), listOf(7 to "7 days", 30 to "30 days", 90 to "90 days", 0 to tr(R.string.never, "Never")), cookieDays, "cookie_days", true) {
                     cookieDays = it; DataCache.Settings.set(cookieDays = it)
                 }
                 SettingsDivider()
                 SettingsActionRow(ResetCenter.Scope.CACHE.label, ResetCenter.Scope.CACHE.hint, "reset_cache") {
-                    work("Clearing cache") {
+                    work(tr(R.string.clearing_cache, "Clearing cache")) {
                         val freed = ResetCenter.clearCache(context)
                         dev.asfakul.yumeiro.online.OnlineRepository.clearCaches()
-                        AppMessages.success(context, "Cache cleared · ${formatFileSize(freed).let { if (it == "Unknown") "0 MB" else it }} freed")
+                        AppMessages.success(context, "Cache cleared · ${if (freed <= 0) "0 MB" else formatFileSize(freed)} freed")
                     }
                 }
                 SettingsActionRow(ResetCenter.Scope.COOKIES.label, ResetCenter.Scope.COOKIES.hint, "reset_cookies") {
-                    ResetCenter.clearCookies(); AppMessages.success(context, "Cookies cleared")
+                    ResetCenter.clearCookies(); AppMessages.success(context, tr(R.string.cookies_cleared, "Cookies cleared"))
                 }
             }
 
             // Reset
-            Block("Reset", "A backup is saved first, then Yumeiro restarts") {
+            Block(tr(R.string.reset, "Reset"), tr(R.string.a_backup_is_saved_first_then, "A backup is saved first, then Yumeiro restarts")) {
                 ResetCenter.Scope.entries.filter { it.needsRestart }.forEach { s ->
                     SettingsActionRow(s.label, s.hint, "reset_${s.id}", danger = true) { resetting = s }
                 }
                 SettingsDivider()
-                SettingsActionRow("Erase everything", "Like a fresh install. Backups in Download › Yumeiro stay", "reset_erase", danger = true) { erase = true }
+                SettingsActionRow(tr(R.string.erase_everything_2, "Erase everything"), tr(R.string.like_a_fresh_install_backups_in, "Like a fresh install. Backups in Download › Yumeiro stay"), "reset_erase", danger = true) { erase = true }
             }
 
             Text(
-                "Never in a backup: downloaded videos, account sign-ins (they're locked to this phone) and the app lock. " +
-                    "Extensions are saved as a list and download again from their own repositories after a restore.",
+                tr(R.string.never_in_a_backup_downloaded_videos_2, "Never in a backup: downloaded videos and the app lock. Keys and sign-ins only go into a backup locked with a password. ") +
+                    tr(R.string.extensions_are_saved_as_a_list, "Extensions are saved as a list and download again from their own repositories after a restore."),
                 color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp),
             )
         }
     }
 
-    preview?.let { (info, open) ->
-        RestoreDialog(info, onDismiss = { preview = null }) { chosen ->
+    askPassword?.let { open ->
+        UnlockDialog(onDismiss = { askPassword = null }) { typed ->
+            askPassword = null
+            work(tr(R.string.unlocking_backup, "Unlocking backup")) {
+                try {
+                    val info = Backup.inspect(open, typed)
+                    preview = Triple(info, open, typed)
+                } catch (e: dev.asfakul.yumeiro.backup.BackupCrypt.WrongPassword) {
+                    typed.fill(' '); AppMessages.error(context, e.message ?: "Wrong password"); askPassword = open
+                } catch (t: Throwable) { typed.fill(' '); throw t }
+            }
+        }
+    }
+    preview?.let { (info, open, password) ->
+        RestoreDialog(info, onDismiss = { password?.fill(' '); preview = null }) { chosen ->
             preview = null
-            work("Restoring") {
-                // Safety first: what's on the phone now goes into a backup before it's replaced.
-                runCatching { BackupStore.save(context, "safety", Backup.Section.entries.toSet() - Backup.Section.EXTENSION_FILES) }
-                Backup.stage(context, open, chosen)
+            work(tr(R.string.restoring, "Restoring")) {
+                try {
+                    // Safety first: what's on the phone now goes into a backup before it's replaced.
+                    runCatching { BackupStore.save(context, "safety", Backup.Section.entries.toSet() - Backup.Section.EXTENSION_FILES) }
+                    Backup.stage(context, open, chosen, password)
+                } finally { password?.fill(' ') }
                 Restart.now(context)
             }
         }
@@ -311,14 +354,14 @@ fun BackupScreen(onBack: () -> Unit) {
         TsukiDialog(
             tone = DialogTone.DANGER,
             onDismissRequest = { deleting = null },
-            title = { Text("Delete this backup?") },
-            text = { Text("${item.name} is removed from the phone. This can't be undone.") },
+            title = { Text(stringResource(R.string.delete_this_backup)) },
+            text = { Text(stringResource(R.string.is_removed_from_the_phone_this, item.name)) },
             confirmButton = { TextButton(onClick = {
                 deleting = null
                 if (BackupStore.delete(context, item)) AppMessages.success(context, "Backup deleted") else AppMessages.error(context, "Couldn't delete that file")
                 refresh++
-            }, modifier = Modifier.testTag("backup_delete_confirm")) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
+            }, modifier = Modifier.testTag("backup_delete_confirm")) { Text(stringResource(R.string.delete)) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     resetting?.let { s ->
@@ -326,32 +369,32 @@ fun BackupScreen(onBack: () -> Unit) {
             tone = DialogTone.WARNING,
             onDismissRequest = { resetting = null },
             title = { Text("${s.label}?") },
-            text = { Text("${s.hint}. A backup is saved first so you can undo this, then Yumeiro restarts.") },
+            text = { Text(stringResource(R.string.a_backup_is_saved_first_so, s.hint)) },
             confirmButton = { TextButton(onClick = {
                 resetting = null
-                work("Saving a backup first") {
+                work(tr(R.string.saving_a_backup_first, "Saving a backup first")) {
                     BackupStore.save(context, "safety", Backup.Section.entries.toSet() - Backup.Section.EXTENSION_FILES)
                     ResetCenter.stage(context, setOf(s))
                     Restart.now(context)
                 }
-            }, modifier = Modifier.testTag("reset_confirm")) { Text("Back up and reset") } },
-            dismissButton = { TextButton(onClick = { resetting = null }) { Text("Cancel") } },
+            }, modifier = Modifier.testTag("reset_confirm")) { Text(stringResource(R.string.back_up_and_reset)) } },
+            dismissButton = { TextButton(onClick = { resetting = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     if (erase) {
         TsukiDialog(
             tone = DialogTone.CRITICAL,
             onDismissRequest = { erase = false },
-            title = { Text("Erase everything?") },
-            text = { Text("Every setting, list, source and extension is removed and Yumeiro closes. A backup is saved to Download › Yumeiro › Backups first, so you can restore it later.") },
+            title = { Text(stringResource(R.string.erase_everything)) },
+            text = { Text(stringResource(R.string.every_setting_list_source_and_extension)) },
             confirmButton = { TextButton(onClick = {
                 erase = false
-                work("Saving a backup first") {
+                work(tr(R.string.saving_a_backup_first, "Saving a backup first")) {
                     BackupStore.save(context, "safety", Backup.Section.entries.toSet() - Backup.Section.EXTENSION_FILES)
                     ResetCenter.eraseEverything(context)
                 }
-            }, modifier = Modifier.testTag("reset_erase_confirm")) { Text("Back up and erase") } },
-            dismissButton = { TextButton(onClick = { erase = false }) { Text("Cancel") } },
+            }, modifier = Modifier.testTag("reset_erase_confirm")) { Text(stringResource(R.string.back_up_and_erase)) } },
+            dismissButton = { TextButton(onClick = { erase = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -364,11 +407,11 @@ private fun RestoreDialog(info: Backup.Info, onDismiss: () -> Unit, onRestore: (
     TsukiDialog(
         tone = DialogTone.WARNING,
         onDismissRequest = onDismiss,
-        title = { Text("Restore this backup?") },
+        title = { Text(stringResource(R.string.restore_this_backup)) },
         text = {
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 Text(buildString {
-                    append("Made ").append(whenText(info.createdAt))
+                    append(tr(R.string.made, "Made ")).append(whenText(info.createdAt))
                     if (info.version.isNotBlank()) append(" with Yumeiro ").append(info.version)
                     if (info.device.isNotBlank()) append(" on ").append(info.device)
                     append('.')
@@ -385,13 +428,17 @@ private fun RestoreDialog(info: Backup.Info, onDismiss: () -> Unit, onRestore: (
                     CheckRow(s.label, s.hint, s in chosen, "restore_section_${s.name.lowercase()}") { on -> chosen = if (on) chosen + s else chosen - s }
                 }
                 if (Backup.Section.SOURCES in chosen && info.extensions > 0) {
-                    Text("Extensions", fontWeight = FontWeight.SemiBold, color = TextPrimary, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
-                    RadioRow("Download them again (recommended)", "Fresh copies from their own repositories, checked like an update", !useFiles, "restore_ext_redownload") { useFiles = false }
+                    Text(stringResource(R.string.extensions), fontWeight = FontWeight.SemiBold, color = TextPrimary, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+                    RadioRow(tr(R.string.download_them_again_recommended, "Download them again (recommended)"), tr(R.string.fresh_copies_from_their_own_repositories, "Fresh copies from their own repositories, checked like an update"), !useFiles, "restore_ext_redownload") { useFiles = false }
                     if (info.hasCode) {
-                        RadioRow("Use the copies in this backup", "Works offline. Only for a backup you made yourself", useFiles, "restore_ext_files") { useFiles = true }
+                        RadioRow(tr(R.string.use_the_copies_in_this_backup, "Use the copies in this backup"), tr(R.string.works_offline_only_for_a_backup, "Works offline. Only for a backup you made yourself"), useFiles, "restore_ext_files") { useFiles = true }
                     }
                 }
-                Text("What's on this phone now is saved as a backup first. Yumeiro restarts to finish.", fontSize = 12.sp, color = TextTertiary, modifier = Modifier.padding(top = 8.dp))
+                if (Backup.Section.SECRETS in chosen) {
+                    Text(stringResource(R.string.restore_secrets_note),
+                        fontSize = 12.sp, color = TextSecondary, modifier = Modifier.padding(top = 8.dp).testTag("restore_secrets_note"))
+                }
+                Text(stringResource(R.string.whats_on_this_phone_now_is), fontSize = 12.sp, color = TextTertiary, modifier = Modifier.padding(top = 8.dp))
             }
         },
         confirmButton = {
@@ -399,9 +446,41 @@ private fun RestoreDialog(info: Backup.Info, onDismiss: () -> Unit, onRestore: (
                 onClick = { onRestore(if (useFiles && info.hasCode) chosen + Backup.Section.EXTENSION_FILES else chosen) },
                 enabled = chosen.isNotEmpty(),
                 modifier = Modifier.testTag("restore_confirm"),
-            ) { Text("Restore") }
+            ) { Text(stringResource(R.string.restore)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** B20 S7: a password field (hidden text, no suggestions, no autofill of other apps' passwords). */
+@Composable
+private fun PasswordField(value: String, label: String, tag: String, onChange: (String) -> Unit) {
+    androidx.compose.material3.OutlinedTextField(
+        value = value, onValueChange = { onChange(it.take(256)) }, label = { Text(label) }, singleLine = true,
+        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password, autoCorrectEnabled = false),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag(tag),
+    )
+}
+
+/** B20 S7: asks for a locked backup's password. */
+@Composable
+private fun UnlockDialog(onDismiss: () -> Unit, onUnlock: (CharArray) -> Unit) {
+    var typed by remember { mutableStateOf("") }
+    TsukiDialog(
+        tone = DialogTone.WARNING,
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.restore_locked_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.restore_locked_hint), fontSize = 13.sp, color = TextSecondary)
+                PasswordField(typed, tr(R.string.password, "Password"), "restore_password") { typed = it }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onUnlock(typed.toCharArray()); typed = "" }, enabled = typed.isNotEmpty(), modifier = Modifier.testTag("restore_unlock")) { Text(stringResource(R.string.unlock)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -410,7 +489,7 @@ private fun Block(title: String, hint: String?, content: @Composable () -> Unit)
     Text(title, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(top = 18.dp))
     if (hint != null) Text(hint, color = TextTertiary, fontSize = 12.sp, lineHeight = 16.sp)
     Spacer(Modifier.height(8.dp))
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = GlassFill)) {
+    Card(Modifier.fillMaxWidth(), shape = yuRound(14), colors = CardDefaults.cardColors(containerColor = GlassFill)) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { content() }
     }
 }
@@ -453,12 +532,12 @@ private fun ChoiceRow(title: String, options: List<Pair<Int, String>>, value: In
             options.forEach { (v, label) ->
                 val on = v == value
                 if (on) {
-                    Button(onClick = { onPick(v) }, enabled = enabled, shape = RoundedCornerShape(16.dp),
+                    Button(onClick = { onPick(v) }, enabled = enabled, shape = yuRound(16),
                         colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         modifier = Modifier.heightIn(min = 36.dp).testTag("${tag}_$v")) { Text(label, fontSize = 12.sp, maxLines = 1) }
                 } else {
-                    OutlinedButton(onClick = { onPick(v) }, enabled = enabled, shape = RoundedCornerShape(16.dp),
+                    OutlinedButton(onClick = { onPick(v) }, enabled = enabled, shape = yuRound(16),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         modifier = Modifier.heightIn(min = 36.dp).testTag("${tag}_$v")) { Text(label, fontSize = 12.sp, maxLines = 1) }
                 }
@@ -477,16 +556,16 @@ private fun BackupRow(item: BackupStore.Item, index: Int, onRestore: () -> Unit,
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                when (item.kind) { "auto" -> "Automatic backup"; "safety" -> "Saved before a restore or reset"; else -> "Backup" },
+                when (item.kind) { "auto" -> tr(R.string.automatic_backup, "Automatic backup"); "safety" -> tr(R.string.saved_before_a_restore_or_reset, "Saved before a restore or reset"); else -> tr(R.string.backup, "Backup") },
                 color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
             )
             Text(
-                listOf(whenText(item.modified), formatFileSize(item.size).takeIf { it != "Unknown" }).filterNotNull().joinToString(" · "),
+                listOf(whenText(item.modified), item.size.takeIf { it > 0 }?.let { formatFileSize(it) }).filterNotNull().joinToString(" · "),
                 color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         IconButton(onClick = onDelete, modifier = Modifier.testTag("backup_item_${index}_delete")) {
-            Icon(Icons.Outlined.Delete, contentDescription = "Delete backup", tint = TextTertiary)
+            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.delete_backup), tint = TextTertiary)
         }
     }
 }

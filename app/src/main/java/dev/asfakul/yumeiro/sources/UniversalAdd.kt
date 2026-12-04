@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.text.RegexCache
 
 import android.content.Context
@@ -40,6 +42,10 @@ private val RX_UNIVERSALADD_1 = Regex("""^https?://github\.com/([^/]+)/([^/?#]+?
  * | Extension `.apk` (manifest feature `tachiyomi.(anime)extension`) | Aniyomi or Mihon   | TachiyomiExtensions   |
  * | Stremio `manifest.json`, `stremio://`                            | Stremio add-on     | StremioAddons         |
  * | Mangayomi `index.json` (`sourceCodeUrl`), `mangayomi://`         | JavaScript repo    | JsSources             |
+ * | Sora module manifest (`sourceName` + `scriptUrl`), `sora://`     | Sora module        | EcosystemRegistry     |
+ * | Legado book sources (`bookSourceUrl`), `legado://` `yuedu://`    | Legado sources     | NovelSources          |
+ * | LNReader `plugins.min.json`, `lnreader://`                       | LNReader list      | NovelSources          |
+ * | `anymex://` (AnymeX shares Mangayomi / Aniyomi / Sora links)     | what the link is   | as above              |
  * | Jellyfin / Emby / Plex address                                   | Home server        | HomeServers (sign-in) |
  *
  * Detection is split into pure functions ([hint], [sniff], [candidates]) so it is unit tested
@@ -47,23 +53,33 @@ private val RX_UNIVERSALADD_1 = Regex("""^https?://github\.com/([^/]+)/([^/?#]+?
  */
 object UniversalAdd {
     enum class Kind(val label: String) {
-        CS_PLUGIN("CloudStream extension"),
-        CS_REPO("CloudStream repository"),
-        CS_LIST("CloudStream plugin list"),
-        ANIYOMI_REPO("Aniyomi repository"),
-        MIHON_REPO("Mihon repository"),
-        TACHI_REPO("Aniyomi or Mihon repository"),
-        TACHI_APK("Aniyomi or Mihon extension"),
-        STREMIO("Stremio add-on"),
-        JS_REPO("JavaScript (Mangayomi) repository"),
-        JELLYFIN("Jellyfin server"),
-        EMBY("Emby server"),
-        PLEX("Plex server"),
+        CS_PLUGIN(tr(R.string.cloudstream_extension, "CloudStream extension")),
+        CS_REPO(tr(R.string.cloudstream_repository, "CloudStream repository")),
+        CS_LIST(tr(R.string.cloudstream_plugin_list, "CloudStream plugin list")),
+        ANIYOMI_REPO(tr(R.string.aniyomi_repository, "Aniyomi repository")),
+        MIHON_REPO(tr(R.string.mihon_repository, "Mihon repository")),
+        TACHI_REPO(tr(R.string.aniyomi_or_mihon_repository, "Aniyomi or Mihon repository")),
+        TACHI_APK(tr(R.string.aniyomi_or_mihon_extension, "Aniyomi or Mihon extension")),
+        STREMIO(tr(R.string.stremio_add_on, "Stremio add-on")),
+        JS_REPO(tr(R.string.javascript_mangayomi_repository, "JavaScript (Mangayomi) repository")),
+        JELLYFIN(tr(R.string.jellyfin_server, "Jellyfin server")),
+        EMBY(tr(R.string.emby_server, "Emby server")),
+        PLEX(tr(R.string.plex_server, "Plex server")),
         // F-05 step 1 (ADR-032): recognised so they are not mistaken for CloudStream; running them comes later.
-        SKYSTREAM_REPO("SkyStream repository"),
-        SKY_PLUGIN("SkyStream plugin (.sky)"),
-        NUVIO_REPO("Nuvio scrapers repository"),
-        VEGA_REPO("Vega providers repository"),
+        SKYSTREAM_REPO(tr(R.string.skystream_repository, "SkyStream repository")),
+        SKY_PLUGIN(tr(R.string.skystream_plugin_sky, "SkyStream plugin (.sky)")),
+        NUVIO_REPO(tr(R.string.nuvio_scrapers_repository, "Nuvio scrapers repository")),
+        VEGA_REPO(tr(R.string.vega_providers_repository, "Vega providers repository")),
+        /** R28 item 19. */
+        ZANGETSU_REPO(tr(R.string.ua_kind_zangetsu, "Zangetsu providers repository")),
+        /** R28 item 19. */
+        HIKARI_REPO(tr(R.string.ua_kind_hikari, "Hikari extensions repository")),
+        /** R28 item 39: Sora (Sulfur) modules: video ones join Sources, manga ones the reader, novel ones Novels. */
+        SORA_MODULE(tr(R.string.ua_kind_sora, "Sora module")),
+        /** R28 item 39: Legado (阅读) book sources, read in Novels. */
+        LEGADO_SOURCES(tr(R.string.ua_kind_legado, "Legado book sources")),
+        /** R28 item 39: an LNReader plugin list, read in Novels. */
+        LNREADER_REPO(tr(R.string.ua_kind_lnreader, "LNReader plugin list")),
         ;
 
         /** F-05: formats Yumeiro recognises but can't run in this version (Nuvio runs once `scripts_nuvio` is on, ADR-057). */
@@ -74,7 +90,7 @@ object UniversalAdd {
 
     /** F-05: the message for a recognised format that this version can't run. */
     fun notYetMessage(kind: Kind): String =
-        "This is a ${kind.label}. Yumeiro recognises it, but can't run it in this version yet. Nothing was added."
+        tr(R.string.ua_not_yet, "This is a %1\$s. Yumeiro recognises it, but can't run it in this version yet. Nothing was added.", kind.label)
 
     /** What happened. [needsSignIn] is set for home servers: the user still has to sign in. */
     data class Outcome(val kind: Kind, val message: String, val needsSignIn: HomeServers.Kind? = null, val url: String? = null)
@@ -97,6 +113,11 @@ object UniversalAdd {
             lower.startsWith("aniyomi://") -> Hint(withScheme(query(s, "url") ?: s.substringAfter("://")), Kind.ANIYOMI_REPO)
             lower.startsWith("tachiyomi://") || lower.startsWith("mihon://") -> Hint(withScheme(query(s, "url") ?: s.substringAfter("://")), Kind.TACHI_REPO)
             lower.startsWith("mangayomi://") -> Hint(withScheme(query(s, "url", "anime", "manga") ?: s.substringAfter("://")), Kind.JS_REPO)
+            // R28 item 39: other apps' add links carry the real link in a parameter (or after the scheme).
+            lower.startsWith("sora://") -> Hint(withScheme(query(s, "url", "module") ?: wrapped(s)), Kind.SORA_MODULE)
+            lower.startsWith("legado://") || lower.startsWith("yuedu://") -> Hint(withScheme(query(s, "src", "url") ?: wrapped(s)), Kind.LEGADO_SOURCES)
+            lower.startsWith("lnreader://") -> Hint(withScheme(query(s, "url") ?: wrapped(s)), Kind.LNREADER_REPO)
+            lower.startsWith("anymex://") || lower.startsWith("dartotsu://") -> Hint(withScheme(query(s, "url", "anime", "manga", "novel", "repo") ?: wrapped(s)))
             !s.contains('.') && !s.contains('/') && SHORT_CODE.matches(s) -> Hint(s, Kind.CS_REPO, shortCode = s)
             else -> {
                 val u = withScheme(s)
@@ -110,6 +131,13 @@ object UniversalAdd {
                 Hint(u, k)
             }
         }
+    }
+
+    /** `app://add-repo/https://host/x.json` or `app://host/x.json`: the link after the scheme (and an action word). */
+    internal fun wrapped(s: String): String {
+        val rest = s.substringAfter("://")
+        val first = rest.substringBefore('/')
+        return if (!first.contains('.') && rest.contains('/')) rest.substringAfter('/').let { java.net.URLDecoder.decode(it, "UTF-8") } else rest
     }
 
     private fun withScheme(u: String): String = u.trim().let { if (it.startsWith("http://") || it.startsWith("https://")) it else "https://$it" }
@@ -153,11 +181,18 @@ object UniversalAdd {
         if (text.startsWith("{")) {
             val o = runCatching { JSONObject(text) }.getOrNull() ?: return null
             return when {
+                // R28 item 39: a Sora module manifest, a Sora module list, one Legado book source.
+                o.has("sourceName") && o.has("scriptUrl") -> Kind.SORA_MODULE
+                o.optJSONArray("modules")?.optJSONObject(0)?.let { it.has("sourceName") && it.has("scriptUrl") } == true -> Kind.SORA_MODULE
+                o.has("bookSourceUrl") && (o.has("ruleSearch") || o.has("ruleContent")) -> Kind.LEGADO_SOURCES
                 // F-05: SkyStream repositories also list "pluginLists" but carry a packageName (CloudStream ones never do), or "repos" + id.
                 o.has("pluginLists") && o.has("packageName") -> Kind.SKYSTREAM_REPO
                 o.optJSONArray("repos") != null && o.has("id") && !o.has("resources") -> Kind.SKYSTREAM_REPO
                 o.has("pluginLists") -> Kind.CS_REPO
                 o.optJSONArray("scrapers") != null -> Kind.NUVIO_REPO
+                // R28 item 19: Zangetsu's index.json (sources with a .js file each).
+                o.optJSONArray("sources")?.optJSONObject(0)?.let { it.has("file") && it.has("id") } == true -> Kind.ZANGETSU_REPO
+                o.optJSONArray("plugins")?.optJSONObject(0)?.optString("url")?.substringBefore('?')?.let { it.endsWith(".hiki") || it.endsWith(".cs3") } == true -> Kind.HIKARI_REPO
                 o.has("resources") && (o.has("catalogs") || o.has("types")) && o.has("id") -> Kind.STREMIO
                 o.optJSONObject("meta")?.let { it.has("signingKeyFingerprint") || it.has("name") } == true || o.has("index_v2") -> Kind.TACHI_REPO
                 o.has("ProductName") || (o.has("ServerName") && o.has("Version") && o.has("Id")) ->
@@ -175,6 +210,10 @@ object UniversalAdd {
                 items.any { it.has("pkg") && it.has("apk") } ->
                     if (items.any { it.optString("pkg").contains(".animeextension.") }) Kind.ANIYOMI_REPO else Kind.MIHON_REPO
                 items.any { it.has("sourceCodeUrl") || (it.has("baseUrl") && (it.has("itemType") || it.has("isManga"))) } -> Kind.JS_REPO
+                // R28 item 39: Sora module lists, Legado book source lists, LNReader plugin lists.
+                items.any { it.has("sourceName") && it.has("scriptUrl") } -> Kind.SORA_MODULE
+                items.any { it.has("bookSourceUrl") && (it.has("ruleSearch") || it.has("ruleContent")) } -> Kind.LEGADO_SOURCES
+                items.any { it.has("id") && it.has("site") && it.has("lang") && it.optString("url").substringBefore('?').endsWith(".js") } -> Kind.LNREADER_REPO
                 else -> null
             }
         }
@@ -229,12 +268,12 @@ object UniversalAdd {
             var lastError: Throwable? = null
             for (url in if (h.kind != null) listOf(h.url) else candidates(h.url)) {
                 val body = runCatching { download(context, url) }.onFailure { lastError = it }.getOrNull() ?: continue
-                val kind = sniff(url, body) ?: continue
+                val kind = sniff(url, body) ?: h.kind?.takeIf { it == Kind.SORA_MODULE || it == Kind.LEGADO_SOURCES || it == Kind.LNREADER_REPO } ?: continue
                 return@runCatching addAs(context, kind, url, body)
             }
             throw IllegalStateException(
-                if (lastError != null && candidates(h.url).size == 1) "Couldn't open that link: " + dev.asfakul.yumeiro.online.OnlineErrors.friendly(lastError!!, "it didn't answer")
-                else "Yumeiro couldn't find an extension, repository, add-on or server at that link",
+                if (lastError != null && candidates(h.url).size == 1) tr(R.string.couldnt_open_that_link, "Couldn't open that link: ") + dev.asfakul.yumeiro.online.OnlineErrors.friendly(lastError!!, "it didn't answer")
+                else tr(R.string.yumeiro_couldnt_find_an_extension_repository, "Yumeiro couldn't find an extension, repository, add-on or server at that link"),
             )
         }
     }
@@ -261,22 +300,22 @@ object UniversalAdd {
     suspend fun addFile(context: Context, uri: Uri, displayName: String?): Result<Outcome> = withContext(Dispatchers.IO) {
         runCatching {
             Bridges.start(context.applicationContext)
-            val head = context.contentResolver.openInputStream(uri)?.use { it.readNBytesCompat(MAX_BYTES) } ?: error("Could not open the file")
+            val head = context.contentResolver.openInputStream(uri)?.use { it.readNBytesCompat(MAX_BYTES) } ?: error(tr(R.string.ua_could_not_open_file, "Could not open the file"))
             when (sniff(displayName.orEmpty(), head)) {
                 Kind.CS_PLUGIN -> {
                     val ext = ExtensionManager.installFromFile(context, uri, displayName)
-                    Outcome(Kind.CS_PLUGIN, "${ext.name} installed")
+                    Outcome(Kind.CS_PLUGIN, tr(R.string.ua_installed, "%1\$s installed", ext.name))
                 }
                 Kind.TACHI_APK -> Outcome(Kind.TACHI_APK, installApk(context, head))
                 Kind.SKY_PLUGIN -> error(notYetMessage(Kind.SKY_PLUGIN))
-                else -> error("This file isn't an extension Yumeiro knows (.cs3, Aniyomi or Mihon .apk)")
+                else -> error(tr(R.string.ua_unknown_file, "This file isn't an extension Yumeiro knows (.cs3, Aniyomi or Mihon .apk)"))
             }
         }
     }
 
     private suspend fun addAs(context: Context, kind: Kind, url: String, body: ByteArray?): Outcome = when (kind) {
-        Kind.CS_PLUGIN -> ExtensionManager.installFromUrl(context, url).let { Outcome(kind, "${it.name} installed") }
-        Kind.CS_REPO, Kind.CS_LIST -> ExtensionManager.addRepository(context, url).let { Outcome(kind, "${it.name} added. Its extensions are in the market") }
+        Kind.CS_PLUGIN -> ExtensionManager.installFromUrl(context, url).let { Outcome(kind, tr(R.string.ua_installed, "%1\$s installed", it.name)) }
+        Kind.CS_REPO, Kind.CS_LIST -> ExtensionManager.addRepository(context, url).let { Outcome(kind, tr(R.string.ua_cs_repo_added, "%1\$s added. Its extensions are in the market", it.name)) }
         Kind.ANIYOMI_REPO, Kind.MIHON_REPO, Kind.TACHI_REPO -> {
             val k = when (kind) {
                 Kind.ANIYOMI_REPO -> TachiyomiExtensions.Kind.ANIME
@@ -284,19 +323,25 @@ object UniversalAdd {
                 else -> tachiKind(context, url)
             }
             val n = TachiyomiExtensions.addRepo(context, url, k).getOrThrow()
-            Outcome(if (k == TachiyomiExtensions.Kind.ANIME) Kind.ANIYOMI_REPO else Kind.MIHON_REPO, "${k.label} repository added ($n extensions)")
+            Outcome(if (k == TachiyomiExtensions.Kind.ANIME) Kind.ANIYOMI_REPO else Kind.MIHON_REPO, tr(R.string.ua_tachi_repo_added, "%1\$s repository added (%2\$s extensions)", k.label, n.toString()))
         }
         Kind.TACHI_APK -> Outcome(kind, installApk(context, body ?: download(context, url)))
-        Kind.STREMIO -> StremioAddons.add(context, url).getOrThrow().let { Outcome(kind, "${it.name} added") }
-        Kind.JS_REPO -> JsSources.addRepo(context, url).getOrThrow().let { Outcome(kind, "JavaScript repository added ($it sources)") }
+        Kind.STREMIO -> StremioAddons.add(context, url).getOrThrow().let { Outcome(kind, tr(R.string.ua_added, "%1\$s added", it.name)) }
+        Kind.JS_REPO -> JsSources.addRepo(context, url).getOrThrow().let { Outcome(kind, tr(R.string.javascript_repository_added_sources, "JavaScript repository added (%1\$s sources)", it)) }
         // ADR-047: Vega runs through the shared ecosystem registry; Nuvio too (ADR-057) when its flag is on;
         // SkyStream repositories too (ADR-058) when `scripts_skystream` is on; a lone .sky file is recognised only.
         Kind.VEGA_REPO -> dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
-            .let { Outcome(kind, "${it.name} added (${it.plugins.size} providers). Install them in Sources → Script repos") }
+            .let { Outcome(kind, tr(R.string.ua_script_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources", it.name, it.plugins.size.toString())) }
         Kind.NUVIO_REPO -> if (kind.notYet) error(notYetMessage(kind)) else dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
-            .let { Outcome(kind, "${it.name} added (${it.plugins.size} scrapers). Install them in Sources → Script repos; their streams join a title's sources") }
+            .let { Outcome(kind, tr(R.string.ua_nuvio_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources; their streams join a title's sources", it.name, it.plugins.size.toString())) }
         Kind.SKYSTREAM_REPO -> if (kind.notYet) error(notYetMessage(kind)) else dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
-            .let { Outcome(kind, "${it.name} added (${it.plugins.size} plugins). Install them in Sources → Script repos") }
+            .let { Outcome(kind, tr(R.string.ua_script_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources", it.name, it.plugins.size.toString())) }
+        Kind.ZANGETSU_REPO, Kind.SORA_MODULE -> dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
+            .let { Outcome(kind, tr(R.string.ua_script_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources", it.name, it.plugins.size.toString())) }
+        Kind.LEGADO_SOURCES, Kind.LNREADER_REPO -> dev.asfakul.yumeiro.sources.novel.NovelSources.addRepo(context, url).getOrThrow()
+            .let { Outcome(kind, tr(R.string.ua_novel_repo_added, "%1\$s added (%2\$s). Install them in Novels → Novel sources", kind.label, it.toString())) }
+        Kind.HIKARI_REPO -> dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
+            .let { Outcome(kind, tr(R.string.ua_script_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources", it.name, it.plugins.count { p -> !p.disabled }.toString())) }
         Kind.SKY_PLUGIN -> error(notYetMessage(kind))
         Kind.JELLYFIN, Kind.EMBY, Kind.PLEX -> {
             val base = url.substringBefore("/System/Info/Public").substringBefore("/identity").removeSuffix("/manifest.json")
@@ -316,7 +361,7 @@ object UniversalAdd {
         val tmp = File(context.cacheDir, "universal-${System.nanoTime()}.apk")
         try {
             tmp.writeBytes(bytes)
-            val k = TachiyomiExtensions.apkKind(context, tmp) ?: error("This APK isn't an Aniyomi or Mihon extension")
+            val k = TachiyomiExtensions.apkKind(context, tmp) ?: error(tr(R.string.ua_apk_not_extension, "This APK isn't an Aniyomi or Mihon extension"))
             TachiyomiExtensions.installFile(context, tmp, k)
             return "${k.label} extension installed"
         } finally { tmp.delete() }
@@ -327,7 +372,7 @@ object UniversalAdd {
         val host = if (code.startsWith("!")) "https://py.md/" + code.removePrefix("!") else "https://cutt.ly/$code"
         val http = NetworkClient.get(context).newBuilder().followRedirects(false).followSslRedirects(false).build()
         val loc = http.newCall(Request.Builder().url(host).build()).execute().use { it.header("Location") }
-        require(!loc.isNullOrBlank() && !loc.contains("/404") && loc.removeSuffix("/") != host.substringBeforeLast('/')) { "That short code doesn't point to a repository" }
+        require(!loc.isNullOrBlank() && !loc.contains("/404") && loc.removeSuffix("/") != host.substringBeforeLast('/')) { tr(R.string.ua_short_code_no_repo, "That short code doesn't point to a repository") }
         return loc
     }
 

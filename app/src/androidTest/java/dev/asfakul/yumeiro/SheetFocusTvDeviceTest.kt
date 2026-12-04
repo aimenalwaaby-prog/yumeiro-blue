@@ -59,8 +59,8 @@ class SheetFocusTvDeviceTest {
                     Box(Modifier.fillMaxSize()) {
                         if (!dismissed) LiveToolsSheet(
                             listOf(
-                                LiveTool("sheet_tv_tool_a", "Playlists", "2", Icons.Default.Movie, Color(0xFFD9668A)) { picked = "a" },
-                                LiveTool("sheet_tv_tool_b", "Play Link", "", Icons.Default.Link, Color(0xFF4C8FD6)) { picked = "b" },
+                                LiveTool("sheet_tv_tool_a", "Playlists", "2", Icons.Default.Movie) { picked = "a" },
+                                LiveTool("sheet_tv_tool_b", "Play Link", "", Icons.Default.Link) { picked = "b" },
                             ),
                             onDismiss = { dismissed = true },
                         )

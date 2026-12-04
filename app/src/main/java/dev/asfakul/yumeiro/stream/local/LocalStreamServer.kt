@@ -31,6 +31,11 @@ interface ByteSource {
     fun read(position: Long, buffer: ByteArray, offset: Int, count: Int): Int
     /** The player left this position (seek, close): stop fetching for it. Optional. */
     fun release(position: Long) {}
+    /**
+     * R28-05: a new connection starts at [start] on the calling thread. Sources that can fetch only one place at a
+     * time (TDLib) let the newest connection steer and stop older, abandoned ones from pulling the download back.
+     */
+    fun begin(start: Long) {}
 }
 
 /**
@@ -116,15 +121,21 @@ class LocalStreamServer(private val maxConnections: Int = 6) {
         if (range != null) sb.append("Content-Range: bytes ").append(start).append('-').append(end).append('/').append(total).append("\r\n")
         sb.append("Connection: close\r\n\r\n")
         out.write(sb.toString().toByteArray())
-        if (req.method == "HEAD") { out.flush(); return }
+        // R28-05: headers go out at once. Before, they sat in the 64 KB buffer until that much video had arrived,
+        // so on a slow Telegram start the player waited with nothing ("Reading video details…") or timed out.
+        out.flush()
+        if (req.method == "HEAD") return
         val buf = ByteArray(64 * 1024)
         var pos = start
         try {
+            src.begin(start)
             while (pos <= end) {
                 val want = minOf(buf.size.toLong(), end - pos + 1).toInt()
                 val n = src.read(pos, buf, 0, want)
                 if (n < 0) break
                 out.write(buf, 0, n)
+                // Bytes the source had to wait for reach the player now, not when 64 KB have piled up.
+                if (n < want) out.flush()
                 pos += n
             }
             out.flush()

@@ -47,7 +47,8 @@ jobs:
     runs-on: ubuntu-latest
     # 2.1.0: phone + TV release with ABI splits and 1944 unit tests, no build cache, passed 45 min (45071581793).
     timeout-minutes: 90
-    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    # Group I: beta-main carries this file too; a manual run there must never publish a Stable release.
+    if: ${{ github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]') }}
 
     steps:
       - name: Checkout (full history for tags & changelog)
@@ -175,6 +176,10 @@ jobs:
             if "$BT/aapt2" dump badging "$1" | grep -q "application-debuggable"; then
               echo "::error::$1 is debuggable"; exit 1
             fi
+            # R28 item 36: Stable and Beta are one app; the Stable build must be dev.asfakul.yumeiro with the shared
+            # versionCode line (N*10000+9000), or Beta users could never move back to it.
+            "$BT/aapt2" dump badging "$1" | grep -q "^package: name='dev.asfakul.yumeiro' versionCode='${{ steps.version.outputs.app_version_code }}'" \
+              || { echo "::error::$1 is not dev.asfakul.yumeiro (${{ steps.version.outputs.app_version_code }})"; "$BT/aapt2" dump badging "$1" | head -1; exit 1; }
           }
           check "$SRC"; cp "$SRC" "dist/$NAME"
           # Yumeiro TV: its own file, ending in ".tv.apk" so phone updaters never pick it.
@@ -211,6 +216,9 @@ jobs:
           python3 -m pip install --quiet "androguard==4.1.4"
           for F in dist/*.apk; do python3 scripts/dex_register_budget.py "$F" 224; done
 
+      - name: Malware scan (ClamAV) of the APKs to publish
+        run: bash .github/scripts/malware_scan.sh dist
+
       - name: Commit version bump
         id: commit
         if: steps.version.outputs.changed == 'true'
@@ -225,7 +233,7 @@ jobs:
         run: |
           bash .github/scripts/release-notes.sh \
             "${{ steps.version.outputs.version_name }}" \
-            "${{ steps.version.outputs.version_code }}" \
+            "${{ steps.version.outputs.app_version_code }}" \
             "${{ steps.version.outputs.previous_tag }}" \
             "${{ steps.apk.outputs.name }}" \
             "${{ steps.apk.outputs.sha }}" > dist/RELEASE_NOTES.md

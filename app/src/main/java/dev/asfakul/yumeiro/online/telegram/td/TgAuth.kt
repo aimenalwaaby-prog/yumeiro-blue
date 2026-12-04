@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online.telegram.td
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -25,6 +27,8 @@ sealed interface TgAuthState {
      * in an official Telegram app once, then signs in here.
      */
     data class Unsupported(val step: String) : TgAuthState
+    /** r31 §11: sign in by scanning [link] (tg://login?token=…) with Telegram on a phone (Settings → Devices). */
+    data class WaitQr(val link: String) : TgAuthState
     data object Ready : TgAuthState
     data object LoggingOut : TgAuthState
     data object Closed : TgAuthState
@@ -57,7 +61,7 @@ object TgAuth {
             )
             "authorizationStateWaitEmailAddress", "authorizationStateWaitEmailCode" -> TgAuthState.Unsupported("email")
             "authorizationStateWaitPremiumPurchase" -> TgAuthState.Unsupported("premium")
-            "authorizationStateWaitOtherDeviceConfirmation" -> TgAuthState.Unsupported("qr")
+            "authorizationStateWaitOtherDeviceConfirmation" -> TgAuthState.WaitQr(state.str("link"))
             "authorizationStateReady" -> TgAuthState.Ready
             "authorizationStateLoggingOut" -> TgAuthState.LoggingOut
             "authorizationStateClosing", "authorizationStateClosed" -> TgAuthState.Closed
@@ -114,9 +118,9 @@ object TgAuth {
             "FIRSTNAME_INVALID" in msg -> "Type a first name."
             "API_ID_INVALID" in msg || "API_ID_PUBLISHED_FLOOD" in msg -> "This Yumeiro build can't sign in to Telegram. Update Yumeiro."
             "Telegram is closed" in msg -> "Telegram stopped. Open it again."
-            e is kotlinx.coroutines.TimeoutCancellationException -> "Telegram didn't answer. Check your connection and try again."
-            msg.isBlank() -> "Something went wrong. Try again."
-            else -> "Telegram says: $msg"
+            e is kotlinx.coroutines.TimeoutCancellationException -> tr(R.string.telegram_didnt_answer_check_your_connection, "Telegram didn't answer. Check your connection and try again.")
+            msg.isBlank() -> tr(R.string.something_went_wrong_try_again, "Something went wrong. Try again.")
+            else -> tr(R.string.telegram_says, "Telegram says: %1\$s", msg)
         }
     }
 

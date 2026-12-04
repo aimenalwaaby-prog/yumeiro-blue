@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stream
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.feed.feedCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,6 +34,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +60,7 @@ import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /*
  * Round 8 — Live TV home.
@@ -80,7 +87,9 @@ internal object LiveTvMemory {
 
 /** One shortcut tile in the Live TV "Tools" grid. */
 @Immutable
-internal data class LiveTool(val tag: String, val title: String, val status: String, val icon: ImageVector, val hue: Color, val onClick: () -> Unit)
+internal data class LiveTool(val tag: String, val title: String, val status: String, val icon: ImageVector, val onClick: () -> Unit) {
+    val look: dev.asfakul.yumeiro.ui.components.ToolLook get() = dev.asfakul.yumeiro.ui.components.ToolLooks.ofLive(tag)
+}
 
 /** Stable per-playlist colour for its avatar. */
 internal fun liveHue(name: String): Color {
@@ -88,32 +97,72 @@ internal fun liveHue(name: String): Color {
     return Color(hues[(name.hashCode() and 0x7fffffff) % hues.size])
 }
 
-/** One channel: logo on a glass tile (logos are fitted, never cropped), a live dot and the name. */
+/**
+ * r31 §8 (group F3): Live TV logos and icons. The monogram is only a stand-in: it shows while there is no logo or
+ * the logo has not loaded (it never shows through a transparent logo). Pure, so it is unit-tested.
+ */
+internal object LiveLogo {
+    /** Two letters for a channel without a logo: the first letters of its first two words, else its first two. */
+    fun monogram(title: String): String {
+        val words = title.trim().split(' ', '-', '_', '.', '|').filter { w -> w.any { it.isLetterOrDigit() } }
+        val m = if (words.size >= 2) "" + words[0].first { it.isLetterOrDigit() } + words[1].first { it.isLetterOrDigit() }
+        else title.filter { it.isLetterOrDigit() }.take(2)
+        return m.uppercase().ifEmpty { "TV" }
+    }
+
+    fun showMonogram(logoUrl: String?, loaded: Boolean): Boolean = logoUrl.isNullOrBlank() || !loaded
+
+    /** HugeIcons for the Tools tiles; null keeps the tile's own icon (the set has no match). */
+    fun toolIcon(tag: String): ImageVector? = when (tag) {
+        "live_tool_playlists" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Tv01
+        "live_tool_link" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Link01
+        "live_tool_file" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Folder01
+        "market_entry" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Store01
+        "stream_websites" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02
+        "live_tool_sports" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Football
+        "live_tool_add_url" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Download01
+        "live_tool_new" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Add01
+        "live_tool_sync" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Refresh
+        "live_tool_recent" -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Clock01
+        else -> null
+    }
+}
+
+/** One channel: logo fitted (never cropped) on a soft plate in the channel's own hue, a live dot and the name. */
 @Composable
 internal fun LiveChannelTile(ch: StreamRequest, onClick: () -> Unit, modifier: Modifier = Modifier, tag: String = "live_channel") {
+    val hue = remember(ch.displayTitle) { liveHue(ch.displayTitle) }
+    var loaded by remember(ch.logoUrl) { androidx.compose.runtime.mutableStateOf(false) }
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Play ${ch.displayTitle}", onClick = onClick)
+        modifier.clip(yuRound(16)).clickable(onClickLabel = tr(R.string.play_3, "Play %1\$s", ch.displayTitle), onClick = onClick)
             .padding(bottom = 6.dp).testTag(tag).feedCard("live", ch.url),
     ) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(16f / 11f).clip(RoundedCornerShape(16.dp)).background(GlassFill)
-                .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(16.dp)),
+            Modifier.fillMaxWidth().aspectRatio(16f / 11f).clip(yuRound(16))
+                .background(Brush.linearGradient(listOf(hue.copy(alpha = 0.30f), hue.copy(alpha = 0.08f))))
+                .background(GlassFill)
+                .border(1.dp, hue.copy(alpha = 0.22f), yuRound(16))
+                .testTag("live_plate"),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                ch.displayTitle.trim().take(2).uppercase(), color = TextTertiary, fontWeight = FontWeight.Black, fontSize = 18.sp, maxLines = 1,
+            // A soft light behind the logo, so dark logos stay readable on the dark theme.
+            Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent))))
+            if (LiveLogo.showMonogram(ch.logoUrl, loaded)) Text(
+                LiveLogo.monogram(ch.displayTitle), color = hue.copy(alpha = 0.9f), fontWeight = FontWeight.Black, fontSize = 20.sp, maxLines = 1,
+                modifier = Modifier.testTag("live_monogram"),
             )
             if (!ch.logoUrl.isNullOrBlank()) AsyncImage(
                 model = ch.logoUrl, contentDescription = null, contentScale = ContentScale.Fit,
+                onSuccess = { loaded = true }, onError = { loaded = false },
                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
             )
             Row(
-                Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 5.dp, vertical = 1.dp),
+                Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(6)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 5.dp, vertical = 1.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(5.dp).clip(CircleShape).background(Color(0xFFFF4D5E)))
+                Box(Modifier.size(5.dp).clip(CircleShape).background(dev.asfakul.yumeiro.ui.theme.LiveTone))
                 Spacer(Modifier.width(3.dp))
-                Text("LIVE", color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp, lineHeight = 10.sp)
+                Text(stringResource(R.string.live), color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp, lineHeight = 10.sp)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -132,12 +181,12 @@ internal fun LiveRecentRow(recent: List<StreamRequest>, onPlay: (StreamRequest) 
     Column(Modifier.fillMaxWidth().testTag("live_recent_row")) {
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Recently played", color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1)
-                Text("${recent.size.coerceAtMost(MAX_RECENT_ROW)} channels", color = TextTertiary, fontSize = 11.sp, maxLines = 1)
+                Text(stringResource(R.string.recently_played), color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1)
+                Text(stringResource(R.string.channels, recent.size.coerceAtMost(MAX_RECENT_ROW)), color = TextTertiary, fontSize = 11.sp, maxLines = 1)
             }
             Text(
-                "Clear", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClickLabel = "Clear recently played", onClick = onClear)
+                stringResource(R.string.clear), color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                modifier = Modifier.clip(yuRound(10)).clickable(role = Role.Button, onClickLabel = tr(R.string.clear_recently_played, "Clear recently played"), onClick = onClear)
                     .padding(horizontal = 8.dp, vertical = 6.dp).testTag("live_recent_clear"),
             )
         }
@@ -155,9 +204,9 @@ internal const val MAX_RECENT_ROW = 20
 @Composable
 internal fun LiveTileSkeleton(modifier: Modifier) {
     Column(modifier) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 11f).clip(RoundedCornerShape(16.dp)).background(GlassFill))
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 11f).clip(yuRound(16)).background(GlassFill))
         Spacer(Modifier.height(6.dp))
-        Box(Modifier.fillMaxWidth(0.7f).height(10.dp).clip(RoundedCornerShape(4.dp)).background(GlassFill))
+        Box(Modifier.fillMaxWidth(0.7f).height(10.dp).clip(yuRound(4)).background(GlassFill))
     }
 }
 
@@ -165,11 +214,11 @@ internal fun LiveTileSkeleton(modifier: Modifier) {
 internal fun LiveProblem(message: String, onRetry: () -> Unit) {
     val pal = LocalMtPalette.current
     Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(16.dp)).background(GlassFill).padding(horizontal = 14.dp, vertical = 10.dp).testTag("live_problem"),
+        Modifier.fillMaxWidth().padding(top = 8.dp).clip(yuRound(16)).background(GlassFill).padding(horizontal = 14.dp, vertical = 10.dp).testTag("live_problem"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(message, color = TextSecondary, fontSize = 12.sp, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text("Retry", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onRetry).padding(horizontal = 12.dp, vertical = 10.dp))
+        Text(stringResource(R.string.retry), color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onRetry).padding(horizontal = 12.dp, vertical = 10.dp))
     }
 }
 
@@ -180,21 +229,8 @@ internal fun LiveToolsGrid(tools: List<LiveTool>, columns: Int = 4) {
         tools.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 row.forEach { t ->
-                    Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
-                            .clickable(role = Role.Button, onClickLabel = t.title, onClick = t.onClick)
-                            .semantics(mergeDescendants = true) { contentDescription = "${t.title}, ${t.status}" }
-                            .padding(vertical = 4.dp).testTag(t.tag),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Box(
-                            Modifier.size(50.dp).clip(RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(t.hue, t.hue.copy(alpha = 0.72f)))),
-                            contentAlignment = Alignment.Center,
-                        ) { Icon(t.icon, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
-                        Spacer(Modifier.height(6.dp))
-                        Text(t.title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                        Text(t.status, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                    }
+                    // Group O (item 5): the same tile and looks as Yumeiro Space.
+                    dev.asfakul.yumeiro.ui.components.ToolTile(t.title, t.icon, t.look, t.tag, Modifier.weight(1f), status = t.status, onClick = t.onClick)
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -209,11 +245,11 @@ internal object LiveCountryRecent {
     private const val MAX = 5
 
     fun read(ctx: android.content.Context): List<String> =
-        ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getString(KEY, null)
+        ctx.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(ctx, PREFS), android.content.Context.MODE_PRIVATE).getString(KEY, null)
             ?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
 
     fun add(ctx: android.content.Context, key: String) {
         val next = (listOf(key) + read(ctx).filterNot { it.equals(key, ignoreCase = true) }).take(MAX)
-        ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putString(KEY, next.joinToString("\n")).apply()
+        ctx.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(ctx, PREFS), android.content.Context.MODE_PRIVATE).edit().putString(KEY, next.joinToString("\n")).apply()
     }
 }

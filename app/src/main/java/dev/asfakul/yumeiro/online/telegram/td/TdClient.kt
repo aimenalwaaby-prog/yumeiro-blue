@@ -163,12 +163,14 @@ class TdClient internal constructor(
     }
 
     /** Remembers a file object that came inside an answer (messages carry their files). */
-    fun remember(file: JsonObject) {
+    fun remember(file: JsonObject, authoritative: Boolean = false) {
         val fid = file.int("id")
         if (fid == 0) return
         val old = files[fid]
-        // An answer can be older than an updateFile already seen: keep the one with more bytes.
-        if (old == null || downloadedPrefix(file) >= downloadedPrefix(old)) files[fid] = file
+        // An answer can be older than an updateFile already seen: keep the one with more bytes, unless it is the
+        // direct answer to our own downloadFile (it is the newest word on where TDLib is fetching).
+        if (authoritative || old == null || downloadedPrefix(file) >= downloadedPrefix(old)) files[fid] = file
+        if (authoritative) synchronized(fileLock) { fileLock.notifyAll() }
     }
 
     private fun close() {

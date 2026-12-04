@@ -36,7 +36,7 @@ class YtDiscoveryTest {
     }
     @Test fun topicsAndSearchesAreIncludedWithoutDuplicates() {
         val f = YtDiscovery.plan(YtDiscovery.Input(false, emptyList(), listOf("Frieren", "AMV"), listOf("frieren", "speedrun"), rotation = 3))
-        assertEquals(1, f.count { YtDiscovery.fold(it.arg) == "frieren" })
+        assertEquals(1, f.count { it.kind == YtFeed.Kind.QUERY && YtDiscovery.fold(it.arg) == "frieren" })
         assertTrue(f.any { it.arg == "speedrun" && it.overline == "From your searches" })
         assertEquals(f.size, f.map { it.id }.toSet().size)
     }

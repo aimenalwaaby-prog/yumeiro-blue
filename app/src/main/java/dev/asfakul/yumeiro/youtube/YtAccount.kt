@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.youtube
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.webkit.CookieManager
 import dev.asfakul.yumeiro.online.OnlineSettings
@@ -29,7 +31,7 @@ import org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException
 object YtAccount {
 
     enum class Mode(val label: String, val detail: String) {
-        WHEN_BLOCKED("Only when YouTube blocks a video", "Recommended. Everything stays anonymous until YouTube refuses to play something"),
+        WHEN_BLOCKED(tr(R.string.only_when_youtube_blocks_a_video, "Only when YouTube blocks a video"), tr(R.string.recommended_everything_stays_anonymous_until_you, "Recommended. Everything stays anonymous until YouTube refuses to play something")),
         ALWAYS("Always", "Every YouTube request uses your account. Fewer blocks, but YouTube sees all your viewing"),
     }
 
@@ -37,6 +39,23 @@ object YtAccount {
 
     private const val PREFS = "yt_account"
     private const val SECRET = "yt_cookie"
+
+    /**
+     * R28-33: each profile has its own YouTube / Google account. Its sealed cookie is `yt_cookie` for the default
+     * profile (the key from before profiles, so nothing moves on update) and `yt_cookie@p<id>` for the others; mode
+     * and sign-in time live in the profile's own `yt_account` preferences. Switching profile restarts the app, so
+     * [init] reads the open profile's account once per process.
+     */
+    fun secretKey(profileId: String): String = if (profileId == dev.asfakul.yumeiro.profiles.Profiles.DEFAULT) SECRET else "$SECRET@p$profileId"
+    private fun prefs(context: Context) = context.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS), Context.MODE_PRIVATE)
+    private fun secretKey(context: Context) = secretKey(dev.asfakul.yumeiro.profiles.Profiles.currentId(context))
+
+    /** R28-33: the profile [profileId] is gone or reset: its sealed YouTube cookie goes with it. */
+    fun forgetProfile(context: Context, profileId: String) {
+        OnlineSettings.init(context)
+        OnlineSettings.setSecret(context, secretKey(profileId), null)
+        if (loaded && dev.asfakul.yumeiro.profiles.Profiles.currentId(context) == profileId) { cookie = null; _state.value = State() }
+    }
     const val LOGIN_URL = "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com%2F"
 
     private val _state = MutableStateFlow(State())
@@ -49,8 +68,8 @@ object YtAccount {
     fun init(context: Context) {
         if (loaded) return
         OnlineSettings.init(context)
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        cookie = OnlineSettings.secret(SECRET)?.takeIf { hasLoginCookies(it) }
+        val p = prefs(context)
+        cookie = OnlineSettings.secret(secretKey(context))?.takeIf { hasLoginCookies(it) }
         _state.value = State(
             signedIn = cookie != null,
             since = p.getLong("since", 0L),
@@ -64,9 +83,9 @@ object YtAccount {
         init(context)
         val clean = sanitize(rawCookie)
         if (!hasLoginCookies(clean)) return false
-        OnlineSettings.setSecret(context, SECRET, clean)
+        OnlineSettings.setSecret(context, secretKey(context), clean)
         cookie = clean
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("since", now).apply()
+        prefs(context).edit().putLong("since", now).apply()
         _state.value = _state.value.copy(signedIn = true, since = now)
         YouTube.invalidateAll()
         dev.asfakul.yumeiro.youtube.music.YtMusicApi.invalidate()
@@ -97,7 +116,7 @@ object YtAccount {
 
     fun setMode(context: Context, mode: Mode) {
         init(context)
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("mode", mode.name).apply()
+        prefs(context).edit().putString("mode", mode.name).apply()
         _state.value = _state.value.copy(mode = mode)
         dev.asfakul.yumeiro.youtube.music.YtMusicApi.invalidate() // G13 M2-1: Home follows the new mode
     }
@@ -105,14 +124,18 @@ object YtAccount {
     /** Forgets the account: sealed cookie, the Google/YouTube cookies in the WebView store, cached streams. */
     fun signOut(context: Context) {
         init(context)
-        OnlineSettings.setSecret(context, SECRET, null)
+        OnlineSettings.setSecret(context, secretKey(context), null)
         cookie = null
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("since").apply()
+        prefs(context).edit().remove("since").apply()
         _state.value = _state.value.copy(signedIn = false, since = 0L)
         runCatching { expireWebCookies(CookieManager.getInstance()) }
         YouTube.invalidateAll()
         dev.asfakul.yumeiro.youtube.music.YtMusicApi.invalidate()
     }
+
+    /** Tests: forget what this process loaded (a profile switch restarts the app, which does the same). */
+    @androidx.annotation.VisibleForTesting
+    internal fun resetForTests() { loaded = false; cookie = null; _state.value = State() }
 
     /** Whether the current thread's YouTube requests should carry the account. */
     fun active(): Boolean = cookie != null && (_state.value.mode == Mode.ALWAYS || forced.get() == true)
@@ -198,15 +221,15 @@ object YtAccount {
         return when {
             accountCanHelp(t) -> blockedHint()
             chain.any { it is ContentNotAvailableException } ->
-                "YouTube says this video isn't available here. It may be limited to some countries, or YouTube is limiting this network. Try again later or on another network"
+                tr(R.string.youtube_says_this_video_isnt_available, "YouTube says this video isn't available here. It may be limited to some countries, or YouTube is limiting this network. Try again later or on another network")
             else -> null
         }
     }
 
     /** What to tell the user when YouTube put up a sign-in wall. */
     fun blockedHint(): String = when {
-        cookie == null -> "YouTube wants a sign-in for this video. Try another network, or sign in under Settings → YouTube account"
-        else -> "YouTube still refused this video with your account. Try again later or on another network"
+        cookie == null -> tr(R.string.youtube_wants_a_sign_in_for, "YouTube wants a sign-in for this video. Try another network, or sign in under Settings → YouTube account")
+        else -> tr(R.string.youtube_still_refused_this_video_with, "YouTube still refused this video with your account. Try again later or on another network")
     }
 
     // endregion

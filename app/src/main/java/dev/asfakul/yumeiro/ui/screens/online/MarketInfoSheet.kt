@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,8 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -63,7 +65,7 @@ internal fun MarketInfoSheet(
     val p = LocalMtPalette.current
     val uri = LocalUriHandler.current
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("market_info_${ext.internalName}")) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("market_info_${ext.internalName}")) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ExtensionIcon(ext.iconUrl?.replace("%size%", "128"))
@@ -79,12 +81,12 @@ internal fun MarketInfoSheet(
             Spacer(Modifier.height(12.dp))
             val rows = listOfNotNull(
                 ext.authors.takeIf { it.isNotEmpty() }?.let { "By" to it.joinToString(", ") },
-                ext.language?.takeIf { it.isNotBlank() }?.let { "Language" to it.uppercase() },
-                ext.tvTypes.takeIf { it.isNotEmpty() }?.let { "Content" to it.joinToString(", ") },
-                "Repository" to ext.repoName,
-                ext.copies.takeIf { it > 1 }?.let { "Copies" to "Published in $it repositories" },
-                "Installed" to (installedVersion?.let { "v$it" + if (hasUpdate) " (v${ext.version} available)" else "" } ?: "No"),
-                "Works with" to if (ext.apiVersion <= OnlineRuntime.API_VERSION) "This version of Yumeiro" else "A newer Yumeiro (needs plugin API ${ext.apiVersion})",
+                ext.language?.takeIf { it.isNotBlank() }?.let { tr(R.string.l10n_language, "Language") to it.uppercase() },
+                ext.tvTypes.takeIf { it.isNotEmpty() }?.let { tr(R.string.content, "Content") to it.joinToString(", ") },
+                tr(R.string.repository, "Repository") to ext.repoName,
+                ext.copies.takeIf { it > 1 }?.let { tr(R.string.copies, "Copies") to tr(R.string.published_in_repositories, "Published in %1\$s repositories", it) },
+                tr(R.string.installed, "Installed") to (installedVersion?.let { "v$it" + if (hasUpdate) " (v${ext.version} available)" else "" } ?: "No"),
+                tr(R.string.works_with, "Works with") to if (ext.apiVersion <= OnlineRuntime.API_VERSION) tr(R.string.this_version_of_yumeiro, "This version of Yumeiro") else "A newer Yumeiro (needs plugin API ${ext.apiVersion})",
             )
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 rows.forEach { (k, v) ->
@@ -95,17 +97,17 @@ internal fun MarketInfoSheet(
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 repoPage(ext.repoUrl)?.let { page ->
-                    OutlinedButton(onClick = { runCatching { uri.openUri(page) } }, modifier = Modifier.heightIn(min = 48.dp).testTag("market_info_repo")) { Text("Repository page", color = p.textPrimary) }
+                    OutlinedButton(onClick = { runCatching { uri.openUri(page) } }, modifier = Modifier.heightIn(min = 48.dp).testTag("market_info_repo")) { Text(stringResource(R.string.repository_page), color = p.textPrimary) }
                 }
                 Spacer(Modifier.weight(1f))
                 when {
-                    hasUpdate -> Button(onClick = { onInstall(); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent), modifier = Modifier.heightIn(min = 48.dp)) { Text("Update") }
-                    installedVersion != null -> OutlinedButton(onClick = { onManage(); onDismiss() }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Manage", color = p.textPrimary) }
+                    hasUpdate -> Button(onClick = { onInstall(); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.update)) }
+                    installedVersion != null -> OutlinedButton(onClick = { onManage(); onDismiss() }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.manage), color = p.textPrimary) }
                     else -> Button(
                         onClick = { onInstall(); onDismiss() }, enabled = !ext.isDown && ext.apiVersion <= OnlineRuntime.API_VERSION,
                         colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
                         modifier = Modifier.heightIn(min = 48.dp).testTag("market_info_install"),
-                    ) { Text(if (ext.isDown) "Down" else "Install") }
+                    ) { Text(if (ext.isDown) tr(R.string.down, "Down") else tr(R.string.install, "Install")) }
                 }
             }
         }

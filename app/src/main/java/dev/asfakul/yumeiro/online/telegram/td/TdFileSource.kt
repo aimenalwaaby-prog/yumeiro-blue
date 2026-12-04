@@ -21,35 +21,81 @@ import java.io.RandomAccessFile
  */
 class TdFileSource(
     private val client: TdClient,
-    private val fileId: Int,
+    fileId: Int,
     override val length: Long,
     override val mimeType: String,
     private val waitMs: Long = 25_000,
     /** A read this far ahead of what TDLib has is still "on the way": no new request (avoids restart thrash). */
     private val aheadBytes: Long = 4L * 1024 * 1024,
+    /**
+     * R28 item 50: reads the post again and returns its file object (a fresh file reference / id), for when TDLib
+     * refuses the old one (FILE_REFERENCE_EXPIRED, or the file can no longer be downloaded). Tried once per source.
+     */
+    private val refresh: (suspend () -> JsonObject?)? = null,
 ) : ByteSource {
+    @Volatile var fileId: Int = fileId
+        private set
+    @Volatile private var repaired = false
+    /** The last error TDLib gave for this file (shown to the person if nothing can be read). */
+    @Volatile var lastError: String? = null
+        private set
     private val fileGuard = Any()
     private var raf: RandomAccessFile? = null
     private var rafPath = ""
     @Volatile private var askedAt = Long.MIN_VALUE
+    /** R28-05: the newest connection's number; only it may move TDLib's single download cursor. */
+    private val newest = java.util.concurrent.atomic.AtomicLong(0)
+    private val mine = ThreadLocal<Long>()
+
+    override fun begin(start: Long) { mine.set(newest.incrementAndGet()) }
+
+    /** A connection the player already replaced (it seeked or reopened) but whose thread is still waiting here. */
+    private fun superseded(): Boolean = mine.get()?.let { it < newest.get() } ?: false
 
     // Not synchronized as a whole: a player that left a connection waiting must not block its next one.
     override fun read(position: Long, buffer: ByteArray, offset: Int, count: Int): Int {
         if (position >= length) return -1
-        val deadline = System.currentTimeMillis() + waitMs
+        var deadline = System.currentTimeMillis() + waitMs
         while (true) {
             if (client.closed) throw IOException("Telegram is closed")
             val f = client.file(fileId)
-            val ready = if (f != null) readyFrom(f, position) else 0L
+            var ready = if (f != null) readyFrom(f, position) else 0L
+            // R28 item 50: TDLib keeps every part it ever fetched, but the file object only describes the part it is
+            // fetching now. Ask it what is on disk at this place before moving its cursor (moov-at-end files read
+            // the end, then the start again: the start is already there and must not be fetched a second time).
+            if (ready <= 0 && f != null && hasDisk(f) && !onTheWay(f, position)) ready = prefixAt(position)
             if (ready > 0) {
                 val path = f!!.obj("local")?.str("path").orEmpty()
                 if (path.isNotEmpty()) return readFile(path, position, buffer, offset, minOf(count.toLong(), ready).toInt())
             }
-            if (f == null || !onTheWay(f, position)) request(position)
-            if (System.currentTimeMillis() > deadline) throw IOException("Telegram didn't send this part in time")
+            // R28-05: an abandoned connection must not pull the download back to its old place (that starved the
+            // player's new connection: moov-at-end files stayed on "Reading video details…"); it just ends.
+            if (superseded()) {
+                if (System.currentTimeMillis() > deadline - waitMs + SUPERSEDED_GRACE_MS) throw IOException("Superseded by a newer request")
+            } else if (f == null || !onTheWay(f, position)) request(position)
+            if (System.currentTimeMillis() > deadline) {
+                // R28 item 50: nothing came at all: the file object may be stale; read the post again once.
+                if (!superseded() && repair()) { deadline = System.currentTimeMillis() + waitMs; request(position); continue }
+                throw IOException(lastError ?: "Telegram didn't send this part in time")
+            }
             synchronized(client.fileLock) { client.fileLock.wait(400) }
         }
     }
+
+    /** Bytes TDLib has on disk from [position] on, wherever its cursor is (0 when it can't say). */
+    private fun prefixAt(position: Long): Long {
+        if (!prefixWorks) return 0L
+        return runCatching {
+            runBlocking { client.call("getFileDownloadedPrefixSize", timeoutMs = 3_000) { put("file_id", fileId); put("offset", position) } }.long("size")
+        }.getOrElse { e ->
+            // No answer at all: stop asking (a TDLib build without it must not slow every read by the timeout).
+            if (e is kotlinx.coroutines.TimeoutCancellationException) prefixWorks = false
+            0L
+        }.coerceIn(0L, (length - position).coerceAtLeast(0L))
+    }
+    @Volatile private var prefixWorks = true
+
+    private fun hasDisk(f: JsonObject): Boolean = f.obj("local")?.str("path").orEmpty().isNotEmpty()
 
     private fun request(position: Long) {
         askedAt = position
@@ -59,8 +105,17 @@ class TdFileSource(
                     put("file_id", fileId); put("priority", 32); put("offset", position); put("limit", 0); put("synchronous", false)
                 }
             }
-        }.getOrElse { throw IOException(TgAuth.errorText(it)) }
-        client.remember(f)
+        }.getOrElse { e ->
+            lastError = TgAuth.errorText(e)
+            // R28 item 50: an old file reference (the post was edited, or the reference expired) is mended once by
+            // reading the post again; the new file object replaces the old id for this and every later read.
+            if (repair()) return request(position)
+            throw IOException(lastError)
+        }
+        if (f.obj("local")?.bool("can_be_downloaded") == false && readyFrom(f, position) <= 0 && repair()) return request(position)
+        // R28-05: TDLib's answer to downloadFile says where it is fetching now; it wins over an older object with a
+        // longer prefix at offset 0, or onTheWay() never saw the new place and kept asking again every 400 ms.
+        client.remember(f, authoritative = true)
     }
 
     private fun onTheWay(f: JsonObject, position: Long): Boolean {
@@ -83,9 +138,27 @@ class TdFileSource(
         n
     }
 
+    /** One fresh read of the post per source; true when it gave a usable file to retry with. */
+    private fun repair(): Boolean {
+        if (repaired) return false
+        repaired = true
+        val fresh = refresh ?: return false
+        val file = runCatching { runBlocking { fresh() } }.getOrNull() ?: return false
+        val id = file.int("id").takeIf { it != 0 } ?: return false
+        client.remember(file, authoritative = true)
+        if (id != fileId) { synchronized(fileGuard) { runCatching { raf?.close() }; raf = null }; fileId = id }
+        return true
+    }
+
     override fun release(position: Long) {
         // Keep the file open for the next request of the same player; it closes with the source.
     }
+
+    /** Its Telegram client still runs (a link to a closed client is never handed out again). */
+    val alive: Boolean get() = !client.closed
+
+    /** Closes the file handle only; TDLib keeps downloading for whoever else reads this file. */
+    fun closeQuietly() { synchronized(fileGuard) { runCatching { raf?.close() }; raf = null } }
 
     fun close() {
         synchronized(fileGuard) { runCatching { raf?.close() }; raf = null }
@@ -93,6 +166,8 @@ class TdFileSource(
     }
 
     companion object {
+        private const val SUPERSEDED_GRACE_MS = 2_000L
+
         /** How many bytes from [position] are on disk, from TDLib's file object alone. */
         fun readyFrom(f: JsonObject, position: Long): Long {
             val local = f.obj("local") ?: return 0L

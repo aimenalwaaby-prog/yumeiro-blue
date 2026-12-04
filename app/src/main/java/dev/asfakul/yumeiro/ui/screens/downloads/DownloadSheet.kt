@@ -1,5 +1,8 @@
 package dev.asfakul.yumeiro.ui.screens.downloads
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,7 +41,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -46,7 +48,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -64,10 +65,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import dev.asfakul.yumeiro.online.download.DownloadSettings
 import dev.asfakul.yumeiro.online.download.DownloadTracks
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * OL-6: the download popup, redesigned. Users said the old dialog was a wall of text (tips, paths and two big
@@ -77,12 +78,9 @@ import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
  *  3. the quality / audio / subtitle chips (OL-5),
  *  4. "Where it goes and tips" folded away,
  *  5. one wide Download button that always stays on screen.
- * Phones get a bottom sheet (thumb reach); TV and wide screens get the same content in a centred dialog.
+ * r31 §2: every device gets the same bottom sheet (Material caps its width at 640dp on tablets and TV).
  */
 object DownloadSheet {
-    /** Bottom sheet on phones; a centred dialog on TV and on screens 600 dp or wider. */
-    fun useSheet(widthDp: Int, tv: Boolean): Boolean = !tv && widthDp < 600
-
     /** One summary line: "Up to 720p · about 340 MB · 12 GB free". */
     fun summary(quality: String, sizeBytes: Long, freeBytes: Long): String = listOfNotNull(
         quality.takeIf { it.isNotBlank() },
@@ -92,12 +90,12 @@ object DownloadSheet {
 
     /** The single line under the Offline / Permanent switch. */
     fun keepNote(keep: Boolean, days: Int): String = when {
-        keep -> "Kept until you delete it. The timer never touches it."
-        days > 0 -> "Deleted by itself ${DownloadSettings.autoDeleteLabel(days)} after it finishes."
-        else -> "Stays until you delete it. Pick a timer to clean it up by itself."
+        keep -> tr(R.string.kept_until_you_delete_it_the, "Kept until you delete it. The timer never touches it.")
+        days > 0 -> tr(R.string.deleted_by_itself_after_it_finishes, "Deleted by itself %1\$s after it finishes.", DownloadSettings.autoDeleteLabel(days))
+        else -> tr(R.string.stays_until_you_delete_it_pick, "Stays until you delete it. Pick a timer to clean it up by itself.")
     }
 
-    fun startLabel(count: Int): String = if (count > 1) "Download $count" else "Download"
+    fun startLabel(count: Int): String = if (count > 1) tr(R.string.download_2, "Download %1\$s", count) else "Download"
 
     /** OWN-18: how long the popup waits for a size before saying it is not known. */
     const val PROBE_MS = 8_000L
@@ -112,9 +110,9 @@ object DownloadSheet {
     fun sizeLine(state: SizeState, freeBytes: Long, note: String?): String {
         val free = if (freeBytes > 0) " · ${DownloadPrompt.sizeText(freeBytes)} free" else ""
         return when (state) {
-            is SizeState.Known -> "Size: ${dev.asfakul.yumeiro.online.download.DownloadSize.label(state.size)}$free"
-            SizeState.Checking -> "Size: checking…$free"
-            SizeState.Unknown -> "Size: ${note ?: "the server doesn't say; shown in Downloads once it starts"}$free"
+            is SizeState.Known -> tr(R.string.size_2, "Size: %1\$s%2\$s", dev.asfakul.yumeiro.online.download.DownloadSize.label(state.size), free)
+            SizeState.Checking -> tr(R.string.size_checking, "Size: checking…%1\$s", free)
+            SizeState.Unknown -> tr(R.string.size_2, "Size: %1\$s%2\$s", note ?: "the server doesn't say; shown in Downloads once it starts", free)
         }
     }
 
@@ -136,25 +134,10 @@ internal fun DownloadSheetHost(
     dontAsk: Boolean, onDontAsk: (Boolean) -> Unit,
     onStart: () -> Unit,
 ) {
-    val p = LocalMtPalette.current
-    val tv = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current || dev.asfakul.yumeiro.Edition.isTv
     val content: @Composable () -> Unit = {
         DownloadSheetContent(req, offer, height, onHeight, audio, onAudio, subs, onSubs, keep, onKeep, dontAsk, onDontAsk, onStart)
     }
-    if (DownloadSheet.useSheet(LocalConfiguration.current.screenWidthDp, tv)) {
-        ModalBottomSheet(
-            onDismissRequest = { DownloadPrompt.dismiss() },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet,
-            dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(),
-        ) { content() }
-    } else {
-        Dialog(onDismissRequest = { DownloadPrompt.dismiss() }) {
-            Surface(shape = RoundedCornerShape(28.dp), color = p.surface, modifier = Modifier.widthIn(max = 560.dp)) {
-                Box(Modifier.padding(top = 20.dp)) { content() }
-            }
-        }
-    }
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { DownloadPrompt.dismiss() }) { content() }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -191,7 +174,7 @@ internal fun DownloadSheetContent(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Download ${req.what}", color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.download_2, req.what), color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(req.title, color = p.textSecondary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("download_sheet_title"))
             }
         }
@@ -216,7 +199,7 @@ internal fun DownloadSheetContent(
             Text(DownloadSheet.sizeLine(probed, free, req.sizeNote), color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp).testTag("download_size"))
         }
         if (sizeBytes > 0 && free in 1 until sizeBytes)
-            Text("Not enough free space for this download.", color = if (p.isDark) Color(0xFFFF8A80) else Color(0xFFB3261E), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp).testTag("download_space_warning"))
+            Text(stringResource(R.string.not_enough_free_space_for_this), color = p.danger, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp).testTag("download_space_warning"))
 
         // Middle part scrolls on its own so the Download button never leaves the screen.
         Column(Modifier.weight(1f, fill = false).heightIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(top = 14.dp)) {
@@ -226,19 +209,19 @@ internal fun DownloadSheetContent(
                     selected = !keep, onClick = { onKeep(false) }, shape = SegmentedButtonDefaults.itemShape(0, 2),
                     icon = { Icon(Icons.Default.Schedule, null, Modifier.size(18.dp)) },
                     modifier = Modifier.testTag("download_mode_offline"),
-                ) { Text("Offline copy", maxLines = 1) }
+                ) { Text(stringResource(R.string.offline_copy), maxLines = 1) }
                 SegmentedButton(
                     selected = keep, onClick = { onKeep(true) }, shape = SegmentedButtonDefaults.itemShape(1, 2),
                     icon = { Icon(Icons.Default.PushPin, null, Modifier.size(18.dp)) },
                     modifier = Modifier.testTag("download_mode_permanent"),
-                ) { Text("Permanent", maxLines = 1) }
+                ) { Text(stringResource(R.string.permanent), maxLines = 1) }
             }
             Text(DownloadSheet.keepNote(keep, days), color = p.textSecondary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp).testTag("download_keep_note"))
             AnimatedVisibility(!keep) {
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp).testTag("download_timer"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     DownloadSettings.AUTO_DELETE_CHOICES.forEach { d ->
                         FilterChip(selected = d == days, onClick = { DownloadSettings.setAutoDeleteDays(context, d) },
-                            label = { Text(if (d == 0) "Never" else DownloadSettings.autoDeleteLabel(d), fontSize = 12.sp) },
+                            label = { Text(if (d == 0) tr(R.string.never, "Never") else DownloadSettings.autoDeleteLabel(d), fontSize = 12.sp) },
                             modifier = Modifier.testTag("download_timer_$d"))
                     }
                 }
@@ -246,7 +229,7 @@ internal fun DownloadSheetContent(
 
             // 3. Quality / audio / subtitles.
             Spacer(Modifier.height(12.dp))
-            if (offer != null && offer.heights.size > 1) TrackChips("Quality", "download_track_quality", listOf(0 to "Best") + offer.heights.map { it to "${it}p" }, height, onHeight)
+            if (offer != null && offer.heights.size > 1) TrackChips(tr(R.string.quality, "Quality"), "download_track_quality", listOf(0 to tr(R.string.best, "Best")) + offer.heights.map { it to "${it}p" }, height, onHeight)
             else if (pickQuality) QualityPicker(height, onHeight)
             if (offer != null) TrackPicker(offer, audio, onAudio, subs, onSubs)
 
@@ -255,8 +238,8 @@ internal fun DownloadSheetContent(
                 Modifier.fillMaxWidth().clickable { details = !details }.padding(vertical = 8.dp).testTag("download_details"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Where it goes and tips", color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                Icon(if (details) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (details) "Hide details" else "Show details", tint = p.textTertiary)
+                Text(stringResource(R.string.where_it_goes_and_tips), color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Icon(if (details) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (details) tr(R.string.hide_details, "Hide details") else tr(R.string.show_details, "Show details"), tint = p.textTertiary)
             }
             // The requester sits on the AnimatedVisibility itself: its height grows every frame while it unfolds
             // (the inner column has its full size from the first frame), so the scroll follows to the end.
@@ -275,15 +258,15 @@ internal fun DownloadSheetContent(
                     .onSizeChanged { if (details && it.height > 0) scope.launch { reveal.bringIntoView() } },
             ) {
                 Column(Modifier.testTag("download_details_body")) {
-                    DetailLine(Icons.Default.Folder, "Downloads → ${req.folder}")
+                    DetailLine(Icons.Default.Folder, tr(R.string.downloads_2, "Downloads → %1\$s", req.folder))
                     DetailLine(Icons.Default.PhoneAndroid,
-                        if (yt && toPhone) "Phone: ${if (req.type == DownloadPrompt.Type.YT_AUDIO) "Music" else "Movies"}/Yumeiro (your gallery sees it)"
-                        else "Phone: ${phonePath ?: "app storage"} (private to Yumeiro)")
+                        if (yt && toPhone) tr(R.string.phone_yumeiro_your_gallery_sees_it, "Phone: %1\$s/Yumeiro (your gallery sees it)", if (req.type == DownloadPrompt.Type.YT_AUDIO) "Music" else "Movies")
+                        else tr(R.string.phone_private_to_yumeiro, "Phone: %1\$s (private to Yumeiro)", phonePath ?: "app storage"))
                     tipsFor(req.type).forEach { Text("• $it", color = p.textTertiary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp)) }
                 }
             }
             Row(Modifier.fillMaxWidth().clickable { onDontAsk(!dontAsk) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Don't ask again", color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.dont_ask_again), color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 Switch(dontAsk, onDontAsk, modifier = Modifier.testTag("download_dont_ask"))
             }
         }
@@ -291,7 +274,7 @@ internal fun DownloadSheetContent(
         // 5. One wide button that stays in view.
         Spacer(Modifier.height(10.dp))
         Button(
-            onClick = onStart, shape = RoundedCornerShape(16.dp),
+            onClick = onStart, shape = yuRound(16),
             colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
             modifier = Modifier.fillMaxWidth().height(52.dp).testTag("download_confirm_start"),
         ) {
@@ -300,8 +283,8 @@ internal fun DownloadSheetContent(
             Text(DownloadSheet.startLabel(req.count), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { DownloadPrompt.dismiss(); DownloadsNav.open() }, modifier = Modifier.testTag("download_sheet_settings")) { Text("Download settings") }
-            TextButton(onClick = { DownloadPrompt.dismiss() }, modifier = Modifier.testTag("download_sheet_cancel")) { Text("Cancel") }
+            TextButton(onClick = { DownloadPrompt.dismiss(); DownloadsNav.open() }, modifier = Modifier.testTag("download_sheet_settings")) { Text(stringResource(R.string.download_settings)) }
+            TextButton(onClick = { DownloadPrompt.dismiss() }, modifier = Modifier.testTag("download_sheet_cancel")) { Text(stringResource(R.string.cancel)) }
         }
     }
 }
@@ -318,7 +301,7 @@ private fun DownloadFacts(facts: List<String>) {
     ) {
         facts.forEach { f ->
             Text(f, color = p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                modifier = Modifier.background(p.accent.copy(alpha = 0.14f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 3.dp))
+                modifier = Modifier.background(p.accent.copy(alpha = 0.14f), yuRound(8)).padding(horizontal = 8.dp, vertical = 3.dp))
         }
     }
 }

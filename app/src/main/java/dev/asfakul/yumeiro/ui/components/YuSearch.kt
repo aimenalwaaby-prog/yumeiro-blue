@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -43,7 +46,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -66,23 +68,24 @@ import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.OverlineStyle
 import dev.asfakul.yumeiro.ui.theme.SectionTitleStyle
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** Header magnifier: toggles a [HeaderSearchField] instead of pinning a wide box to the page. */
 @Composable
-fun SearchIconButton(open: Boolean, onToggle: () -> Unit, tag: String, description: String = "Search") {
+fun SearchIconButton(open: Boolean, onToggle: () -> Unit, tag: String, description: String = tr(R.string.search, "Search")) {
     val p = LocalMtPalette.current
     IconButton(onClick = onToggle, modifier = Modifier.testTag(tag)) {
-        Icon(if (open) Icons.Default.Close else Icons.Default.Search, if (open) "Close search" else description, tint = if (open) p.accent else p.textPrimary)
+        Icon(if (open) Icons.Default.Close else Icons.Default.Search, if (open) tr(R.string.close_search, "Close search") else description, tint = if (open) p.accent else p.textPrimary)
     }
 }
 
 /** Filter button with a count of active filters; opens a [FilterSheet]. */
 @Composable
-fun FilterIconButton(active: Int, onClick: () -> Unit, tag: String) {
+fun FilterIconButton(active: Int, onClick: () -> Unit, tag: String, description: String = tr(R.string.filters, "Filters")) {
     val p = LocalMtPalette.current
     IconButton(onClick = onClick, modifier = Modifier.testTag(tag)) {
         BadgedBox(badge = { if (active > 0) Badge(containerColor = p.accent, contentColor = p.onAccent) { Text("$active") } }) {
-            Icon(Icons.Default.Tune, if (active > 0) "Filters, $active on" else "Filters", tint = if (active > 0) p.accent else p.textPrimary)
+            Icon(Icons.Default.Tune, if (active > 0) "$description, $active on" else description, tint = if (active > 0) p.accent else p.textPrimary)
         }
     }
 }
@@ -99,6 +102,7 @@ fun HeaderSearchField(
     placeholder: String,
     tag: String,
     modifier: Modifier = Modifier,
+    horizontalPadding: androidx.compose.ui.unit.Dp = 16.dp,
 ) {
     val p = LocalMtPalette.current
     val reduced = reducedMotion()
@@ -111,9 +115,9 @@ fun HeaderSearchField(
         val focus = remember { FocusRequester() }
         val focusManager = LocalFocusManager.current
         LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-        val shape = RoundedCornerShape(22.dp)
+        val shape = yuRound(22)
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).height(44.dp).clip(shape)
+            Modifier.fillMaxWidth().padding(horizontal = horizontalPadding, vertical = 4.dp).height(44.dp).clip(shape)
                 .background(p.textPrimary.copy(alpha = if (p.isDark) 0.07f else 0.05f))
                 .border(1.dp, p.accent.copy(alpha = 0.45f), shape)
                 .padding(start = 14.dp, end = 4.dp),
@@ -133,7 +137,7 @@ fun HeaderSearchField(
                 )
             }
             if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Default.Close, "Clear search", tint = p.textSecondary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Close, stringResource(R.string.clear_search), tint = p.textSecondary, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -144,7 +148,7 @@ fun HeaderSearchField(
 fun YuSearchField(query: String, onQuery: (String) -> Unit, placeholder: String, tag: String, modifier: Modifier = Modifier) {
     val p = LocalMtPalette.current
     val focusManager = LocalFocusManager.current
-    val shape = RoundedCornerShape(22.dp)
+    val shape = yuRound(22)
     Row(
         modifier.fillMaxWidth().height(44.dp).clip(shape)
             .background(p.textPrimary.copy(alpha = if (p.isDark) 0.07f else 0.05f))
@@ -166,7 +170,7 @@ fun YuSearchField(query: String, onQuery: (String) -> Unit, placeholder: String,
             )
         }
         if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }, modifier = Modifier.size(40.dp)) {
-            Icon(Icons.Default.Close, "Clear search", tint = p.textSecondary, modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Close, stringResource(R.string.clear_search), tint = p.textSecondary, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -183,22 +187,22 @@ fun FilterSheet(
 ) {
     val p = LocalMtPalette.current
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag(tag)) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag(tag)) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(kanaOverline("絞込", "Refine"), style = OverlineStyle)
-                    Text("Filters", style = SectionTitleStyle, color = p.textPrimary)
+                    Text(kanaOverline("絞込", tr(R.string.refine, "Refine")), style = OverlineStyle)
+                    Text(stringResource(R.string.filters), style = SectionTitleStyle, color = p.textPrimary)
                 }
-                if (onReset != null) TextButton(onClick = onReset, modifier = Modifier.testTag(tag + "_reset")) { Text("Reset", color = p.accent, fontWeight = FontWeight.Bold) }
+                if (onReset != null) TextButton(onClick = onReset, modifier = Modifier.testTag(tag + "_reset")) { Text(stringResource(R.string.reset), color = p.accent, fontWeight = FontWeight.Bold) }
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) { content() }
             Button(
                 onClick = onDismiss,
                 colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
-                shape = RoundedCornerShape(24.dp),
+                shape = yuRound(24),
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp).height(48.dp).testTag(tag + "_done"),
-            ) { Text(if (resultCount != null) "Show $resultCount result${if (resultCount == 1) "" else "s"}" else "Done", fontWeight = FontWeight.Bold) }
+            ) { Text(if (resultCount != null) "Show $resultCount result${if (resultCount == 1) "" else "s"}" else tr(R.string.done, "Done"), fontWeight = FontWeight.Bold) }
         }
     }
 }

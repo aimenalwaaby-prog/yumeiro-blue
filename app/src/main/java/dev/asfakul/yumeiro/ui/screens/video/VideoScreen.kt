@@ -5,6 +5,10 @@
  */
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import dev.asfakul.yumeiro.ui.components.PillTabRow
 import androidx.activity.compose.BackHandler
@@ -44,8 +48,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -90,6 +92,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 @Composable
 fun VideoScreen(
@@ -119,11 +122,11 @@ fun VideoScreen(
     modifier: Modifier = Modifier
 ) {
     val tabs = listOf(
-        "All videos",
-        "Folders",
-        if (continueWatching.isEmpty()) "Continue" else "Continue · ${continueWatching.size}",
-        if (recentlyWatched.isEmpty()) "Recent" else "Recent · ${recentlyWatched.size}",
-        if (favorites.isEmpty()) "Favorites" else "Favorites · ${favorites.size}"
+        tr(R.string.all_videos, "All videos"),
+        tr(R.string.folders, "Folders"),
+        if (continueWatching.isEmpty()) tr(R.string.label_continue, "Continue") else "Continue · ${continueWatching.size}",
+        if (recentlyWatched.isEmpty()) tr(R.string.recent, "Recent") else "Recent · ${recentlyWatched.size}",
+        if (favorites.isEmpty()) tr(R.string.favorites, "Favorites") else "Favorites · ${favorites.size}"
     )
 
     var showSortMenu by remember { mutableStateOf(false) }
@@ -137,6 +140,8 @@ fun VideoScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("video_screen_root")
+            // r33 item 28: swipe left / right switches tabs.
+            .tabSwipe(activeTab, tabs.size, onTabChange, enabled = selectedFolder == null)
     ) {
         // Search is the top-bar magnifier (same query), so the page starts with its tabs.
         // Tab Row (only if not drilling down in folder)
@@ -166,7 +171,7 @@ fun VideoScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back to folders",
+                            contentDescription = stringResource(R.string.back_to_folders),
                             tint = Color.White
                         )
                     }
@@ -218,7 +223,7 @@ fun VideoScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Sort,
-                                contentDescription = "Sort videos",
+                                contentDescription = stringResource(R.string.sort_videos),
                                 tint = SpotifyGreen,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -226,11 +231,11 @@ fun VideoScreen(
                             val sortLabel = when (currentSort) {
                                 VideoSort.NAME_ASC -> "A-Z"
                                 VideoSort.NAME_DESC -> "Z-A"
-                                VideoSort.DATE_DESC -> "Newest"
-                                VideoSort.DATE_ASC -> "Oldest"
-                                VideoSort.DURATION_DESC -> "Duration"
-                                VideoSort.DURATION_ASC -> "Shortest"
-                                VideoSort.SIZE_DESC -> "Size"
+                                VideoSort.DATE_DESC -> tr(R.string.bs9_sort_newest, "Newest")
+                                VideoSort.DATE_ASC -> tr(R.string.oldest, "Oldest")
+                                VideoSort.DURATION_DESC -> tr(R.string.duration, "Duration")
+                                VideoSort.DURATION_ASC -> tr(R.string.shortest, "Shortest")
+                                VideoSort.SIZE_DESC -> tr(R.string.size, "Size")
                             }
                             Text(
                                 text = sortLabel,
@@ -240,20 +245,20 @@ fun VideoScreen(
                             )
                         }
 
-                        DropdownMenu(
+                        dev.asfakul.yumeiro.ui.components.YuMenu(
                             expanded = showSortMenu,
                             onDismissRequest = { showSortMenu = false }
                         ) {
                             listOf(
-                                VideoSort.DATE_DESC to "Date Added (Newest)",
-                                VideoSort.DATE_ASC to "Date Added (Oldest)",
-                                VideoSort.NAME_ASC to "Name (A to Z)",
-                                VideoSort.NAME_DESC to "Name (Z to A)",
-                                VideoSort.DURATION_DESC to "Duration (Longest)",
-                                VideoSort.DURATION_ASC to "Duration (Shortest)",
-                                VideoSort.SIZE_DESC to "File Size (Largest)"
+                                VideoSort.DATE_DESC to tr(R.string.date_added_newest, "Date Added (Newest)"),
+                                VideoSort.DATE_ASC to tr(R.string.date_added_oldest, "Date Added (Oldest)"),
+                                VideoSort.NAME_ASC to tr(R.string.name_a_to_z, "Name (A to Z)"),
+                                VideoSort.NAME_DESC to tr(R.string.name_z_to_a, "Name (Z to A)"),
+                                VideoSort.DURATION_DESC to tr(R.string.duration_longest, "Duration (Longest)"),
+                                VideoSort.DURATION_ASC to tr(R.string.duration_shortest, "Duration (Shortest)"),
+                                VideoSort.SIZE_DESC to tr(R.string.file_size_largest, "File Size (Largest)")
                             ).forEach { (sort, label) ->
-                                DropdownMenuItem(
+                                dev.asfakul.yumeiro.ui.components.YuMenuItem(
                                     text = {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
@@ -295,7 +300,7 @@ fun VideoScreen(
                 ) {
                     Icon(
                         imageVector = if (isGridView) Icons.AutoMirrored.Filled.List else Icons.Default.GridView,
-                        contentDescription = "Toggle Grid/List",
+                        contentDescription = tr(R.string.toggle_grid_list, "Toggle Grid/List"),
                         tint = TextSecondary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -311,7 +316,7 @@ fun VideoScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Rescan offline videos",
+                        contentDescription = stringResource(R.string.rescan_offline_videos),
                         tint = SpotifyGreen,
                         modifier = Modifier.size(20.dp)
                     )
@@ -330,9 +335,9 @@ fun VideoScreen(
                     }
                     if (folderVideos.isEmpty()) {
                         EmptyMediaView(
-                            title = "No videos in ${selectedFolder.name}",
-                            subtitle = "Nothing in this folder matches. Try another folder.",
-                            buttonText = "Back to folders",
+                            title = tr(R.string.no_videos_in, "No videos in %1\$s", selectedFolder.name),
+                            subtitle = tr(R.string.nothing_in_this_folder_matches_try, "Nothing in this folder matches. Try another folder."),
+                            buttonText = tr(R.string.back_to_folders, "Back to folders"),
                             onButtonClick = onBackFromFolder,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -351,9 +356,9 @@ fun VideoScreen(
                 activeTab == 0 -> {
                     if (videos.isEmpty()) {
                         EmptyMediaView(
-                            title = "No offline videos found",
-                            subtitle = "Copy MP4, MKV or WebM files to this phone, then scan again.",
-                            buttonText = "Scan again",
+                            title = tr(R.string.no_offline_videos_found, "No offline videos found"),
+                            subtitle = tr(R.string.copy_mp4_mkv_or_webm_files, "Copy MP4, MKV or WebM files to this phone, then scan again."),
+                            buttonText = tr(R.string.scan_again, "Scan again"),
                             onButtonClick = onRescanClick,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -376,12 +381,12 @@ fun VideoScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = "Continue watching",
+                                                text = stringResource(R.string.widget_name),
                                                 style = MaterialTheme.typography.headlineSmall,
                                                 color = TextPrimary
                                             )
                                             TextButton(onClick = { onTabChange(2) }) {
-                                                Text("See all", color = SpotifyGreen, style = MaterialTheme.typography.labelLarge)
+                                                Text(stringResource(R.string.see_all), color = SpotifyGreen, style = MaterialTheme.typography.labelLarge)
                                             }
                                         }
                                         LazyRow(
@@ -412,7 +417,7 @@ fun VideoScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 6.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(yuRound(12))
                                     .clickable { onManageHiddenFoldersClick() }
                             ) {
                                 Row(
@@ -429,14 +434,14 @@ fun VideoScreen(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "${hiddenFolderPaths.size} hidden folder(s)",
+                                            text = stringResource(R.string.hidden_folder_s, hiddenFolderPaths.size),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = TextPrimary,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     }
                                     Text(
-                                        text = "Manage",
+                                        text = stringResource(R.string.manage),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = SpotifyGreen,
                                         fontWeight = FontWeight.Bold
@@ -448,9 +453,9 @@ fun VideoScreen(
                         val visibleFolders = folders.filter { !it.isHidden }
                         if (visibleFolders.isEmpty()) {
                             EmptyMediaView(
-                                title = "No video folders found",
-                                subtitle = "Folders that hold videos show up here.",
-                                buttonText = "Scan again",
+                                title = tr(R.string.no_video_folders_found, "No video folders found"),
+                                subtitle = tr(R.string.folders_that_hold_videos_show_up, "Folders that hold videos show up here."),
+                                buttonText = tr(R.string.scan_again, "Scan again"),
                                 onButtonClick = onRescanClick,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -459,7 +464,7 @@ fun VideoScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .testTag("video_folders_list"),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 items(visibleFolders, key = { "vf_${it.id}" }) { folder ->
@@ -481,9 +486,9 @@ fun VideoScreen(
                 activeTab == 2 -> {
                     if (continueWatching.isEmpty()) {
                         EmptyMediaView(
-                            title = "No videos in progress",
-                            subtitle = "Stop a video part-way and it waits for you here.",
-                            buttonText = "Browse videos",
+                            title = tr(R.string.no_videos_in_progress, "No videos in progress"),
+                            subtitle = tr(R.string.stop_a_video_part_way_and, "Stop a video part-way and it waits for you here."),
+                            buttonText = tr(R.string.browse_videos, "Browse videos"),
                             onButtonClick = { onTabChange(0) },
                             modifier = Modifier.fillMaxSize()
                         )
@@ -502,9 +507,9 @@ fun VideoScreen(
                 activeTab == 3 -> {
                     if (recentlyWatched.isEmpty()) {
                         EmptyMediaView(
-                            title = "No watch history yet",
-                            subtitle = "Videos you play show up here, newest first.",
-                            buttonText = "Browse videos",
+                            title = tr(R.string.no_watch_history_yet, "No watch history yet"),
+                            subtitle = tr(R.string.videos_you_play_show_up_here, "Videos you play show up here, newest first."),
+                            buttonText = tr(R.string.browse_videos, "Browse videos"),
                             onButtonClick = { onTabChange(0) },
                             modifier = Modifier.fillMaxSize()
                         )
@@ -523,9 +528,9 @@ fun VideoScreen(
                 activeTab == 4 -> {
                     if (favorites.isEmpty()) {
                         EmptyMediaView(
-                            title = "No favorite videos yet",
-                            subtitle = "Tap the heart on any video to keep it here.",
-                            buttonText = "Browse videos",
+                            title = tr(R.string.no_favorite_videos_yet, "No favorite videos yet"),
+                            subtitle = tr(R.string.tap_the_heart_on_any_video, "Tap the heart on any video to keep it here."),
+                            buttonText = tr(R.string.browse_videos, "Browse videos"),
                             onButtonClick = { onTabChange(0) },
                             modifier = Modifier.fillMaxSize()
                         )
@@ -568,7 +573,7 @@ fun VideoListOrGrid(
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag("video_grid"),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -592,7 +597,7 @@ fun VideoListOrGrid(
             modifier = modifier
                 .fillMaxSize()
                 .testTag("video_list"),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (header != null) item(key = "header", contentType = "header") { header() }

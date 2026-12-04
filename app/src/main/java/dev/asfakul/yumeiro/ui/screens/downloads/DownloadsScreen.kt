@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.downloads
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.TsukiDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -95,8 +98,9 @@ import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
-enum class DownloadFilter(val label: String) { ALL("All"), OFFLINE("Offline"), PERMANENT("Permanent"), ACTIVE("In progress") }
+enum class DownloadFilter(val label: String) { ALL("All"), OFFLINE(tr(R.string.offline, "Offline")), PERMANENT(tr(R.string.permanent, "Permanent")), ACTIVE(tr(R.string.in_progress, "In progress")) }
 
 /**
  * Downloads page: in-progress queue, then Permanent and Offline copies grouped by series folder,
@@ -115,6 +119,7 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
     val showTips by DownloadSettings.showTips.collectAsState()
     val split = remember(all) { DownloadGroups.split(all) }
     var filter by rememberSaveable { mutableStateOf(DownloadFilter.ALL) }
+    var filterSheet by remember { mutableStateOf(false) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     val open = remember { mutableStateListOf<String>() }
     val used = remember(all) { all.filter { it.status == OnlineDownloads.Status.DONE }.sumOf { it.bytes } }
@@ -128,9 +133,19 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
     if (askVault) VaultUnlock(onDismiss = { askVault = false }, onOpen = { askVault = false; vaultOpen = true })
     if (vaultOpen) { PrivateVault(days, onBack = { vaultOpen = false }, onPlayVideo = onPlayVideo); return }
 
+    if (filterSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(
+        onDismiss = { filterSheet = false }, onReset = if (filter != DownloadFilter.ALL) ({ filter = DownloadFilter.ALL }) else null, resultCount = null, tag = "downloads_filter_sheet",
+    ) {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.show, "Show"), "downloads_filter_group") {
+            DownloadFilter.entries.forEach { f ->
+                val n = when (f) { DownloadFilter.ALL -> all.size; DownloadFilter.OFFLINE -> split.offlineCount; DownloadFilter.PERMANENT -> split.permanentCount; DownloadFilter.ACTIVE -> split.active.size }
+                dev.asfakul.yumeiro.ui.components.FilterPill("${f.label} $n", filter == f, { filter = f }, testTag = "downloads_filter_${f.name.lowercase()}")
+            }
+        }
+    }
     Column(Modifier.fillMaxSize().testTag("downloads_screen")) {
         SubPageHeader(
-            "Downloads", onBack,
+            tr(R.string.downloads, "Downloads"), onBack,
             subtitle = listOfNotNull(
                 "${split.permanentCount} permanent", "${split.offlineCount} offline",
                 if (split.active.isNotEmpty()) "${split.active.size} in progress" else null,
@@ -139,10 +154,12 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
             // DL-H: a lock in the header, not a row in the list, so the page looks the same for everyone
             // and nothing moves down (DownloadUiScreenshotTest, CI 44514234313). Hidden in stealth mode.
             if (vaultOn && !stealth) IconButton(onClick = { askVault = true }, modifier = Modifier.testTag("downloads_private")) {
-                Icon(Icons.Default.Lock, "Private (locked)", tint = TextPrimary)
+                Icon(Icons.Default.Lock, stringResource(R.string.private_locked), tint = TextPrimary)
             }
+            // GROUP C catch-all: the All/Offline/Permanent/Active chips moved behind a filter icon.
+            if (!split.isEmpty) dev.asfakul.yumeiro.ui.components.FilterIconButton(if (filter != DownloadFilter.ALL) 1 else 0, { filterSheet = true }, "downloads_filter", tr(R.string.filter_downloads, "Filter downloads"))
             IconButton(onClick = { settingsOpen = !settingsOpen }, modifier = Modifier.testTag("downloads_settings")) {
-                Icon(Icons.Default.Settings, "Offline settings", tint = if (settingsOpen) SpotifyGreen else TextPrimary)
+                Icon(Icons.Default.Settings, stringResource(R.string.offline_settings), tint = if (settingsOpen) SpotifyGreen else TextPrimary)
             }
         }
         LazyVerticalGrid(
@@ -155,20 +172,11 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
             }
             if (settingsOpen) item("settings") {
                 Column {
-                    Text("Offline settings", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp))
+                    Text(stringResource(R.string.offline_settings), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp))
                     DownloadSettingsCard()
                 }
             }
             if (showTips) item("tips") { TipsCard(onClose = { DownloadSettings.setShowTips(context, false) }) }
-            if (!split.isEmpty) item("filters") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(DownloadFilter.entries.size) { i ->
-                        val f = DownloadFilter.entries[i]
-                        val n = when (f) { DownloadFilter.ALL -> all.size; DownloadFilter.OFFLINE -> split.offlineCount; DownloadFilter.PERMANENT -> split.permanentCount; DownloadFilter.ACTIVE -> split.active.size }
-                        OnlineChip("${f.label} $n", filter == f, { filter = f }, Modifier.testTag("downloads_filter_${f.name.lowercase()}"))
-                    }
-                }
-            }
             if (split.isEmpty) item("empty") { EmptyDownloads(onBrowse) }
             downloadSections(split, filter, days, open, onPlayVideo)
         }
@@ -189,23 +197,23 @@ fun LazyGridScope.downloadSections(
             val context = LocalContext.current
             val failed = split.active.count { it.status == OnlineDownloads.Status.FAILED }
             val paused = split.active.count { it.status == OnlineDownloads.Status.PAUSED }
-            SectionHead(Icons.Default.Download, "In progress", "${split.active.size} · newest first",
+            SectionHead(Icons.Default.Download, tr(R.string.in_progress, "In progress"), "${split.active.size} · newest first",
                 action = when {
-                    failed + paused > 0 -> "Resume all" to { split.active.filter { !it.active }.forEach { OnlineDownloads.start(context, it.id) } }
-                    else -> "Pause all" to { split.active.forEach { OnlineDownloads.pause(context, it.id) } }
+                    failed + paused > 0 -> tr(R.string.resume_all, "Resume all") to { split.active.filter { !it.active }.forEach { OnlineDownloads.start(context, it.id) } }
+                    else -> tr(R.string.pause_all, "Pause all") to { split.active.forEach { OnlineDownloads.pause(context, it.id) } }
                 })
         }
         items(split.active.take(if (limitFolders == Int.MAX_VALUE) Int.MAX_VALUE else 4), key = { "dl_a_" + it.id }, span = { GridItemSpan(maxLineSpan) }) { d -> DownloadRow(d, days, onPlayVideo) }
     }
     if (split.permanent.isNotEmpty() && (filter == DownloadFilter.ALL || filter == DownloadFilter.PERMANENT)) {
         item("dl_sec_perm", span = { GridItemSpan(maxLineSpan) }) {
-            SectionHead(Icons.Default.PushPin, "Permanent", "${split.permanentCount} · kept forever, never auto-deleted")
+            SectionHead(Icons.Default.PushPin, tr(R.string.permanent, "Permanent"), "${split.permanentCount} · kept forever, never auto-deleted")
         }
         folderItems("p", split.permanent.take(limitFolders), days, open, onPlayVideo)
     }
     if (split.offline.isNotEmpty() && (filter == DownloadFilter.ALL || filter == DownloadFilter.OFFLINE)) {
         item("dl_sec_off", span = { GridItemSpan(maxLineSpan) }) {
-            SectionHead(Icons.Default.Schedule, "Offline", "${split.offlineCount} · " +
+            SectionHead(Icons.Default.Schedule, tr(R.string.offline, "Offline"), "${split.offlineCount} · " +
                 if (days > 0) "auto-deletes ${DownloadSettings.autoDeleteLabel(days)} after finishing" else "auto-delete is off (set a timer in settings)")
         }
         folderItems("o", split.offline.take(limitFolders), days, open, onPlayVideo)
@@ -240,19 +248,19 @@ private fun SectionHead(icon: ImageVector, title: String, subtitle: String, acti
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun StorageCard(used: Long, free: Long, days: Int, quality: Int, parallel: Int, onSettings: () -> Unit, onLongPress: (() -> Unit)? = null) {
-    Surface(shape = RoundedCornerShape(16.dp), color = DarkSurfaceContainer, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
-        .then(if (onLongPress != null) Modifier.clip(RoundedCornerShape(16.dp)).combinedClickable(onClickLabel = null, onLongClickLabel = null, onLongClick = onLongPress, onClick = {}) else Modifier)) {
+    Surface(shape = yuRound(16), color = DarkSurfaceContainer, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+        .then(if (onLongPress != null) Modifier.clip(yuRound(16)).combinedClickable(onClickLabel = null, onLongClickLabel = null, onLongClick = onLongPress, onClick = {}) else Modifier)) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.DownloadForOffline, null, tint = SpotifyGreen)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(listOfNotNull((DownloadPrompt.sizeText(used).takeIf { it.isNotBlank() && used > 0 }?.let { "$it used" } ?: "No space used yet"), if (free > 0) DownloadPrompt.sizeText(free) + " free" else null).joinToString(" · "),
+                    Text(listOfNotNull((DownloadPrompt.sizeText(used).takeIf { it.isNotBlank() && used > 0 }?.let { "$it used" } ?: tr(R.string.no_space_used_yet, "No space used yet")), if (free > 0) DownloadPrompt.sizeText(free) + " free" else null).joinToString(" · "),
                         color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                    Text("Auto-delete: ${DownloadSettings.autoDeleteLabel(days)} · Quality: ${DownloadSettings.qualityLabel(quality)} · $parallel at once",
+                    Text(stringResource(R.string.auto_delete_quality_at_once, DownloadSettings.autoDeleteLabel(days), DownloadSettings.qualityLabel(quality), parallel),
                         color = TextTertiary, fontSize = 12.sp)
                 }
-                TextButton(onClick = onSettings) { Text("Change") }
+                TextButton(onClick = onSettings) { Text(stringResource(R.string.change)) }
             }
             if (used > 0 && free > 0) {
                 Spacer(Modifier.height(8.dp))
@@ -264,21 +272,21 @@ private fun StorageCard(used: Long, free: Long, days: Int, quality: Int, paralle
 
 @Composable
 private fun TipsCard(onClose: () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = GlassFill, modifier = Modifier.fillMaxWidth().testTag("downloads_tips")) {
+    Surface(shape = yuRound(16), color = GlassFill, modifier = Modifier.fillMaxWidth().testTag("downloads_tips")) {
         Column(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Lightbulb, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("How downloads work", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Hide tips", tint = TextTertiary) }
+                Text(stringResource(R.string.how_downloads_work), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(R.string.hide_tips), tint = TextTertiary) }
             }
             listOf(
-                "Anime and movies: open a title and tap Download (this season, all, next 5), or the arrow next to one episode.",
-                "YouTube and YouTube Music: tap Download under the video, then pick a quality or Audio only.",
-                "Each series gets its own folder, like Solo Leveling-(HiAnime-(Sub)).",
-                "Permanent copies stay until you delete them. Offline copies are deleted by the auto-delete timer.",
-                "Tap the pin on a folder or episode to switch between Permanent and Offline.",
-                "Everything plays without internet from here or Library → Videos.",
+                tr(R.string.anime_and_movies_open_a_title, "Anime and movies: open a title and tap Download (this season, all, next 5), or the arrow next to one episode."),
+                tr(R.string.youtube_and_youtube_music_tap_download, "YouTube and YouTube Music: tap Download under the video, then pick a quality or Audio only."),
+                tr(R.string.each_series_gets_its_own_folder, "Each series gets its own folder, like Solo Leveling-(HiAnime-(Sub))."),
+                tr(R.string.permanent_copies_stay_until_you_delete, "Permanent copies stay until you delete them. Offline copies are deleted by the auto-delete timer."),
+                tr(R.string.tap_the_pin_on_a_folder, "Tap the pin on a folder or episode to switch between Permanent and Offline."),
+                tr(R.string.everything_plays_without_internet_from_here, "Everything plays without internet from here or Library → Videos."),
             ).forEach { Text("• $it", color = TextSecondary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp, end = 10.dp)) }
         }
     }
@@ -286,15 +294,15 @@ private fun TipsCard(onClose: () -> Unit) {
 
 @Composable
 private fun EmptyDownloads(onBrowse: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DarkSurfaceContainer).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().clip(yuRound(16)).background(DarkSurfaceContainer).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(Icons.Default.DownloadForOffline, null, tint = SpotifyGreen, modifier = Modifier.size(36.dp))
         Spacer(Modifier.height(8.dp))
-        Text("No downloads yet", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Text(stringResource(R.string.no_downloads_yet), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Spacer(Modifier.height(4.dp))
-        Text("Save episodes, movies, YouTube videos and music to watch or listen without internet.", color = TextSecondary, fontSize = 12.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.save_episodes_movies_youtube_videos_and), color = TextSecondary, fontSize = 12.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
-        Text("Find something to save", color = dev.asfakul.yumeiro.ui.theme.OnAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-            modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(SpotifyGreen).clickable(onClick = onBrowse).padding(horizontal = 18.dp, vertical = 8.dp))
+        Text(stringResource(R.string.find_something_to_save), color = dev.asfakul.yumeiro.ui.theme.OnAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            modifier = Modifier.clip(yuRound(20)).background(SpotifyGreen).clickable(onClick = onBrowse).padding(horizontal = 18.dp, vertical = 8.dp))
     }
 }
 
@@ -306,14 +314,14 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
     val hideOn = remember { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PRIVATE_DOWNLOADS) }
     val canHide = done && hideOn
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DarkSurfaceContainer)
+        Modifier.fillMaxWidth().clip(yuRound(14)).background(DarkSurfaceContainer)
             .clickable(enabled = done) { scope.launch { play(context, d, onPlayVideo) } }.padding(10.dp).testTag("library_download"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(54.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp))) {
+        Box(Modifier.width(54.dp).aspectRatio(2f / 3f).clip(yuRound(8))) {
             PosterImage(d.posterUrl, d.posterHeaders, Modifier.fillMaxSize())
             // DL-H: the play mark sits on the poster, so a finished row has room for Hide.
-            if (done) Icon(Icons.Default.PlayArrow, "Play", tint = Color.White, modifier = Modifier.align(Alignment.Center).size(26.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0x66000000)).padding(3.dp))
+            if (done) Icon(Icons.Default.PlayArrow, stringResource(R.string.play), tint = Color.White, modifier = Modifier.align(Alignment.Center).size(26.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0x66000000)).padding(3.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -321,13 +329,13 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
             Text(if (d.kind == OnlineDownloads.Kind.EPISODE) d.title else d.episodeLabel ?: d.api, color = TextSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val line = when (d.status) {
                 OnlineDownloads.Status.DONE -> listOfNotNull(
-                    if (d.keep) "Permanent" else "Offline", d.quality, DownloadPrompt.sizeText(d.bytes).ifBlank { null },
-                    if (d.publicUri != null) "on phone" else null, if (d.fileName.endsWith(".ts", true)) "TS file" else null, deleteLine(d, days),
+                    if (d.keep) tr(R.string.permanent, "Permanent") else tr(R.string.offline, "Offline"), d.quality, DownloadPrompt.sizeText(d.bytes).ifBlank { null },
+                    if (d.publicUri != null) "on phone" else null, if (d.fileName.endsWith(".ts", true)) tr(R.string.ts_file, "TS file") else null, deleteLine(d, days),
                 ).joinToString(" · ")
-                OnlineDownloads.Status.RUNNING -> if (d.stage == "convert") "Converting to MP4…" else if (d.total > 0) "${(d.fraction * 100).toInt()}% · ${DownloadPrompt.sizeText(d.bytes)} of ~${DownloadPrompt.sizeText(d.total)}" else "Downloading · ${DownloadPrompt.sizeText(d.bytes).ifBlank { "starting" }}"
-                OnlineDownloads.Status.QUEUED -> "Waiting for a free slot…"
-                OnlineDownloads.Status.PAUSED -> "Paused · ${DownloadPrompt.sizeText(d.bytes).ifBlank { "0 MB" }} · tap ↓ to resume"
-                OnlineDownloads.Status.FAILED -> d.error ?: "Failed"
+                OnlineDownloads.Status.RUNNING -> if (d.stage == "convert") tr(R.string.converting_to_mp4, "Converting to MP4…") else if (d.total > 0) "${(d.fraction * 100).toInt()}% · ${DownloadPrompt.sizeText(d.bytes)} of ~${DownloadPrompt.sizeText(d.total)}" else "Downloading · ${DownloadPrompt.sizeText(d.bytes).ifBlank { "starting" }}"
+                OnlineDownloads.Status.QUEUED -> tr(R.string.waiting_for_a_free_slot, "Waiting for a free slot…")
+                OnlineDownloads.Status.PAUSED -> tr(R.string.paused_tap_to_resume, "Paused · %1\$s · tap ↓ to resume", DownloadPrompt.sizeText(d.bytes).ifBlank { "0 MB" })
+                OnlineDownloads.Status.FAILED -> d.error ?: tr(R.string.failed_2, "Failed")
             }
             Text(line, color = if (d.status == OnlineDownloads.Status.FAILED) dev.asfakul.yumeiro.ui.theme.DangerTone else TextTertiary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (d.status == OnlineDownloads.Status.RUNNING) {
@@ -344,22 +352,22 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
                         else dev.asfakul.yumeiro.online.download.PrivateDownloads.hide(context, d.id)
                     }
                     if (!ok) AppMessages.error(context, if (d.hidden) "Couldn't move it back (not enough space?)" else "Couldn't hide it (not enough space?)")
-                    else AppMessages.success(context, if (d.hidden) "Back in Downloads" else "Moved to Private")
+                    else AppMessages.success(context, if (d.hidden) tr(R.string.back_in_downloads, "Back in Downloads") else tr(R.string.moved_to_private, "Moved to Private"))
                 }
             }, modifier = Modifier.testTag(if (d.hidden) "download_unhide" else "download_hide")) {
-                Icon(if (d.hidden) Icons.Default.Visibility else Icons.Default.VisibilityOff, if (d.hidden) "Unhide (back to Downloads)" else "Hide in Private", tint = TextTertiary)
+                Icon(if (d.hidden) Icons.Default.Visibility else Icons.Default.VisibilityOff, if (d.hidden) tr(R.string.unhide_back_to_downloads, "Unhide (back to Downloads)") else tr(R.string.hide_in_private, "Hide in Private"), tint = TextTertiary)
             }
-            OnlineDownloads.Status.RUNNING, OnlineDownloads.Status.QUEUED -> IconButton(onClick = { OnlineDownloads.pause(context, d.id) }) { Icon(Icons.Default.Pause, "Pause", tint = TextPrimary) }
-            OnlineDownloads.Status.PAUSED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Download, "Resume", tint = TextPrimary) }
-            OnlineDownloads.Status.FAILED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Refresh, "Retry", tint = TextPrimary) }
+            OnlineDownloads.Status.RUNNING, OnlineDownloads.Status.QUEUED -> IconButton(onClick = { OnlineDownloads.pause(context, d.id) }) { Icon(Icons.Default.Pause, stringResource(R.string.pause), tint = TextPrimary) }
+            OnlineDownloads.Status.PAUSED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Download, stringResource(R.string.widget_resume), tint = TextPrimary) }
+            OnlineDownloads.Status.FAILED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Refresh, stringResource(R.string.retry), tint = TextPrimary) }
         }
         IconButton(onClick = {
             OnlineDownloads.setKeep(context, d.id, !d.keep)
-            AppMessages.success(context, if (!d.keep) "Permanent: kept forever" else "Offline: the auto-delete timer applies")
+            AppMessages.success(context, if (!d.keep) tr(R.string.permanent_kept_forever, "Permanent: kept forever") else tr(R.string.offline_the_auto_delete_timer_applies, "Offline: the auto-delete timer applies"))
         }, modifier = Modifier.testTag("library_download_keep")) {
-            Icon(if (d.keep) Icons.Default.PushPin else Icons.Outlined.PushPin, if (d.keep) "Permanent (tap to make offline)" else "Offline (tap to keep forever)", tint = if (d.keep) SpotifyGreen else TextTertiary)
+            Icon(if (d.keep) Icons.Default.PushPin else Icons.Outlined.PushPin, if (d.keep) tr(R.string.permanent_tap_to_make_offline, "Permanent (tap to make offline)") else tr(R.string.offline_tap_to_keep_forever, "Offline (tap to keep forever)"), tint = if (d.keep) SpotifyGreen else TextTertiary)
         }
-        IconButton(onClick = { OnlineDownloads.delete(context, d.id) }) { Icon(Icons.Default.Delete, "Delete", tint = TextTertiary) }
+        IconButton(onClick = { OnlineDownloads.delete(context, d.id) }) { Icon(Icons.Default.Delete, stringResource(R.string.delete), tint = TextTertiary) }
     }
 }
 
@@ -379,7 +387,7 @@ private suspend fun play(context: android.content.Context, d: OnlineDownloads.It
     }
     if (uri != null && sidecars.isNotEmpty()) dev.asfakul.yumeiro.stream.StreamRepository.register(
         dev.asfakul.yumeiro.stream.StreamRequest(url = uri, title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), subtitles = sidecars))
-    if (uri != null) onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { "Downloads" }, sizeBytes = d.bytes))
+    if (uri != null) onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
     else AppMessages.error(context, "The file was removed")
 }
 
@@ -407,10 +415,10 @@ internal fun DownloadFolderRow(f: DownloadGroups.Folder, days: Int, expanded: Bo
     var confirm by remember { mutableStateOf(false) }
     val realFolder = list.firstOrNull()?.folder.orEmpty()
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DarkSurfaceContainer).clickable(onClick = onToggle).padding(10.dp).testTag("library_download_folder"),
+        Modifier.fillMaxWidth().clip(yuRound(14)).background(DarkSurfaceContainer).clickable(onClick = onToggle).padding(10.dp).testTag("library_download_folder"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(54.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp))) {
+        Box(Modifier.width(54.dp).aspectRatio(2f / 3f).clip(yuRound(8))) {
             PosterImage(list.firstOrNull { it.posterUrl != null }?.posterUrl, list.firstOrNull()?.posterHeaders.orEmpty(), Modifier.fillMaxSize())
             Icon(Icons.Default.Folder, null, tint = Color.White, modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp).size(16.dp))
         }
@@ -427,17 +435,17 @@ internal fun DownloadFolderRow(f: DownloadGroups.Folder, days: Int, expanded: Bo
             OnlineDownloads.setKeepFolder(context, realFolder, !allKept)
             AppMessages.success(context, if (!allKept) "${f.name}: moved to Permanent" else "${f.name}: moved to Offline")
         }, modifier = Modifier.testTag("library_folder_keep")) {
-            Icon(if (allKept) Icons.Default.PushPin else Icons.Outlined.PushPin, if (allKept) "Permanent (tap to make offline)" else "Keep whole folder forever", tint = if (allKept) SpotifyGreen else TextTertiary)
+            Icon(if (allKept) Icons.Default.PushPin else Icons.Outlined.PushPin, if (allKept) tr(R.string.permanent_tap_to_make_offline, "Permanent (tap to make offline)") else tr(R.string.keep_whole_folder_forever, "Keep whole folder forever"), tint = if (allKept) SpotifyGreen else TextTertiary)
         }
-        IconButton(onClick = { confirm = true }) { Icon(Icons.Default.Delete, "Delete folder", tint = TextTertiary) }
-        Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (expanded) "Collapse" else "Expand", tint = TextSecondary)
+        IconButton(onClick = { confirm = true }) { Icon(Icons.Default.Delete, stringResource(R.string.delete_folder), tint = TextTertiary) }
+        Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (expanded) tr(R.string.collapse, "Collapse") else tr(R.string.expand, "Expand"), tint = TextSecondary)
     }
     if (confirm) TsukiDialog(
         tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
         onDismissRequest = { confirm = false },
-        title = { Text("Delete ${list.size} download${if (list.size == 1) "" else "s"}?") },
-        text = { Text("${f.name}: these files will be removed from this phone. Other copies of the series stay.") },
-        confirmButton = { TextButton(onClick = { confirm = false; list.forEach { OnlineDownloads.delete(context, it.id) } }) { Text("Delete") } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
+        title = { Text(if (list.size == 1) tr(R.string.l_delete_one_download, "Delete 1 download?") else tr(R.string.l_delete_downloads, "Delete %1\$d downloads?", list.size)) },
+        text = { Text(stringResource(R.string.these_files_will_be_removed_from, f.name)) },
+        confirmButton = { TextButton(onClick = { confirm = false; list.forEach { OnlineDownloads.delete(context, it.id) } }) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }

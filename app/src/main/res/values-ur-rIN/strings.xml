@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Urdu as used in India (ur-IN). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <string name="of">%2$s میں سے %1$s</string>
+    <string name="reset_to_flat">فلیٹ پر ری سیٹ کریں</string>
+    <string name="done">ہو گیا</string>
+    <string name="the_page_stopped_responding_close_this">صفحے نے کام کرنا بند کر دیا۔ اسے بند کر کے دوبارہ کوشش کریں۔</string>
+    <string name="ads_and_pop_ups_are_blocked">آپ کے لیے اشتہارات اور پاپ اپس بلاک ہیں۔</string>
+    <string name="cancel">منسوخ</string>
+    <string name="default_extensions">ڈیفالٹ ایکسٹینشنز</string>
+    <string name="back">واپس</string>
+    <string name="security_checks">سیکیورٹی چیکس</string>
+    <string name="forget">بھلا دیں</string>
+    <string name="official_built_in">آفیشل · اِن بلٹ</string>
+    <string name="lp_search">زبانیں یا ممالک تلاش کریں</string>
+    <string name="lp_languages">زبانیں</string>
+    <string name="lp_by_country">ملک کے لحاظ سے</string>
+    <string name="lp_no_match">“%1$s” سے کوئی زبان نہیں ملتی</string>
+    <string name="lp_search_country">ممالک تلاش کریں</string>
+    <string name="lp_all_languages">تمام زبانیں</string>
+    <string name="lp_more_languages">مزید زبانیں…</string>
+    <string name="st_translate_into">اس میں ترجمہ کریں</string>
+    <string name="st_needs_ai">آلے کے مترجم میں %1$s نہیں ہے۔ اس زبان میں ترجمہ کے لیے ترتیبات میں مفت Yumeiro AI کلید شامل کریں</string>
+    <string name="sf_language">سب ٹائٹل کی زبان</string>
+    <string name="sf_language_short">زبان</string>
+    <string name="sf_country">ملک</string>
+    <string name="sf_country_languages">%1$s کی زبانیں</string>
+    <string name="sf_any_country">کوئی بھی ملک</string>
+    <string name="sf_site">سائٹ</string>
+    <string name="sf_all_sites">تمام سائٹس</string>
+    <string name="sf_hide_hi">سماعت سے محروم افراد والے چھپائیں</string>
+    <string name="sf_hide_machine">مشینی ترجمہ چھپائیں</string>
+    <string name="sf_shown">%2$d میں سے %1$d سب ٹائٹلز</string>
+    <string name="sf_machine">مشینی ترجمہ</string>
+</resources>

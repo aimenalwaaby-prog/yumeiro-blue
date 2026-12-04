@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -28,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.NetworkCell
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
@@ -53,19 +57,19 @@ import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.player.AudioQuality
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import dev.asfakul.yumeiro.ui.navigation.NavPrefs
-import dev.asfakul.yumeiro.ui.navigation.bottomNavItems
-import dev.asfakul.yumeiro.ui.navigation.Screen
 import dev.asfakul.yumeiro.ui.theme.BrandGold
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 // region Navigation bar
 
 /**
- * Settings → Navigation bar. A live preview of the bar on top, the main tabs as switches, and up to
- * two shortcuts as chips. The 3–6 item rule is enforced by [NavPrefs]; a refused change explains why.
+ * Settings → Navigation bar. A live preview of the bar on top, then B14's reorderable list
+ * ([NavBarEditor]): what is on the bar, in order, and what can be added. The 3–7 item rule is
+ * enforced by [NavPrefs]; a refused change explains why. Reset asks first.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -78,61 +82,23 @@ fun NavigationBarSettingsCard() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Preview
         SettingsCard {
-            Text("Preview", color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.preview), color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(10.dp))
             NavPreview(items.map { it.label to it.selectedIcon })
             Spacer(Modifier.height(8.dp))
-            Text("${items.size} of ${NavPrefs.MAX_ITEMS} · each with a short label; up to seven fit a thumb",
+            Text(stringResource(R.string.nav_edit_count, items.size, NavPrefs.MAX_ITEMS, cfg.shortcuts.size, NavPrefs.MAX_SHORTCUTS),
                 color = TextTertiary, fontSize = 12.sp, modifier = Modifier.testTag("nav_settings_count"))
         }
 
-        GroupLabel("Tabs")
-        SettingsCard {
-            bottomNavItems.forEachIndexed { i, item ->
-                if (i > 0) SettingsDivider()
-                val home = item.route == Screen.Home.route
-                SettingsToggleRow(
-                    title = item.label,
-                    subtitle = when {
-                        home -> "Always shown: everything else is reachable from Home"
-                        else -> "Hidden tabs stay one tap away on Home"
-                    },
-                    checked = item.route in cfg.tabs,
-                    onCheckedChange = { on ->
-                        if (home) return@SettingsToggleRow
-                        if (!NavPrefs.setTab(context, item.route, on)) AppMessages.info(context, ruleMessage(cfg.size, on))
-                    },
-                    testTag = "nav_settings_tab_${item.label.lowercase()}",
-                    enabled = !home,
-                )
-            }
-        }
-
-        GroupLabel("Shortcuts")
-        SettingsCard {
-            Text("Pin up to ${NavPrefs.MAX_SHORTCUTS} pages you open every day.", color = TextSecondary, fontSize = 13.sp)
-            Spacer(Modifier.height(12.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                NavPrefs.Shortcut.offered().forEach { s ->
-                    val on = s in cfg.shortcuts
-                    SelectChip(
-                        label = s.label, selected = on, tag = "nav_settings_shortcut_${s.id}",
-                        leading = { Icon(s.item.selectedIcon, null, modifier = Modifier.size(16.dp), tint = if (on) LocalMtPalette.current.onAccent else TextSecondary) },
-                    ) {
-                        if (!NavPrefs.setShortcut(context, s, !on)) {
-                            AppMessages.info(context, if (cfg.shortcuts.size >= NavPrefs.MAX_SHORTCUTS && !on) "Up to ${NavPrefs.MAX_SHORTCUTS} shortcuts. Remove one first." else ruleMessage(cfg.size, !on))
-                        }
-                    }
-                }
-            }
-        }
-        if (!dev.asfakul.yumeiro.Edition.isTv) GroupLabel("Layout")
+        NavBarEditor(cfg)
+        TopNavSettingsSection()
+        if (!dev.asfakul.yumeiro.Edition.isTv) GroupLabel(tr(R.string.layout, "Layout"))
         if (!dev.asfakul.yumeiro.Edition.isTv) SettingsCard {
             remember(context) { dev.asfakul.yumeiro.ui.tv.TvMode.init(context); 0 }
             val layoutPref by dev.asfakul.yumeiro.ui.tv.TvMode.pref.collectAsState()
             val detectedTv = remember(context) { dev.asfakul.yumeiro.ui.tv.TvMode.detect(context) }
             Text(
-                "TV layout puts a rail on the left and is made for a remote. Automatic picks it on TVs" +
+                tr(R.string.tv_layout_puts_a_rail_on, "TV layout puts a rail on the left and is made for a remote. Automatic picks it on TVs") +
                     (if (detectedTv) " (this device is one)." else "; this device looks like a phone or tablet."),
                 color = TextSecondary, fontSize = 13.sp,
             )
@@ -145,24 +111,71 @@ fun NavigationBarSettingsCard() {
                 }
             }
         }
+        var confirmReset by rememberSaveable { mutableStateOf(false) }
         SettingsCard {
-            SettingsActionRow("Reset to default", "Home, Music, Videos and Library", "nav_settings_reset") {
-                NavPrefs.reset(context); AppMessages.success(context, "Navigation bar reset")
-            }
+            SettingsActionRow(tr(R.string.reset_to_default, "Reset to default"), tr(R.string.home_music_videos_and_library, "Home, Music, Videos and Library"), "nav_settings_reset") { confirmReset = true }
+        }
+        if (confirmReset) {
+            val done = stringResource(R.string.nav_edit_reset_done)
+            dev.asfakul.yumeiro.ui.components.TsukiDialog(
+                onDismissRequest = { confirmReset = false },
+                title = { Text(stringResource(R.string.nav_edit_reset_title)) },
+                text = { Text(stringResource(R.string.nav_edit_reset_text2)) },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(
+                        onClick = { confirmReset = false; NavPrefs.reset(context); AppMessages.success(context, done) },
+                        modifier = Modifier.testTag("nav_settings_reset_confirm"),
+                    ) { Text(stringResource(R.string.nav_edit_reset)) }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.nav_edit_cancel)) }
+                },
+            )
         }
     }
 }
 
-private fun ruleMessage(size: Int, adding: Boolean) =
-    if (adding && size >= NavPrefs.MAX_ITEMS) "The bar holds up to ${NavPrefs.MAX_ITEMS} items. Remove one first."
-    else "Keep at least ${NavPrefs.MIN_ITEMS} items on the bar."
+/**
+ * r31 corrections item 1: "Top navigation". Which icons sit on the right of the top bar, at most
+ * [TopNavPrefs.MAX] at a time. Show videos appears by itself where it applies and can be hidden here.
+ */
+@Composable
+internal fun TopNavSettingsSection() {
+    val context = LocalContext.current
+    remember(context) { dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.init(context); 0 }
+    val on by dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.on.collectAsState()
+    val max = dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.MAX
+    GroupLabel(tr(R.string.top_nav_customization, "Top navigation"), Modifier.testTag("top_nav_settings"))
+    SettingsCard {
+        Text(
+            tr(R.string.top_nav_pick_up_to, "Pick up to %1\$d icons for the right side of the top bar (%2\$d on).", max, on.size),
+            color = TextSecondary, fontSize = 13.sp, modifier = Modifier.testTag("top_nav_count"),
+        )
+        Spacer(Modifier.height(6.dp))
+        val full = tr(R.string.top_nav_full, "The top bar holds %1\$d icons. Turn one off first.", max)
+        dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.entries.forEach { a ->
+            val (title, sub) = when (a) {
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.SEARCH -> tr(R.string.search, "Search") to tr(R.string.top_nav_search_detail, "Search the page you are on")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.INBOX -> tr(R.string.inbox, "Inbox") to tr(R.string.news_and_messages_from_yumeiro, "News and messages from Yumeiro")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.ASSISTANT -> tr(R.string.yumeiro_ai, "Yumeiro AI") to tr(R.string.ask_for_what_to_watch_or, "Ask for what to watch or read next")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.EXTENSIONS -> tr(R.string.extensions, "Extensions") to tr(R.string.install_and_manage_extensions, "Install and manage extensions")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.SHOW_VIDEOS -> tr(R.string.show_videos_from, "Show videos from") to tr(R.string.top_nav_show_videos_detail, "Shown by itself on Yumix when you have extensions to pick from")
+            }
+            SettingsToggleRow(
+                title = title, subtitle = sub, checked = a in on,
+                onCheckedChange = { if (!dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.toggle(context, a)) AppMessages.show(context, full) },
+                testTag = "top_nav_switch_${a.id}",
+            )
+        }
+    }
+}
 
 @Composable
 private fun NavPreview(items: List<Pair<String, androidx.compose.ui.graphics.vector.ImageVector>>) {
     val p = LocalMtPalette.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(p.navBar)
-            .border(1.dp, dev.asfakul.yumeiro.ui.components.rememberMoonHairline(), RoundedCornerShape(22.dp))
+        Modifier.fillMaxWidth().clip(yuRound(22)).background(p.navBar)
+            .border(1.dp, dev.asfakul.yumeiro.ui.components.rememberMoonHairline(), yuRound(22))
             .padding(horizontal = 6.dp, vertical = 8.dp).testTag("nav_settings_preview"),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
@@ -217,7 +230,7 @@ fun AudioQualityCard() {
     SettingsCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NetTab("Wi-Fi", wifi.label, Icons.Default.Wifi, !onMobile, "audio_quality_tab_wifi", Modifier.weight(1f)) { onMobile = false }
-            NetTab("Mobile data", mobile.label, Icons.Default.NetworkCell, onMobile, "audio_quality_tab_mobile", Modifier.weight(1f)) { onMobile = true }
+            NetTab(tr(R.string.mobile_data, "Mobile data"), mobile.label, Icons.Default.NetworkCell, onMobile, "audio_quality_tab_mobile", Modifier.weight(1f)) { onMobile = true }
         }
         Spacer(Modifier.height(12.dp))
         Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -229,8 +242,8 @@ fun AudioQualityCard() {
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            "Your own files and home servers play exactly as stored: lossless stays lossless and Atmos goes to the phone's decoder when it supports it. " +
-                "YouTube Music streams reach about 256 kbps AAC or 160 kbps Opus, so higher tiers there mean the best it offers.",
+            tr(R.string.your_own_files_and_home_servers, "Your own files and home servers play exactly as stored: lossless stays lossless and Atmos goes to the phone's decoder when it supports it. ") +
+                tr(R.string.youtube_music_streams_reach_about_256, "YouTube Music streams reach about 256 kbps AAC or 160 kbps Opus, so higher tiers there mean the best it offers."),
             color = TextTertiary, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.testTag("audio_quality_note"),
         )
     }
@@ -241,8 +254,8 @@ private fun NetTab(title: String, value: String, icon: androidx.compose.ui.graph
     val p = LocalMtPalette.current
     val bg by animateColorAsState(if (selected) p.accent.copy(alpha = if (p.isDark) 0.18f else 0.14f) else p.surfaceContainerHigh.copy(alpha = 0.45f), label = "net_tab")
     Row(
-        modifier.clip(RoundedCornerShape(16.dp)).background(bg)
-            .border(1.dp, if (selected) p.accent.copy(alpha = 0.55f) else Color.Transparent, RoundedCornerShape(16.dp))
+        modifier.clip(yuRound(16)).background(bg)
+            .border(1.dp, if (selected) p.accent.copy(alpha = 0.55f) else Color.Transparent, yuRound(16))
             .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -260,21 +273,21 @@ private fun TierRow(t: AudioQuality.Tier, selected: Boolean, onClick: () -> Unit
     val p = LocalMtPalette.current
     val bg by animateColorAsState(if (selected) p.accent.copy(alpha = if (p.isDark) 0.12f else 0.10f) else Color.Transparent, label = "tier_bg")
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(14.dp)).background(bg)
+        Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(yuRound(14)).background(bg)
             .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp).testTag("audio_quality_${t.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Kanji seal for the tier (極 · 高 · 盤 ...) — the Japanese voice of the app, not decoration.
+        // r33 item 36: an icon chip for the tier (no kanji label).
         Box(
-            Modifier.size(36.dp).clip(RoundedCornerShape(11.dp))
+            Modifier.size(36.dp).clip(yuRound(11))
                 .background(if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold.copy(alpha = 0.16f) else p.surfaceContainerHigh.copy(alpha = 0.6f)),
             contentAlignment = Alignment.Center,
-        ) { Text(t.kana, color = if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold else TextSecondary, fontSize = if (t.kana.length > 1) 13.sp else 16.sp, fontWeight = FontWeight.Bold) }
+        ) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.GraphicEq, null, tint = if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold else TextSecondary, modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(t.label, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                if (t.lossless) { Spacer(Modifier.width(6.dp)); StatusChip("Lossless", true) }
+                if (t.lossless) { Spacer(Modifier.width(6.dp)); StatusChip(tr(R.string.lossless, "Lossless"), true) }
             }
             Text(t.spec, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(t.detail, color = TextTertiary, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -285,7 +298,7 @@ private fun TierRow(t: AudioQuality.Tier, selected: Boolean, onClick: () -> Unit
                 .background(if (selected) p.accent else Color.Transparent)
                 .border(1.5.dp, if (selected) p.accent else TextTertiary.copy(alpha = 0.6f), CircleShape),
             contentAlignment = Alignment.Center,
-        ) { if (selected) Icon(Icons.Default.Check, "Selected", tint = p.onAccent, modifier = Modifier.size(14.dp)) }
+        ) { if (selected) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = p.onAccent, modifier = Modifier.size(14.dp)) }
     }
 }
 
@@ -318,10 +331,10 @@ internal fun TorrServerCard() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Built-in torrent engine", color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text(stringResource(R.string.built_in_torrent_engine), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                     Text(
-                        if (accepted) "Magnet and .torrent links play in Yumeiro. TorrServer below is only a fallback."
-                        else "Play magnet and .torrent links in Yumeiro, no TorrServer needed.",
+                        if (accepted) tr(R.string.magnet_and_torrent_links_play_in, "Magnet and .torrent links play in Yumeiro. TorrServer below is only a fallback.")
+                        else tr(R.string.play_magnet_and_torrent_links_in, "Play magnet and .torrent links in Yumeiro, no TorrServer needed."),
                         color = TextSecondary, fontSize = 12.sp, lineHeight = 16.sp,
                     )
                 }
@@ -333,46 +346,46 @@ internal fun TorrServerCard() {
                 )
             }
         }
-        if (asking) androidx.compose.material3.AlertDialog(
+        if (asking) dev.asfakul.yumeiro.ui.components.TsukiDialog(
             onDismissRequest = { asking = false },
-            title = { Text("Before you turn it on") },
+            title = { Text(stringResource(R.string.before_you_turn_it_on)) },
             text = { Text(dev.asfakul.yumeiro.stream.torrent.TorrentStreams.PRIVACY_NOTICE, modifier = Modifier.testTag("torrent_engine_notice")) },
             confirmButton = {
                 androidx.compose.material3.TextButton(
                     onClick = { dev.asfakul.yumeiro.stream.TorrentSettings.setEngineAccepted(context, true); asking = false },
                     modifier = Modifier.testTag("torrent_engine_accept"),
-                ) { Text("I understand, turn on", fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(R.string.i_understand_turn_on), fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { asking = false }) { Text("Not now") } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { asking = false }) { Text(stringResource(R.string.not_now)) } },
         )
         Spacer(Modifier.height(10.dp))
     }
     SettingsCard {
-        Text("TorrServer address", color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+        Text(stringResource(R.string.torrserver_address), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         Text(
-            "Magnet and .torrent links stream through a TorrServer you run on this phone or your network (default port 8090). " +
-                "Leave empty to open torrent links in another app.",
+            tr(R.string.magnet_and_torrent_links_stream_through, "Magnet and .torrent links stream through a TorrServer you run on this phone or your network (default port 8090). ") +
+                tr(R.string.leave_empty_to_open_torrent_links, "Leave empty to open torrent links in another app."),
             color = TextSecondary, fontSize = 12.sp, lineHeight = 16.sp,
         )
         Spacer(Modifier.height(10.dp))
         androidx.compose.material3.OutlinedTextField(
             value = text, onValueChange = { text = it; error = null }, singleLine = true,
-            placeholder = { Text("http://127.0.0.1:8090") }, isError = error != null,
+            placeholder = { Text(stringResource(R.string.http_127_0_0_1_8090)) }, isError = error != null,
             supportingText = error?.let { e -> { Text(e) } },
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri),
             modifier = Modifier.fillMaxWidth().testTag("torrserver_field"),
         )
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-            if (saved.isNotEmpty()) androidx.compose.material3.TextButton(onClick = { dev.asfakul.yumeiro.stream.TorrentSettings.setServer(context, ""); text = "" }) { Text("Clear") }
+            if (saved.isNotEmpty()) androidx.compose.material3.TextButton(onClick = { dev.asfakul.yumeiro.stream.TorrentSettings.setServer(context, ""); text = "" }) { Text(stringResource(R.string.clear)) }
             androidx.compose.material3.TextButton(
                 onClick = {
                     if (dev.asfakul.yumeiro.stream.TorrentSettings.setServer(context, text)) {
                         text = dev.asfakul.yumeiro.stream.TorrentSettings.server.value
-                        dev.asfakul.yumeiro.ui.components.AppMessages.info(context, if (text.isEmpty()) "Torrent links open in another app" else "TorrServer saved")
-                    } else error = "Enter an address like 192.168.1.5:8090"
+                        dev.asfakul.yumeiro.ui.components.AppMessages.info(context, if (text.isEmpty()) tr(R.string.torrent_links_open_in_another_app, "Torrent links open in another app") else tr(R.string.torrserver_saved, "TorrServer saved"))
+                    } else error = tr(R.string.enter_an_address_like_192_168, "Enter an address like 192.168.1.5:8090")
                 },
                 modifier = Modifier.testTag("torrserver_save"),
-            ) { Text("Save", fontWeight = FontWeight.Bold) }
+            ) { Text(stringResource(R.string.save), fontWeight = FontWeight.Bold) }
         }
     }
 }

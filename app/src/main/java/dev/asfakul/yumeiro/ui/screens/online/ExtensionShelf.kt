@@ -1,0 +1,177 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro.ui.screens.online
+
+import android.content.Context
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.online.ExtensionManager
+import dev.asfakul.yumeiro.sources.SourceHub
+import dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry
+import dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter
+import dev.asfakul.yumeiro.sources.js.JsSources
+import dev.asfakul.yumeiro.sources.novel.NovelBackends
+import dev.asfakul.yumeiro.sources.novel.NovelSources
+import dev.asfakul.yumeiro.sources.stremio.StremioAddons
+import dev.asfakul.yumeiro.sources.tachiyomi.TachiyomiExtensions
+
+/**
+ * R31 §7 (group E2): the Extensions page as three shelves (Anime, Manga, Novel). Every installed extension of every
+ * provider becomes one [Row] with its provider tag; [page] picks a shelf, applies the provider filter and search.
+ * CloudStream rows keep their full card on the page; the others open their provider's own page.
+ */
+object ExtensionShelf {
+    enum class Media(val tag: String) { ANIME("anime"), MANGA("manga"), NOVEL("novel") }
+
+    /** Where a provider's own page lives: a Sources hub tab, the Novel sources page, or this page (CloudStream). */
+    sealed interface Opens {
+        data object Here : Opens
+        data class HubTab(val tab: Int) : Opens
+        data object Novels : Opens
+    }
+
+    /** [mono] is the badge shown when an extension has no icon of its own (no third-party logos are bundled). */
+    enum class Provider(val label: String, val mono: String, val tint: Long, val opens: Opens) {
+        CLOUDSTREAM("CloudStream", "CS", 0xFF4F8CFF, Opens.Here),
+        ANIYOMI("Aniyomi", "AY", 0xFF2DB3A0, Opens.HubTab(0)),
+        MIHON("Mihon", "MH", 0xFF5C6BC0, Opens.HubTab(1)),
+        STREMIO("Stremio", "ST", 0xFF7B5BD6, Opens.HubTab(2)),
+        MANGAYOMI("Mangayomi", "MY", 0xFFE0794A, Opens.HubTab(3)),
+        SORA("Sora", "SO", 0xFF3FA7D6, Opens.HubTab(5)),
+        VEGA("Vega", "VG", 0xFFD65B7B, Opens.HubTab(5)),
+        NUVIO("Nuvio", "NV", 0xFF4CAF7A, Opens.HubTab(5)),
+        SKYSTREAM("SkyStream", "SK", 0xFF5AA0E6, Opens.HubTab(5)),
+        ZANGETSU("Zangetsu", "ZG", 0xFF9A7BD0, Opens.HubTab(5)),
+        HIKARI("Hikari", "HK", 0xFFE6B54A, Opens.HubTab(5)),
+        LNREADER("LNReader", "LN", 0xFF6D8BD6, Opens.Novels),
+        LEGADO("Legado", "LG", 0xFFC9894A, Opens.Novels),
+    }
+
+    data class Row(
+        val key: String,
+        val name: String,
+        val version: String,
+        val provider: Provider,
+        val media: Media,
+        val iconUrl: String? = null,
+        val lang: String? = null,
+    )
+
+    data class Repo(val url: String, val name: String, val provider: Provider, val media: Media?)
+
+    fun mediaLabel(m: Media): String = when (m) {
+        Media.ANIME -> tr(R.string.ext_shelf_anime, "Anime")
+        Media.MANGA -> tr(R.string.ext_shelf_manga, "Manga")
+        Media.NOVEL -> tr(R.string.ext_shelf_novel, "Novel")
+    }
+
+    fun providerOf(e: SourceHub.Ecosystem): Provider? = when (e) {
+        SourceHub.Ecosystem.SORA -> Provider.SORA
+        SourceHub.Ecosystem.VEGA -> Provider.VEGA
+        SourceHub.Ecosystem.NUVIO -> Provider.NUVIO
+        SourceHub.Ecosystem.SKYSTREAM -> Provider.SKYSTREAM
+        SourceHub.Ecosystem.ZANGETSU -> Provider.ZANGETSU
+        SourceHub.Ecosystem.HIKARI -> Provider.HIKARI
+        SourceHub.Ecosystem.CLOUDSTREAM -> Provider.CLOUDSTREAM
+        SourceHub.Ecosystem.ANIYOMI -> Provider.ANIYOMI
+        SourceHub.Ecosystem.MIHON -> Provider.MIHON
+        SourceHub.Ecosystem.STREMIO -> Provider.STREMIO
+        SourceHub.Ecosystem.JAVASCRIPT -> Provider.MANGAYOMI
+        else -> null
+    }
+
+    fun novelProvider(format: String): Provider = when (format) {
+        NovelBackends.LEGADO -> Provider.LEGADO
+        NovelBackends.SORA -> Provider.SORA
+        NovelBackends.MANGAYOMI -> Provider.MANGAYOMI
+        else -> Provider.LNREADER
+    }
+
+    /** Mangayomi item types: 0 manga, 1 anime / video, 2 novel. */
+    fun jsMedia(itemType: Int): Media = when (itemType) { 0 -> Media.MANGA; 1 -> Media.ANIME; else -> Media.NOVEL }
+
+    fun soraMedia(k: SoraAdapter.Kind): Media = when (k) { SoraAdapter.Kind.MANGA -> Media.MANGA; SoraAdapter.Kind.NOVEL -> Media.NOVEL; else -> Media.ANIME }
+
+    /** Everything installed, from each manager's current state (no network). */
+    fun rows(): List<Row> {
+        val out = ArrayList<Row>()
+        runCatching {
+            ExtensionManager.state.value.installed.forEach { e ->
+                out += Row("cs:" + e.key, e.name, "v" + e.version, Provider.CLOUDSTREAM, Media.ANIME, e.iconUrl, e.language)
+            }
+        }
+        runCatching {
+            TachiyomiExtensions.state.value.installed.forEach { e ->
+                val anime = e.kind == TachiyomiExtensions.Kind.ANIME
+                out += Row("ty:" + e.pkg, e.name, e.versionName, if (anime) Provider.ANIYOMI else Provider.MIHON, if (anime) Media.ANIME else Media.MANGA, e.iconUrl)
+            }
+        }
+        runCatching {
+            JsSources.state.value.installed.forEach { e ->
+                out += Row("js:" + e.id, e.name, e.version, Provider.MANGAYOMI, jsMedia(e.itemType), e.iconUrl, e.lang)
+            }
+        }
+        runCatching {
+            EcosystemRegistry.state.value.installed.forEach { p ->
+                val prov = providerOf(p.ecosystem) ?: return@forEach
+                val media = if (p.ecosystem == SourceHub.Ecosystem.SORA) soraMedia(SoraAdapter.kind(p)) else Media.ANIME
+                out += Row("eco:" + p.key, p.name, p.version, prov, media, null, p.lang)
+            }
+        }
+        runCatching {
+            NovelSources.state.value.installed.filter { it.owner == null }.forEach { p ->
+                out += Row("nv:" + p.id, p.name, p.version, novelProvider(p.format), Media.NOVEL, p.iconUrl.takeIf { it.isNotBlank() }, p.lang)
+            }
+        }
+        runCatching {
+            StremioAddons.addons.value.forEach { a -> out += Row("st:" + a.manifestUrl, a.name, a.version, Provider.STREMIO, Media.ANIME) }
+        }
+        return out
+    }
+
+    /** One shelf: rows of [media] from the [providers] picked (empty = all) whose name matches [query]. */
+    fun page(rows: List<Row>, media: Media, providers: Set<Provider> = emptySet(), query: String = ""): List<Row> {
+        val q = query.trim()
+        return rows.filter { r ->
+            r.media == media && (providers.isEmpty() || r.provider in providers) &&
+                (q.isEmpty() || r.name.contains(q, true) || r.provider.label.contains(q, true))
+        }.sortedWith(compareBy({ it.provider.ordinal }, { it.name.lowercase() }))
+    }
+
+    /** Providers that have something on [media] (the filter only offers these). */
+    fun providersOn(rows: List<Row>, media: Media): List<Provider> = rows.filter { it.media == media }.map { it.provider }.distinct().sortedBy { it.ordinal }
+
+    /** Every repository the user added, across providers ("All repos"). */
+    fun repos(): List<Repo> {
+        val out = ArrayList<Repo>()
+        runCatching { ExtensionManager.state.value.repos.forEach { out += Repo(it.url, it.name, Provider.CLOUDSTREAM, Media.ANIME) } }
+        runCatching {
+            TachiyomiExtensions.state.value.repos.forEach {
+                val anime = it.kind == TachiyomiExtensions.Kind.ANIME
+                out += Repo(it.url, it.name.ifBlank { host(it.url) }, if (anime) Provider.ANIYOMI else Provider.MIHON, if (anime) Media.ANIME else Media.MANGA)
+            }
+        }
+        runCatching { JsSources.state.value.repos.forEach { out += Repo(it, host(it), Provider.MANGAYOMI, null) } }
+        runCatching {
+            EcosystemRegistry.state.value.repos.forEach { r -> providerOf(r.ecosystem)?.let { out += Repo(r.url, r.name.ifBlank { host(r.url) }, it, if (it == Provider.SORA) null else Media.ANIME) } }
+        }
+        runCatching { NovelSources.state.value.repos.forEach { out += Repo(it, host(it), Provider.LNREADER, Media.NOVEL) } }
+        return out.distinctBy { it.provider to it.url }.sortedWith(compareBy({ it.provider.ordinal }, { it.name.lowercase() }))
+    }
+
+    /** Remove one repository with its provider's own manager. */
+    suspend fun removeRepo(c: Context, r: Repo) {
+        when (r.provider) {
+            Provider.CLOUDSTREAM -> ExtensionManager.removeRepository(c, r.url)
+            Provider.ANIYOMI, Provider.MIHON -> TachiyomiExtensions.removeRepo(c, r.url)
+            Provider.MANGAYOMI -> JsSources.removeRepo(c, r.url)
+            Provider.LNREADER, Provider.LEGADO -> NovelSources.removeRepo(c, r.url)
+            else -> EcosystemRegistry.removeRepo(c, r.url)
+        }
+    }
+
+    internal fun host(url: String): String = url.substringAfter("://").substringBefore('/').ifBlank { url }
+}

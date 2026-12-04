@@ -12,7 +12,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.gestures.scrollBy
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -41,23 +43,175 @@ object ScrollMemory {
         if (index <= 0 && offset <= 0) spots.remove(key) else spots[key] = Spot(index, offset, now)
     }
 
-    @Synchronized fun clear() = spots.clear()
+    @Synchronized fun clear() { spots.clear(); kept.clear(); seen.clear() }
+
+    /**
+     * r33b (owner, 4 Dec): a fresh start of the app (a new task: opened from the launcher after it was swiped away
+     * from recents, or after Back left it) always starts every page at the very top. The process can outlive its
+     * task, and the spots kept here used to bring Yumix back to where it was half an hour earlier.
+     */
+    fun onFreshStart() = clear()
+
+    /**
+     * r33b: a list that starts at the very top stays at the top while sections arrive above what it shows. Yumix
+     * draws Continue watching (local data) before the hero and the card hand (network); LazyColumn follows the key
+     * of its first visible item, so the inserted sections pushed the top out of view and the app opened on Continue
+     * watching. Pure rule: [was] = (index, offset, key) at the top before, [nowIndex]/[nowKey] = the first visible
+     * item now. True = the same item moved down because rows were inserted above it, so go back to the top.
+     * A scroll by the person or by the app shows a different first item, which is left alone.
+     */
+    fun pushedFromTop(was: Triple<Int, Int, Any?>?, nowIndex: Int, nowKey: Any?): Boolean =
+        was != null && was.first == 0 && was.second == 0 && was.third != null && nowIndex > 0 && nowKey == was.third
+
+    /**
+     * r33 item 29 (run 47277756711, api33-lowram): following the first card's key is not enough when that card and the
+     * shelves around it shrink while the page is away (a Discover shelf that finished loading empty collapses); the
+     * list then lands thousands of pixels further on. So the cards on screen when the page left are remembered
+     * (string keys and offsets), and on the way back the first of them still on screen is put back where it was.
+     */
+    private val seen = HashMap<String, List<Pair<String, Int>>>()
+
+    /** Pure rule: pixels to scroll so the first remembered card that is on screen again sits where it was; null when none is. */
+    fun anchorShift(left: List<Pair<String, Int>>, now: List<Pair<String, Int>>): Int? {
+        if (left.isEmpty() || now.isEmpty()) return null
+        val at = now.toMap()
+        for ((k, o) in left) { val n = at[k] ?: continue; return n - o }
+        return null
+    }
+
+    private fun onScreen(state: LazyListState): List<Pair<String, Int>> =
+        state.layoutInfo.visibleItemsInfo.mapNotNull { i -> (i.key as? String)?.let { it to i.offset } }
+
+    @Composable
+    private fun Anchor(key: String, state: LazyListState, reused: Boolean) {
+        DisposableEffect(key, state) {
+            onDispose { synchronized(this@ScrollMemory) { seen[key] = onScreen(state) } }
+        }
+        if (!reused) return
+        LaunchedEffect(key, state) {
+            val left = synchronized(this@ScrollMemory) { seen[key] }.orEmpty()
+            if (left.isEmpty()) return@LaunchedEffect
+            // Watch the layouts of the first seconds back; stop as soon as the person drags the list.
+            kotlinx.coroutines.coroutineScope {
+                val watch = launch {
+                    withTimeoutOrNull(ANCHOR_WATCH_MS) {
+                        snapshotFlow { onScreen(state) }.collect { now ->
+                            val shift = anchorShift(left, now) ?: return@collect
+                            if (shift != 0) state.scrollBy(shift.toFloat())
+                        }
+                    }
+                }
+                val drag = launch { state.interactionSource.interactions.first { it is androidx.compose.foundation.interaction.DragInteraction.Start }; watch.cancel() }
+                watch.join(); drag.cancel()
+            }
+        }
+    }
+    private const val ANCHOR_WATCH_MS = 3_000L
+
+    /** Keeps a fresh list at the top while sections arrive above its first item ([pushedFromTop]), until the first drag. */
+    @Composable
+    private fun StayOnTop(key: String, state: LazyListState) {
+        LaunchedEffect(key, state) {
+            kotlinx.coroutines.coroutineScope {
+                val watch = launch {
+                    var was: Triple<Int, Int, Any?>? = null
+                    // Index and key both come from the same layout pass: scrollToItem() moves firstVisibleItemIndex a
+                    // frame before the layout, and mixing the two looked like "pushed down" on every programmatic jump.
+                    snapshotFlow {
+                        val first = state.layoutInfo.visibleItemsInfo.firstOrNull()
+                        val atTop = state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0
+                        Triple(first?.index ?: -1, if (atTop) 0 else 1, first?.key)
+                    }
+                        .collect { now ->
+                            if (pushedFromTop(was, now.first, now.third)) {
+                                runCatching { state.scrollToItem(0) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                                was = Triple(0, 0, state.layoutInfo.visibleItemsInfo.firstOrNull()?.key)
+                            } else was = now.takeIf { it.first == 0 && it.second == 0 }
+                        }
+                }
+                state.interactionSource.interactions.first { it is androidx.compose.foundation.interaction.DragInteraction.Start }
+                watch.cancel()
+            }
+        }
+    }
+
+    /**
+     * r33 item 29: the list states themselves, kept while their page is away (a title, a stream, the player).
+     * A fresh state built from an index lands on the wrong card when a section above the spot arrives a moment
+     * later (Continue, Coming up, YouTube rows load asynchronously): the index stays, the cards move. The same
+     * state object keeps the key of its first visible card, so the list follows that card and the page comes
+     * back exactly as it was, in the first frame. One page at a time uses a state; few are kept.
+     */
+    private class Kept(val state: Any, var at: Long, var users: Int)
+    private const val MAX_KEPT = 8
+    private val kept = object : LinkedHashMap<String, Kept>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Kept>?) = size > MAX_KEPT && eldest?.value?.users == 0
+    }
+
+    /** Pure rule: a kept state is reused when nobody holds it and it is recent. */
+    fun reusable(users: Int, at: Long, now: Long): Boolean = users == 0 && now - at <= TTL_MS
+
+    @Synchronized private fun <T : Any> take(key: String, type: Class<T>, now: Long = System.currentTimeMillis()): T? {
+        val k = kept[key] ?: return null
+        if (!reusable(k.users, k.at, now) || !type.isInstance(k.state)) return null
+        return type.cast(k.state)
+    }
+
+    @Synchronized private fun hold(key: String, state: Any) {
+        val k = kept[key]
+        if (k != null && k.state === state) k.users++ else if (k == null || k.users == 0) kept[key] = Kept(state, System.currentTimeMillis(), 1)
+    }
+
+    @Synchronized private fun release(key: String, state: Any) {
+        val k = kept[key] ?: return
+        if (k.state === state) { k.users = (k.users - 1).coerceAtLeast(0); k.at = System.currentTimeMillis() }
+    }
+
+    @Composable
+    private fun Keep(key: String, state: Any) {
+        DisposableEffect(key, state) {
+            hold(key, state)
+            onDispose { release(key, state) }
+        }
+    }
 
     /** A [LazyListState] that comes back to where [key] was left. */
     @Composable
     fun list(key: String): LazyListState {
-        val saved = remember(key) { get(key) }
-        val state = remember(key) { LazyListState(saved?.index ?: 0, saved?.offset ?: 0) }
+        val reuse = remember(key) { take(key, LazyListState::class.java) }
+        val saved = remember(key) { if (reuse != null) null else get(key) }
+        val state = remember(key) { reuse ?: LazyListState(saved?.index ?: 0, saved?.offset ?: 0) }
+        Keep(key, state)
+        Anchor(key, state, reuse != null)
+        if (reuse == null && saved == null) StayOnTop(key, state)
+        if (dev.asfakul.yumeiro.BuildConfig.DEBUG) Trace(key, state, reuse != null)
         Track(key, saved, { state.layoutInfo.totalItemsCount }, { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset },
             { state.isScrollInProgress }, { i, o -> state.scrollToItem(i, o) })
         return state
     }
 
+    /** Debug builds: where a kept list was left and where it comes back (device tests read it from logcat). */
+    @Composable
+    private fun Trace(key: String, state: LazyListState, reused: Boolean) {
+        fun at(): String = "first=${state.firstVisibleItemIndex}/${state.firstVisibleItemScrollOffset} " +
+            "total=${state.layoutInfo.totalItemsCount} items=" +
+            state.layoutInfo.visibleItemsInfo.joinToString(" ") { "${it.index}:${it.key.toString().take(48)}@${it.offset}+${it.size}" }
+        DisposableEffect(key, state) {
+            if (reused) android.util.Log.d("YuScrollMem", "back $key ${at()}")
+            onDispose { android.util.Log.d("YuScrollMem", "left $key ${at()}") }
+        }
+        if (reused) LaunchedEffect(key, state) {
+            for (ms in listOf(100L, 400L, 1_000L, 2_500L)) { kotlinx.coroutines.delay(ms); android.util.Log.d("YuScrollMem", "back+$ms $key ${at()}") }
+        }
+    }
+
     /** A [LazyGridState] that comes back to where [key] was left. */
     @Composable
     fun grid(key: String): LazyGridState {
-        val saved = remember(key) { get(key) }
-        val state = remember(key) { LazyGridState(saved?.index ?: 0, saved?.offset ?: 0) }
+        val reuse = remember(key) { take(key, LazyGridState::class.java) }
+        val saved = remember(key) { if (reuse != null) null else get(key) }
+        val state = remember(key) { reuse ?: LazyGridState(saved?.index ?: 0, saved?.offset ?: 0) }
+        Keep(key, state)
         Track(key, saved, { state.layoutInfo.totalItemsCount }, { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset },
             { state.isScrollInProgress }, { i, o -> state.scrollToItem(i, o) })
         return state

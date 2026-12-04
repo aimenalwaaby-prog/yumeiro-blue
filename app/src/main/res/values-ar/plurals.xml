@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Modern Standard Arabic (ar). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="zero">لا توجد مصادر</item>
+        <item quantity="one">مصدر واحد</item>
+        <item quantity="two">مصدران</item>
+        <item quantity="few">%d مصادر</item>
+        <item quantity="many">%d مصدرًا</item>
+        <item quantity="other">%d مصدر</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="zero">لا توجد عناوين</item>
+        <item quantity="one">عنوان واحد</item>
+        <item quantity="two">عنوانان</item>
+        <item quantity="few">%d عناوين</item>
+        <item quantity="many">%d عنوانًا</item>
+        <item quantity="other">%d عنوان</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="zero">لم يُعثر على مصادر</item>
+        <item quantity="one">عُثر على مصدر واحد</item>
+        <item quantity="two">عُثر على مصدرين</item>
+        <item quantity="few">عُثر على %d مصادر</item>
+        <item quantity="many">عُثر على %d مصدرًا</item>
+        <item quantity="other">عُثر على %d مصدر</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="zero">لم يتم تثبيت أي إضافة</item>
+        <item quantity="one">تم تثبيت إضافة واحدة</item>
+        <item quantity="two">تم تثبيت إضافتين</item>
+        <item quantity="few">تم تثبيت %1$d إضافات</item>
+        <item quantity="many">تم تثبيت %1$d إضافة</item>
+        <item quantity="other">تم تثبيت %1$d إضافة</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="zero">لا توجد إضافات أخرى قيد التحميل…</item>
+        <item quantity="one">جارٍ تحميل إضافة أخرى…</item>
+        <item quantity="two">جارٍ تحميل إضافتين أخريين…</item>
+        <item quantity="few">جارٍ تحميل %1$d إضافات أخرى…</item>
+        <item quantity="many">جارٍ تحميل %1$d إضافة أخرى…</item>
+        <item quantity="other">جارٍ تحميل %1$d إضافة أخرى…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="zero">يتم تشغيل %1$s · لا مصادر</item>
+        <item quantity="one">يتم تشغيل %1$s · مصدر واحد</item>
+        <item quantity="two">يتم تشغيل %1$s · مصدران</item>
+        <item quantity="few">يتم تشغيل %1$s · %2$d مصادر</item>
+        <item quantity="many">يتم تشغيل %1$s · %2$d مصدرًا</item>
+        <item quantity="other">يتم تشغيل %1$s · %2$d مصدر</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="zero">هذا الرابط قائمة تشغيل IPTV بلا قنوات، وليس بثًا واحدًا. القنوات معروضة الآن في الفيديو ← البث المباشر ضمن \"القائمة المفتوحة\" — اختر واحدة من هناك.</item>
+        <item quantity="one">هذا الرابط قائمة تشغيل IPTV بقناة واحدة، وليس بثًا واحدًا. القنوات معروضة الآن في الفيديو ← البث المباشر ضمن \"القائمة المفتوحة\" — اختر واحدة من هناك.</item>
+        <item quantity="two">هذا الرابط قائمة تشغيل IPTV بقناتين، وليس بثًا واحدًا. القنوات معروضة الآن في الفيديو ← البث المباشر ضمن \"القائمة المفتوحة\" — اختر واحدة من هناك.</item>
+        <item quantity="few">هذا الرابط قائمة تشغيل IPTV بـ %1$d قنوات، وليس بثًا واحدًا. القنوات معروضة الآن في الفيديو ← البث المباشر ضمن \"القائمة المفتوحة\" — اختر واحدة من هناك.</item>
+        <item quantity="many">هذا الرابط قائمة تشغيل IPTV بـ %1$d قناة، وليس بثًا واحدًا. القنوات معروضة الآن في الفيديو ← البث المباشر ضمن \"القائمة المفتوحة\" — اختر واحدة من هناك.</item>
+        <item quantity="other">هذا الرابط قائمة تشغيل IPTV بـ %1$d قناة، وليس بثًا واحدًا. القنوات معروضة الآن في الفيديو ← البث المباشر ضمن \"القائمة المفتوحة\" — اختر واحدة من هناك.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="zero">لم تُحدَّث أي قائمة تشغيل</item>
+        <item quantity="one">تم تحديث قائمة تشغيل واحدة</item>
+        <item quantity="two">تم تحديث قائمتي تشغيل</item>
+        <item quantity="few">تم تحديث %1$d قوائم تشغيل</item>
+        <item quantity="many">تم تحديث %1$d قائمة تشغيل</item>
+        <item quantity="other">تم تحديث %1$d قائمة تشغيل</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="zero">لا توجد إضافات افتراضية</item>
+        <item quantity="one">إضافتك الافتراضية، في موجز واحد</item>
+        <item quantity="two">إضافتاك الافتراضيتان، مدمجتان في موجز واحد</item>
+        <item quantity="few">إضافاتك الافتراضية الـ %1$d، مدمجة في موجز واحد</item>
+        <item quantity="many">إضافاتك الافتراضية الـ %1$d، مدمجة في موجز واحد</item>
+        <item quantity="other">إضافاتك الافتراضية الـ %1$d، مدمجة في موجز واحد</item>
+    </plurals>
+</resources>

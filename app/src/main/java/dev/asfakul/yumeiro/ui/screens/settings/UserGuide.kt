@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -74,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.pageBackground
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** One guide chapter: an illustration, a short intro and numbered steps. */
 private data class GuideChapter(
@@ -91,17 +95,17 @@ private data class GuideChapter(
 fun UserGuideEntryCard(onOpen: () -> Unit) {
     val p = LocalMtPalette.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.glass)
+        Modifier.fillMaxWidth().clip(yuRound(20)).background(p.glass)
             .clickable(onClick = onOpen).padding(16.dp).testTag("open_user_guide"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(p.accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).clip(yuRound(14)).background(p.accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
             Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = p.accent)
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text("How Yumeiro works", color = p.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("Illustrated guide to every section, gesture and fix", color = p.textSecondary, style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.how_yumeiro_works), color = p.textPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.illustrated_guide_to_every_section_gesture), color = p.textSecondary, style = MaterialTheme.typography.bodySmall)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = p.textSecondary)
     }
@@ -123,11 +127,11 @@ fun UserGuideScreen(onBack: () -> Unit) {
                     Box(
                         Modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape).background(p.glass).clickable(onClick = onBack).testTag("user_guide_back"),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = p.textPrimary) }
+                    ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = p.textPrimary) }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("User guide", color = p.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-                        Text("How Yumeiro works", color = p.textPrimary, style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(R.string.user_guide), color = p.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                        Text(stringResource(R.string.how_yumeiro_works), color = p.textPrimary, style = MaterialTheme.typography.headlineSmall)
                     }
                 }
             }
@@ -148,12 +152,12 @@ fun UserGuideScreen(onBack: () -> Unit) {
 private fun ChapterCard(c: GuideChapter) {
     val p = LocalMtPalette.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.glass)
-            .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(24.dp))
+        Modifier.fillMaxWidth().clip(yuRound(24)).background(p.glass)
+            .border(1.dp, dev.asfakul.yumeiro.ui.theme.LiquidGlass.rim(p), yuRound(24))
             .padding(16.dp).testTag("guide_${c.key}"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(p.accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp).clip(yuRound(12)).background(p.accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                 Icon(c.icon, null, tint = p.accent, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
@@ -161,7 +165,7 @@ private fun ChapterCard(c: GuideChapter) {
         }
         Spacer(Modifier.height(12.dp))
         Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.Black.copy(alpha = if (p.isDark) 0.35f else 0.06f)).padding(14.dp),
+            Modifier.fillMaxWidth().clip(yuRound(18)).background(Color.Black.copy(alpha = if (p.isDark) 0.35f else 0.06f)).padding(14.dp),
             contentAlignment = Alignment.Center,
         ) { c.diagram() }
         Spacer(Modifier.height(12.dp))
@@ -179,7 +183,7 @@ private fun ChapterCard(c: GuideChapter) {
         if (c.tip != null) {
             Spacer(Modifier.height(8.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.accent.copy(alpha = 0.10f)).padding(10.dp),
+                Modifier.fillMaxWidth().clip(yuRound(12)).background(p.accent.copy(alpha = 0.10f)).padding(10.dp),
                 verticalAlignment = Alignment.Top,
             ) {
                 Icon(Icons.Outlined.Lightbulb, null, tint = p.accent, modifier = Modifier.size(18.dp))
@@ -196,7 +200,7 @@ private fun ChapterCard(c: GuideChapter) {
 private fun Block(label: String, icon: ImageVector, modifier: Modifier = Modifier, strong: Boolean = false) {
     val p = LocalMtPalette.current
     Column(
-        modifier.clip(RoundedCornerShape(12.dp)).background(if (strong) p.accent else Color.White.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 8.dp),
+        modifier.clip(yuRound(12)).background(if (strong) p.accent else p.textPrimary.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, null, tint = if (strong) p.onAccent else p.accent, modifier = Modifier.size(18.dp))
@@ -223,7 +227,7 @@ private fun Flow(vararg steps: Pair<String, ImageVector>) {
 
 @Composable
 private fun Bar(fraction: Float, height: Int = 8, alpha: Float = 0.12f, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth(fraction).height(height.dp).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = alpha)))
+    Box(modifier.fillMaxWidth(fraction).height(height.dp).clip(yuRound(4)).background(LocalMtPalette.current.textPrimary.copy(alpha = alpha))) // r33 item 32: ink of the theme, not white
 }
 
 /** Bottom navigation map: the five tabs and what lives in each. */
@@ -231,19 +235,19 @@ private fun Bar(fraction: Float, height: Int = 8, alpha: Float = 0.12f, modifier
 private fun AppMapCard() {
     val p = LocalMtPalette.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.glass).padding(16.dp).testTag("guide_map"),
+        Modifier.fillMaxWidth().clip(yuRound(24)).background(p.glass).padding(16.dp).testTag("guide_map"),
     ) {
-        Text("The app at a glance", color = p.textPrimary, style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.the_app_at_a_glance), color = p.textPrimary, style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(4.dp))
-        Text("Four tabs in the floating dock at the bottom. The bar above it is the music player.", color = p.textSecondary, style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.four_tabs_in_the_floating_dock), color = p.textSecondary, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(14.dp))
         // Mock dock
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.Black.copy(alpha = if (p.isDark) 0.35f else 0.06f)).padding(10.dp)) {
+        Column(Modifier.fillMaxWidth().clip(yuRound(22)).background(Color.Black.copy(alpha = if (p.isDark) 0.35f else 0.06f)).padding(10.dp)) {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp, 16.dp, 6.dp, 6.dp)).background(Color.White.copy(alpha = 0.08f)).padding(10.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp, 16.dp, 6.dp, 6.dp)).background(p.textPrimary.copy(alpha = 0.08f)).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(p.accent.copy(alpha = 0.5f)))
+                Box(Modifier.size(30.dp).clip(yuRound(8)).background(p.accent.copy(alpha = 0.5f)))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) { Bar(0.6f, 8, 0.3f); Spacer(Modifier.height(4.dp)); Bar(0.4f, 6) }
                 Box(Modifier.size(28.dp).clip(CircleShape).background(p.accent), contentAlignment = Alignment.Center) {
@@ -252,10 +256,10 @@ private fun AppMapCard() {
             }
             Spacer(Modifier.height(3.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp, 6.dp, 16.dp, 16.dp)).background(Color.White.copy(alpha = 0.08f)).padding(vertical = 8.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp, 6.dp, 16.dp, 16.dp)).background(p.textPrimary.copy(alpha = 0.08f)).padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                listOf(Icons.Default.Home to "Home", Icons.Default.MusicNote to "Music", Icons.Default.VideoLibrary to "Videos", Icons.Default.LibraryMusic to "Library").forEach { (i, l) ->
+                listOf(Icons.Default.Home to tr(R.string.home, "Home"), Icons.Default.MusicNote to tr(R.string.music, "Music"), Icons.Default.VideoLibrary to tr(R.string.videos, "Videos"), Icons.Default.LibraryMusic to tr(R.string.library, "Library")).forEach { (i, l) ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(i, null, tint = p.accent, modifier = Modifier.size(18.dp))
                         Text(l, color = p.textPrimary, fontSize = 9.sp)
@@ -265,10 +269,10 @@ private fun AppMapCard() {
         }
         Spacer(Modifier.height(12.dp))
         listOf(
-            "Home" to "Continue, new episodes, Spaces, moods, most played and an endless Yumix random",
-            "Music" to "Songs, albums, artists, folders and YouTube Music",
-            "Videos" to "Yumix (extensions), YouTube, device videos and Live TV — links, IPTV and the playlist market live in Live TV",
-            "Library" to "Your collection overview, playlists, favourites and history",
+            "Home" to tr(R.string.continue_new_episodes_spaces_moods_most, "Continue, new episodes, Spaces, moods, most played and an endless Yumix random"),
+            "Music" to tr(R.string.songs_albums_artists_folders_and_youtube, "Songs, albums, artists, folders and YouTube Music"),
+            "Videos" to tr(R.string.yumix_extensions_youtube_device_videos_and, "Yumix (extensions), YouTube, device videos and Live TV — links, IPTV and the playlist market live in Live TV"),
+            "Library" to tr(R.string.your_collection_overview_playlists_favourites_an, "Your collection overview, playlists, favourites and history"),
         ).forEach { (t, d) ->
             Row(Modifier.padding(vertical = 3.dp)) {
                 Text(t, color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(64.dp))
@@ -282,14 +286,14 @@ private fun AppMapCard() {
 @Composable
 private fun GestureDiagram() {
     val p = LocalMtPalette.current
-    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
+    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(yuRound(12)).background(Color.Black)) {
         Row(Modifier.fillMaxSize()) {
-            Zone("Brightness\nswipe up/down", Icons.Default.BrightnessMedium, p.accent.copy(alpha = 0.18f))
-            Zone("Swipe down\nto shrink", Icons.Default.KeyboardArrowDown, Color.White.copy(alpha = 0.06f))
-            Zone("Volume\nswipe up/down", Icons.AutoMirrored.Filled.VolumeUp, p.accent.copy(alpha = 0.18f))
+            Zone(tr(R.string.guide_zone_brightness, "Brightness\nswipe up/down"), Icons.Default.BrightnessMedium, p.accent.copy(alpha = 0.18f))
+            Zone(tr(R.string.swipe_down_to_shrink, "Swipe down\nto shrink"), Icons.Default.KeyboardArrowDown, Color.White.copy(alpha = 0.06f))
+            Zone(tr(R.string.guide_zone_volume, "Volume\nswipe up/down"), Icons.AutoMirrored.Filled.VolumeUp, p.accent.copy(alpha = 0.18f))
         }
         Text(
-            "← drag sideways to seek →   ·   double-tap a side: ±10 s",
+            stringResource(R.string.drag_sideways_to_seek_double_tap),
             color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp),
         )
@@ -313,23 +317,23 @@ private fun RowScope.Zone(label: String, icon: ImageVector, tint: Color) {
 private fun HomeDiagram() {
     val p = LocalMtPalette.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Continue", color = p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.label_continue), color = p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            MockTile(Modifier.weight(1f), Icons.Default.MusicNote, "Last song")
-            MockTile(Modifier.weight(1f), Icons.Default.SmartDisplay, "Last video")
+            MockTile(Modifier.weight(1f), Icons.Default.MusicNote, tr(R.string.last_song, "Last song"))
+            MockTile(Modifier.weight(1f), Icons.Default.SmartDisplay, tr(R.string.last_video, "Last video"))
         }
-        Text("Spaces", color = p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.spaces), color = p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(Icons.Default.MusicNote, Icons.Default.Equalizer, Icons.Default.Extension, Icons.Default.LiveTv).forEach {
-                Box(Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).height(30.dp).clip(yuRound(8)).background(p.textPrimary.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
                     Icon(it, null, tint = p.accent, modifier = Modifier.size(16.dp))
                 }
             }
         }
-        Text("Yumix random  ·  keeps loading as you scroll ↓", color = p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.yumix_random_keeps_loading_as_you), color = p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         repeat(2) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)).background(p.accent.copy(alpha = 0.35f)))
+                Box(Modifier.size(24.dp).clip(yuRound(6)).background(p.accent.copy(alpha = 0.35f)))
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) { Bar(0.7f, 6, 0.25f); Spacer(Modifier.height(3.dp)); Bar(0.4f, 5) }
             }
@@ -340,9 +344,9 @@ private fun HomeDiagram() {
 @Composable
 private fun MockTile(modifier: Modifier, icon: ImageVector, label: String) {
     val p = LocalMtPalette.current
-    Row(modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.08f)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(26.dp).clip(RoundedCornerShape(6.dp)).background(p.accent.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(14.dp))
+    Row(modifier.clip(yuRound(10)).background(p.textPrimary.copy(alpha = 0.08f)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(26.dp).clip(yuRound(6)).background(p.accent.copy(alpha = 0.35f)).testTag("guide_mock_icon"), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = p.textPrimary, modifier = Modifier.size(14.dp))
         }
         Spacer(Modifier.width(6.dp))
         Text(label, color = p.textPrimary, fontSize = 10.sp)
@@ -362,12 +366,12 @@ private fun FloatingDiagram() {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Default.KeyboardArrowDown, null, tint = p.accent)
-            Text("Back or\nswipe down", color = p.textSecondary, fontSize = 9.sp, textAlign = TextAlign.Center)
+            Text(tr(R.string.back_or_swipe_down, "Back or\nswipe down"), color = p.textSecondary, fontSize = 9.sp, textAlign = TextAlign.Center)
         }
         PhoneMock(Modifier.weight(1f)) {
             Column(Modifier.padding(6.dp)) { repeat(4) { Bar(0.9f, 6); Spacer(Modifier.height(5.dp)) } }
             Box(Modifier.fillMaxWidth().padding(6.dp), contentAlignment = Alignment.BottomEnd) {
-                Box(Modifier.width(52.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(5.dp)).background(Color.Black).border(1.dp, p.accent, RoundedCornerShape(5.dp)))
+                Box(Modifier.width(52.dp).aspectRatio(16f / 9f).clip(yuRound(5)).background(Color.Black).border(1.dp, p.accent, yuRound(5)))
             }
         }
     }
@@ -375,110 +379,111 @@ private fun FloatingDiagram() {
 
 @Composable
 private fun PhoneMock(modifier: Modifier, content: @Composable () -> Unit) {
+    val p = LocalMtPalette.current
     Column(
-        modifier.aspectRatio(0.62f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(14.dp)),
+        modifier.aspectRatio(0.62f).clip(yuRound(14)).background(p.textPrimary.copy(alpha = 0.06f))
+            .border(1.dp, p.textPrimary.copy(alpha = 0.12f), yuRound(14)),
     ) { content() }
 }
 
 @Composable
 private fun guideChapters(): List<GuideChapter> = listOf(
     GuideChapter(
-        "home", Icons.Default.Home, "Home",
-        "Your starting point. It remembers what you played last and keeps suggesting more.",
+        "home", Icons.Default.Home, tr(R.string.home, "Home"),
+        tr(R.string.your_starting_point_it_remembers_what, "Your starting point. It remembers what you played last and keeps suggesting more."),
         listOf(
-            "Tap the song or video card under Continue to pick up where you stopped.",
-            "Spaces jump to every part of Yumeiro. Eight show at first; tap Show all for the rest.",
-            "Mood of the hour changes with the time of day; tap Shuffle for another. Yumix random at the bottom never ends.",
+            tr(R.string.tap_the_song_or_video_card, "Tap the song or video card under Continue to pick up where you stopped."),
+            tr(R.string.spaces_jump_to_every_part_of, "Spaces jump to every part of Yumeiro. Eight show at first; tap Show all for the rest."),
+            tr(R.string.mood_of_the_hour_changes_with, "Mood of the hour changes with the time of day; tap Shuffle for another. Yumix random at the bottom never ends."),
         ),
-        tip = "Customize home (at the bottom) turns sections on or off. Search, alerts and Settings sit in the top-right corner.",
+        tip = tr(R.string.customize_home_at_the_bottom_turns, "Customize home (at the bottom) turns sections on or off. Search, alerts and Settings sit in the top-right corner."),
     ) { HomeDiagram() },
     GuideChapter(
-        "music", Icons.Default.MusicNote, "Music & Now Playing",
-        "Everything on your phone plus YouTube Music, with lyrics, equalizer and a sleep timer.",
+        "music", Icons.Default.MusicNote, tr(R.string.music_now_playing, "Music & Now Playing"),
+        tr(R.string.everything_on_your_phone_plus_youtube, "Everything on your phone plus YouTube Music, with lyrics, equalizer and a sleep timer."),
         listOf(
-            "Open Music and tap any song. The music bar appears above the dock — tap it for Now Playing.",
-            "In Now Playing use Lyrics, Up next and Info at the bottom. Tap a lyric line to jump to it.",
-            "Tap the moon icon at the top to set a sleep timer (5 min to 1.5 h, or end of song).",
+            tr(R.string.open_music_and_tap_any_song, "Open Music and tap any song. The music bar appears above the dock — tap it for Now Playing."),
+            tr(R.string.in_now_playing_use_lyrics_up, "In Now Playing use Lyrics, Up next and Info at the bottom. Tap a lyric line to jump to it."),
+            tr(R.string.tap_the_moon_icon_at_the, "Tap the moon icon at the top to set a sleep timer (5 min to 1.5 h, or end of song)."),
         ),
-        tip = "The music fades out gently over the last 20 seconds of a sleep timer.",
-    ) { Flow("Pick a song" to Icons.Default.MusicNote, "Music bar" to Icons.Default.PlayArrow, "Lyrics · EQ" to Icons.Default.Lyrics, "Sleep timer" to Icons.Default.Bedtime) },
+        tip = tr(R.string.the_music_fades_out_gently_over, "The music fades out gently over the last 20 seconds of a sleep timer."),
+    ) { Flow(tr(R.string.pick_a_song, "Pick a song") to Icons.Default.MusicNote, tr(R.string.music_bar, "Music bar") to Icons.Default.PlayArrow, tr(R.string.lyrics_eq, "Lyrics · EQ") to Icons.Default.Lyrics, tr(R.string.sleep_timer, "Sleep timer") to Icons.Default.Bedtime) },
     GuideChapter(
-        "player", Icons.Default.TouchApp, "Video player gestures",
-        "The player is controlled with simple swipes on the picture.",
+        "player", Icons.Default.TouchApp, tr(R.string.video_player_gestures, "Video player gestures"),
+        tr(R.string.the_player_is_controlled_with_simple, "The player is controlled with simple swipes on the picture."),
         listOf(
-            "Swipe up or down on the left side for brightness, on the right side for volume.",
-            "Drag sideways to seek; double-tap the left or right side to jump 10 seconds.",
-            "Swipe down from the middle to shrink the video (or leave fullscreen).",
+            tr(R.string.swipe_up_or_down_on_the, "Swipe up or down on the left side for brightness, on the right side for volume."),
+            tr(R.string.drag_sideways_to_seek_double_tap_2, "Drag sideways to seek; double-tap the left or right side to jump 10 seconds."),
+            tr(R.string.swipe_down_from_the_middle_to, "Swipe down from the middle to shrink the video (or leave fullscreen)."),
         ),
     ) { GestureDiagram() },
     GuideChapter(
-        "floating", Icons.Default.SmartDisplay, "Floating player & picture-in-picture",
-        "Keep watching while you browse — just like YouTube.",
+        "floating", Icons.Default.SmartDisplay, tr(R.string.floating_player_picture_in_picture, "Floating player & picture-in-picture"),
+        tr(R.string.keep_watching_while_you_browse_just, "Keep watching while you browse — just like YouTube."),
         listOf(
-            "Press Back while a video plays: it pops out into picture-in-picture.",
-            "Hold the player and swipe down: it shrinks into a small floating player inside Yumeiro.",
-            "Drag the floating player anywhere. Tap it to open it again, or tap × to close.",
-            "Leave the app while playing and it continues in Android's picture-in-picture window.",
+            tr(R.string.press_back_while_a_video_plays, "Press Back while a video plays: it pops out into picture-in-picture."),
+            tr(R.string.hold_the_player_and_swipe_down, "Hold the player and swipe down: it shrinks into a small floating player inside Yumeiro."),
+            tr(R.string.drag_the_floating_player_anywhere_tap, "Drag the floating player anywhere. Tap it to open it again, or tap × to close."),
+            tr(R.string.leave_the_app_while_playing_and, "Leave the app while playing and it continues in Android's picture-in-picture window."),
         ),
-        tip = "Settings → Video Player → Back button lets you choose picture-in-picture, floating player or close.",
+        tip = tr(R.string.settings_video_player_back_button_lets, "Settings → Video Player → Back button lets you choose picture-in-picture, floating player or close."),
     ) { FloatingDiagram() },
     GuideChapter(
-        "watch", Icons.Default.PlayArrow, "Watch page: the moon dial",
-        "Under every Yumix, YouTube and Live TV player sits Yumeiro's moon dial and source card.",
+        "watch", Icons.Default.PlayArrow, tr(R.string.watch_page_the_moon_dial, "Watch page: the moon dial"),
+        tr(R.string.under_every_yumix_youtube_and_live, "Under every Yumix, YouTube and Live TV player sits Yumeiro's moon dial and source card."),
         listOf(
-            "Dim veils everything except the player; tap anywhere to brighten again.",
-            "Autoplay starts the video as soon as it opens; Auto-advance (Auto-zap for live TV) moves to the next one when it ends or fails.",
-            "Skip intros jumps over openings when the extension marks them.",
-            "The source card shows what is playing. Stuck on black? Tap another source or open-as mode. Yumeiro remembers what worked for each site.",
-            "Long series show an episode board: pick a range, type a number in Jump to #, tap a tile.",
+            tr(R.string.dim_veils_everything_except_the_player, "Dim veils everything except the player; tap anywhere to brighten again."),
+            tr(R.string.autoplay_starts_the_video_as_soon, "Autoplay starts the video as soon as it opens; Auto-advance (Auto-zap for live TV) moves to the next one when it ends or fails."),
+            tr(R.string.skip_intros_jumps_over_openings_when, "Skip intros jumps over openings when the extension marks them."),
+            tr(R.string.the_source_card_shows_what_is, "The source card shows what is playing. Stuck on black? Tap another source or open-as mode. Yumeiro remembers what worked for each site."),
+            tr(R.string.long_series_show_an_episode_board, "Long series show an episode board: pick a range, type a number in Jump to #, tap a tile."),
         ),
-    ) { Flow("Moon dial" to Icons.Default.Tune, "Source card" to Icons.Default.LiveTv, "Episode board" to Icons.Default.PlayArrow) },
+    ) { Flow(tr(R.string.moon_dial, "Moon dial") to Icons.Default.Tune, tr(R.string.source_card, "Source card") to Icons.Default.LiveTv, tr(R.string.episode_board, "Episode board") to Icons.Default.PlayArrow) },
     GuideChapter(
-        "hues", Icons.Default.Extension, "Yumix (extensions)",
-        "Yumix extensions are CloudStream-compatible extensions that add online catalogues for anime, movies and shows.",
+        "hues", Icons.Default.Extension, tr(R.string.yumix_extensions, "Yumix (extensions)"),
+        tr(R.string.yumix_extensions_are_cloudstream_compatible_exte, "Yumix extensions are CloudStream-compatible extensions that add online catalogues for anime, movies and shows."),
         listOf(
-            "Open the Yumix store from Home → Explore, add a repository link, then install the extensions you want.",
-            "Browse an extension or open For you to see picks from all of them; tap a title, then an episode.",
-            "Yumeiro picks the best source and automatically switches server if one fails.",
+            tr(R.string.open_the_yumix_store_from_home, "Open the Yumix store from Home → Explore, add a repository link, then install the extensions you want."),
+            tr(R.string.browse_an_extension_or_open_for, "Browse an extension or open For you to see picks from all of them; tap a title, then an episode."),
+            tr(R.string.yumeiro_picks_the_best_source_and, "Yumeiro picks the best source and automatically switches server if one fails."),
         ),
-        tip = "Only install extensions for content you have the right to watch.",
-    ) { Flow("Add repo" to Icons.Default.Link, "Install extension" to Icons.Default.Extension, "Pick title" to Icons.Default.Search, "Watch" to Icons.Default.PlayArrow) },
+        tip = tr(R.string.only_install_extensions_for_content_you, "Only install extensions for content you have the right to watch."),
+    ) { Flow(tr(R.string.add_repo, "Add repo") to Icons.Default.Link, tr(R.string.install_extension, "Install extension") to Icons.Default.Extension, tr(R.string.pick_title, "Pick title") to Icons.Default.Search, tr(R.string.watch, "Watch") to Icons.Default.PlayArrow) },
     GuideChapter(
-        "stream", Icons.Default.LiveTv, "Live TV: links & IPTV",
-        "Paste any video link or IPTV playlist. Yumeiro inspects it and plays it in a watch page with the channel list below.",
+        "stream", Icons.Default.LiveTv, tr(R.string.live_tv_links_iptv, "Live TV: links & IPTV"),
+        tr(R.string.paste_any_video_link_or_iptv, "Paste any video link or IPTV playlist. Yumeiro inspects it and plays it in a watch page with the channel list below."),
         listOf(
-            "Open Videos → Live TV, paste a link (or open an .m3u file / pick one in the playlist market) and tap Play.",
-            "Yumeiro checks the link. If the server refuses it, it retries automatically like a browser, like the site's own player and like VLC.",
-            "While watching, switch channels from the list under the player or use Previous / Next channel.",
+            tr(R.string.open_videos_live_tv_paste_a, "Open Videos → Live TV, paste a link (or open an .m3u file / pick one in the playlist market) and tap Play."),
+            tr(R.string.yumeiro_checks_the_link_if_the, "Yumeiro checks the link. If the server refuses it, it retries automatically like a browser, like the site's own player and like VLC."),
+            tr(R.string.while_watching_switch_channels_from_the, "While watching, switch channels from the list under the player or use Previous / Next channel."),
         ),
-        tip = "Still \"Access denied\"? Refresh the playlist (tokens expire) or add the site's Referer / Cookie under Headers & DRM.",
-    ) { Flow("Paste link" to Icons.Default.Link, "Check & fix headers" to Icons.Default.AutoAwesome, "Watch page" to Icons.Default.LiveTv) },
+        tip = tr(R.string.still_access_denied_refresh_the_playlist, "Still \"Access denied\"? Refresh the playlist (tokens expire) or add the site's Referer / Cookie under Headers & DRM."),
+    ) { Flow(tr(R.string.paste_link, "Paste link") to Icons.Default.Link, tr(R.string.check_fix_headers, "Check & fix headers") to Icons.Default.AutoAwesome, tr(R.string.watch_page, "Watch page") to Icons.Default.LiveTv) },
     GuideChapter(
-        "youtube", Icons.Default.SmartDisplay, "YouTube & YouTube Music",
-        "No account needed. Search, trending, live and music with background play.",
+        "youtube", Icons.Default.SmartDisplay, tr(R.string.youtube_youtube_music, "YouTube & YouTube Music"),
+        tr(R.string.no_account_needed_search_trending_live, "No account needed. Search, trending, live and music with background play."),
         listOf(
-            "Open Videos → YouTube, or Music → YouTube Music.",
-            "Tap a video to open its watch page with related videos below the player.",
-            "Songs from YouTube Music play in the music player, so the sleep timer and lyrics work too.",
+            tr(R.string.open_videos_youtube_or_music_youtube, "Open Videos → YouTube, or Music → YouTube Music."),
+            tr(R.string.tap_a_video_to_open_its, "Tap a video to open its watch page with related videos below the player."),
+            tr(R.string.songs_from_youtube_music_play_in, "Songs from YouTube Music play in the music player, so the sleep timer and lyrics work too."),
         ),
-    ) { Flow("Search" to Icons.Default.Search, "Watch page" to Icons.Default.SmartDisplay, "Up next" to Icons.Default.PlayArrow) },
+    ) { Flow(tr(R.string.search, "Search") to Icons.Default.Search, tr(R.string.watch_page, "Watch page") to Icons.Default.SmartDisplay, tr(R.string.up_next, "Up next") to Icons.Default.PlayArrow) },
     GuideChapter(
-        "errors", Icons.Default.Shield, "When something goes wrong",
-        "Every error shows what happened and a short \"Try this\" list with the fixes that usually work.",
+        "errors", Icons.Default.Shield, tr(R.string.when_something_goes_wrong, "When something goes wrong"),
+        tr(R.string.every_error_shows_what_happened_and, "Every error shows what happened and a short \"Try this\" list with the fixes that usually work."),
         listOf(
-            "Read the Try this tips on the error card and tap Retry.",
-            "For online videos, tap another source on the source card under the player.",
-            "Check your connection and turn off VPN or data saver if streams keep failing.",
+            tr(R.string.read_the_try_this_tips_on, "Read the Try this tips on the error card and tap Retry."),
+            tr(R.string.for_online_videos_tap_another_source, "For online videos, tap another source on the source card under the player."),
+            tr(R.string.check_your_connection_and_turn_off, "Check your connection and turn off VPN or data saver if streams keep failing."),
         ),
-        tip = "Yumeiro never bypasses region locks or logins — some content can only be played in its own app.",
-    ) { Flow("Error" to Icons.Default.Shield, "Try this tips" to Icons.Outlined.Lightbulb, "Retry" to Icons.Default.PlayArrow) },
+        tip = tr(R.string.yumeiro_never_bypasses_region_locks_or, "Yumeiro never bypasses region locks or logins — some content can only be played in its own app."),
+    ) { Flow(tr(R.string.error, "Error") to Icons.Default.Shield, tr(R.string.try_this_tips, "Try this tips") to Icons.Outlined.Lightbulb, tr(R.string.retry, "Retry") to Icons.Default.PlayArrow) },
     GuideChapter(
-        "updates", Icons.Default.SystemUpdate, "Updates",
-        "Yumeiro updates itself from GitHub Releases. Every update is checked against the official signature.",
+        "updates", Icons.Default.SystemUpdate, tr(R.string.updates, "Updates"),
+        tr(R.string.yumeiro_updates_itself_from_github_releases, "Yumeiro updates itself from GitHub Releases. Every update is checked against the official signature."),
         listOf(
-            "When an update is ready you'll see a card — tap Update and confirm the install.",
-            "Settings → App Updates lets you check manually and choose the update channel.",
+            tr(R.string.when_an_update_is_ready_youll, "When an update is ready you'll see a card — tap Update and confirm the install."),
+            tr(R.string.settings_app_updates_lets_you_check, "Settings → App Updates lets you check manually and choose the update channel."),
         ),
-    ) { Flow("New release" to Icons.Default.SystemUpdate, "Verify signature" to Icons.Default.Shield, "Install" to Icons.Default.PlayArrow) },
+    ) { Flow(tr(R.string.new_release, "New release") to Icons.Default.SystemUpdate, tr(R.string.verify_signature, "Verify signature") to Icons.Default.Shield, tr(R.string.install, "Install") to Icons.Default.PlayArrow) },
 )

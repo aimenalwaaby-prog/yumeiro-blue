@@ -5,6 +5,157 @@ All notable changes to Yumeiro.
 Older entries name files under `docs/`. Those notes moved to a private repository on 2026-11-25; licence texts
 are now in [`licenses/`](licenses/).
 
+## Beta 2.4.0 (in testing on `beta-main`, not a Stable release)
+
+Yumeiro Beta installs next to the stable app with its own data (yumeiro.click/beta). Every item was checked with the
+real app on Android emulators (phone API 36, phone API 33 low-RAM, Android TV API 34 and API 24); checks on real
+phones and TVs are listed as open. The full list is on [yumeiro.click/changelog](https://yumeiro.click/changelog).
+
+### Fixed (Beta r33b)
+- Yumix: the Genres, Streaming service and Discover cards in the playing-card hand open the same page as that section's
+  See all button.
+- After you swipe Yumeiro away from recent apps and open it again, Home starts at the very top instead of at Continue
+  watching.
+- Security review: the Hikari helper page only opens web pages, in a locked-down view; Stremio, SubtitleCat, ESPN and
+  TheSportsDB are reached over HTTPS only.
+- Releases: only the newest Beta stays on the Releases page (older Betas keep their tags), and the website's Beta
+  download always hands out the newest Beta.
+
+### Changed (Beta r32–r33 round 3)
+- Bars: the top bar hides while you scroll down on every bar page and the bottom bar is see-through; sheets have one
+  clean outline with no stray lines.
+- Player: the action bar spans the full width, Download sits after Subtitles, and Like stays filled once liked.
+- Readers: swipe left or right for the next or previous chapter in Manga (strip and paged) and Novels. Read aloud picks
+  a voice for the text's own language and speaks in natural phrases.
+- Library › Tools › Tracking shows the lists of the trackers you signed in to (AniList, MyAnimeList, Simkl, Trakt,
+  Kitsu).
+- Yumix: Back from Stream Details keeps the exact place, with no reload. The big filter bar in Discover is gone (filters
+  stay behind the header icon). A playing-card hand at the top leads to Genres, Coming up, Last watched, Streaming
+  service, If you like, Discover and a random pick.
+- Stream Details grows out of the card you tapped on Yumix, folds back into it on Back, and the hero lands in three
+  beats.
+- Tabs: one sliding-pill style everywhere, and swiping left or right on the content switches tabs.
+- One liquid glass: outlined buttons, tabs and cards use the same glass tinted by the theme colour.
+- Sizes: titles, labels, tabs, pills and nav icons are one step smaller and consistent. Body text is unchanged.
+- Contrast: drawings, badges, focus rings and chips use the theme's own ink, so they read on every theme.
+- Tool icons carry a faint Japanese seal behind them.
+- Reddit shows posts inside the app: your saved subreddits on open, in-app search, and Top with a time range.
+- Fresh installs: background play for video is off and the Yumeiro extension starts off. Paired Japanese and English
+  labels are gone.
+- Opening (stage K): the official logo animation on the signature dusk, now with a moonlight halo, echo ripples when
+  the play button presses, the name arriving letter by letter under a moonlight sweep, and a bloom as it hands over.
+  It is full screen on phone and TV.
+- Fixes: a duplicate playlist id no longer crashes Library on low-RAM phones. Reddit posts that arrive after the
+  loading placeholder always show. On TV, OK on a focused Yumix card opens Stream Details from that card, and Back no
+  longer brings the hidden category chips back over the feed. On low-RAM phones Back to Yumix lands on the same cards.
+
+### Changed (Beta r31 corrections, branch `beta-r31`)
+- Top bar: no greeting, the Yumeiro name and logo, hides while you scroll down and comes back at the top, no AI-setup
+  dot; Navigation bar settings gain Top bar icons (up to 3 of Search, Inbox, Yumeiro AI, Extensions, Show video).
+  Tapping Yumix again goes back to the very top; Bar links added to the bottom bar no longer show up inside Yumix.
+- Liquid glass across the app with one background and one fixed colour palette in light and dark; the feed shows under
+  the bottom bar; one sheet style and one toast style; light sheets are solid and text is a little larger.
+- Music opens online audio; its icon opens Online / Offline / Mix. Settings icons were removed from page headers.
+- Library has one Tools sheet (Video, Reading, Equalizer and more) and one bottom bar; changing pages no longer reloads
+  the bars.
+- Yumeiro Space and Live TV Tools use the same icons and buttons, with real service logos where they apply.
+- Genre cards each have their own picture; banner titles stay on one or two lines.
+- Player page: Find subtitles and Rate (now a Like icon) line up; the source line moved under Details; theme colours
+  follow every theme. Title pages: new Season and Audio pickers; More like this opens the new title at the top.
+- Search: the box opens from a Search icon next to Filters and hides after results; the view row moved into Filters;
+  filter sections fold; Kind takes several picks. BlackSource follows the same pattern.
+- Opening: a short logo animation on the app's background, full screen on phone and TV. Stream loading shows the title
+  page skeleton.
+- Yumeiro AI: Model sits behind the History icon. Websites: Search, Add and the other options are in one Tools sheet.
+- Reading always opens on Manga, Novels when picked; the Browse yourself card is gone from both.
+- Telegram: signed in, its own bottom bar (Home, Chats, Channels, Delete with storage and Clear), no header logo, and
+  chat or channel videos open in the stream player with Download.
+- Reddit: search behind an icon next to Sign in, no logo, and its own bottom bar (Home, Subreddits).
+
+### New (Beta r31 redesign, branch `beta-r31`)
+- Yumix replaces Home: a turning fan of five featured titles (swipe or remote, View details), a floating header that hides
+  while you scroll, and the device Gallery while offline. Tap the logo for Yumeiro Space, a launcher for every tool, with
+  + Add tool to add, remove and reorder; new Gallery (device videos) and Audio (device music) tools.
+- A floating deep-glass bottom bar (Yumix, Music, Reading, Library, Settings, plus your own links) and one icon family,
+  HugeIcons, across the app.
+- One bottom sheet for every popup (handle, swipe, tap outside or Back to close) and one toast style.
+- One Music page; the Audio tool and offline mode open device music.
+- Settings in six groups; Extensions pages for Anime, Manga and Novels with provider tags and one tools sheet.
+- Library opens on My List and Reading shelves; Reading has Manga and Novels tabs; Live TV has new icons and tinted tiles.
+- Title pages: Play / Download / Favourite under the banner, My List top-right, tabs Audio and Season (5 episodes, Show
+  more), Details, Relations (AniList), Cast, Production, Trailer.
+- Player page: one three-dot menu (Dim, Autoplay, Auto-advance, Skip intros, Previous, Next), tabs Details / Find
+  subtitles / Rate, a Season dropdown with 12 episodes and Load more.
+- Telegram rebuilt: QR or phone sign-in, starred chats, Continue watching, automatic cleanup of played videos; signed in,
+  its own bottom bar (Home, Chats, Channels, Delete) with Telegram storage, size and Clear on the Delete page.
+- Reddit opens the real reddit.com inside Yumeiro (subreddits, Hot / New / Top / Rising, Home, Popular, sign-in) with
+  its own bottom bar (Home, Subreddits) and search behind an icon; videos play in Yumeiro's player. The old feed broke
+  because Reddit now requires approved API access.
+- A short, quiet opening on phone and TV: the Yumeiro logo animates on the app's background, one colour from the system
+  splash on, no black frame.
+
+### New (Beta r27, owner list B1–B23, branch `beta-r27`)
+- Live TV › Tools › Sports: live scores, yesterday / today / tomorrow, sport filters (football, cricket, basketball,
+  volleyball, handball, tennis, rugby and more) and a match page with score and statistics where the feed has them.
+  ESPN's public scoreboard first, TheSportsDB fallback; nothing invented (B15; emulator phones + TV 34/24).
+- Find something has its own results page with filters; Genres and Streaming services have rows on Home and Yumix
+  and pages of their own (B1–B3; emulator. Release builds need the Yumeiro Cloud hub deploy).
+- Novel page starts on All sources, switches on a failing source with a note, category bar hides on scroll (B4).
+- Manga and novels reopen at the exact chapter, page and line from every Continue row (B5).
+- History: delete by range, extension, type or selection, with confirmation and Undo (B6).
+- Compressor: more presets, Manual with every setting and knee, saved presets, reset (B8).
+- BlackSource: more filters and a per-ecosystem source picker with an extra-time note (B9).
+- Navigation bar editor: reorder with handles or Move up / Move down, add, remove, live preview, reset (B14).
+- Animated splash: the moon and the play mark move separately for about 2 s, no logo left behind, still logo with
+  Remove animations (B17; emulator; real-GPU 60 fps check is MANUAL_TESTS B17-FPS-REAL).
+- SubDL card under Tracking: paste a free API key, checked live with SubDL (B19).
+- Tracking cards use a ? help button instead of inline instruction blocks (B18).
+- For You: shelves on Home and each category picked from what this profile watches, reads and listens to, each with
+  its reason, Not interested, and a one-time "what did you think" after finishing (B20; emulator).
+- Yumeiro AI (optional, your own key): Google Gemini, OpenRouter, Groq, Cloudflare Workers AI or any
+  OpenAI-compatible server. The key is sealed with Android Keystore per profile; nothing needs AI (B20; emulator with a
+  local test server. A real provider key is MANUAL_TESTS M-B20-AI-KEY).
+- Assistant: ask in plain words; picks come from your taste and are checked against real catalogues before they are
+  shown; chats are kept per profile (B21; emulator with a local test server).
+- Translated subtitles: English subtitles into Bangla, Hindi, Arabic and more, on the phone with the on-device
+  translator or with Yumeiro AI; translated, romanised or both lines. On TV this uses Yumeiro AI (B22; real on-device
+  English → Bangla on the phone emulators).
+- Password-locked backups that can carry keys and sign-ins and seal them again on restore (B20; emulator, phones and
+  TV 34/24).
+- Next episodes ready sooner: while an episode plays, links for the next ones are prepared in the background (fewer on
+  mobile data, a hot phone or low memory; off in Settings › Quality & audio). If the episode's own extension has
+  nothing, another extension or BlackSource is offered with Play alternative / Skip / Never show again; the playing
+  source is never swapped silently. Preparation data older than 7 days is cleaned; history and downloads are never
+  touched (B23; emulator phones + TV 34/24 with local test sources. Real extensions: MANUAL_TESTS M-B23-REAL-EXT).
+
+### Fixed (Beta r27)
+- Trakt linking opens Trakt's real sign-in and code pages (the old join address returned 404) (B18).
+- Telegram: large withheld public videos play with the signed-in account from any entry point (B16).
+- Just released / Deep focus: fixed-size skeletons, no "No sources" flash, faster moods (B12).
+- Watch page without cast, About and trailers; Cast to TV stays (B7).
+- Videos tab icon keeps its play mark when lit; every page lights its own bar item and sub-pages keep the bar
+  (B11, B13).
+- Extension list: 385 broken or author-disabled entries removed, automatic health check (B10).
+- Yumeiro AI with a custom server: the model list now loads as soon as the address is saved (B20 device run).
+- Fewer main-thread disk reads (subtitle translation, subtitle cleanup, Assistant chats), and a new subtitle no longer
+  shows the last one's "Ready" translation status (B20–B22 device runs).
+
+### New
+- BlackSource: search anime by genre, tags and demographic from AniList, then find the copies in your own
+  extensions (F14; emulator. Going live needs the Yumeiro Cloud update).
+- Yumeiro Vault: keep a title from any website with the links on its page as a small file you own (F1; emulator).
+- Languages: English, Bangla and Arabic (right-to-left), or follow the phone; Bangla and Arabic are previews (F2;
+  emulator).
+- Subtitles in any encoding, and Play a pasted link (video, magnet or info hash) from Search online (F3; emulator).
+
+### Fixed
+- 60+ extensions: Home no longer rebuilds itself and restarts its rows for every extension that loads, so the app
+  stays responsive and video keeps playing while extensions install, load and search; large heap for many
+  extensions, and Android 7.x keeps unloaded extension classes to avoid a runtime crash (B20-PERF-EXT; emulator with
+  10, 30 and 60 real extensions on all four images).
+- Each profile has its own search history, downloads and saved websites (B19, GitHub issue #47; emulator).
+- Extension check pages: content and file access are turned off in an extension's own check WebView (security).
+
 ## v2.3.0: novels, rotation, profile pictures, a new splash and calmer loading
 
 Follows 2.2.0. Update straight from 2.2.0, 2.1.0 or 2.0.0; profiles, history, downloads and settings carry over.

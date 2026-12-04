@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Traditional Chinese (Taiwan) (zh-Hant). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="other">%d 個來源</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="other">%d 個標題</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="other">找到 %d 個來源</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="other">已安裝 %1$d 個擴充功能</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="other">正在載入另外 %1$d 個擴充功能…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="other">正在播放 %1$s · %2$d 個來源</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="other">此連結是包含 %1$d 個頻道的 IPTV 播放清單，而非單一串流。頻道已列於「影片」→「直播電視」中的「已開啟清單」，請從該處選擇。</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="other">已更新 %1$d 個播放清單</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="other">您的 %1$d 個預設擴充功能，已整合至單一動態</item>
+    </plurals>
+</resources>

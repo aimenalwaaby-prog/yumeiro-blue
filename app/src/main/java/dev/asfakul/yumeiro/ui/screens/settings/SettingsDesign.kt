@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import android.content.ClipData
@@ -27,9 +30,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -67,6 +73,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** Thin gold hairline used around premium cards (matches TsukiDialog and the reminder sheet). */
 @Composable
@@ -121,7 +128,7 @@ internal fun CategoryRow(
     status: String? = null, statusOk: Boolean? = null, onClick: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(yuRound(16)).clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp).testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -186,7 +193,7 @@ internal fun CategoryHero(icon: ImageVector, tint: Color, title: String, summary
 internal fun copyToClipboard(context: Context, label: String, value: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     cm.setPrimaryClip(ClipData.newPlainText(label, value))
-    AppMessages.success(context, "Copied")
+    AppMessages.success(context, tr(R.string.copied, "Copied"))
 }
 
 /**
@@ -195,41 +202,72 @@ internal fun copyToClipboard(context: Context, label: String, value: String) {
  */
 @Composable
 fun GuideCard(guide: SetupGuide, modifier: Modifier = Modifier, startExpanded: Boolean = false) {
-    val context = LocalContext.current
     var open by rememberSaveable(guide.id) { mutableStateOf(startExpanded) }
     val turn by animateFloatAsState(if (open) 180f else 0f, label = "guide_chevron")
     Surface(
-        shape = RoundedCornerShape(20.dp), color = GlassFill,
-        modifier = modifier.fillMaxWidth().border(1.dp, goldHairline(), RoundedCornerShape(20.dp)).animateContentSize().testTag("guide_${guide.id}"),
+        shape = yuRound(20), color = GlassFill,
+        modifier = modifier.fillMaxWidth().border(1.dp, goldHairline(), yuRound(20)).animateContentSize().testTag("guide_${guide.id}"),
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { open = !open }.testTag("guide_${guide.id}_toggle"),
+                Modifier.fillMaxWidth().clip(yuRound(12)).clickable { open = !open }.testTag("guide_${guide.id}_toggle"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconTile(Icons.AutoMirrored.Filled.MenuBook, BrandGold, size = 32)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(guide.title, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                    if (!open) Text("Step-by-step · tap to open", color = TextTertiary, fontSize = 11.sp)
+                    if (!open) Text(stringResource(R.string.step_by_step_tap_to_open), color = TextTertiary, fontSize = 11.sp)
                 }
-                Icon(Icons.Default.ExpandMore, if (open) "Hide guide" else "Show guide", tint = TextSecondary, modifier = Modifier.rotate(turn))
+                Icon(Icons.Default.ExpandMore, if (open) tr(R.string.hide_guide, "Hide guide") else tr(R.string.show_guide, "Show guide"), tint = TextSecondary, modifier = Modifier.rotate(turn))
             }
-            AnimatedVisibility(open) {
-                Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(guide.intro, color = TextSecondary, fontSize = 13.sp)
-                    guide.steps.forEachIndexed { i, s -> GuideStep(i + 1, s, context) }
-                    guide.tips.forEach { tip ->
-                        Row(verticalAlignment = Alignment.Top) {
-                            Icon(Icons.Default.Lightbulb, null, tint = BrandGold.copy(alpha = 0.8f), modifier = Modifier.size(14.dp).padding(top = 2.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(tip, color = TextTertiary, fontSize = 12.sp)
-                        }
-                    }
-                }
+            AnimatedVisibility(open) { GuideBody(guide, Modifier.padding(top = 10.dp)) }
+        }
+    }
+}
+
+/** A guide's intro, numbered steps (links, values to copy) and tips. Shared by [GuideCard] and [GuideHelpButton]. */
+@Composable
+fun GuideBody(guide: SetupGuide, modifier: Modifier = Modifier, lead: String? = null) {
+    val context = LocalContext.current
+    Column(modifier.testTag("guide_${guide.id}_body"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (lead != null) Text(lead, color = TextSecondary, fontSize = 13.sp)
+        Text(guide.intro, color = TextSecondary, fontSize = 13.sp)
+        guide.steps.forEachIndexed { i, s -> GuideStep(i + 1, s, context) }
+        guide.tips.forEach { tip ->
+            Row(verticalAlignment = Alignment.Top) {
+                Icon(Icons.Default.Lightbulb, null, tint = BrandGold.copy(alpha = 0.8f), modifier = Modifier.size(14.dp).padding(top = 2.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(tip, color = TextTertiary, fontSize = 12.sp)
             }
         }
     }
+}
+
+/**
+ * B18: the "?" that replaces inline "how to set up" cards. Pages stay clean; the full guide (steps,
+ * links, values to copy, tips) opens in a dialog on demand. [lead] is an optional short paragraph
+ * shown above the guide (for headers that already had a one-line explanation).
+ */
+@Composable
+fun GuideHelpButton(guide: SetupGuide, modifier: Modifier = Modifier, tag: String = "guide_${guide.id}_help", lead: String? = null) {
+    var open by rememberSaveable(tag) { mutableStateOf(false) }
+    androidx.compose.material3.IconButton(onClick = { open = true }, modifier = modifier.testTag(tag)) {
+        Icon(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.help, guide.title), tint = TextSecondary)
+    }
+    if (open) dev.asfakul.yumeiro.ui.components.TsukiDialog(
+        onDismissRequest = { open = false },
+        title = { Text(guide.title) },
+        text = {
+            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) { GuideBody(guide, lead = lead) }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { open = false }, modifier = Modifier.testTag(tag + "_ok")) {
+                Text(stringResource(R.string.got_it), color = SpotifyGreen, fontWeight = FontWeight.Bold)
+            }
+        },
+        modifier = Modifier.testTag(tag + "_dialog"),
+    )
 }
 
 @Composable
@@ -237,23 +275,23 @@ private fun GuideStep(n: Int, s: SetupGuide.Step, context: Context) {
     val dark = LocalMtPalette.current.isDark
     Row(verticalAlignment = Alignment.Top) {
         Box(
-            Modifier.size(22.dp).clip(CircleShape).background(Brush.linearGradient(listOf(BrandGold, SpotifyGreen))),
+            Modifier.size(22.dp).clip(CircleShape).background(SpotifyGreen), // r33 item 32: the accent with its own ink
             contentAlignment = Alignment.Center,
-        ) { Text("$n", color = Color(0xFF15120C), fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+        ) { Text("$n", color = LocalMtPalette.current.onAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(s.text, color = TextPrimary, fontSize = 13.sp)
             if (s.copy != null) {
                 Row(
-                    Modifier.clip(RoundedCornerShape(10.dp)).background(if (dark) Color.Black.copy(alpha = 0.22f) else BrandGold.copy(alpha = 0.12f))
-                        .border(0.5.dp, BrandGold.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
-                        .clickable { copyToClipboard(context, "Yumeiro setup", s.copy) }
+                    Modifier.clip(yuRound(10)).background(if (dark) Color.Black.copy(alpha = 0.22f) else BrandGold.copy(alpha = 0.12f))
+                        .border(0.5.dp, BrandGold.copy(alpha = 0.35f), yuRound(10))
+                        .clickable { copyToClipboard(context, tr(R.string.yumeiro_setup, "Yumeiro setup"), s.copy) }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(s.copy, color = if (dark) BrandGold else TextPrimary, fontFamily = FontFamily.Monospace, fontSize = 12.sp, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Default.ContentCopy, "Copy", tint = TextSecondary, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.ContentCopy, stringResource(R.string.copy_2), tint = TextSecondary, modifier = Modifier.size(14.dp))
                 }
             }
             if (s.link != null) {
@@ -263,7 +301,7 @@ private fun GuideStep(n: Int, s: SetupGuide.Step, context: Context) {
                         .padding(horizontal = 12.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(s.linkLabel ?: "Open", color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(s.linkLabel ?: tr(R.string.widget_open, "Open"), color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.width(6.dp))
                     Icon(Icons.AutoMirrored.Filled.OpenInNew, null, tint = SpotifyGreen, modifier = Modifier.size(13.dp))
                 }

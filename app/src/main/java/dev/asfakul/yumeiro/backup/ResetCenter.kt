@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.backup
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.app.ActivityManager
 import android.content.Context
 import android.webkit.CookieManager
@@ -21,24 +23,30 @@ import java.io.File
  */
 object ResetCenter {
     enum class Scope(val id: String, val label: String, val hint: String, val needsRestart: Boolean) {
-        CACHE("cache", "Clear cache", "Saved pages, posters and temporary files. Everything loads fresh once", false),
-        COOKIES("cookies", "Clear cookies", "Website sign-ins and Cloudflare checks. Some sources may ask for a check again", false),
-        HISTORY("history", "Clear watch and search history", "Continue watching, recent searches, play counts", true),
-        SETTINGS("settings", "Reset settings", "Every switch back to default. Your library, sources and extensions stay", true),
-        EXTENSIONS("extensions", "Remove all extensions and sources", "Extensions, repositories, playlists, servers, add-ons", true),
+        CACHE("cache", tr(R.string.clear_cache, "Clear cache"), tr(R.string.saved_pages_posters_and_temporary_files, "Saved pages, posters and temporary files. Everything loads fresh once"), false),
+        COOKIES("cookies", tr(R.string.clear_cookies, "Clear cookies"), tr(R.string.website_sign_ins_and_cloudflare_checks, "Website sign-ins and Cloudflare checks. Some sources may ask for a check again"), false),
+        HISTORY("history", tr(R.string.clear_watch_and_search_history, "Clear watch and search history"), "Continue watching, recent searches, play counts", true),
+        SETTINGS("settings", tr(R.string.reset_settings, "Reset settings"), "Every switch back to default. Your library, sources and extensions stay", true),
+        EXTENSIONS("extensions", tr(R.string.remove_all_extensions_and_sources, "Remove all extensions and sources"), "Extensions, repositories, playlists, servers, add-ons", true),
     }
 
     fun labelOf(id: String) = Scope.entries.firstOrNull { it.id == id }?.label?.lowercase() ?: id
 
-    private val historyFiles = listOf("online_history.json", dev.asfakul.yumeiro.player.LastPlayed.QUEUE_FILE) // G6-QP: Continue queue
     private val sourceDirs = listOf("extensions", "tachiyomi", "js", "stremio", "streams", "servers")
 
     /** Clears caches now; returns the bytes freed. */
     suspend fun clearCache(context: Context): Long = withContext(Dispatchers.IO) {
         val c = context.applicationContext
         var freed = 0L
+        // r31 §11: Telegram's folder is cleared through TDLib while it runs (deleting under an open TDLib breaks its
+        // file database); every other cache folder is emptied on disk.
+        val tg = File(c.cacheDir, "tg")
+        val tgOpen = dev.asfakul.yumeiro.online.telegram.td.TgAccounts.openClient()
+        if (tgOpen != null) freed += runCatching {
+            dev.asfakul.yumeiro.online.telegram.td.TgCache.clear(c, tgOpen, dev.asfakul.yumeiro.online.telegram.td.TgAccounts.inUse())
+        }.getOrDefault(0L)
         listOfNotNull(c.cacheDir, c.externalCacheDir, c.codeCacheDir.takeIf { false }).forEach { root ->
-            root.listFiles()?.forEach { f -> freed += sizeOf(f); f.deleteRecursively() }
+            root.listFiles()?.forEach { f -> if (tgOpen != null && f == tg) return@forEach; freed += sizeOf(f); f.deleteRecursively() }
         }
         runCatching { dev.asfakul.yumeiro.cache.DataCache.clearMemory() }
         runCatching { dev.asfakul.yumeiro.sources.manga.MangaTranslate.clear(c) } // F-11: in-memory page translations too
@@ -76,9 +84,10 @@ object ResetCenter {
         val prefNames = Backup.prefsDir(context).listFiles()?.filter { it.extension == "xml" }?.map { it.nameWithoutExtension }
             ?.filter { Backup.prefIncluded(it) }.orEmpty()
         if ("history" in ids) {
-            historyFiles.forEach { File(files, it).delete() }
-            File(files, "profiles").listFiles()?.forEach { dir -> historyFiles.forEach { File(dir, it).delete() } } // PR-1
+            // B9: with the .tmp / .bad copies (a leftover .tmp was read back at the next start), every profile.
+            HistoryWipe.deleteFiles(context)
             prefNames.forEach { name -> removeWhere(context, name) { k -> PrefSections.isHistory(name, k) } }
+            HistoryWipe.dropSearchCaches(context, live = false)
         }
         if ("extensions" in ids) {
             sourceDirs.forEach { d -> File(files, d).walkBottomUp().forEach { it.setWritable(true); it.delete() } }

@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -56,6 +59,7 @@ import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.MtPalette
 import dev.asfakul.yumeiro.ui.theme.buildScene
 import kotlinx.coroutines.launch
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** A small live preview of a theme's 夢色 scene (same renderer as the page backdrop). */
 fun Modifier.dreamScenePreview(p: MtPalette, intensity: Float = 1f, scene: Boolean = true): Modifier = drawWithCache {
@@ -86,14 +90,14 @@ fun BackdropSettingsSection() {
     }
     val pick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 
-    Text("Backdrop", color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
-    Text("夢色 — the picture behind every page. Each theme has its own scene.", color = p.textTertiary, fontSize = 12.5.sp, lineHeight = 17.sp)
-    Text("Your photo: " + BackdropSettings.ACCEPTED, color = p.textTertiary, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp).testTag("backdrop_accepted"))
+    Text(stringResource(R.string.backdrop), color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+    Text(stringResource(R.string.the_picture_behind_every_page_each), color = p.textTertiary, fontSize = 12.5.sp, lineHeight = 17.sp)
+    Text(tr(R.string.l_your_photo, "Your photo: %1\$s", BackdropSettings.ACCEPTED), color = p.textTertiary, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp).testTag("backdrop_accepted"))
     Spacer(Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         BackdropStyle.entries.filter { it != BackdropStyle.CALM }.forEach { s ->
             val sel = style == s
-            val shape = RoundedCornerShape(16.dp)
+            val shape = yuRound(16)
             Column(
                 Modifier.weight(1f).clip(shape)
                     .clickable(role = Role.RadioButton) {
@@ -120,15 +124,15 @@ fun BackdropSettingsSection() {
     }
     if (style == BackdropStyle.PHOTO && photoV != 0L) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SmallTextButton("Change photo", p.accent, "backdrop_photo_change", pick)
-            SmallTextButton("Remove photo", p.textSecondary, "backdrop_photo_remove") { BackdropSettings.removePhoto(context) }
+            SmallTextButton(tr(R.string.change_photo, "Change photo"), p.accent, "backdrop_photo_change", pick)
+            SmallTextButton(tr(R.string.remove_photo, "Remove photo"), p.textSecondary, "backdrop_photo_remove") { BackdropSettings.removePhoto(context) }
         }
     }
     run {
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Intensity", color = p.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-            Text(when { live < 0.7f -> "Faint"; live < 1.2f -> "Balanced"; else -> "Vivid" }, color = p.textTertiary, fontSize = 12.sp)
+            Text(stringResource(R.string.intensity), color = p.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text(when { live < 0.7f -> tr(R.string.faint, "Faint"); live < 1.2f -> tr(R.string.balanced, "Balanced"); else -> tr(R.string.vivid, "Vivid") }, color = p.textTertiary, fontSize = 12.sp)
         }
         Slider(
             value = live, onValueChange = { live = it }, valueRange = 0.3f..1.6f,

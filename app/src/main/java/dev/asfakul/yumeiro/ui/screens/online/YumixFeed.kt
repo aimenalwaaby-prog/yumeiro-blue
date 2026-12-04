@@ -111,6 +111,10 @@ internal object YumixFeed {
      * Banner slides after the Resume card: Spotlight picks with a fresh episode every second slide.
      * Returns the slides and the keys that came from "latest" rows (they get a NEW EPISODE label).
      */
+    /** r31 §3: the user's own spotlight first, topped up from [fill] (the hot titles) to [max], no title twice. */
+    fun bannerFill(own: List<OnlineItem>, fill: List<OnlineItem>, max: Int): List<OnlineItem> =
+        if (own.size >= max) own else (own + fill.filter { f -> own.none { it.key == f.key } }).take(maxOf(max, own.size))
+
     fun bannerSlides(spotlight: List<OnlineItem>, latest: List<OnlineItem>, max: Int = 10, latestCount: Int = 3): Pair<List<OnlineItem>, Set<String>> {
         val fresh = latest.filter { !it.posterUrl.isNullOrBlank() }.take(latestCount)
         val out = LinkedHashMap<String, OnlineItem>()

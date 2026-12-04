@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,7 +73,7 @@ fun OnlineHomePicks(
     if (resume.isEmpty() && (providers.isEmpty() || (visible != null && visible.isEmpty()))) return
     Column(modifier.fillMaxWidth().testTag("home_online_picks"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showResume && resume.isNotEmpty()) {
-            header("Continue watching", onSeeAll)
+            header(tr(R.string.widget_name, "Continue watching"), onSeeAll)
             PosterGrid(resume.map { it.toItem() }, onClick = onOpenTitle, rows = 1, showSource = true, padding = 0.dp,
                 progress = { item -> resume.firstOrNull { it.url == item.url && it.api == item.api }?.fraction })
         }
@@ -83,7 +85,7 @@ fun OnlineHomePicks(
                 name = row.api, title = row.title, count = row.items.size,
                 cover = row.items.firstOrNull { it.posterUrl != null },
                 onClick = { if (onOpenRow != null && row.pageData != null) onOpenRow(row) else onSeeAll() },
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp), height = 120.dp, action = "Browse",
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp), height = 120.dp, action = tr(R.string.browse, "Browse"),
             )
             if (items.isNotEmpty()) PosterGrid(items, onClick = onOpenTitle, horizontal = row.horizontal, rows = 1, padding = 0.dp)
         }

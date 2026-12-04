@@ -7,6 +7,9 @@
 
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.TsukiDialog
 import androidx.compose.runtime.remember
 import dev.asfakul.yumeiro.ui.theme.OnAccent
@@ -34,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Check
@@ -44,6 +48,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -54,7 +59,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Slider
@@ -92,6 +97,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 data class AudioTrackInfo(
     val groupIndex: Int,
@@ -135,7 +141,7 @@ fun PlaybackSpeedDialog(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Playback speed",
+                    text = stringResource(R.string.playback_speed),
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
@@ -145,7 +151,7 @@ fun PlaybackSpeedDialog(
         text = {
             Column {
                 Text(
-                    text = "Adjust video and audio speed seamlessly with pitch preservation. Quick 2x: touch and hold the video, or long-press the speed button.",
+                    text = stringResource(R.string.adjust_video_and_audio_speed_seamlessly),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -160,7 +166,7 @@ fun PlaybackSpeedDialog(
                             rowSpeeds.forEach { speed ->
                                 val isSelected = currentSpeed == speed
                                 Surface(
-                                    shape = RoundedCornerShape(20.dp),
+                                    shape = yuRound(20),
                                     color = if (isSelected) SpotifyGreen else DarkSurfaceContainerHigh,
                                     modifier = Modifier
                                         .weight(1f)
@@ -193,7 +199,7 @@ fun PlaybackSpeedDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)
             ) {
-                Text("Close")
+                Text(stringResource(R.string.close))
             }
         },
         containerColor = DarkSurface,
@@ -205,13 +211,16 @@ fun PlaybackSpeedDialog(
 fun AspectRatioDialog(
     currentResizeMode: Int,
     onResizeModeSelect: (Int, String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    // GROUP K: picture size from the dialog (− / + / Reset), so a TV remote can zoom too. Null = no row.
+    zoomScale: Float = 1f,
+    onZoom: ((Int) -> Unit)? = null,
 ) {
     val modes = listOf(
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_FIT, "Fit (Letterbox)", "Maintains original aspect ratio with black bars if necessary"),
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, "Crop / Fill", "Zooms video to fill the entire screen (eliminates black bars)"),
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_FILL, "Stretch", "Stretches the video picture to touch all display borders"),
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH, "100% Original", "Renders without scaling at native pixel size")
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_FIT, tr(R.string.fit_letterbox, "Fit (Letterbox)"), tr(R.string.maintains_original_aspect_ratio_with_black, "Maintains original aspect ratio with black bars if necessary")),
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, tr(R.string.crop_fill, "Crop / Fill"), tr(R.string.zooms_video_to_fill_the_entire, "Zooms video to fill the entire screen (eliminates black bars)")),
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_FILL, tr(R.string.stretch, "Stretch"), tr(R.string.stretches_the_video_picture_to_touch, "Stretches the video picture to touch all display borders")),
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH, tr(R.string.t_100_original, "100% Original"), tr(R.string.renders_without_scaling_at_native_pixel, "Renders without scaling at native pixel size"))
     )
 
     TsukiDialog(
@@ -226,7 +235,7 @@ fun AspectRatioDialog(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Aspect ratio",
+                    text = stringResource(R.string.aspect_ratio),
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
@@ -234,11 +243,12 @@ fun AspectRatioDialog(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // GROUP K: scrolls, so the Picture size row is reachable in landscape on small phones.
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 modes.forEach { (mode, title, desc) ->
                     val isSelected = currentResizeMode == mode
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = yuRound(12),
                         color = if (isSelected) SpotifyGreen.copy(alpha = 0.15f) else DarkSurfaceContainer,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -283,6 +293,7 @@ fun AspectRatioDialog(
                         }
                     }
                 }
+                if (onZoom != null) AspectZoomRow(zoomScale, onZoom)
             }
         },
         confirmButton = {
@@ -290,7 +301,7 @@ fun AspectRatioDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)
             ) {
-                Text("Close")
+                Text(stringResource(R.string.close))
             }
         },
         containerColor = DarkSurface,
@@ -315,37 +326,39 @@ fun AudioTrackDialog(
         icon = { Icon(Icons.Default.Audiotrack, null) },
         title = {
             Column {
-                Text("Audio", style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.audio), style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold)
                 Text(
-                    if (audioTracks.size > 1) "${audioTracks.size} tracks · tap one to switch" else "Language and sound of this video",
+                    if (audioTracks.size > 1) "${audioTracks.size} tracks · tap one to switch" else tr(R.string.language_and_sound_of_this_video, "Language and sound of this video"),
                     color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Normal,
                 )
             }
         },
         text = {
+          // F15: scrolls, so the compressor controls fit a landscape phone too.
+          Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (audioTracks.isEmpty()) {
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DarkSurfaceContainer).padding(14.dp),
+                    Modifier.fillMaxWidth().clip(yuRound(14)).background(DarkSurfaceContainer).padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Default.Audiotrack, null, tint = TextSecondary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        "This video has one audio track, so there's nothing to switch. For another language, pick a Dub source in Sources.",
+                        stringResource(R.string.this_video_has_one_audio_track),
                         style = MaterialTheme.typography.bodyMedium, color = TextSecondary,
                     )
                 }
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     trackGroupItems("audio_track", audioTracks.map { it.language }, audioTracks.indexOfFirst { it.isSelected }, audioToggled, audioPages) { index ->
                         val track = audioTracks[index]
                         val isSelected = track.isSelected
                         val channelStr = when (track.channels) {
-                            1 -> "Mono"
-                            2 -> "Stereo"
+                            1 -> tr(R.string.mono, "Mono")
+                            2 -> tr(R.string.stereo, "Stereo")
                             6 -> "5.1 surround"
                             8 -> "7.1 surround"
                             else -> if (track.channels > 0) "${track.channels} ch" else null
@@ -354,17 +367,17 @@ fun AudioTrackDialog(
                             runCatching { java.util.Locale.forLanguageTag(code).getDisplayLanguage(java.util.Locale.ENGLISH) }.getOrNull()
                                 ?.takeIf { it.isNotBlank() && !it.equals(code, true) } ?: code.uppercase()
                         }
-                        val title = track.label?.takeIf { it.isNotBlank() } ?: langName ?: "Track ${index + 1}"
+                        val title = track.label?.takeIf { it.isNotBlank() } ?: langName ?: tr(R.string.track_2, "Track %1\$s", index + 1)
                         val pick = { if (track.supported) { onSelectTrack(track.groupIndex, track.trackIndex); onDismiss() } }
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = yuRound(14),
                             color = if (isSelected) SpotifyGreen.copy(alpha = 0.14f) else DarkSurfaceContainer,
                             border = if (isSelected) androidx.compose.foundation.BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.55f)) else null,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable(enabled = track.supported, onClickLabel = "Play $title") { pick() }
+                                .clip(yuRound(14))
+                                .clickable(enabled = track.supported, onClickLabel = tr(R.string.play_3, "Play %1\$s", title)) { pick() }
                                 .testTag("audio_track_item_$index")
                         ) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -389,15 +402,20 @@ fun AudioTrackDialog(
                                         style = MaterialTheme.typography.bodySmall, color = TextSecondary, fontSize = 11.sp
                                     )
                                 }
-                                if (isSelected) Text("Playing", color = SpotifyGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                if (isSelected) Text(stringResource(R.string.playing), color = SpotifyGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
                 }
             }
+            // H-1: the dynamic range compressor, changed live while the video plays.
+            dev.asfakul.yumeiro.ui.screens.video.DrcPresetRow()
+            // F15: its controls too, live while the video plays.
+            dev.asfakul.yumeiro.ui.screens.video.DrcCustomSliders()
+          }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("audio_track_done")) { Text("Done", fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("audio_track_done")) { Text(stringResource(R.string.done), fontWeight = FontWeight.Bold) }
         },
     )
 }
@@ -410,6 +428,8 @@ fun SubtitleOptionsDialog(
     subtitleDelayMs: Long,
     onPickExternalFile: () -> Unit,
     onSearchOnline: () -> Unit = {},
+    /** R28 item 6: opens the subtitle translation for this video (null: not offered). */
+    onTranslate: (() -> Unit)? = null,
     onSelectInternalTrack: (groupIndex: Int, trackIndex: Int) -> Unit,
     onDisableSubtitles: () -> Unit,
     onAdjustDelay: (Long) -> Unit,
@@ -433,7 +453,7 @@ fun SubtitleOptionsDialog(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Subtitles & Captions",
+                    text = stringResource(R.string.subtitles_captions),
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
@@ -448,7 +468,7 @@ fun SubtitleOptionsDialog(
                 // Section 1: External Subtitle File
                 item {
                     Text(
-                        text = "EXTERNAL SUBTITLE FILE",
+                        text = stringResource(R.string.external_subtitle_file),
                         style = MaterialTheme.typography.labelSmall,
                         color = SpotifyGreen,
                         fontWeight = FontWeight.Bold
@@ -457,7 +477,7 @@ fun SubtitleOptionsDialog(
                     Button(
                         onClick = onPickExternalFile,
                         colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = yuRound(10),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("pick_external_subtitle_btn")
@@ -469,7 +489,7 @@ fun SubtitleOptionsDialog(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Load from file (.srt, .vtt, .ass)",
+                            text = stringResource(R.string.load_from_file_srt_vtt_ass),
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
@@ -477,7 +497,7 @@ fun SubtitleOptionsDialog(
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = onSearchOnline,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = yuRound(10),
                         border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.6f)),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = SpotifyGreen),
                         modifier = Modifier
@@ -486,13 +506,27 @@ fun SubtitleOptionsDialog(
                     ) {
                         Icon(imageVector = Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = "Search subtitles online", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(text = stringResource(R.string.search_subtitles_online), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    if (onTranslate != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = onTranslate,
+                            shape = yuRound(10),
+                            border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.6f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = SpotifyGreen),
+                            modifier = Modifier.fillMaxWidth().testTag("translate_subtitle_btn"),
+                        ) {
+                            Icon(imageVector = Icons.Default.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(text = stringResource(R.string.st_title), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
                     }
 
                     if (externalSubtitleName != null) {
                         Spacer(modifier = Modifier.height(6.dp))
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = yuRound(8),
                             color = DarkSurfaceContainerHigh,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -508,7 +542,7 @@ fun SubtitleOptionsDialog(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Loaded: $externalSubtitleName",
+                                    text = stringResource(R.string.loaded, externalSubtitleName),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextPrimary,
                                     maxLines = 1,
@@ -521,7 +555,7 @@ fun SubtitleOptionsDialog(
 
                 if (moreFromSource.isNotEmpty()) item {
                     Text(
-                        text = "MORE FROM THIS SOURCE",
+                        text = stringResource(R.string.more_from_this_source),
                         style = MaterialTheme.typography.labelSmall,
                         color = SpotifyGreen,
                         fontWeight = FontWeight.Bold
@@ -529,7 +563,7 @@ fun SubtitleOptionsDialog(
                     Spacer(modifier = Modifier.height(6.dp))
                     moreFromSource.forEach { (label, load) ->
                         Surface(
-                            shape = RoundedCornerShape(10.dp), color = DarkSurfaceContainer,
+                            shape = yuRound(10), color = DarkSurfaceContainer,
                             modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).clickable { load(); onDismiss() }.testTag("source_subtitle_item"),
                         ) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -544,14 +578,14 @@ fun SubtitleOptionsDialog(
                 if (onOpenStyle != null) item {
                     OutlinedButton(
                         onClick = onOpenStyle,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = yuRound(10),
                         border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.6f)),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = SpotifyGreen),
                         modifier = Modifier.fillMaxWidth().testTag("subtitle_style_btn"),
                     ) {
                         Icon(imageVector = Icons.Default.Subtitles, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = "Subtitle style: size, colour, position", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(text = stringResource(R.string.subtitle_style_size_colour_position), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
 
@@ -560,7 +594,7 @@ fun SubtitleOptionsDialog(
                     HorizontalDivider(color = DarkOutline)
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "SUBTITLE TRACKS",
+                        text = stringResource(R.string.subtitle_tracks),
                         style = MaterialTheme.typography.labelSmall,
                         color = SpotifyGreen,
                         fontWeight = FontWeight.Bold
@@ -569,7 +603,7 @@ fun SubtitleOptionsDialog(
 
                     // Disable subtitles option
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = yuRound(10),
                         color = if (isSubtitlesDisabled) SpotifyGreen.copy(alpha = 0.15f) else DarkSurfaceContainer,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -590,7 +624,7 @@ fun SubtitleOptionsDialog(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Subtitles off",
+                                text = stringResource(R.string.subtitles_off),
                                 color = if (isSubtitlesDisabled) SpotifyGreen else TextPrimary,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -601,10 +635,10 @@ fun SubtitleOptionsDialog(
                 trackGroupItems("subtitle_track", subtitleTracks.map { it.language }, if (isSubtitlesDisabled) -1 else subtitleTracks.indexOfFirst { it.isSelected }, subToggled, subPages) { index ->
                     val track = subtitleTracks[index]
                     val isSelected = !isSubtitlesDisabled && track.isSelected
-                    val label = track.label?.takeIf { it.isNotBlank() } ?: TrackGroups.languageName(track.language) ?: "Subtitle track ${index + 1}"
+                    val label = track.label?.takeIf { it.isNotBlank() } ?: TrackGroups.languageName(track.language) ?: tr(R.string.subtitle_track, "Subtitle track %1\$s", index + 1)
 
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = yuRound(10),
                         color = if (isSelected) SpotifyGreen.copy(alpha = 0.15f) else DarkSurfaceContainer,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -643,7 +677,7 @@ fun SubtitleOptionsDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "SUBTITLE SYNC DELAY",
+                            text = stringResource(R.string.subtitle_sync_delay),
                             style = MaterialTheme.typography.labelSmall,
                             color = SpotifyGreen,
                             fontWeight = FontWeight.Bold
@@ -665,38 +699,38 @@ fun SubtitleOptionsDialog(
                     ) {
                         OutlinedButton(
                             onClick = { onAdjustDelay(subtitleDelayMs - 1000L) },
-                            shape = RoundedCornerShape(8.dp),
+                            shape = yuRound(8),
                             modifier = Modifier.testTag("subtitle_delay_sub_1s")
                         ) {
-                            Text("-1.0s", fontSize = 11.sp, color = TextPrimary)
+                            Text(stringResource(R.string.t_1_0s), fontSize = 11.sp, color = TextPrimary)
                         }
                         OutlinedButton(
                             onClick = { onAdjustDelay(subtitleDelayMs - 250L) },
-                            shape = RoundedCornerShape(8.dp),
+                            shape = yuRound(8),
                             modifier = Modifier.testTag("subtitle_delay_sub_250ms")
                         ) {
-                            Text("-250ms", fontSize = 11.sp, color = TextPrimary)
+                            Text(stringResource(R.string.t_250ms), fontSize = 11.sp, color = TextPrimary)
                         }
                         OutlinedButton(
                             onClick = { onAdjustDelay(0L) },
-                            shape = RoundedCornerShape(8.dp),
+                            shape = yuRound(8),
                             modifier = Modifier.testTag("subtitle_delay_reset")
                         ) {
-                            Text("Reset", fontSize = 11.sp, color = SpotifyGreen)
+                            Text(stringResource(R.string.reset), fontSize = 11.sp, color = SpotifyGreen)
                         }
                         OutlinedButton(
                             onClick = { onAdjustDelay(subtitleDelayMs + 250L) },
-                            shape = RoundedCornerShape(8.dp),
+                            shape = yuRound(8),
                             modifier = Modifier.testTag("subtitle_delay_add_250ms")
                         ) {
-                            Text("+250ms", fontSize = 11.sp, color = TextPrimary)
+                            Text(stringResource(R.string.t_250ms_2), fontSize = 11.sp, color = TextPrimary)
                         }
                         OutlinedButton(
                             onClick = { onAdjustDelay(subtitleDelayMs + 1000L) },
-                            shape = RoundedCornerShape(8.dp),
+                            shape = yuRound(8),
                             modifier = Modifier.testTag("subtitle_delay_add_1s")
                         ) {
-                            Text("+1.0s", fontSize = 11.sp, color = TextPrimary)
+                            Text(stringResource(R.string.t_1_0s_2), fontSize = 11.sp, color = TextPrimary)
                         }
                     }
 
@@ -724,7 +758,7 @@ fun SubtitleOptionsDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)
             ) {
-                Text("Done")
+                Text(stringResource(R.string.done))
             }
         },
         containerColor = DarkSurface,
@@ -758,7 +792,7 @@ fun VideoInfoDialog(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Video details",
+                    text = stringResource(R.string.video_details),
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
@@ -778,31 +812,31 @@ fun VideoInfoDialog(
                 rows.forEach { (label, value) -> InfoRow(label = label, value = value) }
 
                 videoFormat?.let { vf ->
-                    InfoRow(label = "Video codec", value = vf.sampleMimeType ?: "Hardware H.264/HEVC")
+                    InfoRow(label = tr(R.string.video_codec, "Video codec"), value = vf.sampleMimeType ?: tr(R.string.hardware_h_264_hevc, "Hardware H.264/HEVC"))
                     if (vf.frameRate > 0) {
-                        InfoRow(label = "Frame rate", value = "%.2f fps".format(vf.frameRate))
+                        InfoRow(label = tr(R.string.frame_rate, "Frame rate"), value = "%.2f fps".format(vf.frameRate))
                     }
                     if (vf.bitrate > 0) {
-                        InfoRow(label = "Bitrate", value = "${vf.bitrate / 1000} kbps")
+                        InfoRow(label = tr(R.string.bitrate, "Bitrate"), value = "${vf.bitrate / 1000} kbps")
                     }
                 }
 
                 audioFormat?.let { af ->
-                    InfoRow(label = "Audio codec", value = af.sampleMimeType ?: "AAC / PCM")
+                    InfoRow(label = tr(R.string.audio_codec, "Audio codec"), value = af.sampleMimeType ?: tr(R.string.aac_pcm, "AAC / PCM"))
                     if (af.channelCount > 0) {
                         val ch = when (af.channelCount) {
-                            1 -> "Mono"
-                            2 -> "Stereo (2.0)"
-                            6 -> "5.1 Surround"
+                            1 -> tr(R.string.mono, "Mono")
+                            2 -> tr(R.string.stereo_2_0, "Stereo (2.0)")
+                            6 -> tr(R.string.t_5_1_surround, "5.1 Surround")
                             else -> "${af.channelCount} channels"
                         }
-                        InfoRow(label = "Channels", value = ch)
+                        InfoRow(label = tr(R.string.channels_2, "Channels"), value = ch)
                     }
                 }
 
-                if (video.folderName.isNotBlank()) InfoRow(label = "Folder", value = video.folderName)
+                if (video.folderName.isNotBlank()) InfoRow(label = tr(R.string.folder, "Folder"), value = video.folderName)
                 if (video.folderPath.isNotBlank()) {
-                    InfoRow(label = "Path", value = video.folderPath)
+                    InfoRow(label = tr(R.string.path, "Path"), value = video.folderPath)
                 }
                 healthNow?.let { h -> StreamHealthSection(h, dnsSource) }
             }
@@ -812,7 +846,7 @@ fun VideoInfoDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)
             ) {
-                Text("Close")
+                Text(stringResource(R.string.close))
             }
         },
         containerColor = DarkSurface,
@@ -832,7 +866,7 @@ internal fun videoDetailRows(
     audioFormat: Format? = null,
 ): List<Pair<String, String>> {
     val facts = dev.asfakul.yumeiro.player.PlaybackFacts.of(snap)
-    val notProvided = if (facts.pending) "Reading…" else "Not provided by the source"
+    val notProvided = if (facts.pending) tr(R.string.reading_2, "Reading…") else tr(R.string.not_provided_by_the_source, "Not provided by the source")
     val w = video.width.takeIf { it > 0 } ?: snap.width.takeIf { it > 0 } ?: videoFormat?.width?.takeIf { it > 0 } ?: 0
     val h = video.height.takeIf { it > 0 } ?: snap.height.takeIf { it > 0 } ?: videoFormat?.height?.takeIf { it > 0 } ?: 0
     val resolution = when {
@@ -841,14 +875,14 @@ internal fun videoDetailRows(
         else -> notProvided
     }
     val duration = when {
-        snap.live -> "Live"
+        snap.live -> tr(R.string.sports_live, "Live")
         video.durationMs > 0 -> formatDuration(video.durationMs)
         snap.durationMs > 0 -> formatDuration(snap.durationMs)
         else -> notProvided
     }
     val size = when {
         video.sizeBytes > 0 -> formatFileSize(video.sizeBytes)
-        snap.live -> "Live stream"
+        snap.live -> tr(R.string.live_stream, "Live stream")
         facts.size != null -> if (facts.sizeEstimated) "${facts.size} (estimated from bitrate)" else facts.size
         else -> notProvided
     }
@@ -857,13 +891,13 @@ internal fun videoDetailRows(
         audioLabel = audioFormat.label,
         audioChannels = audioFormat.channelCount.coerceAtLeast(0),
     ) else snap
-    val audio = dev.asfakul.yumeiro.player.PlaybackFacts.audioName(audioSnap) ?: if (facts.pending) "Reading…" else "Language not tagged in the stream"
+    val audio = dev.asfakul.yumeiro.player.PlaybackFacts.audioName(audioSnap) ?: if (facts.pending) tr(R.string.reading_2, "Reading…") else tr(R.string.language_not_tagged_in_the_stream, "Language not tagged in the stream")
     return listOf(
-        "Title" to video.title,
-        "Resolution" to resolution,
-        "Duration" to duration,
-        "File size" to size,
-        "Audio" to audio,
+        tr(R.string.title, "Title") to video.title,
+        tr(R.string.resolution, "Resolution") to resolution,
+        tr(R.string.duration, "Duration") to duration,
+        tr(R.string.file_size, "File size") to size,
+        tr(R.string.audio, "Audio") to audio,
     )
 }
 
@@ -897,7 +931,7 @@ fun PlaybackErrorOverlay(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     onNextVideo: (() -> Unit)? = null,
-    title: String = "Can't play this video",
+    title: String = tr(R.string.cant_play_this_video, "Can't play this video"),
     /** Full explanation; when null the generic decoder text is shown with [errorMessage] appended. */
     detail: String? = null,
     actionLabel: String? = null,
@@ -931,7 +965,7 @@ fun PlaybackErrorOverlay(
             ) {
                 if (compact) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.ErrorOutline, null, tint = Color(0xFFFF5252), modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.ErrorOutline, null, tint = dev.asfakul.yumeiro.ui.theme.DangerTone, modifier = Modifier.size(22.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(title, style = MaterialTheme.typography.titleSmall, color = TextPrimary, fontWeight = FontWeight.Bold, maxLines = 2)
                     }
@@ -940,7 +974,7 @@ fun PlaybackErrorOverlay(
                     Icon(
                         imageVector = Icons.Default.ErrorOutline,
                         contentDescription = null,
-                        tint = Color(0xFFFF5252),
+                        tint = dev.asfakul.yumeiro.ui.theme.DangerTone,
                         modifier = Modifier.size(48.dp)
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -955,7 +989,7 @@ fun PlaybackErrorOverlay(
                 }
                 val parsed = remember(detail, errorMessage, title) {
                     dev.asfakul.yumeiro.ui.components.ErrorHelp.parse(
-                        detail ?: errorMessage.ifBlank { "This phone's decoders couldn't play this file, or the file is damaged." }
+                        detail ?: errorMessage.ifBlank { tr(R.string.this_phones_decoders_couldnt_play_this, "This phone's decoders couldn't play this file, or the file is damaged.") }
                     ).let { if (it.tips.isEmpty()) it.copy(tips = dev.asfakul.yumeiro.ui.components.ErrorHelp.suggestionsFor("$title $errorMessage")) else it }
                 }
                 Column(
@@ -996,12 +1030,12 @@ fun PlaybackErrorOverlay(
                             .then(if (retryInRow || actionInRow) Modifier else Modifier.focusRequester(primaryFocus))
                             .testTag("error_close_btn")
                     ) {
-                        Text("Close", color = TextPrimary, maxLines = 1)
+                        Text(stringResource(R.string.close), color = TextPrimary, maxLines = 1)
                     }
                     if (actionInRow && showRetry) androidx.compose.material3.IconButton(
                         onClick = onRetry,
                         modifier = Modifier.testTag("error_retry_btn"),
-                    ) { Icon(Icons.Default.Replay, contentDescription = "Retry", tint = TextPrimary) }
+                    ) { Icon(Icons.Default.Replay, contentDescription = stringResource(R.string.retry), tint = TextPrimary) }
                     if (retryInRow) Button(
                         onClick = onRetry,
                         colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
@@ -1012,7 +1046,7 @@ fun PlaybackErrorOverlay(
                     ) {
                         Icon(imageVector = Icons.Default.Replay, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Retry", fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(stringResource(R.string.retry), fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                     if (actionInRow) Button(
                         onClick = onAction!!,
@@ -1034,7 +1068,7 @@ fun PlaybackErrorOverlay(
                         onClick = onNextVideo,
                         modifier = Modifier.fillMaxWidth().testTag("error_next_video_btn")
                     ) {
-                        Text("Skip to next video", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.skip_to_next_video), color = TextPrimary, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -1045,17 +1079,17 @@ fun PlaybackErrorOverlay(
 @Composable
 private fun StreamHealthSection(h: dev.asfakul.yumeiro.player.PlaybackHealth, dnsSource: ((String) -> String?)?) {
     Spacer(modifier = Modifier.height(4.dp))
-    Text("Stream health", style = MaterialTheme.typography.titleSmall, color = SpotifyGreen, fontWeight = FontWeight.Bold)
-    if (h.height > 0) InfoRow(label = "Playing", value = "${h.width} × ${h.height}" + if (h.videoBitrate > 0) " · ${h.videoBitrate / 1000} kbps" else "")
-    InfoRow(label = "Bandwidth", value = if (h.bandwidthBps > 0) "%.1f Mbps (estimated)".format(h.bandwidthBps / 1_000_000.0) else "Measuring…")
-    InfoRow(label = "Buffer", value = "%.1f s ahead".format(h.bufferedMs / 1000.0))
-    h.liveOffsetMs?.let { InfoRow(label = "Live latency", value = "%.1f s behind live".format(it / 1000.0)) }
-    InfoRow(label = "Rebuffers", value = h.rebuffers.toString())
-    InfoRow(label = "Dropped frames", value = h.droppedFrames.toString())
-    if (h.qualitySwitches > 0) InfoRow(label = "Quality changes", value = h.qualitySwitches.toString())
-    if (h.loadErrors > 0) InfoRow(label = "Load retries", value = h.loadErrors.toString())
+    Text(stringResource(R.string.stream_health), style = MaterialTheme.typography.titleSmall, color = SpotifyGreen, fontWeight = FontWeight.Bold)
+    if (h.height > 0) InfoRow(label = tr(R.string.playing, "Playing"), value = "${h.width} × ${h.height}" + if (h.videoBitrate > 0) " · ${h.videoBitrate / 1000} kbps" else "")
+    InfoRow(label = tr(R.string.bandwidth, "Bandwidth"), value = if (h.bandwidthBps > 0) "%.1f Mbps (estimated)".format(h.bandwidthBps / 1_000_000.0) else tr(R.string.measuring, "Measuring…"))
+    InfoRow(label = tr(R.string.buffer, "Buffer"), value = "%.1f s ahead".format(h.bufferedMs / 1000.0))
+    h.liveOffsetMs?.let { InfoRow(label = tr(R.string.live_latency, "Live latency"), value = "%.1f s behind live".format(it / 1000.0)) }
+    InfoRow(label = tr(R.string.rebuffers, "Rebuffers"), value = h.rebuffers.toString())
+    InfoRow(label = tr(R.string.dropped_frames, "Dropped frames"), value = h.droppedFrames.toString())
+    if (h.qualitySwitches > 0) InfoRow(label = tr(R.string.quality_changes, "Quality changes"), value = h.qualitySwitches.toString())
+    if (h.loadErrors > 0) InfoRow(label = tr(R.string.load_retries, "Load retries"), value = h.loadErrors.toString())
     h.host?.let { host ->
-        InfoRow(label = "Server", value = host)
+        InfoRow(label = tr(R.string.server, "Server"), value = host)
         dnsSource?.invoke(host)?.let { InfoRow(label = "DNS", value = it) }
     }
 }
@@ -1084,11 +1118,11 @@ fun QualityDialog(
 ) {
     TsukiDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Quality", style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.quality), style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold) },
         text = {
             LazyColumn {
                 if (autoLabel != null) item {
-                    QualityRow(autoLabel, "Adapts to your connection", selected == null) { onSelect(null); onDismiss() }
+                    QualityRow(autoLabel, tr(R.string.adapts_to_your_connection, "Adapts to your connection"), selected == null) { onSelect(null); onDismiss() }
                 }
                 itemsIndexed(options) { _, o ->
                     val sub = o.note ?: if (o.bitrate > 0) "${o.bitrate / 1000} kbps" else null
@@ -1100,7 +1134,7 @@ fun QualityDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)) { Text("Close") }
+            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)) { Text(stringResource(R.string.close)) }
         },
         containerColor = DarkSurface,
         tonalElevation = 6.dp,
@@ -1117,7 +1151,7 @@ private fun QualityRow(label: String, sub: String?, isSelected: Boolean, enabled
             Text(label, color = when { isSelected -> SpotifyGreen; enabled -> TextPrimary; else -> TextSecondary }, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
-        if (isSelected) Icon(Icons.Default.Check, contentDescription = "Selected", tint = SpotifyGreen, modifier = Modifier.size(20.dp))
+        if (isSelected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected), tint = SpotifyGreen, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -1134,11 +1168,11 @@ fun qualityOptions(tracks: androidx.media3.common.Tracks): List<QualityOption> {
             val f = g.getTrackFormat(ti)
             val hgt = minOf(f.height, f.width).takeIf { f.width > 0 && f.height > 0 } ?: f.height
             val label = when {
-                hgt <= 0 -> if (f.bitrate > 0) "${f.bitrate / 1000} kbps" else "Track ${ti + 1}"
+                hgt <= 0 -> if (f.bitrate > 0) tr(R.string.kbps, "%1\$s kbps", f.bitrate / 1000) else tr(R.string.track_2, "Track %1\$s", ti + 1)
                 f.frameRate >= 49f -> "${hgt}p${f.frameRate.toInt()}"
                 else -> "${hgt}p"
             }
-            val note = if (supported) null else "Not playable on this device (no ${codecLabel(f.sampleMimeType ?: f.codecs)} decoder)"
+            val note = if (supported) null else tr(R.string.not_playable_on_this_device_no, "Not playable on this device (no %1\$s decoder)", codecLabel(f.sampleMimeType ?: f.codecs))
             all += QualityOption(label, gi, ti, hgt, f.bitrate, note = note, playable = supported)
         }
     }
@@ -1156,7 +1190,32 @@ internal fun codecLabel(mime: String?): String {
         m.startsWith("av01") || m == "av1" -> "AV1"
         m.startsWith("x-vnd.on2.vp9") || m.startsWith("vp9") || m.startsWith("vp09") -> "VP9"
         m.startsWith("avc") -> "H.264"
-        m.startsWith("dolby-vision") -> "Dolby Vision"
+        m.startsWith("dolby-vision") -> tr(R.string.dolby_vision, "Dolby Vision")
         else -> m.uppercase()
+    }
+}
+
+
+/** GROUP K: Zoom − [100 %] + and Reset; the dialog stays open so each press shows its effect. */
+@Composable
+private fun AspectZoomRow(scale: Float, onZoom: (Int) -> Unit) {
+    val atMin = scale <= dev.asfakul.yumeiro.player.VideoZoom.MIN + 0.001f
+    val atMax = scale >= dev.asfakul.yumeiro.player.VideoZoom.MAX - 0.001f
+    Surface(shape = yuRound(12), color = DarkSurfaceContainer, modifier = Modifier.fillMaxWidth().testTag("aspect_zoom_row")) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.picture_size), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(dev.asfakul.yumeiro.player.VideoZoom.label(scale), style = MaterialTheme.typography.bodySmall, color = TextSecondary,
+                    fontSize = 11.sp, modifier = Modifier.testTag("aspect_zoom_value"))
+            }
+            IconButton(onClick = { onZoom(-1) }, enabled = !atMin, modifier = Modifier.testTag("aspect_zoom_out")) {
+                Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.smaller_picture), tint = if (atMin) TextSecondary else TextPrimary)
+            }
+            IconButton(onClick = { onZoom(1) }, enabled = !atMax, modifier = Modifier.testTag("aspect_zoom_in")) {
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.bigger_picture), tint = if (atMax) TextSecondary else TextPrimary)
+            }
+            TextButton(onClick = { onZoom(0) }, enabled = !atMin, modifier = Modifier.testTag("aspect_zoom_reset"),
+                colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)) { Text(stringResource(R.string.reset)) }
+        }
     }
 }

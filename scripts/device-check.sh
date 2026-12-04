@@ -16,10 +16,37 @@ GB="${GATE1_BASELINE:-false}"; case "$GB" in true|false) ;; *) GB=false;; esac; 
 # FLAVOR=Tv installs Yumeiro TV (minSdk 24) on the Android TV emulator; default is the phone app.
 FLAVOR="${FLAVOR:-Mobile}"
 ./gradlew --no-daemon install${FLAVOR}Debug install${FLAVOR}DebugAndroidTest
+# R28 item 36: the migration test needs the old separate Beta app next to the one app. Build its bridge update
+# (-Pyumeiro.legacyBetaBridge=true: package dev.asfakul.yumeiro.beta.debug, same debug key), install it and give it a
+# probe file the one app must take over. The one app's APKs are put back afterwards for later steps.
+case "$FILTER" in *GroupR28UpdateChannelDeviceTest*)
+  OUTD="app/build/outputs/apk/$(echo "$FLAVOR" | tr 'A-Z' 'a-z')/debug"
+  rm -rf /tmp/yu-unified-debug && cp -r "$OUTD" /tmp/yu-unified-debug
+  ./gradlew --no-daemon -Pyumeiro.legacyBetaBridge=true install${FLAVOR}Debug
+  rm -rf "$OUTD" && cp -r /tmp/yu-unified-debug "$OUTD"
+  adb shell "run-as dev.asfakul.yumeiro.beta.debug sh -c 'mkdir -p files && echo 283601 > files/yu_migration_probe.json && ls -l files/yu_migration_probe.json'" 2>&1 | sed 's/^/YuUpdChannel seed: /'
+  echo "YuUpdChannel bridge: $(adb shell pm list packages dev.asfakul.yumeiro | tr -d '\r' | tr '\n' ' ')"
+  ;;
+esac
 # R15: one class at a time with its own time limit, so one hung test (run 43612391254
 # spent 70 min in one) can't hide every other result; results go into the job log.
 SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); case "$SDK" in ''|*[!0-9]*) SDK=99;; esac
 # GATE-1-ANR-T8: emulators scale the 5 s input-ANR timeout by ro.hw_timeout_multiplier; log it.
+# TV-API24-JIT diagnosis: ART 7.0's JIT dies in UsePosition::Dup while compiling one of our methods.
+# Only when the filter names TvJitProbeDeviceTest on API 24: log every method the compiler starts
+# ("Building ..."), so the last one before the SIGSEGV is the culprit. Needs a rootable image.
+case "$TEST_FILTER" in *TvJitProbeDeviceTest*)
+  if [ "$SDK" = "24" ]; then
+    adb root > /dev/null 2>&1 || true; sleep 3; adb wait-for-device
+    adb shell setprop dalvik.vm.extra-opts -verbose:compiler || true
+    echo "JITPROBE extra-opts='$(adb shell getprop dalvik.vm.extra-opts | tr -d '\r')' uid=$(adb shell id -u | tr -d '\r')"
+    adb shell stop; sleep 2; adb shell start
+    for i in $(seq 1 60); do sleep 3; [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && adb shell pm path android > /dev/null 2>&1 && break; done
+    sleep 20; adb logcat -G 16M || true
+    # adb root restarted adbd, which ended the background logcat above: start it again.
+    (adb logcat -v time >> logcat.txt &) ; sleep 1
+  fi;;
+esac
 echo "YuGateEnv hw_timeout_multiplier='$(adb shell getprop ro.hw_timeout_multiplier | tr -d '\r')' sdk=$SDK"
 REPEAT="${REPEAT:-1}"; case "$REPEAT" in ''|*[!0-9]*) REPEAT=1;; esac
 # Final test (MASTER-CHECKLIST-FINAL): P1 = every class from cleared data and a cold start; P2 = the
@@ -89,6 +116,18 @@ gate_quiet() {
   echo "GATE_QUIET settled=$([ "$calm" -ge 3 ] && echo yes || echo no) after $(( $(date +%s) - t0 )) s"
   timeout 20 adb shell top -b -n 1 -m 8 < /dev/null 2>/dev/null | tr -d '\r' | head -16 | sed 's/^/GATE_QUIET top /'
 }
+# r33 item 35: a fresh install starts with the Yumeiro extension off. The tests written before item 35 expect the
+# Yumix feed, so the app starts each class as a user who switched it on (only where no choice is saved yet).
+# GroupR33DefaultsDeviceTest removes these keys itself to check the real fresh-install state.
+seed_yumeiro_on() {
+  adb shell am force-stop dev.asfakul.yumeiro.debug > /dev/null 2>&1
+  printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name=\"enabled\" value=\"true\" /></map>" > /tmp/yu_on.xml
+  adb push /tmp/yu_on.xml /data/local/tmp/yu_on.xml > /dev/null 2>&1 && adb shell chmod 644 /data/local/tmp/yu_on.xml > /dev/null 2>&1
+  for F in yumeiro_catalog yumeiro_drama yumeiro_classics yumeiro_anime; do
+    adb shell "run-as dev.asfakul.yumeiro.debug sh -c 'mkdir -p shared_prefs; [ -f shared_prefs/$F.xml ] || cp /data/local/tmp/yu_on.xml shared_prefs/$F.xml'" > /dev/null 2>&1 || true
+  done
+  echo "SEED_YUMEIRO $(adb shell "run-as dev.asfakul.yumeiro.debug ls shared_prefs" 2>/dev/null | tr -d '\r' | grep -c '^yumeiro_') prefs present"
+}
 for N in $(seq 1 "$REPEAT"); do
 for C in $(echo "$FILTER" | tr ',' ' '); do
   adb_alive || break 2
@@ -104,6 +143,7 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
   if [ "$SDK" -lt 28 ]; then
     for PERM in READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE; do adb shell pm grant dev.asfakul.yumeiro.debug android.permission.$PERM > /dev/null 2>&1; done
   fi
+  seed_yumeiro_on
   recover_system_anr
   echo "::group::$C (run $N/$REPEAT)"
   # GATE-1-PREPARE-COLD: the first start after install is measured on a settled CPU too, so a stall there
@@ -345,7 +385,7 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
   grep -E "INSTRUMENTATION_STATUS: (class|test|stack)=|INSTRUMENTATION_STATUS_CODE|INSTRUMENTATION_CODE|OK \(|FAILURES|Tests run" "inst-$C.txt" | cut -c1-400 | tail -150
   if [ $RC -eq 124 ]; then echo "TIMEOUT in $C (last test started above)"; echo "TESTS_FAILED" > failed.txt; adb shell am force-stop dev.asfakul.yumeiro.debug || true; fi
   # Only this class's lines; crash blocks (AndroidRuntime) and foreground-service decisions included.
-  tail -n +$((L0 + 1)) logcat.txt | grep -E "YuStress|YuResume|YuChannel|YuYtQuality|YuWidgetTest|YuDecoderFault|YuAnime4k|YuRtl|YuA11y|YuHeat|YuClosed|YuCrashUi|YuLibraryTest|YuEmptyProfile|YuDownloadTest|YuSettingsWalk|YuBackupTest|YuRestoreClear|YuSharedFile|YuNbug9|YuBackdropTest|YuPlayerFx|YuNotifyFx|YuPermFlow|YuPermScript|YuNetState|YuDialogs|YuLowStorage|YuMessages|YuBgFx|YuFeedPos|YuQualityTest|YuPinTest|YuExtTest|YuLocalPlayer|YuStart|YuGate|YuStall|YuMemory|YuPlayerTest|YuSurfaceTest|YuHang|YuSession|YuStartup|MTDeviceTest|ANR in|FATAL|OutOfMemory|AndroidRuntime|MediaSessionService|MediaNotification|ForegroundService|startForeground|ActiveServices" | cut -c1-300 | tail -260 || true
+  tail -n +$((L0 + 1)) logcat.txt | grep -E "YuStress|YuResume|YuChannel|YuYtQuality|YuWidgetTest|YuDecoderFault|YuAnime4k|YuRtl|YuA11y|YuHeat|YuClosed|YuCrashUi|YuLibraryTest|YuEmptyProfile|YuDownloadTest|YuSettingsWalk|YuBackupTest|YuRestoreClear|YuSharedFile|YuNbug9|YuBackdropTest|YuPlayerFx|YuNotifyFx|YuPermFlow|YuPermScript|YuNetState|YuDialogs|YuLowStorage|YuMessages|YuBgFx|YuFeedPos|YuQualityTest|YuPinTest|YuExtTest|YuLocalPlayer|YuStart|YuGate|YuStall|YuMemory|YuPlayerTest|YuSurfaceTest|YuHang|YuSession|YuR28[A-Za-z]*|YuClarity|MarketProbe|OtherSources|OnlineSession|Extensions|SubTranslate|Reddit[A-Za-z]*|YuStartup|MTDeviceTest|ANR in|FATAL|OutOfMemory|AndroidRuntime|MediaSessionService|MediaNotification|ForegroundService|startForeground|ActiveServices" | cut -c1-300 | tail -260 || true
   # Full stack of every failing test (the line filter above keeps only its first line).
   awk '/^INSTRUMENTATION_STATUS: stack=/{p=1} /^INSTRUMENTATION_STATUS: (test|class|current|id|numtests|stream)=|^INSTRUMENTATION_STATUS_CODE/{p=0} p' "inst-$C.txt" | grep -vE "^\s+at (org\.junit|java\.lang\.reflect|jdk\.internal|androidx\.test\.internal)" | head -80
   grep -qE "FAILURES!!!|INSTRUMENTATION_STATUS_CODE: -2|Process crashed" "inst-$C.txt" && echo "TESTS_FAILED" > failed.txt
@@ -377,7 +417,7 @@ timeout 120 adb pull /sdcard/Android/data/dev.asfakul.yumeiro.debug/files/feedpo
 timeout 60 adb shell dumpsys meminfo dev.asfakul.yumeiro.debug > stress/meminfo.txt || true
 timeout 60 adb shell dumpsys activity exit-info dev.asfakul.yumeiro.debug > stress/exit-info.txt || true
 timeout 60 adb shell ls /data/anr > stress/anr-list.txt 2>&1 || true
-grep -E "YuStress|YuResume|YuChannel|YuYtQuality|YuWidgetTest|YuDecoderFault|YuAnime4k|YuRtl|YuA11y|YuHeat|YuClosed|YuCrashUi|YuLibraryTest|YuEmptyProfile|YuDownloadTest|YuBackupTest|YuFeedPos|YuQualityTest|YuPinTest|YuExtTest|YuLocalPlayer|YuStart|YuGate|YuStall|YuMemory|YuPlayerTest|YuSurfaceTest|YuHang|YuSession|MTDeviceTest|StrictMode|ANR in|FATAL|OutOfMemory|lowmemorykiller" logcat.txt > stress/logcat-key.txt || true
+grep -E "YuStress|YuResume|YuChannel|YuYtQuality|YuWidgetTest|YuDecoderFault|YuAnime4k|YuRtl|YuA11y|YuHeat|YuClosed|YuCrashUi|YuLibraryTest|YuEmptyProfile|YuDownloadTest|YuBackupTest|YuFeedPos|YuQualityTest|YuPinTest|YuExtTest|YuLocalPlayer|YuStart|YuGate|YuStall|YuMemory|YuPlayerTest|YuSurfaceTest|YuHang|YuSession|YuR28[A-Za-z]*|YuClarity|MarketProbe|OtherSources|OnlineSession|Extensions|SubTranslate|Reddit[A-Za-z]*|MTDeviceTest|StrictMode|ANR in|FATAL|OutOfMemory|lowmemorykiller" logcat.txt > stress/logcat-key.txt || true
 cp inst-*.txt repeat-results.txt stress/ 2>/dev/null || true
 echo "::group::evidence"; tail -n 400 stress/logcat-key.txt; cat stress/exit-info.txt | head -80; cat stress/anr-list.txt; for f in $(find stress -type f -name '*report*.txt' | head -20); do echo "== $f"; head -c 6000 "$f"; done; echo "::endgroup::"
 # FINAL-15: a lost adb link is a failed run, never a quiet partial pass.

@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.tachiyomi
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageInfo
@@ -99,6 +101,8 @@ object TachiyomiExtensions {
         val sources: Int,
         val error: String? = null,
         val iconUrl: String? = null,
+        /** R28 item 44: ids of the sources this extension made (their settings are `source_<id>`, for Clear data). */
+        val sourceIds: List<Long> = emptyList(),
     )
 
     data class State(
@@ -114,9 +118,9 @@ object TachiyomiExtensions {
     private val mutex = Mutex()
     @Volatile private var started = false
 
-    private val SUPPORTED_ANIME_LIB = listOf(12.0, 13.0, 14.0, 15.0, 16.0, 17.0)
-    private const val MIN_MANGA_LIB = 1.2
-    private const val MAX_MANGA_LIB = 1.6
+    internal val SUPPORTED_ANIME_LIB = listOf(12.0, 13.0, 14.0, 15.0, 16.0, 17.0)
+    internal const val MIN_MANGA_LIB = 1.2
+    internal const val MAX_MANGA_LIB = 1.6
 
     private fun root(context: Context) = File(context.filesDir, "tachiyomi").apply { mkdirs() }
     private fun extDir(context: Context, kind: Kind) = File(root(context), kind.name.lowercase()).apply { mkdirs() }
@@ -349,6 +353,10 @@ object TachiyomiExtensions {
             val oldSig = signatures(old)
             require(newSig.isNotEmpty() && newSig.containsAll(oldSig)) { "Signature doesn't match the installed version" }
         }
+        // R28 item 44: the version being replaced is kept so the user can roll back to it.
+        if (old != null && target.isFile) runCatching {
+            dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, info.packageName, old.versionName.orEmpty(), kind.name, target)
+        }
         target.setWritable(true)
         target.delete()
         apk.copyTo(target, overwrite = true)
@@ -367,6 +375,53 @@ object TachiyomiExtensions {
         if (!SCOPE.release(context, SCOPE.TACHI_EXTENSIONS, pkg)) Kind.entries.forEach { k -> File(extDir(context, k), "$pkg.ext").let { it.setWritable(true); it.delete() } }
         reloadLocked(context)
     }
+
+    /** R28 item 44: installed extensions with a newer version in their repositories (both kinds). */
+    suspend fun updates(context: Context): List<Pair<Installed, Available>> = withContext(Dispatchers.IO) {
+        if (!_state.value.ready) runCatching { reload(context) }
+        val offered = Kind.entries.flatMap { k -> runCatching { available(context, k) }.getOrDefault(emptyList()) }.associateBy { it.entry.pkg }
+        updatesFrom(_state.value.installed, offered)
+    }
+
+    /** Pure: which installed extensions have a newer version code on offer. Unit-tested. */
+    fun updatesFrom(installed: List<Installed>, offered: Map<String, Available>): List<Pair<Installed, Available>> =
+        installed.mapNotNull { i -> offered[i.pkg]?.takeIf { it.repo.kind == i.kind && it.entry.code > i.versionCode }?.let { i to it } }
+
+    /** R28 item 44: the version kept from before the last update, if any. */
+    fun previous(context: Context, pkg: String): dev.asfakul.yumeiro.addons.AddonBackups.Saved? =
+        dev.asfakul.yumeiro.addons.AddonBackups.read(context, BACKUP_CAT, pkg)
+
+    /** R28 item 44: puts the previous version back (the current one becomes the kept copy, so it can be undone). */
+    suspend fun rollback(context: Context, pkg: String): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val saved = previous(context, pkg) ?: error("No earlier version is kept for this extension")
+            val kind = Kind.entries.firstOrNull { it.name == saved.meta } ?: error("The kept copy is damaged")
+            val tmp = File(context.cacheDir, "tachiyomi-rollback-$pkg.apk")
+            try {
+                dev.asfakul.yumeiro.addons.AddonBackups.payload(context, BACKUP_CAT, pkg).copyTo(tmp, overwrite = true)
+                installFile(context, tmp, kind)
+            } finally { tmp.delete() }
+        }
+    }
+
+    /** R28 item 44: forgets the extension's own settings and saved pages (its source preferences and memo files). */
+    fun clearData(context: Context, pkg: String): Int {
+        val ext = _state.value.installed.firstOrNull { it.pkg == pkg } ?: return 0
+        var n = 0
+        for (id in ext.sourceIds) {
+            val name = "source_$id"
+            context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
+            runCatching { context.deleteSharedPreferences(name) }
+            if (File(context.filesDir, "tachiyomi/memo/$id.json").delete()) n++
+            n++
+        }
+        return n
+    }
+
+    /** R28 item 44: bytes on disk for the extension file. */
+    fun sizeOf(context: Context, pkg: String): Long = Kind.entries.sumOf { k -> File(extDir(context, k), "$pkg.ext").takeIf { it.isFile }?.length() ?: 0L }
+
+    const val BACKUP_CAT = "tachiyomi"
 
     /** Trusts the signing certificate of [pkg] (the user saw its fingerprint) and loads it. */
     suspend fun trust(context: Context, pkg: String, signature: String) = mutex.withLock {
@@ -441,8 +496,8 @@ object TachiyomiExtensions {
             Kind.ANIME -> lib != null && lib in SUPPORTED_ANIME_LIB
             Kind.MANGA -> lib != null && lib in MIN_MANGA_LIB..MAX_MANGA_LIB
         }
-        if (!libOk) return LoadResult(base.copy(error = "Extension library $lib isn't supported yet"))
-        if (sig == null) return LoadResult(base.copy(error = "This extension isn't signed"))
+        if (!libOk) return LoadResult(base.copy(error = tr(R.string.extension_library_isnt_supported_yet, "Extension library %1\$s isn't supported yet", lib)))
+        if (sig == null) return LoadResult(base.copy(error = tr(R.string.this_extension_isnt_signed, "This extension isn't signed")))
         if (!trusted) return LoadResult(base) // Shown as "Trust this extension?" in the UI.
         if (nsfw && !OnlineSettings.adult.value) return LoadResult(base.copy(error = "18+ — turn on adult content to load it"))
 
@@ -465,7 +520,7 @@ object TachiyomiExtensions {
         }
         val anime = objs.filterIsInstance<AnimeSource>()
         val manga = objs.filterIsInstance<MangaSource>()
-        return LoadResult(base.copy(sources = anime.size + manga.size), anime, manga)
+        return LoadResult(base.copy(sources = anime.size + manga.size, sourceIds = anime.map { it.id } + manga.map { it.id }), anime, manga)
     }
 
     /** Reads an extension-lib meta-data value: int 16 (aniyomix), float/string 1.6 (tachiyomix). */

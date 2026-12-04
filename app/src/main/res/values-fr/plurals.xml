@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: French (France) (fr). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d source</item>
+        <item quantity="many">%d sources</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d titre</item>
+        <item quantity="many">%d titres</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">%d source trouvée</item>
+        <item quantity="many">%d sources trouvées</item>
+        <item quantity="other">%d sources trouvées</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">%1$d extension installée</item>
+        <item quantity="many">%1$d extensions installées</item>
+        <item quantity="other">%1$d extensions installées</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">Chargement de %1$d extension supplémentaire…</item>
+        <item quantity="many">Chargement de %1$d extensions supplémentaires…</item>
+        <item quantity="other">Chargement de %1$d extensions supplémentaires…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">Lecture de %1$s · %2$d source</item>
+        <item quantity="many">Lecture de %1$s · %2$d sources</item>
+        <item quantity="other">Lecture de %1$s · %2$d sources</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">Ce lien est une liste de lecture IPTV avec %1$d chaîne et non un flux unique. Les chaînes sont désormais répertoriées dans Vidéos → TV en direct sous Liste ouverte — choisissez-en une là-bas.</item>
+        <item quantity="many">Ce lien est une liste de lecture IPTV avec %1$d chaînes et non un flux unique. Les chaînes sont désormais répertoriées dans Vidéos → TV en direct sous Liste ouverte — choisissez-en une là-bas.</item>
+        <item quantity="other">Ce lien est une liste de lecture IPTV avec %1$d chaînes et non un flux unique. Les chaînes sont désormais répertoriées dans Vidéos → TV en direct sous Liste ouverte — choisissez-en une là-bas.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">%1$d liste de lecture mise à jour</item>
+        <item quantity="many">%1$d listes de lecture mises à jour</item>
+        <item quantity="other">%1$d listes de lecture mises à jour</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">Votre %1$d extension par défaut, combinée en un seul flux</item>
+        <item quantity="many">Vos %1$d extensions par défaut, combinées en un seul flux</item>
+        <item quantity="other">Vos %1$d extensions par défaut, combinées en un seul flux</item>
+    </plurals>
+</resources>

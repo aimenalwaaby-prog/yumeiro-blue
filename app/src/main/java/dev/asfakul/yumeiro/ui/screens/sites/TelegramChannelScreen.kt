@@ -5,6 +5,11 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
+import dev.asfakul.yumeiro.ui.theme.glass
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,14 +66,18 @@ import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * F-02 (ADR-042): a saved public Telegram channel. Lists the channel's video posts from Telegram's
  * web preview (newest first) under the channel's own header (photo, subscribers, description),
  * loads older posts on its own when the end of the list is reached (the "Older posts" button stays
  * for remotes and screen readers), marks posts that are new since the last visit, searches with
- * Telegram's own search and plays a post in Yumeiro's player. A post whose video Telegram keeps for
- * its apps is shown with that note and an "Open in Telegram" button, never faked.
+ * Telegram's own search and plays a post in Yumeiro's player.
+ *
+ * GROUP F (owner items 4 and 6): a post whose video Telegram keeps out of its web preview plays with the user's own
+ * signed-in account ([TelegramAccountPlay]); without one, the card asks the user to sign in here. "Open in Telegram"
+ * is offered only where sign-in can't run on this phone.
  */
 /** At most this many older pages load on their own per opening (about 20 posts each); then the button. */
 private const val AUTO_PAGES_MAX = 5
@@ -95,6 +105,15 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
     val lastSeen = remember(channel) { TelegramSeen.get(context, channel) }
     val newIds = TelegramSeen.newIds(lastSeen, posts.map { it.id })
     val withheld = posts.count { !it.playable }
+    // Read off the main thread; refreshed when the screen opens again after a sign-in.
+    val signedIn by androidx.compose.runtime.produceState(false, channel) {
+        value = withContext(Dispatchers.IO) {
+            dev.asfakul.yumeiro.online.telegram.td.TgAccounts.enabled(context) && dev.asfakul.yumeiro.online.telegram.td.TgAccounts.signedInHint(context)
+        }
+    }
+    var appOnlyText by remember(channel) { mutableStateOf(dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.Words.NEEDS_SIGN_IN) }
+    var opening by remember(channel) { mutableStateOf<Int?>(null) }
+    var searchOpen by androidx.compose.runtime.saveable.rememberSaveable(channel) { mutableStateOf(false) }
     val list = rememberLazyListState()
 
     fun load(older: Int?) {
@@ -126,8 +145,8 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
                     posts.addAll(r.value.posts.filter { it.id !in known }.sortedByDescending { it.id })
                     before = r.value.before
                     if (posts.isEmpty()) {
-                        error = (if (q.isNotBlank()) "No video posts match \"$q\" in @$channel." else "No video posts in the latest posts of @$channel.") +
-                            (if (r.value.before != null) " Try older posts." else "")
+                        error = (if (q.isNotBlank()) tr(R.string.no_video_posts_match_in, "No video posts match \"%1\$s\" in @%2\$s.", q, channel) else tr(R.string.no_video_posts_in_the_latest, "No video posts in the latest posts of @%1\$s.", channel)) +
+                            (if (r.value.before != null) tr(R.string.try_older_posts, " Try older posts.") else "")
                     }
                 }
             }
@@ -159,25 +178,50 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
         val ok = runCatching {
             context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(post.link)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         }.isSuccess
-        if (!ok) note = "No app on this device can open Telegram links. The post is ${post.link}"
+        if (!ok) note = tr(R.string.no_app_on_this_device_can, "No app on this device can open Telegram links. The post is %1\$s", post.link)
     }
 
-    androidx.activity.compose.BackHandler(enabled = query.isNotEmpty()) { input = ""; search("") }
+    /** A withheld post: play it with the account, or say what is needed. */
+    fun playWithAccount(post: TelegramPublic.VideoPost) {
+        if (opening != null) return
+        opening = post.id
+        scope.launch {
+            val title = post.text.lineSequence().firstOrNull()?.take(80)?.ifBlank { null } ?: "@$channel · ${post.id}"
+            val r = dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.request(context, channel, post.id, title, post.thumbUrl)
+            opening = null
+            when (r) {
+                is dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.Result.Ok -> { appOnly = null; onPlay(r.request) }
+                dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.Result.NeedsSignIn -> {
+                    appOnlyText = dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.Words.NEEDS_SIGN_IN; appOnly = post
+                }
+                is dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.Result.Unavailable -> { appOnlyText = TelegramPublic.Messages.APP_ONLY + " " + r.reason; appOnly = post }
+                is dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.Result.Failed -> { appOnlyText = r.message; appOnly = post }
+            }
+        }
+    }
 
-    Column(Modifier.fillMaxSize().background(p.background).testTag("tg_channel")) {
+    androidx.activity.compose.BackHandler(enabled = query.isNotEmpty() || searchOpen) { if (query.isNotEmpty()) { input = ""; search("") } else searchOpen = false }
+
+    Column(Modifier.fillMaxSize().pageBackground().testTag("tg_channel")) {
         SubPageHeader(
             title = title,
-            subtitle = "@$channel · public posts" + if (withheld > 0) " · $withheld only in the Telegram app" else "",
+            subtitle = tr(R.string.public_posts, "@%1\$s · public posts", channel) + if (withheld > 0) " · " + dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.Words.withheld(withheld, signedIn) else "",
             onBack = onBack,
-        )
-        androidx.compose.material3.OutlinedTextField(
+        ) {
+            // GROUP F: search is an icon that opens the box (Group C pattern), not a field that is always there.
+            dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen, {
+                searchOpen = !searchOpen
+                if (!searchOpen && query.isNotEmpty()) { input = ""; search("") }
+            }, "tg_search_toggle", tr(R.string.search_this_channel, "Search this channel"))
+        }
+        if (searchOpen) androidx.compose.material3.OutlinedTextField(
             value = input, onValueChange = { input = it }, singleLine = true,
-            placeholder = { Text("Search this channel") },
+            placeholder = { Text(stringResource(R.string.search_this_channel)) },
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { search(input) }),
             trailingIcon = {
                 androidx.compose.material3.IconButton(onClick = { search(input) }, modifier = Modifier.testTag("tg_search_go")) {
-                    androidx.compose.material3.Icon(Icons.Default.Search, "Search")
+                    androidx.compose.material3.Icon(Icons.Default.Search, stringResource(R.string.search))
                 }
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("tg_search"),
@@ -191,19 +235,27 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
             header?.takeIf { query.isEmpty() }?.let { h -> item(key = "header") { TelegramChannelHeader(h) } }
             appOnly?.let { post ->
                 item(key = "app_only") {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.accent.copy(alpha = 0.10f)).padding(12.dp).testTag("tg_app_only")) {
-                        Text(TelegramPublic.Messages.APP_ONLY, color = p.textPrimary, fontSize = 13.sp)
+                    Column(Modifier.fillMaxWidth().clip(yuRound(12)).background(p.accent.copy(alpha = 0.10f)).padding(12.dp).testTag("tg_app_only")) {
+                        Text(appOnlyText, color = p.textPrimary, fontSize = 13.sp, modifier = Modifier.testTag("tg_app_only_text"))
                         Row {
-                            TextButton(onClick = { openInTelegram(post) }, modifier = Modifier.testTag("tg_open_app")) { Text("Open in Telegram") }
-                            TextButton(onClick = { appOnly = null }) { Text("Close") }
+                            if (onSignIn != null) {
+                                androidx.compose.material3.Button(
+                                    onClick = onSignIn,
+                                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("tg_sign_in_play"),
+                                ) { Text(if (signedIn) tr(R.string.open_my_account, "Open my account") else tr(R.string.sign_in_to_play, "Sign in to play")) }
+                            } else {
+                                TextButton(onClick = { openInTelegram(post) }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_open_app")) { Text(stringResource(R.string.open_in_telegram)) }
+                            }
+                            TextButton(onClick = { appOnly = null }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_app_only_close")) { Text(stringResource(R.string.close)) }
                         }
                     }
                 }
             }
             note?.let { n -> item(key = "note") { Text(n, color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.testTag("tg_note")) } }
             items(posts, key = { it.id }) { post ->
-                TelegramPostRow(post, isNew = post.id in newIds) {
-                    if (!post.playable) { appOnly = post; return@TelegramPostRow }
+                TelegramPostRow(post, isNew = post.id in newIds, signedIn = signedIn, opening = opening == post.id) {
+                    if (!post.playable) { playWithAccount(post); return@TelegramPostRow }
                     // UP-NEXT-1: "Up next" on the watch page is this channel's other videos.
                     dev.asfakul.yumeiro.ui.screens.watch.StreamWatch.setQueue("@$channel", posts.filter { it.playable }.map { tgRequest(it, channel) })
                     onPlay(tgRequest(post, channel))
@@ -214,14 +266,14 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
                     Text(error!!, color = p.textSecondary, fontSize = 14.sp, modifier = Modifier.testTag("tg_error"))
                     TextButton(onClick = { load(before) }, modifier = Modifier.testTag("tg_retry")) { Text(if (before != null) "Older posts" else "Try again") }
                     // TG-PAGE-1: no public preview → the way in is the user's own account (members only).
-                    if (onSignIn != null && before == null) TextButton(onClick = onSignIn, modifier = Modifier.testTag("tg_error_account")) { Text("Open my Telegram account") }
+                    if (onSignIn != null && before == null) TextButton(onClick = onSignIn, modifier = Modifier.testTag("tg_error_account")) { Text(stringResource(R.string.open_my_telegram_account)) }
                 }
             }
             if (loading) item(key = "loading") {
                 // SKELETON-2: post-shaped placeholders (a page of them first, one while older posts load).
                 dev.asfakul.yumeiro.ui.components.SkeletonList(rows = if (posts.isEmpty()) 5 else 1, modifier = Modifier.padding(vertical = 8.dp).testTag("tg_loading"))
             } else if (before != null && posts.isNotEmpty()) item(key = "older") {
-                TextButton(onClick = { autoOlder = true; autoPages = 0; load(before) }, modifier = Modifier.fillMaxWidth().testTag("tg_older")) { Text("Older posts") }
+                TextButton(onClick = { autoOlder = true; autoPages = 0; load(before) }, modifier = Modifier.fillMaxWidth().testTag("tg_older")) { Text(stringResource(R.string.older_posts)) }
             }
         }
     }
@@ -248,38 +300,38 @@ private fun TelegramChannelHeader(page: TelegramPublic.Page) {
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            page.subscribers?.let { Text("$it subscribers", color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.testTag("tg_subscribers")) }
+            page.subscribers?.let { Text(stringResource(R.string.subscribers, it), color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.testTag("tg_subscribers")) }
             page.description?.let { Text(it, color = p.textTertiary, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis) }
         }
     }
 }
 
 @Composable
-private fun TelegramPostRow(post: TelegramPublic.VideoPost, isNew: Boolean, onClick: () -> Unit) {
+private fun TelegramPostRow(post: TelegramPublic.VideoPost, isNew: Boolean, signedIn: Boolean, opening: Boolean, onClick: () -> Unit) {
     val p = LocalMtPalette.current
-    val label = post.text.lineSequence().firstOrNull()?.ifBlank { null } ?: "Video ${post.id}"
+    val label = post.text.lineSequence().firstOrNull()?.ifBlank { null } ?: tr(R.string.video_3, "Video %1\$s", post.id)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.surfaceContainerHigh)
-            .clickable(onClickLabel = if (post.playable) "Play" else "Why it can't play", role = Role.Button, onClick = onClick)
+        Modifier.fillMaxWidth().glass(yuRound(16))
+            .clickable(onClickLabel = if (post.playable || signedIn) tr(R.string.play, "Play") else tr(R.string.sign_in_to_play, "Sign in to play"), role = Role.Button, onClick = onClick)
             .padding(10.dp).testTag("tg_post_${post.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(128.dp).height(72.dp).clip(RoundedCornerShape(10.dp)).background(p.accent.copy(alpha = 0.14f))) {
+        Box(Modifier.width(128.dp).height(72.dp).clip(yuRound(10)).background(p.accent.copy(alpha = 0.14f))) {
             post.thumbUrl?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
-            post.duration?.let {
+            (post.duration ?: post.size)?.let {
                 Text(it, color = androidx.compose.ui.graphics.Color.White, fontSize = 11.sp,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(RoundedCornerShape(4.dp))
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(yuRound(4))
                         .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.7f)).padding(horizontal = 4.dp, vertical = 1.dp))
             }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             if (isNew) {
-                Text("New", color = p.accent, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.testTag("tg_new_${post.id}"))
+                Text(stringResource(R.string.new_2), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.testTag("tg_new_${post.id}"))
             }
             Text(label, color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                listOfNotNull(post.date?.take(10), if (post.playable) null else "Only in the Telegram app").joinToString(" · ").ifBlank { "Post ${post.id}" },
+                listOfNotNull(post.date?.take(10), when { post.playable -> null; opening -> tr(R.string.opening_with_your_account, "Opening with your account…"); else -> dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.rowNote(signedIn) }).joinToString(" · ").ifBlank { "Post ${post.id}" },
                 color = if (post.playable) p.textTertiary else p.textSecondary, fontSize = 12.sp, maxLines = 1,
             )
         }

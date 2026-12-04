@@ -99,8 +99,9 @@ class RealAppShotsTest {
             rule.mainClock.advanceTimeBy(200); rule.waitForIdle(); Thread.sleep(100)
         }
     }
-    private fun t(tag: String) = if (!tv) tag else when (tag) {
-        "nav_tab_home", "nav_tab_music", "nav_tab_videos", "nav_tab_library" -> "tv_$tag"
+    // r31 corrections item 3: Settings lives only in the bar (phone) / rail (TV).
+    private fun t(tag: String) = if (!tv) (if (tag == "topbar_settings_action") "nav_tab_settings" else tag) else when (tag) {
+        "nav_tab_yumix", "nav_tab_music", "nav_tab_yumix", "nav_tab_library" -> "tv_$tag"
         "topbar_settings_action" -> "tv_nav_settings"
         else -> tag
     }
@@ -253,7 +254,7 @@ class RealAppShotsTest {
     }
 
     private fun openFilm() {
-        if (!exists(t("video_source_switch"))) tap("nav_tab_videos")
+        if (!exists(t("yumix_logo"))) tap("nav_tab_yumix")
         tap("topbar_search_action")
         type("online_search_input", FILM_QUERY)
         pause(12_000); nudge("online_search_results")
@@ -279,7 +280,7 @@ class RealAppShotsTest {
         prefix = p
         installFeed()
         // Music first: the video player stays docked (or floating) once it is open.
-        step("11_music_online", 20_000) { tap("nav_tab_music"); tap("music_source_switch"); tap("music_source_online") }
+        step("11_music_online", 20_000) { tap("nav_tab_music"); tap("music_mix_online") }
         step("11_music_online", 1_000) { nudge("youtube_music_list") }
         step("12_music_search", 12_000) { tap("topbar_search_action"); type("youtube_search", SONG_QUERY); pause(3_000); if (exists("ytmusic_suggestions_row")) tap("ytmusic_suggestions_row") }
         step("12_music_search", 1_000) { nudge("ytmusic_results") }
@@ -291,12 +292,13 @@ class RealAppShotsTest {
         step("16_mini_player", 3_000) { tap("now_playing_queue_toggle_button"); tap("now_playing_collapse_button") }
         step("13_song_download", 4_000, popup = true) { rule.onAllNodesWithTag("youtube_song", true)[1].performTouchInput { longClick() } }
         step("13b_closed", 1_000) { back(); if (exists("youtube_search_close")) tap("youtube_search_close") }
-        step("03_yumix", 25_000) { tap("nav_tab_videos"); tap("video_source_switch"); tap("video_source_online") }
+        step("03_yumix", 25_000) { tap("nav_tab_yumix"); tap("yumix_logo"); tap("space_tile_yumix") }
         step("03_yumix", 1_000) { nudge("online_home_list") }
         step("03b_yumix_category", 6_000) { tap(if (exists("online_category_ANIME")) "online_category_ANIME" else "online_category_MOVIES") }
         step("03c_yumix_all", 2_000) { tap("online_category_all") }
-        step("07_extensions", 4_000) { tap("online_extensions") }
-        step("08_market_discover", 12_000) { back(); tap("online_market") }
+        // r31 §3: Extensions and the Market live in Settings.
+        step("07_extensions", 4_000) { settingsCat("extensions") }
+        step("08_market_discover", 12_000) { back(); settingsCat("extension_market") }
         step("09_market_installed", 3_000) { tap("market_tab_installed") }
         step("10_market_repos", 3_000) { tap("market_tab_repos") }
         step("08b_market_search", 8_000) { tap("market_tab_discover"); tap("market_search_toggle"); rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction(), true)[0].performTextInput("anime") }
@@ -305,13 +307,18 @@ class RealAppShotsTest {
         step("05_watch_caption", 500) { paintFrame(CAPTION) }
         step("06_watch_download", 2_000, dialog = "download_confirm") { tap("online_watch_download"); paintFrame(null) }
         step("06b_closed", 1_000) { back(); closePlayer(); back(); back() }
-        step("01_home", 4_000) { tap("nav_tab_home"); runCatching { rule.onNodeWithTag("home_list", true).performScrollToIndex(0) } }
-        step("01_home", 1_000) { nudge("home_list") }
-        step("02_home_shortcuts", 2_000) { tap("home_spaces_more"); pause(800) }
-        step("02b_home_continue", 2_000) { runCatching { rule.onNodeWithTag("home_list", true).performScrollToNode(hasTestTag("home_continue_card")) } }
-        step("17_settings", 3_000) { runCatching { rule.onNodeWithTag("home_list", true).performScrollToIndex(0) }; tap("topbar_settings_action") }
+        // r31 §3/§5: Yumix is the first tab (the old Home is gone); its tools open from Yumeiro Space.
+        step("01_home", 4_000) { tap("nav_tab_yumix"); runCatching { rule.onNodeWithTag("online_home_list", true).performScrollToIndex(0) } }
+        step("01_home", 1_000) { nudge("online_home_list") }
+        step("02_home_shortcuts", 2_000) { tap("yumix_logo"); pause(800) }
+        step("02b_home_continue", 2_000) { back(); runCatching { rule.onNodeWithTag("online_home_list", true).performScrollToNode(hasTestTag("online_continue")) } }
+        step("17_settings", 3_000) { runCatching { rule.onNodeWithTag("online_home_list", true).performScrollToIndex(0) }; tap("nav_tab_settings") }
         step("18_sources_hub", 3_000) { runCatching { rule.onNodeWithTag("settings_home", true).performScrollToNode(hasTestTag("settings_cat_sources")) }; tap("settings_cat_sources") }
-        for (i in 1..4) step("18_sources_tab_$i", 3_000) { tap("sources_tab_$i") }
+        // GROUP D: the Source page is a page flow; open each ecosystem page and come back.
+        for (p in listOf("aniyomi", "mihon", "stremio", "js")) {
+            step("18_sources_$p", 3_000) { runCatching { rule.onNodeWithTag("src_home", true).performScrollToNode(hasTestTag("src_page_$p")) }; tap("src_page_$p") }
+            step("18_sources_home", 1_500) { back() }
+        }
     }
 
     @Test fun phoneDark() { dark = true; phoneTour("phone_dark_") }
@@ -334,25 +341,32 @@ class RealAppShotsTest {
         step("player_caption", 10_000) { playFilm(); pause(4_000); paintFrame(CAPTION) }
     }
 
+    /** r31 §3: opens a Settings category (Extensions, Market) from the bar. */
+    private fun settingsCat(cat: String) {
+        if (!exists("settings_home")) tap("nav_tab_settings")
+        runCatching { rule.onNodeWithTag("settings_home", true).performScrollToNode(hasTestTag("settings_cat_$cat")) }
+        tap("settings_cat_$cat")
+    }
+
     private fun tvTour(p: String) {
         prefix = p; installFeed()
         step("01_home", 3_000) { rule.waitUntil(15_000) { rule.mainClock.advanceTimeBy(100); exists("tv_nav_rail") } }
-        step("03_yumix", 25_000) { tap("nav_tab_videos"); tap("video_source_switch"); tap("video_source_online") }
+        step("03_yumix", 25_000) { tap("nav_tab_yumix"); tap("yumix_logo"); tap("space_tile_yumix") }
         step("03_yumix", 1_000) { nudge("online_home_list") }
         step("03b_yumix_category", 6_000) { tap(if (exists("online_category_ANIME")) "online_category_ANIME" else "online_category_MOVIES") }
         step("03c_yumix_all", 2_000) { tap("online_category_all") }
         step("04_search", 1_000) { installIa(); openFilm() }
         step("05_player", 10_000) { playFilm(); pause(4_000); paintFrame(CAPTION) }
-        step("07_extensions", 4_000) { closePlayer(); back(); back(); if (!exists("online_extensions")) { tap("nav_tab_videos") }; tap("online_extensions") }
-        step("08_market", 12_000) { back(); tap("online_market") }
-        step("11_music_online", 20_000) { back(); tap("nav_tab_music"); tap("music_source_switch"); tap("music_source_online") }
+        step("07_extensions", 4_000) { closePlayer(); back(); back(); settingsCat("extensions") }
+        step("08_market", 12_000) { back(); settingsCat("extension_market") }
+        step("11_music_online", 20_000) { back(); tap("nav_tab_music"); tap("music_mix_online") }
         step("11_music_online", 1_000) { nudge("youtube_music_list") }
         // The music home is personalised and full of real artists; the shots use the NCS search.
         step("12_music_search", 12_000) { tap("topbar_search_action"); type("youtube_search", SONG_QUERY); pause(3_000); if (exists("ytmusic_suggestions_row")) tap("ytmusic_suggestions_row") }
         step("12_music_search", 1_000) { nudge("ytmusic_results") }
         step("17_settings", 3_000) { back(); if (exists("youtube_search_close")) tap("youtube_search_close") }
         step("17_settings", 3_000) { tap("topbar_settings_action") }
-        step("01_home_after", 4_000) { back(); tap("nav_tab_home") }
+        step("01_home_after", 4_000) { back(); tap("nav_tab_yumix") }
     }
 
     @Test @Config(qualifiers = "w960dp-h540dp-land-night-xhdpi")

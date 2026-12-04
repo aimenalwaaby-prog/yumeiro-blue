@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.watch
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +30,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.LiveTv
@@ -70,6 +74,7 @@ import dev.asfakul.yumeiro.ui.screens.online.PosterImage
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 // Precompiled once (R15 audit): these ran a regex compile on every call.
 private val RX_STREAMWATCHPANEL_HOT_1 = Regex("""[\[(].*?[\])]""")
@@ -77,6 +82,18 @@ private val RX_STREAMWATCHPANEL_HOT_2 = Regex("""[^\p{L}\p{N}]+""")
 
 /** Channel list helpers (pure, unit tested). */
 object StreamWatch {
+    /**
+     * r31c item 16: a source whose played link is not the one to save (a signed-in Telegram video plays from a
+     * stream link and saves from its own download link) leaves its Download action here, keyed by the played link.
+     */
+    private val saveActions = java.util.concurrent.ConcurrentHashMap<String, (android.content.Context) -> Unit>()
+    fun setSave(url: String, action: (android.content.Context) -> Unit) { if (saveActions.size > 64) saveActions.clear(); saveActions[url] = action }
+    fun save(context: android.content.Context, base: StreamRequest, currentUrl: String) {
+        val own = saveActions[currentUrl]
+        if (own != null) own(context)
+        // OL-4: the same Offline / Permanent popup as every other download.
+        else dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, base, base.pageUrl ?: currentUrl)
+    }
     /**
      * UP-NEXT-1: the list a video that is NOT on the open Live TV playlist was opened from (a Telegram channel's
      * videos, ...). The watch page used to list the last Live TV playlist under "Up next on this list" for every
@@ -134,12 +151,12 @@ object StreamWatch {
 
     /** Header profiles the user can pick by hand ("servers" for one link). Null step = Auto. */
     val MODES: List<Pair<String, AccessLadder.Step?>> = listOf(
-        "Auto" to null,
-        "Browser" to AccessLadder.Step.BROWSER,
-        "Web player" to AccessLadder.Step.SELF_BROWSER,
+        tr(R.string.auto, "Auto") to null,
+        tr(R.string.browser, "Browser") to AccessLadder.Step.BROWSER,
+        tr(R.string.web_player, "Web player") to AccessLadder.Step.SELF_BROWSER,
         "VLC" to AccessLadder.Step.VLC_UA,
-        "Media player" to AccessLadder.Step.PLAYER_UA,
-        "No referer" to AccessLadder.Step.NO_REFERER,
+        tr(R.string.media_player, "Media player") to AccessLadder.Step.PLAYER_UA,
+        tr(R.string.no_referer, "No referer") to AccessLadder.Step.NO_REFERER,
     )
 
     private val _mode = MutableStateFlow<Map<String, AccessLadder.Step>>(emptyMap())
@@ -248,9 +265,8 @@ fun androidx.compose.foundation.layout.BoxScope.StreamPlayerOverlay(controlsVisi
             Modifier.statusBarsPadding().padding(top = 60.dp, start = 12.dp, end = 12.dp).testTag("stream_player_bar"),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            dev.asfakul.yumeiro.ui.screens.online.PlayerChip(Icons.Default.Download, "Download", "stream_watch_download") {
-                // OL-4: the same Offline / Permanent popup as every other download.
-                dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, base, base.pageUrl ?: currentUrl)
+            dev.asfakul.yumeiro.ui.screens.online.PlayerChip(Icons.Default.Download, tr(R.string.download, "Download"), "stream_watch_download") {
+                StreamWatch.save(context, base, currentUrl)
             }
         }
     }
@@ -275,6 +291,8 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
     val groups = remember(channels) { channels.mapNotNull { it.group?.takeIf(String::isNotBlank) }.distinct() }
     var group by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var groupSheet by remember { mutableStateOf(false) }
     val list = remember(channels, group, query) { StreamWatch.filter(channels, group, query).take(600) }
     val alternatives = remember(channels, currentUrl) { StreamWatch.alternatives(channels, currentUrl) }
     val p = LocalMtPalette.current
@@ -291,20 +309,21 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
         while (true) { kotlinx.coroutines.delay(60_000L - System.currentTimeMillis() % 60_000L); value = System.currentTimeMillis() / 60_000L }
     }
 
+    if (groupSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(
+        onDismiss = { groupSheet = false }, onReset = if (group != null) ({ group = null }) else null, resultCount = list.size, tag = "stream_watch_filter_sheet",
+    ) {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.group, "Group"), "stream_watch_groups") {
+            dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.all, "All"), group == null, { group = null })
+            groups.take(80).forEach { g -> dev.asfakul.yumeiro.ui.components.FilterPill(g, group == g, { group = g }) }
+        }
+    }
     Box(modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().testTag("stream_watch_panel"), state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
-            item(key = "controls") {
-                WatchControlBar(
-                    onPrevious = if (channels.size > 1) ({ StreamWatch.neighbour(channels, currentUrl, -1)?.let { StreamWatch.play(context, it) } }) else null,
-                    onNext = if (channels.size > 1) ({ StreamWatch.neighbour(channels, currentUrl, 1)?.let { StreamWatch.play(context, it) } }) else null,
-                    autoNextLabel = "Auto-zap",
-                )
-            }
             item(key = "title") {
                 val format = base?.resolvedFormat()?.label
                 WatchTitle(
                     title = title,
-                    overline = listOfNotNull("Live".takeIf { inPlaylist }, base?.group).joinToString(" · "),
+                    overline = listOfNotNull(tr(R.string.sports_live, "Live").takeIf { inPlaylist }, base?.group).joinToString(" · "),
                     meta = listOfNotNull(format, playlistName?.takeIf { inPlaylist }?.let { "from $it" }).joinToString(" · ").ifBlank { null },
                 )
                 PlaybackFactsRow()
@@ -313,9 +332,41 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                 if (on != null || next != null) {
                     val fmt = remember { java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT) }
                     Text(
-                        listOfNotNull(on?.let { "Now: ${it.title} (until ${fmt.format(java.util.Date(it.stop))})" }, next?.let { "Next ${fmt.format(java.util.Date(it.start))}: ${it.title}" }).joinToString("  ·  "),
+                        listOfNotNull(on?.let { tr(R.string.now_until, "Now: %1\$s (until %2\$s)", it.title, fmt.format(java.util.Date(it.stop))) }, next?.let { tr(R.string.next_3, "Next %1\$s: %2\$s", fmt.format(java.util.Date(it.start)), it.title) }).joinToString("  ·  "),
                         color = TextTertiary, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("stream_watch_guide"),
+                    )
+                }
+            }
+            // R28 item 7: Share, Copy link and Download sit right under the title, not after the source box.
+            item(key = "actions") {
+                WatchActionsRow {
+                    WatchAction(Icons.Default.Share, tr(R.string.share, "Share"), "stream_watch_share") {
+                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$title\n$currentUrl")
+                        runCatching { context.startActivity(Intent.createChooser(send, tr(R.string.share_stream, "Share stream")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                    WatchAction(Icons.Default.ContentCopy, tr(R.string.copy_link, "Copy link"), "stream_watch_copy") {
+                        context.getSystemService(android.content.ClipboardManager::class.java)
+                            ?.setPrimaryClip(android.content.ClipData.newPlainText(tr(R.string.stream_link, "Stream link"), currentUrl))
+                        dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.link_copied, "Link copied"))
+                    }
+                    // BUG-7 7a: links and website videos can be saved from the player, as on the Play link page.
+                    if (base != null && dev.asfakul.yumeiro.stream.StreamDownload.canSave(base)) {
+                        WatchAction(Icons.Default.Download, tr(R.string.download, "Download"), "stream_watch_download") {
+                            StreamWatch.save(context, base, currentUrl)
+                        }
+                    }
+                    WatchAction(Icons.AutoMirrored.Filled.OpenInNew, tr(R.string.other_player, "Other player"), "stream_watch_external") {
+                        val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(currentUrl), "video/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        runCatching { context.startActivity(Intent.createChooser(i, tr(R.string.open_with, "Open with")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                    // r31 §10: Dim, Autoplay, Auto-zap and previous / next channel sit in the three-dot menu.
+                    WatchMoreMenu(
+                        onPrevious = if (channels.size > 1) ({ StreamWatch.neighbour(channels, currentUrl, -1)?.let { StreamWatch.play(context, it) } }) else null,
+                        onNext = if (channels.size > 1) ({ StreamWatch.neighbour(channels, currentUrl, 1)?.let { StreamWatch.play(context, it) } }) else null,
+                        autoNextLabel = tr(R.string.watch_auto_zap, "Auto-zap"),
+                        modifier = Modifier.weight(1f),
+                        button = { openMenu -> androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) { WatchBarSegment(Icons.Default.MoreHoriz, tr(R.string.more, "More"), "watch_more", onClick = openMenu) } },
                     )
                 }
             }
@@ -323,13 +374,13 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                 val current = modes[currentUrl]
                 val rows = buildList {
                     if (alternatives.size > 1) add(
-                        WatchServerRow("Sources for this channel", Icons.Default.LiveTv, alternatives.mapIndexed { i, alt ->
-                            WatchServer("Source ${i + 1}", alt.url == currentUrl, "stream_server_link",
+                        WatchServerRow(tr(R.string.sources_for_this_channel, "Sources for this channel"), Icons.Default.LiveTv, alternatives.mapIndexed { i, alt ->
+                            WatchServer(tr(R.string.source_3, "Source %1\$s", i + 1), alt.url == currentUrl, "stream_server_link",
                                 detail = listOfNotNull(alt.resolvedFormat().label, runCatching { android.net.Uri.parse(alt.url).host }.getOrNull()?.removePrefix("www.")).joinToString(" · ")) { StreamWatch.play(context, alt) }
                         })
                     )
                     add(
-                        WatchServerRow("Open it as", Icons.Default.Tune, StreamWatch.MODES.mapNotNull { (label, step) ->
+                        WatchServerRow(tr(R.string.open_it_as, "Open it as"), Icons.Default.Tune, StreamWatch.MODES.mapNotNull { (label, step) ->
                             if (step != null && AccessLadder.variant(base, step, base.pageUrl).let { it == null || it == base }) return@mapNotNull null
                             WatchServer(label, current == step, "stream_server_mode") { StreamWatch.openWithMode(context, base, step) }
                         })
@@ -338,57 +389,32 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                 WatchServerBox(
                     watching = title,
                     hint = buildString {
-                        append("Stuck on black? Tap another source or open-as mode. Yumeiro already tries each one on its own and remembers what works.")
+                        append(tr(R.string.stuck_on_black_tap_another_source_2, "Stuck on black? Tap another source or open-as mode. Yumeiro already tries each one on its own and remembers what works."))
                         if (learned != null) append(" Last good mode here: ${StreamWatch.MODES.firstOrNull { it.second == learned }?.first ?: learned.name.lowercase()}.")
                     },
                     rows = rows,
                 )
             }
-            item(key = "actions") {
-                WatchActionsRow {
-                    WatchAction(Icons.Default.Share, "Share", "stream_watch_share") {
-                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$title\n$currentUrl")
-                        runCatching { context.startActivity(Intent.createChooser(send, "Share stream").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    }
-                    WatchAction(Icons.Default.ContentCopy, "Copy link", "stream_watch_copy") {
-                        context.getSystemService(android.content.ClipboardManager::class.java)
-                            ?.setPrimaryClip(android.content.ClipData.newPlainText("Stream link", currentUrl))
-                        dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "Link copied")
-                    }
-                    // BUG-7 7a: links and website videos can be saved from the player, as on the Play link page.
-                    if (base != null && dev.asfakul.yumeiro.stream.StreamDownload.canSave(base)) {
-                        WatchAction(Icons.Default.Download, "Download", "stream_watch_download") {
-                            // OL-4: the same Offline / Permanent popup as every other download.
-                            dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, base, base.pageUrl ?: currentUrl)
-                        }
-                    }
-                    WatchAction(Icons.AutoMirrored.Filled.OpenInNew, "Other player", "stream_watch_external") {
-                        val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(currentUrl), "video/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        runCatching { context.startActivity(Intent.createChooser(i, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    }
-                }
-            }
             if (channels.isNotEmpty()) {
                 item(key = "label") {
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(if (inPlaylist) "Channels" else "Videos", color = p.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-                            Text(if (inPlaylist) "Up next on this list" else "Up next from ${queue?.label.orEmpty()}", color = dev.asfakul.yumeiro.ui.theme.PageInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(if (inPlaylist) tr(R.string.channels_2, "Channels") else tr(R.string.videos, "Videos"), color = p.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Text(if (inPlaylist) tr(R.string.up_next_on_this_list, "Up next on this list") else "Up next from ${queue?.label.orEmpty()}", color = dev.asfakul.yumeiro.ui.theme.PageInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         }
                         Text("${channels.size}", color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        // GROUP C catch-all: search and the group filter are icons; the field and the group list open on demand.
+                        dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
+                            if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
+                        }, "stream_watch_search_open", if (inPlaylist) tr(R.string.find_a_channel, "Find a channel") else tr(R.string.find_a_video, "Find a video"))
+                        if (groups.size > 1) dev.asfakul.yumeiro.ui.components.FilterIconButton(if (group != null) 1 else 0, { groupSheet = true }, "stream_watch_filter", tr(R.string.filter_by_group, "Filter by group"))
                     }
                 }
-                item(key = "search") {
-                    WatchSearchField(query, { query = it }, if (inPlaylist) "Find a channel" else "Find a video", "stream_watch_search", Modifier.fillMaxWidth().padding(horizontal = 12.dp))
-                }
-                if (groups.size > 1) item(key = "groups") {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 10.dp, bottom = 6.dp)) {
-                        item { GroupChip("All", group == null) { group = null } }
-                        items(groups.take(80), key = { it }) { g -> GroupChip(g, group == g) { group = g } }
-                    }
+                if (searchOpen || query.isNotEmpty()) item(key = "search") {
+                    dev.asfakul.yumeiro.ui.components.HeaderSearchField(true, query, { query = it }, if (inPlaylist) tr(R.string.find_a_channel, "Find a channel") else tr(R.string.find_a_video, "Find a video"), "stream_watch_search", horizontalPadding = 12.dp)
                 }
                 if (list.isEmpty()) item(key = "none") {
-                    Text("No channel matches \"$query\".", color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(16.dp))
+                    Text(tr(R.string.no_channel_matches, "No channel matches \"%1\$s\".", query), color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(16.dp))
                 }
                 items(list.size, key = { "ch_" + list[it].index + list[it].value.url }) { k ->
                     val (i, ch) = list[k]
@@ -397,7 +423,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
             } else if (playlistAll.isEmpty() && queue == null) {
                 item(key = "empty") {
                     Text(
-                        "Open an M3U playlist in Videos → Live TV to switch channels from here.",
+                        stringResource(R.string.open_an_m3u_playlist_in_videos),
                         color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(16.dp),
                     )
                 }
@@ -405,23 +431,20 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
         }
         WatchLightsOverlay()
     }
+    // GROUP C: the opened search field is a list item below the player controls; on a phone it could sit under
+    // the fold, so opening search brings the "Channels" label and the field to the top (run 45761412243).
+    val reduce = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    androidx.compose.runtime.LaunchedEffect(searchOpen) {
+        if (!searchOpen || channels.isEmpty()) return@LaunchedEffect
+        val label = 2 + (if (base != null) 1 else 0) // title, actions, [servers], then the label (r31: no control bar item)
+        if (reduce) listState.scrollToItem(label) else listState.animateScrollToItem(label)
+    }
     // Bring the playing channel into view when the page opens.
     androidx.compose.runtime.LaunchedEffect(currentUrl) {
         val k = list.indexOfFirst { it.value.url == currentUrl }
-        val fixed = 4 + (if (base != null) 1 else 0) + (if (groups.size > 1) 1 else 0)
+        val fixed = 2 + (if (base != null) 1 else 0) + (if (searchOpen || query.isNotEmpty()) 1 else 0)
         if (k > 3) listState.scrollToItem(fixed + k - 2)
     }
-}
-
-@Composable
-private fun GroupChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    val p = LocalMtPalette.current
-    Text(
-        label, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        color = if (selected) p.onAccent else TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.clip(CircleShape).background(if (selected) p.accent else dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.08f))
-            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 7.dp).testTag("stream_watch_group"),
-    )
 }
 
 /** Channel row: number, logo, name; the playing one gets an accent bar and play icon. */
@@ -443,7 +466,7 @@ private fun ChannelRow(number: Int, ch: StreamRequest, playing: Boolean, striped
             modifier = Modifier.width(48.dp).padding(start = 10.dp),
         )
         Box(
-            Modifier.padding(vertical = 7.dp).size(width = 56.dp, height = 36.dp).clip(RoundedCornerShape(8.dp)).background(dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.06f)),
+            Modifier.padding(vertical = 7.dp).size(width = 56.dp, height = 36.dp).clip(yuRound(8)).background(dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.06f)),
             contentAlignment = Alignment.Center,
         ) {
             if (ch.logoUrl != null) PosterImage(ch.logoUrl, emptyMap(), Modifier.fillMaxSize().padding(4.dp), Icons.Default.LiveTv)
@@ -452,10 +475,10 @@ private fun ChannelRow(number: Int, ch: StreamRequest, playing: Boolean, striped
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(ch.displayTitle, color = if (playing) p.accent else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val sub = listOfNotNull(if (playing) "Now playing" else null, ch.group).joinToString(" · ")
+            val sub = listOfNotNull(if (playing) tr(R.string.now_playing, "Now playing") else null, ch.group).joinToString(" · ")
             if (sub.isNotBlank()) Text(sub, color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (playing) Icon(Icons.Default.PlayArrow, "Now playing", tint = p.accent, modifier = Modifier.padding(end = 14.dp).size(20.dp))
+        if (playing) Icon(Icons.Default.PlayArrow, stringResource(R.string.now_playing), tint = p.accent, modifier = Modifier.padding(end = 14.dp).size(20.dp))
         else Spacer(Modifier.width(14.dp))
     }
 }

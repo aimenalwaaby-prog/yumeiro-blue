@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Thai (th). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="other">%d แหล่งข้อมูล</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="other">%d ชื่อเรื่อง</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="other">พบ %d แหล่งข้อมูล</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="other">ติดตั้งแล้ว %1$d ส่วนขยาย</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="other">กำลังโหลดส่วนขยายเพิ่มอีก %1$d รายการ…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="other">กำลังเล่น %1$s · %2$d แหล่ง</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="other">ลิงก์นี้คือเพลย์ลิสต์ IPTV ที่มี %1$d ช่อง ไม่ใช่สตรีมเดี่ยว รายการช่องถูกเพิ่มไปที่ วิดีโอ → ทีวีสด ใต้หัวข้อ รายการที่เปิดแล้ว — โปรดเลือกช่องจากที่นั่น</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="other">อัปเดตเพลย์ลิสต์ %1$d รายการแล้ว</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="other">ส่วนขยายเริ่มต้น %1$d รายการของคุณ รวมอยู่ในฟีดเดียว</item>
+    </plurals>
+</resources>

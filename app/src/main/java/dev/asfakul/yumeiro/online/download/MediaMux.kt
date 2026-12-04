@@ -167,17 +167,39 @@ object MediaMux {
      * can't be read or a codec can't go into MP4 (for example AC-3 audio); [out] is then removed and the
      * caller keeps the TS file. [keepGoing] is checked every few hundred samples (a pause or delete).
      */
-    fun remux(input: File, out: File, keepGoing: () -> Boolean = { true }) {
+    fun remux(input: File, out: File, keepGoing: () -> Boolean = { true }) =
+        remux(input.name, { it.setDataSource(input.absolutePath) }, null, out, keepGoing)
+
+    /**
+     * R29 (seek): the same lossless rewrite for any source the Media3 reader opens ([open] sets the data source; a
+     * content:// file needs [dataSourceFactory] = a DefaultDataSource). Used to give a file that has no seek index
+     * (fragmented MP4 saved from HLS/DASH, MPEG-TS, Matroska without Cues) a normal MP4 index, so the player can
+     * jump anywhere. [onProgress] gets 0..1 when the duration is known.
+     *
+     * Timestamps: a file joined from HLS segments can restart its clock at a discontinuity (ad splices, a
+     * re-encoded segment). The MP4 writer needs each track to move forward, so a jump back of more than
+     * [GAP_BACK_US] or forward of more than [GAP_FORWARD_US] is folded into that track's offset (the next sample
+     * lands one frame after the last). Normal B-frame reordering (tens of ms) is never touched.
+     */
+    fun remux(
+        name: String,
+        open: (MediaExtractorCompat) -> Unit,
+        dataSourceFactory: androidx.media3.datasource.DataSource.Factory?,
+        out: File,
+        keepGoing: () -> Boolean = { true },
+        onProgress: (Float) -> Unit = {},
+    ) {
         out.delete()
-        val ex = MediaExtractorCompat(DefaultExtractorsFactory(), FileDataSource.Factory())
+        val ex = MediaExtractorCompat(DefaultExtractorsFactory(), dataSourceFactory ?: FileDataSource.Factory())
         var muxer: MediaMuxerCompat? = null
         var ok = false
         try {
-            ex.setDataSource(input.absolutePath)
+            open(ex)
             val w = MediaMuxerCompat(out.absolutePath, MediaMuxerCompat.OUTPUT_FORMAT_MP4).also { muxer = it }
             val ids = HashMap<Int, Int>()
             var video = -1
             var maxSize = 0
+            var durationUs = 0L
             for (i in 0 until ex.trackCount) {
                 val f = ex.getTrackFormat(i)
                 val mime = f.getString(MediaFormat.KEY_MIME) ?: continue
@@ -188,13 +210,16 @@ object MediaMux {
                 ex.selectTrack(i)
                 if (isVideo) video = i
                 if (f.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) maxSize = maxOf(maxSize, f.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE))
+                if (f.containsKey(MediaFormat.KEY_DURATION)) durationUs = maxOf(durationUs, f.getLong(MediaFormat.KEY_DURATION))
             }
-            if (ids.isEmpty()) throw IOException("No video or audio track in ${input.name}")
+            if (ids.isEmpty()) throw IOException("No video or audio track in $name")
             w.start()
             val buffer = ByteBuffer.allocateDirect(maxSize.coerceAtLeast(4 * 1024 * 1024))
             val info = MediaCodec.BufferInfo()
             var videoStarted = video < 0
             var samples = 0
+            val clocks = HashMap<Int, TrackClock>()
+            var lastReport = 0L
             while (true) {
                 val track = ex.sampleTrackIndex
                 if (track < 0) break
@@ -205,23 +230,53 @@ object MediaMux {
                 if (track == video && !videoStarted) { if (key) videoStarted = true else { ex.advance(); continue } }
                 val id = ids[track]
                 if (id != null && n > 0) {
-                    info.set(0, n, ex.sampleTime, if (key) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
+                    val t = clocks.getOrPut(track) { TrackClock() }.map(ex.sampleTime)
+                    info.set(0, n, t, if (key) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
                     buffer.position(0); buffer.limit(n)
                     w.writeSampleData(id, buffer, info)
                     samples++
                     if (samples % 400 == 0 && !keepGoing()) throw kotlinx.coroutines.CancellationException("Remux stopped")
+                    if (durationUs > 0 && t - lastReport > 2_000_000) { lastReport = t; onProgress((t.toFloat() / durationUs).coerceIn(0f, 1f)) }
                 }
                 ex.advance()
             }
-            if (samples == 0 || !videoStarted) throw IOException("No samples to convert in ${input.name}")
+            if (samples == 0 || !videoStarted) throw IOException("No samples to convert in $name")
             w.stop()
             ok = true
+            onProgress(1f)
         } catch (t: Throwable) {
             throw if (t is IOException || t is kotlinx.coroutines.CancellationException) t else IOException("Couldn't convert to MP4: ${t.message}", t)
         } finally {
             muxer?.let { m -> runCatching { m.release() } }
             runCatching { ex.release() }
             if (!ok) out.delete()
+        }
+    }
+
+    /** A jump back larger than this is a clock restart, not B-frame reordering. */
+    const val GAP_BACK_US = 1_000_000L
+    /** A jump forward larger than this is a clock jump (no real video has a 10 s hole between two samples). */
+    const val GAP_FORWARD_US = 10_000_000L
+
+    /** R29: keeps one track's timestamps moving forward across clock restarts (see [remux]). */
+    internal class TrackClock {
+        private var offset = 0L
+        private var last = Long.MIN_VALUE
+        private var step = 40_000L // one frame at 25 fps until the real spacing is known
+        fun map(raw: Long): Long {
+            val src = raw.coerceAtLeast(0L)
+            var t = src + offset
+            if (last != Long.MIN_VALUE) {
+                val d = t - last
+                if (d < -GAP_BACK_US || d > GAP_FORWARD_US) {
+                    offset += last + step - t
+                    t = last + step
+                } else if (d in 1..GAP_BACK_US) {
+                    step = (step * 7 + d) / 8
+                }
+            }
+            if (t > last) last = t
+            return t
         }
     }
 

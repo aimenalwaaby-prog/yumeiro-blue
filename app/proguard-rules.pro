@@ -14,6 +14,8 @@
 # They reference those classes/members by name at runtime, so none of them may be renamed or removed.
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*,KotlinMetadata,Exceptions
 -keep class com.lagradost.** { *; }
+# R28 item 19: the interface Hikari .hiki extensions link against, by name.
+-keep class com.hikari.ext.** { *; }
 -keep class kotlin.** { *; }
 -keep class kotlinx.coroutines.** { *; }
 -keep class kotlinx.serialization.** { *; }

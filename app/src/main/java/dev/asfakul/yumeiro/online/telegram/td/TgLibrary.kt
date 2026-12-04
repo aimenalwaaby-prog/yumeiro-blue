@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online.telegram.td
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
@@ -49,7 +51,7 @@ data class TgCounts(val videos: Int, val photos: Int, val audio: Int) {
             .map { (n, w) -> "%,d".format(n) + " " + if (n == 1 || w == "audio") w else w + "s" }
         return when {
             parts.isNotEmpty() -> parts.joinToString(" · ")
-            videos == 0 && photos == 0 && audio == 0 -> "No videos, photos or audio"
+            videos == 0 && photos == 0 && audio == 0 -> tr(R.string.no_videos_photos_or_audio, "No videos, photos or audio")
             else -> ""
         }
     }
@@ -81,7 +83,7 @@ class TgLibrary(private val client: TdClient) {
      * Videos of [chatId], newest first. No [query]: the chat's history; with a query: Telegram's search in that
      * chat. Videos, video files, music, voice notes and audio files are kept; everything else is skipped. [from] is the previous page's `next`.
      */
-    suspend fun videos(chatId: Long, query: String = "", from: Long = 0, pageSize: Int = 50): TgVideoPage {
+    suspend fun videos(chatId: Long, query: String = "", from: Long = 0, pageSize: Int = PAGE_SIZE): TgVideoPage {
         val q = query.trim()
         val answer = if (q.isEmpty()) {
             client.call("getChatHistory") { put("chat_id", chatId); put("from_message_id", from); put("offset", 0); put("limit", pageSize); put("only_local", false) }
@@ -97,6 +99,42 @@ class TgLibrary(private val client: TdClient) {
         }
         return TgVideoPage(vids, next)
     }
+
+    /**
+     * GROUP F (owner items 4 and 6): one post of a public channel, read with the signed-in account. Telegram keeps big
+     * videos out of its web preview; the account can still open them, so they play here instead of "only in the app".
+     * Null when the post has no video or audio.
+     */
+    suspend fun postVideo(channel: String, id: Int): TgVideo? {
+        val info = client.call("getMessageLinkInfo") { put("url", postLink(channel, id)) }
+        val m = info.obj("message") ?: return null
+        parseVideo(m)?.let { v -> fileOf(m)?.let(client::remember); return v }
+        // R28 item 50: a link to an album's caption, or to a "here is episode 5" text right before the file. The
+        // video is one of the next few messages; read them (newest first from TDLib) and take the nearest one.
+        val chatId = info.long("chat_id").takeIf { it != 0L } ?: m.long("chat_id")
+        if (chatId == 0L) return null
+        val after = runCatching {
+            client.call("getChatHistory") {
+                put("chat_id", chatId); put("from_message_id", m.long("id")); put("offset", -(LINK_TAIL - 1)); put("limit", LINK_TAIL); put("only_local", false)
+            }
+        }.getOrNull() ?: return null
+        val next = nextVideoAfter(m, (after["messages"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }) ?: return null
+        return parseVideo(next)?.also { fileOf(next)?.let(client::remember) }
+    }
+
+    /** R28 item 50: the post again, for a fresh file reference when TDLib refuses the old one. Null when gone. */
+    suspend fun freshFile(chatId: Long, messageId: Long): JsonObject? = runCatching {
+        fileOf(client.call("getMessage") { put("chat_id", chatId); put("message_id", messageId) })
+    }.getOrNull()
+
+    /**
+     * r31 §11: one video post again (Continue watching opens it in a later run, when file ids have changed).
+     * getChat first, so TDLib knows a chat that wasn't listed yet this run. Null when the post is gone.
+     */
+    suspend fun video(chatId: Long, messageId: Long): TgVideo? = runCatching {
+        runCatching { client.call("getChat") { put("chat_id", chatId) } }
+        parseVideo(client.call("getMessage") { put("chat_id", chatId); put("message_id", messageId) })
+    }.getOrNull()
 
     /** TG-ME-1: the signed-in user (getMe). Null when TDLib can't answer. */
     suspend fun me(): TgMe? = runCatching { parseMe(client.call("getMe")) }.getOrNull()
@@ -132,11 +170,17 @@ class TgLibrary(private val client: TdClient) {
     }
 
     companion object {
+        /** The public post address TDLib resolves (pure). */
+        fun postLink(channel: String, id: Int): String = "https://t.me/$channel/$id"
+
+        /** The video in a getMessageLinkInfo answer (pure; TgLibraryTest feeds it TDLib JSON). */
+        fun videoOfLinkInfo(info: JsonObject): TgVideo? = info.obj("message")?.let { m -> parseVideo(m) }
+
         fun parseMe(o: JsonObject): TgMe? {
             if (o.type() != "user") return null
             val name = listOf(o.str("first_name"), o.str("last_name")).filter { it.isNotBlank() }.joinToString(" ")
             val username = (o.obj("usernames")?.get("active_usernames") as? JsonArray)?.firstOrNull()?.jsonPrimitive?.content.orEmpty()
-            return TgMe(name.ifBlank { username.ifBlank { "Telegram user" } }, username, o.obj("profile_photo")?.obj("small")?.int("id") ?: 0)
+            return TgMe(name.ifBlank { username.ifBlank { tr(R.string.telegram_user, "Telegram user") } }, username, o.obj("profile_photo")?.obj("small")?.int("id") ?: 0)
         }
 
         fun parseChat(o: JsonObject): TgChat? {
@@ -153,12 +197,31 @@ class TgLibrary(private val client: TdClient) {
 
         private val AUDIO_EXT = setOf("mp3", "m4a", "aac", "flac", "ogg", "oga", "opus", "wav", "wma", "alac", "ape")
 
-        private val VIDEO_EXT = setOf("mp4", "mkv", "webm", "mov", "avi", "m4v", "ts", "3gp", "flv", "wmv", "mpg", "mpeg")
+        private val VIDEO_EXT = dev.asfakul.yumeiro.online.telegram.TelegramPublic.VIDEO_FILE_EXT
+
+        /** Search and chat pages: TDLib's largest page (fewer round trips on big channels). */
+        const val PAGE_SIZE = 100
+
+        /** How many messages after a linked post may hold its video (an album's file follows its caption). */
+        const val LINK_TAIL = 10
+
+        /**
+         * The video nearest after [anchor] in [page] (TDLib order: newest first). A message of the same album wins;
+         * otherwise the first later message with a video, within [LINK_TAIL].
+         */
+        fun nextVideoAfter(anchor: JsonObject, page: List<JsonObject>): JsonObject? {
+            val id = anchor.long("id")
+            val later = page.filter { it.long("id") > id && parseVideo(it) != null }.sortedBy { it.long("id") }.take(LINK_TAIL)
+            val album = anchor.long("media_album_id")
+            return later.firstOrNull { album != 0L && it.long("media_album_id") == album } ?: later.firstOrNull()
+        }
 
         private fun fileOf(m: JsonObject): JsonObject? {
             val c = m.obj("content") ?: return null
             return when (c.type()) {
                 "messageVideo" -> c.obj("video")?.obj("video")
+                "messageAnimation" -> c.obj("animation")?.obj("animation")
+                "messageVideoNote" -> c.obj("video_note")?.obj("video")
                 "messageDocument" -> c.obj("document")?.obj("document")
                 "messageAudio" -> c.obj("audio")?.obj("audio")
                 "messageVoiceNote" -> c.obj("voice_note")?.obj("voice")
@@ -180,6 +243,30 @@ class TgLibrary(private val client: TdClient) {
                         size = f.long("size").takeIf { it > 0 } ?: f.long("expected_size"),
                         durationSec = v.int("duration"), width = v.int("width"), height = v.int("height"),
                         date = m.long("date"), caption = caption, thumbFileId = v.obj("thumbnail")?.obj("file")?.int("id") ?: 0,
+                    )
+                }
+                // B10: GIF-style clips (sent as MP4) and round video messages are videos too.
+                "messageAnimation" -> {
+                    val a = c.obj("animation") ?: return null
+                    val f = a.obj("animation") ?: return null
+                    TgVideo(
+                        chatId = m.long("chat_id"), messageId = m.long("id"), fileId = f.int("id"),
+                        name = a.str("file_name").ifBlank { caption.lineSequence().firstOrNull().orEmpty() }.ifBlank { "Clip" },
+                        mimeType = a.str("mime_type").takeIf { it.startsWith("video/") } ?: "video/mp4",
+                        size = f.long("size").takeIf { it > 0 } ?: f.long("expected_size"),
+                        durationSec = a.int("duration"), width = a.int("width"), height = a.int("height"),
+                        date = m.long("date"), caption = caption, thumbFileId = a.obj("thumbnail")?.obj("file")?.int("id") ?: 0,
+                    )
+                }
+                "messageVideoNote" -> {
+                    val vn = c.obj("video_note") ?: return null
+                    val f = vn.obj("video") ?: return null
+                    TgVideo(
+                        chatId = m.long("chat_id"), messageId = m.long("id"), fileId = f.int("id"),
+                        name = "Video message", mimeType = "video/mp4",
+                        size = f.long("size").takeIf { it > 0 } ?: f.long("expected_size"),
+                        durationSec = vn.int("duration"), width = vn.int("length"), height = vn.int("length"),
+                        date = m.long("date"), caption = caption, thumbFileId = vn.obj("thumbnail")?.obj("file")?.int("id") ?: 0,
                     )
                 }
                 "messageDocument" -> {
@@ -230,7 +317,10 @@ class TgLibrary(private val client: TdClient) {
             "webm" -> "video/webm"
             "mov" -> "video/quicktime"
             "avi" -> "video/x-msvideo"
-            "ts" -> "video/mp2t"
+            "ts", "m2ts", "mts" -> "video/mp2t"
+            "ogv" -> "video/ogg"
+            "flv" -> "video/x-flv"
+            "vob", "mpg", "mpeg" -> "video/mpeg"
             "3gp" -> "video/3gpp"
             "mp3" -> "audio/mpeg"
             "m4a", "aac", "alac" -> "audio/mp4"

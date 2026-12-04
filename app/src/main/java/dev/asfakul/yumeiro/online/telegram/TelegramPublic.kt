@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online.telegram
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.jsoup.Jsoup
@@ -63,6 +65,8 @@ object TelegramPublic {
         val duration: String?,
         /** ISO date from the preview, or null. */
         val date: String?,
+        /** B10: a video sent as a file shows its size ("3.8 GB") instead of a length. */
+        val size: String? = null,
     ) {
         val link: String get() = "https://t.me/$channel/$id"
         val playable: Boolean get() = videoUrl != null
@@ -88,13 +92,13 @@ object TelegramPublic {
     }
 
     object Messages {
-        const val PRIVATE = "This is a private Telegram link. Yumeiro reads only public channels, without a Telegram account."
-        const val OFFLINE = "Couldn't reach Telegram. Check the connection and try again."
-        const val APP_ONLY = "Telegram shows this video only in its own app, not on its web preview, so Yumeiro can't play it."
-        fun noPosts(channel: String) = "Telegram shows no public posts for @$channel. The channel may be private, renamed or have its web preview turned off. " +
-            "If you are a member, open it from your own signed-in Telegram account."
-        fun noVideo(channel: String, id: Int) = "Post $id of @$channel has no video on Telegram's web preview."
-        fun layout() = "Telegram's web preview changed and Yumeiro couldn't read it. Open the post in Telegram instead."
+        val PRIVATE: String get() = tr(R.string.this_is_a_private_telegram_link, "This is a private Telegram link. Yumeiro reads only public channels, without a Telegram account.")
+        val OFFLINE: String get() = tr(R.string.couldnt_reach_telegram_check_the_connection, "Couldn't reach Telegram. Check the connection and try again.")
+        val APP_ONLY: String get() = tr(R.string.telegram_shows_this_video_only_in, "Telegram shows this video only in its own app, not on its web preview, so Yumeiro can't play it.")
+        fun noPosts(channel: String) = tr(R.string.telegram_shows_no_public_posts_for, "Telegram shows no public posts for @%1\$s. The channel may be private, renamed or have its web preview turned off. ", channel) +
+            tr(R.string.if_you_are_a_member_open, "If you are a member, open it from your own signed-in Telegram account.")
+        fun noVideo(channel: String, id: Int) = tr(R.string.post_of_has_no_video_on, "Post %1\$s of @%2\$s has no video on Telegram's web preview.", id, channel)
+        fun layout() = tr(R.string.telegrams_web_preview_changed_and_yumeiro, "Telegram's web preview changed and Yumeiro couldn't read it. Open the post in Telegram instead.")
     }
 
     // ---- Links (pure) ----
@@ -159,7 +163,9 @@ object TelegramPublic {
             val text = msg.selectFirst(".tgme_widget_message_text")?.text()?.trim()?.ifEmpty { null }
                 ?: msg.selectFirst(".tgme_widget_message_document_title")?.text()?.trim().orEmpty()
             val date = msg.selectFirst("a.tgme_widget_message_date time[datetime]")?.attr("datetime")?.takeIf { it.isNotBlank() }
-            val players = msg.select("a.tgme_widget_message_video_player")
+            // B10: round video messages have their own player; a video sent as a file has no preview player at all
+            // (the preview only names it), so it is listed without a file address and plays with the account.
+            val players = msg.select("a.tgme_widget_message_video_player, .tgme_widget_message_roundvideo_player")
             for (player in players) {
                 val id = player.attr("href").substringAfterLast('/').substringBefore('?').toIntOrNull() ?: msgId
                 posts += VideoPost(
@@ -168,9 +174,15 @@ object TelegramPublic {
                     text = text,
                     videoUrl = videoOf(player),
                     thumbUrl = thumbOf(player),
-                    duration = player.selectFirst("time.message_video_duration")?.text()?.trim()?.takeIf { it.isNotEmpty() },
+                    duration = player.selectFirst("time.message_video_duration, .tgme_widget_message_roundvideo_duration")?.text()?.trim()?.takeIf { it.isNotEmpty() },
                     date = date,
                 )
+            }
+            if (players.isEmpty()) for (doc in msg.select(".tgme_widget_message_document_wrap")) {
+                val name = doc.selectFirst(".tgme_widget_message_document_title")?.text()?.trim().orEmpty()
+                if (name.substringAfterLast('.', "").lowercase() !in VIDEO_FILE_EXT) continue
+                posts += VideoPost(channel = ch, id = msgId, text = text.ifEmpty { name }, videoUrl = null, thumbUrl = null, duration = null, date = date,
+                    size = doc.selectFirst(".tgme_widget_message_document_extra")?.text()?.trim()?.takeIf { it.isNotEmpty() })
             }
         }
         val before = doc.selectFirst("a.tme_messages_more[data-before]")?.attr("data-before")?.toIntOrNull()
@@ -186,6 +198,9 @@ object TelegramPublic {
     // EVERY preview video (a browser shows it only when it can't play the file). Treating that block as "app only"
     // made every public video open the Telegram app. Only a player with no file address (e.g. "Media is too big")
     // is app-only.
+    /** File names the preview lists as documents that are videos (played with the account, see [VideoPost.playable]). */
+    internal val VIDEO_FILE_EXT = setOf("mp4", "mkv", "webm", "mov", "avi", "m4v", "ts", "m2ts", "mts", "3gp", "flv", "wmv", "mpg", "mpeg", "ogv", "vob")
+
     private fun videoOf(player: Element): String? {
         val v = player.selectFirst("video") ?: return null
         return v.attr("src").ifBlank { v.attr("data-src") }.takeIf { it.startsWith("http") }

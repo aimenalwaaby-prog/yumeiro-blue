@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.youtube
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import java.text.Normalizer
 import java.util.Locale
@@ -29,7 +31,8 @@ data class YtFeed(
     val overline: String,
     val music: Boolean,
 ) {
-    enum class Kind { KIOSK, QUERY, RELATED }
+    /** R28-33: [RISING] = a search narrowed to smaller channels the profile hasn't watched yet ([YtDiscovery.rising]). */
+    enum class Kind { KIOSK, QUERY, RELATED, RISING }
     /** Stable id for caches, keys and saved chip selection. */
     val id: String get() = "${kind.name.lowercase()}:${if (music) "m" else "v"}:${YtDiscovery.fold(arg)}"
     /** Only searches page forever; kiosks and related lists are one page. */
@@ -78,19 +81,23 @@ object YtDiscovery {
         val mine = input.history.filter { it.music == m }
         // 1. "Because you played": related lists for the two most recent distinct plays.
         mine.distinctBy { it.id }.take(2).forEach {
-            add(YtFeed(YtFeed.Kind.RELATED, it.id, it.title.take(60), if (m) "Because you listened to" else "Because you watched", m))
+            add(YtFeed(YtFeed.Kind.RELATED, it.id, it.title.take(60), if (m) tr(R.string.because_you_listened_to, "Because you listened to") else tr(R.string.because_you_watched, "Because you watched"), m))
         }
         // 2. Channels / artists you come back to (at least twice).
         mine.mapNotNull { it.channel.removeSuffix(" - Topic").trim().takeIf { c -> c.isNotEmpty() } }
             .groupingBy { it }.eachCount().filter { it.value >= 2 }
             .entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
             .take(2).forEach { (channel, _) ->
-                add(YtFeed(YtFeed.Kind.QUERY, if (m) "$channel songs" else channel, channel, if (m) "Artist you play" else "Channel you watch", m))
+                add(YtFeed(YtFeed.Kind.QUERY, if (m) "$channel songs" else channel, channel, if (m) tr(R.string.artist_you_play, "Artist you play") else tr(R.string.channel_you_watch, "Channel you watch"), m))
             }
+        // 2b. R28-33: smaller creators on the profile's own interests (its first topic, else its newest search, else
+        // today's explore pick), so the page is not only the channels everyone already sees.
+        (input.topics.firstOrNull() ?: input.searches.firstOrNull() ?: rotate(if (m) MUSIC_POOL else VIDEO_POOL, input.rotation).firstOrNull())
+            ?.let { add(YtFeed(YtFeed.Kind.RISING, it, it.replaceFirstChar { c -> c.titlecase(Locale.ROOT) }, if (m) tr(R.string.rising_artists, "Rising artists") else tr(R.string.smaller_channels, "Smaller channels"), m)) }
         // 3. Your topics, in your order.
-        input.topics.forEach { add(YtFeed(YtFeed.Kind.QUERY, it, it, "Your topic", m)) }
+        input.topics.forEach { add(YtFeed(YtFeed.Kind.QUERY, it, it, tr(R.string.your_topic, "Your topic"), m)) }
         // 4. Your newest searches (skipping ones that are already a topic).
-        input.searches.take(4).forEach { if (out.size < input.maxFeeds) add(YtFeed(YtFeed.Kind.QUERY, it, it, "From your searches", m)) }
+        input.searches.take(4).forEach { if (out.size < input.maxFeeds) add(YtFeed(YtFeed.Kind.QUERY, it, it, tr(R.string.from_your_searches, "From your searches"), m)) }
         // 5. Live chart.
         if (m) add(YtFeed(YtFeed.Kind.KIOSK, "trending_music", "Trending music", "Trending", true))
         else {
@@ -111,7 +118,26 @@ object YtDiscovery {
         return pool.shuffled(r)
     }
 
-    private fun dedupeKey(f: YtFeed) = if (f.kind == YtFeed.Kind.QUERY) "q:" + fold(f.arg.removeSuffix(" songs")) else f.id
+    /** R28-33: views at or below this count as a smaller creator's video. */
+    const val RISING_MAX_VIEWS = 150_000L
+
+    /**
+     * R28-33: smaller / underrated creators from search results. Keeps videos with a known view count up to [maxViews]
+     * (no live streams), from channels not in [known] (the profile's own history), one per channel so a single
+     * channel can't fill the row. Pure.
+     */
+    fun rising(items: List<YtItem>, known: Collection<String>, maxViews: Long = RISING_MAX_VIEWS, max: Int = 24): List<YtItem> {
+        val seen = known.map { fold(it.removeSuffix(" - Topic")) }.toMutableSet()
+        return items.filter { !it.live && it.views in 0..maxViews && it.channel.isNotBlank() }
+            .filter { seen.add(fold(it.channel.removeSuffix(" - Topic"))) }
+            .take(max)
+    }
+
+    private fun dedupeKey(f: YtFeed) = when (f.kind) {
+        YtFeed.Kind.QUERY -> "q:" + fold(f.arg.removeSuffix(" songs"))
+        YtFeed.Kind.RISING -> "r:" + fold(f.arg)
+        else -> f.id
+    }
 
     /** Lower-case, accents removed, punctuation collapsed: "J-Pop" == "jpop" == "J Pop". */
     fun fold(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFD)
@@ -135,25 +161,26 @@ object YtDiscovery {
     }
 }
 
-/** The user's pinned YouTube / YouTube Music topics (device-only, like history). */
+/** The user's pinned YouTube / YouTube Music topics (device-only, like history; R28-33: each profile its own). */
 object YtTopics {
     private const val PREFS = "yt_topics"
     private fun key(music: Boolean) = if (music) "music" else "video"
     private const val SHUFFLE = "shuffle"
+    private fun prefs(c: Context) = c.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, PREFS), Context.MODE_PRIVATE)
 
     fun load(c: Context, music: Boolean): List<String> {
-        val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val p = prefs(c)
         if (!p.contains(key(music))) return if (music) YtDiscovery.DEFAULT_MUSIC_TOPICS else YtDiscovery.DEFAULT_VIDEO_TOPICS
         return p.getString(key(music), "").orEmpty().split('\n').filter { it.isNotBlank() }
     }
 
     fun save(c: Context, music: Boolean, topics: List<String>) {
-        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(key(music), topics.joinToString("\n")).apply()
+        prefs(c).edit().putString(key(music), topics.joinToString("\n")).apply()
     }
 
-    fun shuffleCount(c: Context): Long = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(SHUFFLE, 0L)
+    fun shuffleCount(c: Context): Long = prefs(c).getLong(SHUFFLE, 0L)
     fun bumpShuffle(c: Context): Long {
-        val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val p = prefs(c)
         val n = p.getLong(SHUFFLE, 0L) + 1
         p.edit().putLong(SHUFFLE, n).apply()
         return n

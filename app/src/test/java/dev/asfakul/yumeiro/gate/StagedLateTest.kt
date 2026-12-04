@@ -54,6 +54,18 @@ class StagedLateTest {
         assertTrue(l.admit("a", 1, tick = 1, opening = false))
     }
 
+    @Test fun aListComingBackScrolledShowsEverySectionInItsFirstPass() {
+        assertTrue(StagedReveal.restoring(11, 307))
+        assertTrue(StagedReveal.restoring(0, 40))
+        assertFalse("a list opening at the top still reveals one section per frame", StagedReveal.restoring(0, 0))
+        val h = StagedLate.Holder(restoring = true)
+        val shown = (0 until 15).count { i -> h.late.admit("s$i", i, tick = 0, opening = h.restoring) }
+        assertEquals("nothing above the saved spot is held back", 15, shown)
+        h.restoring = false
+        assertTrue(h.late.admit("new", 3, tick = 0, opening = h.restoring))
+        assertFalse("data arriving later still joins one per frame", h.late.admit("new2", 4, tick = 0, opening = h.restoring))
+    }
+
     @Test fun dataArrivingUnderTheSkeletonJoinsOneSectionPerFrame() {
         val ready = mutableStateOf(false)
         rule.mainClock.autoAdvance = false

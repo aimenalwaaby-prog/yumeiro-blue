@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.notify
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.util.Log
 import androidx.work.BackoffPolicy
@@ -59,11 +61,11 @@ object FcmPush {
 
     enum class Status(val label: String) {
         OFF("Off"),
-        UNAVAILABLE("Not available in this build"),
-        NO_PLAY_SERVICES("Needs Google Play services"),
+        UNAVAILABLE(tr(R.string.not_available_in_this_build, "Not available in this build")),
+        NO_PLAY_SERVICES(tr(R.string.needs_google_play_services, "Needs Google Play services")),
         CONNECTING("Connecting…"),
         ON("On"),
-        ERROR("Couldn't connect — will retry"),
+        ERROR(tr(R.string.couldnt_connect_will_retry, "Couldn't connect — will retry")),
     }
 
     private val _status = MutableStateFlow(Status.OFF)
@@ -269,7 +271,7 @@ object FcmPush {
         val nowS = System.currentTimeMillis() / 1000
         if (!FcmPlan.forThisApp(m, BuildConfig.VERSION_CODE, nowS)) { Log.i(TAG, "not for this version / expired: ${m.id}"); return }
         AppNotifier.post(c, Inbox.Item("fcm-${m.id}", m.kind, m.title, m.body, m.atMs, link = m.link),
-            notificationId = ("fcm-" + m.id).hashCode())
+            notificationId = ("fcm-" + m.id).hashCode(), immediate = true)
     }
 }
 

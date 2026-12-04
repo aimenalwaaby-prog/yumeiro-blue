@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.extras
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -55,6 +58,7 @@ import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import dev.asfakul.yumeiro.ui.theme.pageBackground
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** Public payment details for supporting the developer (shown in-app; nothing is sent anywhere). */
 object SupportInfo {
@@ -62,24 +66,24 @@ object SupportInfo {
     data class Group(val title: String, val icon: ImageVector, val entries: List<Entry>, val warning: String? = null)
 
     val groups = listOf(
-        Group("Mobile banking (Bangladesh)", Icons.Default.PhoneAndroid, listOf(
-            Entry("bKash", "01734737294", "Personal · Send Money"),
-            Entry("Nagad", "01734737294", "Personal · Send Money"),
-            Entry("Rocket", "017347372946", "Personal · Send Money"),
+        Group(tr(R.string.mobile_banking_bangladesh, "Mobile banking (Bangladesh)"), Icons.Default.PhoneAndroid, listOf(
+            Entry("bKash", "01734737294", tr(R.string.personal_send_money, "Personal · Send Money")),
+            Entry(tr(R.string.nagad, "Nagad"), "01734737294", tr(R.string.personal_send_money, "Personal · Send Money")),
+            Entry(tr(R.string.rocket, "Rocket"), "017347372946", tr(R.string.personal_send_money, "Personal · Send Money")),
         )),
-        Group("Bank transfer", Icons.Default.AccountBalance, listOf(
-            Entry("Bank", "DUTCH-BANGLA BANK"),
-            Entry("Account name", "ASFAKUL ISLAM"),
-            Entry("Account number", "2067348739614"),
-            Entry("Routing number", "090270608"),
+        Group(tr(R.string.bank_transfer, "Bank transfer"), Icons.Default.AccountBalance, listOf(
+            Entry(tr(R.string.bank, "Bank"), tr(R.string.dutch_bangla_bank, "DUTCH-BANGLA BANK")),
+            Entry(tr(R.string.account_name, "Account name"), tr(R.string.asfakul_islam, "ASFAKUL ISLAM")),
+            Entry(tr(R.string.account_number, "Account number"), "2067348739614"),
+            Entry(tr(R.string.routing_number, "Routing number"), "090270608"),
         )),
         Group("PayPal", Icons.Default.Payments, listOf(
-            Entry("PayPal", "asfakulsiam0@gmail.com", "Send as Friends & Family if you can"),
+            Entry("PayPal", "asfakulsiam0@gmail.com", tr(R.string.send_as_friends_family_if_you, "Send as Friends & Family if you can")),
         )),
-        Group("Crypto", Icons.Default.CurrencyBitcoin, listOf(
-            Entry("BTC · BNB · USDT", "0x17a2dd19ce38b5bbb22e25c526a1c89522fdda88", "BNB Smart Chain (BEP-20) only"),
-            Entry("TRX · USDT", "TSfzZBBu4LAeZBZYSjjowTyAZ88jiM5gEr", "TRON (TRC-20) only"),
-        ), warning = "Pick the matching network when you send. Coins sent on another network (for example BTC on the Bitcoin network) can't be recovered."),
+        Group(tr(R.string.crypto, "Crypto"), Icons.Default.CurrencyBitcoin, listOf(
+            Entry(tr(R.string.btc_bnb_usdt, "BTC · BNB · USDT"), "0x17a2dd19ce38b5bbb22e25c526a1c89522fdda88", tr(R.string.bnb_smart_chain_bep_20_only, "BNB Smart Chain (BEP-20) only")),
+            Entry(tr(R.string.trx_usdt, "TRX · USDT"), "TSfzZBBu4LAeZBZYSjjowTyAZ88jiM5gEr", tr(R.string.tron_trc_20_only, "TRON (TRC-20) only")),
+        ), warning = tr(R.string.pick_the_matching_network_when_you, "Pick the matching network when you send. Coins sent on another network (for example BTC on the Bitcoin network) can't be recovered.")),
     )
 }
 
@@ -93,29 +97,29 @@ fun SupportScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     Box(Modifier.fillMaxSize().pageBackground().testTag("support_screen")) {
         Column(Modifier.fillMaxSize()) {
-            SubPageHeader(title = "Buy me a coffee", subtitle = "Support Yumeiro", onBack = onBack)
+            SubPageHeader(title = tr(R.string.buy_me_a_coffee, "Buy me a coffee"), subtitle = tr(R.string.support_yumeiro, "Support Yumeiro"), onBack = onBack)
             Column(
                 Modifier.fillMaxSize().verticalScroll(dev.asfakul.yumeiro.ui.components.ScrollMemory.scroll("support")).padding(horizontal = 16.dp).padding(bottom = 48.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SupportYumeiroCard(full = true, showCoffee = false)
-                Text("Tap a detail to copy it. Any amount helps, and so does a kind word.", color = TextSecondary, fontSize = 12.sp)
+                Text(stringResource(R.string.tap_a_detail_to_copy_it), color = TextSecondary, fontSize = 12.sp)
                 SupportInfo.groups.forEach { g -> GroupCard(g) { e -> copy(context, e.label, e.value) } }
-                Surface(shape = RoundedCornerShape(18.dp), color = GlassFill, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = yuRound(18), color = GlassFill, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Other ways to help", color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(stringResource(R.string.other_ways_to_help), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                         Spacer(Modifier.height(4.dp))
-                        Text("A star on GitHub or a follow costs nothing and helps a lot.", color = TextSecondary, fontSize = 12.sp)
+                        Text(stringResource(R.string.a_star_on_github_or_a), color = TextSecondary, fontSize = 12.sp)
                         Row(Modifier.padding(top = 4.dp)) {
                             TextButton(onClick = { if (Links.open(context, Reminders.GITHUB_URL)) Reminders.recordStar(context) }, modifier = Modifier.testTag("support_star")) {
-                                Icon(Icons.Default.Star, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Star on GitHub", color = SpotifyGreen)
+                                Icon(Icons.Default.Star, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.star_on_github), color = SpotifyGreen)
                             }
                         }
                         Row {
                             Reminders.Social.entries.forEach { s ->
                                 TextButton(onClick = { if (Links.open(context, s.url)) Reminders.recordFollow(context, s) }) { Text(s.label, color = SpotifyGreen, fontSize = 13.sp) }
                             }
-                            TextButton(onClick = { Links.open(context, Reminders.WEBSITE_URL) }, modifier = Modifier.testTag("support_website")) { Text("yumeiro.click", color = SpotifyGreen, fontSize = 13.sp) }
+                            TextButton(onClick = { Links.open(context, Reminders.WEBSITE_URL) }, modifier = Modifier.testTag("support_website")) { Text(stringResource(R.string.yumeiro_click), color = SpotifyGreen, fontSize = 13.sp) }
                         }
                     }
                 }
@@ -126,7 +130,7 @@ fun SupportScreen(onBack: () -> Unit) {
 
 @Composable
 private fun GroupCard(g: SupportInfo.Group, onCopy: (SupportInfo.Entry) -> Unit) {
-    Surface(shape = RoundedCornerShape(18.dp), color = GlassFill, modifier = Modifier.fillMaxWidth().testTag("support_group")) {
+    Surface(shape = yuRound(18), color = GlassFill, modifier = Modifier.fillMaxWidth().testTag("support_group")) {
         Column(Modifier.padding(vertical = 10.dp)) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(g.icon, null, tint = SpotifyGreen, modifier = Modifier.size(20.dp))
@@ -141,7 +145,7 @@ private fun GroupCard(g: SupportInfo.Group, onCopy: (SupportInfo.Entry) -> Unit)
                         e.note?.let { Text(it, color = TextSecondary, fontSize = 11.sp) }
                     }
                     IconButton(onClick = { onCopy(e) }, modifier = Modifier.testTag("support_copy")) {
-                        Icon(Icons.Default.ContentCopy, "Copy ${e.label}", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.ContentCopy, stringResource(R.string.copy, e.label), tint = TextSecondary, modifier = Modifier.size(18.dp))
                     }
                 }
             }

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: languages with translated text in this build (tools/l10n/coverage.py). Do not edit. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="en-US" />
+    <locale android:name="en-GB" />
+    <locale android:name="en-AU" />
+    <locale android:name="en-CA" />
+    <locale android:name="bn" />
+    <locale android:name="bn-IN" />
+    <locale android:name="ar" />
+    <locale android:name="ar-EG" />
+    <locale android:name="ar-SA" />
+    <locale android:name="ar-MA" />
+    <locale android:name="fr" />
+    <locale android:name="fr-CA" />
+    <locale android:name="hi" />
+    <locale android:name="ur" />
+    <locale android:name="ur-IN" />
+    <locale android:name="es" />
+    <locale android:name="es-419" />
+    <locale android:name="pt" />
+    <locale android:name="pt-PT" />
+    <locale android:name="de" />
+    <locale android:name="it" />
+    <locale android:name="ru" />
+    <locale android:name="uk" />
+    <locale android:name="pl" />
+    <locale android:name="nl" />
+    <locale android:name="tr" />
+    <locale android:name="fa" />
+    <locale android:name="zh-Hans" />
+    <locale android:name="zh-Hant" />
+    <locale android:name="zh-Hant-HK" />
+    <locale android:name="ja" />
+    <locale android:name="ko" />
+    <locale android:name="id" />
+    <locale android:name="ms" />
+    <locale android:name="th" />
+    <locale android:name="vi" />
+</locale-config>

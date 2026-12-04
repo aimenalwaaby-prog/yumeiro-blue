@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.music
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -60,6 +63,7 @@ import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.youtube.YouTubePlayback
 import dev.asfakul.yumeiro.youtube.YtHistory
 import dev.asfakul.yumeiro.youtube.YtItem
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 // Precompiled once (R15 audit): these ran a regex compile on every call.
 private val RX_MUSICMIX_HOT_1 = Regex("\\p{Mn}+")
@@ -160,22 +164,22 @@ fun MusicMixScreen(
     Box(modifier.fillMaxSize()) {
     if (query.isNotBlank()) LazyColumn(
         Modifier.fillMaxSize().testTag("music_mix_results"),
-        contentPadding = PaddingValues(top = dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H, bottom = 170.dp),
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(top = dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H, bottom = 170.dp)),
     ) {
-        item("dev_head") { MixHeader("On this phone", if (deviceHits.isEmpty()) "No matching songs" else "${deviceHits.size} song${if (deviceHits.size == 1) "" else "s"}") }
+        item("dev_head") { MixHeader(tr(R.string.on_this_phone, "On this phone"), if (deviceHits.isEmpty()) tr(R.string.no_matching_songs, "No matching songs") else "${deviceHits.size} song${if (deviceHits.size == 1) "" else "s"}") }
         itemsIndexed(deviceHits.take(50), key = { _, t -> "sd" + t.id }) { _, t -> MixRow(MixEntry.Device(t), t.id == currentTrackId) { onPlayTrack(t, deviceHits) } }
         item("net_head") {
-            MixHeader("YouTube Music", when {
-                !online -> "Offline: connect to search online"
-                query.trim().length < 2 -> "Type a little more"
-                onlineBusy -> "Searching…"
-                onlineHits.isEmpty() -> "No songs found"
+            MixHeader(tr(R.string.youtube_music, "YouTube Music"), when {
+                !online -> tr(R.string.offline_connect_to_search_online, "Offline: connect to search online")
+                query.trim().length < 2 -> tr(R.string.type_a_little_more, "Type a little more")
+                onlineBusy -> tr(R.string.searching_2, "Searching…")
+                onlineHits.isEmpty() -> tr(R.string.no_songs_found, "No songs found")
                 else -> "${onlineHits.size} songs"
             })
         }
         if (onlineBusy && onlineHits.isEmpty()) items(4, key = { "sk$it" }) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                dev.asfakul.yumeiro.ui.components.SkeletonBlock(48.dp, 48.dp, shape = RoundedCornerShape(10.dp))
+                dev.asfakul.yumeiro.ui.components.SkeletonBlock(48.dp, 48.dp, shape = yuRound(10))
                 Spacer(Modifier.width(12.dp))
                 Column { dev.asfakul.yumeiro.ui.components.SkeletonBlock(180.dp, 12.dp); Spacer(Modifier.height(6.dp)); dev.asfakul.yumeiro.ui.components.SkeletonBlock(110.dp, 10.dp) }
             }
@@ -183,10 +187,10 @@ fun MusicMixScreen(
         itemsIndexed(onlineHits, key = { _, y -> "so" + y.id }) { _, y -> MixRow(MixEntry.Online(y), YouTubePlayback.toTrack(y).id == currentTrackId) { onPlayOnline(y, onlineHits) } }
     } else LazyColumn(
         Modifier.fillMaxSize().testTag("music_mix"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("music_mix"),
-        contentPadding = PaddingValues(top = if (searching) dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H else 0.dp, bottom = 170.dp),
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(top = if (searching) dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H else 0.dp, bottom = 170.dp)),
     ) {
         item("hero") {
-            val shape = RoundedCornerShape(22.dp)
+            val shape = yuRound(22)
             Row(
                 Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(shape)
                     .background(Brush.linearGradient(listOf(p.accent.copy(alpha = if (p.isDark) 0.24f else 0.16f), p.surfaceContainerHigh)))
@@ -194,12 +198,12 @@ fun MusicMixScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("混 · YOUR MIX", color = p.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-                    Text("Device + YouTube Music", style = MaterialTheme.typography.titleMedium, color = p.textPrimary, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.your_mix), color = p.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                    Text(stringResource(R.string.device_youtube_music), style = MaterialTheme.typography.titleMedium, color = p.textPrimary, fontWeight = FontWeight.Bold)
                     Text(
                         when {
-                            !online -> "Offline: your ${tracks.size} songs on this phone"
-                            loading && onlinePool.isEmpty() -> "Finding online picks…"
+                            !online -> tr(R.string.offline_your_songs_on_this_phone, "Offline: your %1\$s songs on this phone", tracks.size)
+                            loading && onlinePool.isEmpty() -> tr(R.string.finding_online_picks, "Finding online picks…")
                             else -> "${woven.count { it is MixEntry.Device }} of yours, ${woven.count { it is MixEntry.Online }} from YouTube Music"
                         },
                         style = MaterialTheme.typography.bodySmall, color = p.textSecondary,
@@ -209,41 +213,43 @@ fun MusicMixScreen(
                 Box(
                     Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape)
                         .background(if (canMix) p.accent else p.textPrimary.copy(alpha = 0.08f))
-                        .clickable(enabled = canMix, role = Role.Button, onClickLabel = "Play your mix") { playAt(0) }
+                        .clickable(enabled = canMix, role = Role.Button, onClickLabel = tr(R.string.play_your_mix, "Play your mix")) { playAt(0) }
                         .testTag("music_mix_play"),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Default.PlayArrow, "Play your mix", tint = if (canMix) p.onAccent else p.textTertiary, modifier = Modifier.size(28.dp)) }
+                ) { Icon(Icons.Default.PlayArrow, stringResource(R.string.play_your_mix), tint = if (canMix) p.onAccent else p.textTertiary, modifier = Modifier.size(28.dp)) }
+            }
+        }
+        // r31 §6: the one Music page always reaches the full device library and YouTube Music from here.
+        item("links") {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MixLink(tr(R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice, "music_mix_device")
+                MixLink(tr(R.string.online_music, "Online music"), Icons.Default.Album, onOpenOnline, "music_mix_online")
             }
         }
         if (tracks.isEmpty() && onlinePool.isEmpty() && !loading) item("empty") {
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Nothing to mix yet", style = MaterialTheme.typography.titleMedium, color = p.textPrimary)
+                Text(stringResource(R.string.nothing_to_mix_yet), style = MaterialTheme.typography.titleMedium, color = p.textPrimary)
                 Text(
-                    if (online) "Add songs to this phone or play something on YouTube Music." else "Connect to the internet for online picks, or add songs to this phone.",
+                    if (online) tr(R.string.add_songs_to_this_phone_or, "Add songs to this phone or play something on YouTube Music.") else tr(R.string.connect_to_the_internet_for_online, "Connect to the internet for online picks, or add songs to this phone."),
                     style = MaterialTheme.typography.bodySmall, color = p.textSecondary,
                 )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MixLink("Device music", Icons.Default.LibraryMusic, onOpenDevice)
-                    MixLink("Online music", Icons.Default.Album, onOpenOnline)
-                }
             }
         }
         if (woven.isNotEmpty()) {
-            item("up_next_head") { MixHeader("Up next in your mix", "Yours and online, woven together") }
+            item("up_next_head") { MixHeader("Up next in your mix", tr(R.string.yours_and_online_woven_together, "Yours and online, woven together")) }
             itemsIndexed(woven.take(12), key = { i, e -> "w$i" + e.key }) { i, e -> MixRow(e, e.key == currentTrackId) { playAt(i) } }
         }
-        if (quick.isNotEmpty()) item("quick") { OnlineShelf("Quick picks", "From YouTube Music", quick.take(16), onOpenOnline, onPlayOnline) }
-        because.forEach { (artist, songs) -> item("because_$artist") { OnlineShelf("Because you play $artist", "On YouTube Music", songs, null, onPlayOnline) } }
+        if (quick.isNotEmpty()) item("quick") { OnlineShelf("Quick picks", tr(R.string.from_youtube_music_2, "From YouTube Music"), quick.take(16), onOpenOnline, onPlayOnline) }
+        because.forEach { (artist, songs) -> item("because_$artist") { OnlineShelf(tr(R.string.because_you_play, "Because you play %1\$s", artist), tr(R.string.on_youtube_music, "On YouTube Music"), songs, null, onPlayOnline) } }
         if (loading && online && quick.isEmpty()) item("loading") {
             Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                repeat(3) { dev.asfakul.yumeiro.ui.components.SkeletonBlock(128.dp, 128.dp, shape = RoundedCornerShape(14.dp)) }
+                repeat(3) { dev.asfakul.yumeiro.ui.components.SkeletonBlock(128.dp, 128.dp, shape = yuRound(14)) }
             }
         }
-        if (mostPlayed.isNotEmpty()) item("most") { TrackShelf("Most played", "On this phone", mostPlayed.take(12), currentTrackId, onPlayTrack) }
-        if (onlineSongs.isNotEmpty()) item("online") { OnlineShelf("Played online", "Your YouTube Music history", onlineSongs.take(16), onOpenOnline, onPlayOnline) }
-        if (recentlyPlayed.isNotEmpty()) item("recent") { TrackShelf("Played recently", "Device and online", recentlyPlayed.take(12), currentTrackId, onPlayTrack) }
-        if (fresh.isNotEmpty()) item("fresh") { TrackShelf("New on this phone", "Newest files first", fresh, currentTrackId, onPlayTrack) }
+        if (mostPlayed.isNotEmpty()) item("most") { TrackShelf("Most played", tr(R.string.on_this_phone, "On this phone"), mostPlayed.take(12), currentTrackId, onPlayTrack) }
+        if (onlineSongs.isNotEmpty()) item("online") { OnlineShelf("Played online", tr(R.string.your_youtube_music_history, "Your YouTube Music history"), onlineSongs.take(16), onOpenOnline, onPlayOnline) }
+        if (recentlyPlayed.isNotEmpty()) item("recent") { TrackShelf("Played recently", tr(R.string.device_and_online, "Device and online"), recentlyPlayed.take(12), currentTrackId, onPlayTrack) }
+        if (fresh.isNotEmpty()) item("fresh") { TrackShelf("New on this phone", tr(R.string.newest_files_first, "Newest files first"), fresh, currentTrackId, onPlayTrack) }
     }
     androidx.compose.animation.AnimatedVisibility(
         visible = searching,
@@ -252,7 +258,7 @@ fun MusicMixScreen(
         modifier = Modifier.align(Alignment.TopCenter).testTag("music_mix_search_bar"),
     ) {
         dev.asfakul.yumeiro.ui.screens.youtube.YtSearchBar(
-            query, "Search your songs and YouTube Music", music = true, autoFocus = asked == searchKey, floating = true,
+            query, tr(R.string.search_your_songs_and_youtube_music, "Search your songs and YouTube Music"), music = true, autoFocus = asked == searchKey, floating = true,
             onChange = { query = it }, onSearch = { },
             onClear = { query = ""; dev.asfakul.yumeiro.ui.components.TabSearch.close(searchKey) },
         )
@@ -291,12 +297,12 @@ private fun MixRow(e: MixEntry, current: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().combinedClickable(
             onClick = onClick,
-            onLongClickLabel = if (e is MixEntry.Online) "Download song" else null,
+            onLongClickLabel = if (e is MixEntry.Online) tr(R.string.download_song, "Download song") else null,
             onLongClick = if (e is MixEntry.Online) ({ dev.asfakul.yumeiro.online.download.SongDownloads.ask(e.item) }) else null,
         ).padding(horizontal = 16.dp, vertical = 6.dp).testTag("music_mix_row"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(p.textPrimary.copy(alpha = 0.06f))) {
+        Box(Modifier.size(48.dp).clip(yuRound(10)).background(p.textPrimary.copy(alpha = 0.06f))) {
             when (e) {
                 is MixEntry.Device -> TrackArtwork(artUri = e.track.albumArtUri, key = e.track.id, size = 48.dp, cornerRadius = 10.dp)
                 is MixEntry.Online -> AsyncImage(model = e.item.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -311,7 +317,7 @@ private fun MixRow(e: MixEntry, current: Boolean, onClick: () -> Unit) {
         }
         val online = e is MixEntry.Online
         Text(
-            if (online) "Online" else "Device",
+            if (online) tr(R.string.online, "Online") else tr(R.string.device, "Device"),
             color = if (online) p.accent else p.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.clip(RoundedCornerShape(50)).background((if (online) p.accent else p.textPrimary).copy(alpha = 0.10f)).padding(horizontal = 8.dp, vertical = 3.dp),
         )
@@ -324,8 +330,8 @@ private fun OnlineShelf(title: String, subtitle: String, songs: List<YtItem>, on
     MixHeader(title, subtitle, onMore)
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(songs, key = { title + it.id }) { yt ->
-            Column(Modifier.width(128.dp).clip(RoundedCornerShape(14.dp)).clickable { onPlay(yt, songs) }.testTag("music_mix_online_${yt.id}").padding(bottom = 10.dp)) {
-                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp)).background(p.textPrimary.copy(alpha = 0.06f))) {
+            Column(Modifier.width(128.dp).clip(yuRound(14)).clickable { onPlay(yt, songs) }.testTag("music_mix_online_${yt.id}").padding(bottom = 10.dp)) {
+                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(yuRound(14)).background(p.textPrimary.copy(alpha = 0.06f))) {
                     TrackArtwork(artUri = null, key = yt.id, size = 128.dp, cornerRadius = 14.dp, modifier = Modifier.fillMaxSize())
                     AsyncImage(model = yt.thumbnail, contentDescription = yt.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
@@ -338,10 +344,10 @@ private fun OnlineShelf(title: String, subtitle: String, songs: List<YtItem>, on
 }
 
 @Composable
-private fun MixLink(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+private fun MixLink(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, tag: String) {
     val p = LocalMtPalette.current
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(p.textPrimary.copy(alpha = 0.07f)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp),
+        Modifier.clip(RoundedCornerShape(50)).background(p.textPrimary.copy(alpha = 0.07f)).clickable(onClick = onClick).testTag(tag).padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = p.accent, modifier = Modifier.size(16.dp))
@@ -359,7 +365,7 @@ private fun MixHeader(title: String, subtitle: String, onMore: (() -> Unit)? = n
     dev.asfakul.yumeiro.ui.components.YuSection(
         kana = kana, label = subtitle, title = title,
         modifier = Modifier.padding(start = 16.dp, end = 8.dp), top = 20.dp,
-        action = if (onMore != null) "Open" else null, onAction = onMore,
+        action = if (onMore != null) tr(R.string.widget_open, "Open") else null, onAction = onMore,
     )
 }
 
@@ -370,7 +376,7 @@ private fun TrackShelf(title: String, subtitle: String, shelfTracks: List<AudioT
     MixHeader(title, subtitle)
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(tracks, key = { title + it.id }) { t ->
-            Column(Modifier.width(128.dp).clip(RoundedCornerShape(14.dp)).clickable { onPlay(t, tracks) }.padding(bottom = 10.dp)) {
+            Column(Modifier.width(128.dp).clip(yuRound(14)).clickable { onPlay(t, tracks) }.padding(bottom = 10.dp)) {
                 TrackArtwork(artUri = t.albumArtUri, key = t.id, size = 128.dp, cornerRadius = 14.dp, contentDescription = t.album)
                 Spacer(Modifier.height(6.dp))
                 Text(t.title, style = MaterialTheme.typography.titleSmall, color = if (t.id == currentId) p.accent else p.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)

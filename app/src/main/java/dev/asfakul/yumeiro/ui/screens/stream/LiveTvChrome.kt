@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stream
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +38,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -60,6 +62,7 @@ import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /*
  * NBUG-15 (a)-(c), ADR-028: the Live TV page chrome. Header buttons (Filter, Tools), pinned playlist chips,
@@ -118,7 +121,7 @@ private fun LiveChip(label: String, selected: Boolean, tag: String, onClick: () 
 internal fun LivePinnedBar(pins: List<StreamPlaylist>, selected: String?, onPick: (String?) -> Unit) {
     if (pins.isEmpty()) return
     LazyRow(Modifier.fillMaxWidth().testTag("live_pinned_bar"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item("all") { LiveChip("All", selected == null, "live_pinned_all") { onPick(null) } }
+        item("all") { LiveChip(tr(R.string.all, "All"), selected == null, "live_pinned_all") { onPick(null) } }
         items(pins, key = { it.id }) { p -> LiveChip(p.name, selected == p.id, "live_pinned_${p.id}") { onPick(if (selected == p.id) null else p.id) } }
     }
 }
@@ -130,7 +133,7 @@ internal fun LiveCategoryBar(
     tag: String = "live_categories", prefix: String = "live_cat_", onPick: (String?) -> Unit,
 ) {
     LazyRow(Modifier.fillMaxWidth().testTag(tag), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item("all") { LiveChip("All · $total", selected == null, "${prefix}all") { onPick(null) } }
+        item("all") { LiveChip(tr(R.string.all_2, "All · %1\$s", total), selected == null, "${prefix}all") { onPick(null) } }
         items(categories, key = { "c_" + it.name }) { c ->
             LiveChip("${c.name} · ${c.count}", selected.equals(c.name, ignoreCase = true), "$prefix${c.name}") { onPick(if (selected.equals(c.name, ignoreCase = true)) null else c.name) }
         }
@@ -161,7 +164,7 @@ internal fun LazyListScope.liveFeedItems(rows: List<LiveChannelFeed.Row>, column
 @Composable
 internal fun LiveFeedFooter(shown: Int, total: Int, loading: Int) {
     val text = buildString {
-        append(if (shown < total) "Showing $shown of $total · more load as you scroll" else "All $total channels")
+        append(if (shown < total) tr(R.string.showing_of_more_load_as_you, "Showing %1\$s of %2\$s · more load as you scroll", shown, total) else tr(R.string.all_channels, "All %1\$s channels", total))
         if (loading > 0) append(" · loading $loading more playlist" + if (loading == 1) "" else "s")
     }
     Text(text, color = TextTertiary, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).testTag("live_feed_footer"))
@@ -173,7 +176,7 @@ internal fun LiveFeedFooter(shown: Int, total: Int, loading: Int) {
 internal fun LiveToolsSheet(tools: List<LiveTool>, onDismiss: () -> Unit) {
     val pal = LocalMtPalette.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = dev.asfakul.yumeiro.Edition.isTv)
-    ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, containerColor = pal.surface, sheetState = sheetState,
         shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet,
         dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(),
@@ -182,8 +185,8 @@ internal fun LiveToolsSheet(tools: List<LiveTool>, onDismiss: () -> Unit) {
             Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, bottom = 20.dp).testTag("live_tools_sheet"),
         ) {
-            Text("Tools", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
-            Text("Links, files and playlists", color = TextSecondary, fontSize = 12.sp)
+            Text(stringResource(R.string.tools), color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.links_files_and_playlists), color = TextSecondary, fontSize = 12.sp)
             Spacer(Modifier.size(14.dp))
             LiveToolsGrid(tools.map { t -> t.copy(onClick = { onDismiss(); t.onClick() }) })
         }
@@ -239,10 +242,10 @@ internal fun LiveSearchBox(query: String, onQuery: (String) -> Unit, matches: In
     Column(Modifier.fillMaxWidth().testTag("live_search")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
-                query = query, onQuery = { onQuery(it.take(60)) }, hint = "Search channels", tag = "live_search_field",
+                query = query, onQuery = { onQuery(it.take(60)) }, hint = tr(R.string.search_channels, "Search channels"), tag = "live_search_field",
                 modifier = Modifier.weight(1f), fieldModifier = Modifier.focusRequester(focus),
             )
-            LiveIconButton(Icons.Default.Close, "Close search", "live_search_close", onClick = onClose)
+            LiveIconButton(Icons.Default.Close, tr(R.string.close_search, "Close search"), "live_search_close", onClick = onClose)
         }
         if (query.isNotBlank() && matches != null) Text(
             if (matches == 1) "1 channel" else "$matches channels", color = TextTertiary, fontSize = 12.sp,
@@ -256,19 +259,19 @@ internal fun LiveSearchBox(query: String, onQuery: (String) -> Unit, matches: In
 @Composable
 internal fun LiveSearchEmpty(query: String, scoped: String?, onClear: () -> Unit, onWiden: (() -> Unit)?) {
     val pal = LocalMtPalette.current
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(16.dp)).background(GlassFill).padding(16.dp).testTag("live_search_empty")) {
-        Text("No channel called \"${query.trim()}\"", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(yuRound(16)).background(GlassFill).padding(16.dp).testTag("live_search_empty")) {
+        Text(tr(R.string.l_no_channel_called, "No channel called \"%1\$s\"", query.trim()), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Text(
-            if (scoped != null) "Only $scoped is searched now. Search every channel, or check the spelling." else "Check the spelling, or try fewer words (for example \"sports\").",
+            if (scoped != null) tr(R.string.only_is_searched_now_search_every, "Only %1\$s is searched now. Search every channel, or check the spelling.", scoped) else tr(R.string.check_the_spelling_or_try_fewer, "Check the spelling, or try fewer words (for example \"sports\")."),
             color = TextSecondary, fontSize = 12.sp,
         )
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (onWiden != null) Text(
-                "Search every channel", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                stringResource(R.string.search_every_channel), color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                 modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClick = onWiden).padding(horizontal = 8.dp, vertical = 14.dp).testTag("live_search_widen"),
             )
             Text(
-                "Clear search", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                stringResource(R.string.clear_search), color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                 modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClick = onClear).padding(horizontal = 8.dp, vertical = 14.dp).testTag("live_search_clear"),
             )
         }
@@ -294,7 +297,7 @@ internal fun LiveCountrySheet(
     val recentRows = androidx.compose.runtime.remember(countries, recent, query) {
         if (query.isNotBlank()) emptyList() else recent.mapNotNull { k -> countries.firstOrNull { it.key.equals(k, ignoreCase = true) } }.take(5)
     }
-    ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, containerColor = pal.surface, sheetState = sheetState,
         shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet,
         dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(),
@@ -302,29 +305,29 @@ internal fun LiveCountrySheet(
         Column(Modifier.fillMaxWidth().navigationBarsPadding().testTag("live_country_sheet")) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Country", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
-                    Text("${countries.size} countries in your playlists", color = TextSecondary, fontSize = 12.sp)
+                    Text(stringResource(R.string.country), color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+                    Text(stringResource(R.string.countries_in_your_playlists, countries.size), color = TextSecondary, fontSize = 12.sp)
                 }
                 if (selected != null) Text(
-                    "Clear", color = pal.accent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                    stringResource(R.string.clear), color = pal.accent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
                     modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button) { onPick(null) }.padding(horizontal = 12.dp, vertical = 14.dp).testTag("live_country_clear"),
                 )
             }
             if (countries.size > 6) dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
-                query = query, onQuery = { query = it.take(40) }, hint = "Search countries", tag = "live_country_search",
+                query = query, onQuery = { query = it.take(40) }, hint = tr(R.string.search_countries, "Search countries"), tag = "live_country_search",
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             )
             androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = 560.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp)) {
-                if (query.isBlank()) item("any") { LiveCountryRow(null, "Every country", "All $total channels", selected == null) { onPick(null) } }
+                if (query.isBlank()) item("any") { LiveCountryRow(null, tr(R.string.every_country, "Every country"), tr(R.string.all_channels, "All %1\$s channels", total), selected == null) { onPick(null) } }
                 if (recentRows.isNotEmpty()) {
-                    item("h_recent") { LiveSheetHead("Recent") }
+                    item("h_recent") { LiveSheetHead(tr(R.string.recent, "Recent")) }
                     items(recentRows, key = { "r_" + it.key }) { c -> LiveCountryRow(c, c.label, "${c.count} channels", selected.equals(c.key, ignoreCase = true), tagPrefix = "live_country_recent") { onPick(c) } }
-                    item("h_all") { LiveSheetHead("All countries") }
+                    item("h_all") { LiveSheetHead(tr(R.string.all_countries, "All countries")) }
                 }
                 if (shown.isEmpty()) item("none") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp).testTag("live_country_empty")) {
-                        Text("No country called \"${query.trim()}\"", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Your playlists have channels from ${countries.size} countries. Check the spelling.", color = TextSecondary, fontSize = 12.sp)
+                        Text(tr(R.string.l_no_country_called, "No country called \"%1\$s\"", query.trim()), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.your_playlists_have_channels_from_countries, countries.size), color = TextSecondary, fontSize = 12.sp)
                     }
                 }
                 items(shown, key = { "c_" + it.key }) { c -> LiveCountryRow(c, c.label, "${c.count} channels", selected.equals(c.key, ignoreCase = true)) { onPick(c) } }
@@ -349,14 +352,14 @@ private fun LiveCountryRow(
     val pal = LocalMtPalette.current
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp)
-            .background(if (sel) pal.accent.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
+            .background(if (sel) pal.accent.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent, yuRound(16))
+            .clip(yuRound(16))
             .selectable(selected = sel, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag(if (c == null) "${tagPrefix}_any" else "${tagPrefix}_${c.key}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(GlassFill), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(yuRound(12)).background(GlassFill), contentAlignment = Alignment.Center) {
             val flag = dev.asfakul.yumeiro.stream.LiveFind.flag(c?.code)
             if (flag != null) Text(flag, fontSize = 20.sp)
             else Icon(Icons.Default.Public, null, tint = TextSecondary, modifier = Modifier.size(20.dp))
@@ -366,6 +369,6 @@ private fun LiveCountryRow(
             Text(title, color = TextPrimary, fontSize = 15.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, color = TextSecondary, fontSize = 12.sp, maxLines = 1)
         }
-        if (sel) Icon(Icons.Default.Check, "Selected", tint = pal.accent, modifier = Modifier.size(20.dp))
+        if (sel) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = pal.accent, modifier = Modifier.size(20.dp))
     }
 }

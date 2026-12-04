@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * Round 12: audio and subtitle tracks grouped by language. Only the language that's playing is
@@ -59,7 +62,7 @@ object TrackGroups {
         val byKey = LinkedHashMap<String, MutableList<Int>>()
         languages.forEachIndexed { i, l -> byKey.getOrPut(languageName(l) ?: "") { ArrayList() }.add(i) }
         val out = byKey.filterKeys { it.isNotEmpty() }.map { (k, v) -> Group(k, k, v) }
-        return out + listOfNotNull(byKey[""]?.let { Group("", if (out.isEmpty()) "Tracks" else "Other", it) })
+        return out + listOfNotNull(byKey[""]?.let { Group("", if (out.isEmpty()) tr(R.string.tracks, "Tracks") else tr(R.string.other, "Other"), it) })
     }
 
     fun shouldGroup(groups: List<Group>, total: Int) = groups.size > 1 && total >= GROUP_FROM
@@ -93,9 +96,9 @@ fun LazyListScope.trackGroupItems(
         if (grouped) item(key = "${tag}_hdr_${g.key}") {
             val playing = selected in g.indices
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
-                    .clickable(onClickLabel = if (open) "Hide ${g.label}" else "Show ${g.label}") { if (g.key in toggled) toggled.remove(g.key) else toggled.add(g.key) }
-                    .semantics { stateDescription = if (open) "Expanded" else "Collapsed" }
+                Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(12))
+                    .clickable(onClickLabel = if (open) tr(R.string.hide_2, "Hide %1\$s", g.label) else tr(R.string.show_2, "Show %1\$s", g.label)) { if (g.key in toggled) toggled.remove(g.key) else toggled.add(g.key) }
+                    .semantics { stateDescription = if (open) tr(R.string.expanded, "Expanded") else tr(R.string.collapsed, "Collapsed") }
                     .padding(horizontal = 6.dp, vertical = 6.dp).testTag("${tag}_group"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -112,14 +115,14 @@ fun LazyListScope.trackGroupItems(
         val more = g.indices.size - shown
         if (more > 0) item(key = "${tag}_more_${g.key}") {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
-                    .border(1.dp, SpotifyGreen.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(12))
+                    .border(1.dp, SpotifyGreen.copy(alpha = 0.35f), yuRound(12))
                     .clickable { pages[g.key] = (pages[g.key] ?: 1) + 1 }.padding(10.dp).testTag("${tag}_more"),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Default.ExpandMore, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Show ${minOf(more, TrackGroups.PAGE)} more" + if (more > TrackGroups.PAGE) " of $more" else "", color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (more > TrackGroups.PAGE) tr(R.string.l_show_more_of, "Show %1\$d more of %2\$d", minOf(more, TrackGroups.PAGE), more) else tr(R.string.l_show_more, "Show %1\$d more", more), color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +50,7 @@ import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** One playlist (row) of a Hue with its own paging cursor. */
 internal data class HueRowFeed(val row: OnlineRow, val items: List<OnlineItem>, val page: Int, val hasNext: Boolean, val loading: Boolean = false, val fails: Int = 0) {
@@ -119,11 +123,15 @@ internal fun HuePage(
     openItem: (OnlineItem) -> Unit,
     openInfo: (OnlineItem) -> Unit,
     errorFix: dev.asfakul.yumeiro.online.EmptyHome.Diagnosis? = null,
+    needsSetup: Boolean = false,
     /** B-32 (R19): another repository's copy of this extension, offered when its home parses nothing. */
     otherCopy: dev.asfakul.yumeiro.online.RemoteExtension? = null,
     onTryCopy: (dev.asfakul.yumeiro.online.RemoteExtension) -> Unit = {},
     /** EXT-SEC-1 (owner list R21, item 15): "See all" of one of this extension's sections (rows with paging). */
     onOpenRow: ((OnlineRow) -> Unit)? = null,
+    /** GROUP G: change / clear the "Show videos from" pick from the page's own header. */
+    onChangeFilter: (() -> Unit)? = null,
+    onClearFilter: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     // R15: keyed by the channel only. A refreshed copy of [rows] (background refresh of a saved
@@ -203,13 +211,17 @@ internal fun HuePage(
         if (query.isNotBlank() && !pagingBusy && canLoadMore && fullFeed.size < SECTION_SEARCH_CAP) { kotlinx.coroutines.delay(250); loadMore() }
     }
 
-    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
         item("channels") { strip() }
-        item("channel_header") { ChannelHeader(name, feeds.size, fullFeed.size, onSearch) }
-        if (feeds.isNotEmpty()) item("section_search") {
+        item("channel_header") { ChannelHeader(name, feeds.size, fullFeed.size, onChangeFilter, onClearFilter) }
+        // GROUP G2: the page's one search box (the top bar's magnifier hides while one extension is picked).
+        if (feeds.isNotEmpty() || (api != null && !runCatching { api.hasMainPage }.getOrDefault(false))) item("section_search") {
             dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
-                query = query, onQuery = { query = it.take(80) }, hint = "Search ${fullFeed.size}${if (canLoadMore) "+" else ""} titles on $name",
+                query = query, onQuery = { query = it.take(80) },
+                hint = if (feeds.isEmpty()) tr(R.string.search_2, "Search %1\$s", name) else "Search ${fullFeed.size}${if (canLoadMore) "+" else ""} titles on $name",
                 tag = "hue_section_search", modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                // Enter searches the whole site when the loaded titles have no match (or nothing is loaded).
+                onDone = { if (query.isNotBlank() && (feeds.isEmpty() || feed.isEmpty())) { OnlineSearchPending.query = query.trim(); onSearch() } },
             )
         }
         if (query.isNotBlank()) item("section_search_state") {
@@ -218,29 +230,40 @@ internal fun HuePage(
                     "${feed.size} match${if (feed.size == 1) "" else "es"} in ${fullFeed.size} loaded" + if (pagingBusy) " · looking further…" else "",
                     color = TextTertiary, fontSize = 12.sp, modifier = Modifier.weight(1f).testTag("hue_section_search_count"),
                 )
-                androidx.compose.material3.TextButton(onClick = onSearch) { Text("Search $name", color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent, fontSize = 12.sp) }
+                androidx.compose.material3.TextButton(onClick = { OnlineSearchPending.query = query.trim(); onSearch() }, modifier = Modifier.testTag("hue_search_everywhere")) { Text(stringResource(R.string.search_all_sources), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent, fontSize = 12.sp) }
             }
         }
         when {
-            api != null && !runCatching { api.hasMainPage }.getOrDefault(false) -> item("nomain") { HueNotice("$name is search-only — use search to find titles") }
+            api != null && !runCatching { api.hasMainPage }.getOrDefault(false) -> item("nomain") { HueNotice(tr(R.string.is_search_only_use_search_to, "%1\$s is search-only — use search to find titles", name)) }
             rows == null && loading -> item("load") { PosterGridSkeleton(3) }
+            needsSetup && api != null -> item("setup") {
+                // EXT-SETUP-1 (A3): not a failure; its own settings make it work.
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                HueNotice(tr(R.string.needs_setting_up_before_it_shows, "%1\$s needs setting up before it shows anything (a server, sign-in or sections to show)", name), tr(R.string.set_up, "Set up"), {
+                    if (!dev.asfakul.yumeiro.online.ExtensionSetup.open(ctx, api)) dev.asfakul.yumeiro.ui.components.AppMessages.error(ctx, "$name's settings couldn't open. Try updating the extension.")
+                }, tr(R.string.retry, "Retry"), onRetry)
+            }
             error != null -> item("fail") {
                 // B-32: the diagnosis brings its own fix next to Retry.
                 val fix = errorFix
                 val second: Pair<String, () -> Unit>? = when (fix?.kind) {
-                    dev.asfakul.yumeiro.online.EmptyHome.Kind.BROWSER_CHECK -> "Open site" to {
-                        scope.launch { dev.asfakul.yumeiro.online.web.BrowserCheck.solve(fix.site); onRetry() }; Unit
+                    dev.asfakul.yumeiro.online.EmptyHome.Kind.BROWSER_CHECK -> tr(R.string.open_site, "Open site") to {
+                        // B4: this ran only the silent check, which cannot pass a site that wants a tap (that is why
+                        // the home failed), so nothing opened and Retry met the same check. It opens the site's check
+                        // page now; once passed, the extension reloads by itself (VerificationCenter.passed) and here.
+                        val site = fix.site.let { if (it.startsWith("http")) it.trimEnd('/') + "/" else "https://$it/" }
+                        dev.asfakul.yumeiro.online.web.BrowserCheck.openSite(site) { ok -> if (ok) onRetry() }
                     }
-                    dev.asfakul.yumeiro.online.EmptyHome.Kind.MOVED -> if (api != null && fix.movedTo != null) ("Use new address" to {
+                    dev.asfakul.yumeiro.online.EmptyHome.Kind.MOVED -> if (api != null && fix.movedTo != null) (tr(R.string.use_new_address, "Use new address") to {
                         dev.asfakul.yumeiro.online.ProviderOverrides.setMainUrl(api, fix.movedTo); onRetry()
                     }) else null
                     dev.asfakul.yumeiro.online.EmptyHome.Kind.NOTHING_PARSED ->
-                        otherCopy?.let { c -> dev.asfakul.yumeiro.online.OtherCopy.label(c) to { onTryCopy(c) } } ?: ("Search" to onSearch)
+                        otherCopy?.let { c -> dev.asfakul.yumeiro.online.OtherCopy.label(c) to { onTryCopy(c) } } ?: (tr(R.string.search, "Search") to onSearch)
                     else -> null
                 }
-                HueNotice("$name didn't load: $error", "Retry", onRetry, second?.first, second?.second)
+                HueNotice("$name didn't load: $error", tr(R.string.retry, "Retry"), onRetry, second?.first, second?.second)
             }
-            feeds.isEmpty() -> item("empty") { HueNotice("Nothing to show on $name right now") }
+            feeds.isEmpty() -> item("empty") { HueNotice(tr(R.string.nothing_to_show_on_right_now, "Nothing to show on %1\$s right now", name)) }
             else -> {
                 if (feeds.size > 1) item("tabs") {
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("hue_tabs")) {
@@ -261,10 +284,10 @@ internal fun HuePage(
                         }
                     }
                     item("browse_all") {
-                        androidx.compose.material3.OutlinedButton(
+                        dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
                             onClick = { home = false },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp).heightIn(min = 48.dp).testTag("hue_browse_all"),
-                        ) { Text("Browse everything on $name", color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent) }
+                        ) { Text(stringResource(R.string.browse_everything_on, name), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent) }
                     }
                     return@LazyColumn
                 }
@@ -281,7 +304,7 @@ internal fun HuePage(
                 if (pagingBusy) item("more") { PosterGridSkeleton() }
                 else if (!canLoadMore) item("end") {
                     Text(
-                        "You're all caught up on $name", color = TextTertiary, fontSize = 12.sp,
+                        stringResource(R.string.youre_all_caught_up_on, name), color = TextTertiary, fontSize = 12.sp,
                         modifier = Modifier.fillMaxWidth().padding(24.dp).testTag("hue_feed_end"),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
@@ -296,7 +319,7 @@ internal fun HuePage(
 internal fun FeedCardSkeleton() {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("feed_card_skeleton")) {
         Box(Modifier.fillMaxWidth().height(0.dp).padding(0.dp))
-        SkeletonBlock(width = null, height = 196.dp, shape = RoundedCornerShape(22.dp))
+        SkeletonBlock(width = null, height = 196.dp, shape = yuRound(22))
         Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             SkeletonBlock(width = 36.dp, height = 36.dp, shape = CircleShape)
             Spacer(Modifier.width(10.dp))
@@ -311,7 +334,7 @@ internal fun FeedCardSkeleton() {
 @Composable
 private fun HueNotice(message: String, action: String? = null, onAction: (() -> Unit)? = null, action2: String? = null, onAction2: (() -> Unit)? = null) {
     androidx.compose.material3.Surface(
-        shape = RoundedCornerShape(18.dp), color = dev.asfakul.yumeiro.ui.theme.GlassFill,
+        shape = yuRound(18), color = dev.asfakul.yumeiro.ui.theme.GlassFill,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_provider_error"),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {

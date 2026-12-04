@@ -28,6 +28,10 @@ class MTApplication : Application(), ImageLoaderFactory {
         if (dev.asfakul.yumeiro.backup.Restart.isRestartProcess(this)) return
         // Round 12: a staged restore / reset is applied before anything reads a setting or file.
         dev.asfakul.yumeiro.backup.PendingRestore.applyIfAny(this)
+        // R28-33: the open profile's own web sign-ins; must run before anything creates a WebView.
+        dev.asfakul.yumeiro.profiles.ProfileWebView.apply(this)
+        // F19: text made outside screens (messages, labels, notifications) in the picked language from the start.
+        dev.asfakul.yumeiro.l10n.Tr.startProcess(dev.asfakul.yumeiro.l10n.AppLanguage.wrap(this), dev.asfakul.yumeiro.l10n.AppLanguage.saved(this))
         // FF-LOAD: flags read without a context load the saved file (not the defaults); no disk read here.
         FeatureFlags.attach(this)
         // G12 X11-2: the first network request loads the user's DNS settings (not the defaults).
@@ -74,6 +78,8 @@ class MTApplication : Application(), ImageLoaderFactory {
         runCatching { dev.asfakul.yumeiro.player.AudioQuality.init(this) }
         runCatching { dev.asfakul.yumeiro.player.VideoPrefs.init(this) }
         runCatching { dev.asfakul.yumeiro.player.Anime4kV2.init(this) }
+        runCatching { dev.asfakul.yumeiro.player.VisualLook.init(this) }
+        runCatching { dev.asfakul.yumeiro.player.PictureLook.init(this) }
         runCatching { dev.asfakul.yumeiro.stream.TorrentSettings.init(this) }
         // R15: memory / thread breadcrumbs for crash reports, StrictMode in debug builds.
         runCatching { dev.asfakul.yumeiro.diagnostics.MemoryWatch.install(this) }
@@ -85,6 +91,13 @@ class MTApplication : Application(), ImageLoaderFactory {
             // Precompile the big pattern tables (release tags, audio languages, source facts, Yumix
             // feed rules) here so the first list that shows a card never compiles them on the main thread.
             runCatching { dev.asfakul.yumeiro.text.RegexWarmup.run() }
+            // B20 S6: translated-subtitle folders older than 48 h (unless it is the episode to resume) and over 30 MB.
+            runCatching {
+                dev.asfakul.yumeiro.online.OnlineHistory.ensureLoaded(app)
+                dev.asfakul.yumeiro.subtitles.translate.SubtitleTemp.sweep(app) { api, data ->
+                    dev.asfakul.yumeiro.online.OnlineHistory.progressOf(api, data)?.let { p -> p.durationMs <= 0 || p.positionMs < p.durationMs * 0.92 } ?: false
+                }
+            }
             // E4: measured extension speeds (prefs read, so here and not on main).
             runCatching { dev.asfakul.yumeiro.online.ExtensionSpeed.init(app) }
             // FIND-2: remembered title → source matches (prefs read).
@@ -113,6 +126,11 @@ class MTApplication : Application(), ImageLoaderFactory {
             runCatching { dev.asfakul.yumeiro.backup.AutoBackupWorker.schedule(app) }
             // Time limits for saved pages and website cookies.
             runCatching { dev.asfakul.yumeiro.cache.DataCache.runJanitor(app) }
+            // B23: the Anticipation Engine's 7-day cleanup (its own file only; never downloads, history or bookmarks).
+            runCatching { dev.asfakul.yumeiro.online.anticipation.PrepStore.cleanup(app) }
+            // B20: read the open profile's taste store here (library hooks call it on main), importing what the
+            // profile already watched and read the first time.
+            runCatching { dev.asfakul.yumeiro.intel.TasteImport.ensure(app) }
         }, "yu-startup").apply { priority = Thread.NORM_PRIORITY - 1 }.start()
     }
 

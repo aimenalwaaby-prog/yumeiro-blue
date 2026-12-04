@@ -74,7 +74,7 @@ class HomeNavigationDeviceTest {
 
     @Test fun h1_h4_everyTabOpensAndBackReturnsHome() {
         waitTag("home_screen_root")
-        val tabs = listOf("nav_tab_home", "nav_tab_music", "nav_tab_videos", "nav_tab_library")
+        val tabs = listOf("nav_tab_yumix", "nav_tab_music", "nav_tab_yumix", "nav_tab_library")
         tabs.forEach { waitTag(it) }
         for ((i, t) in tabs.withIndex().drop(1)) {
             tap(t); waitPage(i); log("tab $t → page $i")

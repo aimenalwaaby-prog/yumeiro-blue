@@ -58,6 +58,14 @@ object StreamMediaFactory {
     }
 
     /** Media buffer budget for a heap of [memoryClassMb]: ~1/6 of it, kept between 16 and 64 MB. */
+    /** Network streams start once this much is buffered: a quick first frame. */
+    const val START_AFTER_MS = 1_500
+    /**
+     * B15: after a stall, wait for this much before playing again. 3 s refilled just enough to stall again on a
+     * jittery link (play, stall, play: the "stutter"); 5 s rides out typical jitter (VyseTV's player waits 5 s too).
+     */
+    const val RESUME_AFTER_REBUFFER_MS = 5_000
+
     fun bufferBudgetBytes(memoryClassMb: Int): Int = (memoryClassMb / 6).coerceIn(16, 64) * 1024 * 1024
 
     /** Players that ever ran GPU effects: never reused for another video (the effect pipeline stays). */
@@ -65,11 +73,20 @@ object StreamMediaFactory {
 
     /** Every `setVideoEffects` goes through here so [PlaybackSession] knows the player can't be reused. */
     fun setEffects(player: ExoPlayer, effects: List<androidx.media3.common.Effect>) {
+        effectSets.incrementAndGet()
         if (effects.isNotEmpty()) withEffects += player
+        lastEffects = effects
         player.setVideoEffects(effects)
     }
 
+    /** The effect list set last (device tests read which passes the chain built). */
+    @Volatile var lastEffects: List<androidx.media3.common.Effect> = emptyList()
+        private set
+
     fun usedEffects(player: ExoPlayer): Boolean = player in withEffects
+
+    /** A4K-3: how many times an effect list was set (each one rebuilds or re-registers the graph). */
+    val effectSets = java.util.concurrent.atomic.AtomicInteger()
 
     /**
      * [uriNow] is the key of the video the player is playing now (headers, DRM): a player reused by
@@ -140,8 +157,8 @@ object StreamMediaFactory {
                     .setBufferDurationsMs(
                         /* minBufferMs = */ 20_000,
                         /* maxBufferMs = */ dev.asfakul.yumeiro.Edition.maxBufferMs,
-                        /* bufferForPlaybackMs = */ 1_500,
-                        /* bufferForPlaybackAfterRebufferMs = */ 3_000,
+                        /* bufferForPlaybackMs = */ START_AFTER_MS,
+                        /* bufferForPlaybackAfterRebufferMs = */ RESUME_AFTER_REBUFFER_MS,
                     )
                     .setTargetBufferBytes(bufferBudgetBytes(memoryClass))
                     .setPrioritizeTimeOverSizeThresholds(false)
@@ -190,6 +207,13 @@ object StreamMediaFactory {
         val request = StreamRepository.requestFor(uri)
         // A link resolved from a page / redirect plays from its resolved URL but stays keyed by the original.
         subtitles.forEach { SafeSubtitleDataSource.register(it.uri) }
+        // R29 (seek): a device file that had no seek index plays from its indexed copy (SeekRepair). It is an MP4
+        // now, so the original's MIME hint (e.g. video/mp2t) must not come along.
+        dev.asfakul.yumeiro.player.SeekRepair.redirectFor(uri)?.let { fixed ->
+            val b = MediaItem.Builder().setUri(Uri.fromFile(java.io.File(fixed))).setSubtitleConfigurations(subtitles)
+            if (!title.isNullOrBlank()) b.setMediaMetadata(androidx.media3.common.MediaMetadata.Builder().setTitle(title).setDisplayTitle(title).build())
+            return b.build()
+        }
         val builder = MediaItem.Builder().setUri(Uri.parse(request?.url ?: uri)).setSubtitleConfigurations(subtitles)
         if (isNetworkUri(request?.url ?: uri)) {
             // Applies only when the stream turns out to be live: keep close to the edge, adjust gently.

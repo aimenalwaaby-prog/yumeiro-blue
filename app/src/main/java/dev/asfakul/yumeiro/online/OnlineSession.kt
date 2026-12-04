@@ -5,11 +5,14 @@
  */
 package dev.asfakul.yumeiro.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.util.Log
 import dev.asfakul.yumeiro.data.model.VideoItem
 import dev.asfakul.yumeiro.stream.IncomingMedia
 import dev.asfakul.yumeiro.online.web.HeadlessCapture
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,6 +21,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -43,6 +48,9 @@ object OnlineSession {
 
     enum class Phase { RESOLVING, PLAYING, FAILED }
 
+    /** B23: an alternative prepared by the Anticipation Engine, from [via], for an episode [own] has no source for. */
+    data class Offer(val via: String, val own: String)
+
     data class State(
         val api: String,
         val detail: OnlineDetail,
@@ -67,6 +75,15 @@ object OnlineSession {
         val captured: Boolean = false,
         /** Round 13: how many sources the lists show ([PAGE] at a time, "Load more" adds a page). */
         val visible: Int = PAGE,
+        /** B17: other extensions that have this title and gave links (their links carry [OnlineLink.via]). */
+        val others: List<String> = emptyList(),
+        /** B17: every link so far failed while sources were still arriving; the next one that arrives plays (at [awaitPos]). */
+        val awaiting: Boolean = false,
+        val awaitPos: Long = 0L,
+        /** B23: this episode's own extension has no source, but [Offer.via] was prepared; the player asks first (ADR-B23-5). */
+        val offer: Offer? = null,
+        /** R28 item 3: an extension that isn't installed found this episode; the player offers to install it. */
+        val suggest: MarketProbe.Suggestion? = null,
     ) {
         /** Sources the lists show right now (the playing one always included). */
         val shownLinks: Int get() = maxOf(visible, linkIndex + 1).coerceAtMost(links.size)
@@ -226,22 +243,74 @@ object OnlineSession {
      */
     fun play(context: Context, detail: OnlineDetail, version: String = defaultVersion(detail.versions), episodeIndex: Int = -1, resumeMs: Long? = null) {
         val app = context.applicationContext
+        appContext = app
+        dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.cancel() // B20 S6: a new title
         OnlineHistory.ensureLoaded(app)
         val episodes = episodesOf(detail, version)
         val index = if (detail.playData != null && episodes.isEmpty()) -1 else episodeIndex.coerceIn(0, (episodes.size - 1).coerceAtLeast(0))
         val s = State(detail.api, detail, version, episodes, if (episodes.isEmpty()) -1 else index)
         if (s.data == null) {
-            _state.value = s.copy(phase = Phase.FAILED, message = detail.unsupportedReason ?: "There's nothing to play for this title.")
+            _state.value = s.copy(phase = Phase.FAILED, message = detail.unsupportedReason ?: tr(R.string.theres_nothing_to_play_for_this, "There's nothing to play for this title."))
             return
         }
         _state.value = s
+        dev.asfakul.yumeiro.online.anticipation.Anticipator.start(app) // B23: prepares the next episodes while this one plays
         dev.asfakul.yumeiro.player.StartTimeline.begin("${detail.api}: ${detail.name}")
         dev.asfakul.yumeiro.data.PlayCounts.record(
             app, dev.asfakul.yumeiro.data.PlayCounts.Kind.ONLINE, "${detail.api}|${detail.url}", detail.name, detail.api,
             detail.posterUrl, detail.posterHeaders, api = detail.api, url = detail.url,
             adult = AdultContent.isAdult(detail.api, detail.type), // NBUG-11 (ADR-023)
         )
+        if (startPrepared(app, s, resumeMs)) return
+        s.episode?.let { e -> dev.asfakul.yumeiro.online.anticipation.Anticipator.cancelWarm(s.api, s.detail.url, s.version, e.data) }
         resolve(app, resumeMs)
+    }
+
+    /**
+     * B23: the episode was prepared in the background (fresh links, subtitles, availability checked): it starts at
+     * once with the session's own player path and failover. An alternative from another source is offered first
+     * unless the person chose "Never show again". False: nothing usable was prepared, the normal resolve runs.
+     */
+    private fun startPrepared(app: Context, s: State, resumeMs: Long?): Boolean {
+        val e = s.episode ?: return false
+        val p = runCatching { dev.asfakul.yumeiro.online.anticipation.Anticipator.take(s.api, s.detail.url, s.version, e.data) }.getOrNull() ?: return false
+        if (p.links.none { !it.audioOnly }) return false
+        job?.cancel() // the previous episode's gathering, if still running
+        dev.asfakul.yumeiro.player.StartTimeline.mark("prepared", "${p.links.size} links")
+        val seeded = s.copy(links = p.links, subtitles = p.subtitles, others = p.others, linksDone = true, linkIndex = 0, offer = null)
+        val via = p.via
+        if (via != null && dev.asfakul.yumeiro.online.anticipation.AnticipationPrefs.askBeforeAlternative.value) {
+            Log.i(TAG, "prepared alternative from $via for ${s.title}: asking first")
+            _state.value = seeded.copy(phase = Phase.RESOLVING, offer = Offer(via, s.api))
+            return true
+        }
+        _state.value = seeded
+        Log.i(TAG, "prepared ${s.title}: ${p.links.size} links${via?.let { " from $it" }.orEmpty()}")
+        if (via != null) dev.asfakul.yumeiro.ui.components.AppMessages.show(app, app.getString(dev.asfakul.yumeiro.R.string.an_playing_from, via, s.api))
+        playCurrent(app, 0, resumeMs)
+        return true
+    }
+
+    /** B23 offer: "Play alternative". */
+    fun acceptOffer(context: Context) {
+        val s = _state.value ?: return
+        if (s.offer == null) return
+        _state.value = s.copy(offer = null)
+        playCurrent(context.applicationContext, 0, null)
+    }
+
+    /** B23 offer: "Skip" — on to the episode after it (or the normal search when it is the last one). */
+    fun skipOffer(context: Context) {
+        val s = _state.value ?: return
+        if (s.offer == null) return
+        if (s.hasNext) playEpisode(context, s.index + 1)
+        else { _state.value = s.copy(offer = null, links = emptyList(), linksDone = false); resolve(context.applicationContext, null) }
+    }
+
+    /** B23 offer: "Never show again" — alternatives play without asking from now on (still with a note), this one too. */
+    fun neverAskOffer(context: Context) {
+        dev.asfakul.yumeiro.online.anticipation.AnticipationPrefs.setAskBeforeAlternative(context, false)
+        acceptOffer(context)
     }
 
     private fun resolve(context: Context, resumeMs: Long?) {
@@ -250,17 +319,33 @@ object OnlineSession {
         val data = start.data ?: return
         job = scope.launch(gather) {
             AudioLanguages.init(context)
+            OtherSources.init(context)
+            ServerMemory.ensureLoaded(context)
+            // R28 item 3: a title whose own extension is gone (removed, turned off) is still looked for everywhere else.
             val provider = ExtensionManager.provider(start.api)
-            if (provider == null) {
-                _state.update { it?.copy(phase = Phase.FAILED, message = "The extension “${start.api}” isn't installed or is turned off.") }
-                return@launch
-            }
+            val missingOwn = if (provider == null) "The extension “${start.api}” isn't installed or is turned off." else null
+            ExtensionManager.releaseProbes(keep = start.suggest?.remote?.key)
+            val probeApis = java.util.concurrent.ConcurrentHashMap<String, ExtensionManager.Probe>()
             dev.asfakul.yumeiro.player.StartTimeline.mark("provider")
             var started = false
+            val begun = System.currentTimeMillis()
             var firstAt = 0L
+            var firstOwnAt = 0L
+            var ownDone = provider == null
+            var ownError: String? = missingOwn
             val links = LinkedHashMap<String, OnlineLink>()
             val subs = LinkedHashMap<String, OnlineSubtitle>()
+            val matched = LinkedHashSet<String>()
             var skipped = 0
+            // B17: other extensions join at once (PARALLEL), or once the own one is slow, empty or refused (WHEN_NEEDED).
+            val mode = OtherSources.mode.value
+            val need = CompletableDeferred<Boolean>()
+            if (mode == OtherSources.Mode.PARALLEL || start.refreshed || provider == null) need.complete(true)
+            val others = if (mode == OtherSources.Mode.OFF) emptyList() else OtherSources.candidates(
+                start.api, OtherSources.seriesOf(start.detail.type) ?: (start.episode != null).takeIf { it },
+                AdultContent.isAdult(start.detail.api, start.detail.type),
+                ExtensionManager.providers(), { it is dev.asfakul.yumeiro.sources.lookup.StreamLookupProvider },
+            )
             // Extensions can emit dozens of links/subtitles in a burst. They are gathered silently
             // here and handed to the UI in staggered batches, never one recomposition per link.
             var lastPublish = 0L
@@ -269,22 +354,36 @@ object OnlineSession {
                 val t = System.currentTimeMillis()
                 if (!done && t - lastPublish < PUBLISH_GAP_MS) { pendingPublish = true; return }
                 lastPublish = t; pendingPublish = false
-                val sorted = OnlineRepository.sortLinks(links.values.toList(), AudioLanguages.preferred.value ?: defaultAudioKey(), _state.value?.version.orEmpty(), dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height)
+                val audio = AudioLanguages.preferred.value ?: defaultAudioKey()
+                val v = _state.value?.version.orEmpty()
+                val h = dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height
+                // B17: the title's own extension stays first (Hikari learned that a same-named video from elsewhere must never jump ahead).
+                val (own, other) = links.values.partition { it.via == null }
+                val sorted = OnlineRepository.sortLinks(own, audio, v, h, start.api) + OnlineRepository.sortLinks(other, audio, v, h)
                 val subList = subs.values.toList()
                 _state.update { cur ->
                     if (cur == null || cur.data != data) return@update cur
                     // Keep the link in use at the same position when the list re-sorts.
                     val keep = cur.link?.url
                     val idx = keep?.let { u -> sorted.indexOfFirst { it.url == u } }?.takeIf { it >= 0 } ?: cur.linkIndex
-                    cur.copy(links = sorted, subtitles = subList, linkIndex = idx, linksDone = done, skipped = skipped,
-                        message = if (done && sorted.isEmpty()) error ?: "No playable sources were found." else cur.message)
+                    cur.copy(links = sorted, subtitles = subList, linkIndex = idx, linksDone = done, skipped = skipped, others = matched.toList(),
+                        message = if (done && sorted.isEmpty()) error ?: tr(R.string.no_playable_sources_were_found, "No playable sources were found.") else cur.message)
                 }
+                resumeAwaiting(context, data, done)
             }
             suspend fun startIfReady(force: Boolean) {
                 if (started || links.isEmpty()) return
-                // Starts on the first link that has a picture (an audio-only link waits for the burst).
-                val playable = links.values.any { !it.audioOnly }
-                if (!force && (!playable || System.currentTimeMillis() - firstAt < GATHER_MS)) return
+                val now = System.currentTimeMillis()
+                val ownPlayable = links.values.any { it.via == null && !it.audioOnly }
+                val anyPlayable = links.values.any { !it.audioOnly }
+                val ready = force || when {
+                    // Starts on the first link that has a picture (an audio-only link waits for the burst).
+                    ownPlayable -> now - firstOwnAt >= GATHER_MS
+                    // B17: the fastest working source wins once the own extension is slow or has nothing.
+                    anyPlayable -> ownDone || now - begun >= OtherSources.OWN_HOLD_MS
+                    else -> false
+                }
+                if (!ready) return
                 started = true
                 lastPublish = 0L
                 publish(false)
@@ -293,33 +392,109 @@ object OnlineSession {
                 }
             }
             // Round 2 (heat): 300 ms instead of 150 ms, slower again when the phone is warm.
-            val ticker = launch { while (true) { delay(dev.asfakul.yumeiro.player.HeatGuard.interval(300)); startIfReady(false); if (pendingPublish && started) publish(false) } }
+            val ticker = launch {
+                while (true) {
+                    delay(dev.asfakul.yumeiro.player.HeatGuard.interval(300))
+                    if (!need.isCompleted && System.currentTimeMillis() - begun >= OtherSources.OWN_HOLD_MS && links.values.none { it.via == null && !it.audioOnly }) need.complete(true)
+                    startIfReady(false); if (pendingPublish && started) publish(false)
+                }
+            }
+            // F-05-N (ADR-057): stream-only add-ons (Nuvio scrapers) join with their own links when on.
+            val ownFlow = if (provider == null) kotlinx.coroutines.flow.emptyFlow() else StreamAddons.withAddons(context, start.detail, start.episode, OnlineRepository.links(provider, data))
+                .map { OtherSources.Hit.Event("", it) as OtherSources.Hit }
+            val sweep = OtherSources.sweep(start.detail, start.version, start.episode, others, need)
+            // R28 item 3: still no picture after MarketProbe.AFTER_MS → extensions that aren't installed are asked too.
+            val market = MarketProbe.sweep(context, start.detail, start.version, start.episode, AdultContent.isAdult(start.detail.api, start.detail.type), begun,
+                anyPlayable = { started || links.values.any { !it.audioOnly } },
+                loaded = { p -> p.apis.forEach { a -> probeApis[a.name] = p } })
             val ok = withTimeoutOrNull(FIRST_LINK_TIMEOUT_MS + 60_000L) {
-                // F-05-N (ADR-057): stream-only add-ons (Nuvio scrapers) join with their own links when on.
-                StreamAddons.withAddons(context, start.detail, start.episode, OnlineRepository.links(provider, data)).transformWhile { ev ->
+                merge(ownFlow, sweep, market).transformWhile { ev ->
                     emit(ev)
                     // Round 2 (heat): once a video plays and enough backups are in, stop asking the
-                    // extension for more mirrors (each one is more network, parsing and battery).
+                    // extensions for more mirrors (each one is more network, parsing and battery).
                     !GatherCap.enough(started, links.values.count { !it.audioOnly }, subs.size, System.currentTimeMillis() - firstAt)
-                }.collect { ev ->
-                    when (ev) {
+                }.collect { hit ->
+                    val via = hit.api.ifEmpty { null }
+                    if (hit is OtherSources.Hit.Matched) { matched += hit.api; return@collect }
+                    when (val ev = (hit as OtherSources.Hit.Event).event) {
                         is LinkEvent.Link -> {
-                            if (links.isEmpty()) { firstAt = System.currentTimeMillis(); dev.asfakul.yumeiro.player.StartTimeline.mark("first link", ev.link.name) }
-                            links.putIfAbsent(ev.link.url, ev.link)
+                            val now = System.currentTimeMillis()
+                            if (links.isEmpty()) { firstAt = now; dev.asfakul.yumeiro.player.StartTimeline.mark("first link", ev.link.name) }
+                            if (via == null && firstOwnAt == 0L) firstOwnAt = now
+                            links.putIfAbsent(ev.link.url, if (via == null) ev.link else ev.link.copy(via = via))
+                            if (via != null && !ev.link.audioOnly) probeApis[via]?.let { p -> offerInstall(data, p, via) }
                             if (started) publish(false) else startIfReady(false)
                         }
                         is LinkEvent.Subtitle -> { subs.putIfAbsent(ev.subtitle.url, ev.subtitle); if (started) publish(false) }
                         is LinkEvent.Skipped -> skipped++
-                        is LinkEvent.Done -> { publish(true, ev.error); startIfReady(true) }
+                        is LinkEvent.Done -> if (via == null && !ownDone) {
+                            ownDone = true; ownError = ev.error
+                            // WHEN_NEEDED: an own extension that gave a picture skips the sweep; one that gave nothing starts it.
+                            need.complete(links.values.none { it.via == null && !it.audioOnly })
+                            startIfReady(false)
+                        }
                     }
                 }
                 true
             }
             ticker.cancel()
-            if (ok == true && _state.value?.let { it.data == data && !it.linksDone } == true) publish(true)
-            if (ok == null) publish(true, "The source took too long to answer.")
+            need.complete(false)
+            // Probes that found nothing are unloaded now; the one offered for install stays until the session ends.
+            ExtensionManager.releaseProbes(keep = _state.value?.suggest?.remote?.key)
+            if (ok == true && _state.value?.let { it.data == data && !it.linksDone } == true) publish(true, ownError)
+            if (ok == null) publish(true, tr(R.string.the_source_took_too_long_to, "The source took too long to answer."))
             startIfReady(true)
-            if (!started) _state.update { it?.copy(phase = Phase.FAILED, message = it.message ?: "No playable sources were found.") }
+            if (!started) _state.update { it?.copy(phase = Phase.FAILED, message = it.message ?: tr(R.string.no_playable_sources_were_found, "No playable sources were found.")) }
+        }
+    }
+
+    private val declinedInstall = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /** R28 item 3: the first picture from an uninstalled extension → the player offers it ([State.suggest]). */
+    private fun offerInstall(data: String, p: ExtensionManager.Probe, via: String) {
+        if (p.remote.key in declinedInstall) return
+        _state.update { cur ->
+            if (cur == null || cur.data != data || cur.suggest != null) cur
+            else cur.copy(suggest = MarketProbe.Suggestion(p.remote, p.report.level, p.report.summary, via))
+        }
+    }
+
+    /** "Install" on the offer: the extension is installed (asking first only when its check flagged something). */
+    fun installSuggested(context: Context, onDone: (Result<InstalledExtension>) -> Unit = {}) {
+        val s = _state.value?.suggest ?: return
+        val app = context.applicationContext
+        scope.launch {
+            val r = runCatching { ExtensionManager.install(app, s.remote, ExtensionReview.Mode.IF_RISKY) }
+            if (r.isSuccess) {
+                ExtensionManager.releaseProbes()
+                OnlineRepository.clearCaches()
+                _state.update { it?.copy(suggest = null) }
+            }
+            onDone(r)
+        }
+    }
+
+    /** "Not now": the offer goes and isn't shown again for this extension until the app restarts. */
+    fun dismissSuggested() {
+        val s = _state.value?.suggest ?: return
+        declinedInstall += s.remote.key
+        _state.update { it?.copy(suggest = null) }
+    }
+
+    /**
+     * B17: failover found every link so far dead while other extensions were still answering. The first new
+     * link that hasn't failed plays; when the search ends with none, the usual last steps run.
+     */
+    private fun resumeAwaiting(context: Context, data: String, done: Boolean) {
+        val cur = _state.value ?: return
+        if (!cur.awaiting || cur.data != data) return
+        val i = cur.links.indexOfFirst { it.url !in cur.failed }
+        if (i < 0 && !done) return
+        _state.update { it?.copy(awaiting = false, phase = Phase.PLAYING) }
+        scope.launch {
+            if (_state.value?.data != data) return@launch
+            if (i >= 0) { Log.w(TAG, "failover (late source) → ${cur.links[i].name}"); playCurrent(context, i, cur.awaitPos) }
+            else if (!failover(context, cur.awaitPos)) _state.update { it?.copy(phase = Phase.FAILED, message = it.message ?: tr(R.string.every_source_failed_to_play, "Every source failed to play.")) }
         }
     }
 
@@ -337,10 +512,11 @@ object OnlineSession {
         // and the session sat on the old error forever (the last resort was never reached).
         val id = videoIdFor(s.api, data) + ":" + link.url.hashCode().toUInt().toString(16) + (if (s.refreshed) "r" else "")
         val resume = resumeMs ?: OnlineHistory.progressOf(s.api, data)?.takeIf { !it.finished }?.positionMs ?: 0L
-        _state.update { cur -> (cur ?: s).copy(phase = Phase.PLAYING, linkIndex = linkIndex, videoId = id, message = null, visible = maxOf(s.visible, linkIndex + 1)) }
+        _state.update { cur -> (cur ?: s).copy(phase = Phase.PLAYING, linkIndex = linkIndex, videoId = id, message = null, visible = maxOf(s.visible, linkIndex + 1), offer = null) }
         dev.asfakul.yumeiro.player.StartTimeline.mark("player start", link.qualityLabel)
-        Log.i(TAG, "play ${s.title} via ${link.name} (${link.qualityLabel}, ${link.formatLabel}) ${link.url.take(120)}")
-        val provider = ExtensionManager.provider(s.api)
+        Log.i(TAG, "play ${s.title} via ${link.name}${link.via?.let { " from $it" }.orEmpty()} (${link.qualityLabel}, ${link.formatLabel}) ${link.url.take(120)}")
+        // B17: a link from another extension uses that extension's interceptors and site address.
+        val provider = ExtensionManager.provider(link.via ?: s.api)
         OnlinePlayback.registerInterceptors(provider, link)
         val request = OnlinePlayback.request(s.title, link, s.subtitles, s.detail.posterUrl)
         // ANIME-3: a source that links a YouTube watch page (Yumeiro Anime's official channels) plays
@@ -384,6 +560,18 @@ object OnlineSession {
         if (s.link != null) playCurrent(context.applicationContext, s.linkIndex, positionMs)
     }
 
+    /** B20 S6: subtitles the player should add and turn on now (a translation); no re-resolve. */
+    private val _subtitlePicks = kotlinx.coroutines.flow.MutableSharedFlow<Pair<String, OnlineSubtitle>>(extraBufferCapacity = 4)
+    val subtitlePicks: kotlinx.coroutines.flow.SharedFlow<Pair<String, OnlineSubtitle>> = _subtitlePicks
+
+    /** B20 S6: adds a Yumeiro-made track to this episode; the open player adds it at the same position and selects it. */
+    fun offerSubtitle(subtitle: OnlineSubtitle) {
+        val s = _state.value ?: return
+        val id = s.videoId ?: return
+        _state.value = s.copy(subtitles = (s.subtitles.filter { it.url != subtitle.url }) + subtitle)
+        _subtitlePicks.tryEmit(id to subtitle)
+    }
+
     fun switchSource(context: Context, linkIndex: Int, positionMs: Long) {
         val s = _state.value ?: return
         if (linkIndex !in s.links.indices) return
@@ -400,6 +588,10 @@ object OnlineSession {
      * Device tests only: adds [link] (for example a dead one) to the current episode's sources and
      * returns its index, so a test can pick it by hand through [switchSource].
      */
+    /** Device tests only (Group Y): show [s] as the current session without resolving or playing anything. */
+    @androidx.annotation.VisibleForTesting
+    internal fun setStateForTest(s: State?) { _state.value = s }
+
     @androidx.annotation.VisibleForTesting
     internal fun addLinkForTest(link: OnlineLink): Int {
         var index = -1
@@ -411,6 +603,13 @@ object OnlineSession {
      * The current link failed: tries the next one automatically. Returns false when there's
      * nothing left to try (the player then shows its error).
      */
+    /** R28-26: the current link drew its first frame; its server is remembered as working for this extension. */
+    fun firstFrame(context: Context) {
+        val s = _state.value ?: return
+        val l = s.link ?: return
+        if (l.via == null && s.phase == Phase.PLAYING) runCatching { ServerMemory.played(context.applicationContext, s.api, l) }
+    }
+
     fun failover(context: Context, positionMs: Long, fromVideoId: String? = null): Boolean {
         val s = _state.value ?: return false
         // Single owner: only the player that is playing the current link may fail it over. A late
@@ -419,6 +618,7 @@ object OnlineSession {
         if (fromVideoId != null && s.videoId != null && fromVideoId != s.videoId) return true
         if (s.phase == Phase.RESOLVING) return true
         val app = context.applicationContext
+        s.link?.takeIf { it.via == null && it.url !in s.failed }?.let { runCatching { ServerMemory.failed(app, s.api, it) } } // R28-26
         val failed = s.failed + (s.link?.url ?: "")
         val next = s.links.indices.firstOrNull { it != s.linkIndex && s.links[it].url !in failed }
         if (next != null) {
@@ -436,12 +636,18 @@ object OnlineSession {
             else failoverJob = scope.launch { delay(wait); go() }
             return true
         }
+        // B17: other extensions are still answering; the next link that arrives plays (see resumeAwaiting).
+        if (!s.linksDone) {
+            Log.w(TAG, "failover: no link left yet, waiting for the sources still answering")
+            _state.update { cur -> (cur ?: s).copy(failed = failed, awaiting = true, awaitPos = positionMs, phase = Phase.RESOLVING, message = tr(R.string.trying_other_sources, "Trying other sources…")) }
+            return true
+        }
         // Every link refused. Signed links expire / bind to the extraction session, so extract
         // a fresh set once before giving up (CloudStream users do this by hand with "reload").
         if (!s.refreshed && s.linksDone) {
             Log.w(TAG, "all links failed → fresh loadLinks")
             _state.value = s.copy(phase = Phase.RESOLVING, links = emptyList(), linkIndex = 0, linksDone = false,
-                message = "Refreshing sources…", failed = emptySet(), refreshed = true)
+                message = tr(R.string.refreshing_sources, "Refreshing sources…"), failed = emptySet(), refreshed = true)
             resolve(app, positionMs)
             return true
         }
@@ -451,7 +657,7 @@ object OnlineSession {
         val page = pageFor(s)
         if (!s.captured && page != null) {
             Log.w(TAG, "fresh links failed too → source page $page")
-            _state.value = s.copy(phase = Phase.RESOLVING, message = "Opening the source page…", failed = failed, captured = true)
+            _state.value = s.copy(phase = Phase.RESOLVING, message = tr(R.string.opening_the_source_page, "Opening the source page…"), failed = failed, captured = true)
             job?.cancel()
             job = scope.launch {
                 val site = runCatching { ExtensionManager.provider(s.api)?.mainUrl }.getOrNull()
@@ -461,7 +667,7 @@ object OnlineSession {
                 val cur = _state.value ?: return@launch
                 if (cur.data != s.data) return@launch
                 if (req == null) {
-                    _state.value = cur.copy(phase = Phase.FAILED, message = "Every source refused playback, even from the site's own page.")
+                    _state.value = cur.copy(phase = Phase.FAILED, message = tr(R.string.every_source_refused_playback_even_from, "Every source refused playback, even from the site's own page."))
                     dev.asfakul.yumeiro.ui.components.AppMessages.error(app, "Every source refused playback (HTTP 403), even from the site's own page. Try another episode or update the extension.")
                     return@launch
                 }
@@ -490,12 +696,19 @@ object OnlineSession {
     private fun pageFor(s: State): String? =
         CapturePage.pick(s.links.map { it.referer }, s.links.map { it.url }, s.data, s.detail.url)
 
+    /** B20 S6: for clean-up when the player closes ([end] has no context). */
+    @Volatile private var appContext: Context? = null
+
     fun playEpisode(context: Context, index: Int) {
         val s = _state.value ?: return
         if (index !in s.episodes.indices) return
+        // B20 S6: another episode starts, so the last one's translation files go (and its translation stops).
+        dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.cancel()
+        dev.asfakul.yumeiro.subtitles.translate.SubtitleTemp.keepOnly(context, dev.asfakul.yumeiro.subtitles.translate.SubtitleTemp.keyFor(s.api, s.detail.url, s.episodes[index].data))
         _state.value = s.copy(index = index, videoId = null, phase = Phase.RESOLVING, links = emptyList(), subtitles = emptyList(), linkIndex = 0, linksDone = false, skipped = 0, message = null, failed = emptySet(), visible = PAGE,
             // NBUG-12 NB12-5: each episode gets its own refresh and page step.
-            refreshed = false, captured = false)
+            refreshed = false, captured = false, offer = null)
+        if (startPrepared(context.applicationContext, _state.value ?: return, null)) return
         resolve(context.applicationContext, null)
     }
 
@@ -522,15 +735,16 @@ object OnlineSession {
             dev.asfakul.yumeiro.ui.components.AppMessages.show(context, "${version.ifBlank { "That version" }} isn't available for $what yet. Still playing ${s.version.ifBlank { "the current version" }}.", dev.asfakul.yumeiro.ui.components.AppMessages.Kind.WARNING)
             return
         }
+        dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.cancel() // B20 S6: other version, other subtitles
         _state.value = s.copy(version = version, episodes = eps, index = idx, videoId = null, phase = Phase.RESOLVING, links = emptyList(), subtitles = emptyList(), linkIndex = 0, linksDone = false, message = null, failed = emptySet(), visible = PAGE,
-            refreshed = false, captured = false) // NBUG-12 NB12-5
+            refreshed = false, captured = false, offer = null) // NBUG-12 NB12-5
         resolve(context.applicationContext, null)
     }
 
     fun retry(context: Context) {
         val s = _state.value ?: return
         _state.value = s.copy(phase = Phase.RESOLVING, links = emptyList(), linkIndex = 0, linksDone = false, message = null, failed = emptySet(), visible = PAGE,
-            refreshed = false, captured = false) // NBUG-12 NB12-5
+            refreshed = false, captured = false, offer = null) // NBUG-12 NB12-5
         resolve(context.applicationContext, null)
     }
 
@@ -539,7 +753,14 @@ object OnlineSession {
         // BUG-1 (D4): Close runs end() before the player's last save; that save still belongs here.
         val s = _state.value?.takeIf { it.videoId == videoId } ?: ended?.takeIf { it.videoId == videoId } ?: return
         OnlineHistory.record(context.applicationContext, s.detail, s.version, s.episode, positionMs, durationMs)
+        // B20 S6: an episode watched to the end loses its translation files when the player closes.
+        if (durationMs > 0 && positionMs >= durationMs * 0.92) dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.keyOf(s)?.let { dev.asfakul.yumeiro.subtitles.translate.SubtitleTemp.markFinished(it) }
+        // B20: the same progress feeds this profile's taste (start / substantial / complete / rewatch marks).
+        dev.asfakul.yumeiro.intel.TasteRefs.online(s.detail)?.let { ref ->
+            runCatching { dev.asfakul.yumeiro.intel.TasteSignals.played(context.applicationContext, ref, s.episode?.data, positionMs, durationMs, s.index, s.episodes.size) }
+        }
         dev.asfakul.yumeiro.online.anime.AnimeSync.onProgress(context, s.detail, s.episode, s.index, positionMs, durationMs)
+        dev.asfakul.yumeiro.online.anticipation.Anticipator.onProgress(videoId, positionMs, durationMs) // B23
     }
 
     /** Placeholder for the player's "Up next" card. */
@@ -554,7 +775,10 @@ object OnlineSession {
     fun end() {
         job?.cancel(); job = null; failoverJob?.cancel(); failoverJob = null
         ended = _state.value?.takeIf { it.videoId != null }
+        ended?.let { e -> dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.keyOf(e)?.let { k -> appContext?.let { dev.asfakul.yumeiro.subtitles.translate.SubtitleTemp.onPlayerClosed(it, k) } } }
+        dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.cancel()
         _state.value = null
+        ExtensionManager.releaseProbes()
     }
 
     /** Cancels resolving but keeps the session if something is already playing. */

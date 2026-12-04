@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.update
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.network.readAtMost
 import dev.asfakul.yumeiro.BuildConfig
 import dev.asfakul.yumeiro.security.TrustedSources
@@ -28,35 +30,51 @@ private val RX_GITHUBRELEASECLIENT_1 = Regex("\\s+")
  */
 internal class GitHubReleaseClient(
     private val token: String = UpdateConfig.token,
-    private val endpoint: String = UpdateConfig.latestReleaseApi,
+    /** R28 item 36: asked at every check, because the "Beta updates" switch picks the endpoint. */
+    private val endpoint: () -> String = { UpdateConfig.latestReleaseApi },
     /** Round 12: which app's files to pick (TV or phone); asked each check. */
     private val wantTv: () -> Boolean = { dev.asfakul.yumeiro.Edition.isTv },
+    /** R28 item 36: the user's "Beta updates" switch, asked at every check. */
+    private val beta: () -> Boolean = { UpdateConfig.isBeta },
+    private val bridge: Boolean = BuildConfig.LEGACY_BETA_BRIDGE,
 ) {
 
     class UpdateCheckException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
     suspend fun fetchLatestRelease(): ReleaseInfo = withContext(Dispatchers.IO) {
         var authError: Throwable? = null
+        val url = endpoint()
         if (token.isNotBlank()) {
             try {
-                return@withContext withTrustedChecksum(parseRelease(get(endpoint, token), UpdateSource.AUTHENTICATED, tv = wantTv()))
+                return@withContext withTrustedChecksum(parseRelease(forChannel(get(url, token)), UpdateSource.AUTHENTICATED, tv = wantTv(), bridge = bridge))
             } catch (t: Throwable) {
                 authError = t
             }
         }
         try {
-            withTrustedChecksum(parseRelease(get(endpoint, null), UpdateSource.PUBLIC, tv = wantTv()))
+            withTrustedChecksum(parseRelease(forChannel(get(url, null)), UpdateSource.PUBLIC, tv = wantTv(), bridge = bridge))
         } catch (t: Throwable) {
             val reason = when {
                 t is HttpStatusException && t.code == 404 ->
-                    "No published release was found (the repository may be private)."
+                    tr(R.string.no_published_release_was_found_the, "No published release was found (the repository may be private).")
                 t is HttpStatusException && (t.code == 403 || t.code == 429) ->
-                    "Too many update checks right now. Please try again in a few minutes."
-                t is UpdateCheckException -> t.message ?: "Update check failed."
-                else -> "Couldn't reach the update service. Check your internet connection and try again."
+                    tr(R.string.too_many_update_checks_right_now, "Too many update checks right now. Please try again in a few minutes.")
+                t is UpdateCheckException -> t.message ?: tr(R.string.update_check_failed, "Update check failed.")
+                else -> tr(R.string.couldnt_reach_the_update_service_check, "Couldn't reach the update service. Check your internet connection and try again.")
             }
             throw UpdateCheckException(reason, authError ?: t)
         }
+    }
+
+    /**
+     * R28 item 36: with Beta updates on, the endpoint returns a list and [pickRelease] takes the newest Stable or Beta
+     * this app can install. Off: GitHub's latest release (never a pre-release); a Beta tag there is refused.
+     */
+    private fun forChannel(json: String): String = if (beta()) pickRelease(json, includeBeta = true, tv = wantTv(), bridge = bridge) else {
+        if (runCatching { JSONObject(json).optString("tag_name") }.getOrDefault("").startsWith(UpdateConfig.BETA_TAG_PREFIX)) {
+            throw UpdateCheckException("No Stable release was found.")
+        }
+        json
     }
 
     /**
@@ -226,8 +244,61 @@ internal class GitHubReleaseClient(
 
         fun deviceAbis(): List<String> = runCatching { android.os.Build.SUPPORTED_ABIS.toList() }.getOrDefault(emptyList())
 
+        /**
+         * R28 item 36: which APK files a build may install. The one app ([bridge] false) takes `Yumeiro-…` and
+         * `release-Yumeiro-…` files, never the old separate Beta app's `Yumeiro-Beta-…` files nor the bridge files
+         * (`…-bridge-…`, package `dev.asfakul.yumeiro.beta`). The bridge build takes the bridge files only.
+         */
+        fun assetFits(name: String, bridge: Boolean): Boolean {
+            val n = name.lowercase().removePrefix("release-")
+            val isBridge = n.contains("-bridge")
+            if (bridge) return isBridge
+            return !isBridge && !n.startsWith("yumeiro-beta-")
+        }
+
+        private fun hasFittingApk(release: JSONObject, tv: Boolean, bridge: Boolean): Boolean {
+            val assets = release.optJSONArray("assets") ?: return false
+            for (i in 0 until assets.length()) {
+                val name = assets.optJSONObject(i)?.optString("name").orEmpty()
+                if (name.endsWith(".apk", true) && isTvAsset(name) == tv && assetFits(name, bridge)) return true
+            }
+            return false
+        }
+
+        /** The `<!-- versionCode: N -->` marker of a release, or null. */
+        fun versionCodeOf(release: JSONObject): Long? = VERSION_CODE_MARKER.find(release.optString("body"))?.groupValues?.get(1)?.toLongOrNull()
+
+        /**
+         * R28 item 36: the newest release this app can install from a GitHub `/releases` list (newest first): not a
+         * draft; a Stable `v…` release, or with [includeBeta] also a `beta-v…` pre-release; with a fitting APK
+         * ([assetFits]). The highest versionCode wins (Betas of 2.4.0 < Stable 2.4.0 < Betas of 2.5.0), so turning
+         * Beta updates on never offers an older build than the newest Stable. Releases without a marker keep list order.
+         */
+        fun pickRelease(json: String, includeBeta: Boolean, tv: Boolean = false, bridge: Boolean = false): String {
+            val list = runCatching { org.json.JSONArray(json) }.getOrNull()
+                ?: throw UpdateCheckException("The update service sent an unexpected reply.")
+            var best: JSONObject? = null
+            var bestCode = Long.MIN_VALUE
+            for (i in 0 until list.length()) {
+                val r = list.optJSONObject(i) ?: continue
+                if (r.optBoolean("draft")) continue
+                val tag = r.optString("tag_name")
+                val isBeta = tag.startsWith(UpdateConfig.BETA_TAG_PREFIX)
+                val isStable = !isBeta && !r.optBoolean("prerelease") && STABLE_TAG.matches(tag)
+                if (!(isStable || (includeBeta && isBeta))) continue
+                if (!hasFittingApk(r, tv, bridge)) continue
+                val code = versionCodeOf(r) ?: Long.MIN_VALUE + 1
+                if (best == null || code > bestCode) { best = r; bestCode = code }
+            }
+            return best?.toString() ?: throw UpdateCheckException(
+                if (includeBeta) "No Beta release has been published yet." else "No Stable release was found.")
+        }
+
+        private val STABLE_TAG = Regex("""^[vV]\d.*""")
+
         /** Parses a GitHub `release` JSON object. Exposed for unit tests. */
-        fun parseRelease(json: String, source: UpdateSource, abis: List<String> = deviceAbis(), tv: Boolean = false): ReleaseInfo {
+        fun parseRelease(json: String, source: UpdateSource, abis: List<String> = deviceAbis(), tv: Boolean = false,
+                         bridge: Boolean = BuildConfig.LEGACY_BETA_BRIDGE): ReleaseInfo {
             val obj = JSONObject(json)
             val assets = obj.optJSONArray("assets")
                 ?: throw UpdateCheckException("The latest release has no files attached.")
@@ -242,18 +313,20 @@ internal class GitHubReleaseClient(
                 if (!name.endsWith(".apk", ignoreCase = true)) continue
                 // The phone app takes phone files only, the TV app TV files only.
                 if (isTvAsset(name) != tv) continue
+                // R28 item 36: never the old separate Beta app's files (another package) in the one app, and back.
+                if (!assetFits(name, bridge)) continue
                 // Per-processor builds: "Yumeiro-v1.2.0-arm64-v8a.apk" (smaller download).
                 abiOf(name)?.let { byAbi.putIfAbsent(it, a); continue }
                 if (best == null || name.startsWith("release-", ignoreCase = true)) best = a
             }
             // The device's preferred processor first; the universal APK otherwise.
-            val apk = abis.firstNotNullOfOrNull { byAbi[it] } ?: best ?: byAbi.values.firstOrNull() ?: throw UpdateCheckException(if (tv) "The latest release has no Yumeiro TV file yet." else "The latest release doesn't contain an APK.")
+            val apk = abis.firstNotNullOfOrNull { byAbi[it] } ?: best ?: byAbi.values.firstOrNull() ?: throw UpdateCheckException(if (tv) tr(R.string.the_latest_release_has_no_yumeiro, "The latest release has no Yumeiro TV file yet.") else tr(R.string.the_latest_release_doesnt_contain_an, "The latest release doesn't contain an APK."))
             val tag = obj.optString("tag_name")
             val body = obj.optString("body")
             val digest = apk.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
             return ReleaseInfo(
                 tagName = tag,
-                versionName = tag.removePrefix("v").removePrefix("V"),
+                versionName = tag.removePrefix("beta-").removePrefix("v").removePrefix("V"),
                 versionCode = VERSION_CODE_MARKER.find(body)?.groupValues?.get(1)?.toLongOrNull(),
                 title = obj.optString("name").ifBlank { tag },
                 notes = body.replace(VERSION_CODE_MARKER, "").trim(),

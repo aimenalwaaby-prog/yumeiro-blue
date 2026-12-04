@@ -58,3 +58,22 @@ class StallWatch(
         return false
     }
 }
+
+/**
+ * R28-05: what the player tries, in order, when a single link (Telegram, a shared or opened link — nothing to fail
+ * over to) shows no picture in time. It rotates the player type instead of waiting forever on
+ * "Reading video details…": reopen the same link once (a cold Telegram start often only needed that), then the
+ * software decoder (Auto only), then offer another installed player. Pure and unit-tested.
+ */
+object StartRotation {
+    enum class Step { REOPEN, SOFTWARE_DECODER, OTHER_PLAYER, GIVE_UP }
+
+    fun next(done: List<Step>, autoDecoder: Boolean, softwareAlready: Boolean, externalPlayerInstalled: Boolean): Step {
+        val ladder = buildList {
+            add(Step.REOPEN)
+            if (autoDecoder && !softwareAlready) add(Step.SOFTWARE_DECODER)
+            if (externalPlayerInstalled) add(Step.OTHER_PLAYER)
+        }
+        return ladder.firstOrNull { it !in done } ?: Step.GIVE_UP
+    }
+}

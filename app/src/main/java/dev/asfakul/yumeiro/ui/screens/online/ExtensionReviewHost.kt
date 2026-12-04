@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +51,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 @Composable
 internal fun levelColor(l: ExtensionScanner.Level): Color = when (l) {
@@ -57,9 +61,9 @@ internal fun levelColor(l: ExtensionScanner.Level): Color = when (l) {
 }
 
 internal fun levelLabel(l: ExtensionScanner.Level): String = when (l) {
-    ExtensionScanner.Level.SAFE -> "Safe"
-    ExtensionScanner.Level.CAUTION -> "Caution"
-    ExtensionScanner.Level.DANGER -> "Danger"
+    ExtensionScanner.Level.SAFE -> tr(R.string.safe, "Safe")
+    ExtensionScanner.Level.CAUTION -> tr(R.string.caution, "Caution")
+    ExtensionScanner.Level.DANGER -> tr(R.string.danger, "Danger")
 }
 
 private const val CONFIRM_DELAY_MS = 1_000L
@@ -93,16 +97,16 @@ fun ExtensionReviewHost() {
                 }, null, tint = levelColor(r.report.level), modifier = Modifier.size(32.dp),
             )
         },
-        title = { Text(if (r.isUpdate) "Update ${r.name}?" else "Install ${r.name}?") },
+        title = { Text(if (r.isUpdate) tr(R.string.update_2, "Update %1\$s?", r.name) else tr(R.string.install_2, "Install %1\$s?", r.name)) },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     (r.version?.let { "v$it · " } ?: "") + "from ${r.source}",
                     color = TextTertiary, fontSize = 12.sp,
                 )
-                Surface(shape = RoundedCornerShape(14.dp), color = levelColor(r.report.level).copy(alpha = 0.14f), modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = yuRound(14), color = levelColor(r.report.level).copy(alpha = 0.14f), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
-                        Text("Safety check: ${levelLabel(r.report.level)}", color = levelColor(r.report.level), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(stringResource(R.string.safety_check_3, levelLabel(r.report.level)), color = levelColor(r.report.level), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text(r.report.summary, color = TextPrimary, fontSize = 13.sp)
                     }
                 }
@@ -117,11 +121,11 @@ fun ExtensionReviewHost() {
                     }
                 }
                 Text(
-                    "Yumeiro reads the extension's code without running it. It catches obvious risks, not every one — only install extensions from people you trust.",
+                    stringResource(R.string.yumeiro_reads_the_extensions_code_without),
                     color = TextTertiary, fontSize = 11.sp, lineHeight = 15.sp,
                 )
                 if (danger && confirmDanger) Text(
-                    "Installing anyway gives this code the risks listed above. Tap again to confirm.",
+                    stringResource(R.string.installing_anyway_gives_this_code_the),
                     color = ErrorColor, fontSize = 12.sp,
                 )
             }
@@ -130,10 +134,10 @@ fun ExtensionReviewHost() {
             if (!r.report.readable) Unit
             else if (danger) TextButton(onClick = { if (!confirmDanger) confirmDanger = true else if (canConfirm) ExtensionReview.answer(true) },
                 modifier = Modifier.testTag("extension_review_install_anyway")) {
-                Text(if (confirmDanger && canConfirm) "Tap again to install" else "Install anyway", color = ErrorColor)
+                Text(if (confirmDanger && canConfirm) tr(R.string.tap_again_to_install, "Tap again to install") else tr(R.string.install_anyway, "Install anyway"), color = ErrorColor)
             }
             else TextButton(onClick = { ExtensionReview.answer(true) }, modifier = Modifier.testTag("extension_review_install")) {
-                Text(if (r.isUpdate) "Update" else "Install", color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                Text(if (r.isUpdate) tr(R.string.update, "Update") else tr(R.string.install, "Install"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = { TextButton(onClick = { ExtensionReview.answer(false) }, modifier = Modifier.testTag("extension_review_cancel")) { Text(if (danger) "Don't install" else "Cancel") } },

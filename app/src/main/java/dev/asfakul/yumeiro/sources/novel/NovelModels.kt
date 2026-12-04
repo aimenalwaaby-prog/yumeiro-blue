@@ -14,7 +14,17 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 
 /** NOVEL-1 (owner item 26): one LNReader plugin from a repository index (`plugins.min.json`). */
-data class NovelPlugin(val id: String, val name: String, val site: String, val lang: String, val version: String, val url: String, val iconUrl: String) {
+data class NovelPlugin(
+    val id: String, val name: String, val site: String, val lang: String, val version: String, val url: String, val iconUrl: String,
+    /** R28 item 39: lnreader (default), legado, sora or mangayomi; see [NovelBackends]. */
+    val format: String = NovelBackends.LNREADER,
+    /** R28 item 39: the source's own definition when it has no code file (a Legado book source). */
+    val meta: JsonObject? = null,
+    /** R28 item 39: set when the source is installed elsewhere (Script sources, Mangayomi sources) and only shown here. */
+    val owner: String? = null,
+) {
+    /** Where the user manages it: the label of the screen that installed it, or null for Novels' own sources. */
+    val formatLabel: String get() = when (format) { NovelBackends.LEGADO -> "Legado"; NovelBackends.SORA -> "Sora"; NovelBackends.MANGAYOMI -> "Mangayomi"; else -> "LNReader" }
     /** LNReader writes languages with a left-to-right mark in front (`\u200eالعربية`). */
     val language: String get() = lang.replace("\u200e", "").trim()
 
@@ -24,7 +34,8 @@ data class NovelPlugin(val id: String, val name: String, val site: String, val l
     fun toJson(): JsonObject = JsonObject(mapOf(
         "id" to JsonPrimitive(id), "name" to JsonPrimitive(name), "site" to JsonPrimitive(site), "lang" to JsonPrimitive(lang),
         "version" to JsonPrimitive(version), "url" to JsonPrimitive(url), "iconUrl" to JsonPrimitive(iconUrl),
-    ))
+    ) + (if (format != NovelBackends.LNREADER) mapOf("format" to JsonPrimitive(format)) else emptyMap())
+        + (meta?.let { mapOf("meta" to it) } ?: emptyMap()))
 
     companion object {
         /** The language names LNReader's index uses. */
@@ -40,7 +51,8 @@ data class NovelPlugin(val id: String, val name: String, val site: String, val l
             fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull.orEmpty()
             val id = s("id"); val url = s("url")
             if (id.isBlank() || !url.startsWith("http")) return null
-            return NovelPlugin(id, s("name").ifBlank { id }, s("site"), s("lang"), s("version"), url, s("iconUrl"))
+            return NovelPlugin(id, s("name").ifBlank { id }, s("site"), s("lang"), s("version"), url, s("iconUrl"),
+                s("format").ifBlank { NovelBackends.LNREADER }, o["meta"] as? JsonObject)
         }
     }
 }

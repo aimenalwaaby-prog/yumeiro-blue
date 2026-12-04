@@ -5,6 +5,10 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.trPlural
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +37,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,6 +75,7 @@ import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.launch
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** Categories offered on first run, in order. */
 internal val PICK_CATEGORIES = listOf("Anime", "Movies", "TV", "Asian drama", "Short drama", "Live", "Cartoon", "Documentary")
@@ -120,7 +125,7 @@ internal fun GetStarted(onOpenMarket: () -> Unit, onAddManually: () -> Unit) {
             for (r in list) runCatching { ExtensionManager.install(context, r, dev.asfakul.yumeiro.online.ExtensionReview.Mode.IF_RISKY) }.onSuccess { ok++ }.onFailure { failed += "${r.name}: ${OnlineErrors.friendly(it)}" }
             OnlineRepository.clearCaches()
             installing = false
-            if (failed.isEmpty()) AppMessages.success(context, "Installed $ok extension${if (ok == 1) "" else "s"}")
+            if (failed.isEmpty()) AppMessages.success(context, trPlural(R.plurals.installed_extensions, ok, "Installed %1\$d extension", "Installed %1\$d extensions", ok))
             else if (ok > 0) AppMessages.error(context, "Installed $ok of ${list.size}. Skipped ${failed.size}: ${failed.first()}${if (failed.size > 1) " (+${failed.size - 1} more)" else ""}")
             else AppMessages.error(context, "Couldn't add ${failed.first()}${if (failed.size > 1) " (+${failed.size - 1} more)" else ""}")
         }
@@ -133,23 +138,23 @@ internal fun GetStarted(onOpenMarket: () -> Unit, onAddManually: () -> Unit) {
                     Icon(Icons.Default.Extension, null, tint = SpotifyGreen, modifier = Modifier.size(26.dp))
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("Pick what you watch", color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+                Text(stringResource(R.string.pick_what_you_watch), color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Online videos come from extensions made by the community. Choose a few — these are the most popular, recently updated ones in the market.",
+                    stringResource(R.string.online_videos_come_from_extensions_made),
                     color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp,
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = onOpenMarket, modifier = Modifier.testTag("online_empty_primary")) { Text("Browse market", color = TextPrimary) }
-                    OutlinedButton(onClick = onAddManually, modifier = Modifier.testTag("online_empty_secondary")) { Text("Add manually", color = TextPrimary) }
+                    OutlinedButton(onClick = onOpenMarket, modifier = Modifier.testTag("online_empty_primary")) { Text(stringResource(R.string.browse_market), color = TextPrimary) }
+                    OutlinedButton(onClick = onAddManually, modifier = Modifier.testTag("online_empty_secondary")) { Text(stringResource(R.string.add_manually), color = TextPrimary) }
                 }
             }
         }
         when {
             loading -> items(4) { SkeletonRow(trailing = true) }
             categories.isEmpty() -> item("none") {
-                Text("Suggestions aren't available right now. Open the market or add a repository link.", color = TextTertiary, fontSize = 12.sp, modifier = Modifier.testTag("online_picks_unavailable"))
+                Text(stringResource(R.string.suggestions_arent_available_right_now_open), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.testTag("online_picks_unavailable"))
             }
             else -> {
                 item("cats") {
@@ -166,7 +171,7 @@ internal fun GetStarted(onOpenMarket: () -> Unit, onAddManually: () -> Unit) {
                 }
                 item("legal") {
                     Text(
-                        "Yumeiro doesn't host, own or check what extensions show. Use only sources you're allowed to watch where you live.",
+                        stringResource(R.string.yumeiro_doesnt_host_own_or_check),
                         color = TextTertiary, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 6.dp),
                     )
                 }
@@ -175,11 +180,11 @@ internal fun GetStarted(onOpenMarket: () -> Unit, onAddManually: () -> Unit) {
         if (chosen.isNotEmpty()) item("install") {
             Button(
                 onClick = { installChosen() }, enabled = !installing,
-                colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), shape = yuRound(24),
                 modifier = Modifier.fillMaxWidth().height(50.dp).testTag("online_pick_install"),
             ) {
                 if (installing) CircularProgressIndicator(color = OnAccent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-                else Text("Install ${chosen.size} extension${if (chosen.size == 1) "" else "s"}", fontWeight = FontWeight.Bold)
+                else Text(if (chosen.size == 1) tr(R.string.l_install_one_ext, "Install 1 extension") else tr(R.string.l_install_exts, "Install %1\$d extensions", chosen.size), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -188,8 +193,8 @@ internal fun GetStarted(onOpenMarket: () -> Unit, onAddManually: () -> Unit) {
 @Composable
 private fun PickCard(ext: RemoteExtension, selected: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(18.dp), color = if (selected) SpotifyGreen.copy(alpha = 0.14f) else GlassFill,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(enabled = enabled, onClick = onToggle).testTag("online_pick_${ext.internalName}"),
+        shape = yuRound(18), color = if (selected) SpotifyGreen.copy(alpha = 0.14f) else GlassFill,
+        modifier = Modifier.fillMaxWidth().clip(yuRound(18)).clickable(enabled = enabled, onClick = onToggle).testTag("online_pick_${ext.internalName}"),
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             ExtensionIcon(ext.iconUrl?.replace("%size%", "128"), 40.dp)
@@ -206,7 +211,7 @@ private fun PickCard(ext: RemoteExtension, selected: Boolean, enabled: Boolean, 
                         Text(" $it", color = TextSecondary, fontSize = 11.sp)
                         Spacer(Modifier.width(8.dp))
                     }
-                    if (ext.updated > 0) Text("updated ${relativeAge(ext.updated)}", color = TextSecondary, fontSize = 11.sp)
+                    if (ext.updated > 0) Text(stringResource(R.string.updated, relativeAge(ext.updated)), color = TextSecondary, fontSize = 11.sp)
                 }
             }
             Box(

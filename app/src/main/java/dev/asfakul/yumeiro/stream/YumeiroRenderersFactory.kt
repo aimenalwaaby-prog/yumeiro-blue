@@ -30,7 +30,8 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
  *     Dolby licence) always won. On phones FFmpeg now goes first, but only for the surround
  *     codecs it is better at; everything else stays on the platform decoders.
  *
- * Settings → Audio → Quality and audio → Video decoder: Hardware+ (above, recommended),
+ * Settings → Audio → Quality and audio → Video decoder: Auto (recommended: Hardware+ that switches to
+ * software video decoders by itself when a video fails, see [DecoderAuto]), Hardware+ (above),
  * Hardware (platform decoders only) or Software (FFmpeg first for every format it knows,
  * and software video decoders preferred).
  */
@@ -41,8 +42,14 @@ class YumeiroRenderersFactory(context: Context) : DefaultRenderersFactory(contex
         dev.asfakul.yumeiro.player.AudioQuality.current() == dev.asfakul.yumeiro.player.AudioQuality.Tier.ATMOS
 
     init {
+        dev.asfakul.yumeiro.player.DynamicRangeCompressor.load(context) // H-1: the saved compressor setting
         setEnableDecoderFallback(true)
-        val selector = if (mode == dev.asfakul.yumeiro.player.VideoPrefs.Decoder.SOFTWARE) SoftwareFirstSelector else MediaCodecSelector.DEFAULT
+        val selector = when (mode) {
+            dev.asfakul.yumeiro.player.VideoPrefs.Decoder.SOFTWARE -> SoftwareFirstSelector
+            // Read each time a decoder is chosen, so a retry after a decode failure gets software decoders.
+            dev.asfakul.yumeiro.player.VideoPrefs.Decoder.AUTO -> AutoSelector
+            else -> MediaCodecSelector.DEFAULT
+        }
         // G12: debug-only decoder fault injection (DecoderFaults); release builds never wrap.
         val faults = dev.asfakul.yumeiro.BuildConfig.DEBUG && DecoderFaults.mode != DecoderFaults.Mode.NONE
         if (faults) Log.w(TAG, "decoder fault injection: ${DecoderFaults.mode}")
@@ -50,12 +57,21 @@ class YumeiroRenderersFactory(context: Context) : DefaultRenderersFactory(contex
     }
 
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? {
-        if (passthrough) return super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
+        // H-1: the dynamic range compressor sits in every sink (it copies samples through when off).
+        // Encoded passthrough (TV / Atmos) never reaches a PCM processor, so the receiver's own night
+        // mode applies there; decoded PCM on a TV is still compressed.
+        val drc = arrayOf<androidx.media3.common.audio.AudioProcessor>(dev.asfakul.yumeiro.player.DynamicRangeCompressor.Processor())
+        if (passthrough) return androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
+            .setEnableFloatOutput(enableFloatOutput)
+            .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+            .setAudioProcessors(drc)
+            .build()
         @Suppress("DEPRECATION")
         return androidx.media3.exoplayer.audio.DefaultAudioSink.Builder()
             .setAudioCapabilities(androidx.media3.exoplayer.audio.AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+            .setAudioProcessors(drc)
             .build()
     }
 
@@ -108,6 +124,15 @@ class YumeiroRenderersFactory(context: Context) : DefaultRenderersFactory(contex
                 androidx.media3.common.C.FORMAT_HANDLED
         } ?: false
         override fun getCapabilities(): androidx.media3.exoplayer.RendererCapabilities = caps
+    }
+
+    /** Auto: the phone's own order until [DecoderAuto] switched this video to software decoders. */
+    private object AutoSelector : MediaCodecSelector {
+        override fun getDecoderInfos(mimeType: String, requiresSecureDecoder: Boolean, requiresTunnelingDecoder: Boolean) =
+            if (DecoderAuto.softwareFirst && !requiresSecureDecoder) {
+                DecoderAuto.used++
+                SoftwareFirstSelector.getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
+            } else MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
     }
 
     /** Software video decoders before hardware ones (Settings → Video decoder → Software). */

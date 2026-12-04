@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.Lightbulb
 import android.os.Handler
 import android.os.Looper
@@ -103,6 +105,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.atomic.AtomicLong
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 // region In-app messages (styled toasts)
 
@@ -211,52 +214,66 @@ fun BoxScope.AppMessageHost(bottomPadding: Dp = 96.dp) {
     val bottom = FloatingPlayerArea.messageBottom(bottomPadding.value.toInt(), navBarDp, floatEdges).dp
     AnimatedVisibility(
         visible = msg != null,
-        enter = fadeIn(tween(160)) + slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow)) { it / 2 },
-        exit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { it / 2 },
+        enter = AppMessageEnter,
+        exit = AppMessageExit,
         modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = bottom),
     ) {
         val m = msg ?: return@AnimatedVisibility
-        val (icon, tint) = when (m.kind) {
-            AppMessages.Kind.SUCCESS -> Icons.Default.CheckCircle to SpotifyGreen
-            AppMessages.Kind.ERROR -> Icons.Default.ErrorOutline to MaterialTheme.colorScheme.error
-            AppMessages.Kind.WARNING -> Icons.Default.WarningAmber to dev.asfakul.yumeiro.ui.theme.WarningTone
-            AppMessages.Kind.INFO -> androidx.compose.material.icons.Icons.Outlined.Lightbulb to TextSecondary
+        AppMessagePill(m, onDismiss = { AppMessages.dismiss(m.id) })
+    }
+}
+
+/** Enter and exit of every in-app message (r31 §2: one toast style, one motion). */
+internal val AppMessageEnter = fadeIn(tween(160)) + slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow)) { it / 2 }
+internal val AppMessageExit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { it / 2 }
+
+/**
+ * r31 §2: the one Yumeiro toast. [AppMessageHost] shows it for app-wide messages and the video player's
+ * `ToastHUD` shows the same pill for its own short notes, so a message looks the same everywhere.
+ */
+@Composable
+fun AppMessagePill(m: AppMessages.Message, onDismiss: () -> Unit, modifier: Modifier = Modifier, tag: String = "app_message") {
+    val (icon, tint) = when (m.kind) {
+        AppMessages.Kind.SUCCESS -> Icons.Default.CheckCircle to SpotifyGreen
+        AppMessages.Kind.ERROR -> Icons.Default.ErrorOutline to dev.asfakul.yumeiro.ui.theme.DangerTone
+        AppMessages.Kind.WARNING -> Icons.Default.WarningAmber to dev.asfakul.yumeiro.ui.theme.WarningTone
+        AppMessages.Kind.INFO -> androidx.compose.material.icons.Icons.Outlined.Lightbulb to TextSecondary
+    }
+    // One opaque, theme-aware surface: the old pill was always dark (unreadable in light mode)
+    // and drew its fill inside a transparent Surface, so the shadow and edges broke on glass.
+    val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+    val toastShape = yuRound(18)
+    // K2: the theme's own surfaces (was a fixed cream on every light theme).
+    val baseFill = if (p.isDark) p.surfaceContainerHigh else p.surface
+    val fill = androidx.compose.ui.graphics.lerp(baseFill, tint, if (p.isDark) 0.10f else 0.06f)
+    Surface(
+        shape = toastShape, color = fill, contentColor = p.textPrimary, shadowElevation = 10.dp, tonalElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Brush.horizontalGradient(listOf(tint.copy(alpha = 0.50f), p.accent.copy(alpha = 0.14f)))),
+        modifier = modifier.widthIn(max = 560.dp).fillMaxWidth().testTag(tag)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .clickable { onDismiss() },
+    ) {
+        // G10 (device 43891331959, api33-lowram 393 dp): a long message with an action button beside it
+        // ran past three lines and was cut ("…allow it in Android settings"). Long text with an action
+        // now stacks the action under the text (Material snackbar rule for long actions).
+        val stacked = m.actionLabel != null && m.action != null && m.text.length > STACK_ACTION_AFTER
+        val Action: @Composable () -> Unit = {
+            if (m.actionLabel != null && m.action != null) {
+                TextButton(onClick = { onDismiss(); runCatching { m.action.invoke() } }, modifier = Modifier.testTag("app_message_action")) {
+                    Text(m.actionLabel, color = SpotifyGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+            }
         }
-        // One opaque, theme-aware surface: the old pill was always dark (unreadable in light mode)
-        // and drew its fill inside a transparent Surface, so the shadow and edges broke on glass.
-        val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
-        val toastShape = RoundedCornerShape(18.dp)
-        val baseFill = if (p.isDark) DarkSurfaceContainerHigh else Color(0xFFFFFBF4)
-        val fill = androidx.compose.ui.graphics.lerp(baseFill, tint, if (p.isDark) 0.10f else 0.06f)
-        Surface(
-            shape = toastShape, color = fill, contentColor = p.textPrimary, shadowElevation = 10.dp, tonalElevation = 0.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, Brush.horizontalGradient(listOf(tint.copy(alpha = 0.50f), dev.asfakul.yumeiro.ui.theme.BrandGold.copy(alpha = 0.14f)))),
-            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().testTag("app_message")
-                .semantics { liveRegion = LiveRegionMode.Polite }
-                .clickable { AppMessages.dismiss(m.id) },
-        ) {
-            // G10 (device 43891331959, api33-lowram 393 dp): a long message with an action button beside it
-            // ran past three lines and was cut ("…allow it in Android settings"). Long text with an action
-            // now stacks the action under the text (Material snackbar rule for long actions).
-            val stacked = m.actionLabel != null && m.action != null && m.text.length > STACK_ACTION_AFTER
-            val Action: @Composable () -> Unit = {
-                if (m.actionLabel != null && m.action != null) {
-                    TextButton(onClick = { AppMessages.dismiss(m.id); runCatching { m.action.invoke() } }, modifier = Modifier.testTag("app_message_action")) {
-                        Text(m.actionLabel, color = SpotifyGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
+        Column(Modifier.padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = if (stacked) 2.dp else 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = tint, modifier = Modifier.size(19.dp))
                 }
+                Spacer(Modifier.width(10.dp))
+                Text(m.text, color = p.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = if (stacked) 5 else 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
+                if (!stacked && m.actionLabel != null && m.action != null) Action() else if (!stacked) Spacer(Modifier.width(8.dp))
             }
-            Column(Modifier.padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = if (stacked) 2.dp else 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                        Icon(icon, null, tint = tint, modifier = Modifier.size(19.dp))
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Text(m.text, color = p.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = if (stacked) 5 else 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
-                    if (!stacked && m.actionLabel != null && m.action != null) Action() else if (!stacked) Spacer(Modifier.width(8.dp))
-                }
-                if (stacked) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { Action() }
-            }
+            if (stacked) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { Action() }
         }
     }
 }
@@ -288,7 +305,7 @@ object Skeletons {
  * its own band); the phase is read only while drawing, so a skeleton page redraws but never
  * recomposes per frame (it recomposed 60 times a second before, costly on low-RAM phones).
  */
-fun Modifier.shimmer(shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(8.dp)): Modifier = composed {
+fun Modifier.shimmer(shape: androidx.compose.ui.graphics.Shape = yuRound(8)): Modifier = composed {
     val base = GlassFill
     val highlight = TextPrimary.copy(alpha = 0.10f)
     val reduced = reducedMotion()
@@ -316,7 +333,7 @@ fun Modifier.shimmer(shape: androidx.compose.ui.graphics.Shape = RoundedCornerSh
 }
 
 @Composable
-fun SkeletonBlock(width: Dp?, height: Dp, modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(6.dp)) {
+fun SkeletonBlock(width: Dp?, height: Dp, modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.Shape = yuRound(6)) {
     Box((if (width == null) modifier.fillMaxWidth() else modifier.width(width)).height(height).shimmer(shape))
 }
 
@@ -324,7 +341,7 @@ fun SkeletonBlock(width: Dp?, height: Dp, modifier: Modifier = Modifier, shape: 
 @Composable
 fun CoverSkeleton(modifier: Modifier = Modifier, aspect: Float = 0.7f) {
     Column(modifier.fillMaxWidth().testTag("skeleton_cover")) {
-        Box(Modifier.fillMaxWidth().aspectRatio(aspect).shimmer(RoundedCornerShape(12.dp)))
+        Box(Modifier.fillMaxWidth().aspectRatio(aspect).shimmer(yuRound(12)))
         Spacer(Modifier.height(6.dp))
         SkeletonBlock(null, 11.dp, Modifier.padding(end = 12.dp))
         Spacer(Modifier.height(4.dp))
@@ -356,7 +373,7 @@ fun CoverRowSkeleton(count: Int = 4, coverWidth: Dp = 104.dp, modifier: Modifier
 fun CoverDetailSkeleton(rows: Int = 6, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(16.dp).testTag("skeleton_detail"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row {
-            Box(Modifier.width(110.dp).aspectRatio(0.7f).shimmer(RoundedCornerShape(12.dp)))
+            Box(Modifier.width(110.dp).aspectRatio(0.7f).shimmer(yuRound(12)))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SkeletonBlock(null, 18.dp)
@@ -382,7 +399,7 @@ fun skeletonCells(hasItems: Boolean): Int = if (hasItems) 3 else 9
 fun SkeletonRow(modifier: Modifier = Modifier, trailing: Boolean = false) {
     Surface(shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeMd, color = GlassFill, modifier = modifier.fillMaxWidth().testTag("skeleton_row")) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            SkeletonBlock(44.dp, 44.dp, shape = RoundedCornerShape(12.dp))
+            SkeletonBlock(44.dp, 44.dp, shape = yuRound(12))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SkeletonBlock(null, 14.dp, Modifier.padding(end = 48.dp))
@@ -443,7 +460,7 @@ fun StateMessage(
         if (primary != null) {
             Spacer(Modifier.height(18.dp))
             Button(
-                onClick = primary.second, shape = RoundedCornerShape(24.dp),
+                onClick = primary.second, shape = yuRound(24),
                 colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp),
                 modifier = Modifier.heightIn(min = 48.dp).testTag("${testTag}_primary"),
@@ -470,12 +487,14 @@ fun SubPageHeader(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     if (handleBack) BackHandler(onBack = onBack)
-    Row(
-        modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    // Z-HEADER: a page with many header icons (Extensions has seven) used to squeeze the title to one letter.
+    // The title keeps at least SubPageHeaderLayout.MIN_TITLE; when the icons don't fit beside it they move to a
+    // second line under the title, aligned to the end, so every page keeps a readable name.
+    androidx.compose.ui.layout.Layout(
+        modifier = modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 4.dp),
+        content = {
         YumeIconButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onClick = onBack, modifier = Modifier.testTag("subpage_back"))
-        Column(Modifier.weight(1f).padding(start = 4.dp)) {
+        Column(Modifier.padding(start = 4.dp)) {
             // Editorial overline: the page's kanji in the accent, then the brand (設定 · YUMEIRO).
             // The kanji is decorative, so TalkBack skips it; the title below is the heading.
             val kana = if (kanaEnabled()) androidx.compose.runtime.remember(title) { Kana.forTitle(title) } else null
@@ -485,15 +504,39 @@ fun SubPageHeader(
                         modifier = Modifier.testTag("subpage_kana").clearAndSetSemantics { })
                     Text("  ·  ", style = dev.asfakul.yumeiro.ui.theme.OverlineStyle, color = TextTertiary, modifier = Modifier.clearAndSetSemantics { })
                 }
-                Text("YUMEIRO", style = dev.asfakul.yumeiro.ui.theme.OverlineStyle, color = if (kana != null) TextTertiary else dev.asfakul.yumeiro.ui.theme.SpotifyGreen, maxLines = 1,
+                Text(stringResource(R.string.yumeiro_3), style = dev.asfakul.yumeiro.ui.theme.OverlineStyle, color = if (kana != null) TextTertiary else dev.asfakul.yumeiro.ui.theme.SpotifyGreen, maxLines = 1,
                     modifier = Modifier.testTag("yumeiro_mark").clearAndSetSemantics { })
             }
             Text(title, color = TextPrimary, style = dev.asfakul.yumeiro.ui.theme.PageTitleCompactStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 2.dp).testTag("subpage_title").semantics { heading() })
             subtitle?.let { Text(it, color = TextSecondary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp)) }
         }
-        actions()
+        Row(Modifier.testTag("subpage_actions"), verticalAlignment = Alignment.CenterVertically) { actions() }
+        },
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val width = constraints.maxWidth
+        val back = measurables[0].measure(loose)
+        val acts = measurables[2].measure(loose.copy(maxWidth = width))
+        val minTitle = SubPageHeaderLayout.MIN_TITLE.roundToPx()
+        val wrap = SubPageHeaderLayout.wraps(width, back.width, acts.width, minTitle)
+        val titleMax = (if (wrap) width - back.width else width - back.width - acts.width).coerceAtLeast(0)
+        val title = measurables[1].measure(loose.copy(maxWidth = titleMax))
+        val line1 = maxOf(back.height, title.height, if (wrap) 0 else acts.height)
+        val height = (if (wrap) line1 + acts.height else line1).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(width, height) {
+            back.placeRelative(0, (line1 - back.height) / 2)
+            title.placeRelative(back.width, (line1 - title.height) / 2)
+            if (wrap) acts.placeRelative(width - acts.width, line1)
+            else acts.placeRelative(width - acts.width, (line1 - acts.height) / 2)
+        }
     }
+}
+
+/** Pure rule for [SubPageHeader]: icons go to a second line when they would leave the title less than [MIN_TITLE]. */
+object SubPageHeaderLayout {
+    val MIN_TITLE = 136.dp
+    fun wraps(width: Int, back: Int, actions: Int, minTitle: Int): Boolean = actions > 0 && width - back - actions < minTitle
 }
 
 // endregion
@@ -503,7 +546,7 @@ fun SubPageHeader(
 @Composable
 fun YumeiroMark(modifier: Modifier = Modifier, light: Boolean = false) {
     Text(
-        "Yumeiro",
+        stringResource(R.string.app_name),
         color = if (light) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f) else dev.asfakul.yumeiro.ui.theme.SpotifyGreen,
         fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.6.sp, maxLines = 1,
         modifier = modifier.testTag("yumeiro_mark"),
@@ -524,7 +567,7 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
             Row(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(androidx.compose.material.icons.Icons.Default.CloudOff, null, tint = dev.asfakul.yumeiro.ui.theme.SpotifyGreen, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("You're offline · showing saved content", color = dev.asfakul.yumeiro.ui.theme.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.youre_offline_showing_saved_content), color = dev.asfakul.yumeiro.ui.theme.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

@@ -43,6 +43,18 @@ object ExtensionReview {
     /** Decision without asking: dangerous files are never installed silently. Pure → unit tested. */
     fun autoDecision(report: ExtensionScanner.Report) = report.readable && report.level != ExtensionScanner.Level.DANGER
 
+    /**
+     * R28 item 43: an automatic update may go ahead when it flags nothing dangerous that the version the user
+     * already installed (and so already accepted) didn't flag too. Before, any extension whose installed build
+     * already had a red finding (many CloudStream extensions load a helper library) was held back on every
+     * update, so auto-update never updated it. A new dangerous finding still holds the update back. Pure → unit tested.
+     */
+    fun sameRisk(update: ExtensionScanner.Report, installed: ExtensionScanner.Report?): Boolean {
+        if (installed == null || !update.readable || !installed.readable) return false
+        fun danger(r: ExtensionScanner.Report) = r.findings.filter { it.level == ExtensionScanner.Level.DANGER }.map { it.title }.toSet()
+        return installed.findings.isNotEmpty() && danger(installed).containsAll(danger(update))
+    }
+
     fun needsAsking(mode: Mode, report: ExtensionScanner.Report): Boolean = when (mode) {
         Mode.ALWAYS -> true
         Mode.IF_RISKY -> report.level != ExtensionScanner.Level.SAFE || !report.readable

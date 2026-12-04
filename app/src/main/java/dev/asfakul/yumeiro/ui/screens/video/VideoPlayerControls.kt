@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.Replay
@@ -62,8 +65,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -88,6 +89,7 @@ import dev.asfakul.yumeiro.ui.components.formatDuration
 import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 enum class ScreenOrientationOption {
     SENSOR,
@@ -152,7 +154,7 @@ fun VideoPlayerTopBar(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Close player",
+                contentDescription = stringResource(R.string.close_player),
                 tint = Color.White,
                 modifier = Modifier.size(24.dp)
             )
@@ -173,7 +175,7 @@ fun VideoPlayerTopBar(
             )
             if (!compact) Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = yuRound(4),
                     color = SpotifyGreen.copy(alpha = 0.25f)
                 ) {
                     Text(
@@ -229,11 +231,11 @@ fun VideoPlayerTopBar(
                         // Video quality (adaptive streams with several variants)
                         if (qualityLabel != null) {
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
+                                shape = yuRound(6),
                                 color = Color.White.copy(alpha = 0.14f),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(yuRound(6))
                                     .clickable(onClick = onQualityClick)
                                     .testTag("video_quality_btn")
                             ) {
@@ -258,7 +260,7 @@ fun VideoPlayerTopBar(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Audiotrack,
-                                contentDescription = "Audio tracks",
+                                contentDescription = stringResource(R.string.audio_tracks),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -274,7 +276,7 @@ fun VideoPlayerTopBar(
                         ) {
                             Icon(
                                 imageVector = if (captionsOn) Icons.Default.ClosedCaption else Icons.Default.ClosedCaptionDisabled,
-                                contentDescription = if (captionsOn) "Captions on" else "Captions off",
+                                contentDescription = if (captionsOn) tr(R.string.captions_on, "Captions on") else tr(R.string.captions_off, "Captions off"),
                                 tint = if (captionsOn) Color.White else Color.White.copy(alpha = 0.55f),
                                 modifier = Modifier.size(20.dp)
                             )
@@ -289,7 +291,7 @@ fun VideoPlayerTopBar(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Subtitles,
-                                contentDescription = "Subtitles",
+                                contentDescription = stringResource(R.string.subtitles),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -305,7 +307,7 @@ fun VideoPlayerTopBar(
                                 .combinedClickable(
                                     onClick = onSpeedClick,
                                     onLongClick = onSpeedLongClick,
-                                    onLongClickLabel = "Switch between 1x and 2x",
+                                    onLongClickLabel = tr(R.string.switch_between_1x_and_2x, "Switch between 1x and 2x"),
                                     role = androidx.compose.ui.semantics.Role.Button,
                                 )
                                 .padding(horizontal = 8.dp, vertical = 8.dp)
@@ -315,7 +317,7 @@ fun VideoPlayerTopBar(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.Speed,
-                                    contentDescription = "Speed",
+                                    contentDescription = stringResource(R.string.speed),
                                     tint = Color.White,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -340,7 +342,7 @@ fun VideoPlayerTopBar(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.AspectRatio,
-                                contentDescription = "Aspect ratio",
+                                contentDescription = stringResource(R.string.aspect_ratio),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -357,7 +359,7 @@ fun VideoPlayerTopBar(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.PictureInPicture,
-                                    contentDescription = "Picture in picture",
+                                    contentDescription = stringResource(R.string.picture_in_picture),
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -374,7 +376,7 @@ fun VideoPlayerTopBar(
                         ) {
                             Icon(
                                 imageVector = androidx.compose.material.icons.Icons.Outlined.Movie,
-                                contentDescription = "Video details",
+                                contentDescription = stringResource(R.string.video_details),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -389,7 +391,7 @@ fun VideoPlayerTopBar(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Rotate90DegreesCw,
-                                contentDescription = if (rotationDegrees == 0) "Rotate video" else "Rotate video, now ${rotationDegrees} degrees",
+                                contentDescription = if (rotationDegrees == 0) tr(R.string.rotate_video, "Rotate video") else "Rotate video, now ${rotationDegrees} degrees",
                                 tint = if (rotationDegrees == 0) Color.White else SpotifyGreen,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -405,7 +407,7 @@ fun VideoPlayerTopBar(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.LockOpen,
-                                contentDescription = "Lock controls",
+                                contentDescription = stringResource(R.string.lock_controls),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -474,7 +476,7 @@ private fun VideoPlayerMoreMenu(
             Box {
                 Icon(
                     imageVector = Icons.Default.MoreVert,
-                    contentDescription = if (sleepLabel != null) "More options, sleep timer on" else "More options",
+                    contentDescription = if (sleepLabel != null) tr(R.string.more_options_sleep_timer_on, "More options, sleep timer on") else tr(R.string.more_options, "More options"),
                     tint = Color.White,
                     modifier = Modifier.size(22.dp)
                 )
@@ -484,10 +486,10 @@ private fun VideoPlayerMoreMenu(
                 )
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.testTag("video_more_menu")) {
+        dev.asfakul.yumeiro.ui.components.YuMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.testTag("video_more_menu")) {
             @Composable
             fun item(label: String, tag: String, icon: androidx.compose.ui.graphics.vector.ImageVector, trailing: String? = null, onClick: () -> Unit) {
-                DropdownMenuItem(
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
                     trailingIcon = trailing?.let { t -> { Text(t, color = SpotifyGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold) } },
@@ -498,35 +500,35 @@ private fun VideoPlayerMoreMenu(
             overflow.forEach { c ->
                 when (c) {
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.QUALITY ->
-                        item("Quality", "video_quality_btn_menu", Icons.Default.HighQuality, qualityLabel, onQualityClick)
+                        item(tr(R.string.quality, "Quality"), "video_quality_btn_menu", Icons.Default.HighQuality, qualityLabel, onQualityClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.AUDIO ->
-                        item("Audio tracks", "video_audio_track_btn_menu", Icons.Default.Audiotrack, onClick = onAudioTrackClick)
+                        item(tr(R.string.audio_tracks, "Audio tracks"), "video_audio_track_btn_menu", Icons.Default.Audiotrack, onClick = onAudioTrackClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.SUBTITLES -> {
-                        item(if (captionsOn) "Turn captions off" else "Turn captions on", "video_cc_btn_menu",
+                        item(if (captionsOn) tr(R.string.turn_captions_off, "Turn captions off") else tr(R.string.turn_captions_on, "Turn captions on"), "video_cc_btn_menu",
                             if (captionsOn) Icons.Default.ClosedCaptionDisabled else Icons.Default.ClosedCaption, onClick = onCaptionsToggle)
-                        item("Subtitles", "video_subtitle_btn_menu", Icons.Default.Subtitles, onClick = onSubtitleClick)
+                        item(tr(R.string.subtitles, "Subtitles"), "video_subtitle_btn_menu", Icons.Default.Subtitles, onClick = onSubtitleClick)
                     }
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.SPEED ->
-                        item("Speed", "video_speed_btn_menu", Icons.Default.Speed, "${currentSpeed}x", onSpeedClick)
+                        item(tr(R.string.speed, "Speed"), "video_speed_btn_menu", Icons.Default.Speed, "${currentSpeed}x", onSpeedClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.ASPECT ->
-                        item("Aspect ratio", "video_aspect_ratio_btn_menu", Icons.Default.AspectRatio, onClick = onAspectRatioClick)
+                        item(tr(R.string.aspect_ratio, "Aspect ratio"), "video_aspect_ratio_btn_menu", Icons.Default.AspectRatio, onClick = onAspectRatioClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.PIP ->
-                        item("Picture-in-picture", "video_pip_btn_menu", Icons.Default.PictureInPicture, onClick = onPipClick)
+                        item(tr(R.string.picture_in_picture_2, "Picture-in-picture"), "video_pip_btn_menu", Icons.Default.PictureInPicture, onClick = onPipClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.INFO ->
-                        item("Video details", "video_info_btn_menu", androidx.compose.material.icons.Icons.Outlined.Movie, onClick = onInfoClick)
+                        item(tr(R.string.video_details, "Video details"), "video_info_btn_menu", androidx.compose.material.icons.Icons.Outlined.Movie, onClick = onInfoClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.LOCK ->
-                        item("Lock controls", "video_screen_lock_btn_menu", Icons.Default.LockOpen, onClick = onLockClick)
+                        item(tr(R.string.lock_controls, "Lock controls"), "video_screen_lock_btn_menu", Icons.Default.LockOpen, onClick = onLockClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.ROTATE ->
-                        item("Rotate video", "video_rotate_btn_menu", Icons.Default.Rotate90DegreesCw,
+                        item(tr(R.string.rotate_video, "Rotate video"), "video_rotate_btn_menu", Icons.Default.Rotate90DegreesCw,
                             if (rotationDegrees == 0) null else "${rotationDegrees}°", onRotateClick)
                 }
             }
             // ROT-1d: a turned picture can be set upright from the menu in every player size (the reset pill
             // only fits the full-screen player), wherever Settings put the Rotate button.
-            if (rotationDegrees != 0) item("Reset rotation", "video_rotate_reset_menu", Icons.Default.Rotate90DegreesCw, "${rotationDegrees}°", onRotateReset)
+            if (rotationDegrees != 0) item(tr(R.string.reset_rotation_2, "Reset rotation"), "video_rotate_reset_menu", Icons.Default.Rotate90DegreesCw, "${rotationDegrees}°", onRotateReset)
             if (overflow.isNotEmpty() || rotationDegrees != 0) HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-            item("Sleep timer", "video_sleep_timer_menu", Icons.Default.Bedtime, sleepLabel, onSleepTimerClick)
-            if (enhanceLabel != null) item("Anime4K", "video_anime4k_menu", androidx.compose.material.icons.Icons.Default.AutoFixHigh, enhanceLabel, onEnhanceClick)
+            item(tr(R.string.sleep_timer, "Sleep timer"), "video_sleep_timer_menu", Icons.Default.Bedtime, sleepLabel, onSleepTimerClick)
+            if (enhanceLabel != null) item(tr(R.string.anime4k, "Anime4K"), "video_anime4k_menu", androidx.compose.material.icons.Icons.Default.AutoFixHigh, enhanceLabel, onEnhanceClick)
         }
     }
 }
@@ -557,8 +559,8 @@ fun VideoPlayerCenterControls(
         val off by dev.asfakul.yumeiro.player.VideoPrefs.extrasOff.collectAsState()
         val skips = !compact && dev.asfakul.yumeiro.player.VideoPrefs.Extra.PREV_NEXT !in off
         val seeks = dev.asfakul.yumeiro.player.VideoPrefs.Extra.SEEK !in off
-        if (skips) CenterRoundButton(Icons.Default.SkipPrevious, "Previous video", onPrevious, "video_previous_btn", 46, 28, enabledLook = hasPrevious)
-        if (seeks) CenterRoundButton(Icons.Default.FastRewind, "Rewind 10s", onRewind10s, "video_rewind_10s_btn", if (compact) 38 else 52, if (compact) 20 else 28)
+        if (skips) CenterRoundButton(Icons.Default.SkipPrevious, tr(R.string.previous_video, "Previous video"), onPrevious, "video_previous_btn", 46, 28, enabledLook = hasPrevious)
+        if (seeks) CenterRoundButton(Icons.Default.FastRewind, tr(R.string.rewind_10s, "Rewind 10s"), onRewind10s, "video_rewind_10s_btn", if (compact) 38 else 52, if (compact) 20 else 28)
 
         // Play / Pause / Replay
         Box(
@@ -578,17 +580,17 @@ fun VideoPlayerCenterControls(
                     else -> Icons.Default.PlayArrow
                 },
                 contentDescription = when {
-                    isEnded -> "Replay"
-                    isPlaying -> "Pause"
-                    else -> "Play"
+                    isEnded -> tr(R.string.replay, "Replay")
+                    isPlaying -> tr(R.string.pause, "Pause")
+                    else -> tr(R.string.play, "Play")
                 },
-                tint = Color(0xFF1C1636),
+                tint = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
                 modifier = Modifier.size(if (compact) 28.dp else 38.dp)
             )
         }
 
-        if (seeks) CenterRoundButton(Icons.Default.FastForward, "Forward 10s", onForward10s, "video_forward_10s_btn", if (compact) 38 else 52, if (compact) 20 else 28)
-        if (skips) CenterRoundButton(Icons.Default.SkipNext, "Next video", onNext, "video_next_btn", 46, 28, enabledLook = hasNext)
+        if (seeks) CenterRoundButton(Icons.Default.FastForward, tr(R.string.forward_10s, "Forward 10s"), onForward10s, "video_forward_10s_btn", if (compact) 38 else 52, if (compact) 20 else 28)
+        if (skips) CenterRoundButton(Icons.Default.SkipNext, tr(R.string.next_video, "Next video"), onNext, "video_next_btn", 46, 28, enabledLook = hasNext)
     }
 }
 
@@ -629,9 +631,10 @@ fun UpNextCard(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // r31c item 7: the card is the theme's tone, so its text is the theme's ink (white text was unreadable on light themes).
     androidx.compose.material3.Surface(
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-        color = Color(0xFF2C2452),
+        shape = dev.asfakul.yumeiro.ui.theme.yuRound(24),
+        color = dev.asfakul.yumeiro.ui.theme.PlayerCardTone,
         shadowElevation = 10.dp,
         modifier = modifier.widthIn(max = 440.dp).fillMaxWidth().testTag("video_up_next_card")
     ) {
@@ -640,12 +643,12 @@ fun UpNextCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(Color.White),
+                Modifier.size(44.dp).clip(CircleShape).background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = secondsLeft.toString(),
-                    color = Color(0xFF1C1636),
+                    color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 20.sp,
                     modifier = Modifier.testTag("video_up_next_countdown")
@@ -653,17 +656,17 @@ fun UpNextCard(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Up next", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.up_next), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    next.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    next.title, color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
             androidx.compose.material3.TextButton(onClick = onCancel, modifier = Modifier.testTag("video_up_next_cancel")) {
-                Text("Cancel", color = Color.White.copy(alpha = 0.8f), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.cancel), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary, fontWeight = FontWeight.SemiBold)
             }
             androidx.compose.material3.TextButton(onClick = onPlayNow, modifier = Modifier.testTag("video_up_next_play_now")) {
-                Text("Play now", color = Color(0xFFB9A6FF), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.play_now), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.let { if (it.isDark) it.accentBright else it.accent }, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -713,7 +716,7 @@ fun VideoPlayerBottomBar(
             if (known != null) Text(formatDuration(durationMs), color = TextSecondary, fontSize = 11.sp)
             else DurationPending(isLive = isLive, isLoading = isLoading)
             if (showFullscreenButton) IconButton(onClick = onToggleFullscreen, modifier = Modifier.testTag("video_fullscreen_btn")) {
-                Icon(if (isFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen, if (isFullscreen) "Exit fullscreen" else "Enter fullscreen", tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(if (isFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen, if (isFullscreen) tr(R.string.exit_fullscreen, "Exit fullscreen") else tr(R.string.enter_fullscreen, "Enter fullscreen"), tint = Color.White, modifier = Modifier.size(22.dp))
             }
         }
         return
@@ -755,7 +758,7 @@ fun VideoPlayerBottomBar(
                 ) {
                     Icon(
                         imageVector = if (isFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                        contentDescription = if (isFullscreen) "Exit fullscreen" else "Enter fullscreen",
+                        contentDescription = if (isFullscreen) tr(R.string.exit_fullscreen, "Exit fullscreen") else tr(R.string.enter_fullscreen, "Enter fullscreen"),
                         tint = Color.White,
                         modifier = Modifier.size(24.dp)
                     )
@@ -794,7 +797,7 @@ fun LockedFloatingUnlockButton(
         modifier = modifier
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = yuRound(24),
             color = Color.Black.copy(alpha = 0.78f),
             tonalElevation = 8.dp,
             modifier = Modifier
@@ -807,13 +810,13 @@ fun LockedFloatingUnlockButton(
             ) {
                 Icon(
                     imageVector = Icons.Default.Lock,
-                    contentDescription = "Unlock controls",
+                    contentDescription = stringResource(R.string.unlock_controls),
                     tint = Color.White,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Controls locked · tap to unlock",
+                    text = stringResource(R.string.controls_locked_tap_to_unlock),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold,
@@ -833,13 +836,13 @@ fun LockedFloatingUnlockButton(
 @Composable
 private fun DurationPending(isLive: Boolean, @Suppress("UNUSED_PARAMETER") isLoading: Boolean) {
     if (isLive) Text(
-        "LIVE",
-        color = Color.White,
+        stringResource(R.string.live),
+        color = dev.asfakul.yumeiro.ui.theme.OnLiveTone,
         fontSize = 10.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp,
         modifier = Modifier
-            .background(Color(0xFFE5484D), androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+            .background(dev.asfakul.yumeiro.ui.theme.LiveTone, dev.asfakul.yumeiro.ui.theme.yuRound(6))
             .padding(horizontal = 7.dp, vertical = 2.dp)
             .testTag("video_live_badge"),
     ) else Text(

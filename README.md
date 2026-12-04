@@ -1,171 +1,247 @@
 <div align="center">
 
-<img src=".github/readme/logo.png" width="132" alt="Yumeiro logo" />
-
-# Yumeiro
-
-### 夢色 · One dream-coloured app for every song, video, anime and live channel you love.
-
-**The all-in-one entertainment hub for Android. Made in Bangladesh.**
-
-No account needed. No ads. No tracking.<br/>
-Local music and video, YouTube, YouTube Music, live TV / IPTV, CloudStream, Aniyomi, Mihon, Stremio and JavaScript
-sources, plus your own Jellyfin, Plex, DLNA, WebDAV and SMB servers — unified in one fast, beautifully designed player.
+<a href="https://yumeiro.click/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-light.svg" />
+    <img src=".github/readme/hero-dark.svg" width="100%" alt="Yumeiro 夢色: everything you watch and hear, in one beautiful app" />
+  </picture>
+</a>
 
 <p>
-  <a href="https://yumeiro.click/download"><img alt="Download" src="https://img.shields.io/github/v/release/siamform/yumeiro?style=for-the-badge&label=Download&color=F5C46B&labelColor=16161A" /></a>
-  <a href="https://github.com/siamform/yumeiro/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/siamform/yumeiro/total?style=for-the-badge&color=F5C46B&labelColor=16161A" /></a>
-  <a href="https://github.com/siamform/yumeiro/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/siamform/yumeiro?style=for-the-badge&color=F5C46B&labelColor=16161A" /></a>
+  <a href="https://yumeiro.click/download"><img alt="Download Stable" src="https://img.shields.io/github/v/release/siamform/yumeiro?style=for-the-badge&label=Stable&color=F5C46B&labelColor=16161A&logo=android&logoColor=F5C46B" /></a>
+  <a href="https://yumeiro.click/beta"><img alt="Download Beta" src="https://img.shields.io/github/v/release/siamform/yumeiro?include_prereleases&filter=beta-v*&style=for-the-badge&label=Beta&color=A78BFA&labelColor=16161A&logo=android&logoColor=A78BFA" /></a>
+  <a href="https://github.com/siamform/yumeiro/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/siamform/yumeiro/total?style=for-the-badge&color=F472B6&labelColor=16161A" /></a>
+  <a href="https://github.com/siamform/yumeiro/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/siamform/yumeiro?style=for-the-badge&color=F5C46B&labelColor=16161A&logo=github" /></a>
 </p>
 <p>
-  <img alt="Android 9+ (TV 7+)" src="https://img.shields.io/badge/Android-9%2B%20%C2%B7%20TV%207%2B-F5C46B?style=flat-square&logo=android&logoColor=white&labelColor=16161A" />
-  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Compose-F5C46B?style=flat-square&logo=kotlin&logoColor=white&labelColor=16161A" />
-  <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-F5C46B?style=flat-square&labelColor=16161A" /></a>
-  <a href="https://github.com/siamform/yumeiro/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/siamform/yumeiro/ci.yml?style=flat-square&label=CI&labelColor=16161A" /></a>
+  <img alt="Android 9+ · TV 7+" src="https://img.shields.io/badge/Android-9%2B%20%C2%B7%20TV%207%2B-F5C46B?style=flat-square&logo=android&logoColor=white&labelColor=16161A" />
+  <img alt="Kotlin + Jetpack Compose" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-A78BFA?style=flat-square&logo=kotlin&logoColor=white&labelColor=16161A" />
+  <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-F472B6?style=flat-square&labelColor=16161A" /></a>
+  <a href="https://github.com/siamform/yumeiro/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/siamform/yumeiro/ci.yml?branch=beta-main&style=flat-square&label=CI&labelColor=16161A" /></a>
+  <a href="https://discord.gg/eqkNymUAMJ"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5EEAD4?style=flat-square&logo=discord&logoColor=white&labelColor=16161A" /></a>
+  <a href="https://t.me/yumeiroofficial"><img alt="Telegram" src="https://img.shields.io/badge/Telegram-follow-5EEAD4?style=flat-square&logo=telegram&logoColor=white&labelColor=16161A" /></a>
 </p>
 
-**[Download the APK](https://yumeiro.click/download)** · **[Website](https://yumeiro.click/)** · **[What's new](https://yumeiro.click/changelog)** · **[Source status](https://yumeiro.click/status)** · **[Report a bug](https://github.com/siamform/yumeiro/issues)**
+<h3>
+  <a href="https://yumeiro.click/download">Download</a> ·
+  <a href="https://yumeiro.click/beta">Try the Beta</a> ·
+  <a href="https://yumeiro.click/">Website</a> ·
+  <a href="https://yumeiro.click/changelog">What's new</a> ·
+  <a href="https://yumeiro.click/status">Source status</a> ·
+  <a href="https://github.com/siamform/yumeiro/issues">Report a bug</a>
+</h3>
+
+<sub><b>夢色</b> (yumeiro) means "dream-coloured". One app for every song, video, anime, manga, novel and live channel you love,<br/>on Android phones, tablets, Android TV, Google TV and Fire TV. No account. No ads. No tracking.</sub>
 
 </div>
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/divider-dark.svg" />
+  <img src=".github/readme/divider-light.svg" width="100%" alt="" />
+</picture>
 
-## Latest release: 2.3.0
+## Contents
 
-- **Novels**: add LNReader's plugin list, install a source, browse, read with adjustable text size and keep your place.
-- **Rotate video** in 90° steps from the player, without reloading.
-- **A picture per profile**, picked from the gallery.
-- **A new splash** and skeleton loading on every feed instead of spinners.
-- **Live TV search**, a Country sheet, and new V2 options for Anime4K, Source Finding and Tracking beside the classic ones.
+[See it](#see-it) · [Why Yumeiro](#why-yumeiro) · [Features](#features) · [What's new in Beta](#whats-new-in-beta) ·
+[Stable and Beta](#stable-and-beta) · [Install](#install) · [Android TV](#android-tv-google-tv-and-fire-tv) ·
+[Verify a release](#verify-a-release) · [Compared](#how-yumeiro-compares) · [Build](#build-from-source) ·
+[Community](#community) · [License](#license)
 
-Highlights with images: [yumeiro.click/changelog](https://yumeiro.click/changelog) · every change and how it was checked:
-[CHANGELOG.md](CHANGELOG.md).
+## See it
 
-**Known imperfect:** YouTube can block playback with "Sign in to confirm you're not a bot"; Android TV keeps showing
-the notification dialog after every "Don't allow". Full list in the [CHANGELOG](CHANGELOG.md).
+<div align="center">
 
-## Coming next (in testing, not released yet)
+<img src=".github/readme/showcase-phone.webp" width="100%" alt="Yumeiro on a phone: Solo Leveling playing, Demon Slayer details, the Videos feed, search across extensions, the extension list" />
 
-These are on the `r21-major-list` branch and ship only after they pass device tests:
+<img src=".github/readme/showcase-tv.webp" width="100%" alt="Yumeiro on Android TV: Solo Leveling playing, Demon Slayer details, search across extensions, the Home screen" />
 
-- **Light novels**: LNReader-compatible sources, a reader with themes, translation and saved position.
-- **Source Finding V2**: finds the same title on every installed extension, ranks matches, remembers your pick.
-- **Tracking V2** (opt-in): an offline-safe queue for AniList, MyAnimeList, Kitsu, Trakt and Simkl, careful title
-  matching (no wrong entries), and manga / novel chapter progress.
-- **Anime4K V2**: Fast / Balanced / Quality presets and a live strength control inside the player.
-- **Video rotation** (90 / 180 / 270 and reset, no reload), **profile pictures** from your gallery,
-  a new **splash screen** for light and dark, **loading skeletons** on every feed, and a labelled **bottom bar**.
+<sub>Real captures from the app on Android phone and Android TV emulators, playing titles through third-party extensions the
+user installed (Device check runs 45957262641 and 45957265712). Yumeiro hosts no media. Solo Leveling © Chugong, DUBU (REDICE STUDIO) / Solo Leveling Animation Partners.
+Demon Slayer © Koyoharu Gotouge / SHUEISHA, Aniplex, ufotable. Shown only to illustrate the player.</sub>
 
-## Why Yumeiro?
+</div>
 
-Most people juggle four apps: a music player, a video player, YouTube, and something for anime or live TV.
-Yumeiro replaces all of them with **one fast, offline-first app that looks like it belongs in 2026.**
+## Why Yumeiro
+
+Most people juggle four or five apps: a music player, a video player, YouTube, something for anime, something for manga
+and something for live TV. **Yumeiro is all of them in one fast, offline-first app**, and it reads the extension
+formats you already use, so your repositories just work.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/features-dark.svg" />
+  <img src=".github/readme/features-light.svg" width="100%" alt="Anime and manga, music, video player, live TV, made for TV, private" />
+</picture>
+
+## Features
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### Music
-- Your local library: songs, albums, artists, folders, playlists
-- **Synced lyrics** that scroll with the song (tap a line to seek)
-- 10-band **equalizer** and sound FX
-- **Sleep timer** — 5 to 90 minutes or end of song, with a gentle fade-out
-- **YouTube Music** without an account — quick picks, search, background play
+### Anime, manga and online
+- **CloudStream extensions**, **Aniyomi** anime, **Mihon** manga (extensions-lib up to 1.6, Keiyoushi works),
+  **LNReader** novels, **Stremio** add-ons and **JavaScript** sources
+- Extension **markets** for every format, with search, ranking and one-tap Add
+- **Source Finding**: the same title on every installed extension, ranked, and your pick remembered
+- **Other extensions**: when a title won't play, try the same title in your other extensions
+- **Tracking** for AniList, MyAnimeList, Kitsu, Trakt and Simkl, with an offline-safe queue
+- Skip intro and outro from AniSkip and IntroDB
+- **Home servers**: Jellyfin, Emby, Plex, DLNA, WebDAV, SMB
 
 </td>
 <td width="50%" valign="top">
 
-### Video
-- Grid of your device videos with **continue watching**
-- Gestures, **pinch to zoom**, PiP, background play, speed, audio tracks
-- **Floating player** like YouTube — press back or swipe the video down to keep watching while you browse
-- Slim vertical brightness and volume bars, like your phone's own
-- **Subtitles**: embedded, local files, or search OpenSubtitles, SubDL and SubSource at once (free keys, your own)
-- **Subtitle style**: size, colour, outline, shadow or box, bold and height, with a live preview
-- **YouTube** with no login — trending, anime, AMV, live
+### Video player
+- **Auto decoder**: hardware first, AC-3 / E-AC-3 / DTS / TrueHD in software, one automatic retry from the same spot
+- **Dynamic range compressor** (Light, Night, Strong, Custom) without reloading
+- **Anime4K** presets, rotation, picture size, aspect ratio, speed, audio tracks, PiP, background play
+- **Subtitles**: embedded, local, or OpenSubtitles, SubDL and SubSource at once, in any text encoding,
+  with a full style editor
+- A floating player like YouTube, gestures and pinch to zoom
+- Every player button can be hidden or reordered
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### Anime & online
-- Works with **CloudStream extensions** — your existing repos just work
-- **Aniyomi** anime, **Mihon** manga (with a reader, extensions-lib up to 1.6 and the new store index — Keiyoushi works), **Stremio** add-ons and **JavaScript** sources
-- **Home servers**: Jellyfin, Emby, Plex, DLNA, WebDAV, SMB
-- Extension **markets** for every format (CloudStream, Aniyomi, Mihon, Mangayomi, Stremio) with search, ranking and one-tap Add
-- Auto-updates, sub/dub, seasons, episodes
-- A YouTube-style **For you** feed across every extension
+### Music
+- Your local library: songs, albums, artists, folders, playlists
+- **Synced lyrics** that scroll with the song (tap a line to seek)
+- 10-band **equalizer**, sound FX and the compressor
+- **YouTube Music** without an account, with background play
+- Sleep timer with a gentle fade-out
 
 </td>
 <td valign="top">
 
-### Live TV & streams
-- HLS, DASH, RTSP, MP4/MKV, IPTV **M3U playlists**
-- **Playlist market** with hundreds of lists, refreshed every 3 days
+### Live TV and streams
+- HLS, DASH, RTSP, MP4 / MKV and IPTV **M3U playlists**
+- A **playlist market** with hundreds of lists, refreshed every 3 days
+- Channel search, a Country sheet and genres
 - Custom headers, ClearKey / Widevine, smart link detection
-- **Auto-unlock for HTTP 403**: refused links are retried with browser, VLC and host-player headers automatically
-- Watch page with next / previous channel, groups and sharing
+- **Auto-unlock for HTTP 403** with browser, VLC and host-player headers
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### Designed, not just built
+- **Tsuki** design: calm ink-black nights or warm paper days, one moonlight-gold accent
+- **Ambient colour** that follows the artwork that is playing
+- One floating dock for the mini player and navigation
+- Skeleton loading instead of spinners, and a signature splash
+- English, Bangla and Arabic (right-to-left)
+
+</td>
+<td valign="top">
+
+### Private and honest
+- No account, no ads, no analytics, no tracking
+- Every site security check is listed in one place; Yumeiro never solves a CAPTCHA for you
+- Releases are built in public CI, checksummed and signed with one published key
+- Every error comes with a suggestion for what to try next
 
 </td>
 </tr>
 </table>
 
-### Designed, not just built
+## What's new in Beta
 
-- **Tsuki** design system — calm ink-black nights or warm paper days, with a single moonlight-gold accent.
-- **Ambient colour** — the background glow quietly takes the colour of the artwork that is playing, like Spotify and Apple Music do.
-- **One floating dock** — the mini player and the navigation bar are joined into one capsule.
-- **Endless home** — *Continue listening & watching*, shortcuts, then a *For you* feed that mixes your own songs and videos with YouTube and online picks forever.
-- **User guide in Settings** — illustrated diagrams of every tab, gesture and fix.
-- **Every error comes with a suggestion** for what to try next.
-- Smooth 60 fps: progress ticks never recompose the page, no blur on lists, baseline profiles included.
+The Beta channel has the next release, **2.4.0**, while it is being tested. Highlights:
 
-## Platforms and roadmap
-
-| Platform | Status |
+| | |
 |---|---|
-| Android phones and tablets (9+) | Released |
-| Android TV, Google TV, Fire TV (7+) | Released |
-| Light novels, Tracking V2, Source Finding V2 | In testing (next release) |
-| iOS | Not planned: Yumeiro is native Android (Kotlin + Jetpack Compose) |
+| **BlackSource search** | Find anime by genre, tags and demographic, then the copies of each title in your own extensions (off until you turn it on) |
+| **Yumeiro Vault** | Keep a title from any website with the links on its page, as a small file you own |
+| **Bangla and Arabic** | Settings › Appearance › Language, with right-to-left layout |
+| **60+ extensions, still smooth** | Home no longer rebuilds for every extension that loads; playback keeps going while extensions install, load and search |
+| **Other extensions** | When a title won't play, Yumeiro tries the same title in your other video extensions |
+| **Play a pasted link** | A video link, magnet link or info hash in Search plays at once |
+| **Compressor controls** | Threshold, ratio, make-up, attack and release, in the player and in Settings |
+| **Profiles fixed** | Each profile has its own search history, downloads and saved websites |
+| **Sports** | Live TV › Tools › Sports: live scores for yesterday, today and tomorrow, and match statistics where the feed has them |
+| **For You** | Shelves picked from what each profile watches, reads and listens to, each with its reason |
+| **Yumeiro AI (optional)** | Your own free key from Google Gemini, OpenRouter, Groq or Cloudflare, or your own server, for the Assistant and AI subtitles. Nothing needs it |
+| **Translated subtitles** | English subtitles into Bangla, Hindi, Arabic and more, on the phone itself or with Yumeiro AI |
+| **Next episode, ready sooner** | The next episodes are prepared while one plays; if a link is missing, Yumeiro asks before playing another source |
+| **Trakt and SubDL** | Trakt links through its own sign-in pages; SubDL sits next to your trackers with a free key |
+| **Locked backups** | A password-locked backup can carry your keys and sign-ins |
 
-## Tech stack
+Every item was checked with automatic tests on Android phone and TV emulators; checks on real phones and TVs are still
+open. Full list: [yumeiro.click/changelog](https://yumeiro.click/changelog) and [CHANGELOG.md](CHANGELOG.md).
 
-Kotlin, Jetpack Compose (Material 3), Media3 / ExoPlayer, OkHttp (with DNS over HTTPS), WorkManager, Coil, Firebase
-Cloud Messaging for push only (no Analytics), and on-device ML Kit for translation. Extensions run through the CloudStream, Aniyomi, Mihon, LNReader,
-Stremio and JavaScript runtimes Yumeiro ships.
+## Stable and Beta
 
-## Android TV, Google TV and Fire TV
+<div align="center">
 
-The TV APK (`Yumeiro-TV-v<version>.tv.apk`, Android 7.0 or newer) switches to TV mode on its own: a left navigation
-rail, a visible focus ring on everything, and a player built for the remote. Install it with a file manager, or from a
-computer on the same network: `adb connect <tv-ip>:5555`, then `adb install -r Yumeiro-TV-v<version>.tv.apk`.
-Install help: [yumeiro.click/download](https://yumeiro.click/download).
+<a href="https://yumeiro.click/get"><img alt="Download Yumeiro Stable" src="https://img.shields.io/badge/Download-Yumeiro%20Stable-F5C46B?style=for-the-badge&logo=android&logoColor=16161A&labelColor=F5C46B" /></a>
+&nbsp;
+<a href="https://yumeiro.click/get?beta=1"><img alt="Download Yumeiro Beta" src="https://img.shields.io/badge/Download-Yumeiro%20Beta-A78BFA?style=for-the-badge&logo=android&logoColor=16161A&labelColor=A78BFA" /></a>
+&nbsp;
+<a href="https://yumeiro.click/get?beta=1&tv=1"><img alt="Download Yumeiro Beta for TV" src="https://img.shields.io/badge/Beta-for%20TV-A78BFA?style=for-the-badge&logo=android&logoColor=A78BFA&labelColor=16161A" /></a>
 
-## For extension authors
+</div>
 
-The [extension kit](extension-kit/README.md) has a working sample for each format Yumeiro reads: a static Stremio add-on you can host
-on GitHub Pages for free, a JavaScript source with its `index.json`, and pointers for CloudStream, Aniyomi and Mihon templates.
-Repositories listed in [.github/extensions/sources.json](.github/extensions/sources.json) are checked every 3 days and shown on the
-[public status page](https://yumeiro.click/status).
+**Yumeiro Beta** gets new features and fixes first, so it **may contain unfinished features and bugs**. Use Stable if
+you want the app that has passed every check. Beta is a separate app, so both can be installed side by side.
+
+| | Stable | Beta |
+|---|---|---|
+| Branch | `main` | `beta-main` (protected) |
+| Android package | `dev.asfakul.yumeiro` | `dev.asfakul.yumeiro.beta` |
+| GitHub release | tag `vX.Y.Z`, marked **Latest** | tag `beta-vX.Y.Z-beta.N`, marked **Pre-release** |
+| Phone file | `release-Yumeiro-vX.Y.Z.apk` (+ per-processor files) | `Yumeiro-Beta-vX.Y.Z-beta.N.apk` |
+| TV file | `Yumeiro-TV-vX.Y.Z.tv.apk` | `Yumeiro-Beta-TV-vX.Y.Z-beta.N.tv.apk` |
+| In-app updates from | the latest Stable release | the newest Beta pre-release |
+| Built by | `.github/workflows/release.yml` | `.github/workflows/release-beta.yml` |
+
+<details>
+<summary><b>More about Beta</b>: data, updates and sign-in links</summary>
+
+- **Install next to Stable.** Beta is a different Android app (`dev.asfakul.yumeiro.beta`), so it never replaces
+  Yumeiro and Yumeiro never replaces Beta. Both are signed with the same release key (see
+  [Verify a release](#verify-a-release)).
+- **Separate data.** Beta has its own library, settings, accounts, downloads and history. Use Settings › Backup &
+  restore to move data between them.
+- **Updates stay in their channel.** Beta updates only to newer Betas, Stable only to newer Stable releases.
+- **Sign-in links.** Both apps answer `yumeiro://` links (AniList, MyAnimeList); with both installed, Android asks which
+  app should finish a sign-in, so pick the one you started it from.
+- **Push notices** in Beta work only after the Beta package is added to the project's Firebase setup.
+- Each push to `beta-main` builds and checks a Beta; it is published as a pre-release only while Beta publishing is
+  switched on, so there may be none at times. All Betas: [Releases](https://github.com/siamform/yumeiro/releases).
+
+</details>
 
 ## Install
 
-1. Pick your APK on **[the download page](https://yumeiro.click/download)** (or [Releases](https://github.com/siamform/yumeiro/releases/latest)):
-   `Yumeiro-vX.Y.Z-arm64-v8a.apk` for most phones (64-bit), `Yumeiro-vX.Y.Z-armeabi-v7a.apk` for older 32-bit phones,
-   or the universal `release-Yumeiro-vX.Y.Z.apk` if you are not sure. TVs: `Yumeiro-TV-vX.Y.Z-<processor>.tv.apk` or
-   the universal `Yumeiro-TV-vX.Y.Z.tv.apk`. The download page checks your processor for you.
-2. Open it and allow "Install unknown apps" for your browser or file manager.
-3. Done. Yumeiro checks for new versions and shows you the version and source before installing (Settings → Updates).
+1. Open **[the download page](https://yumeiro.click/download)**. It checks your processor and picks the right file:
+   `Yumeiro-vX.Y.Z-arm64-v8a.apk` for most phones, `Yumeiro-vX.Y.Z-armeabi-v7a.apk` for older 32-bit phones, or the
+   universal `release-Yumeiro-vX.Y.Z.apk` if you are not sure. TVs: `Yumeiro-TV-vX.Y.Z.tv.apk`.
+2. Open the file and allow "Install unknown apps" for your browser or file manager.
+3. Done. Yumeiro checks for new versions and shows the version and source before installing (Settings › Updates).
 
-Phones and tablets: Android 9 or newer, `release-Yumeiro-v<version>.apk`. Android TV, Google TV and Fire TV: Android 7.0 or newer, `Yumeiro-TV-v<version>.tv.apk`. The universal APK runs on every processor (arm64-v8a, armeabi-v7a, x86, x86_64); the per-processor APKs are smaller. The updater always takes the file that fits your phone (Settings → Updates shows which).
+Phones and tablets need Android 9 or newer; Android TV, Google TV and Fire TV need Android 7.0 or newer.
+
+## Android TV, Google TV and Fire TV
+
+The TV APK switches to TV mode on its own: a left navigation rail, a visible focus ring on everything, and a player
+built for the remote. Install it with a file manager, or from a computer on the same network:
+
+```sh
+adb connect <tv-ip>:5555
+adb install -r Yumeiro-TV-v<version>.tv.apk
+```
+
+Install help: [yumeiro.click/download](https://yumeiro.click/download).
 
 ## Verify a release
 
-GitHub Actions builds every release from this repository. The build uses a pinned JDK, pinned action SHAs and no build
-cache, and it never makes a debuggable build. The signing key exists only as an encrypted GitHub secret and is shredded
-after the build. Each release publishes `SHA256SUMS.txt`, generated in the same CI job.
+GitHub Actions builds every release from this repository with a pinned JDK, pinned action SHAs and no build cache, and
+never makes a debuggable build. The signing key exists only as an encrypted GitHub secret and is shredded after the
+build. Each release publishes `SHA256SUMS.txt`, generated in the same CI job.
 
 ```sh
 # 1. Checksum: download the APK and SHA256SUMS.txt from the same release
@@ -183,77 +259,106 @@ The SHA-256 certificate digest must be:
 
 The same value is in [`.github/release-signing-cert.sha256`](.github/release-signing-cert.sha256), and CI checks it on
 every release. Do not install an APK with any other certificate; it was not built by this project. The in-app updater
-does the same checks automatically. It only downloads from this repository's GitHub releases, compares the APK against
-the published SHA-256, and relies on Android's same-signature rule when installing.
+does the same checks: it downloads only from this repository's releases, compares the APK against the published
+SHA-256, and relies on Android's same-signature rule when installing.
+
+## How Yumeiro compares
+
+Yumeiro learned from great open-source apps and puts their worlds in one place. This is about scope, not quality: each
+of these apps is excellent at what it does.
+
+| Built in | Yumeiro | CloudStream | Aniyomi | Mihon |
+|---|:---:|:---:|:---:|:---:|
+| CloudStream extensions | ✅ | ✅ | — | — |
+| Aniyomi anime extensions | ✅ | — | ✅ | — |
+| Mihon manga extensions | ✅ | — | ✅ | ✅ |
+| Light novels (LNReader sources) | ✅ | — | — | — |
+| Stremio add-ons and JavaScript sources | ✅ | — | — | — |
+| Local music with synced lyrics and EQ | ✅ | — | — | — |
+| YouTube and YouTube Music without an account | ✅ | — | — | — |
+| IPTV playlists with a playlist market | ✅ | — | — | — |
+| Android TV app with a remote-first player | ✅ | ✅ | — | — |
+
+<sub>Based on each project's public README and features at the time of writing; tell us in an issue if something changed.</sub>
+
+## For extension authors
+
+The [extension kit](extension-kit/README.md) has a working sample for each format Yumeiro reads: a static Stremio
+add-on you can host on GitHub Pages for free, a JavaScript source with its `index.json`, and pointers for CloudStream,
+Aniyomi and Mihon templates. Repositories in [.github/extensions/sources.json](.github/extensions/sources.json) are
+checked every 3 days and shown on the [public status page](https://yumeiro.click/status).
 
 ## What Yumeiro hosts (and doesn't)
 
 Yumeiro is a player. **It hosts no media.** Playlists, live-TV streams and online-video extensions come from third
-parties. The market branches only index links that other people publish. Extensions are third-party code that runs
+parties, and the market branches only index links that other people publish. Extensions are third-party code that runs
 inside the app, so install only those you trust. See [DISCLAIMER.md](DISCLAIMER.md).
 
-## Security
+## Tech stack
 
-Please report vulnerabilities privately via
-[GitHub security advisories](https://github.com/siamform/yumeiro/security/advisories/new), not in public issues.
-Scope, response times and the disclosure policy are in [SECURITY.md](SECURITY.md). Privacy: [PRIVACY.md](PRIVACY.md) · Terms: [TERMS.md](TERMS.md).
-
-## More
-
-| | |
-|---|---|
-| [Website](https://yumeiro.click/) | Download, install help, screenshots and release highlights |
-| [Source status](https://yumeiro.click/status) | Which online sources work right now |
-| [Changelog](CHANGELOG.md) | Every release, with how each change was checked |
+Kotlin, Jetpack Compose (Material 3), Media3 / ExoPlayer, OkHttp with DNS over HTTPS, WorkManager, Coil, ZXing core (QR codes), Firebase Cloud
+Messaging for push only (no Analytics), and on-device ML Kit for translation. Extensions run through the CloudStream,
+Aniyomi, Mihon, LNReader, Stremio and JavaScript runtimes Yumeiro ships.
 
 ## Build from source
 
 ```bash
 git clone https://github.com/siamform/yumeiro.git
 cd yumeiro
-./gradlew assembleMobileDebug        # JDK 17+, Android SDK 37
-./gradlew testMobileDebugUnitTest    # unit + UI tests
+git checkout beta-main                # Beta, where new work lands first
+./gradlew assembleMobileDebug         # JDK 17+, Android SDK 37
+./gradlew testMobileDebugUnitTest     # unit + UI tests
 ```
 
-Design notes, test plans and release evidence are kept in a separate private repository, not in this one.
+Design notes, test plans and release evidence are kept in a separate private repository.
 
 ## Contributing
 
-Pull requests are welcome. Branch from `main`, use [Conventional Commits](https://www.conventionalcommits.org/),
-and make sure CI passes — merging to `main` ships a release automatically. Security issues: please use
-[private reporting](https://github.com/siamform/yumeiro/security/advisories/new).
+Pull requests are welcome. Branch from **`beta-main`**, use [Conventional Commits](https://www.conventionalcommits.org/),
+and open the pull request against `beta-main`; CI must pass. Work reaches `main` (Stable) only after it has been tested
+in Beta.
+
+## Security
+
+Report vulnerabilities privately via
+[GitHub security advisories](https://github.com/siamform/yumeiro/security/advisories/new), not in public issues. Scope,
+response times and the disclosure policy are in [SECURITY.md](SECURITY.md). Privacy: [PRIVACY.md](PRIVACY.md) · Terms:
+[TERMS.md](TERMS.md).
 
 ## Community
 
-Yumeiro is **@officialyumeiro** everywhere:
-[Website](https://yumeiro.click) ·
-[Telegram channel](https://t.me/yumeiroofficial) ·
-[Telegram group](https://t.me/chatyumeiroofficial) ·
-[Discord](https://discord.gg/eqkNymUAMJ) ·
-[Facebook](https://www.facebook.com/officialyumeiro) ·
-[Instagram](https://www.instagram.com/officialyumeiro) ·
-[X (Twitter)](https://x.com/officialyumeiro) ·
-[TikTok](https://www.tiktok.com/@officialyumeiro) ·
-[Reddit](https://www.reddit.com/user/officialyumeiro)
+<div align="center">
 
-Developer, Asfakul Siam:
-[Facebook](https://www.facebook.com/siam1p) ·
-[Instagram](https://www.instagram.com/asfakul_siam) ·
-[Telegram](https://t.me/siamorwho) ·
-[GitHub](https://github.com/siamform)
+Yumeiro is **@officialyumeiro** everywhere
+
+<a href="https://yumeiro.click"><img alt="Website" src="https://img.shields.io/badge/yumeiro.click-F5C46B?style=for-the-badge&logo=googlechrome&logoColor=16161A" /></a>
+<a href="https://t.me/yumeiroofficial"><img alt="Telegram channel" src="https://img.shields.io/badge/Telegram-channel-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" /></a>
+<a href="https://t.me/chatyumeiroofficial"><img alt="Telegram group" src="https://img.shields.io/badge/Telegram-group-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" /></a>
+<a href="https://discord.gg/eqkNymUAMJ"><img alt="Discord" src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
+<br/>
+<a href="https://www.facebook.com/officialyumeiro"><img alt="Facebook" src="https://img.shields.io/badge/Facebook-0866FF?style=for-the-badge&logo=facebook&logoColor=white" /></a>
+<a href="https://www.instagram.com/officialyumeiro"><img alt="Instagram" src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" /></a>
+<a href="https://x.com/officialyumeiro"><img alt="X" src="https://img.shields.io/badge/X-000000?style=for-the-badge&logo=x&logoColor=white" /></a>
+<a href="https://www.tiktok.com/@officialyumeiro"><img alt="TikTok" src="https://img.shields.io/badge/TikTok-000000?style=for-the-badge&logo=tiktok&logoColor=white" /></a>
+<a href="https://www.reddit.com/user/officialyumeiro"><img alt="Reddit" src="https://img.shields.io/badge/Reddit-FF4500?style=for-the-badge&logo=reddit&logoColor=white" /></a>
+
+Developer, **Asfakul Siam**:
+[Facebook](https://www.facebook.com/siam1p) · [Instagram](https://www.instagram.com/asfakul_siam) ·
+[Telegram](https://t.me/siamorwho) · [GitHub](https://github.com/siamform)
+
+</div>
 
 ## Support the project
 
-If Yumeiro replaced a few apps on your phone, **[give it a star](https://github.com/siamform/yumeiro/stargazers)** —
-it is the single best way to help more people find it. Share it with a friend who still uses four apps.
+If Yumeiro replaced a few apps on your phone, **[give it a star](https://github.com/siamform/yumeiro/stargazers)**. It
+is the single best way to help more people find it. Share it with a friend who still uses four apps.
 
-<div align="center">
-
-[Website](https://yumeiro.click/) · [GitHub @siamform](https://github.com/siamform)
-
-**Made in Bangladesh**
-
-</div>
+<a href="https://star-history.com/#siamform/yumeiro&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=siamform/yumeiro&type=Date&theme=dark" />
+    <img alt="Star history" src="https://api.star-history.com/svg?repos=siamform/yumeiro&type=Date" width="100%" />
+  </picture>
+</a>
 
 ## Acknowledgments
 
@@ -262,10 +367,22 @@ Zangetsu and Hikari on novels, tracking and Anime4K presets. Anime4K by bloc97. 
 
 ## License
 
-Yumeiro is free software under the **[GNU GPL v3](LICENSE)** — the same licence as the CloudStream and NewPipe code it builds on.
-You may study, change and share the code; modified versions must stay open source under the same licence.
+Yumeiro is free software under the **[GNU GPL v3](LICENSE)**, the same licence as the CloudStream and NewPipe code it
+builds on. You may study, change and share the code; modified versions must stay open source under the same licence.
 
-The **Yumeiro name, logo and icon are not covered by the licence** — forks must use their own name, icon and
+The **Yumeiro name, logo and icon are not covered by the licence**: forks must use their own name, icon and
 `applicationId`. See [TRADEMARKS.md](TRADEMARKS.md) and [NOTICE](NOTICE).
 
-Fonts: Manrope and Unbounded, SIL Open Font License 1.1 ([licenses](licenses/)).
+Fonts: Manrope and Unbounded, and Shippori Mincho in the README artwork, all SIL Open Font License 1.1
+([licenses](licenses/)).
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/divider-dark.svg" />
+  <img src=".github/readme/divider-light.svg" width="100%" alt="" />
+</picture>
+
+**Made with 夢 in Bangladesh**
+
+</div>

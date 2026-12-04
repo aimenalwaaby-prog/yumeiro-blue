@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online.telegram.td
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -97,7 +99,7 @@ class TgSession(val client: TdClient, private val params: TgParams, private val 
 
     suspend fun submitPhone(input: String): Boolean {
         val phone = TgAuth.normalizePhone(input)
-            ?: return fail("That phone number isn't valid. Include the country code, like +880…")
+            ?: return fail(tr(R.string.that_phone_number_isnt_valid_include, "That phone number isn't valid. Include the country code, like +880…"))
         return act("phone") {
             client.call("setAuthenticationPhoneNumber") {
                 put("phone_number", phone)
@@ -113,7 +115,7 @@ class TgSession(val client: TdClient, private val params: TgParams, private val 
 
     suspend fun submitCode(input: String): Boolean {
         val code = TgAuth.normalizeCode(input)
-        if (code.isEmpty()) return fail("Type the code Telegram sent you.")
+        if (code.isEmpty()) return fail(tr(R.string.type_the_code_telegram_sent_you, "Type the code Telegram sent you."))
         return act("code") { client.call("checkAuthenticationCode") { put("code", code) } }
     }
 
@@ -122,16 +124,30 @@ class TgSession(val client: TdClient, private val params: TgParams, private val 
     }
 
     suspend fun submitPassword(password: String): Boolean {
-        if (password.isEmpty()) return fail("Type your Telegram password (two-step verification).")
+        if (password.isEmpty()) return fail(tr(R.string.type_your_telegram_password_two_step, "Type your Telegram password (two-step verification)."))
         return act("password") { client.call("checkAuthenticationPassword") { put("password", password) } }
     }
 
     suspend fun register(firstName: String, lastName: String): Boolean {
-        if (firstName.isBlank()) return fail("Type a first name.")
+        if (firstName.isBlank()) return fail(tr(R.string.type_a_first_name, "Type a first name."))
         return act("register") {
             client.call("registerUser") { put("first_name", firstName.trim()); put("last_name", lastName.trim()); put("disable_notification", true) }
         }
     }
+
+    /**
+     * r31 §11: ask for a QR login link (shown as a code to scan). TDLib takes it at the phone question; it refreshes the
+     * link by itself while the code is up, so the screen just follows [state].
+     */
+    suspend fun requestQr(): Boolean = act("qr") {
+        client.call("requestQrCodeAuthentication", timeoutMs = 30_000) { put("other_user_ids", kotlinx.serialization.json.JsonArray(emptyList())) }
+    }
+
+    /**
+     * r31 §11: leave a half-finished sign-in (a QR code is up and the user wants the phone number instead). Nobody is
+     * signed in yet, so TDLib's logOut only throws the attempt away; it closes, and the next session starts fresh.
+     */
+    suspend fun restartSignIn(): Boolean = act("restart") { client.call("logOut", timeoutMs = 60_000) }
 
     suspend fun logOut(): Boolean = act("logout") { client.call("logOut", timeoutMs = 60_000) }
 

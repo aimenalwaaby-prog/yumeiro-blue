@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online.web
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
@@ -157,9 +159,56 @@ object BrowserCheck {
         return Clearance(c, userAgent()).also { cleared[host] = it }
     }
 
+    private fun accurateNotes() = dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.ACCURATE_BLOCK_NOTE)
+
     private fun centerOn() = dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.VERIFY_CENTER)
 
     fun forget(host: String) { cleared.remove(host) }
+
+    private val challengedAt = ConcurrentHashMap<String, Long>()
+
+    /** B4: [host] answered with a check page now (an extension request met it). */
+    fun noteChallenge(host: String, now: Long = System.currentTimeMillis(), url: String? = null) {
+        if (challengedAt.size > 256) challengedAt.clear()
+        val h = VerificationPolicy.normalize(host)
+        challengedAt[h] = now
+        rootOf(url)?.let { if (siteRoot.size > 256) siteRoot.clear(); siteRoot[h] = it }
+    }
+
+    private val siteRoot = ConcurrentHashMap<String, String>()
+
+    /**
+     * B4: the address to open for [host]'s check: the scheme and port its check page came from (a site on
+     * http or another port opened as https://host/ before, so its check page never loaded).
+     */
+    fun checkPageFor(host: String): String = siteRoot[VerificationPolicy.normalize(host)] ?: "https://${VerificationPolicy.normalize(host)}/"
+
+    /** "scheme://host[:port]/" of [url], or null. Pure. */
+    internal fun rootOf(url: String?): String? = runCatching {
+        val u = java.net.URI(url ?: return null)
+        val scheme = u.scheme?.lowercase()?.takeIf { it == "http" || it == "https" } ?: return null
+        val host = u.host?.takeIf { it.isNotBlank() } ?: return null
+        val port = if (u.port == -1 || (scheme == "https" && u.port == 443) || (scheme == "http" && u.port == 80)) "" else ":${u.port}"
+        "$scheme://$host$port/"
+    }.getOrNull()
+
+    /**
+     * B4: did [mainUrl]'s site answer with a check page at or after [since]? An extension that met the check page
+     * parses it as "no titles" without an error, and that empty answer was saved (search: 1 h on the phone), so the
+     * site stayed empty after the user passed its check. Answers made under a check are not saved.
+     */
+    fun challengedSince(mainUrl: String?, since: Long): Boolean {
+        if (challengedAt.isEmpty()) return false
+        return challengedAt.entries.any { (h, at) -> at >= since && SitePass.matches(mainUrl, h) }
+    }
+
+    private val blockedAt = ConcurrentHashMap<String, Long>()
+
+    /** B7: did [mainUrl]'s site refuse a request with a firewall block at or after [since]? */
+    fun blockedSince(mainUrl: String?, since: Long): Boolean {
+        if (blockedAt.isEmpty()) return false
+        return blockedAt.entries.any { (h, at) -> at >= since && SitePass.matches(mainUrl, h) }
+    }
 
     internal fun rememberForTest(host: String, c: Clearance) { cleared[host] = c }
 
@@ -171,6 +220,11 @@ object BrowserCheck {
         CHALLENGE,
         /** A firewall block ("Sorry, you have been blocked", error 1020, geo block): no captcha can fix it. */
         BLOCKED,
+        /**
+         * NET-2 (A4): Cloudflare's rate limit (HTTP 429, error 1015): the site asked to slow down. Not a block;
+         * nothing is shown, the caller's normal retry / next-source path takes it.
+         */
+        RATE_LIMITED,
     }
 
     private val CHALLENGE_MARKERS = listOf(
@@ -204,6 +258,7 @@ object BrowserCheck {
         val cloudflare = "cloudflare" in srv || hasCfRay
         // VERIFY-2: the DooPlay/AnimeOnline family's own "One moment, please" script page (403 until its script ran).
         if (!cloudflare) return if ("wsidchk-form" in text) Verdict.CHALLENGE else Verdict.NONE
+        if (accurateNotes() && CHALLENGE_MARKERS.none { it in text } && (code == 429 || "error code: 1015" in text)) return Verdict.RATE_LIMITED
         if (BLOCK_MARKERS.any { it in text } && CHALLENGE_MARKERS.none { it in text }) return Verdict.BLOCKED
         return if (CHALLENGE_MARKERS.any { it in text }) Verdict.CHALLENGE else Verdict.NONE
     }
@@ -310,6 +365,9 @@ object BrowserCheck {
             // silent pass can't clear now just fails this source and playback moves to the next.
             declined[host] = System.currentTimeMillis()
             if (centerOn()) VerificationCenter.report(host, VerificationCenter.Outcome.FAILED)
+            // B4: the silent pass could not clear it (the site wants a tap). One quiet card with Verify, which opens
+            // the check page; the extensions of the site reload by themselves once it is passed.
+            if (interactive && centerOn()) appContext?.let { ctx -> runCatching { dev.asfakul.yumeiro.online.ExtensionCheckWindows.askToVerify(ctx, host, page) } }
             null
         }
     }
@@ -429,6 +487,8 @@ object BrowserCheck {
 
     /** One calm message per host (every 5 min) instead of an endless "verify you're human" page. */
     private fun noteBlocked(host: String, url: String = "https://$host/") {
+        if (blockedAt.size > 256) blockedAt.clear()
+        blockedAt[VerificationPolicy.normalize(host)] = System.currentTimeMillis()
         if (centerOn()) {
             // ADR-059: one note per block period for the site, whichever path (ours or an extension's) met it.
             val before = VerificationCenter.site(host)
@@ -438,15 +498,46 @@ object BrowserCheck {
         }
         val now = System.currentTimeMillis()
         val last = blockedNoticeAt[host] ?: 0L
-        if (now - last < 5 * 60_000) return
+        val quietFor = if (accurateNotes()) BLOCK_NOTE_QUIET_MS else 5 * 60_000L
+        if (now - last < quietFor) return
         blockedNoticeAt[host] = now
         val ctx = appContext ?: return
-        main.post { runCatching { dev.asfakul.yumeiro.ui.components.AppMessages.error(ctx, blockedMessage(host)) } }
+        if (!accurateNotes()) {
+            main.post { runCatching { dev.asfakul.yumeiro.ui.components.AppMessages.error(ctx, blockedMessage(host)) } }
+            return
+        }
+        // NET-2 (A4): nothing is said while Yumeiro isn't on screen (background feed refresh, workers): the site is
+        // only marked in Security checks. On screen, every block met within [BLOCK_NOTE_GATHER_MS] becomes one note,
+        // so opening Home with many sources never stacks one firewall message per site.
+        if (!dev.asfakul.yumeiro.update.AppVisibility.isForeground) return
+        synchronized(pendingBlocks) {
+            pendingBlocks += host
+            if (pendingBlocks.size > 1) return
+        }
+        main.postDelayed({
+            val hosts = synchronized(pendingBlocks) { pendingBlocks.toList().also { pendingBlocks.clear() } }
+            if (hosts.isNotEmpty() && dev.asfakul.yumeiro.update.AppVisibility.isForeground) {
+                runCatching { dev.asfakul.yumeiro.ui.components.AppMessages.error(ctx, blockedMessage(hosts)) }
+            }
+        }, BLOCK_NOTE_GATHER_MS)
     }
+
+    private val pendingBlocks = LinkedHashSet<String>()
+    const val BLOCK_NOTE_GATHER_MS = 2_000L
+    /** NET-2: a site's firewall note is not repeated for 30 min (the Security checks list keeps showing it). */
+    const val BLOCK_NOTE_QUIET_MS = 30 * 60_000L
 
     /** The firewall notice. Pure → unit-testable. */
     fun blockedMessage(host: String) =
-        "$host's firewall refused this source, so Yumeiro skipped it. Turning off a VPN or custom DNS can help."
+        tr(R.string.s_firewall_refused_this_source_so, "%1\$s's firewall refused this source, so Yumeiro skipped it. Turning off a VPN or custom DNS can help.", host)
+
+    /** NET-2: one notice for every site blocked at about the same time. Pure → unit-testable. */
+    fun blockedMessage(hosts: List<String>): String = when (hosts.size) {
+        0 -> ""
+        1 -> blockedMessage(hosts[0])
+        2 -> "The firewalls of ${hosts[0]} and ${hosts[1]} refused Yumeiro, so those sources were skipped. A VPN or blocked network is the usual reason."
+        else -> "The firewalls of ${hosts[0]} and ${hosts.size - 1} other sites refused Yumeiro, so those sources were skipped. A VPN or blocked network is the usual reason. See Settings › Security checks."
+    }
 
     /** Called by the UI when the check page itself turned out to be a firewall block. */
     fun onBlocked(host: String) {
@@ -558,7 +649,11 @@ object BrowserCheck {
                     noteBlocked(host, request.url.toString())
                     return response
                 }
-                Verdict.CHALLENGE -> Unit
+                Verdict.RATE_LIMITED -> {
+                    Log.i(TAG, "$host asked to slow down (rate limit) — no note")
+                    return response
+                }
+                Verdict.CHALLENGE -> noteChallenge(host, url = request.url.toString())
             }
             if (onMainThread()) return response
             if (clearanceFor(host) != null) forget(host)

@@ -56,7 +56,7 @@ object PlayCounts {
         synchronized(this) {
             if (loaded) return
             loaded = true
-            val raw = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return
+            val raw = context.applicationContext.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS), Context.MODE_PRIVATE).getString(KEY, null) ?: return
             _entries.value = runCatching { parse(JSONArray(raw)) }.getOrDefault(emptyList())
         }
     }
@@ -104,7 +104,38 @@ object PlayCounts {
     fun rank(list: List<Entry>): List<Entry> = list.sortedWith(compareByDescending<Entry> { it.count }.thenByDescending { it.lastAt })
 
     fun clear(context: Context) {
+        ensureLoaded(context)
         synchronized(this) { _entries.value = emptyList(); save(context) }
+    }
+
+    /**
+     * R28 item 40: a play count belongs to the watch history. When history is cleared or a title is removed from it,
+     * its plays go too, or Home's "Most played" kept showing what the user had just deleted. Returns what was
+     * removed (for Undo). Safe to call from any thread.
+     */
+    fun forget(context: Context, pick: (Entry) -> Boolean): List<Entry> {
+        ensureLoaded(context)
+        synchronized(this) {
+            val gone = _entries.value.filter(pick)
+            if (gone.isEmpty()) return emptyList()
+            _entries.value = _entries.value.filterNot(pick)
+            save(context)
+            return gone
+        }
+    }
+
+    /** The key Yumix titles are counted under. */
+    fun onlineId(api: String, url: String) = "$api|$url"
+
+    /** Undo of [forget]: entries come back unless the title was played again meanwhile (that newer count stays). */
+    fun restore(context: Context, back: List<Entry>) {
+        if (back.isEmpty()) return
+        ensureLoaded(context)
+        synchronized(this) {
+            val have = _entries.value.map { it.key }.toHashSet()
+            _entries.value = rank(_entries.value + back.filter { it.key !in have }).take(MAX)
+            save(context)
+        }
     }
 
     private fun save(context: Context) {
@@ -119,7 +150,7 @@ object PlayCounts {
                 e.adult?.let { put("ad", it) }
             })
         }
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, a.toString()).apply()
+        context.applicationContext.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS), Context.MODE_PRIVATE).edit().putString(KEY, a.toString()).apply()
     }
 
     internal fun parse(a: JSONArray): List<Entry> = (0 until a.length()).mapNotNull { i ->

@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.ui.draw.clipToBounds
 import dev.asfakul.yumeiro.ui.theme.rememberArtBrush
@@ -70,7 +73,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -114,6 +116,7 @@ import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import java.util.Locale
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 fun formatDuration(ms: Long): String {
     if (ms <= 0) return "00:00"
@@ -130,7 +133,7 @@ fun formatDuration(ms: Long): String {
 
 fun formatFileSize(bytes: Long): String {
     // Round 12: 0 means "not known" (streams, some content providers), never a real empty file.
-    if (bytes <= 0) return "Unknown"
+    if (bytes <= 0) return tr(R.string.unknown, "Unknown")
     val mb = bytes / (1024.0 * 1024.0)
     return if (mb >= 1024) {
         String.format(Locale.US, "%.1f GB", mb / 1024.0)
@@ -148,7 +151,7 @@ fun StorageStatBanner(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .glass(RoundedCornerShape(24.dp))
+            .glass(yuRound(24))
             .padding(horizontal = 18.dp, vertical = 16.dp)
             .testTag("storage_stat_banner")
     ) {
@@ -158,9 +161,9 @@ fun StorageStatBanner(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text(text = "OFFLINE VAULT", style = OverlineStyle, color = SpotifyGreen)
+                Text(text = stringResource(R.string.offline_vault), style = OverlineStyle, color = SpotifyGreen)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(text = "On-device media", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
+                Text(text = stringResource(R.string.on_device_media), style = MaterialTheme.typography.titleLarge, color = TextPrimary)
             }
             if (stats.isScanning) {
                 CircularProgressIndicator(modifier = Modifier.size(24.dp), color = SpotifyGreen, strokeWidth = 2.5.dp)
@@ -173,15 +176,15 @@ fun StorageStatBanner(
                         .glass(CircleShape)
                         .testTag("banner_rescan_button")
                 ) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Rescan media", tint = TextPrimary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.rescan_media), tint = TextPrimary, modifier = Modifier.size(20.dp))
                 }
             }
         }
         Spacer(modifier = Modifier.height(14.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatPill(label = "Tracks", value = "${stats.audioCount}", icon = Icons.Default.MusicNote, modifier = Modifier.weight(1f))
-            StatPill(label = "Videos", value = "${stats.videoCount}", icon = Icons.Default.Videocam, modifier = Modifier.weight(1f))
-            StatPill(label = "Storage", value = formatFileSize(stats.totalStorageUsedBytes), icon = Icons.Default.Folder, modifier = Modifier.weight(1.2f))
+            StatPill(label = tr(R.string.tracks, "Tracks"), value = "${stats.audioCount}", icon = Icons.Default.MusicNote, modifier = Modifier.weight(1f))
+            StatPill(label = tr(R.string.videos, "Videos"), value = "${stats.videoCount}", icon = Icons.Default.Videocam, modifier = Modifier.weight(1f))
+            StatPill(label = tr(R.string.storage, "Storage"), value = formatFileSize(stats.totalStorageUsedBytes), icon = Icons.Default.Folder, modifier = Modifier.weight(1.2f))
         }
     }
 }
@@ -195,7 +198,7 @@ fun StatPill(
 ) {
     Row(
         modifier = modifier
-            .glass(RoundedCornerShape(16.dp))
+            .glass(yuRound(16))
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -307,7 +310,7 @@ fun TrackItemRow(
             ) {
                 Icon(
                     imageVector = if (track.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = if (track.isFavorite) "Unfavorite" else "Favorite",
+                    contentDescription = if (track.isFavorite) tr(R.string.unfavorite, "Unfavorite") else tr(R.string.favorite, "Favorite"),
                     tint = if (track.isFavorite) SpotifyGreen else TextTertiary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -322,7 +325,7 @@ fun TrackItemRow(
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Song options",
+                        contentDescription = stringResource(R.string.song_options),
                         tint = TextTertiary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -343,10 +346,10 @@ fun VideoGridCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(yuRound(20))
             .clickable { onVideoClick() }
             .testTag("video_item_${video.id}"),
-        shape = RoundedCornerShape(20.dp),
+        shape = yuRound(20),
         colors = CardDefaults.cardColors(containerColor = GlassFill),
         border = null
     ) {
@@ -393,7 +396,7 @@ fun VideoGridCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(6.dp),
-                    shape = RoundedCornerShape(4.dp),
+                    shape = yuRound(4),
                     color = Color.Black.copy(alpha = 0.75f)
                 ) {
                     Text(
@@ -417,7 +420,7 @@ fun VideoGridCard(
                 ) {
                     Icon(
                         imageVector = if (video.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = if (video.isFavorite) "Remove from favorites" else "Add to favorites",
+                        contentDescription = if (video.isFavorite) tr(R.string.remove_from_favorites_2, "Remove from favorites") else tr(R.string.add_to_favorites_2, "Add to favorites"),
                         tint = if (video.isFavorite) SpotifyGreen else Color.White,
                         modifier = Modifier.size(18.dp)
                     )
@@ -428,7 +431,7 @@ fun VideoGridCard(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(6.dp),
-                    shape = RoundedCornerShape(4.dp),
+                    shape = yuRound(4),
                     color = Color.Black.copy(alpha = 0.8f)
                 ) {
                     Text(
@@ -484,7 +487,7 @@ fun VideoGridCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Video options",
+                            contentDescription = stringResource(R.string.video_options),
                             tint = TextSecondary,
                             modifier = Modifier.size(16.dp)
                         )
@@ -499,7 +502,7 @@ fun VideoGridCard(
                 ) {
                     val inProgress = video.playbackPositionMs > 0 && video.durationMs > 0
                     Text(
-                        text = if (inProgress) "Resume " + ((video.playbackPositionMs * 100 / video.durationMs).coerceIn(0, 100)) + "%" else video.folderName,
+                        text = if (inProgress) tr(R.string.resume, "Resume ") + ((video.playbackPositionMs * 100 / video.durationMs).coerceIn(0, 100)) + "%" else video.folderName,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (inProgress) SpotifyGreen else TextTertiary,
                         fontSize = 11.sp,
@@ -532,10 +535,10 @@ fun VideoRowCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(yuRound(20))
             .clickable { onVideoClick() }
             .testTag("video_row_${video.id}"),
-        shape = RoundedCornerShape(20.dp),
+        shape = yuRound(20),
         colors = CardDefaults.cardColors(containerColor = GlassFill),
         border = null
     ) {
@@ -550,7 +553,7 @@ fun VideoRowCard(
                 modifier = Modifier
                     .width(115.dp)
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(yuRound(8))
                     .background(rememberArtBrush(video.id)),
                 contentAlignment = Alignment.Center
             ) {
@@ -572,7 +575,7 @@ fun VideoRowCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(4.dp),
-                    shape = RoundedCornerShape(3.dp),
+                    shape = yuRound(3),
                     color = Color.Black.copy(alpha = 0.75f)
                 ) {
                     Text(
@@ -590,7 +593,7 @@ fun VideoRowCard(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(4.dp),
-                    shape = RoundedCornerShape(3.dp),
+                    shape = yuRound(3),
                     color = Color.Black.copy(alpha = 0.8f)
                 ) {
                     Text(
@@ -644,7 +647,7 @@ fun VideoRowCard(
                     val pct = ((video.playbackPositionMs.toDouble() / video.durationMs.toDouble()) * 100).toInt()
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Resume at ${formatDuration(video.playbackPositionMs)} ($pct%)",
+                        text = stringResource(R.string.resume_at, formatDuration(video.playbackPositionMs), pct),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelSmall,
@@ -664,7 +667,7 @@ fun VideoRowCard(
             ) {
                 Icon(
                     imageVector = if (video.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = if (video.isFavorite) "Remove from favorites" else "Add to favorites",
+                    contentDescription = if (video.isFavorite) tr(R.string.remove_from_favorites_2, "Remove from favorites") else tr(R.string.add_to_favorites_2, "Add to favorites"),
                     tint = if (video.isFavorite) SpotifyGreen else TextSecondary,
                     modifier = Modifier.size(18.dp)
                 )
@@ -679,7 +682,7 @@ fun VideoRowCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.MoreVert,
-                    contentDescription = "Options",
+                    contentDescription = stringResource(R.string.options),
                     tint = TextSecondary,
                     modifier = Modifier.size(18.dp)
                 )
@@ -698,10 +701,10 @@ fun ContinueWatchingCard(
     Card(
         modifier = modifier
             .width(220.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(yuRound(20))
             .clickable { onResumeClick() }
             .testTag("continue_card_${video.id}"),
-        shape = RoundedCornerShape(20.dp),
+        shape = yuRound(20),
         colors = CardDefaults.cardColors(containerColor = GlassFill),
         border = null
     ) {
@@ -743,7 +746,7 @@ fun ContinueWatchingCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Resume video",
+                        contentDescription = stringResource(R.string.resume_video),
                         tint = OnAccent,
                         modifier = Modifier.size(24.dp)
                     )
@@ -754,7 +757,7 @@ fun ContinueWatchingCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(6.dp),
-                    shape = RoundedCornerShape(4.dp),
+                    shape = yuRound(4),
                     color = Color.Black.copy(alpha = 0.75f)
                 ) {
                     Text(
@@ -795,7 +798,7 @@ fun ContinueWatchingCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 val pct = if (video.durationMs > 0) ((video.playbackPositionMs.toDouble() / video.durationMs.toDouble()) * 100).toInt() else 0
                 Text(
-                    text = "Left off at ${formatDuration(video.playbackPositionMs)} ($pct%)",
+                    text = stringResource(R.string.left_off_at, formatDuration(video.playbackPositionMs), pct),
                     style = MaterialTheme.typography.bodySmall,
                     color = SpotifyGreen,
                     fontWeight = FontWeight.SemiBold,
@@ -816,10 +819,10 @@ fun VideoFolderCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(yuRound(20))
             .clickable { onFolderClick() }
             .testTag("video_folder_${folder.id}"),
-        shape = RoundedCornerShape(20.dp),
+        shape = yuRound(20),
         colors = CardDefaults.cardColors(containerColor = GlassFill),
         border = null
     ) {
@@ -832,7 +835,7 @@ fun VideoFolderCard(
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(yuRound(10))
                     .background(GlassFill),
                 contentAlignment = Alignment.Center
             ) {
@@ -883,7 +886,7 @@ fun VideoFolderCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.VisibilityOff,
-                    contentDescription = "Hide folder",
+                    contentDescription = stringResource(R.string.hide_folder),
                     tint = TextTertiary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -904,7 +907,7 @@ fun VideoDetailsDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Video details",
+                text = stringResource(R.string.video_details),
                 style = MaterialTheme.typography.titleLarge,
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
@@ -917,22 +920,22 @@ fun VideoDetailsDialog(
                     .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                DetailItem(label = "Title", value = video.title)
-                DetailItem(label = "Duration", value = formatDuration(video.durationMs))
-                DetailItem(label = "Resolution", value = "${video.resolution} (${if (video.width > 0 && video.height > 0) "${video.width}x${video.height}" else "Auto"})")
-                DetailItem(label = "File size", value = formatFileSize(video.sizeBytes))
-                DetailItem(label = "Folder", value = video.folderName)
+                DetailItem(label = tr(R.string.title, "Title"), value = video.title)
+                DetailItem(label = tr(R.string.duration, "Duration"), value = formatDuration(video.durationMs))
+                DetailItem(label = tr(R.string.resolution, "Resolution"), value = "${video.resolution} (${if (video.width > 0 && video.height > 0) "${video.width}x${video.height}" else "Auto"})")
+                DetailItem(label = tr(R.string.file_size, "File size"), value = formatFileSize(video.sizeBytes))
+                DetailItem(label = tr(R.string.folder, "Folder"), value = video.folderName)
                 if (video.folderPath.isNotBlank()) {
-                    DetailItem(label = "Location", value = video.folderPath)
+                    DetailItem(label = tr(R.string.location, "Location"), value = video.folderPath)
                 }
                 if (video.playbackPositionMs > 0) {
                     val pct = if (video.durationMs > 0) ((video.playbackPositionMs.toDouble() / video.durationMs.toDouble()) * 100).toInt() else 0
                     DetailItem(
-                        label = "Watch Progress",
+                        label = tr(R.string.watch_progress, "Watch Progress"),
                         value = "${formatDuration(video.playbackPositionMs)} / ${formatDuration(video.durationMs)} ($pct%)"
                     )
                 }
-                DetailItem(label = "Favorite", value = if (video.isFavorite) "Yes ★" else "No")
+                DetailItem(label = tr(R.string.favorite, "Favorite"), value = if (video.isFavorite) tr(R.string.yes, "Yes ★") else "No")
             }
         },
         confirmButton = {
@@ -952,7 +955,7 @@ fun VideoDetailsDialog(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (video.playbackPositionMs > 0) "Resume" else "Play",
+                    text = if (video.playbackPositionMs > 0) tr(R.string.widget_resume, "Resume") else tr(R.string.play, "Play"),
                     color = OnAccent,
                     fontWeight = FontWeight.Bold
                 )
@@ -968,7 +971,7 @@ fun VideoDetailsDialog(
                     modifier = Modifier.testTag("dialog_favorite_btn")
                 ) {
                     Text(
-                        text = if (video.isFavorite) "Unfavorite" else "Favorite",
+                        text = if (video.isFavorite) tr(R.string.unfavorite, "Unfavorite") else tr(R.string.favorite, "Favorite"),
                         color = SpotifyGreen
                     )
                 }
@@ -979,7 +982,7 @@ fun VideoDetailsDialog(
                     },
                     modifier = Modifier.testTag("dialog_hide_folder_btn")
                 ) {
-                    Text("Hide folder", color = TextSecondary)
+                    Text(stringResource(R.string.hide_folder), color = TextSecondary)
                 }
             }
         },
@@ -1000,7 +1003,7 @@ fun ManageHiddenFoldersDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Hidden video folders",
+                text = stringResource(R.string.hidden_video_folders),
                 style = MaterialTheme.typography.titleLarge,
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
@@ -1014,13 +1017,13 @@ fun ManageHiddenFoldersDialog(
             ) {
                 if (hiddenFolderPaths.isEmpty()) {
                     Text(
-                        text = "No folders are currently hidden. You can hide unwanted video folders from their 3-dot options menu.",
+                        text = stringResource(R.string.no_folders_are_currently_hidden_you),
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
                 } else {
                     Text(
-                        text = "Videos in these folders are hidden from your library and searches:",
+                        text = stringResource(R.string.videos_in_these_folders_are_hidden),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -1036,7 +1039,7 @@ fun ManageHiddenFoldersDialog(
                                 ?: path.trim('/').split('/').lastOrNull() ?: path
 
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
+                                shape = yuRound(8),
                                 color = DarkSurfaceVariant,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -1067,7 +1070,7 @@ fun ManageHiddenFoldersDialog(
                                         onClick = { onUnhideFolder(path) },
                                         modifier = Modifier.testTag("unhide_folder_$folderName")
                                     ) {
-                                        Text("Unhide", color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(R.string.unhide), color = SpotifyGreen, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -1086,18 +1089,18 @@ fun ManageHiddenFoldersDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen),
                     modifier = Modifier.testTag("unhide_all_folders_btn")
                 ) {
-                    Text("Unhide all", color = OnAccent, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.unhide_all), color = OnAccent, fontWeight = FontWeight.Bold)
                 }
             } else {
                 TextButton(onClick = onDismiss) {
-                    Text("Close", color = SpotifyGreen)
+                    Text(stringResource(R.string.close), color = SpotifyGreen)
                 }
             }
         },
         dismissButton = {
             if (hiddenFolderPaths.isNotEmpty()) {
                 TextButton(onClick = onDismiss) {
-                    Text("Close", color = TextSecondary)
+                    Text(stringResource(R.string.close), color = TextSecondary)
                 }
             }
         },
@@ -1132,7 +1135,7 @@ fun EmptyMediaView(
         StateMessage(icon = shown, title = title, message = subtitle, primary = null, testTag = "empty_state", suggestions = false)
         Button(
             onClick = onButtonClick,
-            shape = RoundedCornerShape(24.dp),
+            shape = yuRound(24),
             colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 22.dp),
             modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("empty_state_action_button"),
@@ -1156,7 +1159,7 @@ fun PermissionPromptCard(
             .fillMaxWidth()
             .padding(16.dp)
             .testTag("permission_prompt_card"),
-        shape = RoundedCornerShape(16.dp),
+        shape = yuRound(16),
         colors = CardDefaults.cardColors(containerColor = GlassFill),
         border = androidx.compose.foundation.BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.5f))
     ) {
@@ -1173,7 +1176,7 @@ fun PermissionPromptCard(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Music access is off",
+                    text = stringResource(R.string.music_access_is_off),
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold
@@ -1183,7 +1186,7 @@ fun PermissionPromptCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Allow access to music and audio so Yumeiro can show and play the songs on this phone.",
+                text = stringResource(R.string.allow_access_to_music_and_audio),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
@@ -1192,12 +1195,12 @@ fun PermissionPromptCard(
 
             Button(
                 onClick = onRequestPermission,
-                shape = RoundedCornerShape(20.dp),
+                shape = yuRound(20),
                 colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen),
                 modifier = Modifier.testTag("grant_permission_button")
             ) {
                 Text(
-                    text = "Allow access",
+                    text = stringResource(R.string.allow_access),
                     color = OnAccent,
                     fontWeight = FontWeight.Bold
                 )
@@ -1224,7 +1227,7 @@ fun SongActionBottomSheet(
     /** YouTube Music songs: save the audio to the phone. Null hides the row (device songs). */
     onDownload: (() -> Unit)? = null,
 ) {
-    ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = DarkSurfaceContainerHigh,
@@ -1246,7 +1249,7 @@ fun SongActionBottomSheet(
                 Box(
                     modifier = Modifier
                         .size(52.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(yuRound(8))
                         .background(SpotifyGreen.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -1292,7 +1295,7 @@ fun SongActionBottomSheet(
 
             // Action Items
             SheetActionRow(
-                title = "Play next",
+                title = tr(R.string.play_next, "Play next"),
                 icon = Icons.Default.PlayArrow,
                 onClick = {
                     onPlayNext()
@@ -1302,7 +1305,7 @@ fun SongActionBottomSheet(
             )
 
             SheetActionRow(
-                title = "Add to queue",
+                title = tr(R.string.add_to_queue, "Add to queue"),
                 icon = Icons.AutoMirrored.Filled.PlaylistAdd,
                 onClick = {
                     onAddToQueue()
@@ -1312,7 +1315,7 @@ fun SongActionBottomSheet(
             )
 
             SheetActionRow(
-                title = "Add to playlist…",
+                title = tr(R.string.add_to_playlist_2, "Add to playlist…"),
                 icon = Icons.AutoMirrored.Filled.QueueMusic,
                 onClick = {
                     onDismiss()
@@ -1322,7 +1325,7 @@ fun SongActionBottomSheet(
             )
 
             SheetActionRow(
-                title = if (track.isFavorite) "Remove from favorites" else "Add to favorites",
+                title = if (track.isFavorite) tr(R.string.remove_from_favorites_2, "Remove from favorites") else tr(R.string.add_to_favorites_2, "Add to favorites"),
                 icon = if (track.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                 iconTint = if (track.isFavorite) SpotifyGreen else TextPrimary,
                 onClick = {
@@ -1333,7 +1336,7 @@ fun SongActionBottomSheet(
             )
 
             if (onDownload != null) SheetActionRow(
-                title = "Download song",
+                title = tr(R.string.download_song, "Download song"),
                 icon = Icons.Default.Download,
                 onClick = {
                     onDismiss()
@@ -1343,7 +1346,7 @@ fun SongActionBottomSheet(
             )
 
             SheetActionRow(
-                title = "Song details",
+                title = tr(R.string.song_details, "Song details"),
                 icon = androidx.compose.material.icons.Icons.Outlined.LibraryMusic,
                 onClick = {
                     onDismiss()
@@ -1368,7 +1371,7 @@ fun SheetActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(yuRound(8))
             .clickable { onClick() }
             .padding(vertical = 12.dp, horizontal = 8.dp)
             .testTag(testTag),
@@ -1403,7 +1406,7 @@ fun AddToPlaylistDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (isCreatingNew) "Create new playlist" else "Add to playlist",
+                text = if (isCreatingNew) tr(R.string.create_new_playlist, "Create new playlist") else tr(R.string.add_to_playlist, "Add to playlist"),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -1413,7 +1416,7 @@ fun AddToPlaylistDialog(
             if (isCreatingNew) {
                 Column {
                     Text(
-                        text = "Enter a name for your new playlist:",
+                        text = stringResource(R.string.enter_a_name_for_your_new),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -1422,7 +1425,7 @@ fun AddToPlaylistDialog(
                         value = newPlaylistName,
                         onValueChange = { newPlaylistName = it },
                         singleLine = true,
-                        placeholder = { Text("e.g. Road Trip", color = TextTertiary) },
+                        placeholder = { Text(stringResource(R.string.e_g_road_trip), color = TextTertiary) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = SpotifyGreen,
                             unfocusedBorderColor = DarkOutline,
@@ -1441,7 +1444,7 @@ fun AddToPlaylistDialog(
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(yuRound(8))
                                 .clickable { isCreatingNew = true }
                                 .padding(vertical = 8.dp),
                             color = SpotifyGreen.copy(alpha = 0.15f)
@@ -1458,7 +1461,7 @@ fun AddToPlaylistDialog(
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = "New playlist…",
+                                    text = stringResource(R.string.new_playlist_2),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = SpotifyGreen
@@ -1471,7 +1474,7 @@ fun AddToPlaylistDialog(
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(yuRound(8))
                                 .clickable { onSelectPlaylist(playlist.id) }
                                 .padding(vertical = 4.dp),
                             color = DarkSurfaceVariant
@@ -1494,7 +1497,7 @@ fun AddToPlaylistDialog(
                                         color = TextPrimary
                                     )
                                     Text(
-                                        text = "${playlist.trackIds.size} songs",
+                                        text = stringResource(R.string.songs, playlist.trackIds.size),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = TextTertiary,
                                         fontSize = 11.sp
@@ -1515,7 +1518,7 @@ fun AddToPlaylistDialog(
                         }
                     }
                 ) {
-                    Text("Create & Add", color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.create_add_2), color = SpotifyGreen, fontWeight = FontWeight.Bold)
                 }
             }
         },
@@ -1525,7 +1528,7 @@ fun AddToPlaylistDialog(
                     if (isCreatingNew) isCreatingNew = false else onDismiss()
                 }
             ) {
-                Text("Cancel", color = TextSecondary)
+                Text(stringResource(R.string.cancel), color = TextSecondary)
             }
         },
         containerColor = DarkSurfaceContainerHigh
@@ -1537,11 +1540,24 @@ fun SongDetailsDialog(
     track: AudioTrack,
     onDismiss: () -> Unit
 ) {
+    // H-8: duration and size from the file itself when the library row has 0.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val details by androidx.compose.runtime.produceState<dev.asfakul.yumeiro.lyrics.TrackDetails?>(null, track.uri) {
+        value = runCatching { dev.asfakul.yumeiro.lyrics.TrackDetailsRepository.loadDetails(ctx, track.uri) }.getOrNull()
+    }
+    // H-8: size and duration come first and fast; the slower metadata read above only fills in the rest.
+    val quick by androidx.compose.runtime.produceState<Pair<Long?, Long?>?>(null, track.uri) {
+        value = runCatching { dev.asfakul.yumeiro.lyrics.TrackDetailsRepository.quickFacts(ctx, track.uri) }.getOrNull() ?: (null to null)
+    }
+    // B13: a streamed song waits for its stream facts (quick), not for the file read (nothing to read).
+    val reading = quick == null && (details == null || dev.asfakul.yumeiro.player.SongFacts.streamed(track.uri))
+    val durationMs = dev.asfakul.yumeiro.player.SongFacts.durationMs(track.durationMs, quick?.first ?: details?.durationMs, 0L)
+    val sizeBytes = dev.asfakul.yumeiro.player.SongFacts.sizeBytes(track.sizeBytes, quick?.second ?: details?.sizeBytes)
     TsukiDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Song info",
+                text = stringResource(R.string.song_info),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -1549,21 +1565,21 @@ fun SongDetailsDialog(
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DetailItem(label = "Title", value = track.title)
-                DetailItem(label = "Artist", value = track.artist)
-                DetailItem(label = "Album", value = track.album)
-                DetailItem(label = "Duration", value = formatDuration(track.durationMs))
-                DetailItem(label = "File size", value = formatFileSize(track.sizeBytes))
-                DetailItem(label = "Folder", value = track.folderName)
+                DetailItem(label = tr(R.string.title, "Title"), value = track.title)
+                DetailItem(label = tr(R.string.artist, "Artist"), value = track.artist)
+                DetailItem(label = tr(R.string.album, "Album"), value = track.album)
+                DetailItem(label = tr(R.string.duration, "Duration"), value = durationMs?.let(::formatDuration) ?: if (reading && durationMs == null) tr(R.string.reading_2, "Reading…") else "Unknown")
+                DetailItem(label = tr(R.string.file_size, "File size"), value = if (reading && sizeBytes == null) tr(R.string.reading_2, "Reading…") else dev.asfakul.yumeiro.player.SongFacts.sizeLabel(sizeBytes, track.uri, ::formatFileSize))
+                DetailItem(label = tr(R.string.folder, "Folder"), value = track.folderName)
                 if (track.folderPath.isNotBlank()) {
-                    DetailItem(label = "Path", value = track.folderPath)
+                    DetailItem(label = tr(R.string.path, "Path"), value = track.folderPath)
                 }
-                DetailItem(label = "Plays", value = "${track.playCount} times")
+                DetailItem(label = tr(R.string.plays_2, "Plays"), value = "${track.playCount} times")
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.close), color = SpotifyGreen, fontWeight = FontWeight.Bold)
             }
         },
         containerColor = DarkSurfaceContainerHigh
@@ -1601,7 +1617,7 @@ fun BatchActionBar(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(yuRound(12))
             .testTag("batch_action_bar"),
         color = GlassFill,
         border = androidx.compose.foundation.BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.5f))
@@ -1615,14 +1631,14 @@ fun BatchActionBar(
                 IconButton(onClick = onCancel, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Cancel selection",
+                        contentDescription = stringResource(R.string.cancel_selection),
                         tint = TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "$selectedCount selected",
+                    text = stringResource(R.string.selected_2, selectedCount),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
@@ -1634,7 +1650,7 @@ fun BatchActionBar(
                 IconButton(onClick = onPlayAll, modifier = Modifier.size(36.dp)) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Play Selected",
+                        contentDescription = stringResource(R.string.play_selected),
                         tint = SpotifyGreen,
                         modifier = Modifier.size(22.dp)
                     )
@@ -1643,7 +1659,7 @@ fun BatchActionBar(
                 IconButton(onClick = onAddToQueue, modifier = Modifier.size(36.dp)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.PlaylistAdd,
-                        contentDescription = "Queue Selected",
+                        contentDescription = stringResource(R.string.queue_selected),
                         tint = TextPrimary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -1652,7 +1668,7 @@ fun BatchActionBar(
                 IconButton(onClick = onAddToPlaylist, modifier = Modifier.size(36.dp)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.QueueMusic,
-                        contentDescription = "Add to playlist",
+                        contentDescription = stringResource(R.string.add_to_playlist),
                         tint = TextPrimary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -1661,7 +1677,7 @@ fun BatchActionBar(
                 IconButton(onClick = onAddToFavorites, modifier = Modifier.size(36.dp)) {
                     Icon(
                         imageVector = Icons.Default.Favorite,
-                        contentDescription = "Favorite Selected",
+                        contentDescription = stringResource(R.string.favorite_selected),
                         tint = SpotifyGreen,
                         modifier = Modifier.size(20.dp)
                     )

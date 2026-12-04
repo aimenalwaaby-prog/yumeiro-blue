@@ -35,6 +35,15 @@ val MTPlayerShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
+/** F12: the same scale with compact corners (8 / 9 / 14 / 19 / 22 dp), see [UiScale]. */
+val MTPlayerCompactShapes = Shapes(
+    extraSmall = RoundedCornerShape(UiScale.corner(10f, true).dp),
+    small = RoundedCornerShape(UiScale.corner(12f, true).dp),
+    medium = RoundedCornerShape(UiScale.corner(18f, true).dp),
+    large = RoundedCornerShape(UiScale.corner(24f, true).dp),
+    extraLarge = RoundedCornerShape(UiScale.corner(28f, true).dp),
+)
+
 private fun MtPalette.toColorScheme(): ColorScheme {
     val base = if (isDark) darkColorScheme() else lightColorScheme()
     return base.copy(
@@ -45,6 +54,8 @@ private fun MtPalette.toColorScheme(): ColorScheme {
         surfaceContainerLowest = background, surfaceContainerLow = surfaceContainer, surfaceContainer = surfaceContainer,
         surfaceContainerHigh = surfaceContainerHigh, surfaceContainerHighest = surfaceVariant,
         outline = outline, outlineVariant = outlineVariant,
+        // P4: one error red per theme (was Material's default, a sixth red next to DangerTone).
+        error = danger, onError = onDanger, errorContainer = dangerContainer, onErrorContainer = onDangerContainer,
     )
 }
 
@@ -55,6 +66,8 @@ private fun ColorScheme.toPalette(isDark: Boolean) = MtPalette(
     outlineVariant = outlineVariant, textPrimary = onSurface, textSecondary = onSurfaceVariant,
     textTertiary = onSurfaceVariant.copy(alpha = 0.78f),
     scene = DreamScene.YOU,
+    // Material You: status colours come from the wallpaper scheme where it has them.
+    danger = error, onDanger = onError, dangerContainer = errorContainer, onDangerContainer = onErrorContainer,
 ).withAutoGradient()
 
 private fun MtPalette.amoled(): MtPalette = if (!isDark) this else copy(
@@ -86,19 +99,18 @@ fun rememberMtPalette(): MtPalette {
     }
     // TH-1: the chosen accent over every Yumeiro theme; Material You keeps the system's own colours.
     val toned = if (mode == ThemeMode.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) palette else palette.withAccent(accent)
-    return (if (amoled) toned.amoled() else toned).solidSurfaces()
+    return (if (amoled) toned.amoled() else toned).liquidSurfaces()
 }
 
 /**
- * R19 THEME-1 (owner 2026-11-23: no glassmorphism anywhere for now). Card / pill / round-button fills, the dock
- * and the mini player used to be see-through on every theme (white 7-10 % on dark, 80 % white on light, 96 %
- * bars), so pages, artwork and the backdrop showed through them. They are now the same colour made solid
- * (composited over the page colour once): each theme keeps its tone, nothing bleeds through.
+ * r31c item 2 (owner, r31 corrections chapter): liquid glass everywhere. Reverses R19 THEME-1 "solid surfaces":
+ * card / pill / round-button fills stay the palette's see-through [MtPalette.glass], and the dock / music bar
+ * fills come from [LiquidGlass] (translucent, the no-blur level so text keeps 4.5:1 without a backdrop blur).
+ * Page backgrounds stay solid (one constant backdrop, see pageBackground) so pages never show through each other.
  */
-fun MtPalette.solidSurfaces(): MtPalette = copy(
-    glass = glass.compositeOver(background),
-    navBar = navBar.compositeOver(background),
-    miniPlayer = miniPlayer.compositeOver(background),
+fun MtPalette.liquidSurfaces(): MtPalette = copy(
+    navBar = LiquidGlass.fill(this, LiquidGlass.Level.CHROME),
+    miniPlayer = LiquidGlass.fill(this, LiquidGlass.Level.CHROME),
 )
 
 /** The palette a theme mode would use, for previews in Settings (Material You shows the current one). */
@@ -117,7 +129,7 @@ fun MTPlayerTheme(palette: MtPalette = rememberMtPalette(), content: @Composable
         MaterialTheme(
             colorScheme = palette.toColorScheme(),
             typography = Typography,
-            shapes = MTPlayerShapes,
+            shapes = if (UiScale.compact) MTPlayerCompactShapes else MTPlayerShapes,
         ) {
             val pressTint = (if (palette.isDark) Color.White else Color.Black).copy(alpha = 0.07f)
             // D-pad / keyboard focus ring in the accent colour; the TV layout also lifts the focused item.

@@ -47,7 +47,7 @@ class MusicEndlessNetworkDeviceTest {
     // out off screen on TV ("Failed to inject touch input"). Tap the one on screen, or the rail's twin.
     private fun tap(tag: String) = FirstRun.tapVisible(rule, tag)
     private fun mode(): String = runCatching {
-        rule.onAllNodesWithTag("music_source_switch", false).fetchSemanticsNodes().first().config.let { c ->
+        rule.onAllNodesWithTag("music_title", false).fetchSemanticsNodes().first().config.let { c ->
             (c.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "") + " " + (c.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: "")
         }
     }.getOrDefault("")
@@ -86,8 +86,9 @@ class MusicEndlessNetworkDeviceTest {
         FirstRun.toTabs(rule)
         assumeTrue("emulator has no connection to start with", waitFor(20_000) { Connectivity.online.value })
         tap("nav_tab_music")
-        assertTrue("no music source switch", waitFor(15_000) { has("music_source_switch") })
-        tap("music_source_switch"); assertTrue(waitFor(5_000) { has("music_source_online") }); tap("music_source_online")
+        // r31 §6: one Music page; Online music opens from the Mix.
+        assertTrue("no Mix on the Music page", waitFor(15_000) { has("music_mix_online") })
+        tap("music_mix_online")
         val home = waitFor(45_000) { has("youtube_music_list") }
         assumeTrue("YouTube Music Home did not load from the CI network", home)
 

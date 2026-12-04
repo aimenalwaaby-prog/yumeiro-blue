@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +30,7 @@ object OnlineBookmarks {
      * PLAN + "nostatus" so older builds still read the title. NONE is never offered as a status chip or menu row.
      */
     enum class Status(val label: String) { WATCHING("Watching"), PLAN("Watch later"), ON_HOLD("On hold"), COMPLETED("Completed"), DROPPED("Dropped"), NONE("No status");
-        companion object { /** The statuses a user picks from (NONE is implied by "Favorite only"). */ val picks: List<Status> get() = entries.filter { it != NONE } }
+        companion object { /** The statuses a user picks from (NONE is implied by tr(R.string.favorite_only, "Favorite only")). */ val picks: List<Status> get() = entries.filter { it != NONE } }
     }
 
     /** F-09: what a poster shows for a saved title. */
@@ -99,6 +101,19 @@ object OnlineBookmarks {
             old?.favorite ?: false,
         )
         update { list -> listOf(b) + list.filterNot { it.key == b.key } }
+        taste(context, item.api, item.url)
+    }
+
+    /** B20: My List, Favorites and "Completed" are taste signals of this profile (small ones). */
+    private fun taste(context: Context, api: String, url: String) {
+        val b = get(api, url)
+        val ref = b?.let { dev.asfakul.yumeiro.intel.TasteRefs.online(it.api, it.url, it.name, it.posterUrl, it.type) }
+        runCatching {
+            dev.asfakul.yumeiro.intel.TasteSignals.syncSaved(
+                context, dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(api, url), ref,
+                saved = b?.listed == true || b?.favorite == true, favorite = b?.favorite == true, completed = b?.status == Status.COMPLETED,
+            )
+        }
     }
 
     /** Adds or removes [item]; returns true when it's saved afterwards. */
@@ -142,11 +157,13 @@ object OnlineBookmarks {
     private fun setFavorite(context: Context, api: String, url: String, on: Boolean) {
         ensureLoaded(context)
         update { list -> list.map { if (it.api == api && it.url == url) it.copy(favorite = on) else it } }
+        taste(context, api, url)
     }
 
     fun setStatus(context: Context, api: String, url: String, status: Status) {
         ensureLoaded(context)
         update { list -> list.map { if (it.api == api && it.url == url) it.copy(status = status) else it } }
+        taste(context, api, url)
     }
 
     fun setNotify(context: Context, api: String, url: String, notify: Boolean) {
@@ -179,6 +196,7 @@ object OnlineBookmarks {
     fun remove(context: Context, api: String, url: String) {
         ensureLoaded(context)
         update { list -> list.filterNot { it.api == api && it.url == url } }
+        taste(context, api, url)
     }
 
     private fun update(change: (List<Bookmark>) -> List<Bookmark>) {

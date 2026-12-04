@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.youtube
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.feed.feedCard
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.zIndex
@@ -86,7 +89,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
-import dev.asfakul.yumeiro.ui.theme.Unbounded
+import dev.asfakul.yumeiro.ui.theme.DisplayFace
 import dev.asfakul.yumeiro.ui.theme.rememberGlassBorder
 import dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush
 import dev.asfakul.yumeiro.youtube.YouTube
@@ -107,6 +110,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 private sealed interface Load<out T> {
     data object Loading : Load<Nothing>
@@ -117,15 +121,15 @@ private sealed interface Load<out T> {
 internal fun friendly(t: Throwable): String = when {
     YtAccount.accountCanHelp(t) -> YtAccount.blockedHint()
     t.javaClass.simpleName.contains("ReCaptcha") -> "YouTube is rate-limiting this network. Try again in a few minutes or switch networks."
-    !dev.asfakul.yumeiro.network.Connectivity.online.value -> "You're offline. Your downloads and songs on this phone still play."
-    t is java.io.IOException -> "Couldn't reach YouTube. Check your connection and try again."
-    else -> readable(dev.asfakul.yumeiro.online.OnlineErrors.friendly(t, "YouTube didn't answer. Try again in a moment."))
+    !dev.asfakul.yumeiro.network.Connectivity.online.value -> tr(R.string.youre_offline_your_downloads_and_songs, "You're offline. Your downloads and songs on this phone still play.")
+    t is java.io.IOException -> tr(R.string.couldnt_reach_youtube_check_your_connection, "Couldn't reach YouTube. Check your connection and try again.")
+    else -> readable(dev.asfakul.yumeiro.online.OnlineErrors.friendly(t, tr(R.string.youtube_didnt_answer_try_again_in, "YouTube didn't answer. Try again in a moment.")))
 }
 
 /** Internal library or resource messages are never shown to people as-is. */
 internal fun readable(m: String): String {
     val internal = listOf("resource", "Exception", "null", "PublicSuffix", "java.", "kotlin.", "Unable to load")
-    return if (m.isBlank() || internal.any { m.contains(it, ignoreCase = false) }) "YouTube didn't answer. Try again in a moment." else m
+    return if (m.isBlank() || internal.any { m.contains(it, ignoreCase = false) }) tr(R.string.youtube_didnt_answer_try_again_in, "YouTube didn't answer. Try again in a moment.") else m
 }
 
 /** Videos → YouTube: a login-free home planned from what you watch, pin and search. */
@@ -137,7 +141,7 @@ fun YouTubeVideoScreen(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier) 
     YtBrowse(
         music = false,
         searchFilter = YouTube.Filter.VIDEOS,
-        placeholder = "Search YouTube",
+        placeholder = tr(R.string.search_youtube, "Search YouTube"),
         onPlay = { item, list ->
             val queue = list.filter { it.isShort() }
             val on = dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.SHORTS_PLAYER)
@@ -163,7 +167,7 @@ fun YouTubeMusicScreen(onPlay: (YtItem, List<YtItem>) -> Unit, modifier: Modifie
     YtBrowse(
         music = true,
         searchFilter = YouTube.Filter.SONGS,
-        placeholder = "Songs, artists, anime OSTs…",
+        placeholder = tr(R.string.songs_artists_anime_osts, "Songs, artists, anime OSTs…"),
         onPlay = onPlay,
         modifier = modifier.testTag("youtube_music_home"),
     )
@@ -247,7 +251,7 @@ private fun YtBrowse(
     var channelName by rememberSaveable { mutableStateOf("") }
     val openChannel: ((YtItem) -> Unit)? = if (music) null else { item ->
         // BUG-2: a card without a channel link used to do nothing at all on tap.
-        if (item.channelUrl == null) dev.asfakul.yumeiro.ui.components.AppMessages.info(context, "Channel not known yet. Play the video once to learn it")
+        if (item.channelUrl == null) dev.asfakul.yumeiro.ui.components.AppMessages.info(context, tr(R.string.channel_not_known_yet_play_the, "Channel not known yet. Play the video once to learn it"))
         else { channelName = item.channel; channelUrl = item.channelUrl }
     }
     LaunchedEffect(Unit) { YtHistory.load(context) }
@@ -299,7 +303,7 @@ private fun YtBrowse(
                 }
                 val r = gate.withPermit {
                     runCatching { YouTube.feed(app, f, force = force) }.fold(
-                        { if (it.items.isEmpty()) Load.Failed("Nothing here right now.") else Load.Ready(it.items) },
+                        { if (it.items.isEmpty()) Load.Failed(tr(R.string.nothing_here_right_now, "Nothing here right now.")) else Load.Ready(it.items) },
                         { Load.Failed(friendly(it)) },
                     )
                 }
@@ -323,8 +327,8 @@ private fun YtBrowse(
         val local = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { dev.asfakul.yumeiro.ui.components.SearchSuggest.rank(
             query,
             dev.asfakul.yumeiro.ui.components.RecentSearches.asSuggestions(context, recentScope) +
-                topicsNow.map { dev.asfakul.yumeiro.ui.components.Suggestion(it, SuggestionKind.RECENT, "Your topic") } +
-                mineNow.take(80).map { dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.YOUTUBE, if (music) "Listened" else "Watched") },
+                topicsNow.map { dev.asfakul.yumeiro.ui.components.Suggestion(it, SuggestionKind.RECENT, tr(R.string.your_topic, "Your topic")) } +
+                mineNow.take(80).map { dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.YOUTUBE, if (music) tr(R.string.listened, "Listened") else tr(R.string.watched, "Watched")) },
             limit = 3,
         ) }
         suggestions = local
@@ -367,7 +371,7 @@ private fun YtBrowse(
         topics = YtDiscovery.withoutTopic(topics, topic)
         YtTopics.save(context, music, topics)
         if (chip.endsWith(YtDiscovery.fold(topic))) chip = FOR_YOU
-        dev.asfakul.yumeiro.ui.components.AppMessages.show(context, "“$topic” removed from your topics", actionLabel = "Undo", action = {
+        dev.asfakul.yumeiro.ui.components.AppMessages.show(context, "“$topic” removed from your topics", actionLabel = tr(R.string.hx_undo, "Undo"), action = {
             topics = YtDiscovery.withTopic(topics, topic); YtTopics.save(context, music, topics)
         })
     }
@@ -394,10 +398,10 @@ private fun YtBrowse(
             val relatedSearches = store.related
             YtEndlessTrigger(listState, res.canLoadMore) { res.more() }
             val rcols = if (music) 1 else ytVideoColumns()
-            LazyColumn(Modifier.fillMaxSize().testTag("youtube_results"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+            LazyColumn(Modifier.fillMaxSize().testTag("youtube_results"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 item("res_head") {
                     YtFeedHeader(
-                        title = sub, overline = if (music) "Songs · 検索" else "Results · 検索",
+                        title = sub, overline = if (music) tr(R.string.songs_2, "Songs") else tr(R.string.results, "Results"),
                         pinned = isTopic(sub), onPin = { pin(sub) }, onUnpin = { unpin(sub) },
                     )
                 }
@@ -410,12 +414,12 @@ private fun YtBrowse(
                 if (foundChannels.isNotEmpty()) item("res_channels") {
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("youtube_channel_results")) {
                         itemsIndexed(foundChannels, key = { _, c -> "ch_" + c.url }) { _, c ->
-                            YtChip(c.name.ifBlank { "Channel" }.take(28), false, leading = Icons.Default.Person) { channelName = c.name; channelUrl = c.url }
+                            YtChip(c.name.ifBlank { tr(R.string.channel, "Channel") }.take(28), false, leading = Icons.Default.Person) { channelName = c.name; channelUrl = c.url }
                         }
                     }
                 }
-                if (res.items.isEmpty() && res.loading) itemsIndexed(List(6) { it }, key = { i, _ -> "sk$i" }) { _, _ -> if (music) SongRowSkeleton() else SkeletonBlock(null, 220.dp, Modifier.padding(16.dp), RoundedCornerShape(22.dp)) }
-                if (res.items.isEmpty() && !res.loading && res.error == null) item("none") { YtProblem("No results for “$sub”.", null) }
+                if (res.items.isEmpty() && res.loading) itemsIndexed(List(6) { it }, key = { i, _ -> "sk$i" }) { _, _ -> if (music) SongRowSkeleton() else SkeletonBlock(null, 220.dp, Modifier.padding(16.dp), yuRound(22)) }
+                if (res.items.isEmpty() && !res.loading && res.error == null) item("none") { YtProblem(tr(R.string.no_results_for_2, "No results for “%1\$s”.", sub), null) }
                 if (rcols > 1) itemsIndexed(res.items.chunked(rcols), key = { _, r -> "rr_${r.first().id}" }) { _, row ->
                     YtVideoRow(row, rcols, openChannel) { item -> onPlay(item, res.items) }
                 } else itemsIndexed(res.items, key = { _, it -> "r_${it.id}" }) { _, item ->
@@ -428,21 +432,25 @@ private fun YtBrowse(
         }
 
         // Chip row: For you · every planned feed · + Topic. Long-press a topic chip to remove it.
+        // B2: it slides away on scroll down and comes back on scroll up (YouTube's chip bar).
+        dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(showKey = chip, header = {
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.testTag("youtube_chips"),
         ) {
-            item("c_for_you") { YtChip("For you", chip == FOR_YOU, modifier = Modifier.testTag("youtube_chip_for_you")) { chip = FOR_YOU } }
+            item("c_for_you") { YtChip(tr(R.string.for_you_2, "For you"), chip == FOR_YOU, modifier = Modifier.testTag("youtube_chip_for_you")) { chip = FOR_YOU } }
             itemsIndexed(feeds, key = { _, f -> "c_${f.id}" }) { _, f ->
-                val topic = f.overline == "Your topic"
+                val topic = f.overline == tr(R.string.your_topic, "Your topic")
                 YtChip(
                     f.title.take(28), chip == f.id,
                     onLongClick = if (topic) ({ unpin(f.title) }) else null,
+                    modifier = Modifier.testTag("youtube_chip_" + f.kind.name.lowercase()),
                 ) { chip = f.id; openFeed(f) }
             }
             item("c_add") { YtChip("Topic", false, leading = Icons.Default.Add, modifier = Modifier.testTag("youtube_add_topic")) { addingTopic = true } }
             if (!music && topics.isNotEmpty()) item("c_edit") { YtChip("Edit topics", false, modifier = Modifier.testTag("youtube_edit_topics_chip")) { editingTopics = true } }
         }
+        }) {
 
         val selected = feeds.firstOrNull { it.id == chip }
         if (chip != FOR_YOU && selected != null) {
@@ -451,7 +459,7 @@ private fun YtBrowse(
             val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("yt_feed:" + selected.id)
             YtEndlessTrigger(listState, selected.pages && page.started && page.canLoadMore) { page.more() }
             val fcols = if (music) 1 else ytVideoColumns()
-            LazyColumn(Modifier.fillMaxSize().testTag("youtube_feed_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+            LazyColumn(Modifier.fillMaxSize().testTag("youtube_feed_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 item("feed_head") {
                     YtFeedHeader(
                         title = selected.title, overline = selected.overline,
@@ -459,7 +467,7 @@ private fun YtBrowse(
                         canPin = selected.kind == YtFeed.Kind.QUERY,
                     )
                 }
-                if (page.items.isEmpty() && (page.loading || !page.started) && page.error == null) itemsIndexed(List(6) { it }, key = { i, _ -> "fsk$i" }) { _, _ -> if (music) SongRowSkeleton() else SkeletonBlock(null, 220.dp, Modifier.padding(16.dp), RoundedCornerShape(22.dp)) }
+                if (page.items.isEmpty() && (page.loading || !page.started) && page.error == null) itemsIndexed(List(6) { it }, key = { i, _ -> "fsk$i" }) { _, _ -> if (music) SongRowSkeleton() else SkeletonBlock(null, 220.dp, Modifier.padding(16.dp), yuRound(22)) }
                 if (fcols > 1) itemsIndexed(page.items.chunked(fcols), key = { _, r -> "fr_${r.first().id}" }) { _, row ->
                     YtVideoRow(row, fcols, openChannel) { item -> onPlay(item, page.items) }
                 } else itemsIndexed(page.items, key = { _, it -> "fi_${it.id}" }) { _, item ->
@@ -468,7 +476,7 @@ private fun YtBrowse(
                 page.error?.let { e -> item("ferr") { YtProblem(e) { page.retry() } } }
                 if (page.items.isNotEmpty() && page.loading) item("fmore") { YtLoadingMore() }
                 if (!selected.pages && page.items.isNotEmpty()) item("fend") {
-                    Text("That's the whole list. Search or pick another chip for more.", color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
+                    Text(stringResource(R.string.thats_the_whole_list_search_or), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
                 }
             }
         } else if (!music) {
@@ -500,10 +508,10 @@ private fun YtBrowse(
             }
             val cols = ytVideoColumns()
             val rows = if (cols == 1) null else remember(videos.size, videos.firstOrNull()?.id, cols) { videos.toList().chunked(cols) }
-            LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+            LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 if (videos.isEmpty() && anyLoading && netOnline) itemsIndexed(List(4) { it }, key = { i, _ -> "hsk$i" }) { _, _ ->
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        SkeletonBlock(null, 200.dp, shape = RoundedCornerShape(18.dp))
+                        SkeletonBlock(null, 200.dp, shape = yuRound(18))
                         Row(Modifier.padding(top = 10.dp)) {
                             SkeletonBlock(36.dp, 36.dp, shape = CircleShape); Spacer(Modifier.width(12.dp))
                             Column { SkeletonBlock(220.dp, 14.dp); Spacer(Modifier.height(6.dp)); SkeletonBlock(140.dp, 12.dp) }
@@ -518,61 +526,61 @@ private fun YtBrowse(
                     YtVideoRow(row, cols, openChannel) { item -> onPlay(item, videos.toList()) }
                     if (ri == 0 && shorts.isNotEmpty()) {
                         Column(Modifier.padding(vertical = 8.dp).testTag("youtube_shorts_shelf")) {
-                            YtLabel("Shorts", "ショート")
+                            YtLabel(tr(R.string.shorts, "Shorts"), null)
                             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 itemsIndexed(shorts, key = { _, s -> "s_${s.id}" }) { _, s -> YtShortCard(s, Modifier.width(150.dp)) { onPlay(s, shorts.toList()) } }
                             }
                         }
                     }
                     if (ri == 1 && mine.isNotEmpty()) {
-                        YtShelfRow("Watch again", null, Icons.Default.History, mine.take(20), music = false, onSeeAll = null) { onPlay(it, mine) }
+                        YtShelfRow(tr(R.string.watch_again, "Watch again"), null, Icons.Default.History, mine.take(20), music = false, onSeeAll = null) { onPlay(it, mine) }
                     }
                 }
                 if (rows == null) itemsIndexed(videos, key = { _, it -> "h_${it.id}" }) { i, item ->
                     YtVideoCard(item, wide = true, onChannel = openChannel) { onPlay(item, videos.toList()) }
                     if (i == 1 && shorts.isNotEmpty()) {
                         Column(Modifier.padding(vertical = 8.dp).testTag("youtube_shorts_shelf")) {
-                            YtLabel("Shorts", "ショート")
+                            YtLabel(tr(R.string.shorts, "Shorts"), null)
                             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 itemsIndexed(shorts, key = { _, s -> "s_${s.id}" }) { _, s -> YtShortCard(s, Modifier.width(150.dp)) { onPlay(s, shorts.toList()) } }
                             }
                         }
                     }
                     if (i == 4 && mine.isNotEmpty()) {
-                        YtShelfRow("Watch again", null, Icons.Default.History, mine.take(20), music = false, onSeeAll = null) { onPlay(it, mine) }
+                        YtShelfRow(tr(R.string.watch_again, "Watch again"), null, Icons.Default.History, mine.take(20), music = false, onSeeAll = null) { onPlay(it, mine) }
                     }
                 }
                 if (videos.isNotEmpty() && paged.any { it.loading }) item("home_more") { YtLoadingMore() }
                 item("note") {
                     Text(
-                        "Streams come straight from YouTube without an account. Your topics, searches and history stay on this device.",
+                        stringResource(R.string.streams_come_straight_from_youtube_without),
                         color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
                     )
                 }
             }
-        } else LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("youtube_home"), contentPadding = PaddingValues(bottom = 160.dp)) {
+        } else LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("youtube_home"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
             item("for_you_head") {
                 Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("おすすめ · FOR YOU", color = SpotifyGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+                        Text(stringResource(R.string.for_you), color = SpotifyGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
                         Text(
-                            if (mine.isEmpty()) "Play a few things and this page learns what you like" else "Picked from what you play, your topics and today's mix",
+                            if (mine.isEmpty()) tr(R.string.play_a_few_things_and_this, "Play a few things and this page learns what you like") else tr(R.string.picked_from_what_you_play_your, "Picked from what you play, your topics and today's mix"),
                             color = TextSecondary, fontSize = 12.sp,
                         )
                     }
-                    TextButton(onClick = { editingTopics = true }, modifier = Modifier.testTag("youtube_edit_topics")) { Text("Topics", color = SpotifyGreen, fontSize = 13.sp) }
+                    TextButton(onClick = { editingTopics = true }, modifier = Modifier.testTag("youtube_edit_topics")) { Text(stringResource(R.string.topics), color = SpotifyGreen, fontSize = 13.sp) }
                     IconButton(onClick = { shuffle = YtTopics.bumpShuffle(context) }, modifier = Modifier.testTag("youtube_shuffle")) {
-                        Icon(Icons.Default.Shuffle, "Shuffle today's mix", tint = SpotifyGreen)
+                        Icon(Icons.Default.Shuffle, stringResource(R.string.shuffle_todays_mix), tint = SpotifyGreen)
                     }
                 }
             }
             if (mine.isNotEmpty()) item("history") {
-                YtShelfRow(if (music) "Listen again" else "Watch again", null, Icons.Default.History, mine.take(20), music, onSeeAll = null) { onPlay(it, mine) }
+                YtShelfRow(if (music) tr(R.string.listen_again, "Listen again") else tr(R.string.watch_again, "Watch again"), null, Icons.Default.History, mine.take(20), music, onSeeAll = null) { onPlay(it, mine) }
             }
             // Featured: the first planned feed as quick picks (music) or big cards (video).
             val featured = feeds.firstOrNull()
             if (featured != null) when (val l = shelves[featured.id] ?: Load.Loading) {
-                Load.Loading -> if (netOnline) item("feat_load") { SkeletonBlock(null, 230.dp, Modifier.padding(16.dp), RoundedCornerShape(24.dp)) }
+                Load.Loading -> if (netOnline) item("feat_load") { SkeletonBlock(null, 230.dp, Modifier.padding(16.dp), yuRound(24)) }
                 is Load.Failed -> item("feat_err") { YtProblem(l.message) { loadShelves(true) } }
                 is Load.Ready -> {
                     item("feat_label") { YtLabel(featured.title, featured.overline) }
@@ -583,7 +591,7 @@ private fun YtBrowse(
             feeds.drop(1).forEach { f ->
                 item("shelf_${f.id}") {
                     when (val l = shelves[f.id] ?: Load.Loading) {
-                        Load.Loading -> if (netOnline) Column { YtLabel(f.title, f.overline); Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { repeat(3) { SkeletonBlock(if (music) 140.dp else 220.dp, if (music) 140.dp else 124.dp, shape = RoundedCornerShape(18.dp)) } } }
+                        Load.Loading -> if (netOnline) Column { YtLabel(f.title, f.overline); Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { repeat(3) { SkeletonBlock(if (music) 140.dp else 220.dp, if (music) 140.dp else 124.dp, shape = yuRound(18)) } } }
                         is Load.Failed -> Unit
                         is Load.Ready -> YtShelfRow(f.title, f.overline, if (music) Icons.Default.MusicNote else Icons.Default.SmartDisplay, l.value, music,
                             onSeeAll = { chip = f.id; openFeed(f) }) { onPlay(it, l.value) }
@@ -592,10 +600,11 @@ private fun YtBrowse(
             }
             item("note") {
                 Text(
-                    "Streams come straight from YouTube without an account. Your topics, searches and history stay on this device.",
+                    stringResource(R.string.streams_come_straight_from_youtube_without),
                     color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
                 )
             }
+        }
         }
             }
         Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().zIndex(2f)) {
@@ -656,7 +665,7 @@ private fun YtFeedHeader(title: String, overline: String, pinned: Boolean, onPin
         if (canPin) TextButton(onClick = if (pinned) onUnpin else onPin, modifier = Modifier.testTag("youtube_pin_topic")) {
             Icon(if (pinned) Icons.Default.Close else Icons.Default.Add, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            Text(if (pinned) "Remove topic" else "Add as topic", color = SpotifyGreen, fontSize = 13.sp)
+            Text(if (pinned) tr(R.string.remove_topic, "Remove topic") else tr(R.string.add_as_topic, "Add as topic"), color = SpotifyGreen, fontSize = 13.sp)
         }
     }
 }
@@ -666,12 +675,12 @@ private fun YtAddTopicDialog(music: Boolean, onDismiss: () -> Unit, onAdd: (Stri
     var text by rememberSaveable { mutableStateOf("") }
     dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add a topic") },
+        title = { Text(stringResource(R.string.add_a_topic)) },
         text = {
             Column {
                 Text(
-                    if (music) "Any artist, genre, anime or mood. It becomes a chip and a shelf on this page."
-                    else "Any show, game, creator or interest. It becomes a chip and a shelf on this page.",
+                    if (music) tr(R.string.any_artist_genre_anime_or_mood, "Any artist, genre, anime or mood. It becomes a chip and a shelf on this page.")
+                    else tr(R.string.any_show_game_creator_or_interest, "Any show, game, creator or interest. It becomes a chip and a shelf on this page."),
                     color = TextSecondary, fontSize = 13.sp,
                 )
                 Spacer(Modifier.height(12.dp))
@@ -683,8 +692,8 @@ private fun YtAddTopicDialog(music: Boolean, onDismiss: () -> Unit, onAdd: (Stri
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { YtDiscovery.cleanTopic(text)?.let(onAdd) }, enabled = YtDiscovery.cleanTopic(text) != null) { Text("Add") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { YtDiscovery.cleanTopic(text)?.let(onAdd) }, enabled = YtDiscovery.cleanTopic(text) != null) { Text(stringResource(R.string.add)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -694,19 +703,19 @@ private fun YtTopicsDialog(topics: List<String>, music: Boolean, onRemove: (Stri
     var adding by remember { mutableStateOf(false) }
     dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Your topics") },
+        title = { Text(stringResource(R.string.your_topics)) },
         text = {
             Column {
-                Text("Topics shape your chips and shelves. Tap one to remove it.", color = TextSecondary, fontSize = 13.sp)
+                Text(stringResource(R.string.topics_shape_your_chips_and_shelves), color = TextSecondary, fontSize = 13.sp)
                 Spacer(Modifier.height(12.dp))
-                if (topics.isEmpty()) Text("No topics yet — the page uses what you play and today's mix.", color = TextTertiary, fontSize = 12.sp)
+                if (topics.isEmpty()) Text(stringResource(R.string.no_topics_yet_the_page_uses), color = TextTertiary, fontSize = 12.sp)
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("youtube_topics_list")) {
                     topics.forEach { t -> YtChip(t, true, trailing = Icons.Default.Close) { onRemove(t) } }
-                    YtChip("Add", false, leading = Icons.Default.Add) { adding = true }
+                    YtChip(tr(R.string.add, "Add"), false, leading = Icons.Default.Add) { adding = true }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } },
     )
     if (adding) YtAddTopicDialog(music, onDismiss = { adding = false }) { onAdd(it); adding = false }
 }
@@ -722,9 +731,9 @@ internal fun YtSearchBar(query: String, placeholder: String, music: Boolean, aut
     LaunchedEffect(autoFocus) { if (autoFocus) runCatching { focus.requestFocus() } }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).height(50.dp)
-            .then(if (floating) Modifier.shadow(10.dp, RoundedCornerShape(25.dp), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f)) else Modifier)
-            .clip(RoundedCornerShape(25.dp))
-            .background(if (floating) pal.surfaceContainerHigh else GlassFill).border(1.dp, border, RoundedCornerShape(25.dp)).padding(horizontal = 16.dp),
+            .then(if (floating) Modifier.shadow(10.dp, yuRound(25), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f)) else Modifier)
+            .clip(yuRound(25))
+            .background(if (floating) pal.surfaceContainerHigh else GlassFill).border(1.dp, border, yuRound(25)).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(if (music) Icons.Default.MusicNote else Icons.Default.SmartDisplay, null, tint = SpotifyGreen, modifier = Modifier.size(20.dp))
@@ -761,7 +770,7 @@ internal fun YtChip(
     ) {
         if (leading != null) { Icon(leading, null, tint = fg, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)) }
         Text(label, color = fg, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (trailing != null) { Spacer(Modifier.width(4.dp)); Icon(trailing, "Remove", tint = fg, modifier = Modifier.size(14.dp)) }
+        if (trailing != null) { Spacer(Modifier.width(4.dp)); Icon(trailing, stringResource(R.string.remove_2), tint = fg, modifier = Modifier.size(14.dp)) }
     }
 }
 
@@ -786,7 +795,7 @@ private fun YtShelfRow(
                 if (overline != null) Text(overline.uppercase(), color = TextTertiary, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, maxLines = 1)
                 Text(title, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (onSeeAll != null) TextButton(onClick = onSeeAll) { Text("See all", color = SpotifyGreen, fontSize = 13.sp) }
+            if (onSeeAll != null) TextButton(onClick = onSeeAll) { Text(stringResource(R.string.see_all), color = SpotifyGreen, fontSize = 13.sp) }
         }
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(items, key = { i, it -> "${i}_${it.id}" }) { _, item ->
@@ -823,11 +832,11 @@ internal fun YtVideoCard(item: YtItem, wide: Boolean, showChannel: Boolean = tru
             PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.SmartDisplay)
             val badge = when { item.live -> "LIVE"; item.durationSec > 0 -> formatYtDuration(item.durationSec); else -> null }
             if (badge != null) Surface(
-                shape = RoundedCornerShape(6.dp), color = if (item.live) Color(0xFFE53950) else Color.Black.copy(alpha = 0.78f),
+                shape = yuRound(6), color = if (item.live) dev.asfakul.yumeiro.ui.theme.LiveTone else Color.Black.copy(alpha = 0.78f),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
             ) { Text(badge, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)) }
         }
-        val channelTap = if (onChannel != null && !item.channelUrl.isNullOrBlank()) Modifier.clickable(onClickLabel = "Open channel") { onChannel(item) } else Modifier
+        val channelTap = if (onChannel != null && !item.channelUrl.isNullOrBlank()) Modifier.clickable(onClickLabel = tr(R.string.open_channel, "Open channel")) { onChannel(item) } else Modifier
         Row(Modifier.padding(top = 10.dp, start = 2.dp, end = 2.dp)) {
             if (wide && showChannel) {
                 Box(Modifier.size(36.dp).clip(CircleShape).background(Brush.linearGradient(listOf(SpotifyGreen, AccentSecondary))).then(channelTap).testTag("youtube_card_avatar"), contentAlignment = Alignment.Center) {
@@ -852,7 +861,7 @@ internal fun YtVideoCard(item: YtItem, wide: Boolean, showChannel: Boolean = tru
 @Composable
 private fun SquareCard(item: YtItem, size: Dp, onClick: () -> Unit) {
     Column(Modifier.width(size).clickable(onClick = onClick)) {
-        Box(Modifier.size(size).clip(RoundedCornerShape(18.dp))) {
+        Box(Modifier.size(size).clip(yuRound(18))) {
             PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.MusicNote)
             Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).size(34.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
@@ -867,7 +876,7 @@ private fun SquareCard(item: YtItem, size: Dp, onClick: () -> Unit) {
 @Composable
 private fun SongRow(item: YtItem, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 7.dp).testTag("youtube_song"), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(54.dp).clip(RoundedCornerShape(12.dp))) { PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.MusicNote) }
+        Box(Modifier.size(54.dp).clip(yuRound(12))) { PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.MusicNote) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(item.title, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -876,14 +885,14 @@ private fun SongRow(item: YtItem, onClick: () -> Unit) {
                 color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        Icon(Icons.Default.PlayArrow, "Play", tint = SpotifyGreen)
+        Icon(Icons.Default.PlayArrow, stringResource(R.string.play), tint = SpotifyGreen)
     }
 }
 
 @Composable
 internal fun SongRowSkeleton() {
     Row(Modifier.padding(horizontal = 16.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-        SkeletonBlock(54.dp, 54.dp, shape = RoundedCornerShape(12.dp))
+        SkeletonBlock(54.dp, 54.dp, shape = yuRound(12))
         Spacer(Modifier.width(12.dp))
         Column { SkeletonBlock(180.dp, 14.dp); Spacer(Modifier.height(6.dp)); SkeletonBlock(110.dp, 12.dp) }
     }
@@ -891,12 +900,12 @@ internal fun SongRowSkeleton() {
 
 @Composable
 internal fun YtProblem(message: String, onRetry: (() -> Unit)?) {
-    Surface(shape = RoundedCornerShape(18.dp), color = GlassFill, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+    Surface(shape = yuRound(18), color = GlassFill, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.WifiOff, null, tint = TextSecondary)
             Spacer(Modifier.width(12.dp))
             Text(message, color = TextSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
-            if (onRetry != null) TextButton(onClick = onRetry) { Text("Retry", color = SpotifyGreen) }
+            if (onRetry != null) TextButton(onClick = onRetry) { Text(stringResource(R.string.retry), color = SpotifyGreen) }
         }
     }
 }

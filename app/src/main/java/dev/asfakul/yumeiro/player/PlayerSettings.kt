@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.player
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,13 +15,13 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Persisted video-player preferences. */
 object PlayerSettings {
     private const val PREFS = "mt_player"
-    private val _backgroundPlay = MutableStateFlow(true)
+    private val _backgroundPlay = MutableStateFlow(false) // r33 item 34: off by default
     val backgroundPlay: StateFlow<Boolean> = _backgroundPlay.asStateFlow()
     private val _autoPip = MutableStateFlow(true)
     val autoPip: StateFlow<Boolean> = _autoPip.asStateFlow()
     /** What Back does while a video plays: shrink to the floating player, system PiP, or close. */
     enum class BackAction(val label: String, val detail: String) {
-        MINIMIZE("Floating player", "Shrink into a small player over the app so you can keep browsing (like YouTube). Leaving the app turns it into picture-in-picture"),
+        MINIMIZE(tr(R.string.floating_player, "Floating player"), tr(R.string.shrink_into_a_small_player_over, "Shrink into a small player over the app so you can keep browsing (like YouTube). Leaving the app turns it into picture-in-picture")),
         PIP("Picture-in-picture", "Send the whole app into Android's picture-in-picture window right away"),
         CLOSE("Close", "Stop the video and close the player"),
     }
@@ -37,7 +39,7 @@ object PlayerSettings {
     fun init(context: Context) {
         if (loaded) return
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        _backgroundPlay.value = p.getBoolean("background_play", true)
+        _backgroundPlay.value = p.getBoolean("background_play", false)
         _autoPip.value = p.getBoolean("auto_pip", true)
         _captionsDefault.value = p.getBoolean("captions_default", true)
         _volumeBoost.value = p.getBoolean("volume_boost", true)

@@ -143,7 +143,7 @@ class PinnedExtensionsDeviceTest {
     }
 
     private fun openYumix() {
-        tap("nav_tab_home"); tap("quick_card_hues") // Home's Yumix shortcut
+        tap("nav_tab_yumix"); tap("quick_card_hues") // Home's Yumix shortcut
         waitTag("online_filter", 120_000) // shown once two or more sources are on
     }
 

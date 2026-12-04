@@ -30,7 +30,7 @@ import java.io.File
  * Mangayomi-format JavaScript sources: a repo is an `index.json` list; each entry's
  * `sourceCodeUrl` is a single .js file. Only JavaScript entries (`sourceCodeLanguage` 1) are
  * used; Dart ones need Mangayomi's own interpreter. Anime entries become video sources, manga
- * entries become reader sources. Novels are not supported yet.
+ * entries become reader sources, novel entries are read in Novels (R28 item 39).
  */
 object JsSources {
     private const val TAG = "JsSources"
@@ -164,7 +164,7 @@ object JsSources {
             r.body.string()
         }
         (JsJson.json.parseToJsonElement(body) as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::Entry) }
-            .filter { it.isJs && it.itemType in 0..1 && it.codeUrl.isNotBlank() }
+            .filter { it.isJs && it.itemType in 0..2 && it.codeUrl.isNotBlank() }
     }
 
     suspend fun available(context: Context): List<Entry> = withContext(Dispatchers.IO) {
@@ -179,13 +179,57 @@ object JsSources {
                 r.body.string()
             }
             require("DefaultExtension" in code) { "This file isn't a Mangayomi JavaScript source" }
-            File(dir(context), "${e.id}.js").writeText(code)
+            // R28 item 44: the version being replaced is kept so it can be rolled back.
+            val file = File(dir(context), "${e.id}.js")
+            _state.value.installed.firstOrNull { it.id == e.id }?.let { old ->
+                if (file.isFile && file.readText() != code) runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, old.id, old.version, old.raw.toString(), file) }
+            }
+            file.writeText(code)
             synchronized(engines) { engines.remove(e.id)?.close() }
             change(context) { otherInstalled = otherInstalled.filterNot { x -> x.id == e.id }; it.copy(installed = it.installed.filterNot { x -> x.id == e.id } + e) }
             SCOPE.claim(context, SCOPE.JS_SOURCES, e.id)
             publish()
         }
     }
+
+    const val BACKUP_CAT = "mangayomi"
+
+    /** R28 item 43: installed sources whose repository lists a newer version. */
+    suspend fun updates(context: Context): List<Pair<Entry, Entry>> = withContext(Dispatchers.IO) { updatesFrom(_state.value.installed, available(context)) }
+
+    /** Pure: installed → newer offer with the same id. Unit-tested. */
+    fun updatesFrom(installed: List<Entry>, offered: List<Entry>): List<Pair<Entry, Entry>> {
+        val byId = offered.associateBy { it.id }
+        return installed.mapNotNull { i -> byId[i.id]?.takeIf { dev.asfakul.yumeiro.addons.AddonVersions.newer(it.version, i.version) }?.let { i to it } }
+    }
+
+    fun previous(context: Context, id: String) = dev.asfakul.yumeiro.addons.AddonBackups.read(context, BACKUP_CAT, id)
+
+    /** R28 item 44: puts the kept earlier version back; the current one is kept instead, so this can be undone. */
+    suspend fun rollback(context: Context, id: String): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val saved = previous(context, id) ?: error("No earlier version is kept for this source")
+            val old = (JsJson.json.parseToJsonElement(saved.meta) as? JsonObject)?.let(::Entry) ?: error("The kept copy is damaged")
+            val current = _state.value.installed.firstOrNull { it.id == id } ?: error("This source isn't installed")
+            val file = File(dir(context), "$id.js")
+            val code = dev.asfakul.yumeiro.addons.AddonBackups.payload(context, BACKUP_CAT, id).readText()
+            runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, id, current.version, current.raw.toString(), file) }
+            file.writeText(code)
+            synchronized(engines) { engines.remove(id)?.close() }
+            change(context) { it.copy(installed = it.installed.map { x -> if (x.id == id) old else x }) }
+            publish()
+        }
+    }
+
+    /** R28 item 44: forgets what the source saved for itself (its preferences). The code stays. */
+    fun clearData(context: Context, id: String) {
+        val name = "js_source_$id"
+        context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
+        runCatching { context.deleteSharedPreferences(name) }
+        synchronized(engines) { engines.remove(id)?.close() }
+    }
+
+    fun sizeOf(context: Context, id: String): Long = File(dir(context), "$id.js").takeIf { it.isFile }?.length() ?: 0L
 
     fun uninstall(context: Context, id: String) {
         // F-19-EXT-2: another profile still has it: keep its code and entry for that profile.
@@ -216,5 +260,7 @@ object JsSources {
         SourceHub.publishVideo("js", SourceHub.Ecosystem.JAVASCRIPT, list.filter { it.itemType == 1 }
             .map { JsVideoProvider(it, SourceHub.uniqueName(it.name, it.lang, taken).also(taken::add)) })
         SourceHub.publishManga("js", list.filter { it.itemType == 0 }.map { JsMangaProvider(it) })
+        // R28 item 39: Mangayomi novel sources are listed in Novels with the other novel sources.
+        dev.asfakul.yumeiro.sources.novel.NovelSources.publishExternal("js", list.filter { it.itemType == 2 }.map { JsNovelBackend.pluginOf(it) to JsNovelBackend(it) })
     }
 }

@@ -72,6 +72,8 @@ object YtHistory {
     }
 
     fun clear(context: Context) {
+        // R28 item 40: YouTube plays leave Home's Most played with the history.
+        runCatching { dev.asfakul.yumeiro.data.PlayCounts.forget(context) { it.kind == dev.asfakul.yumeiro.data.PlayCounts.Kind.YOUTUBE } }
         _items.value = emptyList()
         context.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS), Context.MODE_PRIVATE).edit().remove(KEY).apply()
     }

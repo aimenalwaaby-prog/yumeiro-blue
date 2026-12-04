@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Italian (it). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d sorgente</item>
+        <item quantity="many">%d sorgenti</item>
+        <item quantity="other">%d sorgenti</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d titolo</item>
+        <item quantity="many">%d titoli</item>
+        <item quantity="other">%d titoli</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">%d sorgente trovata</item>
+        <item quantity="many">%d sorgenti trovate</item>
+        <item quantity="other">%d sorgenti trovate</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">Installata %1$d estensione</item>
+        <item quantity="many">Installate %1$d estensioni</item>
+        <item quantity="other">Installate %1$d estensioni</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">Riproduzione di %1$s · %2$d fonte</item>
+        <item quantity="many">Riproduzione di %1$s · %2$d fonti</item>
+        <item quantity="other">Riproduzione di %1$s · %2$d fonti</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">Questo link è una playlist IPTV con %1$d canale, non un singolo streaming. I canali sono ora elencati in Video → IPTV sotto Elenco aperto — scegline uno lì.</item>
+        <item quantity="many">Questo link è una playlist IPTV con %1$d canali, non un singolo streaming. I canali sono ora elencati in Video → IPTV sotto Elenco aperto — scegline uno lì.</item>
+        <item quantity="other">Questo link è una playlist IPTV con %1$d canali, non un singolo streaming. I canali sono ora elencati in Video → IPTV sotto Elenco aperto — scegline uno lì.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">Aggiornata %1$d playlist</item>
+        <item quantity="many">Aggiornate %1$d playlist</item>
+        <item quantity="other">Aggiornate %1$d playlist</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">La tua %1$d estensione predefinita, unita in un unico feed</item>
+        <item quantity="many">Le tue %1$d estensioni predefinite, unite in un unico feed</item>
+        <item quantity="other">Le tue %1$d estensioni predefinite, unite in un unico feed</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">Caricamento di %1$d altra estensione…</item>
+        <item quantity="many">Caricamento di altre %1$d estensioni…</item>
+        <item quantity="other">Caricamento di altre %1$d estensioni…</item>
+    </plurals>
+</resources>

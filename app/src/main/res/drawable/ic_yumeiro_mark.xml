@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- r31 corrections item 1: the official Yumeiro mark (dream moon + play) without the launcher tile, for headers. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp" android:height="24dp" android:viewportWidth="62" android:viewportHeight="62">
+    <group android:translateX="-22" android:translateY="-23">
+    <path android:pathData="M81.37,66.29 A30,30 0 1 1 51.23,24.13 A26,26 0 0 0 81.37,66.29 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="84" android:endX="84" android:endY="24"><item android:offset="0" android:color="#FFFFE2A8"/><item android:offset="0.6" android:color="#FFF5C46B"/><item android:offset="1" android:color="#FFE0913A"/></gradient></aapt:attr></path>
+    <path android:pathData="M61.5,36.5 L61.5,57.5 L78.5,47 Z" android:strokeWidth="5" android:strokeLineJoin="round"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="60" android:startY="34" android:endX="80" android:endY="58"><item android:offset="0" android:color="#FFFFFFFF"/><item android:offset="1" android:color="#FFF5C46B"/></gradient></aapt:attr><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="60" android:startY="34" android:endX="80" android:endY="58"><item android:offset="0" android:color="#FFFFFFFF"/><item android:offset="1" android:color="#FFF5C46B"/></gradient></aapt:attr></path>
+    </group>
+</vector>

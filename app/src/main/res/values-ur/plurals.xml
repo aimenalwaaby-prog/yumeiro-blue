@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Urdu (Pakistan, Nastaliq/Arabic script) (ur). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="one">%d ذریعہ</item>
+        <item quantity="other">%d ذرائع</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="one">%d عنوان</item>
+        <item quantity="other">%d عنوانات</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="one">%d ذریعہ ملا</item>
+        <item quantity="other">%d ذرائع ملے</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="one">%1$d এক্সটেনশন ইনস্টল ہو گیا</item>
+        <item quantity="other">%1$d এক্সটেনশনز ইনস্টল ہو گئے</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="one">مزید %1$d এক্সটেনশন لوڈ ہو رہا ہے…</item>
+        <item quantity="other">مزید %1$d এক্সটেনশনز لوڈ ہو رہے ہیں…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="one">پلے ہو رہا ہے %1$s · %2$d سورس</item>
+        <item quantity="other">پلے ہو رہا ہے %1$s · %2$d سورسز</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="one">یہ لنک ایک سنگل اسٹریم نہیں بلکہ %1$d چینل والی IPTV پلے لسٹ ہے۔ چینلز اب ویڈیوز → لائیو TV میں Opened list کے تحت درج ہیں — وہاں سے کسی ایک کا انتخاب کریں۔</item>
+        <item quantity="other">یہ لنک ایک سنگل اسٹریم نہیں بلکہ %1$d چینلز والی IPTV پلے لسٹ ہے۔ چینلز اب ویڈیوز → لائیو TV میں Opened list کے تحت درج ہیں — وہاں سے کسی ایک کا انتخاب کریں۔</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="one">%1$d پلے لسٹ اپ ڈیٹ ہو گئی</item>
+        <item quantity="other">%1$d پلے لسٹس اپ ڈیٹ ہو گئیں</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="one">آپ کا %1$d ڈیفالٹ এক্সটেনশন، ایک ہی فیڈ میں شامل</item>
+        <item quantity="other">آپ کے %1$d ڈیفالٹ এক্সটেনশনز، ایک ہی فیڈ میں شامل</item>
+    </plurals>
+</resources>

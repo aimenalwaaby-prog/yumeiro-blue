@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.classics
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import com.lagradost.cloudstream3.HomePageResponse
 import com.lagradost.cloudstream3.LoadResponse
@@ -43,7 +45,7 @@ import org.json.JSONObject
  * title/subject words. Built in and on by default (like Yumeiro Drama); one tap turns it off.
  */
 object YumeiroClassics {
-    const val NAME = "Yumeiro Classics"
+    val NAME: String get() = tr(R.string.yumeiro_classics, "Yumeiro Classics")
     private const val PREFS = "yumeiro_classics"
     private const val BRIDGE = "classics"
 
@@ -223,10 +225,10 @@ class YumeiroClassicsProvider(
                 .map { n -> (if (".asr." in n) "English (auto)" else "English") to n }
                 .take(2)
 
-        suspend fun httpGet(url: String): String? = withContext(Dispatchers.IO) {
+        suspend fun httpGet(url: String, timeoutSec: Long = 20): String? = withContext(Dispatchers.IO) {
             runCatching {
                 val call = NetworkClient.get().newCall(Request.Builder().url(url).header("User-Agent", "Yumeiro (https://yumeiro.click)").build())
-                call.timeout().timeout(20, java.util.concurrent.TimeUnit.SECONDS)
+                call.timeout().timeout(timeoutSec, java.util.concurrent.TimeUnit.SECONDS)
                 call.execute().use { r -> if (r.isSuccessful) r.body.string() else null }
             }.getOrNull()
         }

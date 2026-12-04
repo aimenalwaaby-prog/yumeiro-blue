@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.youtube
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.util.Log
 import dev.asfakul.yumeiro.network.NetworkClient
@@ -70,16 +72,16 @@ data class YtChannel(
 
 /** Built-in shelves shown on the YouTube and YouTube Music home pages. */
 enum class YtShelf(val title: String, val kioskId: String?, val query: String?, val music: Boolean) {
-    TRENDING_MUSIC("Trending music", "trending_music", null, true),
-    TRENDING_GAMING("Trending in gaming", "trending_gaming", null, false),
-    TRENDING_MOVIES("Movies & shows", "trending_movies_and_shows", null, false),
-    LIVE("Live now", "live", null, false),
-    ANIME("Anime picks", null, "anime opening 4k", false),
-    AMV("AMV & edits", null, "amv edit", false),
-    LOFI("Lo-fi & chill", null, "lofi hip hop", true),
-    JPOP("J-Pop & anime songs", null, "anime songs jpop", true),
-    TOP_HITS("Top hits", null, "top hits this week", true),
-    WORKOUT("Energy boost", null, "workout music mix", true),
+    TRENDING_MUSIC(tr(R.string.trending_music, "Trending music"), "trending_music", null, true),
+    TRENDING_GAMING(tr(R.string.trending_in_gaming, "Trending in gaming"), "trending_gaming", null, false),
+    TRENDING_MOVIES(tr(R.string.movies_shows, "Movies & shows"), "trending_movies_and_shows", null, false),
+    LIVE(tr(R.string.live_now, "Live now"), "live", null, false),
+    ANIME(tr(R.string.anime_picks, "Anime picks"), null, "anime opening 4k", false),
+    AMV(tr(R.string.amv_edits, "AMV & edits"), null, "amv edit", false),
+    LOFI(tr(R.string.lo_fi_chill, "Lo-fi & chill"), null, "lofi hip hop", true),
+    JPOP(tr(R.string.j_pop_anime_songs, "J-Pop & anime songs"), null, "anime songs jpop", true),
+    TOP_HITS(tr(R.string.top_hits, "Top hits"), null, "top hits this week", true),
+    WORKOUT(tr(R.string.energy_boost, "Energy boost"), null, "workout music mix", true),
 }
 
 /**
@@ -150,6 +152,7 @@ object YouTube {
             )
             YtFeed.Kind.RELATED -> YtPage(infoBlocking(feed.arg, false).relatedItems.mapNotNull { it.toYt(feed.music) }, null)
             YtFeed.Kind.QUERY -> searchBlocking(feed.arg, if (feed.music) Filter.SONGS else Filter.VIDEOS, page)
+            YtFeed.Kind.RISING -> YtPage(risingBlocking(feed), null)
         }
         if (page == null && result.items.isNotEmpty()) {
             listCache[key] = Timed(System.currentTimeMillis(), result.items)
@@ -161,22 +164,46 @@ object YouTube {
     private val pageTokens = ConcurrentHashMap<String, Page>()
 
     /**
+     * R28-33: up to [RISING_PAGES] result pages of the feed's search, narrowed to smaller channels the open profile
+     * hasn't watched ([YtDiscovery.rising]); stops early once the row is full.
+     */
+    private fun risingBlocking(feed: YtFeed): List<YtItem> {
+        val known = YtHistory.items.value.map { it.channel }
+        val filter = if (feed.music) Filter.SONGS else Filter.VIDEOS
+        val all = ArrayList<YtItem>()
+        var page: Page? = null
+        for (i in 0 until RISING_PAGES) {
+            val p = searchBlocking(feed.arg, filter, page)
+            all += p.items
+            if (YtDiscovery.rising(all, known).size >= RISING_ENOUGH) break
+            page = p.next ?: break
+        }
+        return YtDiscovery.rising(all, known)
+    }
+    private const val RISING_PAGES = 3
+    private const val RISING_ENOUGH = 10
+
+    /**
      * FE-7a (docs/FEED-ENGINE-2.1.md): the first page of every shelf is saved on the phone, so the next cold start
      * shows it at once (any age up to keepDays) while the live copy loads. Before, shelves lived only in memory for
      * 20 min: every app start showed skeletons and fetched every shelf live, two at a time.
      */
     internal fun rememberFeed(feed: YtFeed, items: List<YtItem>) {
         if (items.isEmpty()) return
-        runCatching { dev.asfakul.yumeiro.cache.DataCache.write(FEED_NS, feed.id, YtHistory.encode(items.take(60))) }
+        runCatching { dev.asfakul.yumeiro.cache.DataCache.write(FEED_NS, savedFeedKey(feed), YtHistory.encode(items.take(60))) }
     }
 
     /** The saved first page of [feed] (any age up to keepDays), or null. Disk read on Dispatchers.IO. */
     suspend fun savedFeed(feed: YtFeed): List<YtItem>? = withContext(Dispatchers.IO) {
         runCatching {
-            dev.asfakul.yumeiro.cache.DataCache.read(FEED_NS, feed.id, maxAgeMs = dev.asfakul.yumeiro.cache.DataCache.Settings.keepDays * 86_400_000L)
+            dev.asfakul.yumeiro.cache.DataCache.read(FEED_NS, savedFeedKey(feed), maxAgeMs = dev.asfakul.yumeiro.cache.DataCache.Settings.keepDays * 86_400_000L)
         }.getOrNull()?.let(YtHistory::decode)?.takeIf { it.isNotEmpty() }
     }
     private const val FEED_NS = "ytfeed"
+
+    /** R28-33: a profile's saved shelves are its own (its plays and topics plan them); the default profile keeps the old keys. */
+    internal fun savedFeedKey(feed: YtFeed, profileId: String = dev.asfakul.yumeiro.profiles.Profiles.currentFlow.value): String =
+        if (profileId == dev.asfakul.yumeiro.profiles.Profiles.DEFAULT) feed.id else "p$profileId|${feed.id}"
 
     private fun fallbackSearch(shelf: YtShelf): List<YtItem> {
         val q = shelf.query ?: shelf.title

@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.library
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.filled.ExpandMore
 
 import androidx.compose.material.icons.filled.ExpandLess
@@ -47,8 +50,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.VideoLibrary
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -86,6 +87,7 @@ import dev.asfakul.yumeiro.ui.theme.DarkSurfaceContainer
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * The video half of Library: continue watching (online and on this device), My List with
@@ -118,10 +120,22 @@ fun VideoLibraryContent(
     val adultPrivate by dev.asfakul.yumeiro.online.OnlineSettings.adultPrivate.collectAsState()
     val history = androidx.compose.runtime.remember(historyAll, adultOn, adultPrivate) { OnlineHistory.forFeed(historyAll, adultOn, adultPrivate) }
     var status by rememberSaveable { mutableStateOf<String?>(null) }
+    var statusSheet by remember { mutableStateOf(false) }
     // F-09: "FAV" = Favorites chip; "All" = everything saved (Favorite-only titles included).
     val shown = remember(bookmarks, status) { bookmarks.filter { status == null || (status == "FAV" && it.favorite) || it.status.name == status } }
     val openFolders = remember { androidx.compose.runtime.mutableStateListOf<String>() }
 
+    if (statusSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(
+        onDismiss = { statusSheet = false }, onReset = if (status != null) ({ status = null }) else null, resultCount = shown.size, tag = "library_mylist_sheet",
+    ) {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.bs9_status, "Status"), "library_mylist_status") {
+            dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.all, "All"), status == null, { status = null })
+            if (bookmarks.any { it.favorite }) dev.asfakul.yumeiro.ui.components.FilterPill("Favorites", status == "FAV", { status = if (status == "FAV") null else "FAV" })
+            OnlineBookmarks.Status.picks.filter { s -> bookmarks.any { it.status == s } }.forEach { s ->
+                dev.asfakul.yumeiro.ui.components.FilterPill(s.label, status == s.name, { status = if (status == s.name) null else s.name })
+            }
+        }
+    }
     LazyVerticalGrid(
         GridCells.Adaptive(108.dp), modifier.fillMaxSize().testTag("video_library"),
         state = dev.asfakul.yumeiro.ui.components.ScrollMemory.grid("video_library:" + (status ?: "")),
@@ -134,7 +148,7 @@ fun VideoLibraryContent(
         }
         if (deviceContinue.isNotEmpty()) item("devcont", span = { GridItemSpan(maxLineSpan) }) {
             Column {
-                LibHeader("On this device")
+                LibHeader(tr(R.string.on_this_device, "On this device"))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(deviceContinue.take(15), key = { it.id }) { v -> DeviceCard(v) { onPlayVideo(v) } }
                 }
@@ -145,17 +159,17 @@ fun VideoLibraryContent(
             val split = remember(downloads) { dev.asfakul.yumeiro.online.download.DownloadGroups.split(downloads) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    LibHeader("Downloads", subtitle = if (downloads.isEmpty()) "Watch and listen without internet"
+                    LibHeader(tr(R.string.downloads, "Downloads"), subtitle = if (downloads.isEmpty()) tr(R.string.watch_and_listen_without_internet, "Watch and listen without internet")
                         else listOfNotNull("${split.permanentCount} permanent", "${split.offlineCount} offline", if (split.active.isNotEmpty()) "${split.active.size} in progress" else null).joinToString(" · "))
                 }
                 if (onOpenDownloads != null) androidx.compose.material3.TextButton(onClick = onOpenDownloads, modifier = Modifier.testTag("library_downloads_manage")) {
-                    Text(if (downloads.isEmpty()) "How it works" else "Manage", color = SpotifyGreen, fontWeight = FontWeight.SemiBold)
+                    Text(if (downloads.isEmpty()) tr(R.string.how_it_works, "How it works") else tr(R.string.manage, "Manage"), color = SpotifyGreen, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
         if (downloads.isEmpty()) item("dlempty", span = { GridItemSpan(maxLineSpan) }) {
             Text(
-                "Tip: open any anime or movie and tap Download, or tap Download under a YouTube video. Choose Permanent to keep it, or Offline to let the auto-delete timer clear it.",
+                stringResource(R.string.tip_open_any_anime_or_movie),
                 color = TextTertiary, fontSize = 12.sp, lineHeight = 16.sp,
             )
         } else {
@@ -163,31 +177,29 @@ fun VideoLibraryContent(
             downloadSections(split, dev.asfakul.yumeiro.ui.screens.downloads.DownloadFilter.ALL, dlDays, openFolders, onPlayVideo)
         }
         item("mlh", span = { GridItemSpan(maxLineSpan) }) {
-            Column {
-                LibHeader("My List", subtitle = if (bookmarks.isEmpty()) null else "${bookmarks.size} saved")
-                if (bookmarks.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { OnlineChip("All", status == null, { status = null }) }
-                    if (bookmarks.any { it.favorite }) item("fav") { OnlineChip("Favorites", status == "FAV", { status = if (status == "FAV") null else "FAV" }) }
-                    items(OnlineBookmarks.Status.picks.filter { s -> bookmarks.any { it.status == s } }, key = { it.name }) { s ->
-                        OnlineChip(s.label, status == s.name, { status = if (status == s.name) null else s.name })
-                    }
+            // GROUP C catch-all: the status chips moved behind a filter icon on the My List header.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    val label = when (status) { null -> null; "FAV" -> tr(R.string.favorites, "Favorites"); else -> OnlineBookmarks.Status.picks.firstOrNull { it.name == status }?.label }
+                    LibHeader(tr(R.string.my_list, "My List"), subtitle = if (bookmarks.isEmpty()) null else "${bookmarks.size} saved" + (label?.let { " · showing $it" } ?: ""))
                 }
+                if (bookmarks.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterIconButton(if (status != null) 1 else 0, { statusSheet = true }, "library_mylist_filter", tr(R.string.filter_my_list, "Filter My List"))
             }
         }
         if (bookmarks.isEmpty()) item("mlempty", span = { GridItemSpan(maxLineSpan) }) {
-            EmptyCard(Icons.Outlined.BookmarkBorder, "Nothing saved yet", "Tap My List on any movie or show to keep it here — new episodes of saved shows are announced.", "Browse online", onBrowseOnline)
+            EmptyCard(Icons.Outlined.BookmarkBorder, tr(R.string.nothing_saved_yet, "Nothing saved yet"), tr(R.string.tap_my_list_on_any_movie, "Tap My List on any movie or show to keep it here — new episodes of saved shows are announced."), tr(R.string.browse_online, "Browse online"), onBrowseOnline)
         }
         items(shown, key = { "bm_" + it.key }) { b -> BookmarkCard(b) { onOpenTitle(b.toItem()) } }
         if (bookmarks.isEmpty() && downloads.isEmpty() && history.isEmpty() && deviceContinue.isEmpty()) item("allempty", span = { GridItemSpan(maxLineSpan) }) {
-            EmptyCard(Icons.Outlined.VideoLibrary, "Your videos show up here", "Watch something on this device or online and it will be ready to continue.", null, null)
+            EmptyCard(Icons.Outlined.VideoLibrary, tr(R.string.your_videos_show_up_here, "Your videos show up here"), tr(R.string.watch_something_on_this_device_or, "Watch something on this device or online and it will be ready to continue."), null, null)
         }
     }
 }
 
 @Composable
 private fun DeviceCard(v: VideoItem, onClick: () -> Unit) {
-    Column(Modifier.width(180.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(bottom = 10.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(DarkSurfaceContainer)) {
+    Column(Modifier.width(180.dp).clip(yuRound(12)).clickable(onClick = onClick).padding(bottom = 10.dp)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(yuRound(12)).background(DarkSurfaceContainer)) {
             PosterImage(v.thumbnailUri ?: v.uri, emptyMap(), Modifier.fillMaxSize())
             if (v.durationMs > 0) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.25f))) {
                 Box(Modifier.fillMaxWidth((v.playbackPositionMs.toFloat() / v.durationMs).coerceIn(0f, 1f)).height(3.dp).background(SpotifyGreen))
@@ -202,12 +214,12 @@ private fun DeviceCard(v: VideoItem, onClick: () -> Unit) {
 private fun BookmarkCard(b: OnlineBookmarks.Bookmark, onClick: () -> Unit) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
-    Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).testTag("library_bookmark").padding(bottom = 10.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).background(DarkSurfaceContainer)) {
+    Column(Modifier.clip(yuRound(12)).clickable(onClick = onClick).testTag("library_bookmark").padding(bottom = 10.dp)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(yuRound(12)).background(DarkSurfaceContainer)) {
             PosterImage(b.posterUrl, b.posterHeaders, Modifier.fillMaxSize())
             if (b.newEpisodes > 0) Text(
-                if (b.newEpisodes == 1) "NEW EP" else "+${b.newEpisodes} EPS", color = dev.asfakul.yumeiro.ui.theme.OnAccent, fontSize = 9.sp, fontWeight = FontWeight.Black,
-                modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(SpotifyGreen).padding(horizontal = 6.dp, vertical = 2.dp),
+                if (b.newEpisodes == 1) tr(R.string.new_ep, "NEW EP") else "+${b.newEpisodes} EPS", color = dev.asfakul.yumeiro.ui.theme.OnAccent, fontSize = 9.sp, fontWeight = FontWeight.Black,
+                modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(6)).background(SpotifyGreen).padding(horizontal = 6.dp, vertical = 2.dp),
             )
             Box(Modifier.align(Alignment.TopEnd)) {
                 IconButton(onClick = { menu = true }, modifier = Modifier.size(32.dp)) {
@@ -215,25 +227,25 @@ private fun BookmarkCard(b: OnlineBookmarks.Bookmark, onClick: () -> Unit) {
                         Text("⋮", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                dev.asfakul.yumeiro.ui.components.YuMenu(menu, onDismissRequest = { menu = false }) {
                     OnlineBookmarks.Status.picks.forEach { s ->
-                        DropdownMenuItem(text = { Text((if (s == b.status) "✓ " else "") + s.label) }, onClick = { OnlineBookmarks.setStatus(context, b.api, b.url, s); menu = false })
+                        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text((if (s == b.status) "✓ " else "") + s.label) }, onClick = { OnlineBookmarks.setStatus(context, b.api, b.url, s); menu = false })
                     }
-                    DropdownMenuItem(text = { Text(if (b.favorite) "♥ Remove from Favorites" else "♡ Add to Favorites") }, onClick = { OnlineBookmarks.toggleFavorite(context, b.toItem()); menu = false })
-                    DropdownMenuItem(text = { Text(if (b.notify) "Turn off new-episode alerts" else "Alert me about new episodes") }, onClick = { OnlineBookmarks.setNotify(context, b.api, b.url, !b.notify); menu = false })
-                    DropdownMenuItem(text = { Text("Remove from My List") }, onClick = { OnlineBookmarks.remove(context, b.api, b.url); menu = false })
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(if (b.favorite) tr(R.string.remove_from_favorites_3, "♥ Remove from Favorites") else tr(R.string.add_to_favorites_3, "♡ Add to Favorites")) }, onClick = { OnlineBookmarks.toggleFavorite(context, b.toItem()); menu = false })
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(if (b.notify) tr(R.string.turn_off_new_episode_alerts, "Turn off new-episode alerts") else tr(R.string.alert_me_about_new_episodes, "Alert me about new episodes")) }, onClick = { OnlineBookmarks.setNotify(context, b.api, b.url, !b.notify); menu = false })
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.remove_from_my_list)) }, onClick = { OnlineBookmarks.remove(context, b.api, b.url); menu = false })
                 }
             }
         }
         Spacer(Modifier.height(5.dp))
         Text(b.name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
-        Text(listOfNotNull(if (b.favorite) "♥" else null, b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label).joinToString(" ").ifBlank { "Favorite" } + " · " + b.api, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(listOfNotNull(if (b.favorite) "♥" else null, b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label).joinToString(" ").ifBlank { tr(R.string.favorite, "Favorite") } + " · " + b.api, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
 private fun EmptyCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, body: String, action: String?, onAction: (() -> Unit)?) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DarkSurfaceContainer).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().clip(yuRound(16)).background(DarkSurfaceContainer).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, null, tint = SpotifyGreen, modifier = Modifier.size(34.dp))
         Spacer(Modifier.height(8.dp))
         Text(title, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -242,7 +254,7 @@ private fun EmptyCard(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
         if (action != null && onAction != null) {
             Spacer(Modifier.height(12.dp))
             Text(action, color = dev.asfakul.yumeiro.ui.theme.OnAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(SpotifyGreen).clickable(onClick = onAction).padding(horizontal = 18.dp, vertical = 8.dp))
+                modifier = Modifier.clip(yuRound(20)).background(SpotifyGreen).clickable(onClick = onAction).padding(horizontal = 18.dp, vertical = 8.dp))
         }
     }
 }
@@ -258,7 +270,7 @@ private fun LibHeader(title: String, subtitle: String? = null) {
 @Composable
 fun LibraryTopBar(title: String, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextPrimary) }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = TextPrimary) }
         Text(title, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
 }

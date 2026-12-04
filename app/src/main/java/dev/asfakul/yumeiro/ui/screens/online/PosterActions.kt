@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +40,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -61,7 +62,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import dev.asfakul.yumeiro.online.OnlineBookmarks
 import dev.asfakul.yumeiro.online.OnlineItem
 import dev.asfakul.yumeiro.ui.components.AppMessages
@@ -69,9 +69,10 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.tv.LocalTvMode
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** F-09: Favorite heart colour (4.6:1 on the dark chip). */
-internal val FavoritePink = Color(0xFFFF6B8B)
+internal val FavoritePink: Color @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable get() = dev.asfakul.yumeiro.ui.theme.FavoriteTone
 
 /** F-09 (ADR-033): the key a Bookmark uses, so a poster finds its mark without a lookup per card. */
 internal fun posterMarkKey(item: OnlineItem) = "${item.api}|${item.url}"
@@ -80,14 +81,14 @@ internal fun posterMarkKey(item: OnlineItem) = "${item.api}|${item.url}"
 @Composable
 internal fun PosterMark(mark: OnlineBookmarks.Mark?, modifier: Modifier = Modifier) {
     if (mark == null || (!mark.favorite && !mark.watchLater)) return
-    val label = listOfNotNull(if (mark.favorite) "Favorite" else null, if (mark.watchLater) "Watch later" else null).joinToString(", ")
+    val label = listOfNotNull(if (mark.favorite) tr(R.string.favorite, "Favorite") else null, if (mark.watchLater) tr(R.string.watch_later, "Watch later") else null).joinToString(", ")
     Row(
         modifier.padding(6.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.65f)).padding(3.dp)
             .testTag("poster_mark").semantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         if (mark.watchLater) Icon(Icons.Default.Bookmark, null, tint = SpotifyGreen, modifier = Modifier.size(14.dp))
-        if (mark.favorite) Icon(Icons.Default.Favorite, null, tint = FavoritePink, modifier = Modifier.size(14.dp))
+        if (mark.favorite) Icon(Icons.Default.Favorite, null, tint = dev.asfakul.yumeiro.ui.theme.FavoriteOnImage, modifier = Modifier.size(14.dp))
     }
 }
 
@@ -104,8 +105,8 @@ internal fun PosterActionsSheet(item: OnlineItem, onDismiss: () -> Unit) {
     val mark = marks[posterMarkKey(item)]
     val act: (Boolean) -> Unit = { favorite ->
         val c = if (favorite) OnlineBookmarks.toggleFavorite(context, item) else OnlineBookmarks.toggleWatchLater(context, item)
-        val what = if (favorite) "Favorites" else "Watch later"
-        AppMessages.show(context, if (c == OnlineBookmarks.Change.ADDED) "Added to $what" else "Removed from $what")
+        val what = if (favorite) tr(R.string.favorites, "Favorites") else tr(R.string.watch_later, "Watch later")
+        AppMessages.show(context, if (c == OnlineBookmarks.Change.ADDED) tr(R.string.added_to, "Added to %1\$s", what) else tr(R.string.removed_from, "Removed from %1\$s", what))
         onDismiss()
     }
     val body: @Composable (FocusRequester?) -> Unit = { first ->
@@ -115,25 +116,26 @@ internal fun PosterActionsSheet(item: OnlineItem, onDismiss: () -> Unit) {
             Spacer(Modifier.size(12.dp))
             ActionRow(
                 if (mark?.watchLater == true) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                if (mark?.watchLater == true) "Remove from Watch later" else "Watch later",
+                if (mark?.watchLater == true) tr(R.string.remove_from_watch_later, "Remove from Watch later") else tr(R.string.watch_later, "Watch later"),
                 SpotifyGreen, "poster_actions_watch_later", first,
             ) { act(false) }
             ActionRow(
                 if (mark?.favorite == true) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                if (mark?.favorite == true) "Remove from Favorites" else "Favorite",
+                if (mark?.favorite == true) tr(R.string.remove_from_favorites, "Remove from Favorites") else tr(R.string.favorite, "Favorite"),
                 FavoritePink, "poster_actions_favorite", null,
             ) { act(true) }
         }
     }
     if (LocalTvMode.current) {
         val first = remember { FocusRequester() }
-        Dialog(onDismissRequest = onDismiss) {
+        // r31 §2: TV gets the same sheet (no drag handle there); the F-09 focus pull below still runs inside it.
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
             // F-09 fix: the dialog window attaches a few frames after composition on slow phones (api33-lowram),
             // so a single requestFocus() from outside the dialog was lost and focus stayed on the poster.
             // Ask from inside the dialog, once per frame, until the panel really holds focus (max ~2.5 s).
             var held by remember { mutableStateOf(false) }
             Box(
-                Modifier.widthIn(max = 420.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF16161C))
+                Modifier.fillMaxWidth()
                     .onFocusChanged { if (it.hasFocus) held = true }.padding(vertical = 12.dp),
             ) { body(first) }
             // The dialog's own window can start in touch mode (api33-lowram, device run 44502098420), where a
@@ -150,7 +152,7 @@ internal fun PosterActionsSheet(item: OnlineItem, onDismiss: () -> Unit) {
             }
         }
     } else {
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
             Box(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) { body(null) }
         }
     }
@@ -161,8 +163,8 @@ private fun ActionRow(icon: ImageVector, label: String, tint: Color, tag: String
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp))
-            .then(if (focused) Modifier.border(2.dp, Color.White, RoundedCornerShape(14.dp)) else Modifier)
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(yuRound(14))
+            .then(if (focused) Modifier.border(2.dp, dev.asfakul.yumeiro.ui.theme.TextPrimary, yuRound(14)) else Modifier)
             .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
             .clickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick)
             .testTag(tag).padding(horizontal = 12.dp),
@@ -195,4 +197,4 @@ internal fun Modifier.posterPress(onClick: () -> Unit, onActions: (() -> Unit)?)
     else onPreviewKeyEvent { e ->
         if (e.key == androidx.compose.ui.input.key.Key.Menu && e.type == androidx.compose.ui.input.key.KeyEventType.KeyUp) { onActions(); true }
         else e.key == androidx.compose.ui.input.key.Key.Menu
-    }.combinedClickable(onClick = onClick, onLongClick = onActions, onLongClickLabel = "Watch later or Favorite")
+    }.combinedClickable(onClick = onClick, onLongClick = onActions, onLongClickLabel = tr(R.string.watch_later_or_favorite, "Watch later or Favorite"))

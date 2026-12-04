@@ -5,6 +5,10 @@
  */
 package dev.asfakul.yumeiro.ui.screens.equalizer
 
+import dev.asfakul.yumeiro.ui.theme.glass
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import dev.asfakul.yumeiro.ui.theme.OnAccent
 import androidx.activity.compose.BackHandler
@@ -70,7 +74,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.player.equalizer.EqualizerBand
 import dev.asfakul.yumeiro.player.equalizer.EqualizerState
-import dev.asfakul.yumeiro.ui.theme.DarkBackground
 import dev.asfakul.yumeiro.ui.theme.DarkOutline
 import dev.asfakul.yumeiro.ui.theme.DarkOutlineVariant
 import dev.asfakul.yumeiro.ui.theme.DarkSurface
@@ -81,6 +84,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreenBright
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,9 +107,9 @@ fun EqualizerScreen(
             .testTag("equalizer_screen_root"),
         topBar = {
             dev.asfakul.yumeiro.ui.components.SubPageHeader(
-                title = "Equalizer",
+                title = tr(R.string.equalizer, "Equalizer"),
                 onBack = onBackClick,
-                subtitle = "Shape how every song sounds",
+                subtitle = tr(R.string.shape_how_every_song_sounds, "Shape how every song sounds"),
                 handleBack = false,
                 modifier = Modifier.testTag("equalizer_back_button"),
             ) {
@@ -117,7 +121,7 @@ fun EqualizerScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.RestartAlt,
-                        contentDescription = "Reset to flat",
+                        contentDescription = stringResource(R.string.reset_to_flat),
                         tint = TextSecondary
                     )
                 }
@@ -138,7 +142,7 @@ fun EqualizerScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("equalizer_master_card"),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = yuRound(16),
                     colors = CardDefaults.cardColors(containerColor = GlassFill),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
@@ -172,13 +176,13 @@ fun EqualizerScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text(
-                                    text = "Equalizer",
+                                    text = stringResource(R.string.equalizer),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = TextPrimary
                                 )
                                 Text(
-                                    text = if (state.isEnabled) "On · applied to everything you play" else "Off · you hear the original sound",
+                                    text = if (state.isEnabled) tr(R.string.on_applied_to_everything_you_play, "On · applied to everything you play") else tr(R.string.off_you_hear_the_original_sound, "Off · you hear the original sound"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (state.isEnabled) SpotifyGreen else TextTertiary
                                 )
@@ -199,7 +203,7 @@ fun EqualizerScreen(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = yuRound(16),
                     colors = CardDefaults.cardColors(containerColor = GlassFill),
                     border = null
                 ) {
@@ -210,7 +214,7 @@ fun EqualizerScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "音響 · RESPONSE",
+                                text = stringResource(R.string.response),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = SpotifyGreen,
                                 fontWeight = FontWeight.Bold,
@@ -232,8 +236,7 @@ fun EqualizerScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(120.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(DarkBackground)
+                                .glass(yuRound(20))
                         )
                     }
                 }
@@ -243,7 +246,7 @@ fun EqualizerScreen(
             item {
                 Column {
                     Text(
-                        text = "Presets",
+                        text = stringResource(R.string.presets),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary,
@@ -259,7 +262,7 @@ fun EqualizerScreen(
                             val isSelected = state.currentPreset == preset
                             Surface(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(yuRound(20))
                                     .clickable { onPresetSelect(preset) }
                                     .testTag("preset_chip_$preset"),
                                 color = if (isSelected) SpotifyGreen else DarkSurfaceVariant,
@@ -284,7 +287,7 @@ fun EqualizerScreen(
             // Frequency Band Sliders
             item {
                 Text(
-                    text = "Bands",
+                    text = stringResource(R.string.bands),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
@@ -293,7 +296,7 @@ fun EqualizerScreen(
 
             if (state.bands.isEmpty()) item("bands_empty") {
                 Text(
-                    text = if (state.isSupportedOnDevice) "Bands appear once a song starts playing." else "This phone's audio driver doesn't offer equalizer bands. Presets and enhancements still work where available.",
+                    text = if (state.isSupportedOnDevice) tr(R.string.bands_appear_once_a_song_starts, "Bands appear once a song starts playing.") else tr(R.string.this_phones_audio_driver_doesnt_offer, "This phone's audio driver doesn't offer equalizer bands. Presets and enhancements still work where available."),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                     modifier = Modifier.padding(vertical = 4.dp).testTag("equalizer_bands_empty")
@@ -313,7 +316,7 @@ fun EqualizerScreen(
             // Sound Enhancements: Bass Boost & Virtualizer
             item {
                 Text(
-                    text = "Enhancements",
+                    text = stringResource(R.string.enhancements),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary,
@@ -324,8 +327,8 @@ fun EqualizerScreen(
             // Bass Boost Card
             item {
                 EffectSliderCard(
-                    title = "Bass boost",
-                    subtitle = if (state.isBassBoostSupported) "More low-end punch" else "Not available on this phone",
+                    title = tr(R.string.bass_boost, "Bass boost"),
+                    subtitle = if (state.isBassBoostSupported) tr(R.string.more_low_end_punch, "More low-end punch") else tr(R.string.not_available_on_this_phone, "Not available on this phone"),
                     value = state.bassBoostStrength,
                     maxValue = 1000,
                     icon = Icons.AutoMirrored.Filled.VolumeUp,
@@ -338,8 +341,8 @@ fun EqualizerScreen(
             // Virtualizer / 3D Audio Card
             item {
                 EffectSliderCard(
-                    title = "Surround",
-                    subtitle = if (state.isVirtualizerSupported) "Wider, roomier sound" else "Not available on this phone",
+                    title = tr(R.string.surround, "Surround"),
+                    subtitle = if (state.isVirtualizerSupported) tr(R.string.wider_roomier_sound, "Wider, roomier sound") else tr(R.string.not_available_on_this_phone, "Not available on this phone"),
                     value = state.virtualizerStrength,
                     maxValue = 1000,
                     icon = Icons.Default.SurroundSound,
@@ -363,6 +366,8 @@ fun EqualizerFrequencyCurve(
     modifier: Modifier = Modifier
 ) {
     val accentColor = SpotifyGreen
+    val offColor = dev.asfakul.yumeiro.ui.theme.TextTertiary
+    val zeroLine = dev.asfakul.yumeiro.ui.theme.TextPrimary.copy(alpha = 0.2f) // r33 item 32: was white on every theme
     Canvas(modifier = modifier) {
         val width = size.width
         val height = size.height
@@ -370,7 +375,7 @@ fun EqualizerFrequencyCurve(
 
         // Draw 0dB reference center line
         drawLine(
-            color = Color(0x33FFFFFF),
+            color = zeroLine,
             start = Offset(0f, centerY),
             end = Offset(width, centerY),
             strokeWidth = 1.dp.toPx()
@@ -418,7 +423,7 @@ fun EqualizerFrequencyCurve(
         }
 
         // Gradient Fill
-        val curveColor = if (isEnabled) accentColor else Color(0xFF6B7A72)
+        val curveColor = if (isEnabled) accentColor else offColor
         drawPath(
             path = fillPath,
             brush = Brush.verticalGradient(
@@ -462,7 +467,7 @@ fun BandSliderCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = yuRound(20),
         colors = CardDefaults.cardColors(containerColor = GlassFill),
         border = null
     ) {
@@ -474,7 +479,7 @@ fun BandSliderCard(
         ) {
             // Frequency label badge
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = yuRound(8),
                 color = if (isEnabled) SpotifyGreen.copy(alpha = 0.15f) else DarkSurfaceVariant,
                 modifier = Modifier.width(62.dp)
             ) {
@@ -535,7 +540,7 @@ fun EffectSliderCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = yuRound(14),
         colors = CardDefaults.cardColors(containerColor = GlassFill),
         border = null
     ) {
@@ -549,7 +554,7 @@ fun EffectSliderCard(
                     Box(
                         modifier = Modifier
                             .size(36.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(yuRound(12))
                             .background(
                                 if (isEnabled && value > 0) SpotifyGreen.copy(alpha = 0.2f) else DarkSurfaceVariant
                             ),

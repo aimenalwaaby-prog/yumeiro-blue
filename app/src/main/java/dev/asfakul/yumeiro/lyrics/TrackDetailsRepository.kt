@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.lyrics
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -34,6 +36,9 @@ data class TrackDetails(
     val bitsPerSample: Int? = null,
     val path: String? = null,
     val fileName: String? = null,
+    /** H-8: read from the file itself when the library row has 0 (some providers and fresh files). */
+    val durationMs: Long? = null,
+    val sizeBytes: Long? = null,
 )
 
 /**
@@ -120,12 +125,44 @@ object TrackDetailsRepository {
         runCatching { importedFile(context.applicationContext, trackId).delete() }.getOrDefault(false)
     }
 
+    /**
+     * H-8: the two facts Song info must never miss, read cheaply and first: the size (provider SIZE column or the
+     * file on disk) and the duration (container header through MediaExtractor). [loadDetails] uses
+     * MediaMetadataRetriever, which can take many seconds on a busy or low-end phone; the dialog no longer waits
+     * for it to show these two rows. Null fields = unknown. Streamed songs return (null, null).
+     */
+    suspend fun quickFacts(context: Context, uri: String): Pair<Long?, Long?> = withContext(Dispatchers.IO) {
+        if (!uri.startsWith("content:") && !uri.startsWith("file:") && !uri.startsWith("/")) {
+            // B13: a YouTube Music song has no file, but its stream knows the length and the audio size.
+            val yt = dev.asfakul.yumeiro.youtube.YouTubeAudioDataSource.videoIdOf(runCatching { Uri.parse(uri) }.getOrNull())
+                ?: return@withContext null to null
+            val f = dev.asfakul.yumeiro.youtube.YouTubeStreams.audioFactsBlocking(yt) ?: return@withContext null to null
+            return@withContext f.durationMs to f.bytes
+        }
+        val app = context.applicationContext
+        val t0 = android.os.SystemClock.elapsedRealtime()
+        val path = runCatching { resolvePath(app, uri) }.getOrNull()
+        val size = runCatching { sizeOf(app, uri, path) }.getOrNull()
+        val duration = runCatching {
+            val ex = android.media.MediaExtractor()
+            try {
+                if (uri.startsWith("/")) ex.setDataSource(uri) else ex.setDataSource(app, Uri.parse(uri), null)
+                (0 until ex.trackCount).maxOfOrNull { i ->
+                    val f = ex.getTrackFormat(i)
+                    if (f.containsKey(android.media.MediaFormat.KEY_DURATION)) f.getLong(android.media.MediaFormat.KEY_DURATION) / 1000L else 0L
+                }?.takeIf { it > 0 }
+            } finally { runCatching { ex.release() } }
+        }.getOrNull()
+        Log.i(TAG, "quick facts in ${android.os.SystemClock.elapsedRealtime() - t0} ms: size=${size != null} duration=${duration != null}")
+        duration to size
+    }
+
     suspend fun loadDetails(context: Context, uri: String): TrackDetails = withContext(Dispatchers.IO) {
         val app = context.applicationContext
         // Streamed tracks (YouTube Music) have no local file to inspect.
         if (!uri.startsWith("content:") && !uri.startsWith("file:") && !uri.startsWith("/")) return@withContext TrackDetails(path = null, fileName = null)
         val path = runCatching { resolvePath(app, uri) }.getOrNull()
-        var d = TrackDetails(path = path, fileName = path?.substringAfterLast('/'))
+        var d = TrackDetails(path = path, fileName = path?.substringAfterLast('/'), sizeBytes = runCatching { sizeOf(app, uri, path) }.getOrNull())
         val mmr = runCatching { MediaMetadataRetriever() }.getOrNull() ?: return@withContext d
         try {
             mmr.setDataSource(app, Uri.parse(uri))
@@ -145,6 +182,7 @@ object TrackDetailsRepository {
                     k(MediaMetadataRetriever.METADATA_KEY_SAMPLERATE)?.toIntOrNull()?.takeIf { it > 0 } else null,
                 bitsPerSample = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
                     k(MediaMetadataRetriever.METADATA_KEY_BITS_PER_SAMPLE)?.toIntOrNull()?.takeIf { it > 0 } else null,
+                durationMs = k(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.takeIf { it > 0 },
             )
         } catch (t: Throwable) {
             Log.d(TAG, "metadata: ${t.javaClass.simpleName}")
@@ -153,6 +191,16 @@ object TrackDetailsRepository {
             runCatching { mmr.release() }
         }
         d
+    }
+
+    /** H-8: the file's size in bytes: the provider's SIZE column, else the file on disk; null if unknown. */
+    private fun sizeOf(context: Context, uri: String, path: String?): Long? {
+        val u = Uri.parse(uri)
+        if (u.scheme == "content") context.contentResolver.query(u, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0).takeIf { it > 0 }?.let { return it }
+        }
+        val f = (path ?: u.path?.takeIf { u.scheme == "file" || uri.startsWith("/") })?.let { java.io.File(it) }
+        return f?.takeIf { it.isFile }?.length()?.takeIf { it > 0 }
     }
 
     @Suppress("DEPRECATION")
@@ -180,9 +228,9 @@ object TrackDetailsRepository {
             mime?.contains("flac") == true || ext == "flac" -> "FLAC"
             mime?.contains("mpeg") == true || ext == "mp3" -> "MP3"
             mime?.contains("opus") == true || ext == "opus" -> "Opus"
-            mime?.contains("ogg") == true || ext == "ogg" -> "OGG Vorbis"
+            mime?.contains("ogg") == true || ext == "ogg" -> tr(R.string.ogg_vorbis, "OGG Vorbis")
             mime?.contains("wav") == true || ext == "wav" -> "WAV"
-            ext == "m4a" || ext == "aac" || mime?.contains("mp4") == true || mime?.contains("aac") == true -> "AAC / M4A"
+            ext == "m4a" || ext == "aac" || mime?.contains("mp4") == true || mime?.contains("aac") == true -> tr(R.string.aac_m4a, "AAC / M4A")
             ext.isNotEmpty() -> ext.uppercase(Locale.US)
             else -> mime
         }

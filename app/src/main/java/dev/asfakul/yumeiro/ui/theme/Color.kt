@@ -47,6 +47,25 @@ data class MtPalette(
     val onChipSelected: Color = background,
     /** The 夢色 backdrop scene this theme paints behind every page (see DreamBackdrop.kt). */
     val scene: DreamScene = if (isDark) DreamScene.TSUKI else DreamScene.WASHI,
+    // ---- Status colours (P4 palette pass) -------------------------------------------------
+    // One set per theme so errors, warnings, live badges and toasts never fall back to a fixed
+    // colour. Every text tone is >= 4.5:1 on background, surface and surfaceContainerHigh; icon
+    // tones are >= 3:1 (checked for every theme, see docs in the audit repo).
+    /** Errors and destructive actions (also MaterialTheme.colorScheme.error). */
+    val danger: Color = if (isDark) Color(0xFFFF8A80) else Color(0xFFB3261E),
+    val onDanger: Color = if (isDark) Color(0xFF2A0B08) else Color.White,
+    /** Soft fill behind an error banner, with its text colour. */
+    val dangerContainer: Color = if (isDark) Color(0xFF3A1A1A) else Color(0xFFFBE3DF),
+    val onDangerContainer: Color = if (isDark) Color(0xFFFFD9D4) else Color(0xFF5C1310),
+    val success: Color = if (isDark) Color(0xFF7FD6A0) else Color(0xFF1E7A4C),
+    val warning: Color = if (isDark) Color(0xFFFFB36B) else Color(0xFF8F5200),
+    val info: Color = if (isDark) Color(0xFF8EC5FF) else Color(0xFF1F5FBF),
+    /** LIVE badges: a solid red that keeps white text at >= 4.5:1. */
+    val live: Color = if (isDark) Color(0xFFD33A41) else Color(0xFFD12F3A),
+    val onLive: Color = Color.White,
+    /** Rating stars and favourite hearts. */
+    val star: Color = if (isDark) Color(0xFFFFC94D) else Color(0xFF9C6410),
+    val favorite: Color = if (isDark) Color(0xFFFF7A99) else Color(0xFFB8245A),
 )
 
 /** Pale moonlight "spark" used for live badges, sparkles and focus rings. */
@@ -67,17 +86,38 @@ val LocalMtPalette = staticCompositionLocalOf { Palettes.Dark }
 
 // ---- Accessors used by every screen ---------------------------------------------------------
 val SpotifyGreen: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.accent
-/** Amber for warnings; darker on light surfaces so the text keeps its contrast. */
-/** Errors and destructive actions: light coral on dark themes, deep red on light ones (≥4.5:1). */
-val DangerTone: Color @Composable @ReadOnlyComposable get() = if (LocalMtPalette.current.isDark) Color(0xFFFF8A80) else Color(0xFFB3261E)
-/** Amber for warnings: bright on dark, deep enough on light paper to pass 3:1 for icons. */
-val WarningTone: Color @Composable @ReadOnlyComposable get() = if (LocalMtPalette.current.isDark) Color(0xFFFFB74D) else Color(0xFF9A5B00)
-/** Rating star: the bright gold washes out on light surfaces, so light themes get a deeper amber. */
-val StarTone: Color @Composable @ReadOnlyComposable get() = if (LocalMtPalette.current.isDark) Color(0xFFFFC94D) else Color(0xFFB7791F)
+/** Errors and destructive actions, from the active theme (same colour as colorScheme.error). */
+val DangerTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.danger
+/** Healthy / working state (status dots, success messages). */
+val SuccessTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.success
+/** Warnings. */
+val WarningTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.warning
+/** Neutral information. */
+val InfoTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.info
+/** Rating star. */
+val StarTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.star
+/** Favourite heart. */
+val FavoriteTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.favorite
+/** Star / heart drawn on a dark scrim over artwork: the dark-theme tone even in light themes. */
+val StarOnImage: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.let { if (it.isDark) it.star else Palettes.Dark.star }
+val FavoriteOnImage: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.let { if (it.isDark) it.favorite else Palettes.Dark.favorite }
+/** LIVE badge fill (text on it is [OnLiveTone]). */
+val LiveTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.live
+val OnLiveTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.onLive
+/** Soft error banner fill and its text. */
+val DangerContainerTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.dangerContainer
+val OnDangerContainerTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.onDangerContainer
+/**
+ * Surfaces drawn over video. The player runs inside [ForceDarkTheme], so these are the dark palette's own
+ * surfaces with the user's accent: one panel colour for side panels and player messages, and one
+ * accent-tinted card for Up Next / Resume (replaces the fixed violet #2C2452).
+ */
+val PlayerPanelTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.surfaceContainer.copy(alpha = 0.95f)
+val PlayerCardTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.let { lerp(it.surfaceContainerHigh, it.accent, 0.16f) }
 /** Pastel accent tints (settings categories, chips) deepened on light themes so icons stay legible. */
 @Composable @ReadOnlyComposable
 fun Color.legibleOnTheme(): Color = if (LocalMtPalette.current.isDark) this else androidx.compose.ui.graphics.lerp(this, Color(0xFF1A1208), 0.42f)
-val WarnTone: Color @Composable @ReadOnlyComposable get() = if (LocalMtPalette.current.isDark) Color(0xFFFFB74D) else Color(0xFFB45309)
+val WarnTone: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.warning
 val SpotifyGreenBright: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.accentBright
 val AccentSecondary: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.accent2
 val OnAccent: Color @Composable @ReadOnlyComposable get() = LocalMtPalette.current.onAccent
@@ -137,7 +177,7 @@ object Palettes {
         background = Color(0xFFF6F5F2), surface = Color(0xFFFFFFFF), surfaceContainer = Color(0xFFEFEEEA),
         surfaceContainerHigh = Color(0xFFE8E6E1), surfaceVariant = Color(0xFFE1DFD9),
         outline = Color(0xFFD2CFC7), outlineVariant = Color(0xFFE6E4DE),
-        textPrimary = Color(0xFF17161A), textSecondary = Color(0xFF4E4C55), textTertiary = Color(0xFF6B6972),
+        textPrimary = Color(0xFF17161A), textSecondary = Color(0xFF4E4C55), textTertiary = Color(0xFF66646D),
         bgTop = Color(0xFFEFEBE2), bgMid = Color(0xFFF6F5F2), bgBottom = Color(0xFFFAF9F7),
         navBar = Color(0xF7FFFFFF), glass = Color(0xCCFFFFFF),
         miniPlayer = Color(0xF71A191E), onMiniPlayer = Color.White,
@@ -151,46 +191,70 @@ object Palettes {
         background = Color(0xFF0C0B0A), surface = Color(0xFF161412), surfaceContainer = Color(0xFF12100E),
         surfaceContainerHigh = Color(0xFF1F1B18), surfaceVariant = Color(0xFF2A2420),
         outline = Color(0xFF3A322C), outlineVariant = Color(0xFF221D1A),
-        textPrimary = Color(0xFFEDE8DF), textSecondary = Color(0xFFA39D92), textTertiary = Color(0xFF857F75),
+        textPrimary = Color(0xFFEDE8DF), textSecondary = Color(0xFFA39D92), textTertiary = Color(0xFF8F887E),
         bgTop = Color(0xFF3A1A0D), bgMid = Color(0xFF140D0A), bgBottom = Color(0xFF0C0B0A),
         navBar = Color(0xFF0A0908), glass = Color(0x14EDE8DF),
         miniPlayer = Color(0xF52A1A12), onMiniPlayer = Color(0xFFEDE8DF),
         chipSelected = Color(0xFFEDE8DF), onChipSelected = Color(0xFF0C0B0A),
         scene = DreamScene.AFTERGLOW,
+        // Rose-red errors so they never read as the ember accent.
+        danger = Color(0xFFFF7F86), onDanger = Color(0xFF2B0A0D), dangerContainer = Color(0xFF3B1719), onDangerContainer = Color(0xFFFFD7D9),
+        success = Color(0xFF8CD3A0), warning = Color(0xFFF2C063), info = Color(0xFF9DBFE8), star = Color(0xFFF2C063), favorite = Color(0xFFFF8AA6),
     )
 
     // Time-of-day moods
     val Morning = Light.copy(   // 05–11: soft peach daylight
-        accent = Color(0xFFC2471F), accentBright = Color(0xFFFF8A65), accent2 = Color(0xFFF59E0B),
+        accent = Color(0xFFB23F1A), accentBright = Color(0xFFFF8A65), accent2 = Color(0xFFF59E0B),
         background = Color(0xFFFFF8F4), surfaceContainer = Color(0xFFFFF0E8), surfaceContainerHigh = Color(0xFFFCE6DA),
         surfaceVariant = Color(0xFFF8E3D8), outline = Color(0xFFEBD3C6), outlineVariant = Color(0xFFF6E7DE),
-        textPrimary = Color(0xFF241510), textSecondary = Color(0xFF6B5148), textTertiary = Color(0xFF8A6E64),
+        textPrimary = Color(0xFF241510), textSecondary = Color(0xFF6B5148), textTertiary = Color(0xFF7F635A),
         scene = DreamScene.MORNING,
+        danger = Color(0xFFA81E2C), dangerContainer = Color(0xFFFBE0E0), onDangerContainer = Color(0xFF5A0F17),
+        warning = Color(0xFF8A4E00), live = Color(0xFFC9233A), star = Color(0xFF9C5E0C), favorite = Color(0xFFB0245A),
     ).withAutoGradient()
     val Noon = Light.copy(      // 11–15: crisp, bright sky
-        accent = Color(0xFF0B6FBF), accentBright = Color(0xFF38A3F1), accent2 = Color(0xFF06B6D4),
+        accent = Color(0xFF0A66B0), accentBright = Color(0xFF38A3F1), accent2 = Color(0xFF06B6D4),
         background = Color(0xFFF5FAFF), surfaceContainer = Color(0xFFEAF4FD), surfaceContainerHigh = Color(0xFFDDEDFB),
         surfaceVariant = Color(0xFFDCEAF7), outline = Color(0xFFC9DCEE), outlineVariant = Color(0xFFE3EEF8),
-        textPrimary = Color(0xFF0F1B2A), textSecondary = Color(0xFF4B5C70), textTertiary = Color(0xFF64768A),
+        textPrimary = Color(0xFF0F1B2A), textSecondary = Color(0xFF4B5C70), textTertiary = Color(0xFF56687C),
         scene = DreamScene.NOON,
+        danger = Color(0xFFB42330), dangerContainer = Color(0xFFFCE2E4), onDangerContainer = Color(0xFF5C0E16),
+        success = Color(0xFF17744A), warning = Color(0xFF8A5300), info = Color(0xFF0A66B0), live = Color(0xFFCC2436),
+        star = Color(0xFF996100), favorite = Color(0xFFB3245C),
     ).withAutoGradient()
     val Afternoon = Light.copy( // 15–18: golden hour
-        accent = Color(0xFF9A6216), accentBright = Color(0xFFD69E2E), accent2 = Color(0xFFE8613C),
+        accent = Color(0xFF8C5911), accentBright = Color(0xFFD69E2E), accent2 = Color(0xFFE8613C),
         background = Color(0xFFFFFBF2), surfaceContainer = Color(0xFFFDF3DF), surfaceContainerHigh = Color(0xFFF9EACB),
         surfaceVariant = Color(0xFFF5E6C8), outline = Color(0xFFE8D6B0), outlineVariant = Color(0xFFF4E9D2),
-        textPrimary = Color(0xFF221A0C), textSecondary = Color(0xFF65563A), textTertiary = Color(0xFF7F6E50),
+        textPrimary = Color(0xFF221A0C), textSecondary = Color(0xFF65563A), textTertiary = Color(0xFF76664A),
         scene = DreamScene.AFTERNOON,
+        danger = Color(0xFFB0262A), dangerContainer = Color(0xFFFBE2DC), onDangerContainer = Color(0xFF5A1210),
+        success = Color(0xFF2A7445), warning = Color(0xFF8F4A00), info = Color(0xFF2E62B0), live = Color(0xFFC8282F),
+        star = Color(0xFF94600F), favorite = Color(0xFFB02A5C),
     ).withAutoGradient()
-    val Evening = Dark.copy(scene = DreamScene.EVENING) // 18–22: Tsuki Night at dusk
+    val Evening = Dark.copy(    // 18–22: Tsuki Night at dusk — the same moon gold over plum-violet ink
+        background = Color(0xFF110E15), surface = Color(0xFF19151F), surfaceContainer = Color(0xFF15121A),
+        surfaceContainerHigh = Color(0xFF221D2A), surfaceVariant = Color(0xFF2D2736),
+        outline = Color(0xFF3D3548), outlineVariant = Color(0xFF251F2D),
+        textPrimary = Color(0xFFF5F2F7), textSecondary = Color(0xFFCBC4D4), textTertiary = Color(0xFF9890A3),
+        bgTop = Color(0xFF2A1A2E), bgMid = Color(0xFF110E15), bgBottom = Color(0xFF08070A),
+        navBar = Color(0xF50F0C13), glass = Color(0x12F5F2F7), miniPlayer = Color(0xF7241F2C),
+        scene = DreamScene.EVENING,
+        danger = Color(0xFFFF8A8F), onDanger = Color(0xFF2B0A0F), dangerContainer = Color(0xFF3C1820), onDangerContainer = Color(0xFFFFD8DD),
+        success = Color(0xFF86D7A8), info = Color(0xFFA9B8FF), favorite = Color(0xFFFF86B0),
+    )
     val Midnight = Dark.copy(   // 22–05: deep navy, low glare
         accent = Color(0xFF7FA6FF), accentBright = Color(0xFF9DBBFF), accent2 = BrandCyan, onAccent = Color(0xFF05070D),
         background = Color(0xFF0B1020), surface = Color(0xFF111830), surfaceContainer = Color(0xFF0E1428),
         surfaceContainerHigh = Color(0xFF18213D), surfaceVariant = Color(0xFF1E2848),
         outline = Color(0xFF2A3658), outlineVariant = Color(0xFF18213D),
-        textSecondary = Color(0xFFB8C2DC), textTertiary = Color(0xFF8D98B5),
+        textSecondary = Color(0xFFB8C2DC), textTertiary = Color(0xFF8F9AB8),
         bgTop = Color(0xFF1C2A5A), bgMid = Color(0xFF0B1020), bgBottom = Color(0xFF05070D),
         navBar = Color(0xFF070A14), miniPlayer = Color(0xF5222E58), onChipSelected = Color(0xFF0B1020),
         scene = DreamScene.MIDNIGHT,
+        // Cool rose / mint status tones that sit with the navy instead of the warm Tsuki set.
+        danger = Color(0xFFFF8FA3), onDanger = Color(0xFF2B0812), dangerContainer = Color(0xFF3A1830), onDangerContainer = Color(0xFFFFD9E0),
+        success = Color(0xFF7EDCC0), warning = Color(0xFFFFC278), info = Color(0xFF9DBBFF), star = Color(0xFFFFD36B), favorite = Color(0xFFFF8FC0),
     )
 }
 

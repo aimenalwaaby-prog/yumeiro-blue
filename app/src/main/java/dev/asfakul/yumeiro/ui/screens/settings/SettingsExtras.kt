@@ -5,9 +5,12 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import android.content.Intent
 import android.net.Uri
@@ -29,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.Star
@@ -48,6 +52,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,9 +84,10 @@ import dev.asfakul.yumeiro.ui.theme.ThemeMode
 import dev.asfakul.yumeiro.ui.theme.ThemeSettings
 import dev.asfakul.yumeiro.ui.theme.currentDayPart
 import dev.asfakul.yumeiro.ui.theme.palette
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 object DeveloperInfo {
-    const val NAME = "Asfakul Siam"
+    val NAME: String get() = tr(R.string.asfakul_siam, "Asfakul Siam")
     const val HANDLE = "siamform"
     const val WEBSITE = dev.asfakul.yumeiro.notify.Reminders.WEBSITE_URL
     const val GITHUB = "https://github.com/siamform"
@@ -104,11 +113,10 @@ fun AppearanceSettingsCard() {
     val mode by ThemeSettings.mode.collectAsState()
     val amoled by ThemeSettings.amoled.collectAsState()
     val ambient by ThemeSettings.ambient.collectAsState()
-    val kana by ThemeSettings.kana.collectAsState()
     SettingsCard {
         ThemeMode.entries.forEach { m ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                Modifier.fillMaxWidth().clip(yuRound(10))
                     .clickable { ThemeSettings.setMode(context, m) }
                     .padding(vertical = 4.dp)
                     .testTag("theme_${m.name.lowercase()}"),
@@ -123,9 +131,9 @@ fun AppearanceSettingsCard() {
                 // Each theme's own 夢色 scene, so the vibe is visible before choosing it.
                 val preview = dev.asfakul.yumeiro.ui.theme.previewPaletteFor(m, androidx.compose.foundation.isSystemInDarkTheme(), dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current)
                 Box(
-                    Modifier.padding(start = 8.dp).size(width = 36.dp, height = 48.dp).clip(RoundedCornerShape(10.dp))
+                    Modifier.padding(start = 8.dp).size(width = 36.dp, height = 48.dp).clip(yuRound(10))
                         .dreamScenePreview(preview)
-                        .border(if (mode == m) 2.dp else 1.dp, if (mode == m) SpotifyGreen else TextPrimary.copy(alpha = 0.14f), RoundedCornerShape(10.dp)),
+                        .border(if (mode == m) 2.dp else 1.dp, if (mode == m) SpotifyGreen else TextPrimary.copy(alpha = 0.14f), yuRound(10)),
                 )
             }
         }
@@ -153,40 +161,49 @@ fun AppearanceSettingsCard() {
         BackdropSettingsSection()
         SettingsDivider()
         SettingsToggleRow(
-            title = "Pure black (AMOLED)",
-            subtitle = "Use true black backgrounds in dark themes",
+            title = tr(R.string.pure_black_amoled, "Pure black (AMOLED)"),
+            subtitle = tr(R.string.use_true_black_backgrounds_in_dark, "Use true black backgrounds in dark themes"),
             checked = amoled,
             onCheckedChange = { ThemeSettings.setAmoled(context, it) },
             testTag = "toggle_amoled",
         )
         SettingsDivider()
         SettingsToggleRow(
-            title = "Ambient colour from artwork",
-            subtitle = "Tint the background glow with the colour of what's playing",
+            title = tr(R.string.ambient_colour_from_artwork, "Ambient colour from artwork"),
+            subtitle = tr(R.string.tint_the_background_glow_with_the, "Tint the background glow with the colour of what's playing"),
             checked = ambient,
             onCheckedChange = { ThemeSettings.setAmbient(context, it) },
             testTag = "toggle_ambient",
         )
         SettingsDivider()
+        LanguageRow()
+        SettingsDivider()
         SettingsToggleRow(
-            title = "Japanese accents",
-            subtitle = "Small kana labels such as 設定 and 音楽 above page titles. Off: English only",
-            checked = kana,
-            onCheckedChange = { ThemeSettings.setKana(context, it) },
-            testTag = "toggle_kana",
+            title = tr(R.string.compact_text_and_corners, "Compact text and corners"),
+            subtitle = tr(R.string.slightly_smaller_text_and_softer_tighter, "Slightly smaller text and softer, tighter corners across Yumeiro. Off: the larger standard size. If you chose large text in Android settings, your size is kept"),
+            checked = dev.asfakul.yumeiro.ui.theme.UiScale.compact,
+            onCheckedChange = { on ->
+                dev.asfakul.yumeiro.ui.theme.UiScale.set(context, on)
+                // Text size lives in the window's configuration: redraw the screen once so every page, dialog and sheet follows.
+                var c: android.content.Context? = context
+                while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
+                (c as? android.app.Activity)?.takeIf { it is dev.asfakul.yumeiro.MainActivity }?.recreate()
+            },
+            testTag = "toggle_compact_ui",
         )
+        // r33 item 36: no Japanese + English paired labels anywhere, so the "Japanese accents" switch is gone.
     }
 }
 
-/** TH-1: accent colour over the theme. Round moon swatches (48 dp targets) with their kana. */
+/** TH-1: accent colour over the theme. Round moon swatches (48 dp targets); r33 item 36: a check, no kana. */
 @Composable
 private fun AccentToneSection(mode: ThemeMode) {
     val context = LocalContext.current
     val accent by ThemeSettings.accent.collectAsState()
-    Text("Accent colour", color = TextPrimary, style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.accent_colour), color = TextPrimary, style = MaterialTheme.typography.titleMedium)
     Text(
-        if (mode == ThemeMode.DYNAMIC) "Material You uses your wallpaper colours; the accent applies to the other themes"
-        else "Buttons, highlights and the selected tab",
+        if (mode == ThemeMode.DYNAMIC) tr(R.string.material_you_uses_your_wallpaper_colours, "Material You uses your wallpaper colours; the accent applies to the other themes")
+        else tr(R.string.buttons_highlights_and_the_selected_tab, "Buttons, highlights and the selected tab"),
         color = TextSecondary, style = MaterialTheme.typography.bodySmall,
     )
     Spacer(Modifier.height(10.dp))
@@ -194,7 +211,7 @@ private fun AccentToneSection(mode: ThemeMode) {
         dev.asfakul.yumeiro.ui.theme.AccentTone.entries.forEach { t ->
             val selected = accent == t
             Column(
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                Modifier.weight(1f).clip(yuRound(12))
                     .clickable(onClickLabel = t.label) { ThemeSettings.setAccent(context, t) }
                     .padding(vertical = 4.dp).testTag("accent_${t.name.lowercase()}")
                     .semantics { this.selected = selected },
@@ -205,7 +222,7 @@ private fun AccentToneSection(mode: ThemeMode) {
                         .background(Brush.radialGradient(listOf(t.swatch, t.swatch.copy(alpha = 0.55f))))
                         .border(if (selected) 3.dp else 1.dp, if (selected) TextPrimary else TextPrimary.copy(alpha = 0.18f), CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { Text(t.kana, color = Color(0xFF101014), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                ) { if (selected) androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Check, null, tint = Color(0xFF101014), modifier = Modifier.size(22.dp)) }
                 Spacer(Modifier.height(4.dp))
                 Text(t.label.substringBefore(' '), color = if (selected) TextPrimary else TextTertiary, fontSize = 11.sp, maxLines = 1)
             }
@@ -220,18 +237,18 @@ fun SubtitleDisplayCard() {
     remember(context) { PlayerSettings.init(context); PlayerSettings }
     val cc by PlayerSettings.captionsDefault.collectAsState()
     SettingsCard {
-        SettingsToggleRow("Captions on by default", "Show embedded or loaded subtitles automatically (CC)", cc,
+        SettingsToggleRow(tr(R.string.captions_on_by_default, "Captions on by default"), tr(R.string.show_embedded_or_loaded_subtitles_automatically, "Show embedded or loaded subtitles automatically (CC)"), cc,
             { PlayerSettings.setCaptionsDefault(context, it) }, "toggle_cc_default")
         SettingsDivider()
         var subStyleOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+            Modifier.fillMaxWidth().clip(yuRound(10))
                 .clickable { subStyleOpen = true }
                 .padding(vertical = 8.dp)
                 .testTag("settings_subtitle_style"),
         ) {
-            Text("Subtitle style", color = TextPrimary, style = MaterialTheme.typography.titleMedium)
-            Text("Size, colour, outline or box, and height above the bottom. Also in the player's subtitle menu", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.subtitle_style), color = TextPrimary, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.size_colour_outline_or_box_and), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
         }
         if (subStyleOpen) dev.asfakul.yumeiro.ui.screens.video.SubtitleStyleDialog(onDismiss = { subStyleOpen = false })
     }
@@ -244,24 +261,28 @@ fun VideoPlayerSettingsCard() {
     val bg by PlayerSettings.backgroundPlay.collectAsState()
     val pip by PlayerSettings.autoPip.collectAsState()
     SettingsCard {
-        SettingsToggleRow("Background play", "Keep videos playing with the screen off or in other apps, with controls in the notification. Off: the video pauses when you leave the app", bg,
+        SettingsToggleRow(tr(R.string.background_play, "Background play"), tr(R.string.keep_videos_playing_with_the_screen, "Keep videos playing with the screen off or in other apps, with controls in the notification. Off: the video pauses when you leave the app"), bg,
             { PlayerSettings.setBackgroundPlay(context, it) }, "toggle_bg_play")
         SettingsDivider()
-        SettingsToggleRow("Picture-in-picture", "Show the PiP button and shrink the video into a floating window when you leave the app. Off: PiP is disabled", pip,
+        SettingsToggleRow(tr(R.string.picture_in_picture_2, "Picture-in-picture"), tr(R.string.show_the_pip_button_and_shrink, "Show the PiP button and shrink the video into a floating window when you leave the app. Off: PiP is disabled"), pip,
             { PlayerSettings.setAutoPip(context, it) }, "toggle_auto_pip")
         SettingsDivider()
         if (!dev.asfakul.yumeiro.Edition.isTv) {
             val boostOn by PlayerSettings.volumeBoost.collectAsState()
-            SettingsToggleRow("Volume boost up to 200 %", "Swipe up past full volume to make quiet videos louder. It resets for every video. Loud sound can damage your hearing and small speakers", boostOn,
+            SettingsToggleRow(tr(R.string.volume_boost_up_to_200, "Volume boost up to 200 %"), tr(R.string.swipe_up_past_full_volume_to, "Swipe up past full volume to make quiet videos louder. It resets for every video. Loud sound can damage your hearing and small speakers"), boostOn,
                 { PlayerSettings.setVolumeBoost(context, it) }, "toggle_volume_boost")
             SettingsDivider()
         }
+        // H-1: dynamic range compressor, every video player path (also the TV, for decoded sound).
+        dev.asfakul.yumeiro.ui.screens.video.DrcPresetRow(Modifier.padding(top = 6.dp))
+        dev.asfakul.yumeiro.ui.screens.video.DrcCustomSliders()
+        SettingsDivider()
         val back by PlayerSettings.backAction.collectAsState()
-        Text("Back button while a video plays", color = TextPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
-        Text("You can also swipe down on the video to shrink it", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.back_button_while_a_video_plays), color = TextPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
+        Text(stringResource(R.string.you_can_also_swipe_down_on), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
         PlayerSettings.BackAction.entries.forEach { a ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                Modifier.fillMaxWidth().clip(yuRound(10))
                     .clickable { PlayerSettings.setBackAction(context, a) }
                     .padding(vertical = 2.dp)
                     .testTag("back_action_${a.name.lowercase()}"),
@@ -290,16 +311,16 @@ fun DeveloperCard() {
             Image(
                 painter = painterResource(R.drawable.ic_app_logo),
                 contentDescription = null,
-                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)),
+                modifier = Modifier.size(48.dp).clip(yuRound(14)),
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Yumeiro", color = TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                Text("Version ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.app_name), color = TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.version_build, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 val integrity = remember { dev.asfakul.yumeiro.security.IntegrityGuard.status(context) }
                 if (integrity == dev.asfakul.yumeiro.security.IntegrityGuard.Status.UNOFFICIAL) {
                     Text(
-                        "Unofficial build — not signed by the Yumeiro developer. Download the real app from github.com/siamform/yumeiro",
+                        stringResource(R.string.unofficial_build_not_signed_by_the),
                         color = dev.asfakul.yumeiro.ui.theme.DangerTone, style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.testTag("unofficial_build_notice"),
                     )
@@ -308,14 +329,14 @@ fun DeveloperCard() {
         }
         Spacer(Modifier.height(14.dp))
         Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            Modifier.fillMaxWidth().clip(yuRound(14))
                 .background(Brush.linearGradient(listOf(BrandViolet.copy(alpha = 0.16f), BrandCyan.copy(alpha = 0.06f))))
                 .padding(12.dp),
         ) {
             Column {
-                Text("Developer", color = TextTertiary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.developer), color = TextTertiary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 Text(DeveloperInfo.NAME, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Text("Designer & full-stack developer", color = TextSecondary, fontSize = 12.sp)
+                Text(stringResource(R.string.designer_full_stack_developer), color = TextSecondary, fontSize = 12.sp)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -324,14 +345,14 @@ fun DeveloperCard() {
         val more = remember(context) { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.SOCIAL_LINKS) }
         // Wraps on narrow phones (5 links with OL-13).
         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DevLink(Icons.Default.Language, null, "Website", "dev_website") { open(DeveloperInfo.WEBSITE) }
+            DevLink(Icons.Default.Language, null, tr(R.string.website, "Website"), "dev_website") { open(DeveloperInfo.WEBSITE) }
             DevLink(null, R.drawable.ic_brand_github, "GitHub", "dev_github") { open(DeveloperInfo.GITHUB) }
             // OL-13: the developer's own Facebook, Instagram and Telegram.
             if (more) dev.asfakul.yumeiro.notify.SocialLinks.developer.forEach { l -> DevLink(null, l.icon, l.label + " " + l.handle, "dev_" + l.id) { open(l.url) } }
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            "Engine: AndroidX Media3 (ExoPlayer) · Jetpack Compose\nPrivacy: no ads, no tracking, no analytics",
+            tr(R.string.about_engine_privacy, "Engine: AndroidX Media3 (ExoPlayer) · Jetpack Compose\nPrivacy: no ads, no tracking, no analytics"),
             color = TextTertiary, fontSize = 11.sp, lineHeight = 16.sp,
         )
         Spacer(Modifier.height(10.dp))
@@ -345,14 +366,14 @@ fun DeveloperCard() {
 fun MadeInBangladesh(modifier: Modifier = Modifier) {
     Row(modifier.testTag("made_in_bangladesh"), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(width = 20.dp, height = 12.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF006A4E)),
+            Modifier.size(width = 20.dp, height = 12.dp).clip(yuRound(2)).background(Color(0xFF006A4E)),
         ) {
             Box(
                 Modifier.align(Alignment.CenterStart).padding(start = 5.dp).size(7.dp).clip(CircleShape).background(Color(0xFFF42A41)),
             )
         }
         Spacer(Modifier.width(8.dp))
-        Text("Made with love in Bangladesh", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.made_with_love_in_bangladesh), color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -368,3 +389,91 @@ private fun DevLink(vector: androidx.compose.ui.graphics.vector.ImageVector?, dr
         else if (drawable != null) Icon(painterResource(drawable), label, tint = TextPrimary, modifier = Modifier.size(20.dp))
     }
 }
+
+/**
+ * F2 / R28-24: Settings › Appearance › Language. Follow the device, or pick a language and, where it has them, its
+ * regional variant (English US/UK/Australia/Canada, Bangla Bangladesh/West Bengal, Arabic MSA/Egypt/Gulf/
+ * Maghreb, French France/Canada, Spanish Spain/Latin America, Portuguese Brazil/Portugal, Chinese Simplified/Taiwan/
+ * Hong Kong, Hindi, Urdu Pakistan/India). Independent of the device language, kept across
+ * restarts, synced with Android 13+'s per-app language page. Only languages translated in full are offered.
+ */
+@Composable
+internal fun LanguageRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    val saved = remember { dev.asfakul.yumeiro.l10n.AppLanguage.saved(context) }
+    val device = androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_device_language)
+    val now = dev.asfakul.yumeiro.l10n.AppLanguage.SHIPPED.firstOrNull { it.tag == saved }?.native ?: device
+    SettingsActionRow(
+        title = androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_language),
+        subtitle = now, testTag = "settings_language", onClick = { open = true },
+    )
+    if (open) {
+        var query by remember { mutableStateOf("") }
+        val all = remember { dev.asfakul.yumeiro.l10n.AppLanguage.available() }
+        val shown = remember(query) {
+            val q = query.trim()
+            if (q.isEmpty()) all else all.filter {
+                it.native.contains(q, true) || it.english.contains(q, true) || it.tag.startsWith(q, true)
+            }
+        }
+        val pick: (String) -> Unit = { t -> open = false; dev.asfakul.yumeiro.l10n.AppLanguage.set(context, t) }
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
+            onDismissRequest = { open = false },
+            modifier = Modifier.testTag("language_dialog"),
+            title = { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_language)) },
+            text = {
+                Column {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = query, onValueChange = { query = it }, singleLine = true,
+                        placeholder = { Text(dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.l10n_search_languages, tr(R.string.l10n_search_languages, "Search languages"))) },
+                        modifier = Modifier.fillMaxWidth().testTag("language_search"),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 420.dp).testTag("language_list")) {
+                        if (query.isBlank()) item(key = "device") {
+                            LanguageOption(device, null, saved.isEmpty(), "language_device") { pick("") }
+                        }
+                        val families = shown.groupBy { it.family }
+                        for ((family, members) in families) {
+                            // A language with variants gets its own heading (in its own script), then one row per variant.
+                            if (members.size > 1) item(key = "h_$family") {
+                                Text(
+                                    dev.asfakul.yumeiro.l10n.AppLanguage.SHIPPED.first { it.family == family }.native.substringBefore(" ("),
+                                    color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 2.dp).semantics { heading() },
+                                )
+                            }
+                            items(members.size, key = { members[it].tag }) { i ->
+                                val l = members[i]
+                                val pct = dev.asfakul.yumeiro.l10n.Coverage.percent(l.tag)
+                                val note = if (pct < 100) androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.l10n_preview, l.english)
+                                    else l.english.takeIf { it != l.native }
+                                LanguageOption(l.native, note, saved == l.tag, "language_${l.tag}") { pick(l.tag) }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)) } },
+        )
+    }
+}
+
+@Composable
+private fun LanguageOption(name: String, note: String?, selected: Boolean, tag: String, onPick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(yuRound(10))
+            .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onPick)
+            .padding(horizontal = 4.dp, vertical = 6.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        androidx.compose.material3.RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(name, color = TextPrimary, fontSize = 15.sp)
+            if (note != null) Text(note, color = TextTertiary, fontSize = 12.sp)
+        }
+    }
+}
+

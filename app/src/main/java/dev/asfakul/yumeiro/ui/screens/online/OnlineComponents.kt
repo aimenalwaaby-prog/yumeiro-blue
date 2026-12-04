@@ -5,6 +5,13 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.ui.components.yuEntrance
+import dev.asfakul.yumeiro.ui.components.yuPressScale
 import dev.asfakul.yumeiro.ui.feed.feedCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,6 +83,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** Poster image with request headers (some sources need a Referer), shimmer while loading and a fallback icon. */
 @Composable
@@ -89,7 +97,7 @@ internal fun PosterImage(url: String?, headers: Map<String, String>, modifier: M
     if (!PosterImageMode.plain) {
         SubcomposeAsyncImage(
             model = request, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier,
-            loading = { Box(Modifier.fillMaxSize().shimmer(RoundedCornerShape(0.dp)).testTag(PosterImageMode.LOADING_TAG)) },
+            loading = { Box(Modifier.fillMaxSize().shimmer(yuRound(0)).testTag(PosterImageMode.LOADING_TAG)) },
             error = { PosterFallback(fallbackIcon) },
         )
         return
@@ -101,7 +109,7 @@ internal fun PosterImage(url: String?, headers: Map<String, String>, modifier: M
     // GATE-1-RENDER-4b: no picture to fetch means the fallback at once, with no image request at all.
     var phase by remember(request) { mutableIntStateOf(if (request.data == coil.request.NullRequestData) PosterImageMode.FAILED else PosterImageMode.LOADING) }
     Box(modifier, propagateMinConstraints = true) {
-        if (phase == PosterImageMode.LOADING) Box(Modifier.matchParentSize().shimmer(RoundedCornerShape(0.dp)).testTag(PosterImageMode.LOADING_TAG))
+        if (phase == PosterImageMode.LOADING) Box(Modifier.matchParentSize().shimmer(yuRound(0)).testTag(PosterImageMode.LOADING_TAG))
         if (request.data != coil.request.NullRequestData) coil.compose.AsyncImage(
             model = request, contentDescription = null, contentScale = ContentScale.Crop,
             onState = { st -> phase = PosterImageMode.next(phase, st) },
@@ -202,8 +210,8 @@ private fun TagChip(tag: dev.asfakul.yumeiro.online.ReleaseTags.Tag, compact: Bo
     Text(
         tag.label, color = fg, fontSize = if (compact) 8.5.sp else 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
         letterSpacing = 0.2.sp, lineHeight = if (compact) 10.sp else 12.sp,
-        modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(fill)
-            .border(0.5.dp, Color.White.copy(alpha = if (strong) 0f else 0.16f), RoundedCornerShape(5.dp))
+        modifier = Modifier.clip(yuRound(5)).background(fill)
+            .border(0.5.dp, Color.White.copy(alpha = if (strong) 0f else 0.16f), yuRound(5))
             .padding(horizontal = if (compact) 4.dp else 6.dp, vertical = if (compact) 1.dp else 2.dp),
     )
 }
@@ -218,24 +226,25 @@ internal fun PosterCard(item: OnlineItem, onClick: () -> Unit, width: Dp = 116.d
     var sheet by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     val marks by OnlineBookmarks.marks.collectAsState()
     val mark = if (actions) marks[posterMarkKey(item)] else null
+    val pressSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val press = if (actions) Modifier
         .onPreviewKeyEvent { e ->
             if (e.key == Key.Menu && e.type == KeyEventType.KeyUp) { sheet = true; true } else e.key == Key.Menu
         }
-        .combinedClickable(onClick = onClick, onLongClick = { sheet = true }, onLongClickLabel = "Watch later or Favorite")
-    else Modifier.clickable(onClick = onClick)
+        .combinedClickable(interactionSource = pressSource, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = { sheet = true }, onLongClickLabel = tr(R.string.watch_later_or_favorite, "Watch later or Favorite"))
+    else Modifier.clickable(interactionSource = pressSource, indication = androidx.compose.material3.ripple(), onClick = onClick)
     if (sheet) PosterActionsSheet(item) { sheet = false }
-    Column((modifier ?: Modifier.width(w)).clip(RoundedCornerShape(14.dp)).then(press).testTag("online_poster").feedCard("poster", item.key).padding(bottom = 10.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(if (horizontal) 16f / 9f else 2f / 3f).clip(RoundedCornerShape(14.dp))) {
+    Column((modifier ?: Modifier.width(w)).yuEntrance("poster_" + item.key).yuPressScale(pressSource).clip(yuRound(14)).then(press).testTag("online_poster").feedCard("poster", item.key).padding(bottom = 10.dp)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(if (horizontal) 16f / 9f else 2f / 3f).clip(yuRound(14))) {
             PosterImage(item.posterUrl, item.posterHeaders, Modifier.fillMaxSize())
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(28.dp).background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f)))))
             PosterTags(item, compact = true, onVersion = { want -> dev.asfakul.yumeiro.online.VersionHint.set(item.url, want); onClick() })
             item.score?.takeIf { it > 0 }?.let { s ->
                 Row(
-                    Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 4.dp, vertical = 1.dp),
+                    Modifier.align(Alignment.TopEnd).padding(6.dp).clip(yuRound(6)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 4.dp, vertical = 1.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Default.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(10.dp))
+                    Icon(Icons.Default.Star, null, tint = dev.asfakul.yumeiro.ui.theme.StarOnImage, modifier = Modifier.size(10.dp))
                     Text(String.format(java.util.Locale.US, "%.1f", s), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -252,9 +261,58 @@ internal fun PosterCard(item: OnlineItem, onClick: () -> Unit, width: Dp = 116.d
         // long title made its card taller than its neighbours and the whole shelf jumped while
         // scrolling sideways.
         Text(item.name.replace('\n', ' '), color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
-        val sub = listOfNotNull(item.type?.takeIf { it.isNotBlank() }, if (showSource) item.api else null).joinToString(" · ")
-        Text(sub.ifBlank { " " }, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // GROUP G1: the type already sits on the poster as a chip; the line under the name no longer repeats it.
+        val sub = posterSubline(item, showSource)
+        // Group W (B12): the line is always laid out (blank when there is nothing to say), so a card without one is
+        // not 13 dp shorter than its neighbours and the skeleton below matches every card exactly.
+        if (showSource && item.api.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
+            // R28 item 22: where the title is from, with that source's logo (same line height as before).
+            ExtensionLogo(item.api, 12.dp)
+            Spacer(Modifier.width(4.dp))
+            Text(sub.ifEmpty { " " }, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("online_poster_sub"))
+        } else Text(sub.ifEmpty { " " }, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (sub.isNotEmpty()) Modifier.testTag("online_poster_sub") else Modifier)
     }
+}
+
+/**
+ * Group W (B12): a [PosterCard] stand-in with the card's exact size (same poster ratio, the same two title lines
+ * and meta line laid out with the same text styles), so a shelf keeps its height from first frame to loaded.
+ */
+@Composable
+internal fun PosterCardSkeleton(width: Dp? = 116.dp, modifier: Modifier = Modifier, still: Boolean = false) {
+    // [width] null = the cell's width (grids); [still] = no shimmer (an error card drawn over the reserved space).
+    val block: Modifier.(Int) -> Modifier = { r -> if (still) this else this.shimmer(yuRound(r)) }
+    Column((if (width == null) modifier.fillMaxWidth() else modifier.width(width)).padding(bottom = 10.dp).testTag("poster_skeleton")) {
+        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).block(14))
+        Spacer(Modifier.height(6.dp))
+        Box {
+            Text(SpacerLine, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, minLines = 2, maxLines = 2, lineHeight = 15.sp, color = Color.Transparent)
+            Column(Modifier.matchParentSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(Modifier.fillMaxWidth(0.9f).height(11.dp).block(6))
+                Box(Modifier.fillMaxWidth(0.6f).height(11.dp).block(6))
+            }
+        }
+        Text(SpacerLine, fontSize = 10.sp, maxLines = 1, color = Color.Transparent)
+    }
+}
+
+/** Group W (B12): a shelf's poster row while it loads: [count] skeleton cards, the loaded row's exact height. */
+@Composable
+internal fun ShelfPostersSkeleton(width: Dp = 112.dp, count: Int = 6, still: Boolean = false) {
+    // A still lazy row (like the loaded one) so the last cards keep their full size instead of being squeezed.
+    LazyRow(
+        Modifier.fillMaxWidth().testTag("poster_row_skeleton"), contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp), userScrollEnabled = false,
+    ) { items(count) { PosterCardSkeleton(width, still = still) } }
+}
+
+/**
+ * GROUP G1: the small line under a card's name. The type is left out when the poster already shows it as a chip
+ * (a TYPE release tag), so "Anime" is not written twice; the source name stays when asked for. Pure.
+ */
+internal fun posterSubline(item: OnlineItem, showSource: Boolean): String {
+    val chip = item.tags.any { it.kind == dev.asfakul.yumeiro.online.ReleaseTags.Kind.TYPE }
+    return listOfNotNull(item.type?.takeIf { it.isNotBlank() && !chip }, if (showSource) item.api.takeIf { it.isNotBlank() } else null).joinToString(" · ")
 }
 
 @Composable
@@ -312,7 +370,7 @@ internal fun PosterGridSkeleton(rows: Int = 2) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     repeat(cols) {
                         Column(Modifier.weight(1f)) {
-                            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).shimmer(RoundedCornerShape(14.dp)))
+                            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).shimmer(yuRound(14)))
                             Spacer(Modifier.height(6.dp))
                             SkeletonBlock(60.dp, 10.dp)
                         }
@@ -326,31 +384,25 @@ internal fun PosterGridSkeleton(rows: Int = 2) {
 @Composable
 internal fun SeeAllButton(onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = Modifier.testTag("online_see_all")) {
-        Text("See all", color = SpotifyGreen, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.see_all), color = SpotifyGreen, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp))
     }
 }
 
 @Composable
 internal fun PosterRowSkeleton(count: Int = 6) {
+    // Group W (B12): the same card-sized placeholders as every shelf (the old ones were squeezed on narrow phones).
     Column(Modifier.fillMaxWidth().testTag("online_row_skeleton")) {
         SkeletonBlock(140.dp, 14.dp, Modifier.padding(start = 16.dp, bottom = 10.dp))
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            repeat(count) {
-                Column(Modifier.width(116.dp)) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).shimmer(RoundedCornerShape(14.dp)))
-                    Spacer(Modifier.height(6.dp))
-                    SkeletonBlock(90.dp, 10.dp)
-                }
-            }
-        }
+        ShelfPostersSkeleton(116.dp, count)
     }
 }
 
 @Composable
 internal fun SectionHeader(title: String, subtitle: String? = null, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
     Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        // R28 item 21: a section title is a heading (TalkBack jumps by headings; same as YuSection on Home).
+        Column(Modifier.weight(1f).semantics { heading() }) {
             Text(title, color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let { Text(it, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
@@ -374,9 +426,9 @@ internal fun OnlineChip(label: String, selected: Boolean, onClick: () -> Unit, m
 /** Extension icon (from its repository) or a puzzle-piece fallback. */
 @Composable
 internal fun ExtensionIcon(url: String?, size: Dp = 44.dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(12.dp)).background(GlassFill), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(yuRound(12)).background(GlassFill), contentAlignment = Alignment.Center) {
         if (url.isNullOrBlank()) Icon(Icons.Default.Extension, null, tint = SpotifyGreen, modifier = Modifier.size(size * 0.5f))
-        else PosterImage(url.replace("%size%", "128"), emptyMap(), Modifier.size(size * 0.7f).clip(RoundedCornerShape(8.dp)), Icons.Default.Extension)
+        else PosterImage(url.replace("%size%", "128"), emptyMap(), Modifier.size(size * 0.7f).clip(yuRound(8)), Icons.Default.Extension)
     }
 }
 
@@ -417,3 +469,6 @@ internal fun EpisodeThumb(d: dev.asfakul.yumeiro.online.OnlineDetail, e: dev.asf
         }
     }
 }
+
+/** A blank line that keeps a placeholder's text height (not shown, nothing to translate). */
+private const val SpacerLine = " "

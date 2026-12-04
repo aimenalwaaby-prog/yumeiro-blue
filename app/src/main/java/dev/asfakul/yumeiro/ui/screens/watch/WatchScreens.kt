@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.watch
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.filled.Download
 
@@ -58,7 +61,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -91,11 +94,12 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
-import dev.asfakul.yumeiro.ui.theme.Unbounded
+import dev.asfakul.yumeiro.ui.theme.DisplayFace
 import dev.asfakul.yumeiro.youtube.YtItem
 import dev.asfakul.yumeiro.youtube.YtWatch
 import dev.asfakul.yumeiro.youtube.formatYtDuration
 import dev.asfakul.yumeiro.youtube.formatYtViews
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 // region shared watch-page building blocks
 
@@ -125,13 +129,13 @@ fun WatchScaffold(
             .testTag(tag)
     ) {
         // Same app bar as the docked player, so nothing jumps when the stream starts.
-        dev.asfakul.yumeiro.ui.theme.AppThemeLayer { PlayerBrandBar(onMinimize = onBack, onClose = onBack, minimizeLabel = "Back") }
+        dev.asfakul.yumeiro.ui.theme.AppThemeLayer { PlayerBrandBar(onMinimize = onBack, onClose = onBack, minimizeLabel = tr(R.string.back, "Back")) }
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
             if (backdrop != null) {
                 dev.asfakul.yumeiro.ui.screens.online.SoftBackdrop(backdrop, backdropHeaders, Modifier.fillMaxSize(), landscape = true)
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
             } else {
-                Box(Modifier.fillMaxSize().shimmer(RoundedCornerShape(0.dp)))
+                Box(Modifier.fillMaxSize().shimmer(yuRound(0)))
             }
             screen()
         }
@@ -155,7 +159,7 @@ fun PlayerBrandBar(
     onMinimize: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    minimizeLabel: String = "Minimize player",
+    minimizeLabel: String = tr(R.string.minimize_player, "Minimize player"),
 ) {
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
     val brush = remember(p.textPrimary, p.accentBright) { Brush.linearGradient(listOf(p.textPrimary, p.accentBright)) }
@@ -169,18 +173,18 @@ fun PlayerBrandBar(
         androidx.compose.foundation.Image(
             painter = androidx.compose.ui.res.painterResource(dev.asfakul.yumeiro.R.drawable.ic_app_logo),
             contentDescription = null,
-            modifier = Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)),
+            modifier = Modifier.size(24.dp).clip(yuRound(7)),
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            "Yumeiro",
+            stringResource(R.string.app_name),
             style = androidx.compose.ui.text.TextStyle(brush = brush, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.Bold, fontSize = 17.sp),
             maxLines = 1,
             modifier = Modifier.testTag("player_brand_name"),
         )
         Spacer(Modifier.weight(1f))
         IconButton(onClick = onClose, modifier = Modifier.testTag("watch_close")) {
-            Icon(Icons.Default.Close, "Close player", tint = TextPrimary)
+            Icon(Icons.Default.Close, stringResource(R.string.close_player), tint = TextPrimary)
         }
     }
 }
@@ -189,7 +193,7 @@ fun PlayerBrandBar(
 @Composable
 fun BoxScope.WatchScreenStatus(text: String, onCancel: (() -> Unit)? = null, tag: String = "watch_status", overline: String? = null) {
     Column(Modifier.align(Alignment.Center).testTag(tag), horizontalAlignment = Alignment.CenterHorizontally) {
-        CircularProgressIndicator(color = SpotifyGreen, strokeWidth = 3.dp, modifier = Modifier.size(34.dp))
+        dev.asfakul.yumeiro.ui.components.YuLoader(size = 48.dp, color = SpotifyGreen)
         Spacer(Modifier.height(10.dp))
         if (overline != null) {
             Text(overline, color = SpotifyGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, modifier = Modifier.testTag("watch_status_kind"))
@@ -199,7 +203,7 @@ fun BoxScope.WatchScreenStatus(text: String, onCancel: (() -> Unit)? = null, tag
         if (onCancel != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "Cancel", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
+                stringResource(R.string.cancel), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onCancel).padding(horizontal = 12.dp, vertical = 4.dp)
                     .testTag("watch_cancel"),
             )
@@ -216,11 +220,11 @@ fun BoxScope.WatchScreenError(message: String, onRetry: () -> Unit, onClose: () 
         Text(message, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(4.dp))
         val tip = remember(message) { dev.asfakul.yumeiro.ui.components.ErrorHelp.suggestionsFor(message).firstOrNull() }
-        if (tip != null) Text("Tip: $tip", color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("error_tip"))
+        if (tip != null) Text(stringResource(R.string.tip, tip), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("error_tip"))
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = onClose) { Text("Close", color = Color.White) }
-            Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent)) { Text("Try again") }
+            OutlinedButton(onClick = onClose) { Text(stringResource(R.string.close), color = Color.White) }
+            Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent)) { Text(stringResource(R.string.try_again)) }
         }
     }
 }
@@ -292,11 +296,11 @@ fun WatchDetailsSkeleton(kind: WatchKind, modifier: Modifier = Modifier) {
         }
         WatchKind.PAGE -> Column(modifier.fillMaxWidth().padding(16.dp).testTag("watch_skeleton_page"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                SkeletonBlock(width = 104.dp, height = 152.dp, shape = RoundedCornerShape(12.dp))
+                SkeletonBlock(width = 104.dp, height = 152.dp, shape = yuRound(12))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SkeletonBlock(width = 170.dp, height = 18.dp)
                     SkeletonBlock(width = 120.dp, height = 12.dp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { repeat(3) { SkeletonBlock(width = 48.dp, height = 20.dp, shape = RoundedCornerShape(6.dp)) } }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { repeat(3) { SkeletonBlock(width = 48.dp, height = 20.dp, shape = yuRound(6)) } }
                     Spacer(Modifier.height(6.dp))
                     SkeletonBlock(width = 132.dp, height = 40.dp, shape = CircleShape)
                 }
@@ -307,7 +311,7 @@ fun WatchDetailsSkeleton(kind: WatchKind, modifier: Modifier = Modifier) {
         }
         WatchKind.MOVIE -> Column(modifier.fillMaxWidth().padding(16.dp).testTag("watch_skeleton_movie"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(3) { SkeletonBlock(width = 56.dp, height = 22.dp, shape = RoundedCornerShape(6.dp)) }
+                repeat(3) { SkeletonBlock(width = 56.dp, height = 22.dp, shape = yuRound(6)) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SkeletonBlock(width = 132.dp, height = 40.dp, shape = CircleShape)
@@ -329,7 +333,7 @@ fun WatchDetailsSkeleton(kind: WatchKind, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(6.dp))
             SkeletonBlock(width = 120.dp, height = 14.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                repeat(4) { SkeletonBlock(width = 96.dp, height = 144.dp, shape = RoundedCornerShape(12.dp)) }
+                repeat(4) { SkeletonBlock(width = 96.dp, height = 144.dp, shape = yuRound(12)) }
             }
         }
         WatchKind.SERIES -> Column(modifier.fillMaxWidth().padding(16.dp).testTag("watch_skeleton_series"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -342,7 +346,7 @@ fun WatchDetailsSkeleton(kind: WatchKind, modifier: Modifier = Modifier) {
             SkeletonBlock(width = 230.dp, height = 12.dp)
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(4) { SkeletonBlock(width = 78.dp, height = 32.dp, shape = RoundedCornerShape(10.dp)) }
+                repeat(4) { SkeletonBlock(width = 78.dp, height = 32.dp, shape = yuRound(10)) }
             }
             Spacer(Modifier.height(2.dp))
             repeat(5) { WatchRowSkeleton() }
@@ -371,7 +375,7 @@ fun WatchDetailsSkeleton(rows: Int = 5, modifier: Modifier = Modifier) {
 @Composable
 fun WatchRowSkeleton() {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        SkeletonBlock(width = 148.dp, height = 84.dp, shape = RoundedCornerShape(12.dp))
+        SkeletonBlock(width = 148.dp, height = 84.dp, shape = yuRound(12))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SkeletonBlock(width = null, height = 14.dp)
@@ -388,7 +392,17 @@ fun WatchTitle(title: String, overline: String? = null, meta: String? = null) {
             Text(overline.uppercase(), color = SpotifyGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, maxLines = 1)
             Spacer(Modifier.height(4.dp))
         }
-        Text(title, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 24.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("watch_title"))
+        // R28 item 29: one line with an ellipsis, so the actions and sources below never move with the title's
+        // length; a tap shows the whole title (and folds it again). The full text stays in the semantics for TalkBack.
+        var expanded by remember(title) { mutableStateOf(false) }
+        Text(
+            title, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 24.sp,
+            maxLines = if (expanded) 6 else 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth()
+                .clickable(onClickLabel = if (expanded) tr(R.string.show_less, "Show less") else tr(R.string.show_the_whole_title, "Show the whole title")) { expanded = !expanded }
+                .animateContentSize(dev.asfakul.yumeiro.ui.components.YuMotion.move(dev.asfakul.yumeiro.ui.components.reducedMotion()))
+                .testTag("watch_title"),
+        )
         if (!meta.isNullOrBlank()) {
             Spacer(Modifier.height(4.dp))
             Text(meta, color = TextTertiary, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -396,28 +410,15 @@ fun WatchTitle(title: String, overline: String? = null, meta: String? = null) {
     }
 }
 
+/** r32 item 20: one segment of the player's full-width action bar (see WatchActionBar). */
 @Composable
-fun WatchAction(icon: ImageVector, label: String, tag: String, highlighted: Boolean = false, onClick: () -> Unit) {
-    Surface(
-        shape = CircleShape,
-        color = if (highlighted) SpotifyGreen else GlassFill,
-        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).testTag(tag),
-    ) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = if (highlighted) OnAccent else TextPrimary, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(label, color = if (highlighted) OnAccent else TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        }
-    }
-}
+fun androidx.compose.foundation.layout.RowScope.WatchAction(icon: ImageVector, label: String, tag: String, highlighted: Boolean = false, onClick: () -> Unit) =
+    WatchBarSegment(icon, label, tag, active = highlighted, onClick = onClick)
 
+/** r32 item 20: the actions under a player share the one full-width segmented bar. */
 @Composable
-fun WatchActionsRow(content: @Composable () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
-    ) { content() }
-}
+fun WatchActionsRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) =
+    WatchActionBar(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), content)
 
 /** Collapsible description card ("…more"). */
 @Composable
@@ -425,8 +426,8 @@ fun WatchDescription(text: String, header: String? = null) {
     if (text.isBlank() && header.isNullOrBlank()) return
     var open by rememberSaveable(text) { mutableStateOf(false) }
     Surface(
-        shape = RoundedCornerShape(18.dp), color = GlassFill,
-        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+        shape = yuRound(18), color = GlassFill,
+        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(yuRound(18))
             .clickable { open = !open }.animateContentSize().testTag("watch_description"),
     ) {
         Column(Modifier.padding(14.dp)) {
@@ -438,7 +439,7 @@ fun WatchDescription(text: String, header: String? = null) {
                 Text(text, color = TextSecondary, fontSize = 13.sp, lineHeight = 19.sp, maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
             }
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-                Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (open) "Less" else "More", tint = TextTertiary, modifier = Modifier.size(18.dp))
+                Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, if (open) tr(R.string.less, "Less") else tr(R.string.more, "More"), tint = TextTertiary, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -474,7 +475,7 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
             val views = (info?.views ?: item.views).takeIf { it >= 0 }?.let { formatYtViews(it) }
             WatchTitle(
                 title = info?.title ?: item.title,
-                overline = if (item.music) "YouTube Music" else if (item.live) "Live" else "YouTube",
+                overline = if (item.music) tr(R.string.youtube_music, "YouTube Music") else if (item.live) tr(R.string.sports_live, "Live") else "YouTube",
                 meta = listOfNotNull(views, info?.uploaded ?: item.uploaded, item.durationSec.takeIf { it > 0 }?.let { formatYtDuration(it) }, info?.category).joinToString(" · "),
             )
             PlaybackFactsRow()
@@ -483,7 +484,7 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
             // BUG-2 (E1): the channel row opens the channel (it had no click).
             val chUrl = info?.channelUrl ?: item.channelUrl
             val chName = info?.channel ?: item.channel
-            val open = if (chUrl != null && onOpenChannel != null) Modifier.clickable(onClickLabel = "Open channel") { onOpenChannel(chUrl, chName) } else Modifier
+            val open = if (chUrl != null && onOpenChannel != null) Modifier.clickable(onClickLabel = tr(R.string.open_channel, "Open channel")) { onOpenChannel(chUrl, chName) } else Modifier
             Row(Modifier.fillMaxWidth().then(open).testTag("yt_watch_channel").padding(start = 16.dp, end = 16.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 val avatar = info?.channelAvatar ?: item.channelAvatar
                 Box(
@@ -506,17 +507,17 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
             WatchActionsRow {
                 val likes = info?.likes?.takeIf { it >= 0 }
                 if (likes != null) WatchAction(Icons.Default.ThumbUp, formatYtViews(likes).removeSuffix(" views"), "yt_watch_likes") {}
-                if (!item.live) WatchAction(Icons.Default.Download, "Download", "yt_watch_download") { ytDownload = true }
-                WatchAction(Icons.Default.Share, "Share", "yt_watch_share") {
+                if (!item.live) WatchAction(Icons.Default.Download, tr(R.string.download, "Download"), "yt_watch_download") { ytDownload = true }
+                WatchAction(Icons.Default.Share, tr(R.string.share, "Share"), "yt_watch_share") {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${item.title}\n${item.url}")
-                    runCatching { context.startActivity(Intent.createChooser(send, "Share video").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    runCatching { context.startActivity(Intent.createChooser(send, tr(R.string.share_video, "Share video")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
-                WatchAction(Icons.Default.ContentCopy, "Copy link", "yt_watch_copy") {
+                WatchAction(Icons.Default.ContentCopy, tr(R.string.copy_link, "Copy link"), "yt_watch_copy") {
                     val cm = context.getSystemService(android.content.ClipboardManager::class.java)
-                    cm?.setPrimaryClip(android.content.ClipData.newPlainText("YouTube link", item.url))
-                    dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "Link copied")
+                    cm?.setPrimaryClip(android.content.ClipData.newPlainText(tr(R.string.youtube_link, "YouTube link"), item.url))
+                    dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.link_copied, "Link copied"))
                 }
-                WatchAction(Icons.AutoMirrored.Filled.OpenInNew, "Open in browser", "yt_watch_open") {
+                WatchAction(Icons.AutoMirrored.Filled.OpenInNew, tr(R.string.open_in_browser, "Open in browser"), "yt_watch_open") {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(item.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
             }
@@ -527,14 +528,15 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
                     SkeletonBlock(width = null, height = 12.dp); SkeletonBlock(width = null, height = 12.dp); SkeletonBlock(width = 200.dp, height = 12.dp)
                 }
             } else if (info != null) {
-                WatchDescription(info.description, header = info.tags.takeIf { it.isNotEmpty() }?.joinToString("  ") { "#" + it.replace(" ", "") })
+                val watchTags = dev.asfakul.yumeiro.ui.components.rememberCleanGenres(info.tags)
+                WatchDescription(info.description, header = watchTags.takeIf { it.isNotEmpty() }?.joinToString("  ") { "#" + it.replace(" ", "") })
             }
         }
-        item(key = "upnext") { WatchSectionLabel("Up next", if (state.related.isNotEmpty()) "${state.related.size} videos" else null) }
+        item(key = "upnext") { WatchSectionLabel(tr(R.string.up_next, "Up next"), if (state.related.isNotEmpty()) "${state.related.size} videos" else null) }
         if (state.loading) {
             items(6, key = { "yt_sk_$it" }) { Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { WatchRowSkeleton() } }
         } else if (state.related.isEmpty()) {
-            item(key = "norelated") { Text("Nothing related found for this video.", color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp)) }
+            item(key = "norelated") { Text(stringResource(R.string.nothing_related_found_for_this_video), color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp)) }
         } else {
             items(state.related, key = { "rel_" + it.id }) { r -> RelatedRow(r) { onPlay(r) } }
         }
@@ -547,11 +549,11 @@ private fun RelatedRow(item: YtItem, onClick: () -> Unit) {
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 6.dp).testTag("yt_watch_related"),
         verticalAlignment = Alignment.Top,
     ) {
-        Box(Modifier.width(156.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).border(1.dp, dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.06f), RoundedCornerShape(12.dp))) {
+        Box(Modifier.width(156.dp).aspectRatio(16f / 9f).clip(yuRound(12)).border(1.dp, dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.06f), yuRound(12))) {
             PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.SmartDisplay)
             val badge = when { item.live -> "LIVE"; item.durationSec > 0 -> formatYtDuration(item.durationSec); else -> null }
             if (badge != null) Surface(
-                shape = RoundedCornerShape(6.dp), color = if (item.live) Color(0xFFE53950) else Color.Black.copy(alpha = 0.75f),
+                shape = yuRound(6), color = if (item.live) dev.asfakul.yumeiro.ui.theme.LiveTone else Color.Black.copy(alpha = 0.75f),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(5.dp),
             ) { Text(badge, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)) }
         }
@@ -581,8 +583,8 @@ fun YouTubeWatchLayer(playerOpen: Boolean, onPlay: (YtItem) -> Unit, onOpenChann
         tag = "yt_watch_loading",
         screen = {
             val err = state.error
-            if (err != null) WatchScreenError("YouTube couldn't play this video: $err", onRetry = { onPlay(state.item) }, onClose = close)
-            else WatchScreenStatus(if (state.item.live) "Joining the live stream…" else "Loading video…", onCancel = close)
+            if (err != null) WatchScreenError(tr(R.string.youtube_couldnt_play_this_video, "YouTube couldn't play this video: %1\$s", err), onRetry = { onPlay(state.item) }, onClose = close)
+            else WatchScreenStatus(if (state.item.live) tr(R.string.joining_the_live_stream, "Joining the live stream…") else tr(R.string.loading_video, "Loading video…"), onCancel = close)
         },
     ) {
         // BUG-2 (E6): the channel row works here too (loading or failed page), not only once the player opened.
@@ -609,7 +611,7 @@ fun PlaybackFactsRow(modifier: Modifier = Modifier, sourceAudio: String? = null,
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 repeat(3) { SkeletonBlock(width = 64.dp, height = 22.dp) }
                 Spacer(Modifier.width(4.dp))
-                Text("Reading video details…", color = TextTertiary, fontSize = 11.sp, maxLines = 1)
+                Text(stringResource(R.string.reading_video_details), color = TextTertiary, fontSize = 11.sp, maxLines = 1)
             }
             return@Column
         }
@@ -621,7 +623,7 @@ fun PlaybackFactsRow(modifier: Modifier = Modifier, sourceAudio: String? = null,
         )
         if (chips.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             chips.forEach { (icon, label) ->
-                Surface(shape = RoundedCornerShape(8.dp), color = dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.07f)) {
+                Surface(shape = yuRound(8), color = dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.07f)) {
                     Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(icon, null, tint = SpotifyGreen, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(4.dp))
@@ -636,13 +638,13 @@ fun PlaybackFactsRow(modifier: Modifier = Modifier, sourceAudio: String? = null,
                 Icon(androidx.compose.material.icons.Icons.Outlined.VisibilityOff, null, tint = TextTertiary, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    "This source doesn't share its " + joinNatural(f.missing) + ".",
+                    tr(R.string.this_source_doesnt_share_its_x, "This source doesn't share its %1\$s.", joinNatural(f.missing)),
                     color = TextTertiary, fontSize = 11.sp, lineHeight = 14.sp,
                 )
             }
         } else if (f.sizeEstimated) {
             Spacer(Modifier.height(4.dp))
-            Text("Size estimated from the stream's bitrate.", color = TextTertiary, fontSize = 10.sp)
+            Text(stringResource(R.string.size_estimated_from_the_streams_bitrate), color = TextTertiary, fontSize = 10.sp)
         }
     }
 }

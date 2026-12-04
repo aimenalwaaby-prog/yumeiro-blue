@@ -10,6 +10,9 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,8 +43,9 @@ import dev.asfakul.yumeiro.ui.theme.ChipSelectedColor
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import dev.asfakul.yumeiro.ui.theme.OnChipSelectedColor
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
-/** Filter pill: 36dp capsule; selected = signature gold with dark onAccent ink (readable contrast), idle = glass. */
+/** Filter pill: 34dp capsule (r33 item 25: 36 -> 34); selected = signature gold with dark onAccent ink (readable contrast), idle = glass. */
 @Composable
 fun FilterPill(
     label: String,
@@ -51,10 +55,10 @@ fun FilterPill(
     testTag: String = "",
     icon: ImageVector? = null,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = yuRound(18)
     Row(
         modifier = modifier
-            .height(36.dp)
+            .height(34.dp)
             .clip(shape)
             .then(
                 if (selected) Modifier.background(dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush(), shape)
@@ -67,7 +71,7 @@ fun FilterPill(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = if (selected) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.onAccent else TextPrimary, modifier = Modifier.size(16.dp))
+            Icon(icon, null, tint = if (selected) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.onAccent else TextPrimary, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
         }
         Text(label, style = MaterialTheme.typography.labelLarge, color = if (selected) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.onAccent else TextPrimary, maxLines = 1)
@@ -94,12 +98,31 @@ fun PillTabRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         itemsIndexed(tabs, key = { i, _ -> i }) { index, title ->
-            FilterPill(
-                label = title,
-                selected = index == selectedIndex,
-                onClick = { if (index != selectedIndex) onSelect(index) },
-                testTag = "${tagPrefix}_$index"
-            )
+            TabPill(title, index == selectedIndex, "${tagPrefix}_$index") { if (index != selectedIndex) onSelect(index) }
         }
+    }
+}
+
+/**
+ * r33 item 28: one tab pill for every scrolling tab row — the picked tab fills with the theme colour (same as the
+ * sliding [SegmentedTabs] pill and the title-page tabs), the rest are glass with a faint theme-colour edge.
+ */
+@Composable
+fun TabPill(label: String, selected: Boolean, testTag: String, onClick: () -> Unit) {
+    val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+    val reduced = reducedMotion()
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) p.accent else dev.asfakul.yumeiro.ui.theme.AccentGlass.fill(p),
+        androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "tab_pill")
+    val shape = yuRound(20)
+    Box(
+        Modifier.height(40.dp).clip(shape).background(bg, shape)
+            .border(1.dp, if (selected) androidx.compose.ui.graphics.Color.Transparent else dev.asfakul.yumeiro.ui.theme.AccentGlass.rim(p), shape)
+            .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(horizontal = 16.dp).testTag(testTag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = if (selected) p.onAccent else p.textPrimary, fontSize = 13.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
     }
 }

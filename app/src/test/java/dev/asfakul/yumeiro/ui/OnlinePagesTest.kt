@@ -14,13 +14,15 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import dev.asfakul.yumeiro.online.ExtensionManager
 import dev.asfakul.yumeiro.online.ExtensionMarket
 import dev.asfakul.yumeiro.ui.screens.online.ExtensionsScreen
 import dev.asfakul.yumeiro.ui.screens.online.OnlineHomeScreen
 import dev.asfakul.yumeiro.ui.screens.online.OnlineDetailScreen
-import dev.asfakul.yumeiro.ui.screens.online.VideoSourceSwitch
 import dev.asfakul.yumeiro.ui.theme.MTPlayerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -42,44 +44,53 @@ class OnlinePagesTest {
     @Before fun reset() {
         java.io.File(context.filesDir, "extensions").deleteRecursively()
         ExtensionManager.resetForTests(); ExtensionMarket.resetForTests()
+        // R31 §7: the Extensions shelves gather every provider, so clear what earlier tests in this JVM left behind.
+        dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.resetForTests()
+        dev.asfakul.yumeiro.sources.js.JsSources.resetForTests()
+        dev.asfakul.yumeiro.sources.stremio.StremioAddons.resetForTests()
     }
 
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
     private fun settle(cond: () -> Boolean) = rule.waitUntil(10_000) { cond() }
 
-    @Test fun switchesBetweenDeviceAndOnline() {
-        // The built-in Yumeiro source (drama, classics and, since E1, the catalog) is on by default; with its one
-        // switch off (OWN-13), a fresh install has no sources and shows the get-started page.
+    @Test fun onlineHomeWithYumeiroOffAsksToTurnItOn() {
+        // r31 §3: nothing in Yumix until the Yumeiro extension is on (on by default). With its one switch off
+        // (OWN-13) the page shows only the ask, and Turn on brings the extension back.
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, false)
-        var market = 0; var manage = 0
-        rule.setContent {
-            MTPlayerTheme {
-                var source by remember { mutableStateOf(dev.asfakul.yumeiro.ui.screens.online.VideoSource.DEVICE) }
-                Column {
-                    VideoSourceSwitch(source, { source = it })
-                    if (source == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE) OnlineHomeScreen(onOpenSearch = {}, onOpenTitle = {}, onOpenExtensions = { manage++ }, onOpenMarket = { market++ })
+        try {
+            rule.setContent {
+                MTPlayerTheme {
+                    OnlineHomeScreen(onOpenSearch = {}, onOpenTitle = {}, onOpenExtensions = {}, onOpenMarket = {})
                 }
             }
+            settle { has("yumix_needs_yumeiro") }
+            assertEquals(false, has("online_home_list"))
+            rule.onNodeWithTag("yumix_needs_yumeiro_primary").performClick()
+            settle { !has("yumix_needs_yumeiro") }
+            assertEquals(true, dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(ctx))
+        } finally {
+            dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, true)
         }
-        rule.onNodeWithTag("video_source_online").performClick()
-        settle { has("online_empty") }
-        rule.onNodeWithTag("online_empty_primary").performClick()
-        rule.onNodeWithTag("online_empty_secondary").performClick()
-        assertEquals(1, market); assertEquals(1, manage)
-        rule.onNodeWithTag("video_source_device").performClick()
-        settle { !has("online_home") }
-        dev.asfakul.yumeiro.sources.drama.YumeiroDrama.setEnabled(ctx, true)
-        dev.asfakul.yumeiro.sources.classics.YumeiroClassics.setEnabled(ctx, true)
     }
 
     @Test fun extensionsPageShowsEmptyStateAndAddMenu() {
         var market = 0
         rule.setContent { MTPlayerTheme { ExtensionsScreen(onBack = {}, onOpenMarket = { market++ }) } }
-        settle { has("extensions_empty") }
-        rule.onNodeWithTag("extensions_empty_primary").performClick()
+        // R31 §7: built-in cards sit on top of the Anime shelf, so the empty state is below the 470 dp window.
+        settle { has("extensions_list") }
+        runCatching { rule.onNodeWithTag("extensions_list").performScrollToNode(hasTestTag("extensions_empty")) }
+        runCatching { settle { has("extensions_empty") } }.onFailure {
+            throw AssertionError("no empty state; shelf rows = " + dev.asfakul.yumeiro.ui.screens.online.ExtensionShelf.rows().map { r -> r.provider.name + ":" + r.name }, it)
+        }
+        // Robolectric's 320 dp screen: the header icons wrap to a second line (Z-HEADER), so the empty state can sit
+        // below the 470 dp window. Use the button's click action instead of a touch at its position.
+        rule.onNodeWithTag("extensions_empty_primary").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         assertEquals(1, market)
-        rule.onNodeWithTag("extensions_add").performClick()
+        // R31 §7: Add lives in the tools sheet.
+        rule.onNodeWithTag("extensions_tools").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        settle { has("ext_tool_add") }
+        rule.onNodeWithTag("ext_tool_add").performClick()
         settle { has("extensions_add_repo") }
         rule.onNodeWithTag("extensions_add_repo").performClick()
         settle { has("input_dialog_field") }

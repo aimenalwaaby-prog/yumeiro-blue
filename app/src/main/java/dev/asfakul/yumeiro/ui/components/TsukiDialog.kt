@@ -3,12 +3,13 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package dev.asfakul.yumeiro.ui.components
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
@@ -31,7 +33,6 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -53,11 +53,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.asfakul.yumeiro.ui.theme.BrandGold
 import dev.asfakul.yumeiro.ui.theme.LocalAmbientColor
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * Round 9: how much a popup matters. The tone colours the icon seal, the top stroke, the border
@@ -68,20 +68,21 @@ enum class DialogTone(val badge: String?) {
     /** Regular choices and forms: the theme accent, no badge. */
     NEUTRAL(null),
     /** Helpful context ("Approve on Trakt", "Download?"). */
-    INFO("Good to know"),
-    SUCCESS("Done"),
+    INFO(tr(R.string.good_to_know, "Good to know")),
+    SUCCESS(tr(R.string.done, "Done")),
     /** Something to think about first (18+ content, risky extension, overwrite). */
-    WARNING("Heads up"),
+    WARNING(tr(R.string.heads_up, "Heads up")),
     /** Deletes or signs out: cannot be undone. */
-    DANGER("Can't be undone"),
+    DANGER(tr(R.string.cant_be_undone, "Can't be undone")),
     /** Security / data-loss level. */
-    CRITICAL("Important");
+    CRITICAL(tr(R.string.important, "Important"));
 
-    fun color(dark: Boolean, accent: Color): Color = when (this) {
+    /** P4: status colours come from the active theme's palette (one red, one amber, one green per theme). */
+    fun color(p: dev.asfakul.yumeiro.ui.theme.MtPalette, accent: Color): Color = when (this) {
         NEUTRAL, INFO -> accent
-        SUCCESS -> if (dark) Color(0xFF5BD69A) else Color(0xFF14784B)
-        WARNING -> if (dark) Color(0xFFFFC266) else Color(0xFF9A5B00)
-        DANGER, CRITICAL -> if (dark) Color(0xFFFF7A7A) else Color(0xFFB3261E)
+        SUCCESS -> p.success
+        WARNING -> p.warning
+        DANGER, CRITICAL -> p.danger
     }
 
     fun defaultIcon(): androidx.compose.ui.graphics.vector.ImageVector? = when (this) {
@@ -105,11 +106,11 @@ val LocalDialogTone = androidx.compose.runtime.staticCompositionLocalOf { Dialog
 fun DialogConfirmButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val p = LocalMtPalette.current
     val tone = LocalDialogTone.current
-    val c = tone.color(p.isDark, if (p.isDark) p.accentBright else p.accent)
+    val c = tone.color(p, if (p.isDark) p.accentBright else p.accent)
     val on = if (c.luminance() > 0.45f) Color(0xFF15110C) else Color.White
     androidx.compose.material3.Button(
         onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 44.dp),
-        shape = RoundedCornerShape(22.dp),
+        shape = yuRound(22),
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = c, contentColor = on, disabledContainerColor = c.copy(alpha = 0.3f)),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 10.dp),
     ) { androidx.compose.material3.Text(text, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
@@ -134,7 +135,7 @@ fun TsukiDialog(
     icon: @Composable (() -> Unit)? = null,
     title: @Composable (() -> Unit)? = null,
     text: @Composable (() -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(28.dp),
+    shape: Shape = yuRound(28),
     containerColor: Color = Color.Unspecified,
     iconContentColor: Color = Color.Unspecified,
     titleContentColor: Color = Color.Unspecified,
@@ -144,7 +145,7 @@ fun TsukiDialog(
     tone: DialogTone = DialogTone.NEUTRAL,
 ) {
     val p = LocalMtPalette.current
-    val toneColor = tone.color(p.isDark, p.accent)
+    val toneColor = tone.color(p, p.accent)
     val glow = if (tone == DialogTone.NEUTRAL || tone == DialogTone.INFO) LocalAmbientColor.current?.value ?: p.accent else toneColor
     // A tone without its own icon still gets one, so meaning never rests on colour alone.
     val shownIcon: (@Composable () -> Unit)? = icon ?: tone.defaultIcon()?.let { v -> { androidx.compose.material3.Icon(v, null) } }
@@ -162,43 +163,26 @@ fun TsukiDialog(
     val hairline = remember(glow, p.isDark, seal) {
         Brush.linearGradient(listOf(seal.copy(alpha = if (p.isDark) 0.55f else 0.7f), glow.copy(alpha = 0.18f), p.textPrimary.copy(alpha = 0.06f)))
     }
-    val scale = remember { Animatable(0.92f) }
-    val alpha = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { alpha.animateTo(1f, spring(stiffness = Spring.StiffnessMediumLow)) }
-    LaunchedEffect(Unit) { scale.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)) }
-    val card: @Composable () -> Unit = {
-        // Opaque surface + real border: the old version drew a gradient inside a *transparent*
-        // Surface with a shadow, which showed a dark box / broken edges behind the card on many
-        // phones (and let the page bleed through in light mode). The wash is now painted inside
-        // the clipped, opaque card.
-        Surface(
-            shape = shape,
-            color = base,
-            contentColor = p.textPrimary,
-            shadowElevation = 16.dp,
-            tonalElevation = 0.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, hairline),
-            modifier = modifier
-                .widthIn(min = 280.dp, max = 520.dp)
-                .graphicsLayer { scaleX = scale.value; scaleY = scale.value; this.alpha = alpha.value },
-        ) {
-            Column(Modifier.background(surface).padding(start = 22.dp, end = 22.dp, top = 0.dp, bottom = 14.dp)) {
+    // r31 §2: the dialog body is shared by the sheet (real app) and the in-place card (screenshot previews).
+    val body: @Composable androidx.compose.foundation.layout.ColumnScope.(inSheet: Boolean) -> Unit = { inSheet ->
+        if (!inSheet) {
                 // The moon path: a short gold stroke hanging from the top edge, shared with the dock.
                 Box(
                     Modifier.align(Alignment.CenterHorizontally).size(width = 36.dp, height = 3.dp)
                         .clip(RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp))
                         .background(if (tone == DialogTone.NEUTRAL) Brush.horizontalGradient(listOf(p.accent2, p.accent, p.accent2)) else Brush.horizontalGradient(listOf(toneColor.copy(alpha = 0.6f), toneColor, toneColor.copy(alpha = 0.6f))))
                 )
-                androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = 20.dp))
+        }
+                androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = if (inSheet) 4.dp else 20.dp))
                 // Header: seal-style icon tile beside the title (editorial, left-aligned).
                 if (shownIcon != null || title != null) {
                     androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                         if (shownIcon != null) {
                             Box(
                                 contentAlignment = Alignment.Center,
-                                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                                modifier = Modifier.size(44.dp).clip(yuRound(14))
                                     .background(Brush.linearGradient(listOf(glow.copy(alpha = if (p.isDark) 0.30f else 0.16f), seal.copy(alpha = 0.10f))))
-                                    .border(1.dp, seal.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
+                                    .border(1.dp, seal.copy(alpha = 0.45f), yuRound(14)),
                             ) {
                                 // Light themes: BrandGold on cream is too faint, use the deeper accent.
                                 val sealInk = if (tone != DialogTone.NEUTRAL) toneColor else if (p.isDark) BrandGold else p.accent
@@ -247,11 +231,30 @@ fun TsukiDialog(
                         } else confirmButton()
                     }
                 }
-            }
+    }
+    if (LocalPopupPreview.current) {
+        Box(Modifier.fillMaxSize().padding(horizontal = 32.dp), contentAlignment = Alignment.Center) {
+            Surface(
+                shape = shape, color = base, contentColor = p.textPrimary, shadowElevation = 16.dp, tonalElevation = 0.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, hairline),
+                modifier = modifier.widthIn(min = 280.dp, max = 520.dp),
+            ) { Column(Modifier.background(surface).padding(start = 22.dp, end = 22.dp, top = 0.dp, bottom = 14.dp)) { body(this, false) } }
+        }
+    } else {
+        val locked = !properties.dismissOnClickOutside || !properties.dismissOnBackPress
+        YuSheet(
+            onDismissRequest = onDismissRequest,
+            sheetState = rememberLockedSheetState(locked),
+            dismissOnBackPress = properties.dismissOnBackPress,
+            dismissOnClickOutside = properties.dismissOnClickOutside,
+        ) {
+            Column(
+                // r31c item 11: no ambient wash; every modal is the one YuSheet glass, nothing else.
+                modifier.fillMaxWidth().navigationBarsPadding()
+                    .padding(start = 24.dp, end = 24.dp, top = 0.dp, bottom = 16.dp),
+            ) { body(this, true) }
         }
     }
-    if (LocalPopupPreview.current) Box(Modifier.fillMaxSize().padding(horizontal = 32.dp), contentAlignment = Alignment.Center) { card() }
-    else Dialog(onDismissRequest = onDismissRequest, properties = properties) { card() }
 }
 
 private fun Color.isSpecified() = this != Color.Unspecified

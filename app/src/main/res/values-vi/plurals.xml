@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Vietnamese (vi). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="other">%d nguồn</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="other">%d tiêu đề</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="other">Đã tìm thấy %d nguồn</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="other">Đã cài đặt %1$d tiện ích mở rộng</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="other">Đang tải thêm %1$d tiện ích mở rộng…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="other">Đang phát %1$s · %2$d nguồn</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="other">Liên kết này là danh sách phát IPTV có %1$d kênh, không phải luồng phát đơn lẻ. Các kênh hiện đã được liệt kê trong Phim ảnh → Truyền hình trực tiếp tại mục Danh sách đã mở — hãy chọn một kênh ở đó.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="other">Đã cập nhật %1$d danh sách phát</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="other">%1$d tiện ích mở rộng mặc định của bạn, được trộn chung trong một nguồn cấp</item>
+    </plurals>
+</resources>

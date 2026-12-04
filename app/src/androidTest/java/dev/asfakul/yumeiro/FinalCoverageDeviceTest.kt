@@ -137,7 +137,7 @@ class FinalCoverageDeviceTest {
         // Left before the last stop: skipped, remembered, and the welcome does not come back on the next start.
         assertEquals(SetupGuide.Onboarding.SKIPPED, SetupGuide.onboarding.value)
         assertFalse("the guide would open again on the next start", SetupGuide.shouldAutoShow(ctx))
-        assertTrue("tabs did not come back · ${FirstRun.onScreen(rule)}", FirstRun.hasNav(rule, "nav_tab_home"))
+        assertTrue("tabs did not come back · ${FirstRun.onScreen(rule)}", FirstRun.hasNav(rule, "nav_tab_yumix"))
     }
 
     @Test fun b_m6_equalizerReachesTheRealAudioEffect() {

@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.ecosystem
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.sources.SourceHub
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -39,7 +41,14 @@ data class PluginEntry(
     val lang: String? = null,
     val icon: String? = null,
     val disabled: Boolean = false,
-)
+    /** R28 item 19: SHA-256 (hex) the repository publishes for the single code file; checked at install. */
+    val sha256: String? = null,
+    /** R28 item 39: the plugin's own manifest when the adapter needs more of it than the fields above (Sora). Saved with the plugin. */
+    val meta: JsonObject? = null,
+) {
+    /** 18+ only: offered (and run) only while 18+ content is on for this profile. */
+    val adult: Boolean get() = types.any { it.equals("nsfw", true) }
+}
 
 data class ParsedRepo(
     val ecosystem: SourceHub.Ecosystem,
@@ -60,7 +69,7 @@ object RepoFormats {
     internal val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /** Order matters only where shapes overlap: SkyStream before CloudStream (both use `pluginLists`). */
-    val parsers: List<ManifestParser> = listOf(SkyStreamRepoParser, CloudStreamRepoParser, NuvioManifestParser, VegaManifestParser)
+    val parsers: List<ManifestParser> = listOf(SkyStreamRepoParser, CloudStreamRepoParser, NuvioManifestParser, VegaManifestParser, ZangetsuManifestParser, HikariRepoParser, SoraModuleParser)
 
     /** The parser for [text], or null when no format matches (not JSON, or another kind of file). */
     fun parse(text: String, sourceUrl: String): ParsedRepo? {
@@ -108,7 +117,7 @@ object CloudStreamRepoParser : ManifestParser {
 
     override fun parse(root: JsonElement, sourceUrl: String): ParsedRepo = with(RepoFormats) {
         val o = root as JsonObject
-        ParsedRepo(SourceHub.Ecosystem.CLOUDSTREAM, format, o.s("name") ?: "CloudStream repository", emptyList(),
+        ParsedRepo(SourceHub.Ecosystem.CLOUDSTREAM, format, o.s("name") ?: tr(R.string.cloudstream_repository, "CloudStream repository"), emptyList(),
             o.strings("pluginLists").map { resolve(sourceUrl, it) })
     }
 }
@@ -124,7 +133,7 @@ object NuvioManifestParser : ManifestParser {
     }
 
     override fun parse(root: JsonElement, sourceUrl: String): ParsedRepo = with(RepoFormats) {
-        val name = (root as? JsonObject)?.s("name") ?: "Nuvio scrapers"
+        val name = (root as? JsonObject)?.s("name") ?: tr(R.string.nuvio_scrapers, "Nuvio scrapers")
         val list = (root as? JsonObject)?.get("scrapers") ?: root
         val plugins = list.objects().filter(::isScraper).map { o ->
             val id = safeId(o.s("id")!!)
@@ -136,6 +145,85 @@ object NuvioManifestParser : ManifestParser {
             )
         }
         ParsedRepo(SourceHub.Ecosystem.NUVIO, format, name, plugins)
+    }
+}
+
+/**
+ * R28 item 19: a Zangetsu provider repository: `index.json` = `{name, description, sources:[{id, name, version, type,
+ * lang, file, logo?, nsfw?}]}` with `file` relative to the manifest (format from the public zangetsu-providers README).
+ */
+object ZangetsuManifestParser : ManifestParser {
+    override val format = "zangetsu-index"
+    const val FILE = "source.js"
+    private fun isSource(o: JsonObject) = o.containsKey("id") && o.containsKey("file")
+    override fun accepts(root: JsonElement): Boolean = with(RepoFormats) {
+        root is JsonObject && root["sources"] is JsonArray && !root.containsKey("scrapers") &&
+            root["sources"]!!.objects().let { l -> l.isNotEmpty() && l.any(::isSource) }
+    }
+
+    override fun parse(root: JsonElement, sourceUrl: String): ParsedRepo = with(RepoFormats) {
+        val o = root as JsonObject
+        val plugins = o["sources"]!!.objects().filter(::isSource).map { s ->
+            val id = safeId(s.s("id")!!)
+            PluginEntry(
+                id = id, name = s.s("name") ?: id, version = s.s("version") ?: "0",
+                files = mapOf(FILE to resolve(sourceUrl, s.s("file")!!)),
+                // 18+ sources wait for the profile's 18+ switch, like Mihon / Aniyomi NSFW extensions.
+                types = listOfNotNull(s.s("type")) + (if (s.b("nsfw") == true) listOf("nsfw") else emptyList()),
+                lang = s.s("lang"), icon = s.s("logo")?.let { resolve(sourceUrl, it) },
+            )
+        }
+        ParsedRepo(SourceHub.Ecosystem.ZANGETSU, format, o.s("name") ?: "Zangetsu providers", plugins)
+    }
+}
+
+/**
+ * R28 item 19: a Hikari extension repository: `repo.json` = `{name, description, plugins:[{name, description,
+ * url, version, fileHash: "sha256-<hex>", tvTypes}]}`. `.hiki` files run through [HikariAdapter]. `.cs3` entries
+ * are CloudStream plugins: they are listed as not offered here, because Yumeiro already runs them from
+ * their own CloudStream repositories; the two bundle files that pack many `.cs3` are skipped for the same reason.
+ */
+object HikariRepoParser : ManifestParser {
+    override val format = "hikari-repo"
+    const val FILE = "plugin.hiki"
+    private fun urlOf(o: JsonObject) = with(RepoFormats) { o.s("url") }
+    private fun isHiki(o: JsonObject) = urlOf(o)?.substringBefore('?')?.let { it.endsWith(".hiki", true) || it.endsWith(".cs3", true) } == true
+    override fun accepts(root: JsonElement): Boolean = with(RepoFormats) {
+        root is JsonObject && root["plugins"] is JsonArray && root["plugins"]!!.objects().let { l -> l.isNotEmpty() && l.any(::isHiki) }
+    }
+
+    /**
+     * Hikari repositories don't mark 18+ extensions. These are the ones in the public repository that serve
+     * 18+ content (from their own descriptions and home rows), plus a name check for new ones.
+     */
+    val ADULT_IDS = setOf(
+        "51cg", "91dju", "91kanpian", "91sanji", "91she", "91tanhua", "archivebate", "chaturbate", "czsav", "fanhaowu",
+        "fkbae", "funlove", "haijiao", "hailuan", "haosetv", "hanime1", "hanimetv", "hstream", "iwara", "javopen", "krx18",
+        "leakporner", "lexotic", "livecamrips", "missav", "mrds", "oppai", "pimpbunny", "porn4fans", "pornbimbo",
+        "pornhoarder", "ppjav", "sehu", "showcamrips", "tubes", "watchhentai", "xfree", "2dhive",
+    )
+    private val ADULT_NAME = Regex("""(?i)(porn|hentai|\bjav\b|xxx|nsfw|18\+|\bsex|onlyfans|erotic|\bmilf|nude)""")
+    val BUNDLES = setOf("cncverse", "phisher")
+
+    fun adult(id: String, name: String): Boolean = id.lowercase() in ADULT_IDS || ADULT_NAME.containsMatchIn(name) || ADULT_NAME.containsMatchIn(id)
+
+    override fun parse(root: JsonElement, sourceUrl: String): ParsedRepo = with(RepoFormats) {
+        val o = root as JsonObject
+        val plugins = o["plugins"]!!.objects().filter(::isHiki).map { p ->
+            val url = resolve(sourceUrl, urlOf(p)!!)
+            val file = url.substringBefore('?').substringAfterLast('/')
+            val id = safeId(file.substringBeforeLast('.'))
+            val name = p.s("name") ?: id
+            val kinds = p.strings("tvTypes")
+            PluginEntry(
+                id = id, name = name, version = p.s("version") ?: "0",
+                files = mapOf(FILE to url),
+                types = kinds + (if (adult(id, name)) listOf("nsfw") else emptyList()),
+                disabled = !file.endsWith(".hiki", true) || id.lowercase() in BUNDLES,
+                sha256 = p.s("fileHash")?.removePrefix("sha256-")?.lowercase()?.takeIf { it.length == 64 && it.all { c -> c in "0123456789abcdef" } },
+            )
+        }
+        ParsedRepo(SourceHub.Ecosystem.HIKARI, format, o.s("name") ?: "Hikari extensions", plugins)
     }
 }
 
@@ -161,7 +249,7 @@ object VegaManifestParser : ManifestParser {
                 disabled = o.b("disabled") == true,
             )
         }
-        ParsedRepo(SourceHub.Ecosystem.VEGA, format, "Vega providers", plugins)
+        ParsedRepo(SourceHub.Ecosystem.VEGA, format, tr(R.string.vega_providers, "Vega providers"), plugins)
     }
 }
 
@@ -174,7 +262,7 @@ object SkyStreamRepoParser : ManifestParser {
     override fun parse(root: JsonElement, sourceUrl: String): ParsedRepo = with(RepoFormats) {
         val o = root as JsonObject
         val children = (o.strings("pluginLists") + o.strings("repos")).map { resolve(sourceUrl, it) }
-        ParsedRepo(SourceHub.Ecosystem.SKYSTREAM, format, o.s("name") ?: "SkyStream repository", emptyList(), children)
+        ParsedRepo(SourceHub.Ecosystem.SKYSTREAM, format, o.s("name") ?: tr(R.string.skystream_repository, "SkyStream repository"), emptyList(), children)
     }
 
     /**
@@ -201,4 +289,44 @@ object SkyStreamRepoParser : ManifestParser {
     /** F-05-S: at most this many plugin lists / child repos are read for one repository. */
     const val MAX_CHILDREN = 16
     const val MAX_PLUGINS = 300
+}
+
+/**
+ * R28 item 39: Sora (Sulfur) modules. A module is one JSON manifest (`{sourceName, author, iconUrl, version, language,
+ * baseUrl, searchBaseUrl, scriptUrl, asyncJS?, streamAsyncJS?, softsub?, type?}`, format from soradocs.readthedocs.io)
+ * and the script it points to. A link can be one manifest, a list of manifests, or `{modules:[...]}`. Whether a module
+ * is video, manga or novel is decided from its script after download (SoraAdapter.kindOf), as Sora itself does.
+ */
+object SoraModuleParser : ManifestParser {
+    override val format = "sora-module"
+    const val FILE = "module.js"
+    private fun isModule(o: JsonObject) = with(RepoFormats) { o.s("sourceName") != null && o.s("scriptUrl") != null }
+    private fun list(root: JsonElement): List<JsonObject> = with(RepoFormats) {
+        when {
+            root is JsonObject && isModule(root) -> listOf(root)
+            root is JsonObject && root["modules"] is JsonArray -> root["modules"]!!.objects().filter(::isModule)
+            root is JsonArray -> root.objects().filter(::isModule)
+            else -> emptyList()
+        }
+    }
+    override fun accepts(root: JsonElement): Boolean = list(root).isNotEmpty()
+
+    override fun parse(root: JsonElement, sourceUrl: String): ParsedRepo = with(RepoFormats) {
+        val mods = list(root).take(SkyStreamRepoParser.MAX_PLUGINS)
+        val plugins = mods.map { m ->
+            val name = m.s("sourceName")!!
+            val lang = m.s("language")
+            val id = safeId(name.lowercase() + (lang?.let { "_" + it.lowercase() } ?: ""))
+            val kind = m.s("type") ?: m.s("category")
+            PluginEntry(
+                id = id, name = name, version = m.s("version") ?: "0",
+                files = mapOf(FILE to resolve(sourceUrl, m.s("scriptUrl")!!)),
+                types = listOfNotNull(kind) + (if (m.b("nsfw") == true || m.b("adult") == true) listOf("nsfw") else emptyList()),
+                lang = lang?.take(40), icon = m.s("iconUrl")?.let { resolve(sourceUrl, it) },
+                meta = m,
+            )
+        }.distinctBy { it.id }
+        val name = (root as? JsonObject)?.let { it.s("name") ?: if (mods.size == 1) it.s("sourceName") else null } ?: "Sora modules"
+        ParsedRepo(SourceHub.Ecosystem.SORA, format, name, plugins)
+    }
 }

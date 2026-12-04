@@ -1,0 +1,165 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro.sources.manga
+
+import android.content.Context
+import android.view.KeyEvent
+
+/**
+ * R29 item 3: how the manga reader is driven: reading mode, tap zones, keys (remote, keyboard, volume) and how far
+ * ahead pages are fetched. Pure rules (no UI) so every combination is tested on the JVM; [MangaReaderPrefs] keeps
+ * the choices.
+ */
+object MangaReaderControls {
+    enum class Mode(val key: String) {
+        /** One long strip, top to bottom (webtoons, manhwa). */
+        WEBTOON("webtoon"),
+        /** One page at a time, next page to the right. */
+        PAGED_LTR("ltr"),
+        /** One page at a time, next page to the left (Japanese manga). */
+        PAGED_RTL("rtl");
+
+        val paged: Boolean get() = this != WEBTOON
+
+        companion object {
+            fun of(key: String?): Mode? = entries.firstOrNull { it.key == key }
+        }
+    }
+
+    enum class Action { PREV, NEXT, MENU }
+
+    /** Share of the width (paged) or height (webtoon) each side zone takes. */
+    const val ZONE = 0.3f
+
+    /**
+     * What a single tap at ([x], [y]) in a [w] x [h] reader does. With [zones] off every tap shows / hides the menu.
+     * Paged: left and right thirds turn the page (swapped in right-to-left); the middle opens the menu.
+     * Webtoon: the top part goes back a screen, the bottom part forward; the middle opens the menu. The side strips
+     * of the middle band also go forward, so one thumb at the screen's edge keeps reading.
+     */
+    fun tap(x: Float, y: Float, w: Float, h: Float, mode: Mode, zones: Boolean): Action {
+        if (!zones || w <= 0f || h <= 0f) return Action.MENU
+        val fx = (x / w).coerceIn(0f, 1f)
+        val fy = (y / h).coerceIn(0f, 1f)
+        return when (mode) {
+            Mode.WEBTOON -> when {
+                fy < ZONE -> Action.PREV
+                fy > 1f - ZONE -> Action.NEXT
+                fx < 0.15f || fx > 0.85f -> Action.NEXT
+                else -> Action.MENU
+            }
+            Mode.PAGED_LTR -> when {
+                fx < ZONE -> Action.PREV
+                fx > 1f - ZONE -> Action.NEXT
+                else -> Action.MENU
+            }
+            Mode.PAGED_RTL -> when {
+                fx < ZONE -> Action.NEXT
+                fx > 1f - ZONE -> Action.PREV
+                else -> Action.MENU
+            }
+        }
+    }
+
+    /**
+     * What a key does while the page (not a button) has focus; null leaves the key to the system (so a remote still
+     * moves between buttons when the menu is open, and volume still changes the volume when [volumeKeys] is off).
+     */
+    fun key(keyCode: Int, mode: Mode, volumeKeys: Boolean): Action? = when (keyCode) {
+        KeyEvent.KEYCODE_DPAD_RIGHT -> if (mode == Mode.PAGED_RTL) Action.PREV else Action.NEXT
+        KeyEvent.KEYCODE_DPAD_LEFT -> if (mode == Mode.PAGED_RTL) Action.NEXT else Action.PREV
+        KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_PAGE_DOWN, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+        KeyEvent.KEYCODE_MEDIA_NEXT -> Action.NEXT
+        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_PAGE_UP, KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> Action.PREV
+        KeyEvent.KEYCODE_VOLUME_DOWN -> if (volumeKeys) Action.NEXT else null
+        KeyEvent.KEYCODE_VOLUME_UP -> if (volumeKeys) Action.PREV else null
+        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_MENU -> Action.MENU
+        else -> null
+    }
+
+    /** Pages to fetch ahead of [current] (and one behind), nearest first, inside [0, total). */
+    fun preload(current: Int, total: Int, lowRam: Boolean): List<Int> {
+        if (total <= 0) return emptyList()
+        val ahead = if (lowRam) 2 else 4
+        val out = ArrayList<Int>(ahead + 1)
+        for (d in 1..ahead) { val i = current + d; if (i in 0 until total) out += i }
+        if (current - 1 in 0 until total) out += current - 1
+        return out
+    }
+
+    /** Clamps a pan of a page scaled by [scale] so its edges never come inside the [w] x [h] box. */
+    fun clampPan(x: Float, y: Float, scale: Float, w: Float, h: Float): Pair<Float, Float> {
+        val mx = (w * (scale - 1f) / 2f).coerceAtLeast(0f)
+        val my = (h * (scale - 1f) / 2f).coerceAtLeast(0f)
+        // + 0f turns -0f into 0f, so a page at rest is exactly (0, 0).
+        return (x.coerceIn(-mx, mx) + 0f) to (y.coerceIn(-my, my) + 0f)
+    }
+
+    /** Pan that keeps the point under a double-tap ([px], [py]) in place when zooming from 1 to [scale]. */
+    fun zoomAt(px: Float, py: Float, scale: Float, w: Float, h: Float): Pair<Float, Float> =
+        clampPan((w / 2f - px) * (scale - 1f), (h / 2f - py) * (scale - 1f), scale, w, h)
+}
+
+/** R29 item 3: the reader's choices, kept on the phone. Per-title reading mode overrides the default. */
+object MangaReaderPrefs {
+    enum class Background(val key: String, val argb: Long) { BLACK("black", 0xFF000000), GRAY("gray", 0xFF202124), WHITE("white", 0xFFFFFFFF) }
+
+    data class Settings(
+        val tapZones: Boolean = true,
+        val volumeKeys: Boolean = false,
+        val keepScreenOn: Boolean = true,
+        val pageNumber: Boolean = true,
+        val background: Background = Background.BLACK,
+        val webtoonGap: Boolean = false,
+    )
+
+    private fun prefs(c: Context) = c.getSharedPreferences("manga_reader", Context.MODE_PRIVATE)
+    private fun titleKey(providerId: String, mangaUrl: String) = "mode|$providerId|$mangaUrl"
+
+    /**
+     * The default mode for titles without their own. The old vertical / paged switch ("vertical") still decides strip
+     * or pages; "paged" keeps which direction pages turn.
+     */
+    fun defaultMode(c: Context): MangaReaderControls.Mode {
+        val p = prefs(c)
+        if (p.getBoolean("vertical", true)) return MangaReaderControls.Mode.WEBTOON
+        return MangaReaderControls.Mode.of(p.getString("paged", null))?.takeIf { it.paged } ?: MangaReaderControls.Mode.PAGED_LTR
+    }
+
+    fun mode(c: Context, providerId: String, mangaUrl: String): MangaReaderControls.Mode =
+        MangaReaderControls.Mode.of(prefs(c).getString(titleKey(providerId, mangaUrl), null)) ?: defaultMode(c)
+
+    /** True when this title has its own mode (picked in the reader's settings). */
+    fun hasOwnMode(c: Context, providerId: String, mangaUrl: String): Boolean = prefs(c).contains(titleKey(providerId, mangaUrl))
+
+    /** Saves [mode] as the default for every title without its own; [providerId]/[mangaUrl] given: for this title too. */
+    fun setMode(c: Context, mode: MangaReaderControls.Mode, providerId: String? = null, mangaUrl: String? = null) {
+        val e = prefs(c).edit().putBoolean("vertical", mode == MangaReaderControls.Mode.WEBTOON)
+        if (mode.paged) e.putString("paged", mode.key)
+        if (providerId != null && mangaUrl != null) e.putString(titleKey(providerId, mangaUrl), mode.key)
+        e.apply()
+    }
+
+    /** Forgets this title's own mode (it follows the default again). */
+    fun clearMode(c: Context, providerId: String, mangaUrl: String) { prefs(c).edit().remove(titleKey(providerId, mangaUrl)).apply() }
+
+    fun settings(c: Context): Settings {
+        val p = prefs(c)
+        return Settings(
+            tapZones = p.getBoolean("tap_zones", true),
+            volumeKeys = p.getBoolean("volume_keys", false),
+            keepScreenOn = p.getBoolean("keep_on", true),
+            pageNumber = p.getBoolean("page_number", true),
+            background = Background.entries.firstOrNull { it.key == p.getString("background", null) } ?: Background.BLACK,
+            webtoonGap = p.getBoolean("webtoon_gap", false),
+        )
+    }
+
+    fun save(c: Context, s: Settings) {
+        prefs(c).edit().putBoolean("tap_zones", s.tapZones).putBoolean("volume_keys", s.volumeKeys).putBoolean("keep_on", s.keepScreenOn)
+            .putBoolean("page_number", s.pageNumber).putString("background", s.background.key).putBoolean("webtoon_gap", s.webtoonGap).apply()
+    }
+}

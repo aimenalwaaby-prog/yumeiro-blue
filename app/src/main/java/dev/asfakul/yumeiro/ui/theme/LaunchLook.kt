@@ -47,8 +47,17 @@ object LaunchLook {
         val night = (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-        apply(activity, lookFor(isDark(ThemeSettings.mode.value, night, hour), ThemeSettings.amoled.value))
+        val look = lookFor(isDark(ThemeSettings.mode.value, night, hour), ThemeSettings.amoled.value)
+        // r28 item 10: a cold start opens on the fixed night sky of the opening, in every theme (the first
+        // composition repaints the window in the theme's colour once Home is under the opening).
+        val opening = dev.asfakul.yumeiro.ui.screens.splash.SplashGate.shouldShow(
+            runCatching { dev.asfakul.yumeiro.ui.screens.profiles.ProfileSession.showLogo() }.getOrDefault(true),
+        )
+        apply(activity, look, if (opening) SPLASH_SKY else look.color.toInt())
     }
+
+    /** r28 item 10: SplashLook.Sky as an ARGB int (no Compose needed before setContent). */
+    const val SPLASH_SKY: Int = 0xFF0E0E11.toInt()
 
     /** Paints the window and (Android 13+) sets the next system splash. Cheap; safe to repeat. */
     fun apply(activity: Activity, look: Look, exact: Int = look.color.toInt()) {

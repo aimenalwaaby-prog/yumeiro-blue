@@ -5,6 +5,12 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stream
 
+import dev.asfakul.yumeiro.l10n.trPlural
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import android.net.Uri
 import dev.asfakul.yumeiro.ui.components.AppMessages
@@ -21,7 +27,6 @@ import dev.asfakul.yumeiro.stream.PinnedPlaylists
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import dev.asfakul.yumeiro.ui.screens.online.filterByTitle
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Apps
 import dev.asfakul.yumeiro.stream.StreamPlaylist
 import dev.asfakul.yumeiro.stream.guessTitle
@@ -60,13 +65,11 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Stream
 import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.AddLink
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -78,7 +81,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -127,6 +130,7 @@ import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.launch
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 // Precompiled once (R15 audit): these ran a regex compile on every call.
 private val RX_STREAMSCREEN_HOT_1 = Regex("[^A-Za-z0-9 ._-]")
@@ -143,6 +147,8 @@ fun StreamScreen(
     onOpenMarket: () -> Unit = {},
     onOpenWebsites: () -> Unit = {},
     onOpenTelegram: () -> Unit = {},
+    onOpenReddit: () -> Unit = {},
+    onOpenSports: () -> Unit = {},
 ) {
     androidx.compose.runtime.SideEffect { dev.asfakul.yumeiro.diagnostics.DrawCounter.hit("live") } // FREEZE-4
     val context = LocalContext.current
@@ -159,9 +165,11 @@ fun StreamScreen(
     val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("stream")
     LaunchedEffect(Unit) {
         runCatching { PlaylistStore.init(context.applicationContext) }
-        // Background market check (at most every 6 h, silent unless something was updated).
+        // Background market check (at most every 6 h). B11: silent; what it updated goes to the inbox, already read.
         val r = runCatching { PlaylistStore.autoUpdateMarket(context.applicationContext) }.getOrNull()
-        if (r != null && r.updated.isNotEmpty()) AppMessages.success(context, "Updated ${r.updated.joinToString()}")
+        if (r != null && r.updated.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            dev.asfakul.yumeiro.online.BackgroundUpdates.fileQuietly(context.applicationContext, dev.asfakul.yumeiro.online.BackgroundUpdates.Outcome(playlistsUpdated = r.updated))
+        }
     }
 
     var url by rememberSaveable { mutableStateOf("") }
@@ -198,7 +206,7 @@ fun StreamScreen(
 
     /** Runs [block] off the main thread; any failure becomes a short message instead of a crash. */
     fun launchSafe(onError: (String) -> Unit = ::toastError, block: suspend () -> Unit) = scope.launch {
-        try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { onError(dev.asfakul.yumeiro.online.OnlineErrors.friendly(e, "Something went wrong. Try again.")) }
+        try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { onError(dev.asfakul.yumeiro.online.OnlineErrors.friendly(e, tr(R.string.something_went_wrong_try_again, "Something went wrong. Try again."))) }
     }
 
     /** Opens a saved playlist on its own page; [force] re-downloads it first (card menu → Refresh now). */
@@ -224,7 +232,7 @@ fun StreamScreen(
 
     fun addToLocal(target: StreamPlaylist, item: StreamRequest) = launchSafe {
         PlaylistStore.addChannels(app, target.id, listOf(item.copy(title = item.displayTitle)))
-        toast("Saved to ${target.name}")
+        toast(tr(R.string.saved_to_2, "Saved to %1\$s", target.name))
         refreshOpenIfShown(target.id)
     }
 
@@ -233,17 +241,17 @@ fun StreamScreen(
         if (uri != null) launchSafe {
             if (id == null || id == TEMP_EXPORT) {
                 PlaylistStore.exportChannels(app, playlistName, StreamRepository.playlist.value, uri)
-                toast("Exported ${StreamRepository.playlist.value.size} streams")
+                toast(tr(R.string.exported_streams, "Exported %1\$s streams", StreamRepository.playlist.value.size))
             } else {
                 val n = PlaylistStore.export(app, id, uri)
-                toast("Exported $n streams")
+                toast(tr(R.string.exported_streams, "Exported %1\$s streams", n))
             }
         }
     }
 
     fun exportPlaylist(id: String?, name: String?) {
         pendingExport = id ?: TEMP_EXPORT
-        runCatching { exportLauncher.launch(fileNameFor(name)) }.onFailure { pendingExport = null; toast("No app available to save files") }
+        runCatching { exportLauncher.launch(fileNameFor(name)) }.onFailure { pendingExport = null; toast(tr(R.string.no_app_available_to_save_files, "No app available to save files")) }
     }
 
     fun sync() {
@@ -253,7 +261,7 @@ fun StreamScreen(
             try {
                 val r = PlaylistStore.sync(app)
                 toast(buildString {
-                    append("Updated ${r.updated} playlist${if (r.updated == 1) "" else "s"}")
+                    append(trPlural(R.plurals.updated_playlists, r.updated, "Updated %1\$d playlist", "Updated %1\$d playlists", r.updated))
                     if (r.added > 0) append(", ${r.added} new")
                     if (r.failed > 0) append(", ${r.failed} failed")
                 })
@@ -280,7 +288,7 @@ fun StreamScreen(
         scope.launch {
             runCatching { StreamRepository.loadPlaylist(context, source, currentRequest().takeIf { source.startsWith("http") }) }
                 .onSuccess { StreamRepository.setPlaylist(name, it); onOpenPlaylist(OPENED_PLAYLIST_SLUG) }
-                .onFailure { error = dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Couldn't load this playlist.") }
+                .onFailure { error = dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, tr(R.string.couldnt_load_this_playlist, "Couldn't load this playlist.")) }
             loading = false
         }
     }
@@ -290,7 +298,7 @@ fun StreamScreen(
         val u = dev.asfakul.yumeiro.stream.LinkHosts.magnetFromHash(url) ?: url.trim()
         error = null
         if (!RX_STREAMSCREEN_1.matches(u) && !dev.asfakul.yumeiro.stream.LinkHosts.isTorrent(u)) {
-            error = "Enter a valid http(s)://, rtsp:// or magnet: link"
+            error = tr(R.string.enter_a_valid_http_s_rtsp, "Enter a valid http(s)://, rtsp:// or magnet: link")
             return
         }
         handoff = null
@@ -304,7 +312,7 @@ fun StreamScreen(
         loading = true
         scope.launch {
             val r = runCatching { StreamResolver.resolve(context, request, thorough = true) }
-                .getOrElse { Resolution.Failed("Couldn't open the link", dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Check the link and try again.")) }
+                .getOrElse { Resolution.Failed(tr(R.string.couldnt_open_the_link, "Couldn't open the link"), dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, tr(R.string.check_the_link_and_try_again, "Check the link and try again."))) }
             loading = false
             when (r) {
                 is Resolution.Playable -> IncomingMedia.open(context, r.request, recent = IncomingMedia.Recent.LINK)
@@ -323,7 +331,7 @@ fun StreamScreen(
     fun download() {
         val u = url.trim()
         error = null
-        if (u.isBlank()) { error = "Paste a link first"; return }
+        if (u.isBlank()) { error = tr(R.string.paste_a_link_first, "Paste a link first"); return }
         loading = true
         scope.launch {
             val r = runCatching { StreamResolver.resolve(context, currentRequest(), thorough = true) }.getOrNull()
@@ -333,9 +341,9 @@ fun StreamScreen(
                 is Resolution.Playable -> dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, r.request, u) { error = it }
                 is Resolution.NeedsBrowser -> pageFinder = r
                 is Resolution.Handoff -> { handoff = r; error = r.reason }
-                is Resolution.Playlist -> error = "This is a playlist. Open it and download a single channel or file."
+                is Resolution.Playlist -> error = tr(R.string.this_is_a_playlist_open_it, "This is a playlist. Open it and download a single channel or file.")
                 is Resolution.Failed -> error = "${r.title}. ${r.message}"
-                null -> error = "Couldn't open the link."
+                null -> error = tr(R.string.couldnt_open_the_link_2, "Couldn't open the link.")
             }
         }
     }
@@ -343,6 +351,9 @@ fun StreamScreen(
     // ---- Round 8: Live TV hub state -------------------------------------------------------------
     var pane by rememberSaveable { mutableStateOf("hub") }
     androidx.activity.compose.BackHandler(enabled = pane != "hub") { pane = "hub" }
+    // H-12: the "Network stream" nav shortcut lands on "Play link" (one-shot request, read once).
+    val linkAsked by StreamLaunch.link.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(linkAsked) { if (StreamLaunch.take()) { advanced = false; pane = "link" } }
     // NBUG-15 (ADR-028): liveSel = the playlist picked in "Show videos from" (null = all playlists);
     // liveGroup = the category chip (null = all categories).
     var liveSel by rememberSaveable { mutableStateOf<String?>(null) }
@@ -358,6 +369,7 @@ fun StreamScreen(
     var filterOpen by rememberSaveable { mutableStateOf(false) }
     var toolsOpen by rememberSaveable { mutableStateOf(false) }
     var playlistQuery by rememberSaveable { mutableStateOf("") }
+    var playlistSearchOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { PinnedPlaylists.init(app) }
     val pinIds by PinnedPlaylists.pins.collectAsState()
     // R15 Phase 3 (ADR-008): the channel lists live for the process (LiveTvMemory), and loads run
@@ -375,7 +387,7 @@ fun StreamScreen(
                 val list = PlaylistStore.channels(app, p.id, forceRefresh = force)
                 if (LiveTvMemory.gen[p.id] == g) loads[p.id] = LiveLoad(loading = false, channels = list)
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                if (LiveTvMemory.gen[p.id] == g) loads[p.id] = LiveLoad(loading = false, channels = loads[p.id]?.channels.orEmpty(), error = dev.asfakul.yumeiro.online.OnlineErrors.friendly(e, "Couldn't load this playlist."))
+                if (LiveTvMemory.gen[p.id] == g) loads[p.id] = LiveLoad(loading = false, channels = loads[p.id]?.channels.orEmpty(), error = dev.asfakul.yumeiro.online.OnlineErrors.friendly(e, tr(R.string.couldnt_load_this_playlist, "Couldn't load this playlist.")))
             }
         }
     }
@@ -394,7 +406,7 @@ fun StreamScreen(
         // "Sources for this channel" keep working.
         StreamRepository.setPlaylist(p.name, list, p.id)
         runCatching { IncomingMedia.open(context, ch, recent = IncomingMedia.Recent.LIVE) }
-            .onFailure { toastError("Can't play this stream. ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel.")}") }
+            .onFailure { toastError(tr(R.string.cant_play_this_stream, "Can't play this stream. %1\$s", dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel."))) }
     }
     /**
      * NB15D-2: a recently played channel plays with its own playlist when that list is still loaded (so
@@ -404,7 +416,7 @@ fun StreamScreen(
         val hit = activePlaylists.firstNotNullOfOrNull { p -> loads[p.id]?.channels?.takeIf { l -> l.any { it.url == ch.url } }?.let { p to it } }
         if (hit != null) playLive(hit.first, hit.second, hit.second.first { it.url == ch.url })
         else runCatching { IncomingMedia.open(context, ch, recent = IncomingMedia.Recent.LIVE) }
-            .onFailure { toastError("Can't play this stream. ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel.")}") }
+            .onFailure { toastError(tr(R.string.cant_play_this_stream, "Can't play this stream. %1\$s", dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel."))) }
     }
     // NBUG-15 (ADR-028): one feed merged from every enabled playlist (pinned first), grouped by category,
     // built off the main thread whenever a playlist's channel list changes (keyed by list identity, so no
@@ -433,6 +445,22 @@ fun StreamScreen(
     val countryPicked = liveCountries.firstOrNull { it.key.equals(countryKey, ignoreCase = true) }
     val countryRecent by androidx.compose.runtime.produceState(emptyList<String>(), countryOpen) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { LiveCountryRecent.read(app) }
+    }
+    // B15: Sports → Watch. Waits for the playlists to load, then picks the sports filter once.
+    val sportsAsked by StreamLaunch.sports.collectAsState()
+    LaunchedEffect(sportsAsked, feed, feedLoading) {
+        if (!sportsAsked) return@LaunchedEffect
+        pane = "hub"
+        if (feedLoading > 0) return@LaunchedEffect
+        if (!StreamLaunch.takeSports()) return@LaunchedEffect
+        if (feed.size == 0) return@LaunchedEffect
+        val pick = StreamLaunch.sportsFilter(feed, genreChips = countriesByCategory && feed.genres.size > 1)
+        liveCountry = null
+        when {
+            pick.genre != null -> { liveGroup = null; liveGenre = pick.genre }
+            pick.group != null -> { liveGenre = null; liveGroup = pick.group }
+            else -> { liveGroup = null; liveGenre = null; liveQuery = pick.query.orEmpty(); liveSearching = true }
+        }
     }
     LaunchedEffect(feed) { if (liveGroup != null && feedLoading == 0 && feed.categories.none { it.name.equals(liveGroup, ignoreCase = true) }) liveGroup = null }
     LaunchedEffect(feed) { if (liveCountry != null && feedLoading == 0 && (!feed.showCountryChips || feed.countries.none { it.name.equals(liveCountry, ignoreCase = true) })) liveCountry = null }
@@ -468,7 +496,7 @@ fun StreamScreen(
         val list = loads[e.playlistId]?.channels
         if (p != null && list != null) playLive(p, list, e.channel)
         else runCatching { IncomingMedia.open(context, e.channel, recent = IncomingMedia.Recent.LIVE) }
-            .onFailure { toastError("Can't play this stream. ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel.")}") }
+            .onFailure { toastError(tr(R.string.cant_play_this_stream, "Can't play this stream. %1\$s", dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try another channel."))) }
     }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -493,7 +521,7 @@ fun StreamScreen(
     }
 
     val linkCard: @Composable () -> Unit = {
-            Surface(shape = RoundedCornerShape(24.dp), color = GlassFill, border = null) {
+            Surface(shape = yuRound(24), color = GlassFill, border = null) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(36.dp).clip(CircleShape).background(SpotifyGreen.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
@@ -501,33 +529,33 @@ fun StreamScreen(
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Network stream", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                            Text("HLS · DASH · MP4 · M3U · YouTube · Drive · TeraBox · Torrent", color = TextSecondary, fontSize = 12.sp)
+                            Text(stringResource(R.string.network_stream), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(stringResource(R.string.hls_dash_mp4_m3u_youtube_drive), color = TextSecondary, fontSize = 12.sp)
                         }
                     }
                     OutlinedTextField(
                         value = url,
                         onValueChange = { url = it; error = null },
-                        label = { Text("Stream or playlist URL") },
-                        placeholder = { Text("https://example.com/live/index.m3u8") },
+                        label = { Text(stringResource(R.string.stream_or_playlist_url)) },
+                        placeholder = { Text(stringResource(R.string.https_example_com_live_index_m3u8)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         trailingIcon = {
                             if (url.isEmpty()) IconButton(onClick = { clipboard.getText()?.text?.let { url = it.trim() } }) {
-                                Icon(Icons.Default.ContentPaste, "Paste", tint = TextSecondary)
-                            } else IconButton(onClick = { url = "" }) { Icon(Icons.Default.Close, "Clear", tint = TextSecondary) }
+                                Icon(Icons.Default.ContentPaste, stringResource(R.string.paste), tint = TextSecondary)
+                            } else IconButton(onClick = { url = "" }) { Icon(Icons.Default.Close, stringResource(R.string.clear), tint = TextSecondary) }
                         },
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth().testTag("stream_url"),
                     )
                     if (url.isNotBlank() && format == StreamFormat.AUTO) {
                         val detected = when {
-                            looksLikeM3uPlaylist(url) -> "M3U playlist"
+                            looksLikeM3uPlaylist(url) -> tr(R.string.m3u_playlist, "M3U playlist")
                             PlatformRules.ruleFor(url.trim()) is PlatformRules.Handoff -> "${PlatformRules.ruleFor(url.trim())?.platform} (opens in its app)"
                             PlatformRules.ruleFor(url.trim()) is PlatformRules.WebSession -> "${PlatformRules.ruleFor(url.trim())?.platform} web page"
                             else -> StreamSniffer.fromUrl(url.trim())?.label ?: "checked when you press Play"
                         }
-                        Text("Detected: $detected", color = TextTertiary, fontSize = 12.sp)
+                        Text(stringResource(R.string.detected, detected), color = TextTertiary, fontSize = 12.sp)
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(StreamFormat.entries, key = { it.name }) { f ->
@@ -535,34 +563,34 @@ fun StreamScreen(
                         }
                     }
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { advanced = !advanced }.padding(vertical = 4.dp),
+                        Modifier.fillMaxWidth().clip(yuRound(20)).clickable { advanced = !advanced }.padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Headers & DRM", color = TextPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        Text("User-Agent, Referer, Origin, Cookie", color = TextTertiary, fontSize = 11.sp)
+                        Text(stringResource(R.string.headers_drm), color = TextPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.user_agent_referer_origin_cookie), color = TextTertiary, fontSize = 11.sp)
                         Icon(if (advanced) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = TextSecondary)
                     }
                     AnimatedVisibility(advanced) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("User-Agent", color = TextSecondary, fontSize = 12.sp)
+                            Text(stringResource(R.string.user_agent), color = TextSecondary, fontSize = 12.sp)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 items(UserAgentPreset.entries, key = { it.name }) { p -> Chip(p.label, uaPreset == p && customUa.isBlank()) { uaPreset = p; customUa = "" } }
                             }
-                            OutlinedTextField(customUa, { customUa = it }, label = { Text("Custom user agent") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                            OutlinedTextField(referer, { referer = it }, label = { Text("Referer") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                            OutlinedTextField(origin, { origin = it }, label = { Text("Origin") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                            OutlinedTextField(cookie, { cookie = it }, label = { Text("Cookie") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                            OutlinedTextField(extraHeaders, { extraHeaders = it }, label = { Text("Extra headers (Key: Value per line)") }, minLines = 2, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                            Text("DRM", color = TextSecondary, fontSize = 12.sp)
+                            OutlinedTextField(customUa, { customUa = it }, label = { Text(stringResource(R.string.custom_user_agent)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(referer, { referer = it }, label = { Text(stringResource(R.string.referer)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(origin, { origin = it }, label = { Text(stringResource(R.string.origin)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(cookie, { cookie = it }, label = { Text(stringResource(R.string.cookie)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(extraHeaders, { extraHeaders = it }, label = { Text(stringResource(R.string.extra_headers_key_value_per_line)) }, minLines = 2, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            Text(stringResource(R.string.drm), color = TextSecondary, fontSize = 12.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { DrmScheme.entries.forEach { d -> Chip(d.label, drm == d) { drm = d } } }
                             if (drm != DrmScheme.NONE) {
-                                OutlinedTextField(license, { license = it }, label = { Text("License server URL") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                                OutlinedTextField(license, { license = it }, label = { Text(stringResource(R.string.license_server_url)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             }
                             if (drm == DrmScheme.CLEARKEY) {
-                                OutlinedTextField(clearKeys, { clearKeys = it }, label = { Text("ClearKey kid:key (hex)") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                                OutlinedTextField(clearKeys, { clearKeys = it }, label = { Text(stringResource(R.string.clearkey_kid_key_hex)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             }
                             Text(
-                                "Headers are sent with every manifest, segment and key request — use them when a host only accepts its own web player.",
+                                stringResource(R.string.headers_are_sent_with_every_manifest),
                                 color = TextTertiary, fontSize = 11.sp,
                             )
                         }
@@ -571,8 +599,8 @@ fun StreamScreen(
                     handoff?.let { h ->
                         TextButton(onClick = {
                             runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(h.url))) }
-                                .onFailure { error = "No app on this device can open ${h.platform} links." }
-                        }) { Text("Open in ${h.platform}", color = SpotifyGreen, fontWeight = FontWeight.SemiBold) }
+                                .onFailure { error = tr(R.string.no_app_on_this_device_can_2, "No app on this device can open %1\$s links.", h.platform) }
+                        }) { Text(stringResource(R.string.open_in, h.platform), color = SpotifyGreen, fontWeight = FontWeight.SemiBold) }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(
@@ -582,36 +610,36 @@ fun StreamScreen(
                             modifier = Modifier.weight(1f).height(48.dp).testTag("stream_play"),
                         ) {
                             if (loading) CircularProgressIndicator(color = OnAccent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-                            else { Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text("Play", fontWeight = FontWeight.Bold) }
+                            else { Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.play), fontWeight = FontWeight.Bold) }
                         }
                         OutlinedButton(
                             onClick = { filePicker.launch(arrayOf("audio/x-mpegurl", "application/x-mpegurl", "audio/mpegurl", "application/vnd.apple.mpegurl", "text/plain", "*/*")) },
                             border = null,
                             colors = ButtonDefaults.outlinedButtonColors(containerColor = GlassFill, contentColor = TextPrimary),
                             modifier = Modifier.height(48.dp),
-                        ) { Icon(Icons.Default.FolderOpen, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("M3U file") }
+                        ) { Icon(Icons.Default.FolderOpen, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.m3u_file)) }
                     }
                     if (url.isNotBlank()) OutlinedButton(
                         onClick = ::download, enabled = !loading, border = null,
                         colors = ButtonDefaults.outlinedButtonColors(containerColor = GlassFill, contentColor = TextPrimary),
                         modifier = Modifier.fillMaxWidth().height(44.dp).testTag("stream_download"),
-                    ) { Icon(Icons.Default.FileDownload, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Download") }
+                    ) { Icon(Icons.Default.FileDownload, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.download)) }
                     if (url.isNotBlank()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             TextButton(onClick = { loadPlaylist(url.trim(), Uri.parse(url.trim()).host) }, modifier = Modifier.weight(1f)) {
                                 Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null, tint = SpotifyGreen); Spacer(Modifier.width(6.dp))
-                                Text("Open as channel list", color = SpotifyGreen, maxLines = 1)
+                                Text(stringResource(R.string.open_as_channel_list), color = SpotifyGreen, maxLines = 1)
                             }
                             TextButton(
                                 onClick = {
                                     val u = url.trim()
-                                    if (!RX_STREAMSCREEN_2.matches(u)) error = "Enter a valid stream URL"
+                                    if (!RX_STREAMSCREEN_2.matches(u)) error = tr(R.string.enter_a_valid_stream_url, "Enter a valid stream URL")
                                     else addTarget = currentRequest().copy(title = guessTitle(u))
                                 },
                                 modifier = Modifier.testTag("stream_save"),
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null, tint = SpotifyGreen); Spacer(Modifier.width(6.dp))
-                                Text("Save", color = SpotifyGreen)
+                                Text(stringResource(R.string.save), color = SpotifyGreen)
                             }
                         }
                     }
@@ -621,27 +649,29 @@ fun StreamScreen(
 
     // Round 8: the hub (channels first, tools as shortcuts) and the link player on its own page.
     val tools = listOf(
-        LiveTool("live_tool_playlists", "Playlists", "${playlists.size} lists", Icons.AutoMirrored.Filled.PlaylistPlay, liveHue("playlists")) { pane = "playlists" },
-        LiveTool("live_tool_link", "Play link", "URL · magnet", Icons.Default.ContentPaste, liveHue("link")) { advanced = false; pane = "link" },
-        LiveTool("live_tool_file", "M3U file", "From storage", Icons.Default.FolderOpen, liveHue("file")) {
+        LiveTool("live_tool_playlists", "Playlists", tr(R.string.lists, "%1\$s lists", playlists.size), Icons.AutoMirrored.Filled.PlaylistPlay) { pane = "playlists" },
+        LiveTool("live_tool_link", tr(R.string.play_link, "Play link"), tr(R.string.url_magnet, "URL · magnet"), Icons.Default.ContentPaste) { advanced = false; pane = "link" },
+        LiveTool("live_tool_file", tr(R.string.m3u_file, "M3U file"), tr(R.string.from_storage, "From storage"), Icons.Default.FolderOpen) {
             runCatching { filePicker.launch(arrayOf("audio/x-mpegurl", "application/x-mpegurl", "audio/mpegurl", "application/vnd.apple.mpegurl", "text/plain", "*/*")) }
-                .onFailure { toast("No app available to pick files") }
+                .onFailure { toast(tr(R.string.no_app_available_to_pick_files, "No app available to pick files")) }
         },
-        LiveTool("market_entry", "Market", "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, liveHue("market"), onOpenMarket),
-        LiveTool("stream_websites", "Websites", "Saved sites", Icons.Default.Language, liveHue("websites"), onOpenWebsites),
-        LiveTool("stream_telegram", "Telegram", "Public channels", Icons.AutoMirrored.Filled.Send, liveHue("telegram"), onOpenTelegram),
-        LiveTool("live_tool_add_url", "Add URL", "Remote list", Icons.Default.AddLink, liveHue("addurl")) { addingRemote = true },
-        LiveTool("live_tool_new", "New list", "Your own", Icons.AutoMirrored.Filled.PlaylistAdd, liveHue("newlist")) { creatingLocal = true },
-        LiveTool("live_tool_sync", "Update all", if (syncing) "Updating…" else "Every playlist", Icons.Default.Sync, liveHue("sync")) { sync() },
-        LiveTool("live_tool_recent", "Recent links", if (history.isEmpty()) "Headers · DRM" else "${history.size} streams", Icons.Default.History, liveHue("recent")) { pane = "link" },
-    )
+        LiveTool("market_entry", tr(R.string.market, "Market"), "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, onOpenMarket),
+        LiveTool("stream_websites", tr(R.string.websites, "Websites"), tr(R.string.saved_sites, "Saved sites"), Icons.Default.Language, onOpenWebsites),
+        LiveTool("stream_telegram", tr(R.string.telegram, "Telegram"), tr(R.string.public_channels, "Public channels"), Icons.AutoMirrored.Filled.Send, onOpenTelegram),
+        LiveTool("stream_reddit", tr(R.string.reddit, "Reddit"), tr(R.string.reddit_tool, "Subreddit feeds"), ImageVector.vectorResource(R.drawable.ic_brand_reddit), onOpenReddit),
+        LiveTool("live_tool_sports", stringResource(R.string.sports_title), stringResource(R.string.sports_tool_status), Icons.Default.SportsSoccer, onOpenSports),
+        LiveTool("live_tool_add_url", tr(R.string.add_url, "Add URL"), tr(R.string.remote_list, "Remote list"), Icons.Default.AddLink) { addingRemote = true },
+        LiveTool("live_tool_new", tr(R.string.new_list, "New list"), tr(R.string.your_own, "Your own"), Icons.AutoMirrored.Filled.PlaylistAdd) { creatingLocal = true },
+        LiveTool("live_tool_sync", tr(R.string.update_all_2, "Update all"), if (syncing) tr(R.string.updating, "Updating…") else tr(R.string.every_playlist, "Every playlist"), Icons.Default.Sync) { sync() },
+        LiveTool("live_tool_recent", tr(R.string.recent_links, "Recent links"), if (history.isEmpty()) tr(R.string.headers_drm_2, "Headers · DRM") else "${history.size} streams", Icons.Default.History) { pane = "link" },
+    ).map { t -> LiveLogo.toolIcon(t.tag)?.let { t.copy(icon = it) } ?: t } // r31 §8 (F3): HugeIcons where the set has one
     dev.asfakul.yumeiro.ui.components.TabSwap(pane, { when (it) { "hub" -> 0; "playlists" -> 1; else -> 2 } }, modifier.fillMaxSize(), label = "live_pane") { pn ->
     if (pn == "playlists") {
         // NBUG-15 (c): playlist management, opened from Tools → Playlists.
         Column(Modifier.fillMaxSize().testTag("playlists_page")) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { pane = "hub" }, modifier = Modifier.testTag("playlists_back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to Live TV", tint = TextPrimary) }
-                Text("Playlists", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f))
+                IconButton(onClick = { pane = "hub" }, modifier = Modifier.testTag("playlists_back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back_to_live_tv), tint = TextPrimary) }
+                Text(stringResource(R.string.playlists), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f))
             }
             val q = playlistQuery
             fun match(p: StreamPlaylist) = q.isBlank() || filterByTitle(listOf(p), q) { it.name }.isNotEmpty()
@@ -649,21 +679,20 @@ fun StreamScreen(
             val off = disabledPlaylists.filter(::match)
             LazyColumn(
                 Modifier.fillMaxSize().testTag("playlists_list"),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item(key = "playlists_header") {
                     PlaylistsHeader(
                         lastSync = lastSync, syncing = syncing, onMarket = onOpenMarket,
                         onAddUrl = { addingRemote = true }, onNew = { creatingLocal = true }, onSync = ::sync,
-                        onRestore = { launchSafe { val n = PlaylistStore.restoreDefaults(app); toast(if (n > 0) "Restored $n default playlists" else "Default playlists enabled") } },
+                        onRestore = { launchSafe { val n = PlaylistStore.restoreDefaults(app); toast(if (n > 0) tr(R.string.restored_default_playlists, "Restored %1\$s default playlists", n) else tr(R.string.default_playlists_enabled, "Default playlists enabled")) } },
+                        searchOpen = if (playlists.size >= PLAYLIST_SEARCH_FROM) playlistSearchOpen || playlistQuery.isNotEmpty() else null,
+                        onToggleSearch = { if (playlistSearchOpen || playlistQuery.isNotEmpty()) { playlistSearchOpen = false; playlistQuery = "" } else playlistSearchOpen = true },
                     )
                 }
-                if (playlists.size >= PLAYLIST_SEARCH_FROM) item(key = "playlists_search") {
-                    dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
-                        query = playlistQuery, onQuery = { playlistQuery = it.take(60) }, hint = "Search playlists",
-                        tag = "playlists_search", modifier = Modifier.fillMaxWidth(),
-                    )
+                if (playlists.size >= PLAYLIST_SEARCH_FROM && (playlistSearchOpen || playlistQuery.isNotEmpty())) item(key = "playlists_search") {
+                    dev.asfakul.yumeiro.ui.components.HeaderSearchField(true, playlistQuery, { playlistQuery = it.take(60) }, tr(R.string.search_playlists, "Search playlists"), "playlists_search", horizontalPadding = 0.dp)
                 }
                 if (channels.isNotEmpty() && openPlaylistId == null) item(key = "opened_list") {
                     OpenedListCard(name = playlistName, count = channels.size, onOpen = { onOpenPlaylist(OPENED_PLAYLIST_SLUG) }, onClose = { StreamRepository.setPlaylist(null, emptyList()) })
@@ -688,8 +717,8 @@ fun StreamScreen(
                 items(off, key = { "pl_${it.id}" }) { p -> cardFor(p)() }
                 if (q.isNotBlank() && on.isEmpty() && off.isEmpty()) item(key = "playlists_none") {
                     Column(Modifier.fillMaxWidth().padding(8.dp).testTag("playlists_no_match")) {
-                        Text("No playlist called \"${q.trim()}\"", color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                        TextButton(onClick = { playlistQuery = "" }) { Text("Clear search", color = SpotifyGreen, fontWeight = FontWeight.SemiBold) }
+                        Text(tr(R.string.l_no_playlist_called, "No playlist called \"%1\$s\"", q.trim()), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        TextButton(onClick = { playlistQuery = "" }) { Text(stringResource(R.string.clear_search), color = SpotifyGreen, fontWeight = FontWeight.SemiBold) }
                     }
                 }
                 item(key = "bottom_space") { Spacer(Modifier.height(96.dp)) }
@@ -698,12 +727,12 @@ fun StreamScreen(
     } else if (pn == "link") {
         Column(Modifier.fillMaxSize().testTag("stream_link_page")) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { pane = "hub" }, modifier = Modifier.testTag("stream_link_back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to Live TV", tint = TextPrimary) }
-                Text("Play a link", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f))
+                IconButton(onClick = { pane = "hub" }, modifier = Modifier.testTag("stream_link_back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back_to_live_tv), tint = TextPrimary) }
+                Text(stringResource(R.string.play_a_link), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f))
             }
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item(key = "input") { linkCard() }
@@ -712,8 +741,8 @@ fun StreamScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.History, null, tint = TextSecondary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Recent streams", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { StreamRepository.clear(context) }) { Text("Clear", color = TextSecondary) }
+                    Text(stringResource(R.string.recent_streams), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { StreamRepository.clear(context) }) { Text(stringResource(R.string.clear), color = TextSecondary) }
                 }
             }
             items(history, key = { "h_${it.url}" }) { h ->
@@ -732,7 +761,7 @@ fun StreamScreen(
         }
 
                 if (history.isEmpty()) item(key = "link_tip") {
-                    Text("You can also share links to Yumeiro from any app.", color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(4.dp))
+                    Text(stringResource(R.string.you_can_also_share_links_to), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(4.dp))
                 }
                 item(key = "bottom_space") { Spacer(Modifier.height(96.dp)) }
             }
@@ -741,7 +770,7 @@ fun StreamScreen(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().testTag("stream_screen"),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp)),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "live_header") {
@@ -750,12 +779,12 @@ fun StreamScreen(
             val shownNow = liveLimit.coerceAtMost(feedShown.size)
             Box(Modifier.semantics { stateDescription = if (shownNow < feedShown.size) "Showing $shownNow of ${feedShown.size} channels" else "All ${feedShown.size} channels" }.testTag("live_header")) {
             dev.asfakul.yumeiro.ui.components.YuSection(
-                "生", "Live TV",
+                "生", tr(R.string.live_tv, "Live TV"),
                 // The merged feed's count once every list is in (a stream in two playlists counts once);
                 // the saved counts while lists are still loading.
                 // LIVE-1c: with a country or category picked the header counts those channels (probe 45247707490
                 // showed "7555 …", cut short, over a 32-channel Bangladesh list).
-                if (activePlaylists.isEmpty()) "Channels"
+                if (activePlaylists.isEmpty()) tr(R.string.channels_2, "Channels")
                 else if ((liveGroup != null || liveCountry != null || liveGenre != null) && feed.size > 0) "${feedFiltered.size} channels"
                 else if (liveSel != null || (feedLoading == 0 && feed.size > 0)) "${feed.size} channels" else "$total channels",
                 top = 4.dp,
@@ -765,20 +794,20 @@ fun StreamScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (activePlaylists.isNotEmpty()) {
                             LiveIconButton(
-                                Icons.Default.Search, if (liveSearching) "Close channel search" else "Search channels", "live_search_button",
+                                dev.asfakul.yumeiro.ui.icons.HugeIcons.Search01, if (liveSearching) tr(R.string.close_channel_search, "Close channel search") else tr(R.string.search_channels, "Search channels"), "live_search_button",
                                 onClick = { if (liveSearching) { liveSearching = false; liveQuery = "" } else liveSearching = true }, active = liveSearching,
                             )
                             if (liveCountries.size > 1) LiveIconButton(
-                                Icons.Default.Public, countryPicked?.let { "Showing ${it.label}. Change country" } ?: "Pick a country", "live_country_button",
+                                dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02, countryPicked?.let { "Showing ${it.label}. Change country" } ?: tr(R.string.pick_a_country, "Pick a country"), "live_country_button",
                                 onClick = { countryOpen = true }, active = countryPicked != null,
                                 label = countryPicked?.let { c -> listOfNotNull(dev.asfakul.yumeiro.stream.LiveFind.flag(c.code), c.label).joinToString(" ") },
                             )
                             LiveIconButton(
-                                Icons.Default.FilterList, if (selName != null) "Showing $selName. Change filter" else "Show videos from", "live_filter_button",
+                                dev.asfakul.yumeiro.ui.icons.HugeIcons.SlidersHorizontal, if (selName != null) tr(R.string.showing_change_filter, "Showing %1\$s. Change filter", selName) else tr(R.string.show_videos_from, "Show videos from"), "live_filter_button",
                                 onClick = { filterOpen = true }, active = selName != null, label = selName,
                             )
                         }
-                        LiveIconButton(Icons.Default.Apps, "Tools and playlists", "live_tools_button", onClick = { toolsOpen = true })
+                        LiveIconButton(Icons.Default.Apps, tr(R.string.tools_and_playlists, "Tools and playlists"), "live_tools_button", onClick = { toolsOpen = true })
                     }
                 },
             )
@@ -818,7 +847,7 @@ fun StreamScreen(
                 feed.size == 0 && feedLoading > 0 -> items(3, key = { "live_skel_$it" }) {
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { repeat(liveColumns) { LiveTileSkeleton(Modifier.weight(1f)) } }
                 }
-                feed.size == 0 -> { if (feedFailed.isEmpty()) item(key = "live_empty") { LiveProblem("No channels in these playlists right now", onRetry = { feedIds.forEach { id -> activePlaylists.firstOrNull { it.id == id }?.let { loadLive(it, force = true) } } }) } }
+                feed.size == 0 -> { if (feedFailed.isEmpty()) item(key = "live_empty") { LiveProblem(tr(R.string.no_channels_in_these_playlists_right, "No channels in these playlists right now"), onRetry = { feedIds.forEach { id -> activePlaylists.firstOrNull { it.id == id }?.let { loadLive(it, force = true) } } }) } }
                 liveQuery.isNotBlank() && feedShown.isEmpty() -> item(key = "live_search_empty") {
                     val scoped = listOfNotNull(activePlaylists.firstOrNull { it.id == liveSel }?.name, countryPicked?.label, liveGroup?.takeIf { !countriesByCategory }, liveGenre)
                     LiveSearchEmpty(
@@ -833,17 +862,17 @@ fun StreamScreen(
                 }
             }
         } else item(key = "live_none") {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(GlassFill).padding(18.dp).testTag("live_none")) {
-                Text(if (playlists.isEmpty()) "No playlists yet" else "All playlists are off", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp).testTag("live_none")) {
+                Text(if (playlists.isEmpty()) tr(R.string.no_playlists_yet, "No playlists yet") else tr(R.string.all_playlists_are_off, "All playlists are off"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Text(
-                    if (playlists.isEmpty()) "Get channels from the market, add a playlist URL or play a link." else "Turn a playlist on in Tools → Playlists to see its channels here.",
+                    if (playlists.isEmpty()) tr(R.string.get_channels_from_the_market_add, "Get channels from the market, add a playlist URL or play a link.") else tr(R.string.turn_a_playlist_on_in_tools, "Turn a playlist on in Tools → Playlists to see its channels here."),
                     color = TextSecondary, fontSize = 12.sp,
                 )
                 Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (playlists.isEmpty()) {
-                        LiveHeaderButton("Market", Icons.Default.Storefront, "live_none_market", onClick = onOpenMarket)
-                        LiveHeaderButton("Add URL", Icons.Default.AddLink, "live_none_add", onClick = { addingRemote = true })
-                    } else LiveHeaderButton("Playlists", Icons.AutoMirrored.Filled.PlaylistPlay, "live_none_playlists", onClick = { pane = "playlists" })
+                        LiveHeaderButton(tr(R.string.market, "Market"), Icons.Default.Storefront, "live_none_market", onClick = onOpenMarket)
+                        LiveHeaderButton(tr(R.string.add_url, "Add URL"), Icons.Default.AddLink, "live_none_add", onClick = { addingRemote = true })
+                    } else LiveHeaderButton(tr(R.string.playlists, "Playlists"), Icons.AutoMirrored.Filled.PlaylistPlay, "live_none_playlists", onClick = { pane = "playlists" })
                 }
             }
         }
@@ -875,7 +904,7 @@ fun StreamScreen(
         onPick = { liveSel = it; filterOpen = false },
         onDismiss = { filterOpen = false },
         pins = pinIds,
-        onTogglePin = { id -> if (!PinnedPlaylists.toggle(app, id)) toast("You can pin up to ${PinnedPlaylists.MAX} playlists") },
+        onTogglePin = { id -> if (!PinnedPlaylists.toggle(app, id)) toast(tr(R.string.you_can_pin_up_to_playlists, "You can pin up to %1\$s playlists", PinnedPlaylists.MAX)) },
         texts = dev.asfakul.yumeiro.ui.screens.online.SourceFilterTexts.Playlists,
         label = { id -> playlists.firstOrNull { it.id == id }?.name ?: id },
     )
@@ -887,7 +916,7 @@ fun StreamScreen(
             onDismiss = { addingRemote = false; creatingLocal = false },
             onSave = { name, u ->
                 val p = if (remote) PlaylistStore.addRemote(app, name, u!!) else PlaylistStore.createLocal(app, name)
-                toast(if (remote) "Added ${p.name} (${p.channelCount} streams)" else "Created ${p.name}")
+                toast(if (remote) tr(R.string.added_streams, "Added %1\$s (%2\$s streams)", p.name, p.channelCount) else tr(R.string.created, "Created %1\$s", p.name))
             },
         )
     }
@@ -909,7 +938,7 @@ fun StreamScreen(
         ConfirmDeleteDialog(p, onDismiss = { deleting = null }) {
             deleting = null
             if (openPlaylistId == p.id) StreamRepository.setPlaylist(null, emptyList())
-            launchSafe { PlaylistStore.delete(app, p.id); toast("Deleted ${p.name}") }
+            launchSafe { PlaylistStore.delete(app, p.id); toast(tr(R.string.deleted, "Deleted %1\$s", p.name)) }
         }
     }
     addTarget?.let { item ->
@@ -919,7 +948,7 @@ fun StreamScreen(
             onPick = { p -> addTarget = null; addToLocal(p, item) },
             onCreate = { name ->
                 addTarget = null
-                launchSafe { val p = PlaylistStore.createLocal(app, name, listOf(item.copy(title = item.displayTitle))); toast("Saved to ${p.name}") }
+                launchSafe { val p = PlaylistStore.createLocal(app, name, listOf(item.copy(title = item.displayTitle))); toast(tr(R.string.saved_to_2, "Saved to %1\$s", p.name)) }
             },
         )
     }
@@ -955,21 +984,50 @@ internal fun StreamRow(
     onAdd: (() -> Unit)? = null,
     onEditIcon: (() -> Unit)? = null,
 ) {
-    Surface(shape = RoundedCornerShape(20.dp), color = GlassFill, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Surface(shape = yuRound(20), color = GlassFill, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(GlassFill), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(yuRound(12)).background(GlassFill), contentAlignment = Alignment.Center) {
                 if (item.logoUrl != null) AsyncImage(model = item.logoUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(36.dp))
-                else Icon(Icons.Default.LiveTv, null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
+                else Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.Tv01, null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(item.displayTitle, color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (onEdit != null) TextButton(onClick = onEdit) { Text("Edit", color = TextSecondary, fontSize = 12.sp) }
-            if (onAdd != null) IconButton(onClick = onAdd) { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, "Save to playlist", tint = TextTertiary) }
-            if (onEditIcon != null) IconButton(onClick = onEditIcon) { Icon(Icons.Default.Edit, "Edit stream", tint = TextTertiary) }
-            if (onDelete != null) IconButton(onClick = onDelete) { Icon(Icons.Default.DeleteOutline, "Remove", tint = TextTertiary) }
+            if (onEdit != null) TextButton(onClick = onEdit) { Text(stringResource(R.string.edit), color = TextSecondary, fontSize = 12.sp) }
+            if (onAdd != null) IconButton(onClick = onAdd) { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.save_to_playlist), tint = TextTertiary) }
+            if (onEditIcon != null) IconButton(onClick = onEditIcon) { Icon(Icons.Default.Edit, stringResource(R.string.edit_stream), tint = TextTertiary) }
+            if (onDelete != null) IconButton(onClick = onDelete) { Icon(Icons.Default.DeleteOutline, stringResource(R.string.remove_2), tint = TextTertiary) }
         }
     }
+}
+
+/** H-12: a one-shot "open Play link" request from the Network stream nav shortcut. */
+object StreamLaunch {
+    private val _link = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val link: kotlinx.coroutines.flow.StateFlow<Boolean> = _link
+    fun openLink() { _link.value = true }
+    /** True once per request. */
+    fun take(): Boolean = if (_link.value) { _link.value = false; true } else false
+
+    /** B15: Sports → "Watch": Live TV opens on the sports channels of the user's own playlists. */
+    private val _sports = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val sports: kotlinx.coroutines.flow.StateFlow<Boolean> = _sports
+    fun watchSports() { _sports.value = true }
+    fun takeSports(): Boolean = if (_sports.value) { _sports.value = false; true } else false
+
+    private val SPORT_WORD = Regex("sport|deporte|esporte|رياض|খেলা", RegexOption.IGNORE_CASE)
+
+    /**
+     * Which filter shows sports: a "Sports" genre (tvg-category) when its chip row is on screen (so the user can
+     * clear it), then a category (group-title), else a name search for "sport" (its box shows and closes).
+     * Pure, unit tested.
+     */
+    fun sportsFilter(feed: LiveChannelFeed.Feed, genreChips: Boolean): SportsPick {
+        if (genreChips) feed.genres.firstOrNull { SPORT_WORD.containsMatchIn(it.name) }?.let { return SportsPick(genre = it.name) }
+        feed.categories.firstOrNull { SPORT_WORD.containsMatchIn(it.name) }?.let { return SportsPick(group = it.name) }
+        return SportsPick(query = "sport")
+    }
+    data class SportsPick(val genre: String? = null, val group: String? = null, val query: String? = null)
 }

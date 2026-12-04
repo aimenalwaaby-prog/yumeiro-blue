@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.youtube
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,11 +67,12 @@ import dev.asfakul.yumeiro.youtube.YtItem
 import dev.asfakul.yumeiro.youtube.formatYtSubscribers
 import kotlinx.coroutines.launch
 import org.schabi.newpipe.extractor.Page
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 private data class TabPage(val items: List<YtItem> = emptyList(), val next: Page? = null, val loading: Boolean = false, val error: String? = null, val done: Boolean = false)
 
 private fun tabLabel(tab: String) = when (tab) {
-    "videos" -> "Videos"; "shorts" -> "Shorts"; "livestreams" -> "Live"; else -> tab.replaceFirstChar { it.uppercase() }
+    "videos" -> tr(R.string.videos, "Videos"); "shorts" -> tr(R.string.shorts, "Shorts"); "livestreams" -> tr(R.string.sports_live, "Live"); else -> tab.replaceFirstChar { it.uppercase() }
 }
 
 /**
@@ -113,13 +117,13 @@ internal fun YtChannelPage(url: String, fallbackName: String, onBack: () -> Unit
             Column {
                 Box(Modifier.fillMaxWidth()) {
                     Box(
-                        Modifier.fillMaxWidth().aspectRatio(16f / 5f).padding(horizontal = 12.dp).clip(RoundedCornerShape(18.dp))
+                        Modifier.fillMaxWidth().aspectRatio(16f / 5f).padding(horizontal = 12.dp).clip(yuRound(18))
                             .background(Brush.linearGradient(listOf(pal.accent.copy(alpha = 0.55f), pal.accent2.copy(alpha = 0.35f)))),
                     ) { if (c?.banner != null) PosterImage(c.banner, emptyMap(), Modifier.fillMaxSize()) }
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.padding(start = 18.dp, top = 6.dp).size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).testTag("youtube_channel_back"),
-                    ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White) }
+                    ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White) }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(64.dp).clip(CircleShape).background(pal.surfaceContainerHigh), contentAlignment = Alignment.Center) {
@@ -147,7 +151,7 @@ internal fun YtChannelPage(url: String, fallbackName: String, onBack: () -> Unit
         if (err != null) item("ch_err") { YtProblem(err, null) }
         else {
             if (page.items.isEmpty() && page.loading) itemsIndexed(List(4) { it }, key = { i, _ -> "csk$i" }) { _, _ ->
-                SkeletonBlock(null, 220.dp, Modifier.padding(16.dp), RoundedCornerShape(20.dp))
+                SkeletonBlock(null, 220.dp, Modifier.padding(16.dp), yuRound(20))
             }
             if (tab == "shorts") {
                 val rows = page.items.chunked(2)
@@ -160,7 +164,7 @@ internal fun YtChannelPage(url: String, fallbackName: String, onBack: () -> Unit
             } else itemsIndexed(page.items, key = { i, it -> "cv${i}_${it.id}" }) { _, item ->
                 YtVideoCard(item, wide = true, showChannel = false) { onPlay(item, page.items) }
             }
-            if (!page.loading && page.items.isEmpty() && channel != null && page.error == null) item("ch_none") { YtProblem("This channel has nothing here yet.", null) }
+            if (!page.loading && page.items.isEmpty() && channel != null && page.error == null) item("ch_none") { YtProblem(tr(R.string.this_channel_has_nothing_here_yet, "This channel has nothing here yet."), null) }
             if (page.error != null) item("ch_perr") { YtProblem(page.error) { loadTab(tab) } }
             if (page.items.isNotEmpty() && page.loading) item("ch_more") { YtLoadingMore() }
         }
@@ -170,7 +174,7 @@ internal fun YtChannelPage(url: String, fallbackName: String, onBack: () -> Unit
 /** 9:16 Shorts tile: thumbnail with the title over a bottom scrim. */
 @Composable
 internal fun YtShortCard(item: YtItem, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.aspectRatio(9f / 16f).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).testTag("youtube_short")) {
+    Box(modifier.aspectRatio(9f / 16f).clip(yuRound(16)).clickable(onClick = onClick).testTag("youtube_short")) {
         PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.SmartDisplay)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.78f))))
         Text(

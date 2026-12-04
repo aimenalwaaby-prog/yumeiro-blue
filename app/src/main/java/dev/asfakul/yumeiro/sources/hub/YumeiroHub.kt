@@ -63,6 +63,9 @@ object YumeiroHub {
     /** E1-A: the catalog part (Yumeiro Cloud shelves + play through the user's installed sources). First, so Home opens full. */
     @Synchronized fun setCatalog(api: MainAPI?) { catalog = api; publish() }
 
+    /** Group O (F5/F6/F9): discovery cards open as catalog titles, so they are shown only while the catalog part is on. */
+    fun catalogOn(): Boolean = catalog != null
+
     /** E1-C: official parts that can also play a catalog title (public-domain films from the Internet Archive). */
     @Synchronized fun resolvers(): List<MainAPI> = listOfNotNull(classics)
 
@@ -83,6 +86,36 @@ object YumeiroHub {
     }
 
     private const val CATALOG_PREFS = "yumeiro_catalog"
+
+    /** The prefs files holding each part's own switch (key "enabled"). */
+    internal val PART_PREFS = listOf("yumeiro_drama", "yumeiro_classics", "yumeiro_anime")
+
+    /**
+     * r33 item 35: the Yumeiro extension is OFF on a fresh install; the user turns it on. An update keeps what the
+     * user had (on, unless they had turned it off). Decided once, before the parts start ([Bridges.start]).
+     * [fresh] = the app was installed, not updated (first install time == last update time).
+     */
+    fun defaultFor(hasSavedChoice: Boolean, savedChoice: Boolean, fresh: Boolean): Boolean =
+        if (hasSavedChoice) savedChoice else !fresh
+
+    fun seedDefault(context: Context) {
+        val p = context.getSharedPreferences(CATALOG_PREFS, Context.MODE_PRIVATE)
+        if (p.contains("enabled")) return
+        val fresh = runCatching {
+            val pi = context.packageManager.getPackageInfo(context.packageName, 0)
+            pi.firstInstallTime == pi.lastUpdateTime
+        }.getOrDefault(true)
+        // An update from before item 35 has no catalog key, but a part may carry the user's old switch.
+        val parts = PART_PREFS.map { context.getSharedPreferences(it, Context.MODE_PRIVATE) }
+        val saved = parts.firstOrNull { it.contains("enabled") }
+        val on = defaultFor(saved != null, saved?.getBoolean("enabled", true) ?: true, fresh && saved == null)
+        p.edit().putBoolean("enabled", on).apply()
+        parts.forEach { if (!it.contains("enabled")) it.edit().putBoolean("enabled", on).apply() }
+    }
+
+    /** r31 §3 / r33 item 35: the user's one switch (off on a fresh install, see [seedDefault]). Yumix shows its feed only while it is on. */
+    fun switchedOn(context: Context): Boolean =
+        !on() || seedDefault(context).let { true } && context.getSharedPreferences(CATALOG_PREFS, Context.MODE_PRIVATE).getBoolean("enabled", false)
 
     /** E1-A / E1-E: the catalog part is on for fresh installs (flag hub_catalog) and follows the one switch. */
     fun startCatalog(context: Context) {

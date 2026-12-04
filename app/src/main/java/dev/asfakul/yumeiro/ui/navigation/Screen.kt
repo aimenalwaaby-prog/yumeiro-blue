@@ -5,17 +5,11 @@
  */
 package dev.asfakul.yumeiro.ui.navigation
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.outlined.LiveTv
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.VideoLibrary
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LibraryMusic
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class Screen(val route: String) {
@@ -26,6 +20,10 @@ sealed class Screen(val route: String) {
     data object WebSites : Screen("websites")
     /** F-02 split: saved public Telegram channels on their own page. */
     data object Telegram : Screen("telegram")
+    /** R28 item 23: public subreddit feeds. */
+    data object Reddit : Screen("reddit")
+    /** B15: Live TV → Tools → Sports (live scores and fixtures). */
+    data object Sports : Screen("stream/sports")
     data object Library : Screen("library")
     data object Settings : Screen("settings")
     data object Equalizer : Screen("equalizer")
@@ -55,6 +53,20 @@ sealed class Screen(val route: String) {
     }
     /** "See all" for Continue watching. */
     data object OnlineHistory : Screen("videos/online/history")
+    /** Group W (B1): "Find something": catalog results with filters (the filter travels as [DiscoverFilter.encode]). */
+    data object OnlineDiscover : Screen("videos/online/discover?f={f}") {
+        const val ARG_F = "f"
+        fun route(f: dev.asfakul.yumeiro.sources.hub.DiscoverFilter = dev.asfakul.yumeiro.sources.hub.DiscoverFilter()): String =
+            "videos/online/discover?f=" + android.net.Uri.encode(f.encode())
+    }
+    /** Group W (B2): every genre and theme, searchable, by kind. */
+    data object OnlineGenres : Screen("videos/online/genres?k={k}") {
+        const val ARG_K = "k"
+        fun route(kind: dev.asfakul.yumeiro.sources.hub.GenreCatalog.Kind = dev.asfakul.yumeiro.sources.hub.GenreCatalog.Kind.ALL): String =
+            "videos/online/genres?k=" + kind.name.lowercase()
+    }
+    /** Group W (B3): every streaming service in the chosen country. */
+    data object OnlineServices : Screen("videos/online/services")
     /** F-08: release calendar. */
     data object OnlineUpcoming : Screen("videos/online/upcoming")
     /** F-17: profile statistics. */
@@ -63,6 +75,11 @@ sealed class Screen(val route: String) {
     data object OnlineLibrary : Screen("videos/library")
     /** Offline downloads: Permanent / Offline groups, settings and tips. */
     data object Downloads : Screen("videos/downloads")
+    /** #62: a downloaded title's offline page (details saved on the phone, its downloaded episodes). */
+    data object DownloadedTitle : Screen("videos/downloads/title?a={a}&u={u}&t={t}") {
+        fun route(api: String, url: String, title: String): String =
+            "videos/downloads/title?a=" + android.net.Uri.encode(api) + "&u=" + android.net.Uri.encode(url) + "&t=" + android.net.Uri.encode(title)
+    }
     /** Saved manga and continue reading (was Library's "Reading" tab). */
     data object ReadingLibrary : Screen("library/reading")
     data object Extensions : Screen("videos/online/extensions")
@@ -70,7 +87,8 @@ sealed class Screen(val route: String) {
     /** Aniyomi / Mihon / Stremio / JavaScript / home servers. */
     data object SourcesHub : Screen("sources?tab={tab}") {
         const val ARG = "tab"
-        fun route(tab: Int = 0): String = "sources?tab=$tab"
+        /** GROUP D: -1 = the Source overview; 0 Aniyomi, 1 Mihon, 2 Stremio, 3 JavaScript, 4 Home servers, 5 Script repos. */
+        fun route(tab: Int = -1): String = "sources?tab=$tab"
     }
     data object Manga : Screen("manga")
     data object MangaTitle : Screen("manga/title?p={p}&u={u}&t={t}&i={i}") {
@@ -98,6 +116,16 @@ sealed class Screen(val route: String) {
     }
     data object Privacy : Screen("settings/privacy")
     data object Tracking : Screen("settings/tracking")
+    /** r33 item 23: the signed-in trackers' own lists, opened from Library › Tools. */
+    data object TrackedLists : Screen("library/tracking")
+    data object AiSettings : Screen("settings/ai")
+    /** R28 item 31: the person's instructions, translation style, glossary and notes for Yumeiro AI. */
+    data object AiPersonal : Screen("settings/ai/personal")
+    /** B21: the assistant space; [ARG] = a MediaCategory code or empty (everything). */
+    data object Assistant : Screen("assistant?cat={cat}") {
+        const val ARG = "cat"
+        fun route(cat: String? = null): String = "assistant?cat=${cat.orEmpty()}"
+    }
     data object YouTubeAccount : Screen("settings/youtube")
     data object Backup : Screen("settings/backup")
     data object WatchTogether : Screen("watch/together")
@@ -112,33 +140,31 @@ data class BottomNavItem(
     val testTag: String
 )
 
+/**
+ * r31 §4: the pager tabs, in bar order. With Reading and Settings (fixed links, see
+ * [NavPrefs.FIXED]) they make the fixed five. The first is the Yumix slot: it holds the Yumix
+ * feed and, when opened from Space, YouTube, Gallery or Live TV in the same place.
+ */
 val bottomNavItems = listOf(
     BottomNavItem(
-        route = Screen.Home.route,
-        label = "Home",
-        selectedIcon = Icons.Filled.Home,
-        unselectedIcon = Icons.Outlined.Home,
-        testTag = "nav_tab_home"
+        route = Screen.Videos.route,
+        label = tr(R.string.yumix, "Yumix"),
+        selectedIcon = dev.asfakul.yumeiro.ui.components.YumixLogo.Filled,
+        unselectedIcon = dev.asfakul.yumeiro.ui.components.YumixLogo.Icon,
+        testTag = "nav_tab_yumix"
     ),
     BottomNavItem(
         route = Screen.Music.route,
-        label = "Music",
-        selectedIcon = Icons.Filled.MusicNote,
-        unselectedIcon = Icons.Outlined.MusicNote,
+        label = tr(R.string.music, "Music"),
+        selectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.MusicNote03Duo,
+        unselectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.MusicNote03,
         testTag = "nav_tab_music"
     ),
     BottomNavItem(
-        route = Screen.Videos.route,
-        label = "Videos",
-        selectedIcon = Icons.Filled.VideoLibrary,
-        unselectedIcon = Icons.Outlined.VideoLibrary,
-        testTag = "nav_tab_videos"
-    ),
-    BottomNavItem(
         route = Screen.Library.route,
-        label = "Library",
-        selectedIcon = Icons.Filled.LibraryMusic,
-        unselectedIcon = Icons.Outlined.LibraryMusic,
+        label = tr(R.string.library, "Library"),
+        selectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.LibraryDuo,
+        unselectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Library,
         testTag = "nav_tab_library"
     )
 )

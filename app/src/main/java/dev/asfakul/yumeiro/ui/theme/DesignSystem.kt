@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.theme
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.CircleShape
@@ -116,14 +117,20 @@ fun rememberSignatureBrush(): Brush {
 @Composable
 fun rememberGlassBorder(): Brush {
     val p = LocalMtPalette.current
-    return remember(p.outlineVariant) {
-        // R19 THEME-1: a plain theme hairline, not a white "glass edge" gradient.
-        androidx.compose.ui.graphics.SolidColor(p.outlineVariant)
+    return remember(p.isDark) {
+        // r31c item 2: the one liquid-glass rim.
+        androidx.compose.ui.graphics.SolidColor(LiquidGlass.rim(p))
     }
 }
 
-/** Tonal fill used by cards, pills and round buttons (solid since R19 THEME-1; the name is historical). */
-fun Modifier.glass(shape: Shape): Modifier = composed { clip(shape).background(LocalMtPalette.current.glass, shape) }
+/**
+ * Liquid-glass fill used by cards, pills and round buttons (r31c item 2): the palette's see-through glass plus
+ * the one 1 dp glass rim ([LiquidGlass.rim]), the same on every theme.
+ */
+fun Modifier.glass(shape: Shape): Modifier = composed {
+    val p = LocalMtPalette.current
+    clip(shape).background(p.glass, shape).border(LiquidGlass.Rim, LiquidGlass.rim(p), shape)
+}
 
 /** Artwork gradient pairs taken from the prototype; chosen deterministically per item. */
 @Immutable

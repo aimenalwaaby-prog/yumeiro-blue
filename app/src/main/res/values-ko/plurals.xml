@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R28-24: Korean (ko). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
+<resources>
+    <plurals name="vault_sources">
+        <item quantity="other">소스 %d개</item>
+    </plurals>
+    <plurals name="vault_titles">
+        <item quantity="other">타이틀 %d개</item>
+    </plurals>
+    <plurals name="vault_sources_found">
+        <item quantity="other">소스 %d개 발견됨</item>
+    </plurals>
+    <plurals name="installed_extensions">
+        <item quantity="other">설치된 확장 프로그램 %1$d개</item>
+    </plurals>
+    <plurals name="loading_more_extensions">
+        <item quantity="other">확장 프로그램 %1$d개 더 불러오는 중…</item>
+    </plurals>
+    <plurals name="playing_sources">
+        <item quantity="other">%1$s 재생 중 · 소스 %2$d개</item>
+    </plurals>
+    <plurals name="this_link_is_an_iptv_playlist">
+        <item quantity="other">이 링크는 단일 스트림이 아닌 %1$d개의 채널이 포함된 IPTV 재생목록입니다. 채널은 동영상 → 라이브 TV의 \'열린 목록\'에 추가되었습니다 — 그곳에서 선택해 주세요.</item>
+    </plurals>
+    <plurals name="updated_playlists">
+        <item quantity="other">재생목록 %1$d개 업데이트됨</item>
+    </plurals>
+    <plurals name="your_default_extensions_mixed_in_one">
+        <item quantity="other">기본 확장 프로그램 %1$d개를 하나의 피드에 모아보기</item>
+    </plurals>
+</resources>

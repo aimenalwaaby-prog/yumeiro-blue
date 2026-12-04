@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,7 +26,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +50,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * OWN-13: the one built-in source, "Yumeiro" (short dramas + public-domain films, documentaries, cartoons, TV and
@@ -57,12 +61,12 @@ internal fun YumeiroHubCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val on by dev.asfakul.yumeiro.sources.hub.YumeiroHub.enabled.collectAsState()
     BuiltinSourceCard(
-        name = dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME, glyph = "夢", kind = "Official · all in one · no install", on = on, tag = "market_builtin_yumeiro",
-        about = "Everything Yumeiro brings by itself in one source: short dramas from DramaBox, ShortMax, NetShort and more, plus classic films, " +
+        name = dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME, glyph = "夢", kind = tr(R.string.official_all_in_one_no_install, "Official · all in one · no install"), on = on, tag = "market_builtin_yumeiro",
+        about = tr(R.string.everything_yumeiro_brings_by_itself_in, "Everything Yumeiro brings by itself in one source: short dramas from DramaBox, ShortMax, NetShort and more, plus classic films, ") +
             "film noir, sci-fi, silent films, documentaries, cartoons, old TV and films by country (India, France, Germany, Italy, Japan, Russia and more) " +
             "that are free to watch, and free anime episodes from the official channels of Muse Asia, Ani-One Asia, Gundam, VIZ Media, RetroCrush and Tezuka Productions. " +
-            "One home, one search, one switch.",
-        note = "Legal sources only: public drama index, the Internet Archive and official distributor channels · no account · never bypasses paywalls, DRM or region limits · no 18+",
+            tr(R.string.one_home_one_search_one_switch, "One home, one search, one switch."),
+        note = tr(R.string.legal_sources_only_public_drama_index, "Legal sources only: public drama index, the Internet Archive and official distributor channels · no account · never bypasses paywalls, DRM or region limits · no 18+"),
         modifier = modifier,
     ) { dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(context, !on) }
 }
@@ -77,9 +81,9 @@ internal fun DramaBuiltinCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val on by YumeiroDrama.enabled.collectAsState()
     BuiltinSourceCard(
-        name = YumeiroDrama.NAME, glyph = "劇", kind = "Built in · Short drama · no install", on = on, tag = "market_builtin_drama",
-        about = "Vertical short dramas from DramaBox, ShortMax, NetShort, DramaWave, GoodShort and FlexTV in one place — shelves per studio, search across all of them, every episode in order.",
-        note = "Reads a public drama index · no account · never bypasses paywalls or DRM",
+        name = YumeiroDrama.NAME, glyph = "劇", kind = tr(R.string.built_in_short_drama_no_install, "Built in · Short drama · no install"), on = on, tag = "market_builtin_drama",
+        about = tr(R.string.vertical_short_dramas_from_dramabox_shortmax, "Vertical short dramas from DramaBox, ShortMax, NetShort, DramaWave, GoodShort and FlexTV in one place — shelves per studio, search across all of them, every episode in order."),
+        note = tr(R.string.reads_a_public_drama_index_no, "Reads a public drama index · no account · never bypasses paywalls or DRM"),
         modifier = modifier,
     ) { YumeiroDrama.setEnabled(context, !on) }
 }
@@ -91,10 +95,10 @@ internal fun ClassicsBuiltinCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val on by dev.asfakul.yumeiro.sources.classics.YumeiroClassics.enabled.collectAsState()
     BuiltinSourceCard(
-        name = dev.asfakul.yumeiro.sources.classics.YumeiroClassics.NAME, glyph = "映", kind = "Official · Movies, cartoons, TV · no install", on = on,
+        name = dev.asfakul.yumeiro.sources.classics.YumeiroClassics.NAME, glyph = "映", kind = tr(R.string.official_movies_cartoons_tv_no_install, "Official · Movies, cartoons, TV · no install"), on = on,
         tag = "market_builtin_classics",
-        about = "Thousands of classic films, film noir, sci-fi, silent films, cartoons and old TV shows that are free to watch and download, from the Internet Archive.",
-        note = "Public domain and freely licensed only · no account · no 18+",
+        about = tr(R.string.thousands_of_classic_films_film_noir, "Thousands of classic films, film noir, sci-fi, silent films, cartoons and old TV shows that are free to watch and download, from the Internet Archive."),
+        note = tr(R.string.public_domain_and_freely_licensed_only, "Public domain and freely licensed only · no account · no 18+"),
         modifier = modifier,
     ) { dev.asfakul.yumeiro.sources.classics.YumeiroClassics.setEnabled(context, !on) }
 }
@@ -108,17 +112,17 @@ private fun BuiltinSourceCard(
     fun toggle() {
         setOn()
         OnlineRepository.clearCaches()
-        if (!on) AppMessages.show(context, "$name is on — find it in Yumix", AppMessages.Kind.SUCCESS)
-        else AppMessages.show(context, "$name turned off", AppMessages.Kind.INFO)
+        if (!on) AppMessages.show(context, tr(R.string.is_on_find_it_in_yumix, "%1\$s is on — find it in Yumix", name), AppMessages.Kind.SUCCESS)
+        else AppMessages.show(context, tr(R.string.turned_off, "%1\$s turned off", name), AppMessages.Kind.INFO)
     }
     Surface(
-        shape = RoundedCornerShape(20.dp), color = GlassFill,
-        modifier = modifier.fillMaxWidth().border(1.dp, SpotifyGreen.copy(alpha = if (on) 0.55f else 0.25f), RoundedCornerShape(20.dp)).testTag(tag),
+        shape = yuRound(20), color = GlassFill,
+        modifier = modifier.fillMaxWidth().border(1.dp, SpotifyGreen.copy(alpha = if (on) 0.55f else 0.25f), yuRound(20)).testTag(tag),
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                    Modifier.size(44.dp).clip(yuRound(14))
                         .background(Brush.linearGradient(listOf(SpotifyGreen, SpotifyGreen.copy(alpha = 0.45f)))),
                     contentAlignment = Alignment.Center,
                 ) { Text(glyph, color = OnAccent, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp) }
@@ -128,15 +132,15 @@ private fun BuiltinSourceCard(
                     Text(kind, color = TextTertiary, fontSize = 11.sp, maxLines = 1)
                 }
                 AnimatedContent(on, label = "${tag}_toggle") { enabled ->
-                    if (enabled) OutlinedButton(onClick = ::toggle, shape = RoundedCornerShape(18.dp), modifier = Modifier.testTag("${tag}_toggle")) {
+                    if (enabled) OutlinedButton(onClick = ::toggle, shape = yuRound(18), modifier = Modifier.testTag("${tag}_toggle")) {
                         Icon(Icons.Default.Check, null, tint = SpotifyGreen, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("On", color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.on), color = TextPrimary, fontWeight = FontWeight.Bold)
                     } else Button(
-                        onClick = ::toggle, shape = RoundedCornerShape(18.dp),
+                        onClick = ::toggle, shape = yuRound(18),
                         colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                         modifier = Modifier.testTag("${tag}_toggle"),
-                    ) { Text("Turn on", fontWeight = FontWeight.Bold) }
+                    ) { Text(stringResource(R.string.turn_on), fontWeight = FontWeight.Bold) }
                 }
             }
             Spacer(Modifier.padding(top = 8.dp))

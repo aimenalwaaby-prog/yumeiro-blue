@@ -5,6 +5,10 @@
  */
 package dev.asfakul.yumeiro.ui.screens.music
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.PillTabRow
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import dev.asfakul.yumeiro.ui.theme.OnAccent
@@ -44,8 +48,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -89,6 +91,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_MUSICSCREEN_1 = Regex("^/storage/emulated/\\d+/?")
@@ -126,7 +129,7 @@ fun MusicScreen(
     /** G6-SP1: music (audio) permission; null = not read yet. */
     audioAccess: Boolean? = null,
 ) {
-    val tabs = listOf("Tracks", "Albums", "Artists", "Folders", "Favorites")
+    val tabs = listOf(tr(R.string.tracks, "Tracks"), tr(R.string.albums, "Albums"), tr(R.string.artists, "Artists"), tr(R.string.folders, "Folders"), tr(R.string.favorites, "Favorites"))
     val noAudioAccess = audioAccess == false
     var showSortMenu by remember { mutableStateOf(false) }
 
@@ -141,6 +144,8 @@ fun MusicScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("music_screen_root")
+            // r33 item 28: swipe left / right switches tabs.
+            .tabSwipe(activeTab, tabs.size, onTabChange, enabled = true)
     ) {
         // Tab Row
         PillTabRow(tabs = tabs, selectedIndex = activeTab, onSelect = onTabChange, tagPrefix = "music_tab")
@@ -178,7 +183,7 @@ fun MusicScreen(
                     ) {
                         Icon(
                             imageVector = if (isSelectionMode) Icons.Default.CheckCircle else Icons.Default.SelectAll,
-                            contentDescription = "Select mode",
+                            contentDescription = tr(R.string.select_mode, "Select mode"),
                             tint = if (isSelectionMode) SpotifyGreen else TextSecondary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -190,7 +195,7 @@ fun MusicScreen(
                     Box {
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(yuRound(12))
                                 .background(GlassFill)
                                 .clickable { showSortMenu = true }
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -199,18 +204,18 @@ fun MusicScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Sort,
-                                contentDescription = "Sort options",
+                                contentDescription = stringResource(R.string.sort_options),
                                 tint = SpotifyGreen,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             val sortLabel = when (currentSort) {
-                                TrackSort.TITLE_ASC -> "A to Z"
-                                TrackSort.TITLE_DESC -> "Z to A"
-                                TrackSort.RECENTLY_ADDED -> "Recently added"
-                                TrackSort.DURATION -> "Duration"
-                                TrackSort.ARTIST -> "Artist"
-                                TrackSort.ALBUM -> "Album"
+                                TrackSort.TITLE_ASC -> tr(R.string.a_to_z, "A to Z")
+                                TrackSort.TITLE_DESC -> tr(R.string.z_to_a, "Z to A")
+                                TrackSort.RECENTLY_ADDED -> tr(R.string.recently_added, "Recently added")
+                                TrackSort.DURATION -> tr(R.string.duration, "Duration")
+                                TrackSort.ARTIST -> tr(R.string.artist, "Artist")
+                                TrackSort.ALBUM -> tr(R.string.album, "Album")
                             }
                             Text(
                                 text = sortLabel,
@@ -220,21 +225,21 @@ fun MusicScreen(
                             )
                         }
 
-                        DropdownMenu(
+                        dev.asfakul.yumeiro.ui.components.YuMenu(
                             expanded = showSortMenu,
                             onDismissRequest = { showSortMenu = false },
                             modifier = Modifier.background(DarkSurfaceContainerHigh)
                         ) {
                             TrackSort.values().forEach { sortOption ->
                                 val label = when (sortOption) {
-                                    TrackSort.TITLE_ASC -> "Title (A to Z)"
-                                    TrackSort.TITLE_DESC -> "Title (Z to A)"
-                                    TrackSort.RECENTLY_ADDED -> "Recently added"
-                                    TrackSort.DURATION -> "Duration"
-                                    TrackSort.ARTIST -> "Artist"
-                                    TrackSort.ALBUM -> "Album"
+                                    TrackSort.TITLE_ASC -> tr(R.string.title_a_to_z, "Title (A to Z)")
+                                    TrackSort.TITLE_DESC -> tr(R.string.title_z_to_a, "Title (Z to A)")
+                                    TrackSort.RECENTLY_ADDED -> tr(R.string.recently_added, "Recently added")
+                                    TrackSort.DURATION -> tr(R.string.duration, "Duration")
+                                    TrackSort.ARTIST -> tr(R.string.artist, "Artist")
+                                    TrackSort.ALBUM -> tr(R.string.album, "Album")
                                 }
-                                DropdownMenuItem(
+                                dev.asfakul.yumeiro.ui.components.YuMenuItem(
                                     text = {
                                         Text(
                                             text = label,
@@ -269,7 +274,7 @@ fun MusicScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Shuffle,
-                            contentDescription = "Shuffle all",
+                            contentDescription = stringResource(R.string.shuffle_all),
                             tint = OnAccent,
                             modifier = Modifier.size(18.dp)
                         )
@@ -300,10 +305,10 @@ fun MusicScreen(
                     Spacer(Modifier.weight(1f))
                 } else if (currentTrackList.isEmpty()) {
                     EmptyMediaView(
-                        title = if (activeTab == 4) "No favorite songs yet" else "No audio files detected",
-                        subtitle = if (activeTab == 4) "Tap the heart icon on any song to add it to your favorites."
-                        else "Place MP3, FLAC, M4A, OGG, or WAV files in local storage and tap Rescan.",
-                        buttonText = if (activeTab == 4) "Browse songs" else "Scan storage",
+                        title = if (activeTab == 4) tr(R.string.no_favorite_songs_yet, "No favorite songs yet") else tr(R.string.no_audio_files_detected, "No audio files detected"),
+                        subtitle = if (activeTab == 4) tr(R.string.tap_the_heart_icon_on_any, "Tap the heart icon on any song to add it to your favorites.")
+                        else tr(R.string.place_mp3_flac_m4a_ogg_or, "Place MP3, FLAC, M4A, OGG, or WAV files in local storage and tap Rescan."),
+                        buttonText = if (activeTab == 4) tr(R.string.browse_songs, "Browse songs") else tr(R.string.scan_storage, "Scan storage"),
                         onButtonClick = if (activeTab == 4) { { onTabChange(0) } } else onRescanClick,
                         modifier = Modifier.weight(1f)
                     )
@@ -313,7 +318,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("music_tracks_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 4.dp)),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         items(currentTrackList, key = { "t_${it.id}" }) { track ->
@@ -342,9 +347,9 @@ fun MusicScreen(
                 // Albums Tab
                 if (albums.isEmpty()) {
                     EmptyMediaView(
-                        title = "No albums found",
-                        subtitle = "Albums appear here once songs are on this phone.",
-                        buttonText = "Scan again",
+                        title = tr(R.string.no_albums_found, "No albums found"),
+                        subtitle = tr(R.string.albums_appear_here_once_songs_are, "Albums appear here once songs are on this phone."),
+                        buttonText = tr(R.string.scan_again, "Scan again"),
                         onButtonClick = onRescanClick,
                         modifier = Modifier.weight(1f)
                     )
@@ -354,7 +359,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("albums_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(albums, key = { "al_${it.id}_${it.name}" }) { album ->
@@ -362,12 +367,12 @@ fun MusicScreen(
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(yuRound(20))
                                     .clickable {
                                         expandedAlbumId = if (isExpanded) null else album.id
                                     }
                                     .testTag("album_card_${album.id}"),
-                                shape = RoundedCornerShape(20.dp),
+                                shape = yuRound(20),
                                 colors = CardDefaults.cardColors(containerColor = GlassFill),
                                 border = null
                             ) {
@@ -376,7 +381,7 @@ fun MusicScreen(
                                         Box(
                                             modifier = Modifier
                                                 .size(54.dp)
-                                                .clip(RoundedCornerShape(14.dp))
+                                                .clip(yuRound(14))
                                                 .background(dev.asfakul.yumeiro.ui.theme.rememberArtBrush(album.name)),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -417,7 +422,7 @@ fun MusicScreen(
 
                                         Icon(
                                             imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                            contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                            contentDescription = if (isExpanded) tr(R.string.collapse, "Collapse") else tr(R.string.expand, "Expand"),
                                             tint = TextTertiary
                                         )
                                     }
@@ -435,7 +440,7 @@ fun MusicScreen(
                                                         }
                                                     },
                                                     colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen),
-                                                    shape = RoundedCornerShape(16.dp),
+                                                    shape = yuRound(16),
                                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                                 ) {
                                                     Icon(
@@ -445,7 +450,7 @@ fun MusicScreen(
                                                         modifier = Modifier.size(16.dp)
                                                     )
                                                     Spacer(modifier = Modifier.width(4.dp))
-                                                    Text("Play album", color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                                    Text(stringResource(R.string.play_album), color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                                 }
                                             }
 
@@ -475,9 +480,9 @@ fun MusicScreen(
                 // Artists Tab
                 if (artists.isEmpty()) {
                     EmptyMediaView(
-                        title = "No artists found",
-                        subtitle = "Artists appear here once songs are on this phone.",
-                        buttonText = "Scan again",
+                        title = tr(R.string.no_artists_found, "No artists found"),
+                        subtitle = tr(R.string.artists_appear_here_once_songs_are, "Artists appear here once songs are on this phone."),
+                        buttonText = tr(R.string.scan_again, "Scan again"),
                         onButtonClick = onRescanClick,
                         modifier = Modifier.weight(1f)
                     )
@@ -487,7 +492,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("artists_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(artists, key = { "ar_${it.name}" }) { artist ->
@@ -495,12 +500,12 @@ fun MusicScreen(
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(yuRound(20))
                                     .clickable {
                                         expandedArtistName = if (isExpanded) null else artist.name
                                     }
                                     .testTag("artist_card_${artist.name}"),
-                                shape = RoundedCornerShape(20.dp),
+                                shape = yuRound(20),
                                 colors = CardDefaults.cardColors(containerColor = GlassFill),
                                 border = null
                             ) {
@@ -539,7 +544,7 @@ fun MusicScreen(
 
                                         Icon(
                                             imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                            contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                            contentDescription = if (isExpanded) tr(R.string.collapse, "Collapse") else tr(R.string.expand, "Expand"),
                                             tint = TextTertiary
                                         )
                                     }
@@ -557,7 +562,7 @@ fun MusicScreen(
                                                         }
                                                     },
                                                     colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen),
-                                                    shape = RoundedCornerShape(16.dp),
+                                                    shape = yuRound(16),
                                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                                 ) {
                                                     Icon(
@@ -567,7 +572,7 @@ fun MusicScreen(
                                                         modifier = Modifier.size(16.dp)
                                                     )
                                                     Spacer(modifier = Modifier.width(4.dp))
-                                                    Text("Play all", color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                                    Text(stringResource(R.string.play_all), color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                                 }
                                             }
 
@@ -597,9 +602,9 @@ fun MusicScreen(
                 // Folders Tab
                 if (folders.isEmpty()) {
                     EmptyMediaView(
-                        title = "No music folders found",
-                        subtitle = "Folders that hold songs show up here.",
-                        buttonText = "Scan again",
+                        title = tr(R.string.no_music_folders_found, "No music folders found"),
+                        subtitle = tr(R.string.folders_that_hold_songs_show_up, "Folders that hold songs show up here."),
+                        buttonText = tr(R.string.scan_again, "Scan again"),
                         onButtonClick = onRescanClick,
                         modifier = Modifier.weight(1f)
                     )
@@ -609,7 +614,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("music_folders_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(folders, key = { "f_${it.path}_${it.name}" }) { folder ->
@@ -617,12 +622,12 @@ fun MusicScreen(
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(yuRound(20))
                                     .clickable {
                                         expandedFolderPath = if (isExpanded) null else folder.path
                                     }
                                     .testTag("folder_card_${folder.name}"),
-                                shape = RoundedCornerShape(20.dp),
+                                shape = yuRound(20),
                                 colors = CardDefaults.cardColors(containerColor = GlassFill),
                                 border = null
                             ) {
@@ -631,7 +636,7 @@ fun MusicScreen(
                                         Box(
                                             modifier = Modifier
                                                 .size(46.dp)
-                                                .clip(RoundedCornerShape(12.dp))
+                                                .clip(yuRound(12))
                                                 .background(SpotifyGreen.copy(alpha = 0.15f)),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -669,7 +674,7 @@ fun MusicScreen(
 
                                         Icon(
                                             imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                            contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                            contentDescription = if (isExpanded) tr(R.string.collapse, "Collapse") else tr(R.string.expand, "Expand"),
                                             tint = TextTertiary
                                         )
                                     }
@@ -687,7 +692,7 @@ fun MusicScreen(
                                                         }
                                                     },
                                                     colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen),
-                                                    shape = RoundedCornerShape(16.dp),
+                                                    shape = yuRound(16),
                                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                                 ) {
                                                     Icon(
@@ -697,7 +702,7 @@ fun MusicScreen(
                                                         modifier = Modifier.size(16.dp)
                                                     )
                                                     Spacer(modifier = Modifier.width(4.dp))
-                                                    Text("Play folder", color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                                    Text(stringResource(R.string.play_folder), color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                                 }
                                             }
 
@@ -730,42 +735,45 @@ fun MusicScreen(
 enum class MusicMode(val key: String) { DEVICE("device"), ONLINE("online"), MIX("mix");
     companion object {
         fun of(key: String?): MusicMode = entries.firstOrNull { it.key == key } ?: DEVICE
-        /** Round 13: the mode the Music tab opens in. */
+        /**
+         * r31 corrections item 3 (replaces r31 §6 "Mix by default"): Music opens on online audio (YouTube Music)
+         * when there is internet; offline it is your device audio. The Online / Offline sheet picks another.
+         */
         fun defaultFor(online: Boolean): MusicMode = if (online) ONLINE else DEVICE
         /**
-         * The mode after the connection changes: follow it until the user picks; offline always leaves
-         * Online. G6-MO1: [picked] is the mode the user chose (null = none), not a yes/no flag, so a
-         * user who picked Online gets it back when the connection returns (it used to stay on
-         * On device for good). Pure.
+         * The mode after the connection changes. r31 §6: offline always shows the device audio (Online and the Mix
+         * need the internet for their YouTube Music half); online, a mode the user opened stays, else online audio. Pure.
          */
         fun follow(current: MusicMode, online: Boolean, picked: MusicMode?): MusicMode = when {
-            !online && current == ONLINE -> DEVICE
-            picked == ONLINE -> if (online) ONLINE else DEVICE
+            !online -> DEVICE
             picked != null -> picked
             else -> defaultFor(online)
         }
+        /** Back on another view of the Music page returns to the default (online audio, item 3) while online. */
+        fun backTo(current: MusicMode, online: Boolean): MusicMode? = if (online && current != ONLINE) ONLINE else null
     }
 }
 
 /** Header title of the Music tab for a mode ("On device", "Online", "Mix"). */
-fun musicSourceTitle(mode: MusicMode): String = when (mode) { MusicMode.DEVICE -> "On device"; MusicMode.ONLINE -> "Online"; MusicMode.MIX -> "Mix" }
+fun musicSourceTitle(mode: MusicMode): String = when (mode) { MusicMode.DEVICE -> tr(R.string.on_device, "On device"); MusicMode.ONLINE -> tr(R.string.online, "Online"); MusicMode.MIX -> tr(R.string.mix, "Mix") }
 
 /** The Music source menu: where songs come from, each with its live status. */
 fun musicSourceOptions(songCount: Int, online: Boolean): List<dev.asfakul.yumeiro.ui.components.SourceOption> = listOf(
+    // r31 corrections item 3: the Online / Offline sheet (the Mix of both stays as the third choice).
     dev.asfakul.yumeiro.ui.components.SourceOption(
-        "device", "On device", "Songs, albums, artists and folders on this phone",
+        "online", tr(R.string.online, "Online"), tr(R.string.search_and_stream_from_youtube_music, "Search and stream from YouTube Music"),
+        if (online) tr(R.string.streaming, "Streaming") else tr(R.string.needs_internet, "Needs internet"),
+        dev.asfakul.yumeiro.ui.icons.HugeIcons.Wifi01, "music_source_online", attention = !online,
+    ),
+    dev.asfakul.yumeiro.ui.components.SourceOption(
+        "device", tr(R.string.offline, "Offline"), tr(R.string.songs_on_this_phone, "Songs, albums and folders on this phone"),
         if (songCount == 1) "1 song" else "$songCount songs",
-        androidx.compose.material.icons.Icons.Default.LibraryMusic, "music_source_device", attention = songCount == 0,
+        dev.asfakul.yumeiro.ui.icons.HugeIcons.WifiOff01, "music_source_device", attention = songCount == 0,
     ),
     dev.asfakul.yumeiro.ui.components.SourceOption(
-        "online", "Online", "Search and stream from YouTube Music",
-        if (online) "Streaming" else "Needs internet",
-        androidx.compose.material.icons.Icons.Default.Album, "music_source_online", attention = !online,
-    ),
-    dev.asfakul.yumeiro.ui.components.SourceOption(
-        "mix", "Mix", "Your songs and online picks in one place",
-        if (online) "Device + online" else "Device part only",
-        androidx.compose.material.icons.Icons.Default.Album, "music_source_mix",
+        "mix", tr(R.string.mix, "Mix"), tr(R.string.your_songs_and_online_picks_in, "Your songs and online picks in one place"),
+        if (online) tr(R.string.device_online, "Device + online") else tr(R.string.device_part_only, "Device part only"),
+        dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02, "music_source_mix",
     ),
 )
 
@@ -775,7 +783,7 @@ internal fun shortFolderPath(path: String): String? {
     // MediaStore sometimes reports "<unknown>" for a segment; drop those rather than show them.
     val p = path.trim().split('/').filterNot { it.equals("<unknown>", true) }.joinToString("/").trimEnd('/')
     if (p.isBlank()) return null
-    val short = p.replace(RX_MUSICSCREEN_1, "").replace(RX_MUSICSCREEN_2, "SD card/")
+    val short = p.replace(RX_MUSICSCREEN_1, "").replace(RX_MUSICSCREEN_2, tr(R.string.sd_card, "SD card/"))
     return short.trimEnd('/').ifBlank { null }
 }
 

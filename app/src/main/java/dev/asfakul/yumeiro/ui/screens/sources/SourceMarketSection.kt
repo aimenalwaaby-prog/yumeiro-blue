@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sources
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -56,25 +59,31 @@ private fun MarketFrame(
     val state by SourceMarket.state.collectAsState()
     var expanded by rememberSaveable(tag) { mutableStateOf(startExpanded) }
     var query by rememberSaveable(tag + "_q") { mutableStateOf("") }
+    var searchOpen by rememberSaveable(tag + "_s") { mutableStateOf(false) }
     LaunchedEffect(Unit) { SourceMarket.load(context.applicationContext) }
 
     Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionTitle(title, hint, (if (expanded) "Hide" else "Show") to { expanded = !expanded })
+        // GROUP C: the catalog search is a magnifier next to Show / Hide; the slim field opens on demand.
+        dev.asfakul.yumeiro.ui.components.YuSectionHeader(title, hint) {
+            if (expanded && state is SourceMarket.State.Ready) dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
+                if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
+            }, tag + "_search_open", tr(R.string.search_2, "Search %1\$s", title))
+            TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) tr(R.string.hide, "Hide") else tr(R.string.show, "Show"), color = SpotifyGreen) }
+        }
         if (!expanded) return@Column
         when (val s = state) {
             is SourceMarket.State.Ready -> {
-                OutlinedTextField(query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Default.Search, null) },
-                    placeholder = { Text("Search by name, language or source") }, modifier = Modifier.fillMaxWidth().testTag(tag + "_search"))
+                dev.asfakul.yumeiro.ui.components.HeaderSearchField(searchOpen || query.isNotEmpty(), query, { query = it }, tr(R.string.name_language_or_source, "Name, language or source"), tag + "_search", horizontalPadding = 0.dp)
                 controls()
                 content(s.catalog, query, expanded)
-                Text("Listed automatically from GitHub and public catalogs. Yumeiro doesn't check what a repository contains; add the ones you trust.",
+                Text(stringResource(R.string.listed_automatically_from_github_and_public),
                     color = TextTertiary, fontSize = 11.sp)
             }
             is SourceMarket.State.Error -> {
                 Text(s.message, color = TextTertiary, fontSize = 12.sp)
-                TextButton(onClick = { scope.launch { SourceMarket.load(context.applicationContext, force = true) } }) { Text("Retry", color = SpotifyGreen) }
+                TextButton(onClick = { scope.launch { SourceMarket.load(context.applicationContext, force = true) } }) { Text(stringResource(R.string.retry), color = SpotifyGreen) }
             }
-            else -> Text("Loading the market…", color = TextTertiary, fontSize = 12.sp)
+            else -> Text(stringResource(R.string.loading_the_market), color = TextTertiary, fontSize = 12.sp)
         }
     }
 }
@@ -92,8 +101,8 @@ internal fun RepoMarket(
     var sort by rememberSaveable(kind.key + "_sort") { mutableStateOf(SourceMarket.Sort.TOP) }
     var limit by remember(kind) { mutableIntStateOf(PAGE) }
     MarketFrame(
-        title = "Discover",
-        hint = "$label repositories found on GitHub, ranked by stars, updates and size",
+        title = tr(R.string.discover, "Discover"),
+        hint = tr(R.string.repositories_found_on_github_ranked_by, "%1\$s repositories found on GitHub, ranked by stars, updates and size", label),
         tag = "market_${kind.key}",
         startExpanded = startExpanded,
         controls = {
@@ -106,7 +115,7 @@ internal fun RepoMarket(
         },
         content = { catalog, query, _ ->
             val list = SourceMarket.filterRepos(catalog.repos[kind].orEmpty(), query, sort, adult)
-            if (list.isEmpty()) Text("Nothing matches.", color = TextTertiary, fontSize = 12.sp)
+            if (list.isEmpty()) Text(stringResource(R.string.nothing_matches), color = TextTertiary, fontSize = 12.sp)
             list.take(limit).forEach { r ->
                 val added = isAdded(r.url)
                 val n = r.count + if (adult) r.nsfw else 0
@@ -117,12 +126,12 @@ internal fun RepoMarket(
                     if (r.sample.isNotEmpty()) append("\n").append(r.sample.take(4).joinToString(", "))
                 }
                 // Mangayomi repos publish separate manga and anime indexes; tell them apart.
-                val title = if (kind == SourceMarket.Kind.MANGAYOMI) r.name + if (r.url.endsWith("anime_index.json")) " · Anime" else " · Manga" else r.name
+                val title = if (kind == SourceMarket.Kind.MANGAYOMI) r.name + if (r.url.endsWith("anime_index.json")) tr(R.string.anime, " · Anime") else tr(R.string.manga_2, " · Manga") else r.name
                 HubCard(title, meta, badge = r.owner.takeIf { it.isNotBlank() }) {
-                    TextButton(onClick = { onAdd(r.url) }, enabled = !added) { Text(if (added) "Added" else "Add", color = if (added) TextTertiary else SpotifyGreen) }
+                    TextButton(onClick = { onAdd(r.url) }, enabled = !added) { Text(if (added) tr(R.string.added, "Added") else tr(R.string.add, "Add"), color = if (added) TextTertiary else SpotifyGreen) }
                 }
             }
-            if (list.size > limit) TextButton(onClick = { limit += PAGE * 2 }) { Text("Show more (${list.size - limit})", color = SpotifyGreen) }
+            if (list.size > limit) TextButton(onClick = { limit += PAGE * 2 }) { Text(stringResource(R.string.show_more, list.size - limit), color = SpotifyGreen) }
         },
     )
 }
@@ -135,8 +144,8 @@ internal fun AddonMarket(isAdded: (String) -> Boolean, startExpanded: Boolean, o
     var type by rememberSaveable { mutableStateOf("") }
     var limit by remember { mutableIntStateOf(PAGE) }
     MarketFrame(
-        title = "Discover",
-        hint = "Add-ons from Stremio's official and community catalogs, each one checked",
+        title = tr(R.string.discover, "Discover"),
+        hint = tr(R.string.add_ons_from_stremios_official_and, "Add-ons from Stremio's official and community catalogs, each one checked"),
         tag = "market_stremio",
         startExpanded = startExpanded,
         controls = {
@@ -153,7 +162,7 @@ internal fun AddonMarket(isAdded: (String) -> Boolean, startExpanded: Boolean, o
         content = { catalog, query, _ ->
             val list = SourceMarket.filterAddons(catalog.addons, query, sort, adult)
                 .filter { type.isEmpty() || it.types.any { t -> t.equals(type, true) } }
-            if (list.isEmpty()) Text("Nothing matches.", color = TextTertiary, fontSize = 12.sp)
+            if (list.isEmpty()) Text(stringResource(R.string.nothing_matches), color = TextTertiary, fontSize = 12.sp)
             list.take(limit).forEach { a ->
                 val added = isAdded(a.url)
                 val meta = buildString {
@@ -161,11 +170,11 @@ internal fun AddonMarket(isAdded: (String) -> Boolean, startExpanded: Boolean, o
                     append(a.types.joinToString()).append(" · ").append(a.resources.joinToString(" · "))
                     if (a.description.isNotBlank()) append("\n").append(a.description)
                 }
-                HubCard(a.name, meta, badge = if (a.featured) "Featured" else null) {
-                    TextButton(onClick = { onAdd(a.url) }, enabled = !added) { Text(if (added) "Added" else "Add", color = if (added) TextTertiary else SpotifyGreen) }
+                HubCard(a.name, meta, badge = if (a.featured) tr(R.string.featured, "Featured") else null) {
+                    TextButton(onClick = { onAdd(a.url) }, enabled = !added) { Text(if (added) tr(R.string.added, "Added") else tr(R.string.add, "Add"), color = if (added) TextTertiary else SpotifyGreen) }
                 }
             }
-            if (list.size > limit) TextButton(onClick = { limit += PAGE * 2 }) { Text("Show more (${list.size - limit})", color = SpotifyGreen) }
+            if (list.size > limit) TextButton(onClick = { limit += PAGE * 2 }) { Text(stringResource(R.string.show_more, list.size - limit), color = SpotifyGreen) }
         },
     )
 }

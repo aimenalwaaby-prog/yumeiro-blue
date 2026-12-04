@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.sources.novel
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.sources.js.QuickJsGuard
 import android.content.Context
 import com.dokar.quickjs.QuickJs
 import com.dokar.quickjs.QuickJsInterruptedException
@@ -42,11 +45,17 @@ class NovelEngine(
     @Volatile private var failure: String? = null
     @Volatile var site: String = plugin.site
         private set
+    /** B7: a request of this source ended on another site (the site moved or was taken over); null = none since [clearAway]. */
+    @Volatile var awayHost: String? = null
+        private set
+    fun clearAway() { awayHost = null }
+    /** B7: the plugin's own cover-image headers (`imageRequestInit.headers`), empty when it gives none. */
+    @Volatile private var imageInit: Map<String, String> = emptyMap()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private suspend fun runtime(): QuickJs {
         js?.let { return it }
-        val q = QuickJs.create(Dispatchers.IO.limitedParallelism(1))
+        val q = QuickJsGuard.create(Dispatchers.IO.limitedParallelism(1))
         q.memoryLimit = 96L * 1024 * 1024
         q.maxStackSize = 2L * 1024 * 1024
         q.evaluationTimeoutMillis = LOAD_TIMEOUT_MS
@@ -59,7 +68,9 @@ class NovelEngine(
         q.evaluate<Any?>("__loadPlugin(${JsonPrimitive(plugin.id)}, ${JsonPrimitive(code)})", "plugin.js", false)
         runCatching { q.evaluate<String>("__pluginInfo(${JsonPrimitive(plugin.id)})", "info.js", false) }.getOrNull()?.let { info ->
             runCatching { JSONObject(info).optString("site") }.getOrNull()?.takeIf { it.startsWith("http") }?.let { site = it }
+            runCatching { NovelImageHeaders.fromInfo(JSONObject(info)) }.getOrNull()?.let { imageInit = it }
         }
+        NovelImageHeaders.remember(plugin.id, NovelImageHeaders.forCovers(site, imageInit))
         q.evaluationTimeoutMillis = CALL_TIMEOUT_MS
         js = q
         return q
@@ -107,29 +118,46 @@ class NovelEngine(
         }
         val out = JSONObject()
         try {
-            client.newCall(b.build()).execute().use { r ->
-                out.put("status", r.code)
-                out.put("url", r.request.url.toString())
-                val hs = JSONObject()
-                for (name in r.headers.names()) hs.put(name, r.headers(name).joinToString(", "))
-                out.put("headers", hs)
-                val src = r.body.source()
-                src.request(MAX_BODY)
-                out.put("body", src.buffer.readUtf8(minOf(src.buffer.size, MAX_BODY)))
+            var req = b.build()
+            var hops = 0
+            while (true) {
+                val next: String? = client.newCall(req).execute().use { r ->
+                    val finalUrl = r.request.url.toString()
+                    val src = r.body.source()
+                    src.request(MAX_BODY)
+                    val text = src.buffer.readUtf8(minOf(src.buffer.size, MAX_BODY))
+                    // B7: a tiny "Loading..." page that moves on by script or meta refresh is followed like a browser
+                    // would (GET only, at most twice); everything else goes to the plugin as it came.
+                    val hop = if (method == "GET" && hops < 2 && r.isSuccessful) NovelSiteCheck.interstitialTarget(text, finalUrl)?.takeIf { it != finalUrl } else null
+                    if (hop == null) {
+                        out.put("status", r.code)
+                        out.put("url", finalUrl)
+                        NovelSiteCheck.awayHost(url, finalUrl, site)?.let { awayHost = it }
+                        val hs = JSONObject()
+                        for (name in r.headers.names()) hs.put(name, r.headers(name).joinToString(", "))
+                        out.put("headers", hs)
+                        out.put("body", text)
+                    }
+                    hop
+                }
+                if (next == null) break
+                hops++
+                req = req.newBuilder().url(next).header("Referer", req.url.toString()).build()
             }
         } catch (e: java.io.IOException) {
+            NovelSiteCheck.cleartextHost(e.message)?.let { h -> NovelSiteCheck.awayHost(url, "http://$h/", site)?.let { awayHost = it } }
             out.put("status", 0); out.put("url", url); out.put("headers", JSONObject()); out.put("body", "")
         }
         return out.toString()
     }
 
-    fun close() { runCatching { js?.close() }; js = null }
+    fun close() { runCatching { js?.let(QuickJsGuard::close) }; js = null }
 
     companion object {
         const val LOAD_TIMEOUT_MS = 25_000L
         const val CALL_TIMEOUT_MS = 60_000L
         const val MAX_BODY = 8L * 1024 * 1024
-        const val STOPPED = "This source took too long and was stopped"
+        val STOPPED: String get() = tr(R.string.this_source_took_too_long_and, "This source took too long and was stopped")
 
         /** Plugin errors are written for developers; say what the reader can do. */
         fun friendly(raw: String): String {

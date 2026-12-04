@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.tv
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -64,6 +66,7 @@ import androidx.compose.ui.zIndex
 import dev.asfakul.yumeiro.ui.navigation.BottomNavItem
 import dev.asfakul.yumeiro.ui.navigation.NavPrefs
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** Width the content keeps free for the collapsed rail. */
 val TvRailWidth = 84.dp
@@ -83,12 +86,20 @@ fun TvNavRail(
     onNavigate: (String) -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    /** r31 corrections item 15: OK on the tab already shown (Yumix goes back to its top). */
+    onReselect: (String) -> Unit = {},
+    /**
+     * r31 corrections item 13: the link lit now (the phone bar's barActive), so a pinned page open in the Yumix tab
+     * (YouTube, Gallery, Live TV) lights itself and OK on Yumix opens Yumix again. Falls back to [currentRoute].
+     */
+    activeRoute: String = currentRoute,
     selectedFocus: FocusRequester = remember { FocusRequester() },
 ) {
     val palette = LocalMtPalette.current
     var focusedInside by remember { mutableStateOf(false) }
     val shown = railItems(items)
-    val selectedIndex = shown.indexOfFirst { it.route == currentRoute }
+    val lit = if (shown.any { it.route == activeRoute }) activeRoute else currentRoute
+    val selectedIndex = shown.indexOfFirst { it.route == lit }
     val width by animateDpAsState(if (focusedInside) TvRailOpenWidth else TvRailWidth, tween(180), label = "railWidth")
     Box(
         modifier
@@ -118,11 +129,11 @@ fun TvNavRail(
             Row(Modifier.height(52.dp).padding(start = 6.dp).testTag("tv_rail_logo"), verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(R.drawable.ic_app_logo),
-                    contentDescription = "Yumeiro",
-                    modifier = Modifier.size(40.dp).clip(RoundedCornerShape(11.dp)),
+                    contentDescription = tr(R.string.app_name, "Yumeiro"),
+                    modifier = Modifier.size(40.dp).clip(yuRound(11)),
                 )
                 AnimatedVisibility(focusedInside, enter = fadeIn(tween(160)), exit = fadeOut(tween(90))) {
-                    Text("  Yumeiro", color = palette.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(stringResource(R.string.yumeiro_2), color = palette.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -130,16 +141,16 @@ fun TvNavRail(
             shown.forEachIndexed { i, item ->
                 RailItem(
                     label = item.label,
-                    selected = currentRoute == item.route,
+                    selected = lit == item.route,
                     expanded = focusedInside,
                     icon = { sel -> if (sel) item.selectedIcon else item.unselectedIcon },
                     tag = "tv_${item.testTag}",
                     focusRequester = if (i == selectedIndex) selectedFocus else null,
-                ) { if (currentRoute != item.route) onNavigate(item.route) }
+                ) { if (lit != item.route) onNavigate(item.route) else onReselect(item.route) }
             }
             Spacer(Modifier.weight(1f))
             RailItem(
-                label = "Settings",
+                label = tr(R.string.settings, "Settings"),
                 selected = false,
                 expanded = focusedInside,
                 icon = { sel -> if (sel) Icons.Filled.Settings else Icons.Outlined.Settings },
@@ -182,7 +193,7 @@ private fun RailItem(
             else -> palette.textSecondary
         }, tween(140), label = "railFg",
     )
-    val shape = RoundedCornerShape(16.dp)
+    val shape = yuRound(16)
     Row(
         Modifier
             .fillMaxWidth()

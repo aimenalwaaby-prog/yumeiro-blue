@@ -36,6 +36,11 @@ import java.security.MessageDigest
  * fourth ecosystem is one parser in [RepoFormats] plus one adapter registered in
  * [EcosystemRegistry.adapters], with no change to the registry, the store or the UI.
  */
+/** R28 item 39: an adapter whose plugins may be manga or novel sources too; called on every publish with its installed plugins. */
+interface ReaderAdapter : RuntimeAdapter {
+    fun publishReaders(context: Context, installed: List<EcosystemRegistry.Installed>, dirOf: (EcosystemRegistry.Installed) -> File)
+}
+
 interface RuntimeAdapter {
     val ecosystem: SourceHub.Ecosystem
     /** Remote kill switch for this ecosystem only. */
@@ -65,10 +70,10 @@ object EcosystemRegistry {
     const val MAX_TOTAL_BYTES = 50L * 1024 * 1024
 
     /** Ecosystems that can run in this version (Vega ADR-047, Nuvio ADR-057, SkyStream ADR-058 behind scripts_skystream). */
-    val adapters: Map<SourceHub.Ecosystem, RuntimeAdapter> = listOf<RuntimeAdapter>(VegaAdapter, NuvioAdapter, SkyStreamAdapter).associateBy { it.ecosystem }
+    val adapters: Map<SourceHub.Ecosystem, RuntimeAdapter> = listOf<RuntimeAdapter>(VegaAdapter, NuvioAdapter, SkyStreamAdapter, ZangetsuAdapter, HikariAdapter, SoraAdapter).associateBy { it.ecosystem }
 
     /** Script ecosystems the registry knows the format of. */
-    val known = setOf(SourceHub.Ecosystem.VEGA, SourceHub.Ecosystem.NUVIO, SourceHub.Ecosystem.SKYSTREAM)
+    val known = setOf(SourceHub.Ecosystem.VEGA, SourceHub.Ecosystem.NUVIO, SourceHub.Ecosystem.SKYSTREAM, SourceHub.Ecosystem.ZANGETSU, SourceHub.Ecosystem.HIKARI, SourceHub.Ecosystem.SORA)
 
     data class Repo(val url: String, val ecosystem: SourceHub.Ecosystem, val name: String, val addedAt: Long) {
         val key: String get() = sha256(url).take(12)
@@ -109,7 +114,32 @@ object EcosystemRegistry {
         if (started) return
         started = true
         app = context.applicationContext
-        scope.launch { runCatching { ensureLoaded(app); publish(app) }.onFailure { Log.e(TAG, "start", it) } }
+        scope.launch {
+            runCatching { ensureLoaded(app); publish(app) }.onFailure { Log.e(TAG, "start", it) }
+            runCatching { downloadMissing(app) }.onFailure { Log.w(TAG, "downloadMissing: ${it.message}") }
+        }
+    }
+
+    /**
+     * B16: plugins on the list whose files are all gone (a backup restored without extension files,
+     * or cleared storage) are downloaded again from their repository. Files that are present but
+     * changed stay refused (that is the tamper check, not a missing download).
+     */
+    internal fun missingFiles(context: Context, list: List<Installed>): List<Installed> =
+        list.filter { p -> p.hashes.isNotEmpty() && p.hashes.keys.none { File(dirOf(context, p), it).isFile } }
+
+    suspend fun downloadMissing(context: Context): Int = withContext(Dispatchers.IO) {
+        ensureLoaded(context)
+        val missing = missingFiles(context, _state.value.installed)
+        if (missing.isEmpty()) return@withContext 0
+        val offer = available(context)
+        var n = 0
+        for (p in missing) {
+            val hit = offer.firstOrNull { (r, e) -> r.url == p.repoUrl && RepoFormats.safeId(e.id) == p.id } ?: continue
+            install(context, hit.first, hit.second).onSuccess { n++ }.onFailure { Log.w(TAG, "re-download ${p.name}: ${it.message}") }
+        }
+        Log.i(TAG, "B16 downloaded again: $n of ${missing.size}")
+        n
     }
 
     private fun root(c: Context) = File(c.filesDir, "scripts").apply { mkdirs() }
@@ -221,7 +251,7 @@ object EcosystemRegistry {
         ensureLoaded(context)
         _state.value.repos.filter { adapters.containsKey(it.ecosystem) }.flatMap { r ->
             runCatching { inspect(context, r.url) }.onFailure { Log.w(TAG, "repo ${r.name}: ${it.message}") }
-                .getOrNull()?.plugins.orEmpty().filter { !it.disabled }.map { r to it }
+                .getOrNull()?.plugins.orEmpty().filter { !it.disabled && (!it.adult || adultOn()) }.map { r to it }
         }
     }
 
@@ -247,17 +277,28 @@ object EcosystemRegistry {
                     total += bytes.size
                     require(used + total <= MAX_TOTAL_BYTES) { "Script sources are using all their space (50 MB). Remove some first." }
                     File(staging, safe).writeBytes(bytes)
+                    // R28 item 19: a repository that publishes the file's hash gets it checked.
+                    entry.sha256?.let { want -> require(entry.files.size != 1 || sha256(bytes) == want) { "$fileName doesn't match the hash its repository lists" } }
                     hashes[safe] = sha256(bytes)
                 }
                 val missing = adapter.required(entry) - hashes.keys
                 require(missing.isEmpty()) { "This plugin is missing ${missing.joinToString()}" }
+                // R28 item 44: the version being replaced is kept (code and record) so it can be rolled back.
+                _state.value.installed.firstOrNull { it.key == base.key }?.let { old ->
+                    if (dir.isDirectory) runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, old.key, old.version, encodeOne(old).toString(), dir) }
+                }
                 dir.deleteRecursively()
                 require(staging.renameTo(dir)) { "Couldn't save the plugin" }
             } finally { staging.deleteRecursively() }
-            val prepared = base.copy(hashes = hashes)
+            val prepared = base.copy(hashes = hashes, extra = entry.meta?.let { JsonObject(mapOf("meta" to it)) } ?: JsonObject(emptyMap()))
             val prepExtra = runCatching { adapter.prepare(context, prepared, dir) }.getOrDefault(JsonObject(emptyMap()))
             // F-05-N: the media types the manifest declares, for stream-only adapters that filter by them.
-            val extra = if (entry.types.isEmpty()) prepExtra else JsonObject(prepExtra + ("types" to JsonArray(entry.types.map(::JsonPrimitive))))
+            val typed = if (entry.types.isEmpty()) prepExtra else JsonObject(prepExtra + ("types" to JsonArray(entry.types.map(::JsonPrimitive))))
+            // R28 item 22: the logo the repository lists (Zangetsu "logo", SkyStream/Vega "icon"), for ExtensionLogo.
+            val logoed = entry.icon?.trim()?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+                ?.let { JsonObject(typed + (LOGO_KEY to JsonPrimitive(it))) } ?: typed
+            // R28 item 39: the plugin's own manifest (Sora) is kept with it; prepare() may read it from extra["meta"] too.
+            val extra = if (entry.meta == null) logoed else JsonObject(logoed + ("meta" to entry.meta))
             val done = prepared.copy(extra = extra)
             change(context) { s ->
                 otherState = otherState.copy(installed = otherState.installed.filterNot { it.key == done.key })
@@ -284,6 +325,60 @@ object EcosystemRegistry {
         publish(context)
     }
 
+    const val BACKUP_CAT = "script"
+
+    /** R28 item 43: installed plugins whose repository lists a newer version. */
+    suspend fun updates(context: Context): List<Pair<Installed, Pair<Repo, PluginEntry>>> = withContext(Dispatchers.IO) {
+        ensureLoaded(context)
+        updatesFrom(_state.value.installed, available(context))
+    }
+
+    /** Pure: installed plugin → the newer offer from its own repository. Unit-tested. */
+    fun updatesFrom(installed: List<Installed>, offered: List<Pair<Repo, PluginEntry>>): List<Pair<Installed, Pair<Repo, PluginEntry>>> =
+        installed.mapNotNull { p ->
+            offered.firstOrNull { (r, e) -> r.url == p.repoUrl && r.ecosystem == p.ecosystem && RepoFormats.safeId(e.id) == p.id }
+                ?.takeIf { (_, e) -> dev.asfakul.yumeiro.addons.AddonVersions.newer(e.version, p.version) }
+                ?.let { p to it }
+        }
+
+    fun previous(context: Context, key: String) = dev.asfakul.yumeiro.addons.AddonBackups.read(context, BACKUP_CAT, key)
+
+    /** R28 item 44: puts the kept earlier version back; the current one is kept instead, so this can be undone. */
+    suspend fun rollback(context: Context, key: String): Result<Installed> = withContext(Dispatchers.IO) {
+        runCatching {
+            val saved = previous(context, key) ?: error("No earlier version is kept for this plugin")
+            val old = decode(buildJsonObject { put("installed", JsonArray(listOf(RepoFormats.json.parseToJsonElement(saved.meta)))) }).installed.firstOrNull()
+                ?: error("The kept copy is damaged")
+            val current = _state.value.installed.firstOrNull { it.key == key } ?: error("This plugin isn't installed")
+            val dir = dirOf(context, current)
+            val kept = dev.asfakul.yumeiro.addons.AddonBackups.payload(context, BACKUP_CAT, key)
+            val staging = File(dir.parentFile, dir.name + ".back").apply { deleteRecursively() }
+            try {
+                kept.copyRecursively(staging, overwrite = true)
+                runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, key, current.version, encodeOne(current).toString(), dir) }
+                dir.deleteRecursively()
+                require(staging.renameTo(dir)) { "Couldn't restore the plugin" }
+            } finally { staging.deleteRecursively() }
+            change(context) { s -> s.copy(installed = s.installed.map { if (it.key == key) old else it }) }
+            publish(context)
+            old
+        }
+    }
+
+    /** R28 item 44: forgets what the plugin saved for itself (its key-value store). The code stays. */
+    fun clearData(context: Context, key: String): Boolean {
+        val p = _state.value.installed.firstOrNull { it.key == key } ?: return false
+        val name = "script_kv_${p.storeName}"
+        context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
+        runCatching { context.deleteSharedPreferences(name) }
+        publish(context)
+        return true
+    }
+
+    fun sizeOf(context: Context, p: Installed): Long = dirOf(context, p).walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+    internal fun encodeOne(p: Installed): JsonObject = (encode(State(installed = listOf(p)))["installed"] as JsonArray).first() as JsonObject
+
     /** True when the saved code still matches the hashes recorded at install. */
     fun intact(context: Context, p: Installed): Boolean = p.hashes.all { (name, h) -> File(dirOf(context, p), name).let { it.isFile && sha256(it.readBytes()) == h } }
 
@@ -300,7 +395,7 @@ object EcosystemRegistry {
             val adapter = adapters[eco]
             val apis = if (adapter == null || !FeatureFlags.on(c, adapter.flag)) emptyList() else {
                 val taken = HashSet<String>()
-                _state.value.installed.filter { it.ecosystem == eco }.mapNotNull { p ->
+                _state.value.installed.filter { it.ecosystem == eco && (adultOn() || !isAdult(it)) }.mapNotNull { p ->
                     runCatching {
                         check(intact(c, p)) { "code changed on disk" }
                         if (eco == SourceHub.Ecosystem.NUVIO) NuvioAdapter.problemOf(p)?.let { problems[p.key] = it }
@@ -309,9 +404,21 @@ object EcosystemRegistry {
                 }
             }
             runCatching { SourceHub.publishVideo(bridgeKey(eco), eco, apis) }.onFailure { problems[eco.name] = it.message.orEmpty() }
+            // R28 item 39: ecosystems whose plugins can also be manga or novel sources (Sora) publish those to the reader and Novels.
+            (adapter as? ReaderAdapter)?.let { r ->
+                val mine = if (!FeatureFlags.on(c, r.flag)) emptyList() else _state.value.installed.filter { it.ecosystem == eco && (adultOn() || !isAdult(it)) && intact(c, it) }
+                runCatching { r.publishReaders(c, mine) { p -> dirOf(c, p) } }.onFailure { problems[eco.name + ":reader"] = it.message.orEmpty() }
+            }
         }
         _problems.value = problems
     }
+
+    /** The profile's 18+ switch (18+ sources are neither offered nor published while it is off). */
+    /** An installed plugin its repository marked 18+ (the manifest types are kept in extra at install). */
+    fun isAdult(p: Installed): Boolean = (p.extra["types"] as? kotlinx.serialization.json.JsonArray)
+        ?.any { (it as? kotlinx.serialization.json.JsonPrimitive)?.content.equals("nsfw", true) } == true
+
+    private fun adultOn(): Boolean = runCatching { dev.asfakul.yumeiro.online.OnlineSettings.adult.value }.getOrDefault(false)
 
     fun bridgeKey(eco: SourceHub.Ecosystem) = "eco:" + eco.name.lowercase()
 
@@ -375,3 +482,11 @@ object EcosystemRegistry {
 
     // endregion
 }
+
+/** R28 item 22: key of the repository's logo address in [EcosystemRegistry.Installed.extra]. */
+internal const val LOGO_KEY = "logo"
+
+/** R28 item 22: a script source that knows its logo from its repository (the site's own favicon is the fallback). */
+interface EcosystemLogo { val logoUrl: String? }
+
+internal fun EcosystemRegistry.Installed.logoUrl(): String? = (extra[LOGO_KEY] as? JsonPrimitive)?.contentOrNull

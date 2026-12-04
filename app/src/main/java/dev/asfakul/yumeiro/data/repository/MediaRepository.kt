@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.data.repository
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
@@ -187,7 +189,7 @@ class OfflineMediaRepository(
     override val folders = _folders.asStateFlow()
 
     // Music library state (favourites, playlists, history) is persisted so it survives restarts.
-    private val musicPrefs = context.getSharedPreferences("mt_player_music_prefs", Context.MODE_PRIVATE)
+    private val musicPrefs = context.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, dev.asfakul.yumeiro.data.MusicPlayHistory.PREFS), Context.MODE_PRIVATE) // B20-A2: favourites, playlists, plays per profile
 
     private val favoriteIds: MutableSet<String> = java.util.Collections.synchronizedSet(
         (musicPrefs.getStringSet(KEY_FAVORITES, emptySet()) ?: emptySet()).toMutableSet()
@@ -387,7 +389,7 @@ class OfflineMediaRepository(
 
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idCol)
-                    val title = if (titleCol >= 0) cursor.getString(titleCol) ?: "Unknown Title" else "Unknown Title"
+                    val title = if (titleCol >= 0) cursor.getString(titleCol) ?: tr(R.string.unknown_title, "Unknown Title") else tr(R.string.unknown_title, "Unknown Title")
                     val artist = if (artistCol >= 0) cursor.getString(artistCol) ?: "Unknown Artist" else "Unknown Artist"
                     val album = if (albumCol >= 0) cursor.getString(albumCol) ?: "Unknown Album" else "Unknown Album"
                     val duration = if (durationCol >= 0) cursor.getLong(durationCol) else 0L
@@ -458,7 +460,7 @@ class OfflineMediaRepository(
                     Album(
                         id = albumId,
                         name = tracks.first().album,
-                        artist = tracks.firstOrNull()?.artist ?: "Various Artists",
+                        artist = tracks.firstOrNull()?.artist ?: tr(R.string.various_artists, "Various Artists"),
                         trackCount = tracks.size,
                         albumArtUri = tracks.firstOrNull { it.albumArtUri != null }?.albumArtUri,
                         tracks = tracks
@@ -647,12 +649,14 @@ class OfflineMediaRepository(
     }
 
     override suspend fun createPlaylist(name: String, trackIds: List<String>) {
-        val newPlaylist = Playlist(
-            id = "playlist_${System.currentTimeMillis()}",
-            name = name,
-            trackIds = trackIds.distinct()
-        )
-        _playlists.update { it + newPlaylist }
+        // r33: two playlists made in the same millisecond got the same id and crashed the Library list
+        // (duplicate LazyColumn key); the id now skips any id already taken.
+        _playlists.update { cur ->
+            val taken = cur.mapTo(HashSet()) { it.id }
+            var stamp = System.currentTimeMillis()
+            while ("playlist_$stamp" in taken) stamp++
+            cur + Playlist(id = "playlist_$stamp", name = name, trackIds = trackIds.distinct())
+        }
         persistPlaylists()
     }
 
@@ -807,6 +811,8 @@ class OfflineMediaRepository(
         editor.apply()
         _videoProgress.value = emptyMap()
         _videoLastWatched.value = emptyMap()
+        // R28 item 40: device video plays leave Home's Most played with the history.
+        runCatching { dev.asfakul.yumeiro.data.PlayCounts.forget(context) { it.kind == dev.asfakul.yumeiro.data.PlayCounts.Kind.DEVICE } }
     }
 
     override suspend fun clearListeningHistory() {
@@ -817,6 +823,8 @@ class OfflineMediaRepository(
     }
 
     override suspend fun clearVideoProgress(videoId: String) {
+        // R28 item 40: removing a video from Continue watching / history removes its plays from Most played too.
+        runCatching { dev.asfakul.yumeiro.data.PlayCounts.forget(context) { it.kind == dev.asfakul.yumeiro.data.PlayCounts.Kind.DEVICE && it.id == videoId } }
         videoPrefs.edit().remove("pos_$videoId").apply()
         val updatedProgress = _videoProgress.value.toMutableMap()
         updatedProgress.remove(videoId)
@@ -871,8 +879,8 @@ internal fun displayFolderName(name: String?, path: String = ""): String {
     val n = name?.trim().orEmpty()
     val parent = java.io.File(path).parentFile?.parentFile?.name.orEmpty()
     return when {
-        n.isEmpty() || n.equals("<unknown>", true) || n.equals("unknown", true) -> "Internal storage"
-        n == "0" && (path.contains("/emulated/") || parent == "emulated") -> "Internal storage"
+        n.isEmpty() || n.equals("<unknown>", true) || n.equals("unknown", true) -> tr(R.string.internal_storage_2, "Internal storage")
+        n == "0" && (path.contains("/emulated/") || parent == "emulated") -> tr(R.string.internal_storage_2, "Internal storage")
         RX_MEDIAREPOSITORY_1.matches(n) -> "SD card"
         else -> n
     }

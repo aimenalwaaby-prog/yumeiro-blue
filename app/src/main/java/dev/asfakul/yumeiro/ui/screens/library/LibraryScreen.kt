@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.library
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.TsukiDialog
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import dev.asfakul.yumeiro.ui.theme.OnAccent
@@ -92,6 +95,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreenBright
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 @Composable
 fun LibraryScreen(
@@ -119,8 +123,13 @@ fun LibraryScreen(
     onOpenReading: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
     onOpenDownloads: () -> Unit = {},
+    onOpenDownloadedTitle: (api: String, titleUrl: String, title: String) -> Unit = { _, _, _ -> },
     onOpenTogether: () -> Unit = {},
+    onOpenTracking: () -> Unit = {},
     onOpenStats: (() -> Unit)? = null,
+    onOpenOnlineTitle: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit = {},
+    onOpenManga: (dev.asfakul.yumeiro.sources.manga.MangaItem) -> Unit = {},
+    onOpenNovel: (dev.asfakul.yumeiro.sources.novel.NovelItem) -> Unit = {},
 ) {
     var selectedPlaylistId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // kept across rotation
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -134,6 +143,28 @@ fun LibraryScreen(
     val trackMap = remember(allTracks) { allTracks.associateBy { it.id } }
     val selectedPlaylist = playlists.firstOrNull { it.id == selectedPlaylistId }
     val listenedMs by dev.asfakul.yumeiro.player.ListeningTime.total.collectAsState()
+    // r31 §8 (F1): the shelves read the saved shows and books (loaded off the main thread).
+    val shelfContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { dev.asfakul.yumeiro.online.OnlineBookmarks.ensureLoaded(shelfContext) }
+            runCatching { dev.asfakul.yumeiro.sources.manga.MangaLibrary.load(shelfContext) }
+            runCatching { dev.asfakul.yumeiro.sources.novel.NovelLibrary.ensureLoaded(shelfContext) }
+        }
+    }
+    val shelfBookmarks by dev.asfakul.yumeiro.online.OnlineBookmarks.items.collectAsState()
+    val shelfManga by dev.asfakul.yumeiro.sources.manga.MangaLibrary.entries.collectAsState()
+    val shelfNovels by dev.asfakul.yumeiro.sources.novel.NovelLibrary.entries.collectAsState()
+    val shelfMyList = remember(shelfBookmarks) { LibraryShelves.myList(shelfBookmarks) }
+    val shelfSaved = remember(shelfBookmarks) { shelfBookmarks.count { it.listed || it.favorite } }
+    val shelfBooks = remember(shelfManga, shelfNovels) { LibraryShelves.reading(shelfManga, shelfNovels.values) }
+    val shelfBooksCount = remember(shelfManga, shelfNovels) { LibraryShelves.readingCount(shelfManga, shelfNovels.values) }
+    // #62: finished downloads (never the private vault) as a Downloaded shelf.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.online.download.OnlineDownloads.ensureLoaded(shelfContext) } }
+    }
+    val shelfDownloads by dev.asfakul.yumeiro.online.download.PrivateDownloads.visibleState()
+    val shelfDownloadedAll = remember(shelfDownloads) { LibraryShelves.downloadedAll(shelfDownloads) }
 
     // Dialog: Create Playlist
     if (showCreateDialog) {
@@ -144,7 +175,7 @@ fun LibraryScreen(
             },
             title = {
                 Text(
-                    text = "New playlist",
+                    text = stringResource(R.string.new_playlist),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
@@ -153,7 +184,7 @@ fun LibraryScreen(
             text = {
                 Column {
                     Text(
-                        text = "Name your playlist:",
+                        text = stringResource(R.string.name_your_playlist),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -162,7 +193,7 @@ fun LibraryScreen(
                         value = newPlaylistName,
                         onValueChange = { newPlaylistName = it },
                         singleLine = true,
-                        placeholder = { Text("e.g. Focus Chill", color = TextTertiary) },
+                        placeholder = { Text(stringResource(R.string.e_g_focus_chill), color = TextTertiary) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = SpotifyGreen,
                             unfocusedBorderColor = DarkOutline,
@@ -186,7 +217,7 @@ fun LibraryScreen(
                     },
                     modifier = Modifier.testTag("create_playlist_confirm")
                 ) {
-                    Text("Create", color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.create), color = SpotifyGreen, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -194,7 +225,7 @@ fun LibraryScreen(
                     showCreateDialog = false
                     newPlaylistName = ""
                 }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text(stringResource(R.string.cancel), color = TextSecondary)
                 }
             },
             containerColor = DarkSurfaceContainerHigh
@@ -207,7 +238,7 @@ fun LibraryScreen(
             onDismissRequest = { playlistToRename = null },
             title = {
                 Text(
-                    text = "Rename playlist",
+                    text = stringResource(R.string.rename_playlist),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
@@ -236,12 +267,12 @@ fun LibraryScreen(
                         }
                     }
                 ) {
-                    Text("Save", color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.save), color = SpotifyGreen, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { playlistToRename = null }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text(stringResource(R.string.cancel), color = TextSecondary)
                 }
             },
             containerColor = DarkSurfaceContainerHigh
@@ -255,7 +286,7 @@ fun LibraryScreen(
             onDismissRequest = { playlistToDelete = null },
             title = {
                 Text(
-                    text = "Delete playlist?",
+                    text = stringResource(R.string.delete_playlist),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
@@ -263,7 +294,7 @@ fun LibraryScreen(
             },
             text = {
                 Text(
-                    text = "Are you sure you want to delete '${pl.name}'? Audio files on your device storage will not be affected.",
+                    text = stringResource(R.string.are_you_sure_you_want_to, pl.name),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -278,18 +309,32 @@ fun LibraryScreen(
                         playlistToDelete = null
                     }
                 ) {
-                    Text("Delete", color = dev.asfakul.yumeiro.ui.theme.DangerTone, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.delete), color = dev.asfakul.yumeiro.ui.theme.DangerTone, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { playlistToDelete = null }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text(stringResource(R.string.cancel), color = TextSecondary)
                 }
             },
             containerColor = DarkSurfaceContainerHigh
         )
     }
 
+    // r31 corrections item 4: the tools moved from the page into the Tools sheet (top-bar Tools icon).
+    var toolsOpen by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val seen = LibraryTools.asks.value
+        LibraryTools.asks.collect { n -> if (n != seen) toolsOpen = true }
+    }
+    if (toolsOpen) LibraryToolsSheet(
+        libraryShortcuts(
+            scanning = stats.isScanning, onVideos = onOpenVideos, onReading = onOpenReading, onEqualizer = onNavigateToEqualizer,
+            onNewPlaylist = { showCreateDialog = true }, onRescan = onRescanClick, onHistory = onOpenHistory,
+            onDownloads = onOpenDownloads, onTogether = onOpenTogether, onTracking = onOpenTracking,
+        ),
+        onDismiss = { toolsOpen = false },
+    )
     if (selectedPlaylist != null) {
         // Detailed Playlist View
         BackHandler { selectedPlaylistId = null }
@@ -300,7 +345,7 @@ fun LibraryScreen(
             modifier = modifier
                 .fillMaxSize()
                 .testTag("playlist_detail_view"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp)),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
@@ -314,7 +359,7 @@ fun LibraryScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back to Library",
+                            contentDescription = stringResource(R.string.back_to_library),
                             tint = TextPrimary
                         )
                     }
@@ -329,7 +374,7 @@ fun LibraryScreen(
                             color = TextPrimary
                         )
                         Text(
-                            text = "${playlistTracks.size} songs",
+                            text = stringResource(R.string.songs, playlistTracks.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -345,7 +390,7 @@ fun LibraryScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
-                            contentDescription = "Rename playlist",
+                            contentDescription = stringResource(R.string.rename_playlist),
                             tint = TextSecondary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -358,7 +403,7 @@ fun LibraryScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "Delete playlist",
+                            contentDescription = stringResource(R.string.delete_playlist_2),
                             tint = dev.asfakul.yumeiro.ui.theme.DangerTone,
                             modifier = Modifier.size(20.dp)
                         )
@@ -378,12 +423,12 @@ fun LibraryScreen(
                                 playlistTracks.firstOrNull()?.let { onTrackClick(it, playlistTracks) }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen),
-                            shape = RoundedCornerShape(20.dp),
+                            shape = yuRound(20),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = OnAccent)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Play all", color = OnAccent, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.play_all), color = OnAccent, fontWeight = FontWeight.Bold)
                         }
 
                         Button(
@@ -394,12 +439,12 @@ fun LibraryScreen(
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceVariant),
-                            shape = RoundedCornerShape(20.dp),
+                            shape = yuRound(20),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(imageVector = Icons.Default.Shuffle, contentDescription = null, tint = SpotifyGreen)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Shuffle", color = TextPrimary, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.shuffle), color = TextPrimary, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -409,9 +454,9 @@ fun LibraryScreen(
             if (playlistTracks.isEmpty()) {
                 item {
                     EmptyMediaView(
-                        title = "Playlist is empty",
-                        subtitle = "In Music, tap ⋮ on any song and choose Add to playlist.",
-                        buttonText = "Browse music",
+                        title = tr(R.string.playlist_is_empty, "Playlist is empty"),
+                        subtitle = tr(R.string.in_music_tap_on_any_song, "In Music, tap ⋮ on any song and choose Add to playlist."),
+                        buttonText = tr(R.string.browse_music, "Browse music"),
                         onButtonClick = onNavigateToMusic
                     )
                 }
@@ -420,7 +465,7 @@ fun LibraryScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp)),
+                            .clip(yuRound(10)),
                         color = if (currentPlayingTrack?.id == track.id) SpotifyGreen.copy(alpha = 0.15f) else GlassFill
                     ) {
                         Row(
@@ -463,7 +508,7 @@ fun LibraryScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.KeyboardArrowUp,
-                                        contentDescription = "Move up",
+                                        contentDescription = stringResource(R.string.move_up),
                                         tint = TextSecondary,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -478,7 +523,7 @@ fun LibraryScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.KeyboardArrowDown,
-                                        contentDescription = "Move down",
+                                        contentDescription = stringResource(R.string.move_down),
                                         tint = TextSecondary,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -492,7 +537,7 @@ fun LibraryScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.RemoveCircleOutline,
-                                    contentDescription = "Remove from playlist",
+                                    contentDescription = stringResource(R.string.remove_from_playlist),
                                     tint = TextTertiary,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -509,7 +554,7 @@ fun LibraryScreen(
             modifier = modifier
                 .fillMaxSize()
                 .testTag("library_screen_root"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp)),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             musicOverview(
@@ -517,13 +562,21 @@ fun LibraryScreen(
                 recentlyPlayed = recentlyPlayed, mostPlayed = mostPlayed, currentPlayingTrack = currentPlayingTrack,
                 onPlay = onTrackClick, onOpenMusic = onNavigateToMusic, onOpenEqualizer = onNavigateToEqualizer,
                 onRescan = onRescanClick, onCreatePlaylist = { showCreateDialog = true }, onOpenPlaylist = { selectedPlaylistId = it },
-                shortcuts = libraryShortcuts(
-                    scanning = stats.isScanning, onVideos = onOpenVideos, onReading = onOpenReading, onEqualizer = onNavigateToEqualizer,
-                    onNewPlaylist = { showCreateDialog = true }, onRescan = onRescanClick, onHistory = onOpenHistory,
-                    onDownloads = onOpenDownloads, onTogether = onOpenTogether,
-                ),
                 listenedMs = listenedMs,
                 statsEntry = onOpenStats?.let { open -> { dev.asfakul.yumeiro.ui.screens.stats.StatsEntryCard(open) } },
+                shelves = {
+                    libraryShelves(
+                        shelfMyList, shelfBooks, shelfBooksCount, shelfSaved,
+                        onOpenTitle = { onOpenOnlineTitle(it.toItem()) },
+                        onOpenBook = { b ->
+                            if (b.kind == LibraryShelves.Kind.MANGA) onOpenManga(dev.asfakul.yumeiro.sources.manga.MangaItem(b.owner, b.url, b.title, b.cover))
+                            else onOpenNovel(dev.asfakul.yumeiro.sources.novel.NovelItem(b.owner, b.title, b.url, b.cover))
+                        },
+                        onSeeMyList = onOpenVideos, onSeeReading = onOpenReading,
+                        downloaded = shelfDownloadedAll.take(LibraryShelves.MAX), downloadedCount = shelfDownloadedAll.size,
+                        onOpenDownloaded = { onOpenDownloadedTitle(it.api, it.titleUrl, it.title) }, onSeeDownloads = onOpenDownloads,
+                    )
+                },
             )
         }
     }
@@ -541,7 +594,7 @@ fun LibraryCategoryCard(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(yuRound(20))
             .clickable { onClick() }
             .testTag(testTag),
         color = GlassFill,
@@ -554,7 +607,7 @@ fun LibraryCategoryCard(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(yuRound(12))
                     .background(iconTint.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {

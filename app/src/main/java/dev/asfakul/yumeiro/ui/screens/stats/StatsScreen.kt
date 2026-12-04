@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stats
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,6 +63,7 @@ import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * F-17 profile statistics: a GitHub-style activity map of the last weeks (one Canvas, at most 371 cells), streaks,
@@ -85,10 +88,10 @@ fun StatsScreen(onBack: () -> Unit) {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.ROOT
 
     LazyColumn(Modifier.fillMaxSize().testTag("stats_screen"), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item("header") { SubPageHeader(title = "Your activity", subtitle = "Kept only on this device", onBack = onBack) }
+        item("header") { SubPageHeader(title = tr(R.string.your_activity, "Your activity"), subtitle = tr(R.string.kept_only_on_this_device, "Kept only on this device"), onBack = onBack) }
         if (days.isEmpty()) {
             item("empty") {
-                Text("Play a song or a video and your activity shows up here.", color = TextSecondary, fontSize = 15.sp,
+                Text(stringResource(R.string.play_a_song_or_a_video), color = TextSecondary, fontSize = 15.sp,
                     modifier = Modifier.padding(24.dp).testTag("stats_empty"))
             }
         }
@@ -101,12 +104,12 @@ fun StatsScreen(onBack: () -> Unit) {
         }
         item("map") {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                SectionTitle("Activity")
+                SectionTitle(tr(R.string.activity, "Activity"))
                 ActivityMap(byDay, today, selected, onSelect = { selected = it })
                 val d = byDay[selected]
                 val label = LocalDate.ofEpochDay(selected).format(DateTimeFormatter.ofPattern("EEE d MMM", locale))
                 Text(
-                    if (d == null || !d.active) "$label: nothing played" else "$label: ${StatsMath.duration(d.totalMs)} · ${plays(d.plays.sum())}",
+                    if (d == null || !d.active) tr(R.string.nothing_played, "%1\$s: nothing played", label) else "$label: ${StatsMath.duration(d.totalMs)} · ${plays(d.plays.sum())}",
                     color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp).testTag("stats_selected_day"),
                 )
                 Legend()
@@ -114,22 +117,22 @@ fun StatsScreen(onBack: () -> Unit) {
         }
         item("split") {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                SectionTitle("All time")
-                Bar("Listening", all.musicMs, all.totalMs, StatsMath.duration(all.musicMs), "stats_music_time")
-                Bar("Watching", all.videoMs, all.totalMs, StatsMath.duration(all.videoMs), "stats_video_time")
+                SectionTitle(tr(R.string.hx_range_all, "All time"))
+                Bar(tr(R.string.listening, "Listening"), all.musicMs, all.totalMs, StatsMath.duration(all.musicMs), "stats_music_time")
+                Bar(tr(R.string.watching, "Watching"), all.videoMs, all.totalMs, StatsMath.duration(all.videoMs), "stats_video_time")
                 StatsMath.Kind.entries.forEach { k ->
                     val n = all.plays.getOrElse(k.ordinal) { 0 }
                     Bar(k.label, n.toLong(), all.allPlays.toLong(), plays(n), "stats_plays_${k.name.lowercase()}")
                 }
-                Text("${dayCount(all.activeDays)} with activity", color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                Text(stringResource(R.string.with_activity, dayCount(all.activeDays)), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
         if (milestones.isNotEmpty()) item("milestones") {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("stats_milestones")) {
-                SectionTitle("Milestones")
+                SectionTitle(tr(R.string.milestones, "Milestones"))
                 milestones.forEach { m ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(SpotifyGreen))
+                        Box(Modifier.size(10.dp).clip(yuRound(3)).background(SpotifyGreen))
                         Text(m.title, color = TextPrimary, fontSize = 14.sp, modifier = Modifier.padding(start = 10.dp))
                     }
                 }
@@ -137,20 +140,20 @@ fun StatsScreen(onBack: () -> Unit) {
         }
         item("privacy") {
             Column(Modifier.padding(16.dp).navigationBarsPadding()) {
-                Text("Statistics stay on this device, are not counted while incognito is on, and go with your Library backup.",
+                Text(stringResource(R.string.statistics_stay_on_this_device_are),
                     color = TextTertiary, fontSize = 12.sp)
                 if (days.isNotEmpty()) TextButton(onClick = { confirmClear = true }, modifier = Modifier.testTag("stats_clear")) {
-                    Text("Clear statistics", color = SpotifyGreen)
+                    Text(stringResource(R.string.clear_statistics), color = SpotifyGreen)
                 }
             }
         }
     }
-    if (confirmClear) AlertDialog(
+    if (confirmClear) dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = { confirmClear = false },
-        title = { Text("Clear statistics?") },
-        text = { Text("The activity map, streaks and totals start again from zero. Your history and play counts stay.") },
-        confirmButton = { TextButton(onClick = { ActivityLog.clear(context); confirmClear = false }, modifier = Modifier.testTag("stats_clear_confirm")) { Text("Clear") } },
-        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+        title = { Text(stringResource(R.string.clear_statistics_2)) },
+        text = { Text(stringResource(R.string.the_activity_map_streaks_and_totals)) },
+        confirmButton = { TextButton(onClick = { ActivityLog.clear(context); confirmClear = false }, modifier = Modifier.testTag("stats_clear_confirm")) { Text(stringResource(R.string.clear)) } },
+        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -175,7 +178,7 @@ private fun ActivityMap(byDay: Map<Long, StatsMath.Day>, today: Long, selected: 
         val weeks = ((maxWidth + gap) / (cell + gap)).toInt().coerceIn(4, 53)
         val start = StatsMath.gridStart(today, weeks)
         val active = (0 until weeks * 7).count { (byDay[start + it]?.active) == true }
-        val summary = "Activity map, last $weeks weeks: $active active days. Tap a day to see it."
+        val summary = tr(R.string.activity_map_last_weeks_active_days, "Activity map, last %1\$s weeks: %2\$s active days. Tap a day to see it.", weeks, active)
         val cellPx = with(density) { cell.toPx() }; val gapPx = with(density) { gap.toPx() }
         Canvas(
             Modifier.fillMaxWidth().height(cell * 7 + gap * 6).testTag("stats_activity_map")
@@ -206,9 +209,9 @@ private fun ActivityMap(byDay: Map<Long, StatsMath.Day>, today: Long, selected: 
 private fun Legend() {
     val levels = levelColors()
     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text("Less", color = TextTertiary, fontSize = 11.sp)
-        levels.forEach { Box(Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(it)) }
-        Text("More (0, 15 min, 1 h, 3 h, more)", color = TextTertiary, fontSize = 11.sp)
+        Text(stringResource(R.string.less), color = TextTertiary, fontSize = 11.sp)
+        levels.forEach { Box(Modifier.size(10.dp).clip(yuRound(2)).background(it)) }
+        Text(stringResource(R.string.more_0_15_min_1_h), color = TextTertiary, fontSize = 11.sp)
     }
 }
 
@@ -219,7 +222,7 @@ private fun SectionTitle(t: String) {
 
 @Composable
 private fun StatCard(label: String, value: String, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(GlassFill).padding(12.dp)) {
+    Column(modifier.clip(yuRound(14)).background(GlassFill).padding(12.dp)) {
         Text(value, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1)
         Text(label, color = TextSecondary, fontSize = 12.sp, maxLines = 1)
     }
@@ -233,8 +236,8 @@ private fun Bar(label: String, value: Long, total: Long, text: String, tag: Stri
             Text(label, color = TextPrimary, fontSize = 13.sp)
             Text(text, color = TextSecondary, fontSize = 13.sp)
         }
-        Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(6.dp).clip(RoundedCornerShape(3.dp)).background(TextPrimary.copy(alpha = 0.12f))) {
-            Box(Modifier.fillMaxWidth(f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(SpotifyGreen))
+        Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(6.dp).clip(yuRound(3)).background(TextPrimary.copy(alpha = 0.12f))) {
+            Box(Modifier.fillMaxWidth(f).height(6.dp).clip(yuRound(3)).background(SpotifyGreen))
         }
     }
 }
@@ -249,17 +252,17 @@ fun StatsEntryCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val streak = remember(days) { StatsMath.streaks(days, today).current }
     val week = remember(days) { StatsMath.totals(days, StatsMath.gridStart(today, 1), today).totalMs }
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(GlassFill)
+        modifier.fillMaxWidth().clip(yuRound(16)).background(GlassFill)
             .androidxClickable(onOpen).padding(horizontal = 16.dp, vertical = 12.dp).testTag("lib_stats_entry"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Your activity", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text("Streak ${dayCount(streak)} · this week ${StatsMath.duration(week)}", color = TextSecondary, fontSize = 12.sp, maxLines = 1)
+            Text(stringResource(R.string.your_activity), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text(stringResource(R.string.streak_this_week, dayCount(streak), StatsMath.duration(week)), color = TextSecondary, fontSize = 12.sp, maxLines = 1)
         }
-        Text("See all", color = SpotifyGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.see_all), color = SpotifyGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 private fun Modifier.androidxClickable(onClick: () -> Unit): Modifier =
-    this.clickable(onClickLabel = "Open your activity", role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+    this.clickable(onClickLabel = tr(R.string.open_your_activity, "Open your activity"), role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)

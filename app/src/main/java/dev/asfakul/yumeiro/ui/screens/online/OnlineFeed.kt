@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.feed.feedCard
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -34,7 +37,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -65,10 +69,11 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
-import dev.asfakul.yumeiro.ui.theme.Unbounded
+import dev.asfakul.yumeiro.ui.theme.DisplayFace
 import dev.asfakul.yumeiro.ui.theme.artGradientFor
 import dev.asfakul.yumeiro.ui.theme.rememberGlassBorder
 import dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** One entry of the YouTube-style "Mix" feed. */
 sealed interface FeedEntry {
@@ -150,8 +155,8 @@ fun mixGroups(channels: List<Pair<String, List<OnlineRow>>>, maxGroups: Int, row
 @Composable
 internal fun ChannelSectionHeader(name: String, titles: Int, onOpen: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 10.dp, top = 22.dp, bottom = 0.dp)
-            .clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = "Open $name", onClick = onOpen)
+        Modifier.fillMaxWidth().padding(start = dev.asfakul.yumeiro.ui.components.YuSpacing.Gutter, end = 8.dp, top = dev.asfakul.yumeiro.ui.components.YuSpacing.SectionTop - 4.dp, bottom = 0.dp)
+            .clip(yuRound(14)).clickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", name), onClick = onOpen)
             .padding(vertical = 4.dp).testTag("online_group_header"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -159,9 +164,9 @@ internal fun ChannelSectionHeader(name: String, titles: Int, onOpen: () -> Unit)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(name, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("$titles titles", color = TextTertiary, fontSize = 11.sp, maxLines = 1)
+            Text(stringResource(R.string.titles, titles), color = TextTertiary, fontSize = 11.sp, maxLines = 1)
         }
-        Text("View", color = SpotifyGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
+        Text(stringResource(R.string.view), color = SpotifyGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
     }
 }
 
@@ -176,7 +181,7 @@ internal fun ChannelAvatar(name: String, selected: Boolean, size: androidx.compo
             Modifier.fillMaxSize().clip(CircleShape).background(if (mix) signature else Brush.linearGradient(listOf(art.start, art.end))),
             contentAlignment = Alignment.Center,
         ) {
-            if (mix) Icon(dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "Yumix mix", tint = Color.White, modifier = Modifier.size(size * 0.46f))
+            if (mix) Icon(dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, stringResource(R.string.yumix_mix), tint = Color.White, modifier = Modifier.size(size * 0.46f))
             else {
                 // Fallback (and what shows while the logo loads): the Hue's initials.
                 Text(
@@ -197,7 +202,7 @@ internal fun ChannelStrip(channels: List<String>, loading: Set<String>, selected
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier.testTag("online_channels"),
     ) {
-        item("mix") { ChannelChipItem("All", selected == null, mix = true, loading = false) { onSelect(null) } }
+        item("mix") { ChannelChipItem(tr(R.string.all, "All"), selected == null, mix = true, loading = false) { onSelect(null) } }
         itemsIndexed(channels, key = { i, n -> "ch_${i}_$n" }) { _, name ->
             ChannelChipItem(name, selected == name, mix = false, loading = name in loading) { onSelect(if (selected == name) null else name) }
         }
@@ -208,7 +213,7 @@ internal fun ChannelStrip(channels: List<String>, loading: Set<String>, selected
 private fun ChannelChipItem(name: String, selected: Boolean, mix: Boolean, loading: Boolean, onClick: () -> Unit) {
     val pulse by rememberInfiniteTransition(label = "ch").animateFloat(0.45f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "p")
     Column(
-        Modifier.width(66.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).testTag("online_channel"),
+        Modifier.width(66.dp).clip(yuRound(16)).clickable(onClick = onClick).testTag("online_channel"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.alpha(if (loading) pulse else 1f)) { ChannelAvatar(name, selected, mix = mix) }
@@ -219,6 +224,10 @@ private fun ChannelChipItem(name: String, selected: Boolean, mix: Boolean, loadi
         )
     }
 }
+
+/** r31c group P (item 6): a title drawn on a banner's art takes one line (ellipsis); the caption under it two at most. */
+internal const val BANNER_TITLE_LINES = 1
+internal const val BANNER_CAPTION_LINES = 2
 
 /**
  * Big YouTube-style feed card. Landscape art fills the 16:9 frame; portrait posters sit on a
@@ -235,8 +244,8 @@ internal fun FeedCard(item: OnlineItem, horizontal: Boolean, onClick: () -> Unit
     val mark = if (actions) marks[posterMarkKey(item)] else null
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_feed_card").feedCard("yumix", item.key)) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(22.dp))
-                .border(1.dp, border, RoundedCornerShape(22.dp)).background(GlassFill)
+            Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(yuRound(22))
+                .border(1.dp, border, yuRound(22)).background(GlassFill)
                 .posterPress(onClick, if (actions) ({ sheet = true }) else null),
         ) {
             if (horizontal) {
@@ -245,13 +254,13 @@ internal fun FeedCard(item: OnlineItem, horizontal: Boolean, onClick: () -> Unit
                 SoftBackdrop(item.posterUrl, item.posterHeaders, Modifier.fillMaxSize().alpha(0.75f))
                 Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.15f), Color.Black.copy(alpha = 0.65f)))))
                 Row(Modifier.fillMaxSize().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.fillMaxHeight().aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp))) {
+                    Box(Modifier.fillMaxHeight().aspectRatio(2f / 3f).clip(yuRound(14))) {
                         PosterImage(item.posterUrl, item.posterHeaders, Modifier.fillMaxSize())
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         item.type?.takeIf { it.isNotBlank() }?.let { Text(it.uppercase(), color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
-                        Text(item.name, color = Color.White, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 21.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(item.name, color = Color.White, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 21.sp, maxLines = BANNER_TITLE_LINES, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -270,7 +279,7 @@ internal fun FeedCard(item: OnlineItem, horizontal: Boolean, onClick: () -> Unit
             Box(Modifier.clip(CircleShape).clickable(onClick = onChannel)) { ChannelAvatar(item.api, selected = false, size = 36.dp) }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(item.name, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(item.name, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = BANNER_CAPTION_LINES, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(item.api, item.type?.takeIf { it.isNotBlank() }).joinToString(" · "),
                     color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -283,16 +292,19 @@ internal fun FeedCard(item: OnlineItem, horizontal: Boolean, onClick: () -> Unit
 
 @Composable
 private fun Badge(text: String) {
-    Surface(shape = RoundedCornerShape(8.dp), color = Color.Black.copy(alpha = 0.6f)) {
+    Surface(shape = yuRound(8), color = Color.Black.copy(alpha = 0.6f)) {
         Text(text, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp), maxLines = 1)
     }
 }
 
 /** Slim bar on a single extension page: logo, name, stats and search — no banner. */
 @Composable
-internal fun ChannelHeader(name: String, rows: Int, titles: Int, onSearch: () -> Unit) {
+internal fun ChannelHeader(name: String, rows: Int, titles: Int, onChange: (() -> Unit)? = null, onClear: (() -> Unit)? = null) {
+    // GROUP G (G1, G2): one header for a single-extension page. The "Showing: name" strip above it (the same name
+    // twice) and its own search icon (a second magnifier under the top bar's) are gone; the filter and "show all"
+    // actions live here, and the page keeps exactly one search box.
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 2.dp).testTag("online_channel_header"),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 2.dp).testTag("online_channel_header"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ChannelAvatar(name, selected = true, size = 40.dp)
@@ -301,14 +313,19 @@ internal fun ChannelHeader(name: String, rows: Int, titles: Int, onSearch: () ->
             Text(name, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text("$rows playlist${if (rows == 1) "" else "s"} · $titles titles", maxLines = 1, color = TextTertiary, fontSize = 12.sp)
         }
-        androidx.compose.material3.IconButton(onClick = onSearch) { Icon(Icons.Default.Search, "Search $name", tint = TextPrimary) }
+        if (onChange != null) androidx.compose.material3.IconButton(onClick = onChange, modifier = Modifier.testTag("online_filter_active")) {
+            Icon(Icons.Default.FilterList, stringResource(R.string.change_extension), tint = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent)
+        }
+        if (onClear != null) androidx.compose.material3.IconButton(onClick = onClear, modifier = Modifier.testTag("online_filter_active_clear")) {
+            Icon(Icons.Default.Close, stringResource(R.string.show_all_extensions), tint = TextSecondary)
+        }
     }
 }
 
 /** Small section label used between feed blocks ("Mixed for you"). */
 @Composable
 internal fun FeedLabel(title: String, subtitle: String? = null) {
-    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = dev.asfakul.yumeiro.ui.components.YuSpacing.Gutter).padding(top = 14.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(width = 4.dp, height = 18.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(SpotifyGreen, AccentSecondary))))
         Spacer(Modifier.width(10.dp))
         Text(title, color = TextPrimary, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.Bold, fontSize = 16.sp)

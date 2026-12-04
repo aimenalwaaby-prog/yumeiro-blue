@@ -5,6 +5,10 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.automirrored.filled.ViewList
@@ -36,6 +40,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -70,6 +75,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -102,6 +108,7 @@ import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.launch
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 private sealed interface DetailState {
     data object Loading : DetailState
@@ -123,6 +130,13 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
     var state by remember(api, url) { mutableStateOf<DetailState>(DetailState.Loading) }
     var attempt by remember { mutableIntStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
+    // B4 (Group M): the title page failed on the site's check; once the check is passed it loads again by itself.
+    LaunchedEffect(api) {
+        dev.asfakul.yumeiro.online.web.VerificationCenter.passed.collect { host ->
+            val site = runCatching { ExtensionManager.provider(api)?.mainUrl }.getOrNull()
+            if (state is DetailState.Failed && dev.asfakul.yumeiro.online.web.SitePass.matches(site ?: url, host)) attempt++
+        }
+    }
     LaunchedEffect(api, url, engine.ready, engine.generation, attempt) {
         if (!engine.ready) return@LaunchedEffect
         val provider = ExtensionManager.provider(api)
@@ -138,13 +152,17 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
         state = result.fold(
             { DetailState.Ready(it) },
             { e ->
-                if (shown != null) { dev.asfakul.yumeiro.ui.components.AppMessages.show(context, OnlineErrors.friendly(e, "Couldn't refresh"), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO); shown }
-                else DetailState.Failed(OnlineErrors.friendly(e, "Couldn't open this title"))
+                if (shown != null) { dev.asfakul.yumeiro.ui.components.AppMessages.show(context, OnlineErrors.friendly(e, tr(R.string.couldnt_refresh, "Couldn't refresh")), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO); shown }
+                else DetailState.Failed(OnlineErrors.friendly(e, tr(R.string.couldnt_open_this_title, "Couldn't open this title")))
             },
         )
         (state as? DetailState.Ready)?.let { r ->
             dev.asfakul.yumeiro.online.OnlineBookmarks.ensureLoaded(context)
             dev.asfakul.yumeiro.online.OnlineBookmarks.seen(context, api, url, dev.asfakul.yumeiro.online.NewEpisodesWorker.episodeCount(r.detail))
+            // B20: opening a title page is a weak interest signal of this profile (once per 6 hours).
+            dev.asfakul.yumeiro.intel.TasteRefs.online(r.detail)?.let { ref ->
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.intel.TasteSignals.opened(context, ref) } }
+            }
         }
         refreshing = false
     }
@@ -153,14 +171,14 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
         when (val s = state) {
             DetailState.Loading -> DetailSkeleton(preview, onBack)
             is DetailState.MissingSource -> Column {
-                SubPageHeader(preview?.name ?: "Title", onBack)
-                StateMessage(Icons.Default.Extension, "Source not available", "The extension that provides “$api” isn't installed or is turned off.",
-                    primary = "Manage extensions" to onOpenExtensions, secondary = "Go back" to onBack, testTag = "online_detail_missing")
+                SubPageHeader(preview?.name ?: tr(R.string.title, "Title"), onBack)
+                StateMessage(Icons.Default.Extension, tr(R.string.source_not_available, "Source not available"), tr(R.string.the_extension_that_provides_isnt_installed, "The extension that provides “%1\$s” isn't installed or is turned off.", api),
+                    primary = tr(R.string.manage_extensions, "Manage extensions") to onOpenExtensions, secondary = tr(R.string.go_back, "Go back") to onBack, testTag = "online_detail_missing")
             }
             is DetailState.Failed -> Column {
-                SubPageHeader(preview?.name ?: "Title", onBack)
-                StateMessage(Icons.Default.ErrorOutline, "Couldn't open this title", s.message, tint = ErrorColor,
-                    primary = "Retry" to { attempt++ }, secondary = "Go back" to onBack, testTag = "online_detail_error")
+                SubPageHeader(preview?.name ?: tr(R.string.title, "Title"), onBack)
+                StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_open_this_title, "Couldn't open this title"), s.message, tint = ErrorColor,
+                    primary = tr(R.string.retry, "Retry") to { attempt++ }, secondary = tr(R.string.go_back, "Go back") to onBack, testTag = "online_detail_error")
             }
             is DetailState.Ready -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { refreshing = true; attempt++ }) {
                 DetailContent(
@@ -182,7 +200,9 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     }
     if (version !in versions && versions.isNotEmpty()) version = versions.first()
     val seasons = remember(d, version) { d.seasons(version) }
-    var seasonIndex by rememberSaveable(d.url, version) { mutableIntStateOf(0) }
+    // r31 §9: the picked season is kept by its number, so switching Sub / Dub stays on the same season when it has one.
+    var pickedSeason by rememberSaveable(d.url) { mutableIntStateOf(NO_SEASON) }
+    val seasonIndex = seasons.indexOfFirst { (it.number ?: UNNUMBERED) == pickedSeason }.coerceAtLeast(0)
     val season = seasons.getOrNull(seasonIndex) ?: seasons.firstOrNull()
     // NBUG-5: a list that mixes language runs keeps each run together and labels its tiles.
     val labelled = remember(d, version) { OnlineSession.labelledEpisodes(d, version) }
@@ -217,6 +237,11 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val savedData = remember(downloads, d.url, d.api) {
         downloads.filter { it.api == d.api && it.titleUrl == d.url && it.status == dev.asfakul.yumeiro.online.download.OnlineDownloads.Status.DONE }.mapNotNull { it.data }.toSet()
     }
+    // #62: a title with downloads keeps its details and images for the offline page (refreshed at most once a day).
+    val hasDownloads = remember(downloads, d.url, d.api) { downloads.any { it.api == d.api && it.titleUrl == d.url } }
+    LaunchedEffect(d.api, d.url, hasDownloads) {
+        if (hasDownloads) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.online.download.OfflineMeta.save(ctx, d) }
+    }
 
     // META-1 (owner list 13): release date, IMDb rating and votes, country, language, director, writers, companies,
     // cast and trailers; the extension's own answer at once, the free sources (TitleFacts) when they arrive.
@@ -226,53 +251,61 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val year = d.year ?: facts.released?.take(4)?.toIntOrNull()
     val runtime = d.durationMin ?: facts.runtimeMin
 
-    LazyColumn(Modifier.fillMaxSize().testTag("online_detail_list"), contentPadding = PaddingValues(bottom = 48.dp)) {
+    // r31 §9 (group G): Relations (AniList) for anime; the tab appears when they arrive.
+    val relations by androidx.compose.runtime.produceState(emptyList<dev.asfakul.yumeiro.online.meta.TitleRelations.Relation>(), d.api, d.url) {
+        value = dev.asfakul.yumeiro.online.meta.TitleRelations.load(ctx, d)
+    }
+    val openRec = dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener.current
+    val about = remember(d, facts) { aboutRows(d, facts) }
+    val production = remember(facts) { dev.asfakul.yumeiro.online.meta.TitleFacts.production(facts) }
+    val tabs = DetailTab.available(
+        episodes = episodes.isNotEmpty(), details = about.isNotEmpty(), relations = relations.isNotEmpty(),
+        cast = facts.cast.isNotEmpty(), production = production.isNotEmpty(), trailer = facts.trailers.isNotEmpty(),
+    )
+    var pickedTab by rememberSaveable(d.url) { mutableStateOf<String?>(null) }
+    val tab = DetailTab.pick(pickedTab, tabs)
+    // r31 §9: five episodes, then "Show more (total)" adds ten; the episode to continue is always in view.
+    val resumePos = remember(episodes, resumeIndex) { episodes.indexOfFirst { it.index == resumeIndex } }
+    var epLimit by rememberSaveable(d.url, version, seasonIndex) { mutableIntStateOf(maxOf(EpisodeWindow.FIRST, resumePos + 1)) }
+    val shownEpisodes = episodes.take(EpisodeWindow.shown(epLimit, episodes.size))
+    val showAudio = versions.size > 1 || versions.firstOrNull()?.isNotEmpty() == true && versions.size == 1 && d.kind == OnlineKind.ANIME
+
+    // r31c Q (item 8): "More like this" opens the new title single-top, so its back-stack entry keeps the old one's id
+    // and the page's saved state comes back under the same position key: the inputs alone still restored the last
+    // title's scroll. The list's saved state is keyed by the title, so a new title opens at its top and Back to an
+    // earlier title still finds that title's own place.
+    val listState = androidx.compose.runtime.saveable.rememberSaveable(d.api, d.url, saver = androidx.compose.foundation.lazy.LazyListState.Saver, key = "online_detail_list|${d.api}|${d.url}") {
+        androidx.compose.foundation.lazy.LazyListState()
+    }
+    LazyColumn(Modifier.fillMaxSize().testTag("online_detail_list")
+        // r33 item 28: swipe left / right on the page moves to the next / previous detail tab.
+        .tabSwipe(tabs.indexOf(tab).coerceAtLeast(0), tabs.size, { pickedTab = tabs[it].id }), state = listState, contentPadding = PaddingValues(bottom = 48.dp)) {
         item("hero") {
-            Box(Modifier.fillMaxWidth()) {
-                Box(Modifier.fillMaxWidth().height(260.dp)) {
-                    PosterImage(d.backgroundUrl ?: d.posterUrl, d.posterHeaders, Modifier.fillMaxSize())
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, DarkBackground))))
-                }
-                Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.35f)).testTag("subpage_back")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
+            DetailHero(
+                name = d.name, api = d.api, poster = d.posterUrl, background = d.backgroundUrl ?: d.posterUrl, headers = d.posterHeaders,
+                logo = d.logoUrl, onBack = onBack,
+                topEnd = { MyListCorner(d) },
+                pills = {
+                    Pill(d.type)
+                    year?.let { Pill("$it", TextSecondary) }
+                    runtime?.let { Pill(if (it >= 60) "${it / 60}h ${it % 60}m" else "${it}m", TextSecondary) }
+                    (d.contentRating ?: facts.certification)?.let { Pill(it, TextSecondary) }
+                    dev.asfakul.yumeiro.online.meta.DetailFacts.statusLabel(d)?.let { st ->
+                        Box(Modifier.testTag("online_detail_status")) { Pill(st, if (d.status.equals("Completed", true)) TextSecondary else SpotifyGreen) }
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Column(Modifier.clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                        dev.asfakul.yumeiro.ui.components.YumeiroMark(light = true)
-                        Text(d.api, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    }
-                }
-                Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 170.dp), verticalAlignment = Alignment.Bottom) {
-                    Box(Modifier.width(110.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp))) {
-                        PosterImage(d.posterUrl, d.posterHeaders, Modifier.fillMaxSize())
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f).padding(bottom = 4.dp)) {
-                        Text(d.name, color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 25.sp, modifier = Modifier.testTag("online_detail_title"))
-                        Spacer(Modifier.height(6.dp))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Pill(d.type)
-                            year?.let { Pill("$it", TextSecondary) }
-                            runtime?.let { Pill(if (it >= 60) "${it / 60}h ${it % 60}m" else "${it}m", TextSecondary) }
-                            (d.contentRating ?: facts.certification)?.let { Pill(it, TextSecondary) }
-                            d.score?.takeIf { it > 0 }?.let {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.Star, null, tint = dev.asfakul.yumeiro.ui.theme.StarTone, modifier = Modifier.size(14.dp))
-                                    Text(String.format(java.util.Locale.US, " %.1f", it), color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                        facts.rating?.let { r ->
-                            Row(Modifier.padding(top = 6.dp).testTag("online_detail_imdb"), verticalAlignment = Alignment.CenterVertically) {
-                                Text("IMDb", color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
-                                    modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(Color(0xFFF5C518)).padding(horizontal = 5.dp, vertical = 1.dp))
-                                Text(String.format(java.util.Locale.US, " %.1f", r), color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                facts.votes?.let { Text(" · " + dev.asfakul.yumeiro.online.meta.TitleFacts.votesText(it), color = TextSecondary, fontSize = 12.sp) }
-                            }
-                        }
-                        Text(d.api, color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
-                    }
+                },
+            ) {
+                if (d.altTitles.isNotEmpty()) Text(
+                    d.altTitles.take(3).joinToString(" · "), color = TextTertiary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp).testTag("online_detail_alt_titles"),
+                )
+                // F8 (Group O): every real score, each named by who gives it.
+                val ownSource = if (dev.asfakul.yumeiro.sources.hub.YumeiroCatalog.refOf(d.url) != null) "TMDB" else d.api
+                val ratings = remember(d.score, ownSource, facts) { dev.asfakul.yumeiro.online.meta.TitleFacts.ratingChips(d.score, ownSource, facts) }
+                if (ratings.isNotEmpty()) RatingChips(ratings)
+                val now = remember { System.currentTimeMillis() }
+                dev.asfakul.yumeiro.online.meta.DetailFacts.nextAiringText(d.nextAiring, now)?.let {
+                    Text(it, color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.padding(top = 4.dp).testTag("online_detail_next_airing"))
                 }
             }
         }
@@ -280,39 +313,46 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
         item("actions") {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                 d.unsupportedReason?.let {
-                    StateMessage(Icons.Default.ErrorOutline, "Can't play this title", it, tint = WarnColor, testTag = "online_detail_unsupported")
+                    StateMessage(Icons.Default.ErrorOutline, tr(R.string.cant_play_this_title, "Can't play this title"), it, tint = WarnColor, testTag = "online_detail_unsupported")
                 }
                 val target = resumeIndex ?: if (ordered.isNotEmpty()) 0 else null
                 val targetEp = target?.let { ordered.getOrNull(it) }
                 val canPlay = (d.playData != null || targetEp != null) && d.unsupportedReason == null
-                if (canPlay) {
-                    val resumeText = resume?.takeIf { it.positionMs > 15_000 }?.let { r -> " · " + formatClock(r.positionMs) + " left of " + formatClock(r.durationMs) }
-                    Button(
-                        onClick = { if (targetEp != null) onPlay(version, target) else onPlay(version, -1) },
-                        shape = RoundedCornerShape(24.dp), colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
-                        modifier = Modifier.fillMaxWidth().height(50.dp).testTag("online_detail_play"),
-                    ) {
-                        Icon(Icons.Default.PlayArrow, null)
-                        Spacer(Modifier.width(6.dp))
-                        val epLabel = targetEp?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString("").ifBlank { "episode ${target + 1}" } }
-                        Text(
-                            when {
-                                d.playData != null && d.kind == OnlineKind.LIVE -> "Watch live"
-                                resume != null && targetEp != null && resumeIndex != null -> "Continue $epLabel"
-                                resume != null && targetEp == null && resume.positionMs > 15_000 -> "Resume"
-                                targetEp != null -> "Play $epLabel"
-                                else -> "Play"
-                            },
-                            fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                        )
-                        if (targetEp == null && resumeText != null) Text(resumeText.replace(" left of ", " / "), fontSize = 12.sp)
-                    }
+                // R28-12: sources for the Play button's episode are found while the page is read, so Play is instant.
+                if (canPlay && targetEp != null) LaunchedEffect(d.api, d.url, version, targetEp.data) {
+                    dev.asfakul.yumeiro.online.anticipation.Anticipator.warmForDetail(ctx, d, version, targetEp)
                 }
-                MyListButton(d)
-                if (d.unsupportedReason == null && (d.playData != null || ordered.isNotEmpty()) && d.kind != OnlineKind.LIVE) {
-                    Spacer(Modifier.height(8.dp))
-                    TitleDownloadButton(d, version, ordered, episodes, season?.title?.takeIf { seasons.size > 1 }, Modifier.fillMaxWidth(), current = target, onVersion = { version = it })
+                val canDownload = d.unsupportedReason == null && (d.playData != null || ordered.isNotEmpty()) && d.kind != OnlineKind.LIVE
+                // r31 §9: Play, Download and Favourite in one row under the banner.
+                Row(Modifier.fillMaxWidth().testTag("online_detail_actions"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (canPlay) {
+                        val resumeText = resume?.takeIf { it.positionMs > 15_000 }?.let { r -> " · " + formatClock(r.positionMs) + " left of " + formatClock(r.durationMs) }
+                        Button(
+                            onClick = { if (targetEp != null) onPlay(version, target) else onPlay(version, -1) },
+                            shape = yuRound(24), colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
+                            contentPadding = PaddingValues(horizontal = 14.dp),
+                            modifier = Modifier.weight(1f).height(50.dp).testTag("online_detail_play"),
+                        ) {
+                            Icon(Icons.Default.PlayArrow, null)
+                            Spacer(Modifier.width(6.dp))
+                            val epLabel = targetEp?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString("").ifBlank { "episode ${target + 1}" } }
+                            Text(
+                                when {
+                                    d.playData != null && d.kind == OnlineKind.LIVE -> tr(R.string.watch_live, "Watch live")
+                                    resume != null && targetEp != null && resumeIndex != null -> tr(R.string.label_continue_2, "Continue %1\$s", epLabel)
+                                    resume != null && targetEp == null && resume.positionMs > 15_000 -> tr(R.string.widget_resume, "Resume")
+                                    targetEp != null -> tr(R.string.play_3, "Play %1\$s", epLabel)
+                                    else -> tr(R.string.play, "Play")
+                                },
+                                fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            if (targetEp == null && resumeText != null) Text(resumeText.replace(" left of ", " / "), fontSize = 12.sp, maxLines = 1)
+                        }
+                    } else Spacer(Modifier.weight(1f))
+                    if (canDownload) TitleDownloadButton(d, version, ordered, episodes, season?.title?.takeIf { seasons.size > 1 }, Modifier.height(50.dp), current = target, onVersion = { version = it }, compact = true)
+                    FavoriteButton(d)
                 }
+                // r31 §10: Rate moved to the Rate tab under the player.
                 d.plot?.takeIf { it.isNotBlank() }?.let { plot ->
                     Spacer(Modifier.height(14.dp))
                     Text(
@@ -321,62 +361,81 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                         modifier = Modifier.animateContentSize().clickable { plotExpanded = !plotExpanded }.testTag("online_detail_plot"),
                     )
                 }
-                if (d.tags.isNotEmpty()) {
+                val cleanTags = dev.asfakul.yumeiro.ui.components.rememberCleanGenres(d.tags)
+                if (cleanTags.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        d.tags.forEach { Pill(it, TextTertiary) }
+                        cleanTags.forEach { Pill(it, TextTertiary) }
                     }
                 }
             }
         }
 
-        titleFactsItems(ctx, d, facts, tagPrefix = "online_detail") { title, trailing -> SectionHeader(title, trailing) }
-        if (versions.size > 1 || versions.firstOrNull()?.isNotEmpty() == true && versions.size == 1 && d.kind == OnlineKind.ANIME) {
-            item("versions") {
-                Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Audio", color = TextSecondary, fontSize = 13.sp)
-                    versions.forEach { v -> OnlineChip(v.ifBlank { "Default" }, v == version, { version = v }, Modifier.testTag("online_version_$v")) }
-                }
-            }
-        }
-        if (seasons.size > 1) {
-            item("seasons") {
-                FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).testTag("online_seasons"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    seasons.forEachIndexed { i, se -> OnlineChip(se.title, i == seasonIndex, { seasonIndex = i }) }
-                }
-            }
-        }
-        if (episodes.isNotEmpty()) {
-            item("ep_header") {
-                Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { SectionHeader(if (seasons.size > 1) season?.title ?: "Episodes" else "Episodes", episodeCountText(episodes.map { it.value }, episodes.mapNotNull { labelled[it.index].second }.distinct().size)) }
-                    IconButton(onClick = { gridMode = !gridMode }, modifier = Modifier.testTag("online_episode_layout")) {
-                        Icon(if (gridMode) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView, if (gridMode) "Show as list" else "Show as grid", tint = TextSecondary)
+        if (tabs.isNotEmpty()) item("tabs") { DetailTabRow(tabs, tab, facts.trailers.size) { pickedTab = it.id } }
+        when (tab) {
+            DetailTab.EPISODES -> {
+                item("ep_pickers") {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (seasons.size > 1) DetailDropdown(
+                            tr(R.string.sf_season, "Season"), season?.title.orEmpty(), seasons.map { it.title }, seasonIndex, "online_seasons", Modifier.weight(1f), icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Calendar03,
+                        ) { pickedSeason = seasons.getOrNull(it)?.let { s -> s.number ?: UNNUMBERED } ?: NO_SEASON }
+                        if (showAudio) DetailDropdown(
+                            stringResource(R.string.audio), version.ifBlank { "Default" }, versions.map { it.ifBlank { "Default" } }, versions.indexOf(version), "online_audio",
+                            Modifier.weight(1f), optionTag = { "online_version_" + versions[it] }, icon = Icons.Default.Mic,
+                        ) { version = versions[it] }
+                        if (seasons.size <= 1 && !showAudio) Spacer(Modifier.weight(1f))
                     }
                 }
-            }
-            if (gridMode) {
-                // Numbered tiles: fastest way through long anime seasons.
-                items(episodes.chunked(tileCols), key = { "epg_" + it.first().index }) { line ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        line.forEach { (i, e) ->
-                            val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
-                            EpisodeTile(e, tag = labelled[i].second, current = i == resumeIndex, progress = p?.fraction ?: 0f, watched = p?.finished == true, downloaded = e.data in savedData, modifier = Modifier.weight(1f), fresh = statusOf(e, p) == dev.asfakul.yumeiro.online.EpisodeStatus.Fresh) { onPlay(version, i) }
+                if (episodes.isNotEmpty()) {
+                    item("ep_header") {
+                        Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) { SectionHeader(if (seasons.size > 1) season?.title ?: tr(R.string.episodes, "Episodes") else tr(R.string.episodes, "Episodes"), episodeCountText(episodes.map { it.value }, episodes.mapNotNull { labelled[it.index].second }.distinct().size)) }
+                            IconButton(onClick = { gridMode = !gridMode }, modifier = Modifier.testTag("online_episode_layout")) {
+                                Icon(if (gridMode) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView, if (gridMode) tr(R.string.show_as_list, "Show as list") else tr(R.string.show_as_grid, "Show as grid"), tint = TextSecondary)
+                            }
                         }
-                        repeat(tileCols - line.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                    if (gridMode) {
+                        // Numbered tiles: fastest way through long anime seasons.
+                        items(shownEpisodes.chunked(tileCols), key = { "epg_" + it.first().index }) { line ->
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                line.forEach { (i, e) ->
+                                    val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
+                                    EpisodeTile(e, tag = labelled[i].second, current = i == resumeIndex, progress = p?.fraction ?: 0f, watched = p?.finished == true, downloaded = e.data in savedData, modifier = Modifier.weight(1f), fresh = statusOf(e, p) == dev.asfakul.yumeiro.online.EpisodeStatus.Fresh) { onPlay(version, i) }
+                                }
+                                repeat(tileCols - line.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                        }
+                    } else {
+                        items(shownEpisodes, key = { "ep_" + it.index + it.value.data }) { (i, e) ->
+                            val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
+                            EpisodeRow(e, d, stills, progress = p?.fraction ?: 0f, watched = p?.finished == true, status = statusOf(e, p), trailing = { EpisodeDownloadIcon(d, version, i, e) }) { onPlay(version, i) }
+                        }
+                    }
+                    if (EpisodeWindow.hasMore(epLimit, episodes.size)) item("ep_more") {
+                        dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
+                            onClick = { epLimit = EpisodeWindow.more(epLimit, episodes.size) }, shape = yuRound(22),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 46.dp).testTag("online_episodes_more"),
+                        ) {
+                            Text(tr(R.string.show_more, "Show more (%1\$s)", episodes.size), color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
-            } else {
-                items(episodes, key = { "ep_" + it.index + it.value.data }) { (i, e) ->
-                    val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
-                    EpisodeRow(e, d, stills, progress = p?.fraction ?: 0f, watched = p?.finished == true, status = statusOf(e, p), trailing = { EpisodeDownloadIcon(d, version, i, e) }) { onPlay(version, i) }
-                }
             }
+            DetailTab.DETAILS -> aboutItems(d, facts, tagPrefix = "online_detail")
+            DetailTab.RELATIONS -> item("relations") { RelationsRow(relations, openRec) }
+            DetailTab.CAST -> castItems(facts, tagPrefix = "online_detail") { title, trailing -> SectionHeader(title, trailing) }
+            DetailTab.PRODUCTION -> productionItems(facts, tagPrefix = "online_detail", loading = false) { title, trailing -> SectionHeader(title, trailing) }
+            DetailTab.TRAILER -> trailerItems(ctx, d, facts, tagPrefix = "online_detail") { title, trailing -> SectionHeader(title, trailing) }
+            null -> Unit
         }
+        // B20: anime alike in characters and story (AniList tags), beside the source's own "More like this".
+        val similarRef = dev.asfakul.yumeiro.intel.TasteRefs.online(d)?.takeIf { it.category == dev.asfakul.yumeiro.intel.MediaCategory.ANIME }
+        if (similarRef != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(similarRef, gutter = 16.dp) }
         if (d.recommendations.isNotEmpty()) {
             item("recs") {
                 Column {
-                    SectionHeader("More like this")
+                    SectionHeader(tr(R.string.more_like_this, "More like this"))
                     PosterGrid(d.recommendations, onClick = { OnlineRepository.previews[it.key] = it; onOpenTitle(it) })
                 }
             }
@@ -386,9 +445,9 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
 
 @Composable
 private fun EpisodeRow(e: OnlineEpisode, d: OnlineDetail, stills: Map<String, String>?, progress: Float = 0f, watched: Boolean = false, status: dev.asfakul.yumeiro.online.EpisodeStatus? = null, trailing: @Composable () -> Unit = {}, onClick: () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = GlassFill, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable(onClick = onClick).testTag("online_episode")) {
+    Surface(shape = yuRound(16), color = GlassFill, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable(onClick = onClick).testTag("online_episode")) {
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(112.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp))) {
+            Box(Modifier.width(112.dp).aspectRatio(16f / 9f).clip(yuRound(10))) {
                 EpisodeThumb(d, e, stills, Modifier.fillMaxSize())
                 Icon(if (watched) Icons.Default.CheckCircle else Icons.Default.PlayArrow, null, tint = if (watched) SpotifyGreen else Color.White, modifier = Modifier.align(Alignment.Center).size(28.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f)).padding(3.dp))
                 if (progress > 0.01f) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.2f))) {
@@ -399,7 +458,12 @@ private fun EpisodeRow(e: OnlineEpisode, d: OnlineDetail, stills: Map<String, St
             Column(Modifier.weight(1f)) {
                 Text(e.label, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 e.description?.takeIf { it.isNotBlank() }?.let { Text(it, color = TextTertiary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp) }
-                val runtime = e.runtimeMin?.takeIf { it > 0 }?.let { "$it min" }
+                // R28-47: the air date and the episode's own score next to the length, when the source sends them.
+                val runtime = listOfNotNull(
+                    e.runtimeMin?.takeIf { it > 0 }?.let { "$it min" },
+                    e.date?.let { java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(it)) },
+                    e.score?.let { "★ " + String.format(java.util.Locale.ROOT, "%.1f", it) },
+                ).joinToString("  ·  ").ifBlank { null }
                 if (status != null) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(status.label, color = if (status is dev.asfakul.yumeiro.online.EpisodeStatus.InProgress) TextSecondary else SpotifyGreen, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("online_episode_status"))
                     if (runtime != null) Text("  ·  $runtime", color = TextTertiary, fontSize = 11.sp)
@@ -410,41 +474,108 @@ private fun EpisodeRow(e: OnlineEpisode, d: OnlineDetail, stills: Map<String, St
     }
 }
 
+/**
+ * R28-47 (owner: "the page and the stream details aren't in sync"): the hero is laid out exactly as on the loaded
+ * page, from the card that was tapped (poster, backdrop, name, type, year, score), so nothing moves when the
+ * details arrive; only the parts the card can't know (buttons, plot, episodes) wait as placeholders.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DetailSkeleton(preview: OnlineItem?, onBack: () -> Unit) {
+internal fun DetailSkeleton(preview: OnlineItem?, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().testTag("online_detail_loading")) {
-        Box(Modifier.fillMaxWidth().height(260.dp)) {
-            if (preview?.posterUrl != null) {
-                PosterImage(preview.posterUrl, preview.posterHeaders, Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.3f), DarkBackground))))
-            } else Box(Modifier.fillMaxSize().shimmer(RoundedCornerShape(0.dp)))
-            IconButton(onClick = onBack, modifier = Modifier.statusBarsPadding().padding(4.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.35f))) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
-            }
-            Text(preview?.name.orEmpty(), color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 2,
-                modifier = Modifier.align(Alignment.BottomStart).padding(16.dp))
-        }
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SkeletonBlock(null, 50.dp, shape = RoundedCornerShape(24.dp))
+        DetailHero(
+            name = preview?.name.orEmpty(), api = preview?.api.orEmpty(), poster = preview?.posterUrl, background = preview?.posterUrl,
+            headers = preview?.posterHeaders.orEmpty(), logo = null, onBack = onBack,
+            pills = {
+                preview?.type?.let { Pill(dev.asfakul.yumeiro.online.OnlineRepository.typeLabel(it)) }
+                preview?.year?.let { Pill("$it", TextSecondary) }
+                preview?.quality?.let { Pill(it, TextSecondary) }
+                preview?.score?.takeIf { it > 0 }?.let { Pill("★ " + String.format(java.util.Locale.ROOT, "%.1f", it), TextSecondary) }
+            },
+        ) {}
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SkeletonBlock(null, 50.dp, shape = yuRound(24))
             SkeletonBlock(null, 12.dp); SkeletonBlock(null, 12.dp); SkeletonBlock(220.dp, 12.dp)
             Spacer(Modifier.height(8.dp))
-            repeat(4) { SkeletonBlock(null, 64.dp, shape = RoundedCornerShape(16.dp)) }
+            SkeletonBlock(null, 96.dp, shape = yuRound(16))
+            repeat(3) { SkeletonBlock(null, 64.dp, shape = yuRound(16)) }
+        }
+    }
+}
+
+/** The top of a title page — backdrop, poster, name and pills — shared by the loading and the loaded page. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DetailHero(
+    name: String, api: String, poster: String?, background: String?, headers: Map<String, String>, logo: String?, onBack: () -> Unit,
+    pills: @Composable () -> Unit, topEnd: @Composable () -> Unit = {}, extra: @Composable () -> Unit,
+) {
+    // r33 item 31: opened from a Yumix card, the hero lands in three beats (backdrop settles, poster rises,
+    // title follows); opened any other way it is simply there.
+    val intro = rememberDetailIntro()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val rise = with(density) { 28.dp.toPx() }
+    Box(Modifier.fillMaxWidth().testTag("online_detail_hero")) {
+        Box(Modifier.fillMaxWidth().height(260.dp).graphicsLayer {
+            val b = DetailLaunch.beat(intro(), 0); val k = 1.12f - 0.12f * b
+            scaleX = k; scaleY = k; clip = true
+        }) {
+            if (background != null) PosterImage(background, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(0)))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, DarkBackground))))
+        }
+        Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.35f)).testTag("subpage_back")) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White)
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.clip(yuRound(14)).background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                dev.asfakul.yumeiro.ui.components.YumeiroMark(light = true)
+                Text(api, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+        // r31 §9: My List sits in the top-right corner of the banner.
+        Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp)) { topEnd() }
+        // R28-47: the title is anchored to the poster's top and the logo sits on the backdrop above it, so what
+        // arrives with the details (logo, alternative titles, scores, next episode) never moves the title. Bottom
+        // alignment pushed it up by the logo's height when the page filled in (run 46292085034: 793 → 673 px).
+        if (logo != null) coil.compose.AsyncImage(
+            model = logo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.CenterStart,
+            modifier = Modifier.padding(start = 140.dp, end = 16.dp, top = 118.dp).fillMaxWidth().height(44.dp).testTag("online_detail_logo"),
+        )
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 170.dp), verticalAlignment = Alignment.Top) {
+            Box(Modifier.width(110.dp).aspectRatio(2f / 3f).graphicsLayer {
+                val b = DetailLaunch.beat(intro(), 1); translationY = rise * (1f - b); val k = 0.9f + 0.1f * b
+                scaleX = k; scaleY = k; alpha = 0.2f + 0.8f * b
+            }.clip(yuRound(14)).testTag("online_detail_poster")) {
+                if (poster != null) PosterImage(poster, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(14)))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f).graphicsLayer {
+                val b = DetailLaunch.beat(intro(), 2); translationY = rise * 0.6f * (1f - b); alpha = b
+            }.padding(top = 6.dp, bottom = 4.dp)) {
+                if (name.isNotEmpty()) Text(name, color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 25.sp, modifier = Modifier.testTag("online_detail_title"))
+                else SkeletonBlock(180.dp, 22.dp)
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { pills() }
+                extra()
+                if (api.isNotEmpty()) Text(api, color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            }
         }
     }
 }
 
 @Composable
 private fun EpisodeTile(e: OnlineEpisode, tag: String? = null, current: Boolean, progress: Float, watched: Boolean, modifier: Modifier, downloaded: Boolean = false, fresh: Boolean = false, onClick: () -> Unit) {
-    val bg = when { current -> SpotifyGreen.copy(alpha = 0.24f); watched -> Color.White.copy(alpha = 0.04f); else -> GlassFill }
-    Box(modifier.aspectRatio(1.25f).clip(RoundedCornerShape(12.dp)).background(bg).clickable(onClick = onClick).testTag("online_episode"), contentAlignment = Alignment.Center) {
+    val bg = when { current -> SpotifyGreen.copy(alpha = 0.24f); watched -> TextPrimary.copy(alpha = 0.04f); else -> GlassFill }
+    Box(modifier.aspectRatio(1.25f).clip(yuRound(12)).background(bg).clickable(onClick = onClick).testTag("online_episode"), contentAlignment = Alignment.Center) {
         Text(e.episode?.toString() ?: "•", color = if (watched) TextTertiary else TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         if (tag != null) Text(tag, color = TextSecondary, fontSize = 9.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 5.dp, top = 3.dp, end = 14.dp).testTag("online_episode_tag"))
         // NF-1: a small green dot for an episode added since the last visit (TalkBack reads "Fresh").
         if (fresh && !downloaded) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(7.dp).clip(CircleShape).background(SpotifyGreen).semantics { contentDescription = "Fresh" }.testTag("online_episode_fresh"))
-        if (downloaded) Icon(Icons.Default.CheckCircle, "Downloaded", tint = SpotifyGreen, modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(12.dp))
+        if (downloaded) Icon(Icons.Default.CheckCircle, stringResource(R.string.downloaded_2), tint = SpotifyGreen, modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(12.dp))
         if (progress > 0.01f) {
-            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.12f))) {
+            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(dev.asfakul.yumeiro.ui.theme.TextPrimary.copy(alpha = 0.14f))) {
                 Box(Modifier.fillMaxWidth(progress).height(3.dp).background(SpotifyGreen))
             }
         }
@@ -466,51 +597,95 @@ internal fun formatClock(ms: Long): String {
     return if (h > 0) String.format(java.util.Locale.US, "%d:%02d:%02d", h, m, sec) else String.format(java.util.Locale.US, "%d:%02d", m, sec)
 }
 
-/** Add to / remove from My List, with the list status. */
+/**
+ * r31 §9: My List in the banner's top-right corner. Not in the list: a tap adds it. In the list: a tap opens the
+ * list status (Watching, Completed …) and Remove from My List.
+ */
 @Composable
-private fun MyListButton(d: OnlineDetail) {
+private fun MyListCorner(d: OnlineDetail) {
     val context = LocalContext.current
     val saved by dev.asfakul.yumeiro.online.OnlineBookmarks.items.collectAsState()
-    val saved0 = saved.firstOrNull { it.api == d.api && it.url == d.url }
     // F-09: a Favorite-only title is saved but not in My List.
-    val b = saved0?.takeIf { it.listed }
+    val b = saved.firstOrNull { it.api == d.api && it.url == d.url }?.takeIf { it.listed }
     var menu by remember { mutableStateOf(false) }
-    Spacer(Modifier.height(10.dp))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        androidx.compose.material3.OutlinedButton(
-            onClick = {
-                val item = OnlineItem(d.name, d.url, d.api, d.posterUrl, d.posterHeaders, d.type)
-                val now = dev.asfakul.yumeiro.online.OnlineBookmarks.toggle(context, item, dev.asfakul.yumeiro.online.NewEpisodesWorker.episodeCount(d))
-                dev.asfakul.yumeiro.ui.components.AppMessages.show(context, if (now) "Added to My List" else "Removed from My List")
-            },
-            shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(46.dp).testTag("online_detail_mylist"),
+    fun toggle() {
+        val item = OnlineItem(d.name, d.url, d.api, d.posterUrl, d.posterHeaders, d.type)
+        val now = dev.asfakul.yumeiro.online.OnlineBookmarks.toggle(context, item, dev.asfakul.yumeiro.online.NewEpisodesWorker.episodeCount(d))
+        dev.asfakul.yumeiro.ui.components.AppMessages.show(context, if (now) tr(R.string.added_to_my_list, "Added to My List") else tr(R.string.removed_from_my_list, "Removed from My List"))
+    }
+    val label = if (b != null) tr(R.string.in_my_list, "In My List") else tr(R.string.my_list, "My List")
+    Box {
+        Row(
+            Modifier.heightIn(min = 44.dp).clip(yuRound(22)).background(Color.Black.copy(alpha = 0.40f))
+                .clickable(onClickLabel = label) { if (b == null) toggle() else menu = true }
+                .padding(start = 10.dp, end = 12.dp).testTag("online_detail_mylist")
+                .semantics(mergeDescendants = true) { contentDescription = label },
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(if (b != null) Icons.Default.Check else Icons.Default.Add, null, tint = if (b != null) SpotifyGreen else TextPrimary)
-            Spacer(Modifier.width(6.dp))
-            Text(if (b != null) "In My List" else "My List", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+            Icon(if (b != null) Icons.Default.Check else Icons.Default.Add, null, tint = if (b != null) SpotifyGreen else Color.White, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(if (b != null) b.status.label else tr(R.string.my_list, "My List"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
-        if (b != null) Box {
-            androidx.compose.material3.OutlinedButton(onClick = { menu = true }, shape = RoundedCornerShape(24.dp), modifier = Modifier.height(46.dp)) {
-                Text(b.status.label, color = TextPrimary, fontSize = 13.sp)
+        dev.asfakul.yumeiro.ui.components.YuMenu(menu, onDismissRequest = { menu = false }) {
+            dev.asfakul.yumeiro.online.OnlineBookmarks.Status.picks.forEach { st ->
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                    text = { Text(st.label, fontWeight = if (b?.status == st) FontWeight.Bold else FontWeight.Normal) },
+                    onClick = { dev.asfakul.yumeiro.online.OnlineBookmarks.setStatus(context, d.api, d.url, st); menu = false },
+                    modifier = Modifier.testTag("online_mylist_status"),
+                )
             }
-            androidx.compose.material3.DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                dev.asfakul.yumeiro.online.OnlineBookmarks.Status.picks.forEach { st ->
-                    androidx.compose.material3.DropdownMenuItem(text = { Text(st.label) }, onClick = { dev.asfakul.yumeiro.online.OnlineBookmarks.setStatus(context, d.api, d.url, st); menu = false })
-                }
-            }
-        }
-        // F-09: Favorite, independent of My List.
-        val fav = saved0?.favorite == true
-        androidx.compose.material3.OutlinedButton(
-            onClick = {
-                val item = OnlineItem(d.name, d.url, d.api, d.posterUrl, d.posterHeaders, d.type)
-                val c = dev.asfakul.yumeiro.online.OnlineBookmarks.toggleFavorite(context, item)
-                dev.asfakul.yumeiro.ui.components.AppMessages.show(context, if (c == dev.asfakul.yumeiro.online.OnlineBookmarks.Change.ADDED) "Added to Favorites" else "Removed from Favorites")
-            },
-            shape = RoundedCornerShape(24.dp), contentPadding = PaddingValues(horizontal = 14.dp),
-            modifier = Modifier.height(46.dp).testTag("online_detail_favorite").semantics { contentDescription = if (fav) "Remove from Favorites" else "Add to Favorites" },
-        ) {
-            Icon(if (fav) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (fav) Color(0xFFFF6B8B) else TextPrimary)
+            dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                text = { Text(tr(R.string.remove_from_my_list, "Remove from My List")) },
+                onClick = { menu = false; toggle() }, modifier = Modifier.testTag("online_mylist_remove"),
+            )
         }
     }
 }
+
+/** F-09: Favorite, independent of My List (r31 §9: in the row under the banner, beside Play and Download). */
+@Composable
+private fun FavoriteButton(d: OnlineDetail) {
+    val context = LocalContext.current
+    val saved by dev.asfakul.yumeiro.online.OnlineBookmarks.items.collectAsState()
+    val fav = saved.firstOrNull { it.api == d.api && it.url == d.url }?.favorite == true
+    dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
+        onClick = {
+            val item = OnlineItem(d.name, d.url, d.api, d.posterUrl, d.posterHeaders, d.type)
+            val c = dev.asfakul.yumeiro.online.OnlineBookmarks.toggleFavorite(context, item)
+            dev.asfakul.yumeiro.ui.components.AppMessages.show(context, if (c == dev.asfakul.yumeiro.online.OnlineBookmarks.Change.ADDED) tr(R.string.added_to_favorites, "Added to Favorites") else tr(R.string.removed_from_favorites, "Removed from Favorites"))
+        },
+        shape = yuRound(24), contentPadding = PaddingValues(horizontal = 14.dp),
+        modifier = Modifier.height(50.dp).testTag("online_detail_favorite").semantics { contentDescription = if (fav) "Remove from Favorites" else "Add to Favorites" },
+    ) {
+        Icon(if (fav) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (fav) dev.asfakul.yumeiro.ui.theme.FavoriteTone else TextPrimary)
+    }
+}
+
+/** F8: one chip per provider score ("IMDb 8.7 · 2.1M votes", "TMDB 8.2", "MyAnimeList 8.9"). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun RatingChips(list: List<dev.asfakul.yumeiro.online.meta.TitleFacts.Rating>) {
+    FlowRow(Modifier.padding(top = 6.dp).testTag("online_detail_ratings"), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        list.forEach { r ->
+            val imdb = r.source == "IMDb"
+            Row(
+                Modifier.clip(yuRound(8)).background(dev.asfakul.yumeiro.ui.theme.TextPrimary.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 3.dp)
+                    .testTag(if (imdb) "online_detail_imdb" else "online_detail_rating"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (imdb) Text(stringResource(R.string.imdb), color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.clip(yuRound(4)).background(Color(0xFFF5C518)).padding(horizontal = 5.dp, vertical = 1.dp))
+                else {
+                    Icon(Icons.Default.Star, null, tint = dev.asfakul.yumeiro.ui.theme.StarTone, modifier = Modifier.size(13.dp))
+                    Text(" " + r.source.take(24), color = TextSecondary, fontSize = 11.sp, maxLines = 1)
+                }
+                Text(String.format(java.util.Locale.US, " %.1f", r.value) + if (r.max != 10) "/${r.max}" else "", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                r.votes?.let { Text(" · " + dev.asfakul.yumeiro.online.meta.TitleFacts.votesText(it), color = TextTertiary, fontSize = 11.sp) }
+            }
+        }
+    }
+}
+
+/** Season picker state: nothing picked yet, and the season without a number ("Episodes"). */
+private const val NO_SEASON = Int.MIN_VALUE
+private const val UNNUMBERED = Int.MIN_VALUE + 1

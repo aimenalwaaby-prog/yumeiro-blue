@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -54,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import dev.asfakul.yumeiro.ui.theme.liquidChrome
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -104,16 +107,18 @@ fun MiniPlayerBar(
                 RoundedCornerShape(topStart = DockOuterCorner, topEnd = DockOuterCorner, bottomStart = DockJunctionCorner, bottomEnd = DockJunctionCorner)
             } else RoundedCornerShape(DockStandaloneCorner)
             val border = dev.asfakul.yumeiro.ui.theme.rememberGlassBorder()
+            val glass = DockGlass.colors(palette)
             val accent2 = palette.accent2
             val ambient = dev.asfakul.yumeiro.ui.theme.LocalAmbientColor.current
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = DockHorizontalPadding, end = DockHorizontalPadding, top = 4.dp, bottom = if (attachedToNav) DockGap else DockPillGap)
-                    .shadow(10.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
                     .clip(shape)
-                    .background(palette.miniPlayer)
-                    .border(1.dp, border, shape)
+                    // r31 §4 + r31c item 2: the same liquid glass and gold rim as the navigation bar.
+                    .liquidChrome()
+                    .background(glass.sheen)
+                    .border(1.dp, if (palette.isDark) androidx.compose.ui.graphics.SolidColor(glass.rim) else border, shape)
                     .drawWithContent {
                         // Soft ambient glow (colour of the current artwork) behind the artwork side.
                         val glow = ambient?.value ?: accent
@@ -134,11 +139,11 @@ fun MiniPlayerBar(
                             Offset(inset, top), Size(trackW * p, h), cornerRadius = androidx.compose.ui.geometry.CornerRadius(h)
                         )
                     }
-                    .clickable(onClickLabel = "Open player", onClick = onClick)
+                    .clickable(onClickLabel = tr(R.string.open_player, "Open player"), onClick = onClick)
                     .semantics {
                         customActions = listOf(
-                            CustomAccessibilityAction("Next track") { onNext(); true },
-                            CustomAccessibilityAction("Previous track") { onPrevious(); true },
+                            CustomAccessibilityAction(tr(R.string.next_track, "Next track")) { onNext(); true },
+                            CustomAccessibilityAction(tr(R.string.previous_track, "Previous track")) { onPrevious(); true },
                         )
                     }
                     .testTag("mini_player_bar")
@@ -193,7 +198,7 @@ fun MiniPlayerBar(
                         Text(track.artist, style = MaterialTheme.typography.bodySmall, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     }
-                    MiniButton(Icons.Default.SkipPrevious, "Previous track", content, onPrevious, "mini_player_previous_button")
+                    MiniButton(Icons.Default.SkipPrevious, tr(R.string.previous_track, "Previous track"), content, onPrevious, "mini_player_previous_button")
                     Box(
                         Modifier
                             .size(48.dp)
@@ -205,13 +210,13 @@ fun MiniPlayerBar(
                     ) {
                         Icon(
                             if (playbackState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
+                            contentDescription = if (playbackState.isPlaying) tr(R.string.pause, "Pause") else tr(R.string.play, "Play"),
                             tint = palette.onAccent,
                             modifier = Modifier.size(24.dp)
                         )
                     }
-                    MiniButton(Icons.Default.SkipNext, "Next track", content, onNext, "mini_player_next_button")
-                    MiniButton(Icons.Default.Close, "Stop and close player", sub, onClose, "mini_player_close_button", 20)
+                    MiniButton(Icons.Default.SkipNext, tr(R.string.next_track, "Next track"), content, onNext, "mini_player_next_button")
+                    MiniButton(Icons.Default.Close, tr(R.string.stop_and_close_player, "Stop and close player"), sub, onClose, "mini_player_close_button", 20)
                 }
             }
         }

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "startup = StartupBenchmark, jank = FrameTimingBenchmark (ST-7), profile = BaselineProfileGenerator (api36 only), restore = ProcessDeathRestoreTest (G1 H8)"
+        description: "startup = StartupBenchmark, jank = FrameTimingBenchmark (ST-7), jank-scroll = only the Home scroll without compilation (A1 old/new comparisons), jank-trace = jank with composable names in the traces (PERF-A1, numbers not comparable), profile = BaselineProfileGenerator (api36 only), restore = ProcessDeathRestoreTest (G1 H8)"
         type: choice
-        options: [startup, jank, profile, restore]
+        options: [startup, jank, jank-scroll, jank-trace, profile, restore]
         default: startup
   # The file exists only on r15-stability, and GitHub dispatches only workflows on the default
   # branch. Device check (which is on the default branch) calls this with bench=startup|profile.
@@ -46,12 +46,12 @@ jobs:
       - name: Build the preview app and the benchmark
         # X2-1: profile generation builds the preview app with original names (proguard-profilegen.pro).
         env:
-          GEN: ${{ inputs.what == 'profile' && '-Pyu.profileGen=true' || '' }}
+          GEN: ${{ inputs.what == 'profile' && '-Pyu.profileGen=true' || (inputs.what == 'jank-trace' && '-Pyu.profileGen=true -Pyu.composeTrace=true' || '') }}
         run: ./gradlew --no-daemon $GEN :app:assembleMobilePreview :benchmark:assemblePreview
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
-          CLASS: ${{ inputs.what == 'profile' && 'dev.asfakul.yumeiro.benchmark.BaselineProfileGenerator' || (inputs.what == 'jank' && 'dev.asfakul.yumeiro.benchmark.FrameTimingBenchmark' || (inputs.what == 'restore' && 'dev.asfakul.yumeiro.benchmark.ProcessDeathRestoreTest' || 'dev.asfakul.yumeiro.benchmark.StartupBenchmark')) }}
+          CLASS: ${{ inputs.what == 'profile' && 'dev.asfakul.yumeiro.benchmark.BaselineProfileGenerator' || ((inputs.what == 'jank-trace' || inputs.what == 'jank-scroll') && 'dev.asfakul.yumeiro.benchmark.FrameTimingBenchmark#scrollNoCompilation' || (inputs.what == 'jank' && 'dev.asfakul.yumeiro.benchmark.FrameTimingBenchmark' || (inputs.what == 'restore' && 'dev.asfakul.yumeiro.benchmark.ProcessDeathRestoreTest' || 'dev.asfakul.yumeiro.benchmark.StartupBenchmark'))) }}
         with:
           api-level: ${{ matrix.device.api }}
           target: google_apis
@@ -60,9 +60,11 @@ jobs:
           ram-size: ${{ matrix.device.ram }}
           heap-size: ${{ matrix.device.heap }}
           # ST-7: frame timing needs real scroll/fling animations; startup and profile keep them off.
-          disable-animations: ${{ inputs.what != 'jank' }}
+          disable-animations: ${{ inputs.what != 'jank' && inputs.what != 'jank-trace' && inputs.what != 'jank-scroll' }}
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: ./gradlew --no-daemon ${{ inputs.what == 'profile' && '-Pyu.profileGen=true' || '' }} :benchmark:connectedPreviewAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=$CLASS -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+          # PERF-A1: the same build flags as the build step (a different set would rebuild the app without them);
+          # jank-trace also asks Macrobenchmark to record the app's Perfetto SDK (composable) trace sections.
+          script: ./gradlew --no-daemon ${{ inputs.what == 'profile' && '-Pyu.profileGen=true' || (inputs.what == 'jank-trace' && '-Pyu.profileGen=true -Pyu.composeTrace=true -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.perfettoSdkTracing.enable=true' || '') }} :benchmark:connectedPreviewAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=$CLASS -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
       - name: Startup numbers to the job summary
         if: always()
         run: |
@@ -78,6 +80,9 @@ jobs:
                   for k, m in b.get("sampledMetrics", {}).items():
                       print(f"- **{b.get('name')}** {k}: P50 {m.get('P50', 0):.1f} ms, P90 {m.get('P90', 0):.1f}, P95 {m.get('P95', 0):.1f}, P99 {m.get('P99', 0):.1f}")
           PY
+      - name: Work budget (PERF-A1)
+        if: inputs.what == 'jank' || inputs.what == 'jank-scroll'
+        run: python3 .github/scripts/jank_budget.py benchmark/build/outputs/connected_android_test_additional_output ${{ matrix.device.name }} | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

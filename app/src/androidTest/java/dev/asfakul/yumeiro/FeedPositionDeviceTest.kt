@@ -274,9 +274,9 @@ class FeedPositionDeviceTest {
     // Each feed is opened through Home's own shortcut cards, as a user does.
     // TV-FP-1: a TV-only click (FirstRun.clickTag) was tried in 44997306578 and made it worse (yumix / music
     // could not find their off-screen card; live still ended on Music), so the real touch tap stays.
-    private fun fromHome(card: String) { tap("nav_tab_home"); tap(card) }
+    private fun fromHome(card: String) { tap("nav_tab_yumix"); tap(card) }
 
-    @Test fun home() = run("home") { tap("nav_tab_home") }
+    @Test fun home() = run("home") { tap("nav_tab_yumix") }
     @Test fun yumix() = run("yumix") { fromHome("quick_card_hues") }
     @Test fun youtube() = run("youtube") { fromHome("quick_card_youtube") }
     /** NBUG-15 (ADR-028): Live TV's feed is one long grid merged from every playlist, by category. */
@@ -297,18 +297,18 @@ class FeedPositionDeviceTest {
     }
     @Test fun onlineMusic() = run("music") { fromHome("quick_card_ytmusic") }
 
-    /** The "Watch from" menu behind the Videos title (run 43665792255: it never showed its options). */
+    /** r31 §5: the Yumix logo opens Yumeiro Space, and its YouTube tile shows YouTube in the Yumix slot. */
     @Test fun videoSourceMenuSwitchesSource() {
-        tap("nav_tab_videos"); idle(1_500)
-        val switches = rule.onAllNodesWithTag("video_source_switch", true).fetchSemanticsNodes().map { it.boundsInRoot }
-        log("video_source_switch nodes: $switches")
-        tap("video_source_switch")
-        val open = runCatching { rule.waitUntil(8_000) { rule.onAllNodesWithTag("video_source_menu", true).fetchSemanticsNodes().isNotEmpty() }; true }.getOrDefault(false)
-        FirstRun.shot("video_source_menu")
+        tap("nav_tab_yumix"); idle(1_500)
+        val switches = rule.onAllNodesWithTag("yumix_logo", true).fetchSemanticsNodes().map { it.boundsInRoot }
+        log("yumix_logo nodes: $switches")
+        tap("yumix_logo")
+        val open = runCatching { rule.waitUntil(8_000) { rule.onAllNodesWithTag("space_sheet", true).fetchSemanticsNodes().isNotEmpty() }; true }.getOrDefault(false)
+        FirstRun.shot("space_sheet")
         log("menu open=$open · ${onScreen()}")
-        assertTrue("tapping the Videos title did not open the \"Watch from\" menu · ${onScreen()}", open)
-        tap("video_source_youtube")
+        assertTrue("tapping the Yumix logo did not open Yumeiro Space · ${onScreen()}", open)
+        tap("space_tile_youtube")
         val yt = runCatching { rule.waitUntil(60_000) { snap().any { it.key.startsWith("youtube|") } }; true }.getOrDefault(false)
-        assertTrue("picking YouTube in the menu did not show YouTube videos · ${onScreen()}", yt)
+        assertTrue("picking YouTube in Space did not show YouTube videos · ${onScreen()}", yt)
     }
 }

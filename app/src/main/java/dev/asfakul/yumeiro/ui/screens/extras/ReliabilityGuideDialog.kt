@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.extras
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,7 +31,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,8 +46,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.asfakul.yumeiro.notify.NotifySettings
 import dev.asfakul.yumeiro.notify.ReliabilityGuide
@@ -53,6 +54,7 @@ import dev.asfakul.yumeiro.ui.theme.OnAccent
 import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * Round 2, order 9: "Keep notifications on time". Live checklist of the Android settings (each
@@ -70,11 +72,11 @@ fun ReliabilityGuideDialog(onClose: () -> Unit, inline: Boolean = false) {
     }
     val body: @Composable () -> Unit = {
         Column(Modifier.heightIn(max = 620.dp).verticalScroll(rememberScrollState()).padding(22.dp)) {
-            Text("Keep notifications on time", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            Text(stringResource(R.string.keep_notifications_on_time), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 20.sp)
             Spacer(Modifier.height(6.dp))
             Text(
-                if (status.stalled) "Yumeiro's background checks haven't run for a while, so alerts arrive late. These settings let them run while the app is closed."
-                else "Android and your phone maker can stop apps that are closed. Check each item once.",
+                if (status.stalled) tr(R.string.yumeiros_background_checks_havent_run_for, "Yumeiro's background checks haven't run for a while, so alerts arrive late. These settings let them run while the app is closed.")
+                else tr(R.string.android_and_your_phone_maker_can, "Android and your phone maker can stop apps that are closed. Check each item once."),
                 color = TextSecondary, fontSize = 14.sp,
             )
             Spacer(Modifier.height(14.dp))
@@ -98,39 +100,37 @@ fun ReliabilityGuideDialog(onClose: () -> Unit, inline: Boolean = false) {
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     OutlinedButton(onClick = { ReliabilityGuide.openVendorPage(context, v) }, modifier = Modifier.weight(1f).testTag("guide_vendor_open")) {
-                        Text("Open settings")
+                        Text(stringResource(R.string.open_settings))
                     }
                     Button(
                         onClick = { ReliabilityGuide.markVendorDone(context, !status.vendorDone); tick++ },
                         colors = ButtonDefaults.buttonColors(containerColor = if (status.vendorDone) TextSecondary else SpotifyGreen, contentColor = OnAccent),
                         modifier = Modifier.weight(1f).testTag("guide_vendor_done"),
-                    ) { Text(if (status.vendorDone) "Done ✓" else "I did this") }
+                    ) { Text(if (status.vendorDone) tr(R.string.done_2, "Done ✓") else tr(R.string.i_did_this, "I did this")) }
                 }
             }
             Spacer(Modifier.height(16.dp))
             Button(
-                onClick = onClose, shape = RoundedCornerShape(16.dp),
+                onClick = onClose, shape = yuRound(16),
                 colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag("guide_close"),
-            ) { Text(if (status.allGood) "All set" else "Close", fontWeight = FontWeight.Bold) }
+            ) { Text(if (status.allGood) tr(R.string.all_set, "All set") else tr(R.string.close, "Close"), fontWeight = FontWeight.Bold) }
         }
     }
     if (inline || dev.asfakul.yumeiro.ui.components.LocalPopupPreview.current) { ReminderSurface("reliability_guide", Modifier.padding(horizontal = 20.dp), body); return }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        ReminderSurface("reliability_guide", Modifier.padding(horizontal = 20.dp), body)
-    }
+    ReminderSheet("reliability_guide", onClose, body, padded = false)
 }
 
 @Composable
 private fun CheckRow(title: String, fix: String?, ok: Boolean, tag: String, onFix: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag(tag)) {
         Icon(if (ok) Icons.Default.CheckCircle else Icons.Default.ErrorOutline, null,
-            tint = if (ok) SpotifyGreen else androidx.compose.ui.graphics.Color(0xFFE5A100), modifier = Modifier.size(22.dp))
+            tint = if (ok) SpotifyGreen else dev.asfakul.yumeiro.ui.theme.WarningTone, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = TextPrimary, fontSize = 14.sp)
             if (fix != null) Text(fix, color = TextSecondary, fontSize = 12.sp)
         }
-        if (!ok) TextButton(onClick = onFix, modifier = Modifier.testTag("${tag}_fix")) { Text("Fix") }
+        if (!ok) TextButton(onClick = onFix, modifier = Modifier.testTag("${tag}_fix")) { Text(stringResource(R.string.fix)) }
     }
 }

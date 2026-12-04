@@ -5,9 +5,13 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +64,7 @@ import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import dev.asfakul.yumeiro.ui.theme.Yume
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /*
  * Tsuki no Michi kit — the shared building blocks of the redesign. Every tab and sub-page uses
@@ -85,7 +90,7 @@ fun MoonSectionHeader(
     modifier: Modifier = Modifier,
     overline: String? = null,
     count: Int? = null,
-    actionLabel: String = "See all",
+    actionLabel: String = tr(R.string.see_all, "See all"),
     onAction: (() -> Unit)? = null,
     testTag: String? = null,
 ) {
@@ -174,7 +179,7 @@ fun YumeIconButton(
             .clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(20.dp)) // r33 item 25: 22 -> 20
         if (badge > 0) {
             Box(
                 Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 6.dp)
@@ -211,13 +216,15 @@ fun TopAction(
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.90f else 1f, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 700f), label = "top_action")
-    val shape = RoundedCornerShape(14.dp)
-    Box(modifier.size(44.dp), contentAlignment = Alignment.Center) {
+    val shape = yuRound(14)
+    // r33 (TV run 47279520268): the click sits on the tagged 44 dp target itself, so the whole target (and a D-pad,
+    // TalkBack or a semantics click on the tag) acts; the ripple still draws inside the 40 dp shape.
+    Box(modifier.size(44.dp).minimumInteractiveComponentSize().clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = contentDescription, onClick = onClick), contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(40.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape)
                 .background(if (active) p.accent.copy(alpha = if (p.isDark) 0.20f else 0.14f) else p.textPrimary.copy(alpha = if (p.isDark) 0.07f else 0.05f))
                 .border(1.dp, if (active) p.accent.copy(alpha = 0.5f) else p.textPrimary.copy(alpha = if (p.isDark) 0.08f else 0.07f), shape)
-                .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
+                .indication(interaction, androidx.compose.material3.ripple()),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, contentDescription = contentDescription, tint = if (active) (if (p.isDark) p.accentBright else p.accent) else p.textPrimary, modifier = Modifier.size(20.dp))

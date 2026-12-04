@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.youtube
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.foundation.background
@@ -191,6 +194,11 @@ private fun ShortsPlayer(items: List<YtItem>, startIndex: Int, onClose: () -> Un
         buffering = true
         dev.asfakul.yumeiro.stream.StreamRepository.register(req)
         dev.asfakul.yumeiro.stream.StreamMediaFactory.setMedia(l.player, req.url, title = item.title)
+        // A4K-3: Shorts use the main (all videos) picture preset and controls; no Anime4K on short clips.
+        dev.asfakul.yumeiro.player.PictureLook.setTitle(null)
+        val fx = dev.asfakul.yumeiro.player.PictureChain.effects(anime4k = false, hdr = false, withAnime4k = false)
+        if (fx.isNotEmpty() || dev.asfakul.yumeiro.stream.StreamMediaFactory.usedEffects(l.player))
+            runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(l.player, fx) }
         l.player.repeatMode = Player.REPEAT_MODE_ONE
         l.player.setPlaybackSpeed(1f)
         l.player.prepare()
@@ -216,7 +224,7 @@ private fun ShortsPlayer(items: List<YtItem>, startIndex: Int, onClose: () -> Un
                 framed[id] = true
             }
             override fun onPlayerError(error: PlaybackException) {
-                currentNow.value?.let { failed[it.id] = "This Short couldn't play." }
+                currentNow.value?.let { failed[it.id] = tr(R.string.this_short_couldnt_play, "This Short couldn't play.") }
             }
         }
         l.addListener(listener)
@@ -300,7 +308,7 @@ private fun ShortsPlayer(items: List<YtItem>, startIndex: Int, onClose: () -> Un
                 when {
                     err != null -> Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(err, color = Color.White)
-                        TextButton(onClick = { failed.remove(item.id); resolved.remove(item.id); resolve(page) }, modifier = Modifier.testTag("shorts_retry")) { Text("Retry") }
+                        TextButton(onClick = { failed.remove(item.id); resolved.remove(item.id); resolve(page) }, modifier = Modifier.testTag("shorts_retry")) { Text(stringResource(R.string.retry)) }
                     }
                     page == pager.settledPage && (resolved[item.id] == null || buffering) ->
                         CircularProgressIndicator(Modifier.align(Alignment.Center).size(40.dp), color = Color.White)
@@ -308,7 +316,7 @@ private fun ShortsPlayer(items: List<YtItem>, startIndex: Int, onClose: () -> Un
                         Icon(Icons.Default.PlayArrow, null, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(64.dp).testTag("shorts_paused"))
                 }
                 if (fast && page == pager.settledPage) {
-                    Text("2x", color = Color.White, modifier = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 16.dp)
+                    Text(stringResource(R.string.t_2x), color = Color.White, modifier = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 16.dp)
                         .background(Color.Black.copy(alpha = 0.5f)).padding(horizontal = 10.dp, vertical = 4.dp).testTag("shorts_fast"))
                 }
                 if (chrome) Column(
@@ -322,13 +330,13 @@ private fun ShortsPlayer(items: List<YtItem>, startIndex: Int, onClose: () -> Un
             }
         }
         if (chrome) Row(Modifier.fillMaxWidth().safeDrawingPadding().padding(4.dp).testTag("shorts_chrome"), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose, modifier = Modifier.testTag("shorts_close")) { Icon(Icons.Default.ArrowBack, "Close Shorts", tint = Color.White) }
+            IconButton(onClick = onClose, modifier = Modifier.testTag("shorts_close")) { Icon(Icons.Default.ArrowBack, stringResource(R.string.close_shorts), tint = Color.White) }
             TextButton(
                 onClick = { current?.let { lease?.player?.pause(); onFullPlayer(it) } },
                 modifier = Modifier.testTag("shorts_full_player").semantics { contentDescription = "Full player" },
             ) {
                 Icon(Icons.Default.OpenInFull, null, tint = Color.White)
-                Text("  Full player", color = Color.White)
+                Text(stringResource(R.string.full_player), color = Color.White)
             }
         }
     }

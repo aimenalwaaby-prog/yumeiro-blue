@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -45,6 +48,7 @@ import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.launch
+import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
  * Settings → Notifications → On-time alerts: optional UnifiedPush (ntfy) wake-ups, so the
@@ -78,11 +82,11 @@ fun PushAlertsCard() {
 
     SettingsCard {
         SettingsToggleRow(
-            "Reliable alerts (UnifiedPush)",
-            if (st.enabled) "A free push app wakes Yumeiro every few hours, so new-episode and news alerts aren't held back"
-            else "Free and optional. Uses the open-source ntfy app instead of Google services. Best if alerts arrive late",
+            tr(R.string.reliable_alerts_unifiedpush, "Reliable alerts (UnifiedPush)"),
+            if (st.enabled) tr(R.string.a_free_push_app_wakes_yumeiro, "A free push app wakes Yumeiro every few hours, so new-episode and news alerts aren't held back")
+            else tr(R.string.free_and_optional_uses_the_open, "Free and optional. Uses the open-source ntfy app instead of Google services. Best if alerts arrive late"),
             st.enabled,
-            { on -> if (on) turnOn() else { PushWake.disable(context); AppMessages.success(context, "Reliable alerts are off") } },
+            { on -> if (on) turnOn() else { PushWake.disable(context); AppMessages.success(context, tr(R.string.reliable_alerts_are_off, "Reliable alerts are off")) } },
             "toggle_push_alerts",
         )
         if (st.enabled) {
@@ -90,22 +94,22 @@ fun PushAlertsCard() {
             val app = st.distributor?.let { PushWake.appLabel(context, it) } ?: "push app"
             val (status, ok) = when {
                 st.error != null -> st.error!! to false
-                !st.hasEndpoint -> "Waiting for $app to hand out a push address. Open $app once if this stays" to null
-                st.schedule == PushWake.Schedule.NO -> "Connected through ${st.endpointHost}, but this server can't schedule wake-ups. Use ntfy (ntfy.sh or your own server)" to false
+                !st.hasEndpoint -> tr(R.string.waiting_for_to_hand_out_a, "Waiting for %1\$s to hand out a push address. Open %2\$s once if this stays", app, app) to null
+                st.schedule == PushWake.Schedule.NO -> tr(R.string.push_no_schedule, "Connected through %1\$s, but this server can't schedule wake-ups. Use ntfy (ntfy.sh or your own server)", st.endpointHost) to false
                 else -> buildString {
-                    append("Connected via $app")
+                    append(tr(R.string.connected_via, "Connected via %1\$s", app))
                     st.endpointHost?.let { append(" · $it") }
                     if (st.pending > 0) append(" · ${st.pending} wake-ups planned")
-                    append(". Last wake-up: ")
+                    append(tr(R.string.last_wake_up, ". Last wake-up: "))
                     append(if (st.lastWakeAt > 0) DateUtils.getRelativeTimeSpanString(st.lastWakeAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS) else "not yet")
                 } to true
             }
-            SettingsActionRow("Status", status, "push_status", status = if (ok == true) "On" else if (ok == false) "Check" else "Setting up", ok = ok) {
+            SettingsActionRow(tr(R.string.bs9_status, "Status"), status, "push_status", status = if (ok == true) "On" else if (ok == false) tr(R.string.check, "Check") else tr(R.string.setting_up, "Setting up"), ok = ok) {
                 distributors = PushWake.distributors(context)
                 if (distributors.size > 1) pick = true else PushWake.refillIfDue(context)
             }
             SettingsDivider()
-            SettingsActionRow("Send test", if (testing) "Sending…" else "Sends one wake-up through the push server. The last wake-up time updates within seconds", "push_test") {
+            SettingsActionRow(tr(R.string.send_test, "Send test"), if (testing) tr(R.string.sending, "Sending…") else tr(R.string.sends_one_wake_up_through_the, "Sends one wake-up through the push server. The last wake-up time updates within seconds"), "push_test") {
                 if (testing) return@SettingsActionRow
                 testing = true
                 scope.launch {
@@ -115,7 +119,7 @@ fun PushAlertsCard() {
                 }
             }
             if (!background) Text(
-                "Background checks are off under Background & battery, so wake-ups have nothing to run.",
+                stringResource(R.string.background_checks_are_off_under_background),
                 color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp),
             )
         }
@@ -124,43 +128,43 @@ fun PushAlertsCard() {
     if (pick) TsukiDialog(
         onDismissRequest = { pick = false },
         icon = { Icon(Icons.Default.NotificationsActive, null) },
-        title = { Text("Choose a push app") },
+        title = { Text(stringResource(R.string.choose_a_push_app)) },
         text = {
             Column {
                 distributors.forEach { pkg ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { pick = false; PushWake.enable(context, pkg) }
+                        Modifier.fillMaxWidth().clip(yuRound(12)).clickable { pick = false; PushWake.enable(context, pkg) }
                             .padding(vertical = 4.dp).testTag("push_pick_$pkg"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = st.distributor == pkg, onClick = { pick = false; PushWake.enable(context, pkg) }, colors = RadioButtonDefaults.colors(selectedColor = SpotifyGreen))
                         Column {
                             Text(PushWake.appLabel(context, pkg), color = TextPrimary)
-                            if (pkg == PushWake.NTFY_PACKAGE) Text("Recommended · supports scheduled wake-ups", color = TextTertiary, fontSize = 12.sp)
+                            if (pkg == PushWake.NTFY_PACKAGE) Text(stringResource(R.string.recommended_supports_scheduled_wake_ups), color = TextTertiary, fontSize = 12.sp)
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { pick = false }) { Text("Close") } },
+        confirmButton = { TextButton(onClick = { pick = false }) { Text(stringResource(R.string.close)) } },
     )
 
     if (install) TsukiDialog(
         tone = dev.asfakul.yumeiro.ui.components.DialogTone.INFO,
         onDismissRequest = { install = false },
         icon = { Icon(Icons.Default.NotificationsActive, null) },
-        title = { Text("Install ntfy first") },
+        title = { Text(stringResource(R.string.install_ntfy_first)) },
         text = {
             Text(
-                "Reliable alerts need a free UnifiedPush app. ntfy is open source, needs no account, and is free to use. Install it, open it once, then come back and turn this on.",
+                stringResource(R.string.reliable_alerts_need_a_free_unifiedpush),
                 color = TextSecondary, style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
-            TextButton(onClick = { install = false; Links.open(context, "https://f-droid.org/packages/io.heckel.ntfy/") }, modifier = Modifier.testTag("push_get_fdroid")) { Text("F-Droid") }
+            TextButton(onClick = { install = false; Links.open(context, "https://f-droid.org/packages/io.heckel.ntfy/") }, modifier = Modifier.testTag("push_get_fdroid")) { Text(stringResource(R.string.f_droid)) }
         },
         dismissButton = {
-            TextButton(onClick = { install = false; Links.open(context, "https://play.google.com/store/apps/details?id=io.heckel.ntfy") }, modifier = Modifier.testTag("push_get_play")) { Text("Google Play") }
+            TextButton(onClick = { install = false; Links.open(context, "https://play.google.com/store/apps/details?id=io.heckel.ntfy") }, modifier = Modifier.testTag("push_get_play")) { Text(stringResource(R.string.google_play)) }
         },
     )
 }

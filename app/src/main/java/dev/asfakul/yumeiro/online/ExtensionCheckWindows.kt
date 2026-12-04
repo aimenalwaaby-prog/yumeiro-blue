@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.online
 
+import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.R
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -63,7 +65,7 @@ object ExtensionCheckWindows {
     private val lastHost = ConcurrentHashMap<String, String>()
 
     enum class Page { BLOCK, HUMAN, CHALLENGE, PAGE, BLANK }
-    enum class Step { WAIT, CLOSE_BLOCKED, REVEAL, KEEP }
+    enum class Step { WAIT, CLOSE_BLOCKED, REVEAL, KEEP, HAND_OFF }
 
     private val CHECK_WORDS = Regex(
         "(security check|verify (you|that you)|are you (a )?human|not a robot|captcha|turnstile|cloudflare|ddos-guard|" +
@@ -85,9 +87,13 @@ object ExtensionCheckWindows {
     }
 
     /** The next step for a concealed check window. Pure → unit-tested. */
-    fun step(page: Page, elapsedMs: Long, mayAsk: Boolean): Step = when {
+    fun step(page: Page, elapsedMs: Long, mayAsk: Boolean, quiet: Boolean = false): Step = when {
         page == Page.BLOCK -> Step.CLOSE_BLOCKED
         !mayAsk -> Step.KEEP // paused or blocked meanwhile: the caller closes it
+        // VERIFY-3 (A5): never shown by itself. A tap-the-box widget goes to Yumeiro's own check at once; a running
+        // check gets [SHOW_ANYWAY_MS] to pass unseen (most do), then goes there too.
+        quiet && page == Page.HUMAN -> Step.HAND_OFF
+        quiet -> if (elapsedMs >= SHOW_ANYWAY_MS) Step.HAND_OFF else Step.WAIT
         page == Page.HUMAN -> Step.REVEAL
         elapsedMs >= REVEAL_AFTER_MS && page != Page.PAGE -> Step.REVEAL
         // An ordinary page normally means the check passed and the extension is about to close its window;
@@ -124,8 +130,8 @@ object ExtensionCheckWindows {
         if (!conceal(root, lp)) { Log.w(TAG, "could not hide $extName's check window; it stays as the extension opened it"); return }
         val host0 = webHost(root) ?: lastHost[extKey]
         host0?.let { h ->
-            if (VerificationCenter.isBlocked(h)) { close(root, "$h blocks this network"); return }
-            if (!VerificationCenter.mayAsk(h)) { close(root, "$h is paused after the user closed its check"); return }
+            if (VerificationCenter.isBlocked(h)) { close(root, tr(R.string.blocks_this_network, "%1\$s blocks this network", h)); return }
+            if (!VerificationCenter.mayAsk(h)) { close(root, tr(R.string.is_paused_after_the_user_closed, "%1\$s is paused after the user closed its check", h)); return }
             shown[h]?.takeIf { it !== root && it.isAttachedToWindow }?.let { close(root, "a check for $h is already open"); return }
         }
         Log.i(TAG, "$extName opened a check window (site ${host0 ?: "not loaded yet"}); reading its page before showing it")
@@ -161,7 +167,7 @@ object ExtensionCheckWindows {
             if (!root.isAttachedToWindow) { finish(host); return@Runnable }
             val elapsed = SystemClock.uptimeMillis() - start
             if (host != null && !revealed && (VerificationCenter.isBlocked(host) || !VerificationCenter.mayAsk(host))) {
-                if (!closing) { closing = true; close(root, "$host is on hold") }
+                if (!closing) { closing = true; close(root, tr(R.string.is_on_hold, "%1\$s is on hold", host)) }
                 main.postDelayed(tick, POLL_MS); return@Runnable
             }
             val web = firstWeb(root)
@@ -173,7 +179,14 @@ object ExtensionCheckWindows {
                         if (!root.isAttachedToWindow) return@evaluateJavascript
                         val p = page(r)
                         val h = webHost(root) ?: host
-                        when (step(p, SystemClock.uptimeMillis() - start, h == null || VerificationCenter.mayAsk(h))) {
+                        when (step(p, SystemClock.uptimeMillis() - start, h == null || VerificationCenter.mayAsk(h), quiet())) {
+                            Step.HAND_OFF -> if (!closing) {
+                                closing = true
+                                val url = runCatching { web.url }.getOrNull()?.takeIf { it.startsWith("http") } ?: h?.let { "https://$it/" }
+                                if (h != null) VerificationCenter.report(h, VerificationCenter.Outcome.NEEDS_PERSON, extName)
+                                close(root, "handed to Yumeiro's own check (${p.name.lowercase()})")
+                                if (h != null && url != null) handOff(root.context.applicationContext, extName, h, url)
+                            }
                             Step.CLOSE_BLOCKED -> {
                                 if (h != null) {
                                     val before = VerificationCenter.site(h)
@@ -197,7 +210,11 @@ object ExtensionCheckWindows {
             }
             // A held window the user opened from the card counts as shown from now on.
             if (held && !revealed && !ExtensionWindowWatch.isConcealed(root)) revealed = true
-            if (!revealed && !held && web == null && elapsed >= REVEAL_AFTER_MS) {
+            if (quiet() && !revealed && !held && web == null && elapsed >= SHOW_ANYWAY_MS && !closing) {
+                // VERIFY-3: nothing to read and still open: closed rather than put over the screen.
+                closing = true; close(root, "no page to judge after ${SHOW_ANYWAY_MS / 1000} s")
+            }
+            if (!quiet() && !revealed && !held && web == null && elapsed >= REVEAL_AFTER_MS) {
                 // No page to read: show it as the extension built it rather than hide something we can't judge.
                 revealed = true; reveal(root)
             }
@@ -205,6 +222,42 @@ object ExtensionCheckWindows {
         }
         main.postDelayed(tick, POLL_MS)
     }
+
+    private fun quiet() = dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.QUIET_EXT_CHECKS)
+
+    /** Sites whose "needs a quick check" note was shown, and when (one note per site per [HAND_OFF_NOTE_MS]). */
+    private val handOffNoteAt = ConcurrentHashMap<String, Long>()
+    const val HAND_OFF_NOTE_MS = 30 * 60_000L
+
+    /** Whether a hand-off note may be shown for a site now. Pure → unit-tested. */
+    fun mayNoteHandOff(lastAt: Long?, now: Long, onScreen: Boolean): Boolean =
+        onScreen && (lastAt == null || now - lastAt !in 0 until HAND_OFF_NOTE_MS)
+
+    /**
+     * VERIFY-3: one quiet, non-blocking note with a Verify button. Verify opens Yumeiro's own check page for the site
+     * (BrowserCheck.openSite); its pass cookie is shared with the extension through the WebView cookie store, so the
+     * extension's next request goes through. Also listed in Extensions › Security checks.
+     */
+    private fun handOff(ctx: android.content.Context, extName: String, host: String, url: String) {
+        val now = System.currentTimeMillis()
+        if (!mayNoteHandOff(handOffNoteAt[host], now, dev.asfakul.yumeiro.update.AppVisibility.isForeground)) return
+        handOffNoteAt[host] = now
+        dev.asfakul.yumeiro.ui.components.AppMessages.showQuiet(ctx, handOffText(extName, host), "Verify") {
+            dev.asfakul.yumeiro.online.web.BrowserCheck.openSite(url)
+        }
+    }
+
+    /**
+     * B4: Yumeiro's own silent check could not pass [host] (an interactive widget). Same quiet card as an extension's
+     * window ([handOff]), at most once per site per [HAND_OFF_NOTE_MS], only while the app is on screen.
+     */
+    fun askToVerify(ctx: android.content.Context, host: String, url: String) {
+        if (!VerificationCenter.mayAsk(host) || VerificationCenter.isBlocked(host)) return
+        main.post { handOff(ctx, host, host, url) }
+    }
+
+    /** Pure → unit-tested. */
+    fun handOffText(extName: String, host: String) = tr(R.string.needs_a_quick_check_on_tap, "%1\$s needs a quick check on %2\$s. Tap Verify when you're ready.", extName, host)
 
     /** The site's pass cookie (cf_clearance / DDoS-Guard), or null. Worker thread. */
     private fun clearance(host: String): String? = runCatching { CookieManager.getInstance().getCookie("https://$host/") }.getOrNull()
@@ -216,7 +269,7 @@ object ExtensionCheckWindows {
 
     /** The one note shown when a check window was a firewall block. Pure → unit-tested. */
     fun blockedText(extName: String, host: String) =
-        "$extName can't reach $host: the site's firewall blocks this network, so its check was closed. Try Wi-Fi or mobile data, or turn off a VPN."
+        tr(R.string.cant_reach_the_sites_firewall_blocks, "%1\$s can't reach %2\$s: the site's firewall blocks this network, so its check was closed. Try Wi-Fi or mobile data, or turn off a VPN.", extName, host)
 
     /**
      * Closes the extension's window the way a person would: its own Close / Cancel button, else Back.
@@ -279,12 +332,32 @@ object ExtensionCheckWindows {
         var seen = 0
         fun walk(v: View, depth: Int): WebView? {
             if (seen++ > 400 || depth > 30) return null
-            if (v is WebView) return v
+            if (v is WebView) return v.also(::harden)
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i), depth + 1)?.let { return it }
             return null
         }
         return walk(root, 0)
     }
+
+    /**
+     * The extension's own WebView (a site's check page): content:// and file access are turned off the first time
+     * Yumeiro finds it, so a link on that page cannot read the app's or the device's files. The page itself is
+     * left alone (no reload, no script change).
+     */
+    private fun harden(w: WebView) {
+        // Once per WebView, and after the current frame: the check window is polled every tick, and touching a
+        // WebView's settings while its renderer is still starting waits on Chromium (B20 low-RAM, run 45957252810).
+        if (w.getTag(HARDENED_TAG) != null) return
+        w.setTag(HARDENED_TAG, true)
+        main.post {
+            runCatching {
+                val s = w.settings
+                if (s.allowContentAccess) s.allowContentAccess = false
+                if (s.allowFileAccess) s.allowFileAccess = false
+            }
+        }
+    }
+    private val HARDENED_TAG = dev.asfakul.yumeiro.R.id.yu_webview_hardened
 
     private fun webHost(root: View): String? = firstWeb(root)?.let { w -> runCatching { w.url }.getOrNull() }?.let(VerificationPolicy::hostOf)
 }

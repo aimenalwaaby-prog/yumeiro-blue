@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.ui.res.stringResource
+import dev.asfakul.yumeiro.R
 import android.content.Intent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
@@ -53,7 +56,7 @@ internal fun crashPreview(file: java.io.File, max: Int = CRASH_PREVIEW_CHARS): S
         val more = r.read() >= 0
         String(buf, 0, n) + if (more) "\n\n… (the report is longer; Share sends the whole file)" else ""
     }
-}.getOrDefault("This report can't be read.")
+}.getOrDefault(tr(R.string.this_report_cant_be_read, "This report can't be read."))
 
 /** Round 2, order 7: the crash reports saved on this phone; read, copy, share or delete. */
 @Composable
@@ -78,24 +81,24 @@ internal fun CrashReportsCard() {
         send.setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, subject)
             .putExtra(Intent.EXTRA_TEXT, subject)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(Intent.createChooser(send, "Share crash report").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        context.startActivity(Intent.createChooser(send, tr(R.string.share_crash_report, "Share crash report")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
     SettingsCard {
         if (reports.isEmpty()) {
-            Text("No crashes recorded. If Yumeiro ever closes by itself or freezes, the report is saved here.",
+            Text(stringResource(R.string.no_crashes_recorded_if_yumeiro_ever),
                 color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(vertical = 10.dp).testTag("crash_empty"))
         } else {
             reports.forEachIndexed { i, r ->
                 SettingsActionRow(r.headline.take(90), "${r.kind} · ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(r.time))}", "crash_item_$i") { open = r }
             }
-            SettingsActionRow("Share all", "Every report, attached as files", "crash_share_all") {
-                share(reports.map { it.file }, "Yumeiro crash reports (${reports.size})")
+            SettingsActionRow(tr(R.string.share_all, "Share all"), tr(R.string.every_report_attached_as_files, "Every report, attached as files"), "crash_share_all") {
+                share(reports.map { it.file }, tr(R.string.yumeiro_crash_reports, "Yumeiro crash reports (%1\$s)", reports.size))
             }
             // G12 X6: this used to delete at once, and said "from this phone" while the copies in
             // Download/Yumeiro/Crash reports stay. Now it asks first and says what it removes.
-            SettingsActionRow("Delete all", "Remove them from Yumeiro; copies in Download stay", "crash_clear", danger = true) { confirmClear = true }
+            SettingsActionRow(tr(R.string.delete_all, "Delete all"), tr(R.string.remove_them_from_yumeiro_copies_in, "Remove them from Yumeiro; copies in Download stay"), "crash_clear", danger = true) { confirmClear = true }
         }
-        Text("Reports stay on this phone until you share them. A copy of each one is also saved as a file in Download/Yumeiro/Crash reports, ready to attach. They hold the app version, phone model, Android version and the error, and leave out links with keys, tokens and e-mail addresses.",
+        Text(stringResource(R.string.reports_stay_on_this_phone_until),
             color = TextTertiary, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
     }
     if (confirmClear) {
@@ -103,15 +106,15 @@ internal fun CrashReportsCard() {
         dev.asfakul.yumeiro.ui.components.TsukiDialog(
             tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
             onDismissRequest = { confirmClear = false },
-            title = { Text(if (n == 1) "Delete this crash report?" else "Delete all $n crash reports?") },
-            text = { Text("They are removed from Yumeiro. Copies already saved in Download/Yumeiro/Crash reports stay; delete those in your Files app. This can't be undone.") },
+            title = { Text(if (n == 1) tr(R.string.delete_this_crash_report, "Delete this crash report?") else tr(R.string.delete_all_crash_reports, "Delete all %1\$s crash reports?", n)) },
+            text = { Text(stringResource(R.string.they_are_removed_from_yumeiro_copies)) },
             confirmButton = {
                 dev.asfakul.yumeiro.ui.components.DialogConfirmButton("Delete", modifier = Modifier.testTag("crash_clear_confirm"), onClick = {
                     confirmClear = false
                     scope.launch { withContext(Dispatchers.IO) { CrashLog.clear(context) }; version++ }
                 })
             },
-            dismissButton = { TextButton(onClick = { confirmClear = false }, modifier = Modifier.testTag("crash_clear_cancel")) { Text("Keep") } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }, modifier = Modifier.testTag("crash_clear_cancel")) { Text(stringResource(R.string.keep)) } },
         )
     }
     open?.let { r ->
@@ -123,13 +126,13 @@ internal fun CrashReportsCard() {
                 SelectionContainer {
                     Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()).testTag("crash_text")) {
                         Row(Modifier.horizontalScroll(rememberScrollState())) {
-                            Text(text ?: "Loading…", color = TextPrimary, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 14.sp)
+                            Text(text ?: tr(R.string.loading_2, "Loading…"), color = TextPrimary, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 14.sp)
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { share(listOf(r.file), "Yumeiro crash report"); open = null }, modifier = Modifier.testTag("crash_share")) { Text("Share") } },
-            dismissButton = { TextButton(onClick = { open = null }, modifier = Modifier.testTag("crash_close")) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { share(listOf(r.file), "Yumeiro crash report"); open = null }, modifier = Modifier.testTag("crash_share")) { Text(stringResource(R.string.share)) } },
+            dismissButton = { TextButton(onClick = { open = null }, modifier = Modifier.testTag("crash_close")) { Text(stringResource(R.string.close)) } },
         )
     }
 }

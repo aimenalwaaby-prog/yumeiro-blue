@@ -21,15 +21,17 @@ class SettingsSearchCoverageTest {
     /** Every switch and main action, mapped to the page it lives on (SettingsScreen.kt). */
     private val where: Map<String, Set<Category>> = buildMap {
         fun put(c: Category, vararg names: String) = names.forEach { put(it, setOf(c)) }
-        put(Category.APPEARANCE, "Pure black (AMOLED)", "Ambient colour from artwork", "Japanese accents")
+        put(Category.APPEARANCE, "Pure black (AMOLED)", "Ambient colour from artwork", "Japanese accents", "Compact text and corners")
         // FINAL-47: one subject per page (Profiles, Video player, Video quality, Subtitles, Music, Downloads).
         put(Category.PROFILES, "Add profile", "Show 18+ content", "Keep 18+ activity private")
         put(Category.PLAYER, "Background play", "Picture-in-picture", "Volume boost up to 200 %", "Player info overlay", "Back button while a video plays",
             // PC-1: player controls moved here from Video quality.
             "Previous and next video", "Rewind and forward 10 s", "Fullscreen button")
         put(Category.VIDEO_QUALITY, "Default quality", "Default audio", "Default speed", "Resume playback", "Video decoder", "Video renderer",
-            "Anime4K enhancement", "Anime4K preset", "Default player", "Torrent streaming")
-        put(Category.SUBTITLES, "Captions on by default", "Subtitle style", "Subtitle search language", "Skip intro & outro", "Skip automatically")
+            "Anime4K enhancement", "Anime4K preset", "Default player", "Torrent streaming",
+            // B23: the Anticipation Engine.
+            "Prepare upcoming episodes", "Ask before playing from another source")
+        put(Category.SUBTITLES, "Captions on by default", "Subtitle style", "Subtitle search language", "Skip intros & outros", "Skip automatically")
         put(Category.MUSIC, "Audio quality", "Equalizer & sound effects", "Find lyrics online")
         put(Category.DOWNLOADS, "Ask before each download", "Permanent by default", "Save YouTube and link downloads to phone", "Show tips on the Downloads page",
             "Hide the Private entry")
@@ -43,6 +45,9 @@ class SettingsSearchCoverageTest {
         put(Category.PRIVACY, "Incognito", "Lock Yumeiro", "Hide content in recents", "Clear watch history",
             "Clear 18+ history", "Clear listening history", "Clear search history", "Clear notifications",
             "Clear cache", "All app permissions")
+        put(Category.AI, "Assistant", "Subtitle translation", "Search the web", "Chat", "Recommendations", "Keep honorifics")
+        // R28 item 43: extensions never update unless this is on.
+        put(Category.ADDONS, "Update add-ons automatically")
         put(Category.BACKUP, "Back up automatically", "Save loaded pages on the phone", "Erase everything")
     }
 
@@ -80,6 +85,6 @@ class SettingsSearchCoverageTest {
     }
 
     private companion object {
-        val TOGGLE = Regex("""SettingsToggleRow\(\s*(?:title\s*=\s*)?"([^"$]+)"""")
+        val TOGGLE = Regex("""SettingsToggleRow\(\s*(?:title\s*=\s*)?(?:tr\(R\.string\.\w+,\s*)?"([^"$]+)"""")
     }
 }

@@ -3,13 +3,13 @@ name: CodeQL
 # Static analysis for the Kotlin/Java app and for the workflows themselves.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, beta-main]
     paths-ignore: ["**/*.md", "docs/**"]
   # Baseline for the PR gate. Code scanning compares a PR's alerts with the latest analysis of `main`;
   # with only the monthly run that baseline was weeks old, so alerts already on `main` (or fixed there)
   # showed up as "new" on the next PR that touched those lines (PR #17). One run per merged code change.
   push:
-    branches: [main]
+    branches: [main, beta-main]
     paths: ["app/**", "extension-kit/**", ".github/workflows/**", ".github/codeql/**", "*.gradle.kts", "gradle/**"]
   schedule:
     - cron: "17 3 1 * *" # 1st of every month, 09:17 Asia/Dhaka
@@ -55,8 +55,12 @@ jobs:
           java-version: "21.0.13"
       - if: matrix.build-mode == 'manual'
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      # One Gradle JVM per edition with a 6 GB heap: with the CodeQL tracer, both editions in one 4 GB JVM ran out of
+      # memory in compileTvDebugKotlin (run 46138579951). The runner has 16 GB.
       - if: matrix.build-mode == 'manual'
-        run: ./gradlew --no-daemon --no-build-cache --no-configuration-cache assembleMobileDebug assembleTvDebug
+        run: |
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache "-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8" assembleMobileDebug
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache "-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8" assembleTvDebug
       - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           category: /language:${{ matrix.language }}
