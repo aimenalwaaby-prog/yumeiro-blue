@@ -33,47 +33,65 @@ class GroupR34NavLagDeviceTest {
 
     private data class Move(val name: String, val lagMs: Long, val jankPct: Double, val where: String)
 
-    private fun ours(st: Array<StackTraceElement>): String =
-        st.filter { it.className.startsWith("dev.asfakul.yumeiro") }.take(6)
-            .joinToString(" <- ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+    /** Our own frame (or a Compose / framework frame) nearest the top of a main-thread stack. */
+    private fun top(st: Array<StackTraceElement>): String {
+        val mine = st.firstOrNull { it.className.startsWith("dev.asfakul.yumeiro") && !it.className.contains("ExtensionGuard") }
+        val head = st.take(2).joinToString(" <- ") { "${it.className.substringAfterLast('.')}.${it.methodName}" }
+        return if (mine != null) "${mine.className.substringAfterLast('.')}.${mine.methodName}:${mine.lineNumber} | $head" else head
+    }
 
     private fun move(name: String, tag: String): Move {
         val pkg = ctx.packageName
         FirstRun.shell("dumpsys gfxinfo $pkg reset")
         val watch = MainStallWatch("YuR34Nav", dumpAfterMs = 100)
-        var worst = 0L; var where = ""
-        watch.onStall = { lag, samples ->
-            if (lag > worst) {
-                worst = lag
-                where = samples.map { ours(it) }.filter { it.isNotEmpty() }.groupingBy { it }.eachCount()
-                    .entries.sortedByDescending { it.value }.take(3).joinToString(" || ") { "${it.value}x ${it.key}" }
+        // Sampling profile: the main thread's stack every 20 ms for the whole move.
+        val main = android.os.Looper.getMainLooper().thread
+        val hist = java.util.concurrent.ConcurrentHashMap<String, Int>()
+        val sampling = java.util.concurrent.atomic.AtomicBoolean(true)
+        val sampler = Thread {
+            while (sampling.get()) { runCatching { hist.merge(top(main.stackTrace), 1, Int::plus) }; android.os.SystemClock.sleep(20) }
+        }.apply { isDaemon = true }
+        // Frame gaps from the Choreographer.
+        val gaps = java.util.Collections.synchronizedList(ArrayList<Long>())
+        var lastFrame = 0L
+        val framing = java.util.concurrent.atomic.AtomicBoolean(true)
+        val cb = object : android.view.Choreographer.FrameCallback {
+            override fun doFrame(t: Long) {
+                if (lastFrame != 0L) gaps += (t - lastFrame) / 1_000_000
+                lastFrame = t
+                if (framing.get()) android.view.Choreographer.getInstance().postFrameCallback(this)
             }
         }
-        watch.start()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { android.view.Choreographer.getInstance().postFrameCallback(cb) }
+        watch.start(); sampler.start()
+        val t0 = android.os.SystemClock.uptimeMillis()
         assertTrue("$tag not on screen", UiLiveness.tap(rule, FirstRun.navTag(rule, tag)))
         UiLiveness.pump(rule, 2_000)
-        watch.stop()
+        watch.stop(); sampling.set(false); framing.set(false)
         val gfx = FirstRun.shell("dumpsys gfxinfo $pkg")
         val total = TOTAL.find(gfx)?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
         val janky = JANKY.find(gfx)?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
+        val n = hist.values.sum().coerceAtLeast(1)
+        val where = hist.entries.sortedByDescending { it.value }.take(8).joinToString(" || ") { "${it.value * 100 / n}% ${it.key}" }
+        val g = synchronized(gaps) { gaps.toList() }
         val m = Move(name, watch.maxLag.get(), if (total > 0) janky * 100 / total else 0.0, where)
-        log("R34NAV move=${m.name} lag=${m.lagMs}ms jank=${"%.1f".format(m.jankPct)}% frames=${total.toInt()} where=${m.where}")
+        log("R34NAV move=${m.name} lag=${m.lagMs}ms jank=${"%.1f".format(m.jankPct)}% frames=${total.toInt()} " +
+            "gaps(n=${g.size} max=${g.maxOrNull()} over50=${g.count { it > 50 }} first10=${g.take(10)}) took=${android.os.SystemClock.uptimeMillis() - t0}")
+        log("R34NAV prof ${m.name}: $where")
         return m
     }
 
     @Test fun pageMovesDoNotStall() {
         assumeFalse("phone bar (TV rail has its own runs)", Edition.isTv)
         NavPrefs.reset(ctx)
-        NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.SETTINGS, true)
-        NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.READING, true)
         FirstRun.toTabs(rule)
         UiLiveness.pump(rule, 3_000)
         val moves = ArrayList<Move>()
         repeat(2) { round ->
             moves += move("r$round yumix->music", "nav_tab_music")
-            moves += move("r$round music->settings", "nav_shortcut_settings")
+            moves += move("r$round music->settings", "nav_tab_settings")
             moves += move("r$round settings->yumix", "nav_tab_yumix")
-            moves += move("r$round yumix->reading", "nav_shortcut_reading")
+            moves += move("r$round yumix->reading", "nav_tab_reading")
             moves += move("r$round reading->library", "nav_tab_library")
             moves += move("r$round library->yumix", "nav_tab_yumix")
         }
