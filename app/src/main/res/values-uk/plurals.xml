@@ -55,4 +55,10 @@
         <item quantity="many">Ваших %1$d стандартних розширень в єдиній стрічці</item>
         <item quantity="other">Ваше %1$d стандартне розширення в єдиній стрічці</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d назva</item>
+        <item quantity="few">%d назви</item>
+        <item quantity="many">%d назв</item>
+        <item quantity="other">%d назви</item>
+    </plurals>
 </resources>

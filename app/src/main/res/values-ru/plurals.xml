@@ -55,4 +55,10 @@
         <item quantity="many">Ваши %1$d расширений по умолчанию в одной ленте</item>
         <item quantity="other">Ваши %1$d расширения по умолчанию в одной ленте</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d тайтл</item>
+        <item quantity="few">%d тайтла</item>
+        <item quantity="many">%d тайтлов</item>
+        <item quantity="other">%d тайтла</item>
+    </plurals>
 </resources>

@@ -28,4 +28,7 @@
     <plurals name="your_default_extensions_mixed_in_one">
         <item quantity="other">%1$d ekstensi default Anda, digabung dalam satu beranda</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="other">%d judul</item>
+    </plurals>
 </resources>

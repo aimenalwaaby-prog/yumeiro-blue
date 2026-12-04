@@ -28,4 +28,7 @@
     <plurals name="your_default_extensions_mixed_in_one">
         <item quantity="other">ส่วนขยายเริ่มต้น %1$d รายการของคุณ รวมอยู่ในฟีดเดียว</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="other">%d รายการ</item>
+    </plurals>
 </resources>
