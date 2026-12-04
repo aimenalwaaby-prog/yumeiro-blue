@@ -77,7 +77,7 @@ class GroupR33YumixBackDeviceTest {
         val nodes = rule.onAllNodesWithTag("online_poster", true).fetchSemanticsNodes()
         // The poster most on screen with its centre on screen (TV posters are tall next to a 540 dp screen).
         val i = nodes.withIndex().filter { (_, n) -> val c = (n.boundsInRoot.top + n.boundsInRoot.bottom) / 2f; n.layoutInfo.isPlaced && c > screenH * 0.15f && c < screenH * 0.9f }
-            .maxByOrNull { (_, n) -> minOf(n.boundsInRoot.bottom, screenH) - maxOf(n.boundsInRoot.top, 0f) }?.index ?: -1
+            .maxByOrNull { (_, n) -> minOf(n.boundsInRoot.bottom, screenH.toFloat()) - maxOf(n.boundsInRoot.top, 0f) }?.index ?: -1
         assertTrue("a poster in the middle of the screen", i >= 0)
         rule.onAllNodesWithTag("online_poster", true)[i].performClick()
         wait("Stream Details opened", 60_000) { has("online_detail_screen") }
