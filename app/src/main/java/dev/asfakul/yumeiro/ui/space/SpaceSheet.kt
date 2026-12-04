@@ -208,7 +208,7 @@ private fun ToolRow(s: Shortcut, tag: String, actions: @Composable () -> Unit) {
     val p = LocalMtPalette.current
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 24.dp, end = 8.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
         val look = ToolLooks.of(s.id)
-        SpaceSeal(look.glyph(s.item.selectedIcon), androidx.compose.ui.graphics.Color(look.hue), remember { MutableInteractionSource() }, size = 36.dp)
+        SpaceSeal(look.glyph(s.item.selectedIcon), androidx.compose.ui.graphics.Color(look.hue), remember { MutableInteractionSource() }, size = 36.dp, kanji = look.kanji)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(s.label, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)

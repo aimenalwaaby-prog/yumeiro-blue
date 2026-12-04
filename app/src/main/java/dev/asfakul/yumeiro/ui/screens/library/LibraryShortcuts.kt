@@ -69,7 +69,29 @@ internal data class LibraryShortcut(
     val busy: Boolean = false,
     val enabled: Boolean = true,
     val onClick: () -> Unit,
-)
+) {
+    /** r33 item 26: the kanji faintly stamped behind the glyph, as on the Yumeiro Space seals. */
+    val kanji: String? get() = ToolKanji.of(testTag)
+}
+
+/**
+ * r33 item 26: the Japanese mark behind every tool seal (Library and Website tools, the Extensions tools list), the
+ * way Yumeiro Space stamps one behind each of its tools. One kanji per job, so the same job reads the same everywhere.
+ */
+object ToolKanji {
+    private val marks = mapOf(
+        "lib_sc_videos" to "映", "lib_sc_reading" to "読", "lib_eq_card" to "響", "add_playlist_button" to "新",
+        "banner_rescan_button" to "探", "lib_sc_history" to "歴", "lib_sc_downloads" to "保", "lib_sc_together" to "共",
+        "lib_sc_tracking" to "記",
+        "site_search_toggle" to "検", "site_add_open" to "加", "site_history" to "歴", "site_vault" to "蔵",
+        "site_settings" to "設", "site_help" to "助",
+        "ext_tool_search" to "検", "ext_tool_filter" to "絞", "ext_tool_providers" to "源", "ext_tool_repos" to "庫",
+        "ext_tool_add" to "加", "extensions_add_any" to "加", "extensions_add_repo" to "庫", "extensions_add_file" to "書",
+        "extensions_add_link" to "繋", "ext_tool_help" to "助",
+    )
+    fun of(tag: String): String? = marks[tag]
+    val all: Map<String, String> get() = marks
+}
 
 /**
  * Round 10: the Music | Videos | Reading tabs are gone. Library opens on one page and everything
@@ -100,7 +122,7 @@ private fun ShortcutTile(s: LibraryShortcut, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // R28 item 30: the Home › Spaces seal, so Library's buttons look like the rest of the app.
-        dev.asfakul.yumeiro.ui.components.SpaceSeal(s.icon, androidx.compose.ui.graphics.lerp(s.from, s.to, 0.5f), source, size = 54.dp, busy = s.busy)
+        dev.asfakul.yumeiro.ui.components.SpaceSeal(s.icon, androidx.compose.ui.graphics.lerp(s.from, s.to, 0.5f), source, size = 54.dp, kanji = s.kanji, busy = s.busy)
         Spacer(Modifier.height(7.dp))
         Text(
             if (s.busy) tr(R.string.scanning, "Scanning…") else s.label, color = TextPrimary, fontSize = 12.sp, lineHeight = 15.sp,

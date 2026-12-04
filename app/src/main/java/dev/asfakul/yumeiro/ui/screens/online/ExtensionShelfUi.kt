@@ -160,8 +160,10 @@ private fun ToolRow(title: String, icon: ImageVector, tag: String, trailing: Str
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(yuRound(12)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = p.accent, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(16.dp))
+        // r33 item 26: the Space seal with its kanji behind the glyph, like every other tools list.
+        dev.asfakul.yumeiro.ui.components.SpaceSeal(icon, p.accent, remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, size = 34.dp,
+            kanji = dev.asfakul.yumeiro.ui.screens.library.ToolKanji.of(tag), modifier = Modifier.testTag("${tag}_seal"))
+        Spacer(Modifier.width(14.dp))
         Text(title, color = p.textPrimary, fontSize = 15.sp, modifier = Modifier.weight(1f))
         if (trailing != null) Text(trailing, color = p.textTertiary, fontSize = 13.sp)
     }
