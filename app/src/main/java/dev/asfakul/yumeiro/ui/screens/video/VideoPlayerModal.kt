@@ -615,6 +615,14 @@ private fun VideoPlayerModalContent(
         pendingSeekMs = t
         pendingSeekAt = System.currentTimeMillis()
     }
+    // r34 item 4: a Telegram video leaves no copy on the phone once the player is done with it (TgAccounts.released).
+    androidx.compose.runtime.DisposableEffect(video.uri) {
+        onDispose {
+            val playing = runCatching { StreamRepository.requestFor(video.uri)?.url }.getOrNull()
+            dev.asfakul.yumeiro.online.telegram.td.TgAccounts.released(video.uri)
+            if (playing != video.uri) dev.asfakul.yumeiro.online.telegram.td.TgAccounts.released(playing)
+        }
+    }
     androidx.compose.runtime.DisposableEffect(lease) {
         dev.asfakul.yumeiro.watch.WatchTogether.bind(exoPlayer)
         onDispose { dev.asfakul.yumeiro.watch.WatchTogether.bind(null) }

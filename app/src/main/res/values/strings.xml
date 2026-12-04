@@ -4909,6 +4909,8 @@
     <string name="rh_remove">Remove from history</string>
     <string name="rh_clear">Clear history</string>
     <string name="oi_open_in">Open in…</string>
+    <string name="tgb_opening_post">Opening the Telegram post</string>
+    <string name="tgb_web_note">Telegram Web plays videos only inside its own page. Open the channel in Websites › Telegram to play them in Yumeiro\'s player.</string>
     <string name="rh_manga_empty">Titles you read are listed here with the chapter you reached.</string>
     <string name="rh_clear_ask">Clear your reading history? Saved titles stay saved.</string>
 </resources>

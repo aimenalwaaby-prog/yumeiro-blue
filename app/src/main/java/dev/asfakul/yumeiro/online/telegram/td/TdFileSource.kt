@@ -18,6 +18,11 @@ import java.io.RandomAccessFile
  * the part TDLib is already fetching, then sleeps on the client's file lock until an `updateFile` brings bytes
  * (event-driven, no timer polling). The file TDLib writes is read directly; nothing is copied.
  * Runs on the local server's threads, never on the main thread.
+ *
+ * r34 item 4: a play source ([window] > 0) asks TDLib for a bounded window ahead of the read position (like Hikari's
+ * 64 MB read-ahead; ours is [window]) and tops it up when the player gets within [lowWater] of its end, instead of
+ * asking for the whole rest of the file (`limit 0`). Stopping or leaving the player therefore leaves at most one
+ * window on disk, and [TgAccounts.released] deletes that too. Downloads use window 0 (the whole file).
  */
 class TdFileSource(
     private val client: TdClient,
@@ -32,7 +37,13 @@ class TdFileSource(
      * refuses the old one (FILE_REFERENCE_EXPIRED, or the file can no longer be downloaded). Tried once per source.
      */
     private val refresh: (suspend () -> JsonObject?)? = null,
+    /** r34 item 4: bytes TDLib fetches ahead of the read position; 0 = the whole rest of the file (downloads). */
+    val window: Long = 0L,
+    private val lowWater: Long = 12L * 1024 * 1024,
 ) : ByteSource {
+    /** r34 item 4: when the player last read from this source (monotonic ms); a released link waits for quiet. */
+    @Volatile var lastReadAt: Long = System.nanoTime() / 1_000_000
+        private set
     @Volatile var fileId: Int = fileId
         private set
     @Volatile private var repaired = false
@@ -55,6 +66,7 @@ class TdFileSource(
     // Not synchronized as a whole: a player that left a connection waiting must not block its next one.
     override fun read(position: Long, buffer: ByteArray, offset: Int, count: Int): Int {
         if (position >= length) return -1
+        lastReadAt = System.nanoTime() / 1_000_000
         var deadline = System.currentTimeMillis() + waitMs
         while (true) {
             if (client.closed) throw IOException("Telegram is closed")
@@ -66,7 +78,10 @@ class TdFileSource(
             if (ready <= 0 && f != null && hasDisk(f) && !onTheWay(f, position)) ready = prefixAt(position)
             if (ready > 0) {
                 val path = f!!.obj("local")?.str("path").orEmpty()
-                if (path.isNotEmpty()) return readFile(path, position, buffer, offset, minOf(count.toLong(), ready).toInt())
+                if (path.isNotEmpty()) {
+                    if (window > 0 && !superseded()) topUp(f, position)
+                    return readFile(path, position, buffer, offset, minOf(count.toLong(), ready).toInt())
+                }
             }
             // R28-05: an abandoned connection must not pull the download back to its old place (that starved the
             // player's new connection: moov-at-end files stayed on "Reading video details…"); it just ends.
@@ -102,7 +117,7 @@ class TdFileSource(
         val f = runCatching {
             runBlocking {
                 client.call("downloadFile") {
-                    put("file_id", fileId); put("priority", 32); put("offset", position); put("limit", 0); put("synchronous", false)
+                    put("file_id", fileId); put("priority", 32); put("offset", position); put("limit", limitAt(position)); put("synchronous", false)
                 }
             }
         }.getOrElse { e ->
@@ -116,6 +131,15 @@ class TdFileSource(
         // R28-05: TDLib's answer to downloadFile says where it is fetching now; it wins over an older object with a
         // longer prefix at offset 0, or onTheWay() never saw the new place and kept asking again every 400 ms.
         client.remember(f, authoritative = true)
+    }
+
+    private fun limitAt(position: Long): Long = if (window <= 0) 0L else minOf(window, (length - position).coerceAtLeast(0L))
+
+    /** r34 item 4: the window is nearly used up and TDLib stopped at its end: ask for the next one from there. */
+    private fun topUp(f: JsonObject, position: Long) {
+        val next = nextWindowAt(f, position, length, lowWater) ?: return
+        if (askedAt == next) return
+        runCatching { request(next) }
     }
 
     private fun onTheWay(f: JsonObject, position: Long): Boolean {
@@ -167,6 +191,21 @@ class TdFileSource(
 
     companion object {
         private const val SUPERSEDED_GRACE_MS = 2_000L
+        /** r34 item 4: what a play source keeps ahead of the player. */
+        const val PLAY_WINDOW = 32L * 1024 * 1024
+
+        /**
+         * r34 item 4 (pure): where the next window starts, or null. Only when TDLib is idle on this file (not
+         * downloading, not complete), the read is inside the part it fetched, and fewer than [lowWater] bytes are left.
+         */
+        fun nextWindowAt(f: JsonObject, position: Long, length: Long, lowWater: Long): Long? {
+            val local = f.obj("local") ?: return null
+            if (local.bool("is_downloading_completed") || local.bool("is_downloading_active")) return null
+            val start = local.long("download_offset")
+            val end = start + local.long("downloaded_prefix_size")
+            if (position < start || position >= end || end >= length) return null
+            return if (end - position < lowWater) end else null
+        }
 
         /** How many bytes from [position] are on disk, from TDLib's file object alone. */
         fun readyFrom(f: JsonObject, position: Long): Long {

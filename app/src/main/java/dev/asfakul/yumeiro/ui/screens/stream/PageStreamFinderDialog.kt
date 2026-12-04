@@ -161,6 +161,8 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
 
     private fun onRequest(url: String, method: String, headers: Map<String, String>, hint: Sniff?): CapturedStream? {
         if (!url.startsWith("http", ignoreCase = true)) return null
+        // r34 item 3: Telegram Web's service-worker addresses only exist inside its page; never offered.
+        if (dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.isWebVirtual(url)) return null
         // A hostile page can call the JS bridge in a loop with endless unique URLs: cap memory.
         if (url.length > MAX_URL || seen.size >= MAX_CAPTURES) return null
         // Ad clips (VAST / pre-roll / ad CDNs) are never offered as the stream.
@@ -774,7 +776,28 @@ fun PageStreamFinderDialog(
         }
     }
 
+    // r34 item 3: a Telegram post plays the native way (web preview with its refresher, or the signed-in account).
+    var tgTried by remember(pageUrl) { mutableStateOf<String?>(null) }
+    fun playTelegramPost(post: dev.asfakul.yumeiro.online.telegram.TelegramPublic.Post) {
+        val link = dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.link(post)
+        if (played || tgTried == link) return
+        tgTried = link
+        played = true
+        autoActive = false
+        autoStep = tr(R.string.tgb_opening_post, "Opening the Telegram post")
+        scope.launch {
+            val req = StreamRequest(url = link, title = base?.title?.takeIf { it.isNotBlank() } ?: pageTitle, pageUrl = link)
+            val r = runCatching { dev.asfakul.yumeiro.stream.StreamResolver.resolve(appContext, req) }.getOrNull()
+            when (r) {
+                is dev.asfakul.yumeiro.stream.Resolution.Playable -> { webViewRef?.onPause(); onPlay(r.request) }
+                is dev.asfakul.yumeiro.stream.Resolution.Failed -> { played = false; autoNote = "${r.title}. ${r.message}" }
+                else -> played = false
+            }
+        }
+    }
+
     fun play(c: CapturedStream) {
+        dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.post(currentUrl)?.let { playTelegramPost(it); return }
         if (played) return // a second capture or a double tap never opens two players
         played = true
         autoActive = false
@@ -1113,6 +1136,10 @@ fun PageStreamFinderDialog(
                                     }
                                     override fun onPageFinished(view: WebView?, url: String?) {
                                         view?.evaluateJavascript(PageStreamCapture.HOOK_JS, null)
+                                        // r34 item 3: a Telegram post page plays straight away the way the Telegram page does.
+                                        dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.post(url)?.let { playTelegramPost(it) }
+                                        if (dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.isTelegramWeb(url) && autoNote == null)
+                                            autoNote = tr(R.string.tgb_web_note, "Telegram Web plays videos only inside its own page. Open the channel in Websites › Telegram to play them in Yumeiro's player.")
                                         history(view)
                                         applyBlock(view, url)
                                         // WEB-RECENT-1: the site goes to "Recently visited" on the Websites page.

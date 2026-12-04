@@ -189,7 +189,7 @@ object TgAccounts {
         // cancelDownloadFile for a file the player was still reading: the stream stopped for good.
         val key = PlayKey(session.client.id, video.fileId)
         published.firstOrNull { it.key == key && it.src.alive }?.let { e -> published.remove(e); published.addLast(e); return e.url }
-        val src = TdFileSource(session.client, video.fileId, video.size, video.mimeType, refresh = refreshOf(session, video))
+        val src = TdFileSource(session.client, video.fileId, video.size, video.mimeType, refresh = refreshOf(session, video), window = TdFileSource.PLAY_WINDOW)
         val url = server.publish(src)
         published.addLast(Published(key, url, src))
         // r31 §11: streaming keeps one video. Only the user's Play publishes a link (nothing preloads), so every older
@@ -202,6 +202,30 @@ object TgAccounts {
             if (downloads.keys.none { it == "${old.key.client}:${old.key.fileId}" }) old.src.close() else old.src.closeQuietly()
         }
         url
+    }
+
+    /**
+     * r34 item 4: the player closed (or moved on from) [url]. After [quietMs] without reads (a reopen, a rotate or
+     * the floating player keeps reading) the link stops and TDLib's copy is deleted, so nothing streamed stays on the
+     * phone. A download of the same file keeps its copy until it finishes (the sweep cleans it).
+     */
+    fun released(url: String?, quietMs: Long = 8_000) {
+        if (url.isNullOrBlank()) return
+        val at = System.nanoTime() / 1_000_000
+        scope.launch {
+            kotlinx.coroutines.delay(quietMs)
+            val gone = synchronized(published) {
+                val e = published.firstOrNull { it.url == url || url.startsWith(it.url) } ?: return@launch
+                if (e.src.lastReadAt > at) return@launch
+                published.remove(e)
+                server.unpublish(e.url)
+                e
+            }
+            val downloading = downloads.keys.any { it == "${gone.key.client}:${gone.key.fileId}" }
+            if (downloading) { gone.src.closeQuietly(); return@launch }
+            gone.src.close()
+            appContext?.let { ctx -> session?.client?.takeIf { it.id == gone.key.client }?.let { c -> TgCache.forget(ctx, c, gone.key.fileId) } }
+        }
     }
 
     /** R28 item 50: how a source mends a stale file reference — read its post again (none for unknown posts). */
