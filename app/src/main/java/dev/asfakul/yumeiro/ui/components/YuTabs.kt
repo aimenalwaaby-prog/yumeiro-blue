@@ -56,26 +56,7 @@ import kotlin.math.abs
  * previous tab. It only watches: rows that scroll sideways, vertical lists, taps and long-presses keep their
  * gestures (a drag anything below consumed is ignored), and a mostly-vertical drag never switches.
  */
-object TabSwipe {
-    /** The share of the content width a swipe must travel. */
-    const val COMMIT_SHARE = 0.22f
-    const val FLICK_SHARE = 0.08f
-    const val FLICK_VELOCITY = 1_200f
-
-    /**
-     * Pure: the tab to show after a drag of ([dx], [dy]) px at [vx] px/s over content [width] px wide, from [index]
-     * of [count]; [index] itself when nothing changes (too short, too vertical, at the first / last tab).
-     */
-    fun target(index: Int, count: Int, dx: Float, dy: Float, vx: Float, width: Float, rtl: Boolean): Int {
-        if (count < 2 || width <= 0f) return index
-        if (abs(dx) < abs(dy) * 1.6f) return index
-        val far = abs(dx) >= width * COMMIT_SHARE
-        val flick = abs(dx) >= width * FLICK_SHARE && abs(vx) >= FLICK_VELOCITY && (vx < 0) == (dx < 0)
-        if (!far && !flick) return index
-        val forward = (dx < 0) != rtl
-        return (if (forward) index + 1 else index - 1).coerceIn(0, count - 1)
-    }
-}
+// The swipe rule itself lives in TabSwipe.kt (one object with the older pure helpers).
 
 /** Swipe left / right on a tab's content to switch tabs (see [TabSwipe]). */
 fun Modifier.tabSwipe(index: Int, count: Int, onSelect: (Int) -> Unit, enabled: Boolean = true): Modifier = composed {

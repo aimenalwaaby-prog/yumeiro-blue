@@ -24,8 +24,9 @@ class GroupR31cSplashTest {
 
     @Test fun a_skyIsStillOnlyTheDuskRises() {
         val fields = SplashSky.Frame::class.java.declaredFields.filter { !java.lang.reflect.Modifier.isStatic(it.modifiers) }.map { it.name }
-        assertEquals("one value: the dusk (no aurora drift, no stars)", listOf("dusk"), fields)
-        for (t in listOf(0.2f, 0.5f, 1f)) assertEquals("the leave does not move the sky", SplashSky.at(t, 0f), SplashSky.at(t, 1f))
+        // r33 K adds light around the mark only (halo, echo, bloom); the sky itself still only has its dusk.
+        assertEquals("the dusk plus the mark's own light (no aurora drift, no stars)", listOf("dusk", "halo", "echo", "bloom"), fields)
+        for (t in listOf(0.2f, 0.5f, 1f)) assertEquals("the leave does not move the sky's dusk", SplashSky.at(t, 0f).dusk, SplashSky.at(t, 1f).dusk, 0f)
         val s = src("ui/screens/splash/SplashScreen.kt")
         for (gone in listOf("Aurora", "ROSE_A", "STAR_A", "SplashMotion.stars", "starAlpha")) assertFalse("no $gone on the splash", gone in s)
         assertTrue("the dusk gradient (the signature sky) stays", "Brush.verticalGradient(0f to SplashLook.Sky" in s)

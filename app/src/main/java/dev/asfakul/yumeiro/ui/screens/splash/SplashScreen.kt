@@ -26,6 +26,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -163,6 +164,20 @@ object SplashMotion {
     }
 }
 
+/** r33 K: the name's letter cascade and its moonlight sweep on the arrival clock (pure, unit-tested). */
+object SplashWords {
+    const val FROM = 0.72f
+    const val STEP = 0.028f
+    const val EACH = 0.12f
+    const val SHEEN_FROM = 0.9f
+    const val SHEEN_TO = 1f
+    fun letter(t: Float, index: Int, count: Int): Float {
+        val a = FROM + STEP * index.coerceIn(0, maxOf(0, count - 1))
+        return dev.asfakul.yumeiro.ui.components.YuMarkGeometry.ease(dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, a, a + EACH))
+    }
+    fun sheen(t: Float): Float = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, SHEEN_FROM, SHEEN_TO)
+}
+
 /**
  * B1 (Beta): the in-app splash plays once per process. Reopening the app while it is still in
  * memory (back-exit then launcher, recents, a new activity) used to replay the whole splash about
@@ -184,13 +199,19 @@ object SplashProbe {
     /** r28 item 10: frames the opening clip delivered to its view (0 = the clip did not play). */
     @Volatile var videoFrames = 0
     @Volatile internal var lastDrawn = -1f
+    /** r33 K: drawn frames with the moonlight halo up (> 0.3), with an echo ripple travelling, and with the halo blooming. */
+    @Volatile var haloFrames = 0
+    @Volatile var echoFrames = 0
+    @Volatile var bloomFrames = 0
+    /** r33 K: the arrival clock when the first echo frame was drawn (-1 = none). */
+    @Volatile var echoAt = -1f
     /** Test failure text: where the opening is (ms since it showed, -1 = not yet). */
     fun dump(): String {
         fun ms(t: Long) = if (t == 0L || shownAtNs == 0L) -1L else (t - shownAtNs) / 1_000_000L
         return "shown=${shownAtNs != 0L} motion=${ms(motionAtNs)} leave=${ms(leaveAtNs)} finished=${ms(finishedAtNs)} " +
-            "disposed=${ms(disposedAtNs)} moving=$movingFrames video=$videoFrames compositions=$compositions"
+            "disposed=${ms(disposedAtNs)} moving=$movingFrames video=$videoFrames compositions=$compositions halo=$haloFrames echo=$echoFrames bloom=$bloomFrames"
     }
-    fun reset() { shownAtNs = 0L; finishedAtNs = 0L; disposedAtNs = 0L; motionAtNs = 0L; leaveAtNs = 0L; movingFrames = 0; videoFrames = 0; lastDrawn = -1f }
+    fun reset() { shownAtNs = 0L; finishedAtNs = 0L; disposedAtNs = 0L; motionAtNs = 0L; leaveAtNs = 0L; movingFrames = 0; videoFrames = 0; lastDrawn = -1f; haloFrames = 0; echoFrames = 0; bloomFrames = 0; echoAt = -1f }
 }
 
 /**
@@ -355,7 +376,11 @@ fun SplashScreen(
             .drawBehind {
                 val v = clock.value + leaving.value
                 if (v != SplashProbe.lastDrawn) { if (SplashProbe.lastDrawn >= 0f) SplashProbe.movingFrames++; SplashProbe.lastDrawn = v }
-                drawSky(if (reduced) SplashSky.Still else SplashSky.at(clock.value, leaving.value))
+                val sky = if (reduced) SplashSky.Still else SplashSky.at(clock.value, leaving.value)
+                if (sky.halo > 0.3f) SplashProbe.haloFrames++
+                if (sky.echo > 0f) { if (SplashProbe.echoFrames == 0) SplashProbe.echoAt = clock.value; SplashProbe.echoFrames++ }
+                if (sky.bloom > 0f) SplashProbe.bloomFrames++
+                drawSky(sky)
             }
             // A tap skips the rest, but still through a short leave, so the logo never stays behind.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
@@ -391,12 +416,40 @@ fun SplashScreen(
         ) {
             Text(
                 stringResource(R.string.text_2), color = SplashLook.Kana, fontSize = 13.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Medium,
-                modifier = Modifier.graphicsLayer { val v = words().title; alpha = v; translationY = (1f - v) * 14.dp.toPx() },
+                // r33 K: the kana opens out to its tracking as it rises (a breath, not a fade).
+                modifier = Modifier.graphicsLayer { val v = words().title; alpha = v; translationY = (1f - v) * 14.dp.toPx(); scaleX = 1.3f - 0.3f * v },
             )
-            Text(
-                stringResource(R.string.app_name), color = SplashLook.Title, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
-                modifier = Modifier.graphicsLayer { val v = words().title; alpha = v; translationY = (1f - v) * 14.dp.toPx() },
-            )
+            // r33 K: the name arrives letter by letter (each rises and turns upright a beat after the one before), then
+            // one sweep of moonlight runs across it. Draw phase only: the letters compose once.
+            val name = stringResource(R.string.app_name)
+            androidx.compose.foundation.layout.Row(
+                Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        val sw = if (reduced) 0f else SplashWords.sheen(clock.value)
+                        if (sw > 0f && sw < 1f) {
+                            val x = -size.width * 0.4f + size.width * 1.8f * sw
+                            drawRect(
+                                Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.75f), Color.Transparent),
+                                    start = Offset(x - size.width * 0.25f, 0f), end = Offset(x + size.width * 0.25f, size.height)),
+                                blendMode = androidx.compose.ui.graphics.BlendMode.SrcAtop,
+                            )
+                        }
+                    }
+                    .testTag("splash_name"),
+            ) {
+                name.forEachIndexed { i, ch ->
+                    Text(
+                        ch.toString(), color = SplashLook.Title, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
+                        modifier = Modifier.graphicsLayer {
+                            val all = words().title
+                            val v = if (reduced) all else SplashWords.letter(clock.value, i, name.length) * (if (leaving.value > 0f) all else 1f)
+                            alpha = v; translationY = (1f - v) * 18.dp.toPx(); rotationZ = (1f - v) * -8f
+                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                        },
+                    )
+                }
+            }
             Text(
                 stringResource(R.string.music_video_streams), color = SplashLook.Tagline, fontSize = 13.sp,
                 modifier = Modifier.padding(top = 2.dp).graphicsLayer { val v = words().tagline; alpha = v; translationY = (1f - v) * 10.dp.toPx() },
@@ -544,13 +597,33 @@ private suspend fun androidx.compose.runtime.MutableFloatState.fadeTo(to: Float,
  * stars), only the dusk rising once under the logo.
  */
 object SplashSky {
-    data class Frame(val dusk: Float)
+    /**
+     * r33 K: [halo] the moonlight behind the mark (0..1), [echo] the two dream ripples sent out when the play button
+     * presses (0..1 travel, 0 = none), [bloom] the halo opening up as the mark leaves (0..1). All of it stays around the
+     * mark (inside [ECHO_MAX_DP]), so the sky itself stays calm (r31c: no stars, no veils).
+     */
+    data class Frame(val dusk: Float, val halo: Float = 0f, val echo: Float = 0f, val bloom: Float = 0f)
 
-    val Still = Frame(dusk = 1f)
+    val Still = Frame(dusk = 1f, halo = 0.7f)
+    const val HALO_DP = 240f
+    const val ECHO_MIN_DP = 96f
+    const val ECHO_MAX_DP = 184f
+    /** The press of the play button in the arrival (the clip's act 2), when the ripples leave the mark. */
+    const val ECHO_FROM = 0.5f
+    const val ECHO_TO = 0.96f
 
-    @Suppress("UNUSED_PARAMETER")
-    fun at(t: Float, leave: Float): Frame =
-        Frame(dusk = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.ease(dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, 0f, 0.75f)))
+    private fun ease(t: Float) = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.ease(t)
+    private fun phase(t: Float, a: Float, b: Float) = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, a, b)
+
+    fun at(t: Float, leave: Float): Frame {
+        val gone = 1f - ease(phase(leave, 0f, 0.8f))
+        return Frame(
+            dusk = ease(phase(t, 0f, 0.75f)),
+            halo = (ease(phase(t, 0.18f, 0.62f)) * (0.82f + 0.18f * dev.asfakul.yumeiro.ui.components.YuMarkGeometry.bell(phase(t, 0.62f, 1f)))) * gone,
+            echo = phase(t, ECHO_FROM, ECHO_TO).let { if (it <= 0f || it >= 1f) 0f else it },
+            bloom = ease(phase(leave, 0f, 0.6f)) * gone,
+        )
+    }
 }
 
 /** r31 K: draws [f] full screen (draw phase only: no recomposition per frame). Works for portrait and landscape. */
@@ -561,4 +634,27 @@ internal fun DrawScope.drawSky(f: SplashSky.Frame) {
     // One low amber glow on the horizon (the mark's amber): the only light on the sky.
     val hz = Offset(w * 0.5f, h * 1.02f)
     drawCircle(Brush.radialGradient(listOf(SplashLook.Kana.copy(alpha = SplashLook.KANA_A), Color.Transparent), hz, big * 0.55f), big * 0.55f, hz, alpha = f.dusk)
+    val c = Offset(w * 0.5f, h * 0.5f)
+    // r33 K: moonlight behind the mark; it opens up (bloom) as the mark drifts toward the viewer and dissolves.
+    if (f.halo > 0f) {
+        val r = SplashSky.HALO_DP.dp.toPx() * (1f + 0.35f * f.bloom)
+        drawCircle(Brush.radialGradient(0f to SplashLook.Kana.copy(alpha = 0.2f), 0.6f to SplashLook.Kana.copy(alpha = 0.08f), 1f to Color.Transparent, center = c, radius = r), r, c, alpha = f.halo)
+    }
+    // r33 K: two soft ripples leave the mark when the play button presses (a dream's echo), one after the other.
+    if (f.echo > 0f) for (k in 0..1) {
+        val p = ((f.echo - k * 0.22f) / 0.78f).coerceIn(0f, 1f)
+        if (p <= 0f || p >= 1f) continue
+        val e = 1f - (1f - p) * (1f - p)
+        val r = (SplashSky.ECHO_MIN_DP + (SplashSky.ECHO_MAX_DP - SplashSky.ECHO_MIN_DP) * e).dp.toPx()
+        val band = 14.dp.toPx()
+        val a = 0.22f * (1f - p) * (if (k == 0) 1f else 0.7f)
+        drawCircle(
+            Brush.radialGradient(
+                0f to Color.Transparent, ((r - band) / (r + band)).coerceIn(0f, 1f) to Color.Transparent,
+                (r / (r + band)) to SplashLook.Kana.copy(alpha = a), 1f to Color.Transparent,
+                center = c, radius = r + band,
+            ),
+            r + band, c,
+        )
+    }
 }

@@ -204,7 +204,7 @@ fun RedditScreen(onBack: () -> Unit) {
             onOpenPost = { post -> open(post.permalink, post.sub?.let { "r/$it" } ?: tr(R.string.reddit, "Reddit")) },
             onOpenSite = { url -> open(url, tr(R.string.reddit, "Reddit")) },
         )
-        } else LazyColumn(Modifier.fillMaxSize().testTag("reddit_subs_list"), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
+        else LazyColumn(Modifier.fillMaxSize().testTag("reddit_subs_list"), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
             item("subs_head") {
                 YuSectionHeader(tr(R.string.reddit_your_subs, "Your subreddits"), hint = sortLabel(sort), modifier = Modifier.padding(top = 18.dp, bottom = 6.dp))
             }
