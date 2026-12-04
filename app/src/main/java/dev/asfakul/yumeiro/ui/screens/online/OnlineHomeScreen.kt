@@ -238,7 +238,9 @@ fun OnlineHomeScreen(
     // B18: set when the saved extension is gone (disabled or uninstalled); the page shows All but keeps the pick,
     // and goes back to it if the extension returns (Zangetsu-style "re-apply when valid again").
     val openedOn = rememberSaveable { mutableStateOf(selected) }.value
-    var autoCleared by remember { mutableStateOf<String?>(null) }
+    // r34 (device run 47414643594): opening while the saved extension is missing showed All *and* saved All, so the
+    // pick was lost for good. It is now kept aside from the start and comes back when the extension does.
+    var autoCleared by remember { mutableStateOf(dev.asfakul.yumeiro.online.YumixDefaults.keptAside(dev.asfakul.yumeiro.online.YumixDefaults.picked.value, selected)) }
     // GROUP G2: the top bar hides its magnifier while one extension is picked (the page has its own search box).
     LaunchedEffect(selected) {
         YumixPick.selected.value = selected
