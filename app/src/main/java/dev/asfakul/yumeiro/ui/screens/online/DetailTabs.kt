@@ -119,8 +119,8 @@ internal fun PillTab(label: String, on: Boolean, tag: String, icon: androidx.com
             .then(if (icon != null) Modifier else Modifier.padding(horizontal = 18.dp, vertical = 12.dp)).testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) Icon(icon, label, tint = if (on) p.onAccent else p.textPrimary, modifier = Modifier.size(22.dp))
-        else Text(label, color = if (on) p.onAccent else p.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        if (icon != null) Icon(icon, label, tint = if (on) p.onAccent else p.textPrimary, modifier = Modifier.size(20.dp))
+        else Text(label, color = if (on) p.onAccent else p.textSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 

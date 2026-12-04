@@ -177,7 +177,7 @@ fun YumeIconButton(
             .clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(20.dp)) // r33 item 25: 22 -> 20
         if (badge > 0) {
             Box(
                 Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 6.dp)

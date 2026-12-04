@@ -313,9 +313,9 @@ object DockGlass {
  */
 object NavCapsule {
     val Height = 44.dp
-    val Icon = 24.dp // r31c item 2: AnymeX 24, Zangetsu 23, Material 24
+    val Icon = 22.dp // r33 item 25: one step under AnymeX 24 / Zangetsu 23
     val IconBox = 24.dp
-    val LabelSize = 12.sp // r31c item 2: Zangetsu 10-11, Material 12, AnymeX 12
+    val LabelSize = 11.sp // r33 item 25: Zangetsu 10-11, a step under Material / AnymeX 12
     val LabelLine = 16.sp
     val PillPad = 12.dp
     val RowPad = 8.dp

@@ -45,7 +45,7 @@ import dev.asfakul.yumeiro.ui.theme.OnChipSelectedColor
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
-/** Filter pill: 36dp capsule; selected = signature gold with dark onAccent ink (readable contrast), idle = glass. */
+/** Filter pill: 34dp capsule (r33 item 25: 36 -> 34); selected = signature gold with dark onAccent ink (readable contrast), idle = glass. */
 @Composable
 fun FilterPill(
     label: String,
@@ -58,7 +58,7 @@ fun FilterPill(
     val shape = yuRound(18)
     Row(
         modifier = modifier
-            .height(36.dp)
+            .height(34.dp)
             .clip(shape)
             .then(
                 if (selected) Modifier.background(dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush(), shape)
@@ -71,7 +71,7 @@ fun FilterPill(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = if (selected) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.onAccent else TextPrimary, modifier = Modifier.size(16.dp))
+            Icon(icon, null, tint = if (selected) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.onAccent else TextPrimary, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
         }
         Text(label, style = MaterialTheme.typography.labelLarge, color = if (selected) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.onAccent else TextPrimary, maxLines = 1)
