@@ -74,6 +74,18 @@ class GroupR33RedditDeviceTest {
                 log("diag windows=${inst.uiAutomation.windows.map { "${it.type}:${it.title}:${it.isFocused}:${it.isActive}" }}")
                 compose.mainClock.advanceTimeBy(2_000)
                 log("diag after 2 s of frames: ok=${runCatching(ok).getOrDefault(false)}")
+                val fired = java.util.concurrent.CountDownLatch(1)
+                inst.runOnMainSync {
+                    val a = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).firstOrNull()
+                    val d = a?.window?.decorView
+                    log("diag decor layoutRequested=${d?.isLayoutRequested} dirty=${d?.isDirty} shown=${d?.isShown} attached=${d?.isAttachedToWindow} w=${d?.width}")
+                    android.view.Choreographer.getInstance().postFrameCallback { fired.countDown() }
+                    d?.requestLayout(); d?.invalidate()
+                }
+                log("diag choreographer frame fired=${fired.await(2, java.util.concurrent.TimeUnit.SECONDS)}")
+                Thread.sleep(1_000); compose.waitForIdle()
+                log("diag after requestLayout: ok=${runCatching(ok).getOrDefault(false)}")
             }.onFailure { log("diag failed: $it") }
         }
         assertTrue("$what · asked=$asked", done)
