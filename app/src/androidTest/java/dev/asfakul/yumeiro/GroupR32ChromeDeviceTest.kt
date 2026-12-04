@@ -57,6 +57,12 @@ class GroupR32ChromeDeviceTest {
 
     @Test fun a_libraryTopNavHidesOnScrollAndReturnsAtTheTop() {
         assumeTrue("phones (the TV nav stays put for the remote)", !Edition.isTv)
+        // r33: a fresh Library is shorter than the screen (nothing scrolls, so the nav rightly stays, run 47035623539).
+        // Twelve playlists (six rows) make it a page that scrolls, as a real user's Library does.
+        FirstRun.toTabs(rule); settle()
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[dev.asfakul.yumeiro.ui.viewmodel.MainViewModel::class.java]
+        rule.runOnUiThread { repeat(12) { vm.createPlaylist("R32 chrome $it") } }
+        settle(1_500)
         openTab("nav_tab_library", "library_screen_root")
         val shown = bounds("app_top_nav")
         assertTrue("top nav shown at the top ($shown)", shown.top >= -1f && shown.height > 10f)
