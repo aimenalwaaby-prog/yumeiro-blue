@@ -222,7 +222,23 @@ private fun NavLink(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-            Box(Modifier.size(NavCapsule.IconBox).testTag(if (selected) "nav_active_pill" else "nav_pill_off"), contentAlignment = Alignment.Center) {
+            // r34 item 22: the icon dips under the finger and gives one soft pop when its page becomes the lit one
+            // (both drawn in graphicsLayer, so no extra composition; off with reduced motion).
+            val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+            val wasSelected = remember { booleanArrayOf(selected) }
+            androidx.compose.runtime.LaunchedEffect(selected) {
+                if (selected && !wasSelected[0] && !reduced) {
+                    pop.snapTo(NavCapsule.POP_FROM)
+                    pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 520f))
+                }
+                wasSelected[0] = selected
+            }
+            Box(
+                Modifier.size(NavCapsule.IconBox).yuPressScale(source, NavCapsule.PRESS)
+                    .graphicsLayer { val v = pop.value; scaleX = v; scaleY = v }
+                    .testTag(if (selected) "nav_active_pill" else "nav_pill_off"),
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(
                     imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
                     contentDescription = null,
@@ -315,6 +331,9 @@ object NavCapsule {
     val Height = 44.dp
     val Icon = 22.dp // r33 item 25: one step under AnymeX 24 / Zangetsu 23
     val IconBox = 24.dp
+    /** r34 item 22: icon press dip and the pop a newly lit icon springs back from. */
+    const val PRESS = 0.86f
+    const val POP_FROM = 0.82f
     val LabelSize = 11.sp // r33 item 25: Zangetsu 10-11, a step under Material / AnymeX 12
     val LabelLine = 16.sp
     val PillPad = 12.dp
