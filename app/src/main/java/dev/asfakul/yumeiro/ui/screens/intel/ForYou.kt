@@ -174,7 +174,7 @@ private fun RecCard(r: Discovery.Rec, onClick: () -> Unit, onMore: () -> Unit, w
     val focused by source.collectIsFocusedAsState()
     Column(
         Modifier.width(width).yuEntrance("rec_" + r.key).yuPressScale(source).clip14()
-            .then(if (focused) Modifier.border(2.dp, Color.White, yuRound(14)) else Modifier)
+            .then(if (focused) Modifier.border(2.dp, dev.asfakul.yumeiro.ui.theme.TextPrimary, yuRound(14)) else Modifier)
             .onPreviewKeyEvent { e -> if (e.key == Key.Menu && e.type == KeyEventType.KeyUp) { onMore(); true } else e.key == Key.Menu }
             .combinedClickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = onMore, onLongClickLabel = tr(R.string.why_this_pick, "Why this pick"))
             .testTag("for_you_card").padding(bottom = 8.dp),
@@ -251,7 +251,7 @@ private fun SheetAction(icon: androidx.compose.ui.graphics.vector.ImageVector, l
     val focused by source.collectIsFocusedAsState()
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(yuRound(14))
-            .then(if (focused) Modifier.border(2.dp, Color.White, yuRound(14)) else Modifier)
+            .then(if (focused) Modifier.border(2.dp, dev.asfakul.yumeiro.ui.theme.TextPrimary, yuRound(14)) else Modifier)
             .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
             .clickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick)
             .testTag(tag).padding(horizontal = 12.dp),

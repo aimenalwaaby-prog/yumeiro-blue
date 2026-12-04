@@ -164,7 +164,7 @@ private fun ActionRow(icon: ImageVector, label: String, tint: Color, tag: String
     val focused by source.collectIsFocusedAsState()
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(yuRound(14))
-            .then(if (focused) Modifier.border(2.dp, Color.White, yuRound(14)) else Modifier)
+            .then(if (focused) Modifier.border(2.dp, dev.asfakul.yumeiro.ui.theme.TextPrimary, yuRound(14)) else Modifier)
             .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
             .clickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick)
             .testTag(tag).padding(horizontal = 12.dp),

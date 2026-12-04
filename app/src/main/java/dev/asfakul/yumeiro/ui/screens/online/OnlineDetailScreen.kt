@@ -566,7 +566,7 @@ private fun DetailHero(
 
 @Composable
 private fun EpisodeTile(e: OnlineEpisode, tag: String? = null, current: Boolean, progress: Float, watched: Boolean, modifier: Modifier, downloaded: Boolean = false, fresh: Boolean = false, onClick: () -> Unit) {
-    val bg = when { current -> SpotifyGreen.copy(alpha = 0.24f); watched -> Color.White.copy(alpha = 0.04f); else -> GlassFill }
+    val bg = when { current -> SpotifyGreen.copy(alpha = 0.24f); watched -> TextPrimary.copy(alpha = 0.04f); else -> GlassFill }
     Box(modifier.aspectRatio(1.25f).clip(yuRound(12)).background(bg).clickable(onClick = onClick).testTag("online_episode"), contentAlignment = Alignment.Center) {
         Text(e.episode?.toString() ?: "•", color = if (watched) TextTertiary else TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         if (tag != null) Text(tag, color = TextSecondary, fontSize = 9.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -575,7 +575,7 @@ private fun EpisodeTile(e: OnlineEpisode, tag: String? = null, current: Boolean,
         if (fresh && !downloaded) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(7.dp).clip(CircleShape).background(SpotifyGreen).semantics { contentDescription = "Fresh" }.testTag("online_episode_fresh"))
         if (downloaded) Icon(Icons.Default.CheckCircle, stringResource(R.string.downloaded_2), tint = SpotifyGreen, modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(12.dp))
         if (progress > 0.01f) {
-            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.12f))) {
+            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(dev.asfakul.yumeiro.ui.theme.TextPrimary.copy(alpha = 0.14f))) {
                 Box(Modifier.fillMaxWidth(progress).height(3.dp).background(SpotifyGreen))
             }
         }
@@ -669,7 +669,7 @@ private fun RatingChips(list: List<dev.asfakul.yumeiro.online.meta.TitleFacts.Ra
         list.forEach { r ->
             val imdb = r.source == "IMDb"
             Row(
-                Modifier.clip(yuRound(8)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 3.dp)
+                Modifier.clip(yuRound(8)).background(dev.asfakul.yumeiro.ui.theme.TextPrimary.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 3.dp)
                     .testTag(if (imdb) "online_detail_imdb" else "online_detail_rating"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

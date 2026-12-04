@@ -367,6 +367,7 @@ fun EqualizerFrequencyCurve(
 ) {
     val accentColor = SpotifyGreen
     val offColor = dev.asfakul.yumeiro.ui.theme.TextTertiary
+    val zeroLine = dev.asfakul.yumeiro.ui.theme.TextPrimary.copy(alpha = 0.2f) // r33 item 32: was white on every theme
     Canvas(modifier = modifier) {
         val width = size.width
         val height = size.height
@@ -374,7 +375,7 @@ fun EqualizerFrequencyCurve(
 
         // Draw 0dB reference center line
         drawLine(
-            color = Color(0x33FFFFFF),
+            color = zeroLine,
             start = Offset(0f, centerY),
             end = Offset(width, centerY),
             strokeWidth = 1.dp.toPx()

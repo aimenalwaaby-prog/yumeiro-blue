@@ -489,7 +489,7 @@ internal val ServiceCardHeight = 84.dp
 internal fun ServiceCard(p: HubDiscover.Provider, modifier: Modifier, onClick: () -> Unit) {
     Row(
         modifier.height(ServiceCardHeight).clip(yuRound(16)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-            .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.06f)), yuRound(16))
+            .border(BorderStroke(1.dp, dev.asfakul.yumeiro.ui.theme.TextPrimary.copy(alpha = 0.08f)), yuRound(16))
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.dw_open, p.name), onClick = onClick).padding(10.dp).testTag("service_card_${p.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

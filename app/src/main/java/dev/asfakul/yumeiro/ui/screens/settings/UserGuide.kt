@@ -153,7 +153,7 @@ private fun ChapterCard(c: GuideChapter) {
     val p = LocalMtPalette.current
     Column(
         Modifier.fillMaxWidth().clip(yuRound(24)).background(p.glass)
-            .border(1.dp, Color.White.copy(alpha = 0.06f), yuRound(24))
+            .border(1.dp, dev.asfakul.yumeiro.ui.theme.LiquidGlass.rim(p), yuRound(24))
             .padding(16.dp).testTag("guide_${c.key}"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -200,7 +200,7 @@ private fun ChapterCard(c: GuideChapter) {
 private fun Block(label: String, icon: ImageVector, modifier: Modifier = Modifier, strong: Boolean = false) {
     val p = LocalMtPalette.current
     Column(
-        modifier.clip(yuRound(12)).background(if (strong) p.accent else Color.White.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 8.dp),
+        modifier.clip(yuRound(12)).background(if (strong) p.accent else p.textPrimary.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, null, tint = if (strong) p.onAccent else p.accent, modifier = Modifier.size(18.dp))
@@ -227,7 +227,7 @@ private fun Flow(vararg steps: Pair<String, ImageVector>) {
 
 @Composable
 private fun Bar(fraction: Float, height: Int = 8, alpha: Float = 0.12f, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth(fraction).height(height.dp).clip(yuRound(4)).background(Color.White.copy(alpha = alpha)))
+    Box(modifier.fillMaxWidth(fraction).height(height.dp).clip(yuRound(4)).background(LocalMtPalette.current.textPrimary.copy(alpha = alpha))) // r33 item 32: ink of the theme, not white
 }
 
 /** Bottom navigation map: the five tabs and what lives in each. */
@@ -244,7 +244,7 @@ private fun AppMapCard() {
         // Mock dock
         Column(Modifier.fillMaxWidth().clip(yuRound(22)).background(Color.Black.copy(alpha = if (p.isDark) 0.35f else 0.06f)).padding(10.dp)) {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp, 16.dp, 6.dp, 6.dp)).background(Color.White.copy(alpha = 0.08f)).padding(10.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp, 16.dp, 6.dp, 6.dp)).background(p.textPrimary.copy(alpha = 0.08f)).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(30.dp).clip(yuRound(8)).background(p.accent.copy(alpha = 0.5f)))
@@ -256,7 +256,7 @@ private fun AppMapCard() {
             }
             Spacer(Modifier.height(3.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp, 6.dp, 16.dp, 16.dp)).background(Color.White.copy(alpha = 0.08f)).padding(vertical = 8.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp, 6.dp, 16.dp, 16.dp)).background(p.textPrimary.copy(alpha = 0.08f)).padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 listOf(Icons.Default.Home to tr(R.string.home, "Home"), Icons.Default.MusicNote to tr(R.string.music, "Music"), Icons.Default.VideoLibrary to tr(R.string.videos, "Videos"), Icons.Default.LibraryMusic to tr(R.string.library, "Library")).forEach { (i, l) ->
@@ -325,7 +325,7 @@ private fun HomeDiagram() {
         Text(stringResource(R.string.spaces), color = p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(Icons.Default.MusicNote, Icons.Default.Equalizer, Icons.Default.Extension, Icons.Default.LiveTv).forEach {
-                Box(Modifier.weight(1f).height(30.dp).clip(yuRound(8)).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).height(30.dp).clip(yuRound(8)).background(p.textPrimary.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
                     Icon(it, null, tint = p.accent, modifier = Modifier.size(16.dp))
                 }
             }
@@ -344,9 +344,9 @@ private fun HomeDiagram() {
 @Composable
 private fun MockTile(modifier: Modifier, icon: ImageVector, label: String) {
     val p = LocalMtPalette.current
-    Row(modifier.clip(yuRound(10)).background(Color.White.copy(alpha = 0.08f)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(26.dp).clip(yuRound(6)).background(p.accent.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(14.dp))
+    Row(modifier.clip(yuRound(10)).background(p.textPrimary.copy(alpha = 0.08f)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(26.dp).clip(yuRound(6)).background(p.accent.copy(alpha = 0.35f)).testTag("guide_mock_icon"), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = p.textPrimary, modifier = Modifier.size(14.dp))
         }
         Spacer(Modifier.width(6.dp))
         Text(label, color = p.textPrimary, fontSize = 10.sp)
@@ -379,9 +379,10 @@ private fun FloatingDiagram() {
 
 @Composable
 private fun PhoneMock(modifier: Modifier, content: @Composable () -> Unit) {
+    val p = LocalMtPalette.current
     Column(
-        modifier.aspectRatio(0.62f).clip(yuRound(14)).background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), yuRound(14)),
+        modifier.aspectRatio(0.62f).clip(yuRound(14)).background(p.textPrimary.copy(alpha = 0.06f))
+            .border(1.dp, p.textPrimary.copy(alpha = 0.12f), yuRound(14)),
     ) { content() }
 }
 
