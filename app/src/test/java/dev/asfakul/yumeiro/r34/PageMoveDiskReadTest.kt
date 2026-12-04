@@ -16,7 +16,7 @@ import java.io.File
  */
 class PageMoveDiskReadTest {
     @Test fun filesReadOnMainAreWarmed() {
-        val missing = listOf("yu_top_nav", "yumix_defaults", "yumeiro_catalog", "activity_log").filter { it !in PrefsWarmup.FIRST_FRAME }
+        val missing = listOf("yu_top_nav", "yumix_defaults", "yumeiro_catalog", "activity_log", "_profile_pass").filter { it !in PrefsWarmup.FIRST_FRAME }
         assertTrue("not warmed: $missing", missing.isEmpty())
         assertTrue("yumix_defaults is opened under the profile's name", "yumix_defaults" in PrefsWarmup.PER_PROFILE_TOO)
     }

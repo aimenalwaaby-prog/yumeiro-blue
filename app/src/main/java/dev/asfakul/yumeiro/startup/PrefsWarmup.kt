@@ -60,6 +60,7 @@ object PrefsWarmup {
         "yumix_defaults",         // YumixDefaults.init
         "yumeiro_catalog",        // YumeiroHub.seedDefault
         "activity_log",           // ActivityLog (Library's activity card, first Library visit)
+        "_profile_pass",          // Profiles.consumePass (ProfileSession.decide, MainActivity.onCreate)
     )
 
     /** Files opened under the profile's name ([dev.asfakul.yumeiro.profiles.Profiles.prefsName]) that are not in

@@ -278,7 +278,8 @@ object Profiles {
         val p = context.applicationContext.getSharedPreferences(PASS_PREFS, Context.MODE_PRIVATE)
         val id = p.getString("id", null) ?: return false
         val at = p.getLong("at", 0L)
-        p.edit().clear().commit()
+        // r34 item 9: apply() — the in-memory copy clears at once (the pass is used once), the file is written off main.
+        p.edit().clear().apply()
         return id == currentId(context) && System.currentTimeMillis() - at in 0..60_000L
     }
 
