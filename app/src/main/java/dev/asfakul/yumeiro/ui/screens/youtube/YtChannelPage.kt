@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.youtube
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -111,7 +112,11 @@ internal fun YtChannelPage(url: String, fallbackName: String, onBack: () -> Unit
     val list = rememberLazyListState()
     val page = pages[tab] ?: TabPage(loading = channel != null)
     YtEndlessTrigger(list, channel != null && !page.done && page.error == null) { loadTab(tab) }
-    LazyColumn(Modifier.fillMaxSize().testTag("youtube_channel"), state = list, contentPadding = PaddingValues(bottom = 160.dp)) {
+    val swipeTabs = channel?.tabs.orEmpty()
+    // r34 item 13: swipe left / right to change the channel tab.
+    LazyColumn(Modifier.fillMaxSize().testTag("youtube_channel").tabSwipe(swipeTabs.indexOf(tab).coerceAtLeast(0), swipeTabs.size, { i ->
+        val t = swipeTabs[i]; tab = t; if (pages[t] == null) loadTab(t)
+    }), state = list, contentPadding = PaddingValues(bottom = 160.dp)) {
         item("ch_head") {
             val c = channel
             Column {

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import androidx.compose.foundation.verticalScroll
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
@@ -583,7 +584,9 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
     val limit = maxOf(epLimit, WatchEpisodeWindow.first(playingAt.coerceAtLeast(0)))
     val visibleCount = WatchEpisodeWindow.shown(limit, shown.size)
     Box(modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize().testTag("online_watch_panel"), state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
+    // r34 item 13: swipe left / right on the watch page to change its tab (Details, Subtitles, Rate).
+    val swipeTabs = WatchTab.available(rateRef != null)
+    LazyColumn(Modifier.fillMaxSize().testTag("online_watch_panel").tabSwipe(swipeTabs.indexOf(tab).coerceAtLeast(0), swipeTabs.size, { tabId = swipeTabs[it].id }), state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
         // r31 §10: tabs under the player (Details first), the three-dot More at the end of the row holds the
         // Dim / Autoplay / Auto-advance / Skip intros switches, Previous / Next, Cast and Download.
         item(key = "tabs") {
