@@ -18,7 +18,9 @@ import javax.net.ssl.SSLException
  * Some networks don't refuse a blocked site's name; they hand out an address that resets the
  * connection or breaks TLS (common with ISP filtering). When that happens to a host that was
  * resolved by the system DNS, mark it for the encrypted-DNS bypass and retry the request once.
- * Only GET/HEAD are retried, so nothing is ever sent twice.
+ * GET/HEAD are retried after any blocking-shaped failure. r34 item 19: other methods (extensions' POST APIs) only when
+ * the connection failed before anything was sent (connect refused, no route, TLS handshake or certificate refused,
+ * connect timeout): a firewall that blocked a POST-only extension used to fail it for good. Nothing is sent twice.
  */
 object AutoBypassInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -30,7 +32,7 @@ object AutoBypassInterceptor : Interceptor {
             val config = NetworkSettings.dns.value
             // NBUG-6: the automatic DNS fallback also reacts to a connection failure (its other trigger).
             val eligible = (config.auto || config.fallback && NetworkSettings.fallbackAllowed()) && !config.usesAlternative &&
-                request.method in RETRYABLE && looksLikeBlocking(e) &&
+                canRetry(request.method, e) &&
                 SmartDns.lastSourceFor(host) == DnsSource.SYSTEM &&
                 Connectivity.online.value &&
                 !chain.call().isCanceled()
@@ -41,6 +43,20 @@ object AutoBypassInterceptor : Interceptor {
     }
 
     private val RETRYABLE = setOf("GET", "HEAD")
+
+    /** r34 item 19 (pure): whether the request may be sent again over the bypass. */
+    internal fun canRetry(method: String, e: IOException): Boolean =
+        looksLikeBlocking(e) && (method in RETRYABLE || failedBeforeSending(e))
+
+    /** The failure happened while connecting (TCP or TLS), so the request itself never left the device. */
+    internal fun failedBeforeSending(e: IOException): Boolean {
+        val chain = generateSequence<Throwable>(e) { it.cause }.take(6).toList()
+        return chain.any { t ->
+            t is ConnectException || t is NoRouteToHostException ||
+                t is javax.net.ssl.SSLHandshakeException || t is javax.net.ssl.SSLPeerUnverifiedException ||
+                (t is SocketTimeoutException && t.message.orEmpty().contains("connect", ignoreCase = true))
+        }
+    }
 
     /** Failure shapes typical of DNS / SNI filtering (not plain timeouts on slow servers). */
     internal fun looksLikeBlocking(e: IOException): Boolean {
