@@ -35,7 +35,9 @@ phones and TVs are listed as open. The full list is on [yumeiro.click/changelog]
 - Opening (stage K): the official logo animation on the signature dusk, now with a moonlight halo, echo ripples when
   the play button presses, the name arriving letter by letter under a moonlight sweep, and a bloom as it hands over.
   It is full screen on phone and TV.
-- Fixes: a duplicate playlist id no longer crashes Library on low-RAM phones.
+- Fixes: a duplicate playlist id no longer crashes Library on low-RAM phones. Reddit posts that arrive after the
+  loading placeholder always show. On TV, OK on a focused Yumix card opens Stream Details from that card, and Back no
+  longer brings the hidden category chips back over the feed. On low-RAM phones Back to Yumix lands on the same cards.
 
 ### Changed (Beta r31 corrections, branch `beta-r31`)
 - Top bar: no greeting, the Yumeiro name and logo, hides while you scroll down and comes back at the top, no AI-setup
