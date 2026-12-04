@@ -834,6 +834,7 @@
     <string name="offline">Offline</string>
     <string name="l10n_language">Language</string>
     <string name="l10n_device_language">Device language</string>
+    <string name="lang_page_summary">The language Yumeiro speaks, with regional variants, or follow the device</string>
     <string name="l10n_search_languages">Search languages</string>
     <string name="l10n_preview">%1$s · preview, some text is still in English</string>
     <string name="search_link_play">Play this link</string>
@@ -4919,7 +4920,7 @@
     <string name="yt_set_playback">Playback</string>
     <string name="yt_set_autonext">Autoplay next</string>
     <string name="yt_set_autonext_line">When a video ends, the first Up next video starts after a short countdown</string>
-    <string name="yt_set_background">Background play</string>
+    <string name="yt_set_background">Keep playing in the background</string>
     <string name="yt_set_background_line">Keep YouTube videos playing with the screen off or in other apps, with controls in the notification</string>
     <string name="yt_set_downloads">Downloads</string>
     <string name="yt_set_codec">Video codec</string>

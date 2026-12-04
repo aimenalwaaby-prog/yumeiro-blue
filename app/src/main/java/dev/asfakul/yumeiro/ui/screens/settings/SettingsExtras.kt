@@ -176,8 +176,6 @@ fun AppearanceSettingsCard() {
             testTag = "toggle_ambient",
         )
         SettingsDivider()
-        LanguageRow()
-        SettingsDivider()
         SettingsToggleRow(
             title = tr(R.string.compact_text_and_corners, "Compact text and corners"),
             subtitle = tr(R.string.slightly_smaller_text_and_softer_tighter, "Slightly smaller text and softer, tighter corners across Yumeiro. Off: the larger standard size. If you chose large text in Android settings, your size is kept"),

@@ -58,7 +58,7 @@ fun YouTubePlaybackSettings() {
             )
             SettingsDivider()
             SettingsToggleRow(
-                tr(R.string.yt_set_background, "Background play"),
+                tr(R.string.yt_set_background, "Keep playing in the background"),
                 tr(R.string.yt_set_background_line, "Keep YouTube videos playing with the screen off or in other apps, with controls in the notification"),
                 background, { YtPrefs.setBackground(context, it) }, "yt_set_background",
             )
