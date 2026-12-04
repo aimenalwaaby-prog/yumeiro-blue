@@ -130,6 +130,8 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
     val state = s ?: return
     val positionMs = player.positionMs
     var panel by remember { mutableStateOf<Panel?>(null) }
+    PlayerDownloadSheetHost(state)
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { PlayerDownload.open.value = false } }
 
     // The session is finding new links while this player is still mounted (next episode, Sub/Dub
     // switch, all links refused → fresh links or the site's own page). The old source is stopped
@@ -1255,6 +1257,10 @@ internal fun pickAudio(context: android.content.Context, state: OnlineSession.St
 internal fun askDownloadCurrent(context: android.content.Context, state: OnlineSession.State) {
     val s = dev.asfakul.yumeiro.online.download.DownloadSettings.also { it.init(context) }
     val choice = s.downloader.value
+    // r34 item 18: a series asks which episodes (Yumeiro's downloader; an external app only takes what is playing).
+    if (choice == dev.asfakul.yumeiro.online.download.ExternalDownloader.IN_APP && PlayerDownload.wantsSheet(state.episodes)) {
+        PlayerDownload.open.value = true; return
+    }
     if (choice != dev.asfakul.yumeiro.online.download.ExternalDownloader.IN_APP) {
         val err = dev.asfakul.yumeiro.online.download.OnlineDownloads.sendCurrentToExternal(context)
         if (err == null) { dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.sent_to, "Sent to %1\$s", dev.asfakul.yumeiro.online.download.ExternalDownloader.label(choice))); return }
