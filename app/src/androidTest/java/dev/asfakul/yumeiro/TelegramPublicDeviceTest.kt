@@ -113,6 +113,15 @@ class TelegramPublicDeviceTest {
         assertTrue("withheld post 7 not listed", row("tg_post_7"))
         assertTrue("post 6 not listed; requests=$paths", row("tg_post_6"))
         assertTrue("post 6 (seen last time) is marked new", !has("tg_new_6"))
+        // r34 item 5: one layout on every device: the feed is the same adaptive grid as a signed-in chat.
+        // Two tiles share a row wherever two 168 dp columns fit (every phone and TV); old code: a one-column list.
+        row("tg_post_10")
+        val widthDp = ctx.resources.configuration.screenWidthDp
+        if (widthDp >= 2 * 168 + 12 + 32) {
+            val tops = listOf("tg_post_10", "tg_post_8", "tg_post_7", "tg_post_6").mapNotNull { t -> runCatching { compose.onAllNodesWithTag(t, true).onFirst().fetchSemanticsNode().boundsInRoot.top }.getOrNull() }
+            log("TG grid widthDp=$widthDp tops=$tops")
+            assertTrue("the feed isn't a grid (tiles on separate rows): tops=$tops", tops.size >= 2 && tops.groupBy { kotlin.math.round(it) }.values.any { it.size >= 2 })
+        }
         assertTrue("older posts button missing (data-before=5)", rowWithin("tg_older", 30_000))
         assertEquals("the newest post is remembered for the next visit", 10, TelegramSeen.get(ctx, "yutest"))
         FirstRun.shot("telegram_channel")
