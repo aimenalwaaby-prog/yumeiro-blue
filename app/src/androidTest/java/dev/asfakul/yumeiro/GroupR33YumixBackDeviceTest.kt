@@ -1,0 +1,111 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro
+
+import android.os.SystemClock
+import android.util.Log
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import dev.asfakul.yumeiro.ui.feed.FeedCardKey
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import kotlin.math.abs
+
+/**
+ * r33 item 29 in the real app: scroll Yumix down, open a title (Stream Details), press Back. Yumix must come back
+ * exactly where it was: the same cards on screen at the same place, no loading placeholders, no jump to the top.
+ * Log tag YuR33Back; R33BACK_RESULT_A PASS.
+ */
+@RunWith(AndroidJUnit4::class)
+class GroupR33YumixBackDeviceTest {
+    @get:Rule(order = 0) val hang = HangDumpRule()
+    @get:Rule(order = 1) val perms = StartupPermissionsRule()
+    @get:Rule(order = 2) val rule = createAndroidComposeRule<MainActivity>()
+    private fun log(s: String) = Log.i("YuR33Back", s)
+    private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
+    private fun settle(ms: Long = 900) { rule.waitForIdle(); SystemClock.sleep(ms); rule.waitForIdle() }
+    private fun wait(what: String, ms: Long = 20_000, ok: () -> Boolean) {
+        val done = runCatching { rule.waitUntil(ms) { runCatching(ok).getOrDefault(false) }; true }.getOrDefault(false)
+        if (!done) FirstRun.shot("r33_back_fail_" + what.filter { it.isLetterOrDigit() }.take(30))
+        assertTrue("$what (after ${ms}ms) · ${FirstRun.onScreen(rule)}", done)
+    }
+    private val screenH by lazy { rule.onAllNodes(androidx.compose.ui.test.isRoot(), true).fetchSemanticsNodes().maxOf { it.size.height } }
+
+    /** The feed cards on screen, as key -> top (px), placed nodes only. */
+    private fun cards(): Map<String, Float> = rule.onAllNodes(SemanticsMatcher.keyIsDefined(FeedCardKey), true).fetchSemanticsNodes()
+        .filter { n -> generateSequence(n) { it.parent }.all { it.layoutInfo.isPlaced } }
+        .mapNotNull { n -> n.config.getOrElseNullable(FeedCardKey) { null }?.let { it to n.boundsInRoot } }
+        .filter { (_, b) -> b.bottom > 0 && b.top < screenH && b.width > 0 }
+        .groupBy({ it.first }, { it.second.top }).filterValues { it.size == 1 }.mapValues { it.value[0] }
+
+    private fun scrollValue(): Float = runCatching {
+        rule.onAllNodesWithTag("online_home_list", true).fetchSemanticsNodes().first()
+            .config[SemanticsProperties.VerticalScrollAxisRange].value()
+    }.getOrDefault(-1f)
+
+    private fun skeletons() = listOf("poster_row_skeleton", "online_row_skeleton", "poster_skeleton").filter { has(it) }
+
+    @Test fun a_backFromStreamDetailsKeepsYumixWhereItWas() {
+        FirstRun.toTabs(rule); settle()
+        FirstRun.clickTag(rule, "nav_tab_yumix"); settle()
+        wait("Yumix feed", 60_000) { has("online_home_list") }
+        wait("posters in the feed", 180_000) { has("online_poster") }
+        settle(4_000)
+        repeat(4) {
+            rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.8f, endY = bottom * 0.3f, durationMillis = 450) }
+            settle(1_200)
+        }
+        wait("a poster on screen after scrolling", 60_000) { cards().keys.any { it.isNotEmpty() } }
+        settle(2_000)
+        val before = cards(); val sBefore = scrollValue()
+        log("R33BACK before scroll=$sBefore cards=${before.size} ${before.entries.take(6)}")
+        FirstRun.shot("r33_back_a_before")
+        assertTrue("the feed scrolled down (scroll $sBefore)", sBefore > 200f)
+        // Open a poster in the middle of the screen.
+        val nodes = rule.onAllNodesWithTag("online_poster", true).fetchSemanticsNodes()
+        val i = nodes.indexOfFirst { it.boundsInRoot.top > screenH * 0.2f && it.boundsInRoot.bottom < screenH * 0.8f && it.layoutInfo.isPlaced }
+        assertTrue("a poster in the middle of the screen", i >= 0)
+        rule.onAllNodesWithTag("online_poster", true)[i].performClick()
+        wait("Stream Details opened", 60_000) { has("online_detail_screen") }
+        settle(2_500)
+        FirstRun.shot("r33_back_a_details")
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        // The first frames back: what the user sees at once.
+        val samples = ArrayList<String>()
+        var firstBack: Map<String, Float>? = null; var firstScroll = -1f; var sawSkeleton = false
+        val t0 = SystemClock.uptimeMillis()
+        while (SystemClock.uptimeMillis() - t0 < 3_000) {
+            rule.waitForIdle()
+            if (has("online_home_list") && !has("online_detail_screen")) {
+                val c = cards(); val s = scrollValue(); val sk = skeletons()
+                if (sk.isNotEmpty()) sawSkeleton = true
+                if (firstBack == null && c.isNotEmpty()) { firstBack = c; firstScroll = s }
+                samples += "${SystemClock.uptimeMillis() - t0}ms scroll=$s cards=${c.size} sk=$sk"
+            }
+            SystemClock.sleep(150)
+        }
+        val after = cards(); val sAfter = scrollValue()
+        FirstRun.shot("r33_back_a_after")
+        samples.forEach { log("R33BACK sample $it") }
+        log("R33BACK after scroll=$sAfter first=$firstScroll cards=${after.size} ${after.entries.take(6)}")
+        val common = before.keys intersect after.keys
+        val moved = common.map { abs(after[it]!! - before[it]!!) }
+        log("R33BACK common=${common.size} moved=${moved.take(8)}")
+        assertTrue("no loading placeholders after Back", !sawSkeleton)
+        assertTrue("the same cards are back on screen (${common.size} of ${before.size})", before.isNotEmpty() && common.size >= (before.size + 1) / 2)
+        assertTrue("they stand where they were (moved $moved)", moved.all { it <= 24f })
+        assertTrue("the first frame back is already at the old spot (scroll $firstScroll vs $sBefore)", firstScroll > 0f && abs(firstScroll - sBefore) <= maxOf(48f, sBefore * 0.05f))
+        log("R33BACK_RESULT_A PASS")
+    }
+}

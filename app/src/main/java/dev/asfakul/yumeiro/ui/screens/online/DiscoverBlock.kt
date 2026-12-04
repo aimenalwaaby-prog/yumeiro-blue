@@ -215,22 +215,15 @@ private val Chip = RoundedCornerShape(50)
 private val Tile = yuRound(16)
 
 /**
- * The section bar: "Find something" (opens the results page with every filter) above one row of section chips.
+ * The section bar: the Discover heading above one row of section chips (r33 item 30: no big filter bar).
  * Group W (B1): before, "Find something new" was only a heading; nothing on it could be tapped.
  */
 @Composable
 internal fun DiscoverBar(section: Discover.Section, onPick: (Discover.Section) -> Unit, modifier: Modifier = Modifier, onFind: () -> Unit = { Discover.openFilter(dev.asfakul.yumeiro.sources.hub.DiscoverFilter()) }) {
     Column(modifier.fillMaxWidth().testTag("discover_bar")) {
-        dev.asfakul.yumeiro.ui.components.YuSection("発見", tr(R.string.discover, "Discover"), tr(R.string.find_something_new, "Find something new"), modifier = Modifier.padding(horizontal = 16.dp))
-        Row(
-            Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp).fillMaxWidth().height(48.dp).clip(Chip)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.dw_find_something), onClick = onFind).padding(horizontal = 16.dp).testTag("discover_find"),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Filled.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-            Text(stringResource(R.string.dw_find_hint), color = TextSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp).weight(1f))
-        }
+        dev.asfakul.yumeiro.ui.components.YuSection(null, tr(R.string.discover, "Discover"), tr(R.string.find_something_new, "Find something new"), modifier = Modifier.padding(horizontal = 16.dp))
+        // r33 item 30: the big "Find something" bar with its filter icon is gone; the section chips stay and every
+        // shelf's "See all" still opens the results page with its filters.
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(Discover.Section.entries, key = { it.name }) { s ->
                 OnlineChip(s.label, s == section, { onPick(s) }, Modifier.testTag("discover_section_${s.name.lowercase()}"))
