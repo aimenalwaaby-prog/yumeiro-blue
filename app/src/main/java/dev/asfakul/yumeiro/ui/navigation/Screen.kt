@@ -116,6 +116,8 @@ sealed class Screen(val route: String) {
     }
     data object Privacy : Screen("settings/privacy")
     data object Tracking : Screen("settings/tracking")
+    /** r33 item 23: the signed-in trackers' own lists, opened from Library › Tools. */
+    data object TrackedLists : Screen("library/tracking")
     data object AiSettings : Screen("settings/ai")
     /** R28 item 31: the person's instructions, translation style, glossary and notes for Yumeiro AI. */
     data object AiPersonal : Screen("settings/ai/personal")

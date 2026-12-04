@@ -29,7 +29,7 @@ import org.junit.runners.model.Statement
 @RunWith(AndroidJUnit4::class)
 class GroupR33DefaultsDeviceTest {
     /** Removes the saved choices (device-check.sh seeds "on" for the older tests) before the app starts. */
-    private class FreshChoices : TestRule {
+    class FreshChoices : TestRule {
         override fun apply(base: Statement, description: Description) = object : Statement() {
             override fun evaluate() {
                 val ctx = InstrumentationRegistry.getInstrumentation().targetContext

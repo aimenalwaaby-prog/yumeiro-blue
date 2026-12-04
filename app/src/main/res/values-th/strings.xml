@@ -4884,4 +4884,13 @@
     <string name="bs_tags">แท็ก</string>
     <string name="website_tools">เครื่องมือเว็บไซต์</string>
     <string name="reddit_subreddits">ซับเรดดิต</string>
+    <string name="tl_planning">วางแผนไว้</string>
+    <string name="tl_paused">หยุดไว้</string>
+    <string name="tl_dropped">เลิกดู</string>
+    <string name="tl_repeating">อีกครั้ง</string>
+    <string name="tl_sign_in_message">ลงชื่อเข้าใช้ AniList, MyAnimeList, Simkl, Trakt หรือ Kitsu เพื่อดูรายการของคุณที่นี่</string>
+    <string name="tl_empty">ยังไม่มีอะไรในรายการนี้</string>
+    <string name="tl_error">โหลดรายการนี้ไม่ได้</string>
+    <string name="tl_subtitle">รายการจากตัวติดตามของคุณ</string>
+    <string name="tl_open_settings">การตั้งค่าการติดตาม</string>
 </resources>

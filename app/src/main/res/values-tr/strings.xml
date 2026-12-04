@@ -4884,4 +4884,13 @@
     <string name="bs_tags">Etiketler</string>
     <string name="website_tools">Web sitesi araçları</string>
     <string name="reddit_subreddits">Subredditler</string>
+    <string name="tl_planning">Planlanan</string>
+    <string name="tl_paused">Durduruldu</string>
+    <string name="tl_dropped">Bırakıldı</string>
+    <string name="tl_repeating">Yeniden</string>
+    <string name="tl_sign_in_message">Listelerini burada görmek için AniList, MyAnimeList, Simkl, Trakt veya Kitsu\'ya giriş yap.</string>
+    <string name="tl_empty">Bu listede henüz bir şey yok</string>
+    <string name="tl_error">Bu liste yüklenemedi</string>
+    <string name="tl_subtitle">İzleyicilerindeki listelerin</string>
+    <string name="tl_open_settings">Takip ayarları</string>
 </resources>

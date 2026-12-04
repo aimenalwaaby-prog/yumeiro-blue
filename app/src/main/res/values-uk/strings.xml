@@ -4884,4 +4884,13 @@
     <string name="bs_tags">Теги</string>
     <string name="website_tools">Інструменти сайтів</string>
     <string name="reddit_subreddits">Сабреддити</string>
+    <string name="tl_planning">У планах</string>
+    <string name="tl_paused">Відкладено</string>
+    <string name="tl_dropped">Покинуто</string>
+    <string name="tl_repeating">Повторно</string>
+    <string name="tl_sign_in_message">Увійдіть в AniList, MyAnimeList, Simkl, Trakt або Kitsu, щоб бачити тут свої списки.</string>
+    <string name="tl_empty">У цьому списку поки порожньо</string>
+    <string name="tl_error">Не вдалося завантажити цей список</string>
+    <string name="tl_subtitle">Ваші списки з трекерів</string>
+    <string name="tl_open_settings">Налаштування трекінгу</string>
 </resources>

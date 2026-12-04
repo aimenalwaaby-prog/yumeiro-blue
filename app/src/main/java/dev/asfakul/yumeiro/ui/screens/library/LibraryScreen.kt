@@ -125,6 +125,7 @@ fun LibraryScreen(
     onOpenDownloads: () -> Unit = {},
     onOpenDownloadedTitle: (api: String, titleUrl: String, title: String) -> Unit = { _, _, _ -> },
     onOpenTogether: () -> Unit = {},
+    onOpenTracking: () -> Unit = {},
     onOpenStats: (() -> Unit)? = null,
     onOpenOnlineTitle: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit = {},
     onOpenManga: (dev.asfakul.yumeiro.sources.manga.MangaItem) -> Unit = {},
@@ -330,7 +331,7 @@ fun LibraryScreen(
         libraryShortcuts(
             scanning = stats.isScanning, onVideos = onOpenVideos, onReading = onOpenReading, onEqualizer = onNavigateToEqualizer,
             onNewPlaylist = { showCreateDialog = true }, onRescan = onRescanClick, onHistory = onOpenHistory,
-            onDownloads = onOpenDownloads, onTogether = onOpenTogether,
+            onDownloads = onOpenDownloads, onTogether = onOpenTogether, onTracking = onOpenTracking,
         ),
         onDismiss = { toolsOpen = false },
     )

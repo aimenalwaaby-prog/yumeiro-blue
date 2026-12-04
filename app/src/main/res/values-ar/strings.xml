@@ -4884,4 +4884,13 @@
     <string name="bs_tags">الوسوم</string>
     <string name="website_tools">أدوات المواقع</string>
     <string name="reddit_subreddits">المنتديات الفرعية</string>
+    <string name="tl_planning">مخطط له</string>
+    <string name="tl_paused">متوقف مؤقتًا</string>
+    <string name="tl_dropped">متروك</string>
+    <string name="tl_repeating">مرة أخرى</string>
+    <string name="tl_sign_in_message">سجّل الدخول إلى AniList أو MyAnimeList أو Simkl أو Trakt أو Kitsu لترى قوائمك هنا.</string>
+    <string name="tl_empty">لا شيء في هذه القائمة بعد</string>
+    <string name="tl_error">تعذّر تحميل هذه القائمة</string>
+    <string name="tl_subtitle">قوائمك من خدمات التتبّع</string>
+    <string name="tl_open_settings">إعدادات التتبّع</string>
 </resources>

@@ -4884,4 +4884,13 @@
     <string name="bs_tags">ট্যাগ</string>
     <string name="website_tools">ওয়েবসাইট টুলস</string>
     <string name="reddit_subreddits">সাবরেডিট</string>
+    <string name="tl_planning">পরিকল্পনায়</string>
+    <string name="tl_paused">বিরতিতে</string>
+    <string name="tl_dropped">বাদ দেওয়া</string>
+    <string name="tl_repeating">আবার</string>
+    <string name="tl_sign_in_message">এখানে তোমার তালিকা দেখতে AniList, MyAnimeList, Simkl, Trakt বা Kitsu-তে সাইন ইন করো।</string>
+    <string name="tl_empty">এই তালিকায় এখনও কিছু নেই</string>
+    <string name="tl_error">এই তালিকা লোড করা যায়নি</string>
+    <string name="tl_subtitle">তোমার ট্র্যাকারগুলোর তালিকা</string>
+    <string name="tl_open_settings">ট্র্যাকিং সেটিংস</string>
 </resources>

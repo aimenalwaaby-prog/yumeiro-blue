@@ -4884,4 +4884,13 @@
     <string name="bs_tags">タグ</string>
     <string name="website_tools">ウェブサイトツール</string>
     <string name="reddit_subreddits">サブレディット</string>
+    <string name="tl_planning">予定</string>
+    <string name="tl_paused">一時停止</string>
+    <string name="tl_dropped">中止</string>
+    <string name="tl_repeating">再視聴</string>
+    <string name="tl_sign_in_message">AniList、MyAnimeList、Simkl、Trakt、Kitsu にログインすると、ここにリストが表示されます。</string>
+    <string name="tl_empty">このリストはまだ空です</string>
+    <string name="tl_error">このリストを読み込めませんでした</string>
+    <string name="tl_subtitle">トラッカーのリスト</string>
+    <string name="tl_open_settings">トラッキング設定</string>
 </resources>

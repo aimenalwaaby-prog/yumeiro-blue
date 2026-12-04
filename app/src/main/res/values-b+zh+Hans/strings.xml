@@ -4884,4 +4884,13 @@
     <string name="bs_tags">标签</string>
     <string name="website_tools">网站工具</string>
     <string name="reddit_subreddits">子版块</string>
+    <string name="tl_planning">计划中</string>
+    <string name="tl_paused">已暂停</string>
+    <string name="tl_dropped">已弃</string>
+    <string name="tl_repeating">重温</string>
+    <string name="tl_sign_in_message">登录 AniList、MyAnimeList、Simkl、Trakt 或 Kitsu，即可在这里查看你的列表。</string>
+    <string name="tl_empty">这个列表还是空的</string>
+    <string name="tl_error">无法加载这个列表</string>
+    <string name="tl_subtitle">来自你的追踪服务的列表</string>
+    <string name="tl_open_settings">追踪设置</string>
 </resources>

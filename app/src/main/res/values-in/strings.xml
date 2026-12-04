@@ -4884,4 +4884,13 @@
     <string name="bs_tags">Tag</string>
     <string name="website_tools">Alat situs web</string>
     <string name="reddit_subreddits">Subreddit</string>
+    <string name="tl_planning">Direncanakan</string>
+    <string name="tl_paused">Dijeda</string>
+    <string name="tl_dropped">Dihentikan</string>
+    <string name="tl_repeating">Lagi</string>
+    <string name="tl_sign_in_message">Masuk ke AniList, MyAnimeList, Simkl, Trakt, atau Kitsu untuk melihat daftarmu di sini.</string>
+    <string name="tl_empty">Belum ada apa pun di daftar ini</string>
+    <string name="tl_error">Daftar ini tidak dapat dimuat</string>
+    <string name="tl_subtitle">Daftarmu dari pelacakmu</string>
+    <string name="tl_open_settings">Setelan pelacakan</string>
 </resources>

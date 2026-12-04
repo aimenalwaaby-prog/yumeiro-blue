@@ -4884,4 +4884,13 @@
     <string name="bs_tags">ٹیگز</string>
     <string name="website_tools">ویب سائٹ ٹولز</string>
     <string name="reddit_subreddits">سب ریڈٹس</string>
+    <string name="tl_planning">منصوبہ بند</string>
+    <string name="tl_paused">موقوف</string>
+    <string name="tl_dropped">چھوڑ دیا</string>
+    <string name="tl_repeating">دوبارہ</string>
+    <string name="tl_sign_in_message">اپنی فہرستیں یہاں دیکھنے کے لیے AniList، MyAnimeList، Simkl، Trakt یا Kitsu میں سائن اِن کریں۔</string>
+    <string name="tl_empty">اس فہرست میں ابھی کچھ نہیں</string>
+    <string name="tl_error">یہ فہرست لوڈ نہیں ہو سکی</string>
+    <string name="tl_subtitle">آپ کے ٹریکرز کی فہرستیں</string>
+    <string name="tl_open_settings">ٹریکنگ کی ترتیبات</string>
 </resources>

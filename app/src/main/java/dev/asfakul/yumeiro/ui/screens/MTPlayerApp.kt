@@ -1151,6 +1151,7 @@ fun MTPlayerApp(
                                 onOpenDownloads = { navigateSub(Screen.Downloads.route) },
                                 onOpenDownloadedTitle = { a, u, t -> navigateSub(Screen.DownloadedTitle.route(a, u, t)) },
                                 onOpenTogether = { navigateSub(Screen.WatchTogether.route) },
+                                onOpenTracking = { navigateSub(Screen.TrackedLists.route) },
                                 onOpenStats = if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_STATS)) ({ navigateSub(Screen.Stats.route) }) else null,
                                 onOpenOnlineTitle = openOnline,
                                 onOpenManga = { navigateSub(Screen.MangaTitle.route(it.providerId, it.url, it.title, it.cover)) },
@@ -1506,6 +1507,18 @@ fun MTPlayerApp(
                     }
                     page(subPad, Screen.Tracking.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.settings.TrackingScreen(onBack = popSub) }
+                    }
+                    page(subPad, Screen.TrackedLists.route) {
+                        OpaquePage {
+                            dev.asfakul.yumeiro.ui.screens.library.TrackedListsScreen(
+                                onBack = popSub, onOpenSettings = { navigateSub(Screen.Tracking.route) },
+                                onOpenTitle = { e ->
+                                    if (e.kind == dev.asfakul.yumeiro.tracking.TrackerLists.Kind.MANGA) {
+                                        dev.asfakul.yumeiro.ui.screens.intel.IntelSearchPending.manga = e.title; navigateSub(Screen.Manga.route)
+                                    } else { dev.asfakul.yumeiro.ui.screens.online.OnlineSearchPending.query = e.title; navigateSub(Screen.OnlineSearch.route) }
+                                },
+                            )
+                        }
                     }
                     page(subPad, Screen.AiSettings.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.settings.AiSettingsScreen(onBack = popSub, onPersonal = { navigateSub(Screen.AiPersonal.route) }) }

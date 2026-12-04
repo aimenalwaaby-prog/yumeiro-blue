@@ -4884,4 +4884,13 @@
     <string name="bs_tags">Thẻ</string>
     <string name="website_tools">Công cụ trang web</string>
     <string name="reddit_subreddits">Subreddit</string>
+    <string name="tl_planning">Dự định</string>
+    <string name="tl_paused">Tạm dừng</string>
+    <string name="tl_dropped">Đã bỏ</string>
+    <string name="tl_repeating">Xem lại</string>
+    <string name="tl_sign_in_message">Đăng nhập AniList, MyAnimeList, Simkl, Trakt hoặc Kitsu để xem danh sách của bạn tại đây.</string>
+    <string name="tl_empty">Danh sách này chưa có gì</string>
+    <string name="tl_error">Không tải được danh sách này</string>
+    <string name="tl_subtitle">Danh sách từ các trình theo dõi của bạn</string>
+    <string name="tl_open_settings">Cài đặt theo dõi</string>
 </resources>

@@ -4884,4 +4884,13 @@
     <string name="bs_tags">Tags</string>
     <string name="website_tools">Website tools</string>
     <string name="reddit_subreddits">Subreddits</string>
+    <string name="tl_planning">Planning</string>
+    <string name="tl_paused">Paused</string>
+    <string name="tl_dropped">Dropped</string>
+    <string name="tl_repeating">Again</string>
+    <string name="tl_sign_in_message">Sign in to AniList, MyAnimeList, Simkl, Trakt or Kitsu to see your lists here.</string>
+    <string name="tl_empty">Nothing in this list yet</string>
+    <string name="tl_error">Couldn\'t load this list</string>
+    <string name="tl_subtitle">Your lists from your trackers</string>
+    <string name="tl_open_settings">Tracking settings</string>
 </resources>

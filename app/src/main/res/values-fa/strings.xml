@@ -4884,4 +4884,13 @@
     <string name="bs_tags">برچسب‌ها</string>
     <string name="website_tools">ابزارهای وب‌سایت</string>
     <string name="reddit_subreddits">ساب‌ردیت‌ها</string>
+    <string name="tl_planning">برنامه‌ریزی‌شده</string>
+    <string name="tl_paused">متوقف</string>
+    <string name="tl_dropped">رهاشده</string>
+    <string name="tl_repeating">دوباره</string>
+    <string name="tl_sign_in_message">برای دیدن فهرست‌هایت اینجا، وارد AniList، MyAnimeList، Simkl، Trakt یا Kitsu شو.</string>
+    <string name="tl_empty">هنوز چیزی در این فهرست نیست</string>
+    <string name="tl_error">این فهرست بارگیری نشد</string>
+    <string name="tl_subtitle">فهرست‌هایت از ردیاب‌هایت</string>
+    <string name="tl_open_settings">تنظیمات ردیابی</string>
 </resources>

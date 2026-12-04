@@ -1,0 +1,171 @@
+package dev.asfakul.yumeiro.ui.screens.library
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.network.NetworkClient
+import dev.asfakul.yumeiro.tracking.TrackerLists
+import dev.asfakul.yumeiro.tracking.TrackerLists.Status
+import dev.asfakul.yumeiro.ui.components.StateMessage
+import dev.asfakul.yumeiro.ui.components.SubPageHeader
+import dev.asfakul.yumeiro.ui.components.YuLoader
+import dev.asfakul.yumeiro.ui.components.YumeIconButton
+import dev.asfakul.yumeiro.ui.screens.settings.SelectChip
+import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
+import dev.asfakul.yumeiro.ui.theme.TextPrimary
+import dev.asfakul.yumeiro.ui.theme.TextSecondary
+import dev.asfakul.yumeiro.ui.theme.yuRound
+import dev.asfakul.yumeiro.l10n.tr
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * r33 item 23: Library › Tracking. The lists of every signed-in tracker (AniList, MyAnimeList, Simkl, Trakt,
+ * Kitsu) — one tab per account, Anime/Manga where the tracker keeps both, status chips with counts and a poster
+ * grid with progress. A tap searches the title (Yumix for anime/films, the Manga page for manga). Not signed in:
+ * one message and a button to Settings › Tracking.
+ */
+@Composable
+fun TrackedListsScreen(onBack: () -> Unit, onOpenSettings: () -> Unit, onOpenTitle: (TrackerLists.Entry) -> Unit) {
+    val context = LocalContext.current
+    val services = remember { TrackerLists.signedIn() }
+    var serviceIx by rememberSaveable { mutableIntStateOf(0) }
+    var manga by rememberSaveable { mutableStateOf(false) }
+    var status by rememberSaveable { mutableStateOf(Status.CURRENT) }
+    var reload by remember { mutableIntStateOf(0) }
+    val service = services.getOrNull(serviceIx)
+    var entries by remember { mutableStateOf<List<TrackerLists.Entry>?>(null) }
+    var failed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(service, manga, reload) {
+        if (service == null) return@LaunchedEffect
+        val m = manga && service.manga
+        failed = false
+        entries = if (reload == 0) TrackerLists.cached(service, m) else null
+        if (entries != null) return@LaunchedEffect
+        val r = withContext(Dispatchers.IO) { runCatching { TrackerLists.load(context, NetworkClient.get(context), service, m) } }
+        r.onSuccess { entries = it }.onFailure { failed = true }
+    }
+
+    Column(Modifier.fillMaxSize().testTag("tracked_lists_screen")) {
+        SubPageHeader(title = tr(R.string.tracking, "Tracking"), onBack = onBack, subtitle = tr(R.string.tl_subtitle, "Your lists from your trackers")) {
+            if (service != null) YumeIconButton(Icons.Default.Refresh, tr(R.string.refresh, "Refresh"), onClick = { reload++ }, modifier = Modifier.testTag("tracked_refresh"))
+        }
+        if (service == null) {
+            StateMessage(
+                Icons.Default.Sync, tr(R.string.tracking, "Tracking"),
+                tr(R.string.tl_sign_in_message, "Sign in to AniList, MyAnimeList, Simkl, Trakt or Kitsu to see your lists here."),
+                primary = tr(R.string.tl_open_settings, "Tracking settings") to onOpenSettings, testTag = "tracked_sign_in",
+            )
+            return@Column
+        }
+        val chipRow = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)
+        if (services.size > 1) Row(chipRow, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            services.forEachIndexed { i, s -> SelectChip(s.label, i == serviceIx, "tracked_service_${s.name.lowercase()}") { serviceIx = i } }
+        }
+        if (service.manga) Row(chipRow, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SelectChip(tr(R.string.dw_kind_anime, "Anime"), !manga, "tracked_kind_anime") { manga = false }
+            SelectChip(tr(R.string.manga, "Manga"), manga, "tracked_kind_manga") { manga = true }
+        }
+        val list = entries
+        val counts = remember(list) { list?.let(TrackerLists::counts).orEmpty() }
+        Row(chipRow, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(Status.CURRENT, Status.PLANNING, Status.COMPLETED, Status.PAUSED, Status.DROPPED).forEach { s ->
+                val n = counts[s]
+                SelectChip(statusLabel(s, manga && service.manga) + (n?.let { "  $it" } ?: ""), s == status, "tracked_status_${s.name.lowercase()}") { status = s }
+            }
+        }
+        when {
+            failed -> StateMessage(Icons.Default.ErrorOutline, tr(R.string.tl_error, "Couldn't load this list"), service.label,
+                primary = tr(R.string.retry, "Retry") to { reload++ }, testTag = "tracked_error", suggestions = false)
+            list == null -> Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) { YuLoader() }
+            else -> {
+                val shown = remember(list, status) { TrackerLists.filter(list, status) }
+                if (shown.isEmpty()) StateMessage(Icons.Default.Inbox, tr(R.string.tl_empty, "Nothing in this list yet"), null, testTag = "tracked_empty")
+                else LazyVerticalGrid(
+                    GridCells.Adaptive(108.dp), Modifier.fillMaxSize().testTag("tracked_grid"),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    items(shown, key = { it.service.name + it.id }) { e -> TrackedCard(e) { onOpenTitle(e) } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun statusLabel(s: Status, reading: Boolean): String = when (s) {
+    Status.CURRENT, Status.REPEATING -> if (reading) tr(R.string.reading, "Reading") else tr(R.string.watching, "Watching")
+    Status.PLANNING -> tr(R.string.tl_planning, "Planning")
+    Status.COMPLETED -> tr(R.string.dt_completed, "Completed")
+    Status.PAUSED -> tr(R.string.tl_paused, "Paused")
+    Status.DROPPED -> tr(R.string.tl_dropped, "Dropped")
+}
+
+@Composable
+private fun TrackedCard(e: TrackerLists.Entry, onClick: () -> Unit) {
+    val p = LocalMtPalette.current
+    Column(Modifier.clip(yuRound(14)).clickable(onClickLabel = e.title, onClick = onClick).testTag("tracked_item")) {
+        Box(Modifier.fillMaxWidth().aspectRatio(0.68f).clip(yuRound(14)).background(p.surfaceContainerHigh)) {
+            if (e.poster != null) coil.compose.AsyncImage(model = e.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            else Text(e.title.take(1).uppercase(), color = TextSecondary, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.Center))
+            if (e.status == Status.REPEATING) Text(tr(R.string.tl_repeating, "Again"), color = p.onAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(8)).background(p.accent).padding(horizontal = 6.dp, vertical = 2.dp))
+            val total = e.total
+            if (e.progress > 0 || total != null) {
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f))))
+                    .padding(horizontal = 8.dp, vertical = 6.dp)) {
+                    Text(if (total != null) "${e.progress} / $total" else "${e.progress}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.testTag("tracked_progress"))
+                }
+                if (total != null) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth((e.progress.toFloat() / total).coerceIn(0f, 1f)).height(3.dp).background(p.accent))
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(e.title, color = TextPrimary, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 2.dp))
+    }
+}
