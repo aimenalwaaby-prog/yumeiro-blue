@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only the crash report folder and the Vault (F1) are shareable. -->
+<!-- Only the crash report folder, the Vault (F1) and downloaded videos (r34 item 2: "Open in" another player) are shareable. -->
 <paths>
     <files-path name="crash" path="crash/" />
     <files-path name="vault" path="vault/" />
+    <external-files-path name="downloads" path="Movies/Downloads/" />
 </paths>

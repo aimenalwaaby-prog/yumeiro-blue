@@ -30,4 +30,41 @@ internal object PlayerOrientationRule {
 
     /** TV layout plays full screen whenever the player is not floating; there is no watch-page layout to go back to. */
     fun pinnedFullscreen(tv: Boolean, minimized: Boolean): Boolean = tv && !minimized
+
+    /**
+     * r34 item 2: auto-rotate. With Android's auto-rotate on, turning a phone sideways opens full screen and turning it
+     * upright again leaves it (like the big video apps). The player pins its orientation, so the sensor angle is read
+     * directly. [armed] is false right after a button press until the phone agrees with the new state once; otherwise
+     * tapping Full screen while holding the phone upright would close it again at once.
+     * Returns true = enter full screen, false = leave, null = nothing.
+     */
+    fun autoRotate(angle: Int, fullscreen: Boolean, armed: Boolean, verticalVideo: Boolean): Boolean? {
+        val held = held(angle) ?: return null
+        if (!armed) return null
+        return when {
+            held == Held.LANDSCAPE && !fullscreen -> true
+            held == Held.PORTRAIT && fullscreen && !verticalVideo -> false
+            else -> null
+        }
+    }
+
+    /** The phone now agrees with [fullscreen] (sideways in full screen, upright outside it): auto-rotate may act again. */
+    fun agrees(angle: Int, fullscreen: Boolean): Boolean = when (held(angle)) {
+        Held.LANDSCAPE -> fullscreen
+        Held.PORTRAIT -> !fullscreen
+        null -> false
+    }
+
+    enum class Held { PORTRAIT, LANDSCAPE }
+
+    /** Clear zones only (±25° around upright, ±25° around either side); in between nothing changes. */
+    fun held(angle: Int): Held? {
+        if (angle < 0) return null
+        val a = angle % 360
+        return when {
+            a <= 25 || a >= 335 -> Held.PORTRAIT
+            a in 65..115 || a in 245..295 -> Held.LANDSCAPE
+            else -> null
+        }
+    }
 }

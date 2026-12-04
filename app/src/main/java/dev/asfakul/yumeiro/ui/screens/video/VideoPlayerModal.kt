@@ -15,6 +15,10 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.OpenInBrowser
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material3.IconButton
@@ -1242,6 +1246,39 @@ private fun VideoPlayerModalContent(
         }
     }
 
+    // r34 item 2: auto-rotate (phones only, when Android's auto-rotate is on). Sideways opens full screen, upright
+    // leaves it. A button press disarms it until the phone agrees with the new state (see PlayerOrientationRule).
+    var rotateArmed by remember { mutableStateOf(true) }
+    var lastAutoFullscreen by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(isFullscreen) { if (lastAutoFullscreen != isFullscreen) rotateArmed = false; lastAutoFullscreen = null }
+    val currentFullscreen by rememberUpdatedState(isFullscreen)
+    val currentVerticalFormat by rememberUpdatedState(activeVideoFormat?.let { it.height > it.width && it.width > 0 } == true)
+    DisposableEffect(tvPlayer, isTablet, minimized, isInPipMode, isScreenLocked) {
+        val act = activity
+        val sysRotate = act != null && runCatching { android.provider.Settings.System.getInt(act.contentResolver, android.provider.Settings.System.ACCELEROMETER_ROTATION, 0) == 1 }.getOrDefault(false)
+        if (act == null || tvPlayer || isTablet || minimized || isInPipMode || isScreenLocked || !sysRotate) return@DisposableEffect onDispose { }
+        var since = 0L
+        var want: Boolean? = null
+        val listener = object : android.view.OrientationEventListener(act) {
+            override fun onOrientationChanged(angle: Int) {
+                if (angle == ORIENTATION_UNKNOWN) return
+                val fs = currentFullscreen
+                if (!rotateArmed) { if (PlayerOrientationRule.agrees(angle, fs)) rotateArmed = true; return }
+                val next = PlayerOrientationRule.autoRotate(angle, fs, true, currentVerticalFormat)
+                val now = android.os.SystemClock.uptimeMillis()
+                if (next == null) { want = null; return }
+                // Held for 350 ms, so a wobble while walking does not flip the player.
+                if (want != next) { want = next; since = now; return }
+                if (now - since < 350) return
+                want = null
+                lastAutoFullscreen = next
+                isFullscreen = next
+            }
+        }
+        if (listener.canDetectOrientation()) listener.enable()
+        onDispose { listener.disable() }
+    }
+
     // F-12 (ADR-056): vertical mode. A tall video on a phone goes full screen in portrait, cropped
     // to fill, with swipe up / down in the centre for the queue. Leaving it (Back or the fullscreen
     // button) returns to the normal layout, and the player stays out of it for this session.
@@ -1290,23 +1327,29 @@ private fun VideoPlayerModalContent(
     var askPlayer by remember(video.id) { mutableStateOf(false) }
     val closeNow by rememberUpdatedState(onClose)
     val currentOnProgressUpdateForHandOff by rememberUpdatedState(onProgressUpdate)
-    fun handOffExternal() {
+    fun handOffExternal(pick: dev.asfakul.yumeiro.player.OpenIn.Pick? = null) {
         val cfg = exoPlayer.currentMediaItem?.localConfiguration ?: return
         val mime = cfg.mimeType?.takeIf { it.startsWith("video/") || it.startsWith("application/") } ?: "video/*"
         val pos = exoPlayer.currentPosition.coerceAtLeast(0L)
         // F-07: the stream's own headers and subtitles go with it, in the chosen app's extras.
-        val req = runCatching { dev.asfakul.yumeiro.stream.StreamRepository.requestFor(cfg.uri.toString()) }.getOrNull()
-        val headers = buildMap { req?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }; req?.requestHeaders()?.let { putAll(it) } }
+        // r34 item 2: the request is registered under the opened link (video.uri), not the resolved playing URL.
+        val req = runCatching { dev.asfakul.yumeiro.player.OpenIn.request(video.uri, cfg.uri.toString(), dev.asfakul.yumeiro.stream.StreamRepository::requestFor) }.getOrNull()
+        val headers = dev.asfakul.yumeiro.player.OpenIn.headers(req)
         val subs = (req?.subtitles?.map { dev.asfakul.yumeiro.player.ExternalPlayers.Sub(it.url, it.label) }.orEmpty() +
             cfg.subtitleConfigurations.map { dev.asfakul.yumeiro.player.ExternalPlayers.Sub(it.uri.toString(), it.label ?: it.language ?: tr(R.string.subtitle, "Subtitle")) })
             .distinctBy { it.url }.filter { it.url.startsWith("http") || it.url.startsWith("content:") }
         val selectedLang = exoPlayer.currentTracks.groups.firstOrNull { it.type == androidx.media3.common.C.TRACK_TYPE_TEXT && it.isSelected }?.mediaTrackGroup?.getFormat(0)?.label
         val selected = subs.indexOfFirst { it.name == selectedLang }.takeIf { it >= 0 }
         val pkg = dev.asfakul.yumeiro.player.VideoPrefs.externalApp.value
-        val app = dev.asfakul.yumeiro.player.ExternalPlayers.App.entries.firstOrNull { it.pkg == pkg }
-            ?.takeIf { a -> dev.asfakul.yumeiro.player.ExternalPlayers.installed(context).contains(a) }
+        val app = when (pick) {
+            is dev.asfakul.yumeiro.player.OpenIn.Pick.App -> pick.app
+            dev.asfakul.yumeiro.player.OpenIn.Pick.Chooser -> null
+            null -> dev.asfakul.yumeiro.player.ExternalPlayers.App.entries.firstOrNull { it.pkg == pkg }
+                ?.takeIf { a -> dev.asfakul.yumeiro.player.ExternalPlayers.installed(context).contains(a) }
+        }
         val extras = dev.asfakul.yumeiro.player.ExternalPlayers.extras(app, video.title, pos, headers, subs, selected)
-        val i = dev.asfakul.yumeiro.player.ExternalPlayers.toIntent(app, cfg.uri, mime, extras)
+        // r34 item 2: a downloaded file goes out as a content:// link (file:// is refused by other apps since Android 7).
+        val i = dev.asfakul.yumeiro.player.ExternalPlayers.toIntent(app, dev.asfakul.yumeiro.player.OpenIn.shareable(context, cfg.uri), mime, extras)
         val id = video.id
         val report = currentOnProgressUpdateForHandOff
         val onBack: (dev.asfakul.yumeiro.player.ExternalPlayers.Watched) -> Unit = { w -> if (w.durationMs > 0) report(id, w.positionMs, w.durationMs) }
@@ -1374,6 +1417,33 @@ private fun VideoPlayerModalContent(
             }
         }
     }
+    // r34 item 2: Open in… (More menu). One sheet in the app's modal style; only installed players are listed.
+    if (chrome.showOpenIn) {
+        val installedPlayers = remember { dev.asfakul.yumeiro.player.ExternalPlayers.installed(context) }
+        val openReq = remember(video.uri) { dev.asfakul.yumeiro.player.OpenIn.request(video.uri, exoPlayer.currentMediaItem?.localConfiguration?.uri?.toString() ?: video.uri, dev.asfakul.yumeiro.stream.StreamRepository::requestFor) }
+        val webUrl = remember(openReq) { dev.asfakul.yumeiro.player.OpenIn.browserUrl(video.uri, openReq) }
+        dev.asfakul.yumeiro.ui.components.YuMenu(expanded = true, onDismissRequest = { chrome.showOpenIn = false }, title = tr(R.string.oi_open_in, "Open in…"), modifier = Modifier.testTag("open_in_sheet")) {
+            installedPlayers.forEach { a ->
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(a.label) }, leadingIcon = { Icon(Icons.Default.PlayCircle, null) },
+                    onClick = { chrome.showOpenIn = false; handOffExternal(dev.asfakul.yumeiro.player.OpenIn.Pick.App(a)) }, modifier = Modifier.testTag("open_in_${a.name.lowercase()}"))
+            }
+            dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.another_app, "Another app")) }, leadingIcon = { Icon(Icons.Default.Apps, null) },
+                onClick = { chrome.showOpenIn = false; handOffExternal(dev.asfakul.yumeiro.player.OpenIn.Pick.Chooser) }, modifier = Modifier.testTag("open_in_chooser"))
+            if (webUrl != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.open_in_browser, "Open in browser")) }, leadingIcon = { Icon(Icons.Default.OpenInBrowser, null) },
+                onClick = {
+                    chrome.showOpenIn = false
+                    val ok = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(webUrl)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+                    if (ok) exoPlayer.pause() else showToast(tr(R.string.no_app_can_open_this_link, "No app can open this link"))
+                }, modifier = Modifier.testTag("open_in_browser"))
+            if (webUrl != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.copy_link, "Copy link")) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
+                onClick = {
+                    chrome.showOpenIn = false
+                    runCatching { (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText(video.title, webUrl)) }
+                    showToast(tr(R.string.link_copied, "Link copied"))
+                }, modifier = Modifier.testTag("open_in_copy"))
+        }
+    }
+
     if (askPlayer) dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = { askPlayer = false; exoPlayer.play() },
         title = { Text(stringResource(R.string.play_with)) },
@@ -1690,7 +1760,7 @@ private fun VideoPlayerModalContent(
     }
 
     // Auto-hide controls timer (3.5 seconds)
-    val isAnyDialogOpen = chrome.showSleepSheet || chrome.showEnhanceSheet || chrome.showQualityDialog || chrome.showSpeedDialog || chrome.showAspectRatioDialog || chrome.showAudioTrackDialog || chrome.showSubtitleDialog || chrome.showSubtitleStyleDialog || chrome.showVideoInfoDialog || playerError != null
+    val isAnyDialogOpen = chrome.showSleepSheet || chrome.showOpenIn || chrome.showEnhanceSheet || chrome.showQualityDialog || chrome.showSpeedDialog || chrome.showAspectRatioDialog || chrome.showAudioTrackDialog || chrome.showSubtitleDialog || chrome.showSubtitleStyleDialog || chrome.showVideoInfoDialog || playerError != null
     // Remote / keyboard (TV, Fire TV, Bluetooth keyboards): every key press keeps the controls up
     // a little longer, so walking along the buttons never races the auto-hide.
     val tvLayout = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
@@ -2355,6 +2425,7 @@ private fun VideoPlayerModalContent(
                     compact = docked,
                     sleepLabel = sleepLabel,
                     onSleepTimerClick = { chrome.showSleepSheet = true },
+                    onOpenInClick = if (tvPlayer) null else ({ chrome.showOpenIn = true }),
                     enhanceLabel = enhanceLabel,
                     onEnhanceClick = { chrome.showEnhanceSheet = true },
                     rotationDegrees = chrome.rotation,
@@ -2938,6 +3009,8 @@ internal class PlayerChromeState {
     var showTranslateDialog by mutableStateOf(false)
     var showQualityDialog by mutableStateOf(false)
     var showSleepSheet by mutableStateOf(false)
+    /** r34 item 2: the "Open in…" sheet. */
+    var showOpenIn by mutableStateOf(false)
     var showEnhanceSheet by mutableStateOf(false)
     var isScrubHUDVisible by mutableStateOf(false)
     var scrubTargetTimeMs by mutableLongStateOf(0L)

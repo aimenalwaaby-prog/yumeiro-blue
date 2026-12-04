@@ -4908,6 +4908,7 @@
     <string name="rh_cleared">Reading history cleared</string>
     <string name="rh_remove">Remove from history</string>
     <string name="rh_clear">Clear history</string>
+    <string name="oi_open_in">Open in…</string>
     <string name="rh_manga_empty">Titles you read are listed here with the chapter you reached.</string>
     <string name="rh_clear_ask">Clear your reading history? Saved titles stay saved.</string>
 </resources>
