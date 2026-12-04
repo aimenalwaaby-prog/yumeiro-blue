@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">在 Reddit 中開啟</string>
     <string name="rd_results">「%1$s」的結果</string>
     <string name="rd_empty">這裡還沒有貼文</string>
+    <string name="deck_last_watched">上次觀看</string>
+    <string name="deck_streaming_service">串流服務</string>
+    <string name="deck_if_you_like">如果你喜歡</string>
+    <string name="deck_random_for_you">從「為你推薦」隨機</string>
 </resources>

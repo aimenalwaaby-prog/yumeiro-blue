@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Reddit\'te aç</string>
     <string name="rd_results">“%1$s” için sonuçlar</string>
     <string name="rd_empty">Burada henüz gönderi yok</string>
+    <string name="deck_last_watched">Son izlenen</string>
+    <string name="deck_streaming_service">Yayın hizmeti</string>
+    <string name="deck_if_you_like">Beğendiysen</string>
+    <string name="deck_random_for_you">Senin için\'den rastgele</string>
 </resources>

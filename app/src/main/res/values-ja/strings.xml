@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Reddit で開く</string>
     <string name="rd_results">「%1$s」の結果</string>
     <string name="rd_empty">まだ投稿はありません</string>
+    <string name="deck_last_watched">最後に見た作品</string>
+    <string name="deck_streaming_service">配信サービス</string>
+    <string name="deck_if_you_like">これが好きなら</string>
+    <string name="deck_random_for_you">おすすめからランダム</string>
 </resources>

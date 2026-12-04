@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">باز کردن در Reddit</string>
     <string name="rd_results">نتایج «%1$s»</string>
     <string name="rd_empty">هنوز پستی اینجا نیست</string>
+    <string name="deck_last_watched">آخرین تماشا</string>
+    <string name="deck_streaming_service">سرویس پخش</string>
+    <string name="deck_if_you_like">اگر دوست داری</string>
+    <string name="deck_random_for_you">تصادفی از «برای تو»</string>
 </resources>

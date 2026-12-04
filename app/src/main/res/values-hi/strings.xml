@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Reddit पर खोलें</string>
     <string name="rd_results">“%1$s” के परिणाम</string>
     <string name="rd_empty">यहाँ अभी कोई पोस्ट नहीं है</string>
+    <string name="deck_last_watched">पिछली बार देखा</string>
+    <string name="deck_streaming_service">स्ट्रीमिंग सेवा</string>
+    <string name="deck_if_you_like">अगर आपको पसंद है</string>
+    <string name="deck_random_for_you">आपके लिए में से कोई भी</string>
 </resources>

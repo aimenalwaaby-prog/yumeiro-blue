@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">在 Reddit 中打开</string>
     <string name="rd_results">“%1$s”的结果</string>
     <string name="rd_empty">这里还没有帖子</string>
+    <string name="deck_last_watched">上次观看</string>
+    <string name="deck_streaming_service">流媒体服务</string>
+    <string name="deck_if_you_like">如果你喜欢</string>
+    <string name="deck_random_for_you">从“为你推荐”随机</string>
 </resources>

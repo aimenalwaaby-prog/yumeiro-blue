@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Reddit에서 열기</string>
     <string name="rd_results">“%1$s” 검색 결과</string>
     <string name="rd_empty">아직 게시물이 없습니다</string>
+    <string name="deck_last_watched">마지막으로 본 작품</string>
+    <string name="deck_streaming_service">스트리밍 서비스</string>
+    <string name="deck_if_you_like">이 작품이 좋다면</string>
+    <string name="deck_random_for_you">추천에서 무작위</string>
 </resources>

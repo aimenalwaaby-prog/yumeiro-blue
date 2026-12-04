@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Buka di Reddit</string>
     <string name="rd_results">Hasil untuk “%1$s”</string>
     <string name="rd_empty">Belum ada postingan di sini</string>
+    <string name="deck_last_watched">Terakhir ditonton</string>
+    <string name="deck_streaming_service">Layanan streaming</string>
+    <string name="deck_if_you_like">Jika kamu suka</string>
+    <string name="deck_random_for_you">Acak dari Untukmu</string>
 </resources>

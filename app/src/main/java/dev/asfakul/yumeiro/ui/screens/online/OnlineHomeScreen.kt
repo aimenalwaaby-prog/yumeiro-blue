@@ -667,6 +667,38 @@ fun OnlineHomeScreen(
                     // r31 §3: with the floating header the chips float with it and the banner runs under both.
                     val ytVideos = if (onPlayYouTube != null) rememberYumixYouTube(music = false) else emptyList()
                     val ytSongs = if (onPlayYouTube != null) rememberYumixYouTube(music = true) else emptyList()
+                    // r33 item 37: the playing-card hand under the banner; every card wears pictures from where it leads.
+                    val deckUpcoming by androidx.compose.runtime.produceState(emptyList<String>(), upcomingOn) {
+                        if (!upcomingOn) return@produceState
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            val today = java.time.LocalDate.now()
+                            dev.asfakul.yumeiro.online.upcoming.Upcoming.Kind.entries.flatMap { k -> runCatching { dev.asfakul.yumeiro.online.upcoming.Upcoming.cached(context, k, today) }.getOrNull().orEmpty() }
+                                .sortedBy { it.day }.mapNotNull { it.posterUrl }
+                        }
+                    }
+                    val recState by dev.asfakul.yumeiro.intel.Discovery.state.collectAsState()
+                    val deckRec = remember(recState) { recState.values.flatMap { it.recs }.filter { !it.cover.isNullOrBlank() }.shuffled(kotlin.random.Random(YumixMemory.generation.toLong() + shuffleSeed)).firstOrNull() }
+                    val deckFaces = remember(discoverOn, upcomingOn, continueItems, hotFill, deckUpcoming, deckRec, onOpenRec, onOpenUpcoming) {
+                        val order = YumixDeck.cards(discover = discoverOn, upcoming = upcomingOn && onOpenUpcoming != null, lastWatched = continueItems.isNotEmpty(), forYou = onOpenRec != null && deckRec != null)
+                        val hot = hotFill.map { it.posterUrl }
+                        YumixDeck.faces(order, mapOf(
+                            YumixDeck.Card.GENRES to (Discover.genreArt.values.toList() + hot.drop(6)),
+                            YumixDeck.Card.COMING_UP to deckUpcoming,
+                            YumixDeck.Card.LAST_WATCHED to continueItems.map { it.posterUrl },
+                            YumixDeck.Card.SERVICES to hot.drop(3),
+                            YumixDeck.Card.IF_YOU_LIKE to Discover.seeds(discoverSeeds, hotFill).map { it.posterUrl },
+                            YumixDeck.Card.DISCOVER to hot,
+                            YumixDeck.Card.RANDOM_FOR_YOU to listOf(deckRec?.cover),
+                        ))
+                    }
+                    val onDeck: (YumixDeck.Card) -> Unit = { card ->
+                        when (card) {
+                            YumixDeck.Card.COMING_UP -> onOpenUpcoming?.invoke()
+                            YumixDeck.Card.LAST_WATCHED -> continueItems.firstOrNull()?.let { onOpenTitle(it) }
+                            YumixDeck.Card.RANDOM_FOR_YOU -> deckRec?.let { r -> onOpenRec?.invoke(r) }
+                            else -> YumixDeck.targetKey(card)?.let { key -> Discover.section = Discover.Section.DISCOVER; scope.launch { YumixDeck.scrollToKey(listState, key) } }
+                        }
+                    }
                     val bannerOn = catItems == null && (banner.first.isNotEmpty() || loadingNames.isNotEmpty())
                     YumixFeedFrame(floating = topInset > 0.dp, topInset = topInset, showKey = cat, chips = {
                         if (cats.isNotEmpty()) CategoryBar(cats, cat, onPick = { cat = it })
@@ -684,6 +716,7 @@ fun OnlineHomeScreen(
                                 dev.asfakul.yumeiro.ui.components.SkeletonBlock(196.dp, 294.dp, shape = yuRound(20))
                             }
                         }
+                        if (deckFaces.isNotEmpty()) st.item("yumix_deck") { YumixDeckRow(deckFaces, onDeck) }
                         if (continueItems.isNotEmpty()) st.item("continue") {
                             ContinueRow(continueItems, onClick = { onOpenTitle(it) }, onSeeAll = onOpenHistory)
                         }

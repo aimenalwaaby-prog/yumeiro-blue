@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Reddit-এ খোলো</string>
     <string name="rd_results">“%1$s”-এর ফলাফল</string>
     <string name="rd_empty">এখানে এখনও কোনো পোস্ট নেই</string>
+    <string name="deck_last_watched">শেষ দেখা</string>
+    <string name="deck_streaming_service">স্ট্রিমিং সেবা</string>
+    <string name="deck_if_you_like">যদি ভালো লাগে</string>
+    <string name="deck_random_for_you">আপনার জন্য থেকে এলোমেলো</string>
 </resources>

@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">افتح في Reddit</string>
     <string name="rd_results">نتائج «%1$s»</string>
     <string name="rd_empty">لا توجد منشورات هنا بعد</string>
+    <string name="deck_last_watched">آخر ما شاهدته</string>
+    <string name="deck_streaming_service">خدمة البث</string>
+    <string name="deck_if_you_like">إن أعجبك</string>
+    <string name="deck_random_for_you">عشوائي من «لك»</string>
 </resources>

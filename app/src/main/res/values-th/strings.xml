@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">เปิดใน Reddit</string>
     <string name="rd_results">ผลลัพธ์สำหรับ “%1$s”</string>
     <string name="rd_empty">ยังไม่มีโพสต์ที่นี่</string>
+    <string name="deck_last_watched">ดูล่าสุด</string>
+    <string name="deck_streaming_service">บริการสตรีมมิง</string>
+    <string name="deck_if_you_like">ถ้าคุณชอบ</string>
+    <string name="deck_random_for_you">สุ่มจากสำหรับคุณ</string>
 </resources>

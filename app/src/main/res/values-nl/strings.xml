@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Openen op Reddit</string>
     <string name="rd_results">Resultaten voor ‘%1$s’</string>
     <string name="rd_empty">Nog geen berichten hier</string>
+    <string name="deck_last_watched">Laatst bekeken</string>
+    <string name="deck_streaming_service">Streamingdienst</string>
+    <string name="deck_if_you_like">Als je houdt van</string>
+    <string name="deck_random_for_you">Willekeurig uit Voor jou</string>
 </resources>

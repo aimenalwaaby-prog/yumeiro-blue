@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Otwórz na Reddicie</string>
     <string name="rd_results">Wyniki dla „%1$s”</string>
     <string name="rd_empty">Nie ma tu jeszcze postów</string>
+    <string name="deck_last_watched">Ostatnio oglądane</string>
+    <string name="deck_streaming_service">Serwis streamingowy</string>
+    <string name="deck_if_you_like">Jeśli lubisz</string>
+    <string name="deck_random_for_you">Losowo z Dla ciebie</string>
 </resources>

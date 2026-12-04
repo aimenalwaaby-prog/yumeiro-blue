@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Открыть на Reddit</string>
     <string name="rd_results">Результаты по «%1$s»</string>
     <string name="rd_empty">Здесь пока нет постов</string>
+    <string name="deck_last_watched">Последнее просмотренное</string>
+    <string name="deck_streaming_service">Стриминговый сервис</string>
+    <string name="deck_if_you_like">Если нравится</string>
+    <string name="deck_random_for_you">Случайное из «Для вас»</string>
 </resources>

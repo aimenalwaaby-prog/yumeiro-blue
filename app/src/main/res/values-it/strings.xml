@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Apri su Reddit</string>
     <string name="rd_results">Risultati per «%1$s»</string>
     <string name="rd_empty">Ancora nessun post qui</string>
+    <string name="deck_last_watched">Visto di recente</string>
+    <string name="deck_streaming_service">Servizio di streaming</string>
+    <string name="deck_if_you_like">Se ti piace</string>
+    <string name="deck_random_for_you">A caso da Per te</string>
 </resources>

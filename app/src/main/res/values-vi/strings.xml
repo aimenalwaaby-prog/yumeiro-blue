@@ -4900,4 +4900,8 @@
     <string name="rd_open_site">Mở trên Reddit</string>
     <string name="rd_results">Kết quả cho “%1$s”</string>
     <string name="rd_empty">Chưa có bài đăng nào</string>
+    <string name="deck_last_watched">Xem gần nhất</string>
+    <string name="deck_streaming_service">Dịch vụ phát trực tuyến</string>
+    <string name="deck_if_you_like">Nếu bạn thích</string>
+    <string name="deck_random_for_you">Ngẫu nhiên từ Dành cho bạn</string>
 </resources>
