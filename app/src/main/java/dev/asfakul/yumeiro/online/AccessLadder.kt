@@ -31,6 +31,23 @@ object AccessLadder {
     /** HTTP codes worth retrying with different headers. */
     val ACCESS_CODES = setOf(401, 403, 405, 407, 410, 428, 451)
 
+    /**
+     * r34 item 30: answers that also often mean "wrong headers". Many hosts hide their hot-link block behind a 404,
+     * 400, 406, 418 or a 5xx instead of a 403, so Auto never tried the Browser / VLC / Media player profiles that
+     * the user then had to pick by hand. Used for plain links (playlists, pasted links, website videos); online
+     * sources have other sources to fail over to.
+     */
+    val HINT_CODES = setOf(400, 404, 406, 418, 500, 502, 503)
+
+    /** r34 item 30: whether a header profile can change the answer for [url] (web links only, not the app's proxies). */
+    fun appliesTo(url: String?): Boolean {
+        val u = url?.lowercase() ?: return false
+        if (!u.startsWith("http://") && !u.startsWith("https://")) return false
+        val hp = hostOf(u) ?: return false
+        val h = if (hp.startsWith("[")) hp.substringBefore(']') + "]" else hp.substringBefore(':')
+        return h != "127.0.0.1" && h != "localhost" && h != "[::1]"
+    }
+
     enum class Step(val label: String) {
         BROWSER(tr(R.string.retrying_like_a_browser, "Retrying like a browser")),
         SITE_REFERER(tr(R.string.retrying_with_the_site_as_referer, "Retrying with the site as referer")),
@@ -82,6 +99,7 @@ object AccessLadder {
      * [original] is the request exactly as the extension produced it.
      */
     fun next(original: StreamRequest): Attempt? {
+        if (!appliesTo(original.url)) return null
         val done = tried.getOrPut(original.url) { mutableSetOf() }
         synchronized(done) {
             for (step in ordered(original.url)) {

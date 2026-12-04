@@ -851,6 +851,7 @@ private fun VideoPlayerModalContent(
                 onlineSource = onFatalError != null,
                 quickRetries = onlineQuickRetries,
                 accessCodes = dev.asfakul.yumeiro.online.AccessLadder.ACCESS_CODES,
+                hintCodes = dev.asfakul.yumeiro.online.AccessLadder.HINT_CODES,
                 autoDecoderCanSwitch = dev.asfakul.yumeiro.player.VideoPrefs.decoder.value == dev.asfakul.yumeiro.player.VideoPrefs.Decoder.AUTO &&
                     !dev.asfakul.yumeiro.stream.DecoderAuto.softwareFirst,
             ),
