@@ -73,7 +73,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -794,7 +794,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
             }
 
             if (WatchEpisodeWindow.hasMore(visibleCount, shown.size)) item(key = "ep_more") {
-                androidx.compose.material3.OutlinedButton(
+                dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
                     onClick = { epLimit = WatchEpisodeWindow.more(limit, shown.size) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 48.dp).testTag("online_watch_more_episodes"),
                 ) { Text(tr(R.string.load_more_n, "Load more (%1\$s)", shown.size - visibleCount), color = dev.asfakul.yumeiro.ui.theme.PageInk) }
@@ -1103,7 +1103,7 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
             else -> {}
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (busy) androidx.compose.material3.OutlinedButton(onClick = { tl.cancel() }, modifier = Modifier.testTag("subtitle_translate_stop")) { Text(stringResource(R.string.stop), color = ink) }
+            if (busy) dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(onClick = { tl.cancel() }, modifier = Modifier.testTag("subtitle_translate_stop")) { Text(stringResource(R.string.stop), color = ink) }
             else androidx.compose.material3.Button(
                 onClick = { tl.start(context, positionMs(), settings, subject?.invoke()) }, enabled = engine != null,
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = Color.Black),

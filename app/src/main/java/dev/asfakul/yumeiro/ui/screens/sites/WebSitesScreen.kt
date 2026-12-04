@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.sites
 
 import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.ui.theme.glass
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.rememberScrollState
@@ -344,7 +345,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
         )
         val addCard: @Composable () -> Unit = {
                 Column(
-                    Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh)
+                    Modifier.fillMaxWidth().glass(yuRound(22))
                         .border(1.dp, p.textPrimary.copy(alpha = 0.06f), yuRound(22)).padding(14.dp),
                 ) {
                     Text(when (only) { SavedSites.Kind.TELEGRAM -> tr(R.string.add_a_public_telegram_channel, "Add a public Telegram channel"); SavedSites.Kind.WEBSITE -> tr(R.string.add_a_website, "Add a website"); null -> tr(R.string.add_a_website_or_telegram_channel, "Add a website or Telegram channel") }, color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -379,7 +380,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             tab?.takeIf { tabs && !it.visible }?.let { t ->
                 item("website_tab_card") {
                     Row(
-                        Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh)
+                        Modifier.fillMaxWidth().glass(yuRound(22))
                             .clickable { WebsiteTab.resume() }.heightIn(min = 56.dp).padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).testTag("website_tab_card"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -399,7 +400,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             if (telegramPage) item("add") { addCard() }
             if (accountEnabled) item("tg_account_card") {
                 Row(
-                    Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh)
+                    Modifier.fillMaxWidth().glass(yuRound(22))
                         .clickable(onClickLabel = if (signedIn) tr(R.string.open_your_chats, "Open your chats") else tr(R.string.sign_in_to_telegram, "Sign in to Telegram")) { account = true }
                         .heightIn(min = 56.dp).padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 12.dp).testTag("tg_account_card"),
                     verticalAlignment = Alignment.CenterVertically,
@@ -425,7 +426,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                 }
             } else if (telegramPage && accountUnavailable != null) item("tg_account_unavailable") {
                 Column(
-                    Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh).padding(16.dp).testTag("tg_account_unavailable"),
+                    Modifier.fillMaxWidth().glass(yuRound(22)).padding(16.dp).testTag("tg_account_unavailable"),
                 ) {
                     Text(stringResource(R.string.sign_in_isnt_available_here), color = p.textPrimary, fontWeight = FontWeight.SemiBold)
                     Text(accountUnavailable, color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
@@ -450,7 +451,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                     SiteGo.target(query)?.let { (url, name) ->
                         val web = SiteGo.isSearch(url)
                         Row(
-                            Modifier.fillMaxWidth().clip(yuRound(16)).background(p.surfaceContainerHigh)
+                            Modifier.fillMaxWidth().glass(yuRound(16))
                                 .combinedClickable(onClickLabel = if (web) tr(R.string.search_the_web, "Search the web") else tr(R.string.widget_open, "Open"), onClick = { openUnsaved(url, name) })
                                 .padding(horizontal = 14.dp, vertical = 12.dp).testTag(if (web) "site_web_search" else "site_go"),
                             verticalAlignment = Alignment.CenterVertically,
@@ -546,7 +547,7 @@ internal fun SiteRow(
     val p = LocalMtPalette.current
     var menu by remember { mutableStateOf(false) }
     Row(
-        modifier.fillMaxWidth().clip(yuRound(18)).background(p.surfaceContainerHigh)
+        modifier.fillMaxWidth().glass(yuRound(18))
             .combinedClickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", site.name), onLongClick = { menu = true }, onClick = onOpen)
             .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp).testTag("site_row"),
         verticalAlignment = Alignment.CenterVertically,

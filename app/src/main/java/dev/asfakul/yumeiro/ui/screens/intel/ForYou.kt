@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.intel
 
 import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.ui.theme.glass
 import dev.asfakul.yumeiro.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -276,7 +277,7 @@ fun CompletionPrompt(modifier: Modifier = Modifier) {
     val e = entry ?: return
     val ref = TasteSignals.Ref(e.key, e.category, e.title, e.cover, e.year, e.ids)
     Column(
-        modifier.fillMaxWidth().clip(yuRound(16)).background(Color.White.copy(alpha = 0.06f)).padding(14.dp).testTag("completion_prompt"),
+        modifier.fillMaxWidth().glass(yuRound(16)).padding(14.dp).testTag("completion_prompt"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.AutoAwesome, null, tint = TextSecondary, modifier = Modifier.size(18.dp))

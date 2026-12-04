@@ -334,7 +334,7 @@ private fun BsFiltersSheet(count: Int, canSearch: Boolean, onDismiss: () -> Unit
                 content()
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                androidx.compose.material3.OutlinedButton(onClick = onReset, enabled = count > 0, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("bs_clear")) {
+                dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(onClick = onReset, enabled = count > 0, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("bs_clear")) {
                     Text(stringResource(R.string.dw_reset))
                 }
                 androidx.compose.material3.Button(onClick = onSearch, enabled = canSearch, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("bs_sheet_search"),

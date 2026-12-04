@@ -284,7 +284,7 @@ internal fun HuePage(
                         }
                     }
                     item("browse_all") {
-                        androidx.compose.material3.OutlinedButton(
+                        dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
                             onClick = { home = false },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp).heightIn(min = 48.dp).testTag("hue_browse_all"),
                         ) { Text(stringResource(R.string.browse_everything_on, name), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent) }

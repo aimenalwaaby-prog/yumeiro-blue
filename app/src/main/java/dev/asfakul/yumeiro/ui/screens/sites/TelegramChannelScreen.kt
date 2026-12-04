@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.sites
 
 import dev.asfakul.yumeiro.ui.theme.pageBackground
+import dev.asfakul.yumeiro.ui.theme.glass
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -310,7 +311,7 @@ private fun TelegramPostRow(post: TelegramPublic.VideoPost, isNew: Boolean, sign
     val p = LocalMtPalette.current
     val label = post.text.lineSequence().firstOrNull()?.ifBlank { null } ?: tr(R.string.video_3, "Video %1\$s", post.id)
     Row(
-        Modifier.fillMaxWidth().clip(yuRound(16)).background(p.surfaceContainerHigh)
+        Modifier.fillMaxWidth().glass(yuRound(16))
             .clickable(onClickLabel = if (post.playable || signedIn) tr(R.string.play, "Play") else tr(R.string.sign_in_to_play, "Sign in to play"), role = Role.Button, onClick = onClick)
             .padding(10.dp).testTag("tg_post_${post.id}"),
         verticalAlignment = Alignment.CenterVertically,

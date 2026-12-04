@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.sites
 
 import dev.asfakul.yumeiro.ui.theme.pageBackground
+import dev.asfakul.yumeiro.ui.theme.glass
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,7 +44,7 @@ import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -280,7 +281,7 @@ private fun TgChatRow(
     val count by produceState<TgCounts?>(null, chat.id) { value = runCatching { counts(chat.id) }.getOrNull() }
     val kind = when (chat.kind) { TgChat.Kind.CHANNEL -> tr(R.string.channel, "Channel"); TgChat.Kind.GROUP -> tr(R.string.group, "Group"); TgChat.Kind.PRIVATE -> tr(R.string.chat, "Chat") }
     Row(
-        modifier.fillMaxWidth().clip(yuRound(16)).background(p.surfaceContainerHigh)
+        modifier.fillMaxWidth().glass(yuRound(16))
             .clickable(onClick = onOpen).heightIn(min = 64.dp).padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp)
             .testTag("tg_chat_${chat.id}"),
         verticalAlignment = Alignment.CenterVertically,
@@ -427,7 +428,7 @@ internal fun LazyListScope.telegramHomeSignedIn(
     }
     when {
         starredCount == 0 -> item("new_hint") {
-            Column(Modifier.fillMaxWidth().clip(yuRound(16)).background(LocalMtPalette.current.surfaceContainerHigh).padding(16.dp).testTag("tg_fav_hint")) {
+            Column(Modifier.fillMaxWidth().glass(yuRound(16)).padding(16.dp).testTag("tg_fav_hint")) {
                 Text(tr(R.string.star_the_chats_that_have_your, "Star the chats that have your videos and their newest ones show up here."), color = LocalMtPalette.current.textSecondary, fontSize = 13.sp)
                 OutlinedButton(onClick = onChats, modifier = Modifier.padding(top = 10.dp).heightIn(min = 48.dp).testTag("tg_fav_hint_chats")) {
                     Icon(Icons.Default.Star, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(tr(R.string.choose_chats, "Choose chats"))
@@ -497,7 +498,7 @@ internal fun TelegramStorageCard(modifier: Modifier = Modifier) {
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr(R.string.cancel, "Cancel")) } },
     )
     Row(
-        modifier.fillMaxWidth().clip(yuRound(18)).background(p.surfaceContainerHigh).padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp)
+        modifier.fillMaxWidth().glass(yuRound(18)).padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp)
             .semantics(mergeDescendants = true) {}.testTag("tg_storage"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

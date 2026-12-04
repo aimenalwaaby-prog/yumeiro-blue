@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.sites
 
 import androidx.compose.foundation.background
+import dev.asfakul.yumeiro.ui.theme.glass
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -161,7 +162,7 @@ private fun timeLabel(t: RedditFeed.Time): String = when (t) {
 private fun PostCard(post: RedditFeed.Post, onClick: () -> Unit) {
     val p = LocalMtPalette.current
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).clip(yuRound(18)).background(p.surfaceContainer)
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).glass(yuRound(18))
             .clickable(role = Role.Button, onClickLabel = post.title, onClick = onClick)
             .heightIn(min = 72.dp).padding(12.dp).testTag("reddit_post"),
     ) {

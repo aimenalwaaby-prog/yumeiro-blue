@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.sites
 
 import dev.asfakul.yumeiro.ui.theme.pageBackground
+import dev.asfakul.yumeiro.ui.theme.glass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -262,7 +263,7 @@ internal fun sortLabel(s: RedditWeb.Sort): String = when (s) {
 private fun SubRow(name: String, onOpen: () -> Unit, onRemove: () -> Unit) {
     val p = LocalMtPalette.current
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(yuRound(16)).background(p.surfaceContainer)
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).glass(yuRound(16))
             .clickable(role = Role.Button, onClickLabel = "r/$name", onClick = onOpen)
             .heightIn(min = 56.dp).padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).testTag("reddit_sub_$name"),
         verticalAlignment = Alignment.CenterVertically,

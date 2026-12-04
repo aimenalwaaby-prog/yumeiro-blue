@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
@@ -87,4 +88,17 @@ fun Modifier.liquidChrome(): Modifier {
         tints = listOf(HazeTint(fill))
         fallbackTint = HazeTint(LiquidGlass.fill(p, LiquidGlass.Level.CHROME, blur = false))
     } else background(fill)
+}
+
+/**
+ * r33 item 27: the one glass for buttons and tabs — the dynamic theme colour (the palette's accent, so it follows
+ * the theme, the accent picker and Material You) laid as see-through glass with an accent rim. Text on it is the
+ * theme's primary ink (>= 4.5:1 on every theme x accent, checked in GroupR33GlassTest).
+ */
+object AccentGlass {
+    fun alpha(dark: Boolean): Float = if (dark) 0.18f else 0.12f
+    fun fill(p: MtPalette): Color = p.accent.copy(alpha = alpha(p.isDark))
+    fun rim(p: MtPalette): Color = p.accent.copy(alpha = if (p.isDark) 0.55f else 0.45f)
+    /** The fill as drawn over the page backdrop (for contrast checks). */
+    fun over(p: MtPalette, under: Color = p.background): Color = fill(p).compositeOver(under)
 }

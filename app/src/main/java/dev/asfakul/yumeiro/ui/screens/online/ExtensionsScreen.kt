@@ -597,7 +597,7 @@ private fun InstalledCard(
                     shape = yuRound(18), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                     modifier = Modifier.height(32.dp).testTag("extension_update_${ext.internalName}"),
                 ) { Icon(Icons.Default.SystemUpdate, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.update_to_v, update.version), fontSize = 12.sp) }
-                else androidx.compose.material3.OutlinedButton(
+                else dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
                     onClick = onCheckUpdate, enabled = !busy && !(ext.manual && !ext.sourceUrl.startsWith("http")),
                     shape = yuRound(18), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                     modifier = Modifier.height(32.dp).testTag("extension_check_${ext.internalName}"),

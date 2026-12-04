@@ -7,7 +7,7 @@ package dev.asfakul.yumeiro.ui.screens.sites
 
 import dev.asfakul.yumeiro.ui.theme.pageBackground
 import dev.asfakul.yumeiro.l10n.tr
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.height

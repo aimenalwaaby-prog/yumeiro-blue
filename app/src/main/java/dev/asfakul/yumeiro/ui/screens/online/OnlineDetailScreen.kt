@@ -412,7 +412,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                         }
                     }
                     if (EpisodeWindow.hasMore(epLimit, episodes.size)) item("ep_more") {
-                        androidx.compose.material3.OutlinedButton(
+                        dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
                             onClick = { epLimit = EpisodeWindow.more(epLimit, episodes.size) }, shape = yuRound(22),
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 46.dp).testTag("online_episodes_more"),
                         ) {
@@ -634,7 +634,7 @@ private fun FavoriteButton(d: OnlineDetail) {
     val context = LocalContext.current
     val saved by dev.asfakul.yumeiro.online.OnlineBookmarks.items.collectAsState()
     val fav = saved.firstOrNull { it.api == d.api && it.url == d.url }?.favorite == true
-    androidx.compose.material3.OutlinedButton(
+    dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
         onClick = {
             val item = OnlineItem(d.name, d.url, d.api, d.posterUrl, d.posterHeaders, d.type)
             val c = dev.asfakul.yumeiro.online.OnlineBookmarks.toggleFavorite(context, item)

@@ -111,18 +111,18 @@ fun PillTabRow(
 fun TabPill(label: String, selected: Boolean, testTag: String, onClick: () -> Unit) {
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
     val reduced = reducedMotion()
-    val bg by androidx.compose.animation.animateColorAsState(if (selected) p.accent else p.glass,
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) p.accent else dev.asfakul.yumeiro.ui.theme.AccentGlass.fill(p),
         androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "tab_pill")
     val shape = yuRound(20)
     Box(
         Modifier.height(40.dp).clip(shape).background(bg, shape)
-            .border(1.dp, if (selected) androidx.compose.ui.graphics.Color.Transparent else p.accent.copy(alpha = 0.2f), shape)
+            .border(1.dp, if (selected) androidx.compose.ui.graphics.Color.Transparent else dev.asfakul.yumeiro.ui.theme.AccentGlass.rim(p), shape)
             .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 16.dp).testTag(testTag),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = if (selected) p.onAccent else p.textSecondary, fontSize = 13.sp,
+        Text(label, color = if (selected) p.onAccent else p.textPrimary, fontSize = 13.sp,
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
     }
 }
