@@ -649,12 +649,14 @@ class OfflineMediaRepository(
     }
 
     override suspend fun createPlaylist(name: String, trackIds: List<String>) {
-        val newPlaylist = Playlist(
-            id = "playlist_${System.currentTimeMillis()}",
-            name = name,
-            trackIds = trackIds.distinct()
-        )
-        _playlists.update { it + newPlaylist }
+        // r33: two playlists made in the same millisecond got the same id and crashed the Library list
+        // (duplicate LazyColumn key); the id now skips any id already taken.
+        _playlists.update { cur ->
+            val taken = cur.mapTo(HashSet()) { it.id }
+            var stamp = System.currentTimeMillis()
+            while ("playlist_$stamp" in taken) stamp++
+            cur + Playlist(id = "playlist_$stamp", name = name, trackIds = trackIds.distinct())
+        }
         persistPlaylists()
     }
 

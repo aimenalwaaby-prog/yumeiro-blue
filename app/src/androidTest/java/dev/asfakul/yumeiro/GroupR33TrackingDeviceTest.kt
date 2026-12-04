@@ -123,6 +123,7 @@ class GroupR33TrackingDeviceTest {
         wait("AniList manga list") { asked.contains("anilist:MANGA:true") && has("tracked_item") && hasLabel("YuR Manga COMPLETED 4") }
         FirstRun.shot("r33_track_a_manga")
         FirstRun.clickTag(rule, "tracked_service_mal"); settle()
+        FirstRun.clickTag(rule, "tracked_kind_anime"); settle() // the Manga choice stays when the service changes
         FirstRun.clickTag(rule, "tracked_status_current"); settle()
         wait("MyAnimeList list") { asked.contains("mal:true") && hasLabel("YuR MAL Watching") && hasLabel("10 / 64") }
         FirstRun.shot("r33_track_a_mal")

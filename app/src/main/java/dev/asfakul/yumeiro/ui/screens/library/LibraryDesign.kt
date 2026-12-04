@@ -232,7 +232,7 @@ internal fun LazyListScope.musicOverview(
     // Round 2: only what the user did. Liked = songs they hearted; playlists = ones they made
     // (the internal liked list is shown as the hero, not counted twice); play time = measured.
     val favorites = allTracks.filter { it.isFavorite }
-    @Suppress("NAME_SHADOWING") val playlists = allPlaylists.filter { it.id != "favorites_default" }
+    @Suppress("NAME_SHADOWING") val playlists = allPlaylists.filter { it.id != "favorites_default" }.distinctBy { it.id } // r33: older saves may hold a duplicate id
     if (shortcuts.isNotEmpty()) item(key = "shortcuts") { LibraryShortcutGrid(shortcuts, Modifier.padding(top = 4.dp)) }
     // F-17: profile statistics entry.
     if (statsEntry != null) item(key = "stats_entry") { statsEntry() }

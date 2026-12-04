@@ -60,7 +60,8 @@ class GroupR33YumixBackDeviceTest {
         FirstRun.toTabs(rule); settle()
         FirstRun.clickTag(rule, "nav_tab_yumix"); settle()
         wait("Yumix feed", 60_000) { has("online_home_list") }
-        wait("posters in the feed", 180_000) { has("online_poster") }
+        // Fresh install: the Yumeiro extension is off (item 35), so the feed is the built-in rows (hero, Coming up, ...).
+        wait("cards in the feed", 180_000) { has("online_poster") || has("online_hero_card") || cards().isNotEmpty() }
         settle(4_000)
         repeat(4) {
             rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.8f, endY = bottom * 0.3f, durationMillis = 450) }
