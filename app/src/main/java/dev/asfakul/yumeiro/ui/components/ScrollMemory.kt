@@ -148,7 +148,8 @@ object ScrollMemory {
     @Composable
     private fun Trace(key: String, state: LazyListState, reused: Boolean) {
         fun at(): String = "first=${state.firstVisibleItemIndex}/${state.firstVisibleItemScrollOffset} " +
-            "key=${state.layoutInfo.visibleItemsInfo.firstOrNull()?.key} total=${state.layoutInfo.totalItemsCount}"
+            "total=${state.layoutInfo.totalItemsCount} items=" +
+            state.layoutInfo.visibleItemsInfo.joinToString(" ") { "${it.index}:${it.key.toString().take(48)}@${it.offset}+${it.size}" }
         DisposableEffect(key, state) {
             if (reused) android.util.Log.d("YuScrollMem", "back $key ${at()}")
             onDispose { android.util.Log.d("YuScrollMem", "left $key ${at()}") }
