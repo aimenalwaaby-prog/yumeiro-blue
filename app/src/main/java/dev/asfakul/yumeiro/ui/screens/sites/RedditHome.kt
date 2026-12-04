@@ -135,6 +135,7 @@ internal fun RedditHome(
             }
         }
         val list = posts
+        if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuReddit", "list url=$url failed=$failed posts=${list?.size}")
         when {
             failed -> item("error") {
                 StateMessage(Icons.Default.ErrorOutline, tr(R.string.rd_load_error, "Couldn't load Reddit right now"), null,

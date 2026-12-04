@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro
 
+import androidx.compose.ui.test.printToLog
+import androidx.compose.ui.test.onRoot
 import android.util.Log
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
@@ -60,6 +62,7 @@ class GroupR33RedditDeviceTest {
     private fun waitFor(what: String, ms: Long = 15_000, ok: () -> Boolean) {
         val done = runCatching { compose.waitUntil(ms) { runCatching(ok).getOrDefault(false) }; true }.getOrDefault(false)
         if (!done) FirstRun.shot("r33_reddit_fail_" + what.filter { it.isLetterOrDigit() }.take(30))
+        if (!done) runCatching { compose.onRoot(useUnmergedTree = true).printToLog("YuR33Reddit") }
         assertTrue("$what · asked=$asked", done)
     }
     private fun click(tag: String) {
