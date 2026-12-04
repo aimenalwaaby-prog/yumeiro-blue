@@ -38,7 +38,9 @@ class TokenHostsHttpsOnlyTest {
 
     /** CQ-87/88 (2026-11-23): third-party API hosts whose CodeQL pinning alerts are accepted stay HTTPS-only. */
     @Test fun acceptedUnpinnedApiHostsAreHttpsOnly() {
-        val hosts = listOf("api.tvmaze.com", "api.ani.zip", "data.simkl.in", "simkl.in")
+        val hosts = listOf("api.tvmaze.com", "api.ani.zip", "data.simkl.in", "simkl.in",
+            // CQ-121/122 (2026-12-04): FreeSubtitles and SportsScores.
+            "opensubtitles-v3.strem.io", "www.subtitlecat.com", "site.api.espn.com", "site.web.api.espn.com", "www.thesportsdb.com")
         val missing = hosts.filterNot(::covered)
         assertTrue("API hosts allowed over plain HTTP: $missing", missing.isEmpty())
     }

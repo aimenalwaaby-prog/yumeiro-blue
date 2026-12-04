@@ -10,12 +10,14 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.hikari.ext.HikariResponse
 import com.hikari.ext.HikariWebViewResult
 import com.lagradost.cloudstream3.network.WebViewResolver
 import dev.asfakul.yumeiro.network.NetworkClient
+import dev.asfakul.yumeiro.online.web.SafeWebView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -82,10 +84,14 @@ object HikariHost {
     /** True for a bot-check page instead of content. */
     fun looksBlocked(html: String): Boolean = html.take(40_000).let { p -> BLOCK_MARKERS.any { p.contains(it, ignoreCase = true) } }
 
+    /** Only http(s) pages are rendered; intent:, file:, content:, javascript: and the rest are refused. */
+    internal fun isWebUrl(url: String): Boolean = url.trim().let { it.startsWith("https://", true) || it.startsWith("http://", true) }
+
     /** The page's DOM after it ran its scripts, in an off-screen WebView; null on timeout. */
     @SuppressLint("SetJavaScriptEnabled")
     suspend fun rendered(url: String, timeoutMs: Long): String? {
         val ctx = app ?: return null
+        if (!isWebUrl(url)) return null
         val main = Handler(Looper.getMainLooper())
         var view: WebView? = null
         return try {
@@ -94,7 +100,9 @@ object HikariHost {
                     main.post {
                         val wv = runCatching { WebView(ctx) }.getOrNull() ?: run { if (cont.isActive) cont.resume(null); return@post }
                         view = wv
-                        // The page is remote and untrusted: no file:// or content:// access (code scanning, r30).
+                        // The page is remote and untrusted (CQ-125/126): the common hardening (no file:// or content://,
+                        // no automatic windows, the user's proxy), no JavaScript bridge, and only http(s) navigations.
+                        SafeWebView.harden(wv)
                         wv.settings.allowFileAccess = false
                         wv.settings.allowContentAccess = false
                         wv.settings.javaScriptEnabled = true
@@ -109,6 +117,8 @@ object HikariHost {
                             }
                         }
                         wv.webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(v: WebView?, request: WebResourceRequest?): Boolean =
+                                !isWebUrl(request?.url?.toString().orEmpty())
                             override fun onPageFinished(v: WebView?, u: String?) { main.postDelayed({ poll(0) }, 400) }
                         }
                         wv.loadUrl(url)

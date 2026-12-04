@@ -116,12 +116,30 @@ internal object YumixDeck {
         return face.images[turns.mod(face.images.size)]
     }
 
-    /** Pure: the Discover list row a card scrolls to (null = the card opens a page instead). */
+    /** The full page a card opens: the same page as its section's "See all" (a real route, Back returns to Yumix). */
+    enum class Page { GENRES, SERVICES, DISCOVER }
+
+    /** Pure: the page a card opens (null = the card has its own action: Coming up, Last watched, a random pick). */
+    fun page(card: Card): Page? = when (card) {
+        Card.GENRES -> Page.GENRES
+        Card.SERVICES -> Page.SERVICES
+        Card.DISCOVER -> Page.DISCOVER
+        else -> null
+    }
+
+    /** Opens [page]: All genres, All services, or the Discover page (the same routes as the shelves' "See all"). */
+    fun open(page: Page) = when (page) {
+        Page.GENRES -> Discover.openGenres(dev.asfakul.yumeiro.sources.hub.GenreCatalog.Kind.ALL)
+        Page.SERVICES -> Discover.openServices()
+        Page.DISCOVER -> Discover.openFilter(dev.asfakul.yumeiro.sources.hub.DiscoverFilter())
+    }
+
+    /**
+     * Pure: the Discover list row a card scrolls to. Only If you like: its row has no "See all" page (it follows the
+     * title you pick in its own menu), so the card brings the row into view. Every other card opens a page.
+     */
     fun targetKey(card: Card): String? = when (card) {
-        Card.GENRES -> "discover_DISCOVER_genres_all"
-        Card.SERVICES -> "discover_DISCOVER_services_all"
         Card.IF_YOU_LIKE -> "discover_DISCOVER_if_you_like"
-        Card.DISCOVER -> "discover_bar"
         else -> null
     }
 

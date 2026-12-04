@@ -59,6 +59,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // r33b: a new start (no saved state) opens every page at the top, not where the last visit left it.
+        if (savedInstanceState == null) dev.asfakul.yumeiro.ui.components.ScrollMemory.onFreshStart()
         // F19: Android's own per-app language page changed the language while this process ran: restart, so no
         // text made earlier stays in the old language. Otherwise text outside screens uses this activity's language.
         dev.asfakul.yumeiro.l10n.AppLanguage.resetCache()

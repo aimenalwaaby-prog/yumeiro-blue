@@ -272,6 +272,23 @@ jobs:
             --prerelease \
             --latest=false
 
+      # Only the newest Beta stays on the Releases page, so Stable and Beta are never confused.
+      # Older Betas keep their git tags (version history and the next build's changelog use them).
+      - name: Remove older Beta pre-releases (tags kept)
+        if: ${{ vars.YUMEIRO_BETA_PUBLISH == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          gh release list --limit 100 --json tagName,isPrerelease \
+            --jq '.[] | select(.isPrerelease) | .tagName' |
+          while read -r old; do
+            case "$old" in beta-v*) ;; *) continue ;; esac
+            [ "$old" = "$TAG" ] && continue
+            echo "Removing pre-release $old (tag kept)"
+            gh release delete "$old" --yes
+          done
+
       - name: Not published
         if: ${{ vars.YUMEIRO_BETA_PUBLISH != 'true' }}
         run: echo "::notice::Built and verified only. Set the repository variable YUMEIRO_BETA_PUBLISH=true to publish Beta pre-releases."

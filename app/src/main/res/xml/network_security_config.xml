@@ -38,5 +38,10 @@
         <domain includeSubdomains="true">aniskip.com</domain>
         <domain includeSubdomains="true">ani.zip</domain>
         <domain includeSubdomains="true">tvmaze.com</domain>
+        <!-- CQ-121/122 (2026-12-04): unpinned public APIs (free subtitles, sports scores) stay HTTPS-only. -->
+        <domain includeSubdomains="true">strem.io</domain>
+        <domain includeSubdomains="true">subtitlecat.com</domain>
+        <domain includeSubdomains="true">espn.com</domain>
+        <domain includeSubdomains="true">thesportsdb.com</domain>
     </domain-config>
 </network-security-config>
