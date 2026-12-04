@@ -31,7 +31,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,8 +46,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.asfakul.yumeiro.notify.NotifySettings
 import dev.asfakul.yumeiro.notify.ReliabilityGuide
@@ -120,16 +118,14 @@ fun ReliabilityGuideDialog(onClose: () -> Unit, inline: Boolean = false) {
         }
     }
     if (inline || dev.asfakul.yumeiro.ui.components.LocalPopupPreview.current) { ReminderSurface("reliability_guide", Modifier.padding(horizontal = 20.dp), body); return }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        ReminderSurface("reliability_guide", Modifier.padding(horizontal = 20.dp), body)
-    }
+    ReminderSheet("reliability_guide", onClose, body, padded = false)
 }
 
 @Composable
 private fun CheckRow(title: String, fix: String?, ok: Boolean, tag: String, onFix: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag(tag)) {
         Icon(if (ok) Icons.Default.CheckCircle else Icons.Default.ErrorOutline, null,
-            tint = if (ok) SpotifyGreen else androidx.compose.ui.graphics.Color(0xFFE5A100), modifier = Modifier.size(22.dp))
+            tint = if (ok) SpotifyGreen else dev.asfakul.yumeiro.ui.theme.WarningTone, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = TextPrimary, fontSize = 14.sp)

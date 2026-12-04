@@ -68,7 +68,7 @@ class GroupR28HistoryMostPlayedDeviceTest {
 
     private fun home() {
         FirstRun.toTabs(rule)
-        FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_home")); rule.waitForIdle()
+        FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_yumix")); rule.waitForIdle()
     }
 
     private fun mostPlayedShows(tag: String): Boolean {
@@ -101,7 +101,7 @@ class GroupR28HistoryMostPlayedDeviceTest {
         // Back to the tabs the way a user does: Back out of Privacy and Settings (TV hides its rail on Settings pages,
         // run 46257661944 tv-api34: the tab bar never showed while Privacy was open).
         for (i in 0 until 4) {
-            if (FirstRun.hasNav(rule, "nav_tab_home") && !has("settings_screen_root")) break
+            if (FirstRun.hasNav(rule, "nav_tab_yumix") && !has("settings_screen_root")) break
             androidx.test.espresso.Espresso.pressBackUnconditionally(); rule.waitForIdle(); Thread.sleep(500)
         }
         home()

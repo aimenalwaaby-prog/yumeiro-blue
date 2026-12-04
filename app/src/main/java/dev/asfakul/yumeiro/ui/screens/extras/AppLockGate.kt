@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.extras
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import android.app.Activity
@@ -37,7 +38,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.security.Privacy
-import dev.asfakul.yumeiro.ui.theme.DarkBackground
 import dev.asfakul.yumeiro.ui.theme.OnAccent
 import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
@@ -52,7 +52,7 @@ fun AppLockGate(activity: Activity) {
     LaunchedEffect(Unit) { Privacy.unlock(activity) }
     BackHandler { activity.moveTaskToBack(true) }
     Column(
-        Modifier.fillMaxSize().background(DarkBackground)
+        Modifier.fillMaxSize().pageBackground()
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
             .testTag("app_lock"),
         horizontalAlignment = Alignment.CenterHorizontally,

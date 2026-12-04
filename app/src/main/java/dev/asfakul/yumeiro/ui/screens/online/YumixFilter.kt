@@ -47,7 +47,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -125,7 +124,7 @@ internal fun SourceFilterSheet(
     var source by rememberSaveable { mutableStateOf<String?>(null) }
     val groups = remember(names, group) { if (group == null) emptyList() else sourceGroups(names, group) }
     val fromSource = remember(names, group, source) { if (group == null) names else filterBySource(names, group, source) }
-    ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, containerColor = p.surface, sheetState = sheetState,
         shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet,
         dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(),

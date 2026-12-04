@@ -2262,6 +2262,7 @@ private fun VideoPlayerModalContent(
         ToastHUD(
             message = chrome.toastMessage,
             isVisible = chrome.isToastVisible,
+            onDismiss = { chrome.toastJob?.cancel(); chrome.isToastVisible = false },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()

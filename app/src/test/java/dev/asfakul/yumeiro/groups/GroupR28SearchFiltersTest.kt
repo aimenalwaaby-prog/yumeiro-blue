@@ -73,10 +73,10 @@ class GroupR28SearchFiltersTest {
 
     @Test fun kindAndFormat_fromTheExtensionTypeLabel() {
         val list = listOf(item("M", type = "Movie"), item("S", type = "TV series"), item("A", type = "Anime"), item("O", type = "OVA"), item("V"))
-        assertEquals(listOf("M"), SearchFilters(kind = Kind.MOVIE).applyTo(list).items.map { it.name })
-        assertEquals(listOf("A", "O"), SearchFilters(kind = Kind.ANIME).applyTo(list).items.map { it.name })
+        assertEquals(listOf("M"), SearchFilters(kinds = setOf(Kind.MOVIE)).applyTo(list).items.map { it.name })
+        assertEquals(listOf("A", "O"), SearchFilters(kinds = setOf(Kind.ANIME)).applyTo(list).items.map { it.name })
         assertEquals(listOf("O"), SearchFilters(formats = setOf(Format.OVA)).applyTo(list).items.map { it.name })
-        assertEquals(1, SearchFilters(kind = Kind.MOVIE).applyTo(list).unknown) // "V" has no type
+        assertEquals(1, SearchFilters(kinds = setOf(Kind.MOVIE)).applyTo(list).unknown) // "V" has no type
     }
 
     @Test fun statusGenresSeason_comeFromSearchMeta() {
@@ -128,7 +128,7 @@ class GroupR28SearchFiltersTest {
     }
 
     @Test fun encodeDecode_roundTrip_andBadInputIsDefault() {
-        val f = SearchFilters(sort = Sort.TRENDING, kind = Kind.ANIME, yearFrom = 2020, yearTo = 2024, statuses = setOf(Status.AIRING, Status.UPCOMING),
+        val f = SearchFilters(sort = Sort.TRENDING, kinds = setOf(Kind.ANIME), yearFrom = 2020, yearTo = 2024, statuses = setOf(Status.AIRING, Status.UPCOMING),
             minScore = 7, formats = setOf(Format.TV), genres = setOf("Action", "Slice of Life"), services = setOf(8, 337), extensions = setOf("Hue"),
             season = Season.SPRING, episodesMin = 13, episodesMax = 26, showUnknown = true)
         assertEquals(f, SearchFilters.decode(f.encode()))
@@ -206,7 +206,7 @@ class GroupR28SearchFiltersTest {
     }
 
     @Test fun aniList_sitsOutWhenItCannotAnswer() {
-        assertNull(CatalogueSearch.aniVars("x", SearchFilters(kind = Kind.MOVIE)))
+        assertNull(CatalogueSearch.aniVars("x", SearchFilters(kinds = setOf(Kind.MOVIE))))
         assertNull(CatalogueSearch.aniVars("x", SearchFilters(services = setOf(8))))
         assertNull(CatalogueSearch.aniVars("x", SearchFilters(genres = setOf("Western"))))
         assertNull(CatalogueSearch.aniVars("x", SearchFilters(formats = setOf(Format.DOCUMENTARY))))
@@ -219,7 +219,7 @@ class GroupR28SearchFiltersTest {
         assertEquals(CatalogueSearch.Skip.TMDB_ANIME_ONLY, CatalogueSearch.tmdbKinds("", SearchFilters(genres = setOf("Mecha"))).second)
         assertEquals(CatalogueSearch.Skip.TMDB_SERVICES_WITH_WORDS, CatalogueSearch.tmdbKinds("dune", SearchFilters(services = setOf(8))).second)
         assertEquals(listOf("movie") to CatalogueSearch.Skip.TMDB_SERIES_STATUS, CatalogueSearch.tmdbKinds("", SearchFilters(statuses = setOf(Status.FINISHED))))
-        assertEquals(listOf("tv") to null, CatalogueSearch.tmdbKinds("", SearchFilters(kind = Kind.SERIES)))
+        assertEquals(listOf("tv") to null, CatalogueSearch.tmdbKinds("", SearchFilters(kinds = setOf(Kind.SERIES))))
     }
 
     @Test fun tmdb_discoverQuery_mapsGenresServicesYearsScore() {

@@ -34,7 +34,7 @@ class GroupR28UiDeviceTest {
     }
     private fun tap(tag: String) = FirstRun.tapVisible(rule, tag)
     /** Home from Settings: the dock's Home on phones; on TV the rail hides on sub-pages, so the header's Home. */
-    private fun homeFromSettings() = if (has("settings_home_button")) tap("settings_home_button") else tap("nav_tab_home")
+    private fun homeFromSettings() = if (has("settings_home_button")) tap("settings_home_button") else tap("nav_tab_yumix")
 
     private fun openSettings() {
         tap("topbar_settings_action")
@@ -44,7 +44,7 @@ class GroupR28UiDeviceTest {
 
     @Test fun a_homeButtonFromSettingsGoesHome() {
         FirstRun.toTabs(rule)
-        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_home") }
+        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
         openSettings()
         FirstRun.shot("gr28ui_settings_dock")
         // The Home button is lit (Settings came from Home); before R28 a tap on it was ignored.
@@ -53,27 +53,30 @@ class GroupR28UiDeviceTest {
         log("GR28_UI home from settings ok")
 
         tap("nav_tab_library")
-        wait("Library") { !has("home_screen_root") || has("library_shortcuts") }
+        wait("Library") { !has("home_screen_root") || has("library_tools_action") }
         openSettings()
         if (has("settings_home_button")) { tap("settings_home_button") } else tap("nav_tab_library")
         wait("back from Settings") { !has("settings_screen_root") }
-        tap("nav_tab_home")
+        tap("nav_tab_yumix")
         wait("Home again") { has("home_screen_root") && !has("settings_screen_root") }
         log("GR28_UI_RESULT_A PASS")
     }
 
     @Test fun b_sealsLookTheSameOnHomeAndLibrary() {
         FirstRun.toTabs(rule)
-        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_home") }
+        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
         FirstRun.scrollTo(rule, "quick_card_hues")
         rule.waitForIdle()
         FirstRun.shot("gr28ui_home_spaces")
         tap("nav_tab_library")
+        // r31 corrections item 4: the shortcuts live in the Library Tools sheet.
+        wait("Library tools") { has("library_tools_action") }
+        tap("library_tools_action")
         wait("Library shortcuts") { has("library_shortcuts") }
         rule.waitForIdle()
         FirstRun.shot("gr28ui_library_shortcuts")
         // Home's lower sections and Yumix, for the spacing review (item 21).
-        tap("nav_tab_home")
+        tap("nav_tab_yumix")
         wait("Home again") { has("home_screen_root") }
         runCatching { FirstRun.scrollTo(rule, "home_feed") }
         rule.waitForIdle()

@@ -73,14 +73,14 @@ object CatalogueSearch {
     fun aniVars(words: String, filters: SearchFilters, page: Int = 1): JSONObject? {
         val f = filters.cleaned()
         // Movies / Series mean films and shows; anime is its own kind (and anime movies sit under Anime + Movie).
-        if (f.kind == SearchFilters.Kind.MOVIE || f.kind == SearchFilters.Kind.SERIES) return null
+        if (!f.wants(SearchFilters.Kind.ANIME)) return null
         if (f.services.isNotEmpty()) return null
         val formats = f.formats.mapNotNull { ANI_FORMAT[it] }
         if (f.formats.isNotEmpty() && formats.isEmpty()) return null // only Documentary: not an anime format
         val genres = f.genres.filter { it in SearchFilters.ANILIST_GENRES }
         if (genres.size < f.genres.size) return null // a genre AniList doesn't have (Crime, Western…)
         val q = words.trim().take(80)
-        if (q.isEmpty() && !f.narrows && f.sort == SearchFilters.Sort.BEST && f.kind == SearchFilters.Kind.ALL) return null
+        if (q.isEmpty() && !f.narrows && f.sort == SearchFilters.Sort.BEST && f.kinds.isEmpty()) return null
         return JSONObject().apply {
             put("page", page.coerceIn(1, 10))
             if (q.isNotEmpty()) put("search", q)
@@ -98,7 +98,7 @@ object CatalogueSearch {
         }
     }
 
-    private fun wantsAnime(f: SearchFilters) = f.kind == SearchFilters.Kind.ANIME || f.season != null ||
+    private fun wantsAnime(f: SearchFilters) = f.kinds == setOf(SearchFilters.Kind.ANIME) || f.season != null ||
         f.formats.any { it in setOf(SearchFilters.Format.OVA, SearchFilters.Format.ONA, SearchFilters.Format.SPECIAL, SearchFilters.Format.SHORT) }
 
     /** Pure → unit tested. AniList `data` → hits; broken rows are skipped, adult never passes. */
@@ -138,11 +138,11 @@ object CatalogueSearch {
     /** The TMDB kinds these filters ask for, or why TMDB sits out. Pure → unit tested. */
     fun tmdbKinds(words: String, filters: SearchFilters): Pair<List<String>, Skip?> {
         val f = filters.cleaned()
-        if (f.kind == SearchFilters.Kind.ANIME || wantsAnime(f) || f.episodesMin != null || f.episodesMax != null ||
+        if (wantsAnime(f) || f.episodesMin != null || f.episodesMax != null ||
             f.genres.any { g -> tmdbGenre("movie", g) == null && tmdbGenre("tv", g) == null } ||
             f.formats.any { it == SearchFilters.Format.MUSIC }) return emptyList<String>() to Skip.TMDB_ANIME_ONLY
         if (f.services.isNotEmpty() && words.isNotBlank()) return emptyList<String>() to Skip.TMDB_SERVICES_WITH_WORDS
-        var kinds = when (f.kind) { SearchFilters.Kind.MOVIE -> listOf("movie"); SearchFilters.Kind.SERIES -> listOf("tv"); else -> listOf("movie", "tv") }
+        var kinds = listOfNotNull("movie".takeIf { f.wants(SearchFilters.Kind.MOVIE) }, "tv".takeIf { f.wants(SearchFilters.Kind.SERIES) })
         if (f.formats.isNotEmpty()) kinds = kinds.filter { k -> if (k == "movie") SearchFilters.Format.MOVIE in f.formats || SearchFilters.Format.DOCUMENTARY in f.formats else SearchFilters.Format.TV in f.formats }
         // TMDB keeps no airing / ended state for its lists: series can only be filtered to "Upcoming".
         var skip: Skip? = null
@@ -193,7 +193,7 @@ object CatalogueSearch {
         val skipped = java.util.concurrent.ConcurrentHashMap.newKeySet<Skip>()
         val failed = java.util.concurrent.ConcurrentHashMap.newKeySet<From>()
         val aniV = aniVars(words, f)
-        if (aniV == null && f.services.isNotEmpty() && f.kind != SearchFilters.Kind.MOVIE && f.kind != SearchFilters.Kind.SERIES) skipped += Skip.ANIME_SERVICES
+        if (aniV == null && f.services.isNotEmpty() && f.wants(SearchFilters.Kind.ANIME)) skipped += Skip.ANIME_SERVICES
         val ani = aniV?.let { v -> async { runCatching { aniHits(dev.asfakul.yumeiro.intel.MetaCache.aniList(ANI_QUERY, v)) }.onFailure { failed += From.ANILIST }.getOrDefault(emptyList()) } }
         val (kinds, why) = if (HubDiscover.available()) tmdbKinds(words, f) else emptyList<String>() to null
         why?.let { skipped += it }

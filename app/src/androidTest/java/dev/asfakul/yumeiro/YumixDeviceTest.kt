@@ -22,6 +22,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.online.ExtensionManager
 import dev.asfakul.yumeiro.online.ExtensionSources
 import dev.asfakul.yumeiro.ui.feed.FeedCardKey
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -91,7 +92,7 @@ class YumixDeviceTest {
 
     @Test fun offlineRefreshKeepsTheFeed() {
         org.junit.Assume.assumeFalse("Ethernet stays up when Wi-Fi and data go off (TV emulator)", FirstRun.hasEthernet())
-        FirstRun.tapVisible(rule, "nav_tab_home"); idle(600)
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); idle(600)
         FirstRun.tapVisible(rule, "quick_card_hues"); idle(600)
         // Wait until the count is at least 3 on two checks in a row (runs 43716649966 and
         // 43717950021 saw cards, then 0 five seconds later; each step is logged to tell why).
@@ -170,7 +171,7 @@ class YumixDeviceTest {
     }
 
     @Test fun seeAllKeepsPagingWhileSearching() {
-        FirstRun.tapVisible(rule, "nav_tab_home"); idle(600)
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); idle(600)
         FirstRun.tapVisible(rule, "quick_card_hues"); idle(600)
         val until = SystemClock.uptimeMillis() + 150_000
         while (SystemClock.uptimeMillis() < until && rule.onAllNodesWithTag("online_see_all", true).fetchSemanticsNodes().isEmpty()) idle(3_000)
@@ -218,30 +219,33 @@ class YumixDeviceTest {
         assertTrue("See all never loaded another page ($first → $last)", last > first)
     }
     /**
-     * G4 Y3 re-audit: the extension bar slides away while the feed scrolls down and comes back on a
-     * small scroll up (HideOnScroll through the real nested scroll of the Yumix list). Before this
-     * the behaviour had only a code read.
+     * G4 Y3, r31 §3: the 拡張 extension strip is gone; the category chips float with the Yumix header,
+     * leave while the feed scrolls down and come back when the scrolling stops (phones; the TV header stays).
      */
     @Test fun extensionBarHidesOnScrollAndComesBack() {
-        FirstRun.tapVisible(rule, "nav_tab_home"); idle(600)
-        FirstRun.tapVisible(rule, "quick_card_hues"); idle(600)
+        org.junit.Assume.assumeTrue("phones (the TV header stays put for the remote)", !Edition.isTv)
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); idle(600)
         val until = SystemClock.uptimeMillis() + 150_000
         while (SystemClock.uptimeMillis() < until && cards().size < 3) idle(3_000)
         org.junit.Assume.assumeTrue("Yumix showed only ${cards().size} cards (network?)", cards().size >= 3)
-        fun bar() = rule.onAllNodesWithTag("online_extension_bar", true).fetchSemanticsNodes().isNotEmpty()
         idle(2_000)
-        assertTrue("bar shown at the top · ${FirstRun.onScreen(rule).take(600)}", bar())
-        val list = { rule.onAllNodesWithTag("online_home_list", true).onFirst() }
-        list().performTouchInput { swipeUp(startY = bottom - 60f, endY = top + height * 0.35f) }
-        val hidden = runCatching { rule.waitUntil(5_000) { !bar() }; true }.getOrDefault(false)
-        log("Y3 after scrolling down: bar hidden=$hidden")
-        FirstRun.shot("y3_bar_hidden")
-        assertTrue("bar still shown after scrolling the feed down", hidden)
-        // A small scroll up (more than the 12 px threshold, far from the top) brings it back.
-        list().performTouchInput { swipeDown(startY = top + height * 0.4f, endY = top + height * 0.5f) }
-        val back = runCatching { rule.waitUntil(5_000) { bar() }; true }.getOrDefault(false)
-        log("Y3 after a small scroll up: bar shown=$back")
-        assertTrue("bar did not come back on a small scroll up", back)
+        assertTrue("no extension strip", rule.onAllNodesWithTag("online_extension_bar", true).fetchSemanticsNodes().isEmpty())
+        assertTrue("chips float under the header", rule.onAllNodesWithTag("hide_on_scroll_header", true).fetchSemanticsNodes().isNotEmpty())
+        val hidden = dev.asfakul.yumeiro.ui.screens.online.YumixHeader.hidden
+        val seenFlag = java.util.concurrent.atomic.AtomicBoolean(false)
+        val watch = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { hidden.collect { if (it) seenFlag.set(true) } }
+        try {
+            val list = { rule.onAllNodesWithTag("online_home_list", true).onFirst() }
+            list().performTouchInput { swipeUp(startY = bottom - 60f, endY = top + height * 0.35f) }
+            runCatching { rule.waitUntil(5_000) { seenFlag.get() } }
+            val seen = seenFlag.get()
+            log("Y3 while scrolling down: chips hidden=$seen")
+            assertTrue("chips and header did not leave while the feed scrolled down", seen)
+            val back = runCatching { rule.waitUntil(6_000) { !hidden.value }; true }.getOrDefault(false)
+            log("Y3 after the scroll stopped: shown=$back")
+            FirstRun.shot("y3_chips_back")
+            assertTrue("chips did not come back when the scrolling stopped", back)
+        } finally { watch.cancel() }
         log("Y3_RESULT PASS")
     }
 }

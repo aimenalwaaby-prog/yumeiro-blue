@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -149,7 +148,7 @@ fun StatsScreen(onBack: () -> Unit) {
             }
         }
     }
-    if (confirmClear) AlertDialog(
+    if (confirmClear) dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = { confirmClear = false },
         title = { Text(stringResource(R.string.clear_statistics_2)) },
         text = { Text(stringResource(R.string.the_activity_map_streaks_and_totals)) },

@@ -56,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import dev.asfakul.yumeiro.ui.theme.liquidChrome
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -106,16 +107,18 @@ fun MiniPlayerBar(
                 RoundedCornerShape(topStart = DockOuterCorner, topEnd = DockOuterCorner, bottomStart = DockJunctionCorner, bottomEnd = DockJunctionCorner)
             } else RoundedCornerShape(DockStandaloneCorner)
             val border = dev.asfakul.yumeiro.ui.theme.rememberGlassBorder()
+            val glass = DockGlass.colors(palette)
             val accent2 = palette.accent2
             val ambient = dev.asfakul.yumeiro.ui.theme.LocalAmbientColor.current
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = DockHorizontalPadding, end = DockHorizontalPadding, top = 4.dp, bottom = if (attachedToNav) DockGap else DockPillGap)
-                    .shadow(10.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
                     .clip(shape)
-                    .background(palette.miniPlayer)
-                    .border(1.dp, border, shape)
+                    // r31 §4 + r31c item 2: the same liquid glass and gold rim as the navigation bar.
+                    .liquidChrome()
+                    .background(glass.sheen)
+                    .border(1.dp, if (palette.isDark) androidx.compose.ui.graphics.SolidColor(glass.rim) else border, shape)
                     .drawWithContent {
                         // Soft ambient glow (colour of the current artwork) behind the artwork side.
                         val glow = ambient?.value ?: accent

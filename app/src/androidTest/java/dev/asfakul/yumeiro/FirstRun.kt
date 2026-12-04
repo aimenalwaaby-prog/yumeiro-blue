@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.platform.app.InstrumentationRegistry
 
@@ -191,7 +192,7 @@ object FirstRun {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val ui = dev.asfakul.yumeiro.ui.screens.extras.SetupGuide
         return !guide && !tour && !ui.open.value && !ui.shouldAutoShow(ctx) && !has(rule, "splash_screen_root") &&
-            (has(rule, "nav_tab_home") || has(rule, "tv_nav_tab_home")) && !permissionDialogOnTop()
+            (has(rule, "nav_tab_yumix") || has(rule, "tv_nav_tab_yumix")) && !permissionDialogOnTop()
     }
 
     private fun has(rule: AndroidComposeTestRule<*, *>, tag: String) =
@@ -297,10 +298,12 @@ object FirstRun {
     fun navTag(rule: AndroidComposeTestRule<*, *>, tag: String): String = when {
         // The TV rail drops a pinned Settings shortcut on purpose: Settings already sits at the bottom
         // of the rail (TvNavRail.railItems). Gate run 44537810500, tv-api24, CrashUi b_.
-        tag == "nav_shortcut_settings" && !has(rule, tag) && has(rule, "tv_nav_rail") -> "tv_nav_settings"
+        tag == "nav_tab_settings" && !has(rule, tag) && has(rule, "tv_nav_rail") -> "tv_nav_settings"
         (tag.startsWith("nav_tab_") || tag.startsWith("nav_shortcut_")) && !has(rule, tag) && has(rule, "tv_nav_rail") -> "tv_$tag"
         // On TV the top bar has no Settings button; Settings is at the bottom of the rail (MTTopBar.kt).
         tag == "topbar_settings_action" && !has(rule, tag) && has(rule, "tv_nav_rail") -> "tv_nav_settings"
+        // r31 §3: the Yumix header has no Settings action; Settings is in the bar.
+        tag == "topbar_settings_action" && !has(rule, tag) && has(rule, "nav_tab_settings") -> "nav_tab_settings"
         else -> tag
     }
 
@@ -322,8 +325,37 @@ object FirstRun {
     /** [tapVisible] for phones. TV (no touch screen): the node's own click action, as the remote's OK
      *  would; logs the rail width first, since an open rail (248 dp) over the page takes touch taps
      *  (PinnedExtensions on tv-api34, run 44368888674: the chip tap landed on the rail's Home item). */
-    fun clickTag(rule: AndroidComposeTestRule<*, *>, tag: String, timeoutMs: Long = 30_000) {
-        if (!has(rule, "tv_nav_rail")) { tapVisible(rule, tag, timeoutMs); return }
+    /**
+     * r31 §3/§5: the old Home quick cards are gone; the same tools open from Yumeiro Space (the Yumix logo).
+     * Older tests that tap `quick_card_<tool>` open Space and get its `space_tile_<tool>` instead.
+     */
+    fun fromQuickCard(rule: AndroidComposeTestRule<*, *>, tag: String): String {
+        if (!tag.startsWith("quick_card_") || has(rule, tag)) return tag
+        val id = tag.removePrefix("quick_card_").let { if (it == "hues") "yumix" else it }
+        val tile = "space_tile_$id"
+        if (!has(rule, tile)) runCatching {
+            if (!has(rule, "yumix_logo")) clickTag(rule, "nav_tab_yumix", 10_000)
+            rule.waitUntil(10_000) { has(rule, "yumix_logo") }
+            rule.onAllNodesWithTag("yumix_logo", true)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            rule.waitUntil(10_000) { has(rule, tile) }
+        }
+        Log.i("YuTvTap", "quick card $tag -> $tile")
+        return tile
+    }
+
+    /** r31 §3: Extensions and the Market moved from the Yumix header to Settings. */
+    fun openSettingsCategory(rule: AndroidComposeTestRule<*, *>, cat: String) {
+        if (!has(rule, "settings_home")) clickTag(rule, "nav_tab_settings")
+        runCatching { rule.waitUntil(10_000) { has(rule, "settings_home") } }
+        scrollTo(rule, "settings_cat_$cat")
+        clickTag(rule, "settings_cat_$cat")
+    }
+
+    fun clickTag(rule: AndroidComposeTestRule<*, *>, tagQ: String, timeoutMs: Long = 30_000) {
+        val tagIn = fromQuickCard(rule, tagQ)
+        if (!has(rule, "tv_nav_rail")) { tapVisible(rule, tagIn, timeoutMs); return }
+        // r31: bar tags map to their rail twins on TV (nav_tab_settings -> tv_nav_settings).
+        val tag = navTag(rule, tagIn)
         val ok = runCatching { rule.waitUntil(timeoutMs) { has(rule, tag) }; true }.getOrDefault(false)
         if (!ok) { shot("missing_$tag"); throw AssertionError("no '$tag' after ${timeoutMs}ms · ${onScreen(rule)}") }
         val rail = runCatching { rule.onAllNodesWithTag("tv_nav_rail", true).fetchSemanticsNodes().first().size.width }.getOrDefault(-1)
@@ -357,7 +389,7 @@ object FirstRun {
     /** Taps the first node with [tag] that is actually on screen (several screens can share a tag). */
 
     fun tapVisible(rule: AndroidComposeTestRule<*, *>, tagIn: String, timeoutMs: Long = 30_000) {
-        val tag = navTag(rule, tagIn)
+        val tag = navTag(rule, fromQuickCard(rule, tagIn))
         fun visible(): Int {
             // Bounds are read on the UI thread: a bounds read can compute a node's semantics configuration, and doing
             // that on the test thread made Compose throw "Detected multithreaded access to SnapshotStateObserver"
@@ -373,6 +405,11 @@ object FirstRun {
             }
         }
         dismissPrompts(rule)
+        // r31 §4: with more than five links the bar scrolls sideways; bring a custom link into view first.
+        if (tag.startsWith("nav_shortcut_")) runCatching {
+            rule.waitUntil(timeoutMs) { has(rule, tag) }
+            rule.onAllNodesWithTag(tag, true)[0].performScrollTo(); rule.waitForIdle()
+        }
         var ok = runCatching { rule.waitUntil(minOf(timeoutMs, 8_000)) { runCatching { visible() >= 0 }.getOrDefault(false) }; true }.getOrDefault(false)
         if (!ok) {
             dismissPrompts(rule); scrollTo(rule, tag)

@@ -125,13 +125,13 @@ abstract class StallWalk {
         }, "yu-gate1").apply { start() }
         try {
             Thread.sleep(5_000) // Home
-            FirstRun.tapVisible(rule, "nav_tab_videos")
-            rule.waitUntil(20_000) { has("video_source_switch") || has("video_source_online") }
-            if (!has("video_source_online")) FirstRun.tapVisible(rule, "video_source_switch")
-            FirstRun.tapVisible(rule, "video_source_online"); Thread.sleep(6_000)
-            if (!has("video_source_live")) FirstRun.tapVisible(rule, "video_source_switch")
-            FirstRun.tapVisible(rule, "video_source_live"); Thread.sleep(6_000)
-            FirstRun.tapVisible(rule, "nav_tab_home"); Thread.sleep(5_000)
+            FirstRun.tapVisible(rule, "nav_tab_yumix")
+            rule.waitUntil(20_000) { has("yumix_logo") || has("space_tile_yumix") }
+            if (!has("space_tile_yumix")) FirstRun.tapVisible(rule, "yumix_logo")
+            FirstRun.tapVisible(rule, "space_tile_yumix"); Thread.sleep(6_000)
+            if (!has("space_tile_live")) FirstRun.tapVisible(rule, "yumix_logo")
+            FirstRun.tapVisible(rule, "space_tile_live"); Thread.sleep(6_000)
+            FirstRun.tapVisible(rule, "nav_tab_yumix"); Thread.sleep(5_000)
         } finally {
             running.set(false)
             watchdog.join(2_000)

@@ -41,7 +41,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -49,7 +48,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -67,7 +65,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import dev.asfakul.yumeiro.online.download.DownloadSettings
 import dev.asfakul.yumeiro.online.download.DownloadTracks
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
@@ -81,12 +78,9 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  *  3. the quality / audio / subtitle chips (OL-5),
  *  4. "Where it goes and tips" folded away,
  *  5. one wide Download button that always stays on screen.
- * Phones get a bottom sheet (thumb reach); TV and wide screens get the same content in a centred dialog.
+ * r31 §2: every device gets the same bottom sheet (Material caps its width at 640dp on tablets and TV).
  */
 object DownloadSheet {
-    /** Bottom sheet on phones; a centred dialog on TV and on screens 600 dp or wider. */
-    fun useSheet(widthDp: Int, tv: Boolean): Boolean = !tv && widthDp < 600
-
     /** One summary line: "Up to 720p · about 340 MB · 12 GB free". */
     fun summary(quality: String, sizeBytes: Long, freeBytes: Long): String = listOfNotNull(
         quality.takeIf { it.isNotBlank() },
@@ -140,25 +134,10 @@ internal fun DownloadSheetHost(
     dontAsk: Boolean, onDontAsk: (Boolean) -> Unit,
     onStart: () -> Unit,
 ) {
-    val p = LocalMtPalette.current
-    val tv = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current || dev.asfakul.yumeiro.Edition.isTv
     val content: @Composable () -> Unit = {
         DownloadSheetContent(req, offer, height, onHeight, audio, onAudio, subs, onSubs, keep, onKeep, dontAsk, onDontAsk, onStart)
     }
-    if (DownloadSheet.useSheet(LocalConfiguration.current.screenWidthDp, tv)) {
-        ModalBottomSheet(
-            onDismissRequest = { DownloadPrompt.dismiss() },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet,
-            dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(),
-        ) { content() }
-    } else {
-        Dialog(onDismissRequest = { DownloadPrompt.dismiss() }) {
-            Surface(shape = yuRound(28), color = p.surface, modifier = Modifier.widthIn(max = 560.dp)) {
-                Box(Modifier.padding(top = 20.dp)) { content() }
-            }
-        }
-    }
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { DownloadPrompt.dismiss() }) { content() }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -220,7 +199,7 @@ internal fun DownloadSheetContent(
             Text(DownloadSheet.sizeLine(probed, free, req.sizeNote), color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp).testTag("download_size"))
         }
         if (sizeBytes > 0 && free in 1 until sizeBytes)
-            Text(stringResource(R.string.not_enough_free_space_for_this), color = if (p.isDark) Color(0xFFFF8A80) else Color(0xFFB3261E), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp).testTag("download_space_warning"))
+            Text(stringResource(R.string.not_enough_free_space_for_this), color = p.danger, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp).testTag("download_space_warning"))
 
         // Middle part scrolls on its own so the Download button never leaves the screen.
         Column(Modifier.weight(1f, fill = false).heightIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(top = 14.dp)) {

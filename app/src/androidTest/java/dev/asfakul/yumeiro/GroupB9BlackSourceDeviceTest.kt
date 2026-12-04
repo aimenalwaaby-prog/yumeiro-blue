@@ -97,6 +97,29 @@ class GroupB9BlackSourceDeviceTest {
         override suspend fun load(url: String): LoadResponse = newMovieLoadResponse("x", url, TvType.Anime, url)
     }
 
+    /** R31c item 9: BlackSource's chips live in the Filters sheet, in folding sections; open both as a user would. */
+    private val sections = mapOf("bs_genre_" to "bs_genres", "bs_demo_" to "bs_demo", "blacksource_tags" to "bs_tags", "bs_without_" to "bs_without",
+        "bs_format_" to "bs_format", "bs_status_" to "bs_status", "bs_year_" to "bs_years", "bs_score_" to "bs_score", "bs_sort_" to "bs_sort")
+    private fun inSheet(tag: String) {
+        if (!compose.onAllNodesWithTag("bs_filters_sheet", true).fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("bs_filters", true).performClick(); compose.waitForIdle()
+            compose.waitUntil(5_000) { compose.onAllNodesWithTag("bs_filters_sheet", true).fetchSemanticsNodes().isNotEmpty() }
+        }
+        val sec = sections.entries.firstOrNull { tag.startsWith(it.key) }?.value ?: return
+        if (compose.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isEmpty()) {
+            compose.onNodeWithTag("sf_group_$sec", true).performScrollTo().performClick(); compose.waitForIdle()
+        }
+    }
+    private fun pick(tag: String) { inSheet(tag); compose.onNodeWithTag(tag, true).performScrollTo().performClick(); compose.waitForIdle() }
+    /** Search from the sheet when it is open, else from the page. */
+    private fun go() {
+        val sheet = compose.onAllNodesWithTag("bs_filters_sheet", true).fetchSemanticsNodes().isNotEmpty()
+        // The sheet's Search is in its fixed footer (outside the scrolling list); the page's is in the list.
+        if (sheet) compose.onNodeWithTag("bs_sheet_search", true).performClick()
+        else compose.onNodeWithTag("blacksource_search", true).performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
     @Before fun setUp() {
         BlackSource.baseForTest = "https://yumeiro-cloud-beta.yumeiro.workers.dev/v1/blacksource"
         ctx.getSharedPreferences("blacksource", Context.MODE_PRIVATE).edit().clear().putBoolean("opted_in", true).commit()
@@ -124,15 +147,14 @@ class GroupB9BlackSourceDeviceTest {
     @Test fun a_advancedFiltersOnlyListMatchingTitles() {
         open(emptyList())
         compose.waitForIdle()
-        tap("bs_genre_Drama")
-        tap("bs_more")
-        assertTrue("More filters did not open", waitFor(5_000) { has("bs_advanced") })
-        listOf("bs_format_MOVIE", "bs_status_FINISHED", "bs_score_80", "bs_without_Romance", "bs_sort_score").forEach(::tap)
+        pick("bs_genre_Drama")
+        listOf("bs_format_MOVIE", "bs_status_FINISHED", "bs_score_80", "bs_without_Romance", "bs_sort_score").forEach(::pick)
+        inSheet("bs_year_from")
         compose.onNodeWithTag("bs_year_from", true).performScrollTo().performTextInput("2015")
         compose.onNodeWithTag("bs_year_to", true).performScrollTo().performTextInput("2020")
         compose.waitForIdle()
         log("GB9_A clear=${texts("bs_clear")}")
-        tap("blacksource_search")
+        go()
         assertTrue("AniList listed nothing through the Worker", waitFor(30_000) { has("blacksource_title") })
         compose.waitForIdle()
         val cards = cardTexts()
@@ -168,15 +190,16 @@ class GroupB9BlackSourceDeviceTest {
         compose.onNodeWithTag("bs_eco_CloudStream", true).performClick(); compose.waitForIdle()
         FirstRun.shot("gb9_b_sheet")
         assertTrue("CloudStream sources still ticked", BlackSource.sourcesOff(ctx) == setOf("Yu CS One", "Yu CS Two"))
-        androidx.test.espresso.Espresso.pressBack(); compose.waitForIdle()
+        compose.waitForIdle(); android.os.SystemClock.sleep(500) // the switch's own animation ends first, as a person's Back would
+        androidx.test.espresso.Espresso.pressBackUnconditionally(); compose.waitForIdle()
         assertTrue("sheet still open", waitFor(5_000) { !has("bs_sources_sheet") })
         assertTrue("count did not follow: ${texts("bs_sources")}", texts("bs_sources").any { it.contains("1 of 3") })
         compose.onNodeWithTag("blacksource_words", true).performTextInput("frieren")
-        tap("bs_genre_Fantasy")
+        pick("bs_genre_Fantasy")
         val note = texts("bs_cost").joinToString()
         log("GB9_B note=$note")
         assertTrue("the extra-time note does not count one source: $note", note.trimEnd().endsWith("chosen: 1"))
-        tap("blacksource_search")
+        go()
         assertTrue("AniList listed nothing", waitFor(30_000) { has("blacksource_title") })
         assertTrue("source lookups did not finish", waitFor(90_000) { checkingDone() })
         log("GB9_B asked=${asked.mapValues { it.value.size }}")
@@ -194,8 +217,8 @@ class GroupB9BlackSourceDeviceTest {
         SourceHub.publishVideo("yu_b9_ani", SourceHub.Ecosystem.ANIYOMI, listOf(src))
         open(listOf(src))
         compose.waitForIdle()
-        tap("bs_genre_Fantasy"); tap("bs_genre_Adventure"); tap("bs_demo_Shounen")
-        tap("blacksource_search")
+        pick("bs_genre_Fantasy"); pick("bs_genre_Adventure"); pick("bs_demo_Shounen")
+        go()
         assertTrue("AniList listed nothing", waitFor(30_000) { has("blacksource_title") })
         assertTrue("source lookups did not finish", waitFor(90_000) { checkingDone() })
         compose.onNodeWithTag("blacksource_list", true).performScrollToNode(hasTestTag("bs_only_found"))

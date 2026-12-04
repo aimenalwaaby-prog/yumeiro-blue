@@ -100,7 +100,7 @@ class SocialShotsDeviceTest {
         step("extensions_home") {
             runCatching { rule.waitUntil(120_000) { ExtensionManager.state.value.installed.isNotEmpty() } }
             log("installed: ${ExtensionManager.state.value.installed.map { it.name }}")
-            FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_videos"))
+            FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_yumix"))
             runCatching { rule.waitUntil(90_000) { has("online_poster") } }
             pause(6_000); FirstRun.dismissPrompts(rule)
             snap("extensions_home", ExtensionManager.state.value.installed.isNotEmpty() && has("online_poster"))
@@ -108,7 +108,7 @@ class SocialShotsDeviceTest {
 
         // 2 Home tab.
         step("home") {
-            FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_home"))
+            FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_yumix"))
             waitTag("home_screen_root"); pause(4_000); FirstRun.dismissPrompts(rule)
             snap("home", has("home_screen_root"))
         }
@@ -118,7 +118,7 @@ class SocialShotsDeviceTest {
             FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_library"))
             waitTag("library_screen_root"); pause(3_000); FirstRun.dismissPrompts(rule)
             snap("library", has("library_screen_root"))
-            FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_home")); pause(1_500)
+            FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_yumix")); pause(1_500)
         }
 
         // 3 Settings home: the new subject groups.

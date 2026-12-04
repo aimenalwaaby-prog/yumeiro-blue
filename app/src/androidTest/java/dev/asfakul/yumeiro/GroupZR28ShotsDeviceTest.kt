@@ -68,7 +68,7 @@ class GroupZR28ShotsDeviceTest {
     private fun vm() = ViewModelProvider(rule.activity)[MainViewModel::class.java]
     private fun back(n: Int = 1) = repeat(n) { FirstRun.shell("input keyevent 4"); pause(1_000) }
     private fun tap(tag: String) { FirstRun.clickTag(rule, FirstRun.navTag(rule, tag)); pause(1_200) }
-    private fun home() { tap("nav_tab_home"); waitTag("home_list", 30_000); FirstRun.dismissPrompts(rule) }
+    private fun home() { tap("nav_tab_yumix"); waitTag("home_list", 30_000); FirstRun.dismissPrompts(rule) }
     private val ok = ArrayList<String>()
     private val missing = ArrayList<String>()
     private var modeBefore: ThemeMode? = null
@@ -148,17 +148,18 @@ class GroupZR28ShotsDeviceTest {
             assertTrue("search did not open", waitTag("online_search_input"))
             rule.onAllNodesWithTag("online_search_input", true).onFirst().performTextReplacement(SL)
             rule.onAllNodesWithTag("online_search_input", true).onFirst().performImeAction()
-            if (has("online_search_mode_grouped")) FirstRun.tapVisible(rule, "online_search_mode_grouped")
+            // R31c item 9: the view is chosen in the Filters sheet; the shots set it directly.
+            rule.runOnIdle { dev.asfakul.yumeiro.ui.screens.online.SearchView.grouped = true }
             waitFor(120_000) { count("online_poster") >= 3 }
             runCatching { androidx.test.espresso.Espresso.closeSoftKeyboard() }; pause(8_000)
             snap("search_individual", hasText(SL) && (has("online_search_groups") || has("online_search_results") || count("online_poster") > 0))
-            if (has("online_search_mode_mixed")) {
-                FirstRun.tapVisible(rule, "online_search_mode_mixed")
+            run {
+                rule.runOnIdle { dev.asfakul.yumeiro.ui.screens.online.SearchView.grouped = false }
                 waitFor(20_000) { count("online_search_combined_card") >= 1 }
                 pause(3_000)
                 snap("search_combined", has("online_search_combined") && count("online_search_combined_card") >= 1)
-                FirstRun.tapVisible(rule, "online_search_mode_grouped")
-            } else missing += "search_combined"
+                rule.runOnIdle { dev.asfakul.yumeiro.ui.screens.online.SearchView.grouped = true }
+            }
             back(2)
         }
         // 5–8 Solo Leveling: details, playing, controls, Anime4K / picture sheet (items 2, 27).

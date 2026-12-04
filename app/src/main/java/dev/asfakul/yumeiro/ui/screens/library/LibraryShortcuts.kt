@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.CircularProgressIndicator
@@ -68,7 +69,29 @@ internal data class LibraryShortcut(
     val busy: Boolean = false,
     val enabled: Boolean = true,
     val onClick: () -> Unit,
-)
+) {
+    /** r33 item 26: the kanji faintly stamped behind the glyph, as on the Yumeiro Space seals. */
+    val kanji: String? get() = ToolKanji.of(testTag)
+}
+
+/**
+ * r33 item 26: the Japanese mark behind every tool seal (Library and Website tools, the Extensions tools list), the
+ * way Yumeiro Space stamps one behind each of its tools. One kanji per job, so the same job reads the same everywhere.
+ */
+object ToolKanji {
+    private val marks = mapOf(
+        "lib_sc_videos" to "映", "lib_sc_reading" to "読", "lib_eq_card" to "響", "add_playlist_button" to "新",
+        "banner_rescan_button" to "探", "lib_sc_history" to "歴", "lib_sc_downloads" to "保", "lib_sc_together" to "共",
+        "lib_sc_tracking" to "記",
+        "site_search_toggle" to "検", "site_add_open" to "加", "site_history" to "歴", "site_vault" to "蔵",
+        "site_settings" to "設", "site_help" to "助",
+        "ext_tool_search" to "検", "ext_tool_filter" to "絞", "ext_tool_providers" to "源", "ext_tool_repos" to "庫",
+        "ext_tool_add" to "加", "extensions_add_any" to "加", "extensions_add_repo" to "庫", "extensions_add_file" to "書",
+        "extensions_add_link" to "繋", "ext_tool_help" to "助",
+    )
+    fun of(tag: String): String? = marks[tag]
+    val all: Map<String, String> get() = marks
+}
 
 /**
  * Round 10: the Music | Videos | Reading tabs are gone. Library opens on one page and everything
@@ -99,7 +122,7 @@ private fun ShortcutTile(s: LibraryShortcut, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // R28 item 30: the Home › Spaces seal, so Library's buttons look like the rest of the app.
-        dev.asfakul.yumeiro.ui.components.SpaceSeal(s.icon, androidx.compose.ui.graphics.lerp(s.from, s.to, 0.5f), source, size = 54.dp, busy = s.busy)
+        dev.asfakul.yumeiro.ui.components.SpaceSeal(s.icon, androidx.compose.ui.graphics.lerp(s.from, s.to, 0.5f), source, size = 54.dp, kanji = s.kanji, busy = s.busy)
         Spacer(Modifier.height(7.dp))
         Text(
             if (s.busy) tr(R.string.scanning, "Scanning…") else s.label, color = TextPrimary, fontSize = 12.sp, lineHeight = 15.sp,
@@ -109,11 +132,12 @@ private fun ShortcutTile(s: LibraryShortcut, modifier: Modifier) {
     }
 }
 
-/** The eight Library shortcuts, in the order people reach for them. */
+/** The nine Library shortcuts, in the order people reach for them. */
 internal fun libraryShortcuts(
     scanning: Boolean,
     onVideos: () -> Unit, onReading: () -> Unit, onEqualizer: () -> Unit, onNewPlaylist: () -> Unit,
     onRescan: () -> Unit, onHistory: () -> Unit, onDownloads: () -> Unit, onTogether: () -> Unit,
+    onTracking: () -> Unit = {},
 ): List<LibraryShortcut> = listOf(
     LibraryShortcut(tr(R.string.videos, "Videos"), Icons.Default.VideoLibrary, Color(0xFFFF5F6D), Color(0xFFFF9A44), "lib_sc_videos", onClick = onVideos),
     LibraryShortcut(tr(R.string.reading, "Reading"), Icons.AutoMirrored.Filled.MenuBook, Color(0xFF8E5CFF), Color(0xFFC77DFF), "lib_sc_reading", onClick = onReading),
@@ -123,4 +147,38 @@ internal fun libraryShortcuts(
     LibraryShortcut(tr(R.string.history, "History"), Icons.Default.History, Color(0xFFFF3D8B), Color(0xFFFF7EB6), "lib_sc_history", onClick = onHistory),
     LibraryShortcut(tr(R.string.downloads, "Downloads"), Icons.Default.CloudDownload, Color(0xFF4F46E5), Color(0xFF7C8CFF), "lib_sc_downloads", onClick = onDownloads),
     LibraryShortcut(tr(R.string.together, "Together"), Icons.Default.Groups, Color(0xFF22B455), Color(0xFF9BE15D), "lib_sc_together", onClick = onTogether),
+    // r33 item 23: the signed-in trackers' lists (AniList, MyAnimeList, Simkl, Trakt, Kitsu).
+    LibraryShortcut(tr(R.string.tracking, "Tracking"), Icons.Default.Sync, Color(0xFF0EA5E9), Color(0xFF67E8F9), "lib_sc_tracking", onClick = onTracking),
 )
+
+/** r31 corrections item 4: the Library Tools icon in the top bar asks the Library page to open its Tools sheet. */
+object LibraryTools {
+    val asks = kotlinx.coroutines.flow.MutableStateFlow(0)
+    fun ask() { asks.value = asks.value + 1 }
+}
+
+/**
+ * r31 corrections item 4: the Library tools (Videos, Reading, Equalizer, ...) open from the Tools icon as the one
+ * sheet instead of sitting on the page. A tap closes the sheet, then opens the tool.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun LibraryToolsSheet(shortcuts: List<LibraryShortcut>, onDismiss: () -> Unit) =
+    ToolsSheet(tr(R.string.library_tools, "Library tools"), "library_tools_sheet", shortcuts, onDismiss)
+
+/** The one Tools sheet (Library, Websites — r31c item 12): a title and the shortcut grid; a tap closes it, then acts. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun ToolsSheet(title: String, tag: String, shortcuts: List<LibraryShortcut>, onDismiss: () -> Unit) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().testTag(tag).padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
+            Text(
+                title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 14.dp),
+            )
+            LibraryShortcutGrid(shortcuts.map { s -> s.copy(onClick = { onDismiss(); s.onClick() }) })
+        }
+    }
+}
+

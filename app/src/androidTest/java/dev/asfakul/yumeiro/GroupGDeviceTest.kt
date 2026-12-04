@@ -81,7 +81,7 @@ class GroupGDeviceTest {
     }, true).fetchSemanticsNodes().sortedBy { it.boundsInRoot.top }.map { it.config[SemanticsProperties.TestTag] }
 
     @Test fun a_oneExtensionPageHasOneSearch() {
-        FirstRun.tapVisible(rule, "nav_tab_home"); FirstRun.tapVisible(rule, "quick_card_hues")
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); FirstRun.tapVisible(rule, "quick_card_hues")
         waitTag("online_filter", 120_000)
         val tv = has("tv_nav_rail")
         log("start tv=$tv topbarSearch=${n("topbar_search_action")}")

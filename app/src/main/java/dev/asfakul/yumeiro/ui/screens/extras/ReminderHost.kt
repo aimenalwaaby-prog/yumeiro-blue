@@ -3,6 +3,8 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package dev.asfakul.yumeiro.ui.screens.extras
 
 import dev.asfakul.yumeiro.l10n.tr
@@ -59,8 +61,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.verticalScroll
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.asfakul.yumeiro.notify.Reminders
@@ -164,8 +166,17 @@ fun ReminderHost(blocked: Boolean) {
 private fun CardShell(tag: String, onClose: () -> Unit, inline: Boolean = false, content: @Composable () -> Unit) {
     // inline: drawn in place (screenshot tests); the app always shows it as a dialog.
     if (inline || dev.asfakul.yumeiro.ui.components.LocalPopupPreview.current) { ReminderSurface(tag, Modifier.padding(horizontal = 28.dp), content); return }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        ReminderSurface(tag, Modifier.padding(horizontal = 28.dp), content)
+    ReminderSheet(tag, onClose, content)
+}
+
+/** r31 §2: the app shows reminders and guides in the one Yumeiro sheet (the card above stays for previews). */
+@Composable
+internal fun ReminderSheet(tag: String, onClose: () -> Unit, content: @Composable () -> Unit, padded: Boolean = true) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onClose) {
+        Box(
+            Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .navigationBarsPadding().padding(horizontal = if (padded) 24.dp else 2.dp).padding(top = 4.dp, bottom = 20.dp).testTag(tag),
+        ) { content() }
     }
 }
 

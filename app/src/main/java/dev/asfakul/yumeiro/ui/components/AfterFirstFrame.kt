@@ -71,5 +71,17 @@ class NextFramePages(private val on: Boolean) {
      * Called when the Home entry composes; the next page composition shows its content at once. Far tab
      * jumps (pager hidden at alpha 0) still wait a frame.
      */
-    fun restoring() { firstShown = false }
+    fun restoring() { firstShown = false; returnedAt = android.os.SystemClock.uptimeMillis() }
+
+    companion object {
+        @Volatile private var returnedAt = Long.MIN_VALUE / 2
+        /** Pure rule: a page composed within [RETURN_MS] of Home coming back is the page being returned to. */
+        const val RETURN_MS = 1_500L
+        fun isReturn(now: Long, at: Long): Boolean = now - at in 0..RETURN_MS
+        /**
+         * r33 item 29: true while Home is coming back from a page on top. Pages that wait a frame for their
+         * own content on open (Yumix) show it at once then, so Back never shows an empty feed for a frame.
+         */
+        fun returning(): Boolean = isReturn(android.os.SystemClock.uptimeMillis(), returnedAt)
+    }
 }

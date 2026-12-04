@@ -225,6 +225,10 @@ private fun ChannelChipItem(name: String, selected: Boolean, mix: Boolean, loadi
     }
 }
 
+/** r31c group P (item 6): a title drawn on a banner's art takes one line (ellipsis); the caption under it two at most. */
+internal const val BANNER_TITLE_LINES = 1
+internal const val BANNER_CAPTION_LINES = 2
+
 /**
  * Big YouTube-style feed card. Landscape art fills the 16:9 frame; portrait posters sit on a
  * blurred, tinted copy of themselves so they never look cropped.
@@ -256,7 +260,7 @@ internal fun FeedCard(item: OnlineItem, horizontal: Boolean, onClick: () -> Unit
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         item.type?.takeIf { it.isNotBlank() }?.let { Text(it.uppercase(), color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
-                        Text(item.name, color = Color.White, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 21.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(item.name, color = Color.White, fontFamily = dev.asfakul.yumeiro.ui.theme.Manrope, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 21.sp, maxLines = BANNER_TITLE_LINES, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -275,7 +279,7 @@ internal fun FeedCard(item: OnlineItem, horizontal: Boolean, onClick: () -> Unit
             Box(Modifier.clip(CircleShape).clickable(onClick = onChannel)) { ChannelAvatar(item.api, selected = false, size = 36.dp) }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(item.name, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(item.name, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = BANNER_CAPTION_LINES, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(item.api, item.type?.takeIf { it.isNotBlank() }).joinToString(" · "),
                     color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,

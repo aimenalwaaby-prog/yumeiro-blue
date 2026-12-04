@@ -76,7 +76,7 @@ class GroupB13NavActiveTest {
     @Test fun everyShortcutHasAScreenItLights() {
         // Each pin (but the Inbox sheet) must describe at least one real screen state, or it could never be lit.
         val states = listOf("live", "youtube", "online", "device").map { videos(it) } +
-            listOf("online", "mix").map { State(Screen.Music.route, "online", it) } +
+            listOf("online", "mix", "device").map { State(Screen.Music.route, "online", it) } +
             listOf(
                 "manga", "novels", Screen.Downloads.route, Screen.Extensions.route, Screen.SourcesHub.route, Screen.OnlineSearch.route,
                 Screen.WebSites.route, Screen.Telegram.route, Screen.Reddit.route, Screen.Sports.route, Screen.OnlineLibrary.route, Screen.OnlineHistory.route,

@@ -58,7 +58,7 @@ object ThemeSettings {
     private val _ambient = MutableStateFlow(true)
     /** Tint the page background with the colour of what's playing (Spotify / Apple Music style). */
     val ambient: StateFlow<Boolean> = _ambient.asStateFlow()
-    private val _kana = MutableStateFlow(true)
+    private val _kana = MutableStateFlow(false) // r33 item 36: kana labels are off for good (English / chosen language only)
     /** Small Japanese accents (kana overlines such as 設定 or 音楽) next to page titles. */
     val kana: StateFlow<Boolean> = _kana.asStateFlow()
     private val _accent = MutableStateFlow(AccentTone.GOLD)
@@ -72,7 +72,7 @@ object ThemeSettings {
         _mode.value = modeFrom(p.getString(KEY_MODE, null))
         _amoled.value = p.getBoolean(KEY_AMOLED, false)
         _ambient.value = p.getBoolean(KEY_AMBIENT, true)
-        _kana.value = p.getBoolean(KEY_KANA, true)
+        _kana.value = false
         _accent.value = AccentTone.from(p.getString(KEY_ACCENT, null))
         loaded = true
     }
@@ -98,7 +98,7 @@ object ThemeSettings {
     }
 
     fun setKana(context: Context, enabled: Boolean) {
-        _kana.value = enabled
+        _kana.value = false
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_KANA, enabled).apply()
     }
 

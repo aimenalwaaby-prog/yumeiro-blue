@@ -2074,7 +2074,6 @@ pick_what_to_watch	কী দেখবেন বেছে নিন
 same_pill_new_choices_yumix_youtube	একই পিল, নতুন বিকল্প: Yumix, YouTube, ডিভাইস ও লাইভ টিভি। প্রতিটির নিজস্ব স্ক্রিন ও সার্চ আছে।
 tap_the_pill_to_look_or	দেখতে পিলে ট্যাপ করুন — অথবা এগিয়ে যেতে "পরবর্তী"
 extensions_and_sources	এক্সটেনশন ও সোর্স
-the_shop_opens_the_extension_market	দোকান চিহ্নটি এক্সটেনশন মার্কেট খোলে — অ্যানিমে, সিনেমা, এশিয়ান ও শর্ট ড্রামা। ধাঁধার টুকরো চিহ্নটি আপনার ইনস্টল করাগুলো পরিচালনা করে। তারপর Yumix সেগুলোর সব মিলিয়ে দেখায়।
 playlists_favourites_history_downloads_and_your	প্লেলিস্ট, প্রিয়, ইতিহাস, ডাউনলোড ও আপনার মাঙ্গার তাক।
 your_turn_tap_the_library_icon	এবার আপনার পালা: লাইব্রেরি চিহ্নে ট্যাপ করুন
 search_alerts_and_settings	সার্চ, সতর্কবার্তা ও সেটিংস
@@ -3609,3 +3608,9 @@ keys_and_sign_ins	কী আর সাইন-ইন
 api_keys_yumeiro_ai_subtitles_tracker	API কী (Yumeiro AI, সাবটাইটেল), ট্র্যাকার আর Last.fm সাইন-ইন, আপনার YouTube সাইন-ইন। শুধু পাসওয়ার্ড দিয়ে লক করা ব্যাকআপে
 use_at_least_characters	অন্তত %1$sটি অক্ষর ব্যবহার করুন
 the_two_passwords_dont_match	দুটি পাসওয়ার্ড মিলছে না
+gallery	গ্যালারি
+nav_edit_fixed	সবসময় বারে থাকে
+nav_edit_on_bar_hint2	Yumix, মিউজিক, পড়া, লাইব্রেরি ও সেটিংস সবসময় থাকে। নিজের লিংক সাজাতে হ্যান্ডেল টানুন বা তীর ব্যবহার করুন।
+nav_edit_more_hint2	যে পেজগুলো প্রায়ই খোলেন তার লিংক। পাঁচটির বেশি হলে বারটি পাশে স্ক্রল হয়।
+nav_edit_kind_custom	আপনার লিংক
+nav_edit_reset_text2	Yumix, মিউজিক, পড়া, লাইব্রেরি ও সেটিংস, নিজের কোনো লিংক ছাড়া।

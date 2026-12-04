@@ -70,9 +70,9 @@ class RtlLayoutDeviceTest {
 
         // Tab bar mirrored. FINAL-37 (run 44663558900, tv-api34): the TV layout has a vertical rail instead of
         // the phone bar (tv_nav_tab_*); mirrored, the rail sits on the right edge.
-        wait("tab bar") { (has("nav_tab_home") && has("nav_tab_music")) || has("tv_nav_rail") }
-        if (has("nav_tab_home")) {
-            val home = bounds("nav_tab_home"); val music = bounds("nav_tab_music")
+        wait("tab bar") { (has("nav_tab_yumix") && has("nav_tab_music")) || has("tv_nav_rail") }
+        if (has("nav_tab_yumix")) {
+            val home = bounds("nav_tab_yumix"); val music = bounds("nav_tab_music")
             log("tabs home=$home music=$music")
             assertTrue("Home (first tab) is right of Music in RTL: home=$home music=$music", home.left > music.left)
         } else {
@@ -82,12 +82,12 @@ class RtlLayoutDeviceTest {
         }
         FirstRun.shot("rtl_home")
 
-        for (tab in listOf("nav_tab_videos", "nav_tab_library")) {
+        for (tab in listOf("nav_tab_yumix", "nav_tab_library")) {
             FirstRun.tapVisible(rule, tab)
             Thread.sleep(2_000)
             FirstRun.shot("rtl_${tab.removePrefix("nav_tab_")}")
         }
-        FirstRun.tapVisible(rule, "nav_tab_home")
+        FirstRun.tapVisible(rule, "nav_tab_yumix")
 
         // A sub-page: Settings. Its back button is on the right half.
         FirstRun.tapVisible(rule, "topbar_settings_action")

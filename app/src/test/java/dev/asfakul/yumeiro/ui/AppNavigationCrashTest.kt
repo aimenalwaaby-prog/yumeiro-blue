@@ -102,10 +102,17 @@ class AppNavigationCrashTest {
 
     @get:Rule val chain: org.junit.rules.RuleChain = org.junit.rules.RuleChain.outerRule(grantRule).around(rule)
 
-    private fun tap(tag: String) {
+    private fun tap(tagIn: String) {
+        // r31 §3: Yumix has no header Settings action; Settings is in the bar.
+        val tag = if (tagIn == "topbar_settings_action" && rule.onAllNodesWithTag(tagIn, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) "nav_tab_settings" else tagIn
         // Music and Videos pick their source from the title menu: open it first.
         val menu = Regex("^(music|video)_source_(?!switch|menu)").find(tag)?.groupValues?.get(1)
         if (menu != null && rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) tap("${menu}_source_switch")
+        // r31 §5: Yumix, YouTube, Gallery, Live TV and the other tools open from Yumeiro Space (the Yumix logo).
+        if (tag.startsWith("space_tile_") && rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) {
+            if (rule.onAllNodesWithTag("yumix_logo", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) tap("nav_tab_yumix")
+            tap("yumix_logo")
+        }
         if (tag.startsWith("quick_card_")) {
             // The bento grid lives in a LazyColumn; bring the tile into view on small test screens.
             rule.waitUntil(5_000) { rule.onAllNodesWithTag("home_list", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
@@ -146,17 +153,17 @@ class AppNavigationCrashTest {
         rule.mainClock.advanceTimeBy(3_000)
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("nav_tab_music", true).fetchSemanticsNodes().isNotEmpty() }
         rule.mainClock.advanceTimeBy(1_000)
-        snap("home"); tap("nav_tab_videos"); snap("videos")
+        snap("home"); tap("nav_tab_yumix"); snap("videos")
         repeat(3) {
             tap("nav_tab_music"); tabsIfPresent("music_tab", 5)
-            tap("nav_tab_videos"); tabsIfPresent("video_tab", 5)
+            tap("nav_tab_yumix"); tabsIfPresent("video_tab", 5)
             tap("nav_tab_library")
             rule.onAllNodesWithTag("playlist_item_workout_mix", true).fetchSemanticsNodes().firstOrNull()?.let {
                 tap("playlist_item_workout_mix"); back()
             }
-            tap("nav_tab_home")
-            tap("nav_tab_videos"); tap("video_source_live"); if (it == 0) snap("stream")
-            tap("nav_tab_videos"); tap("nav_tab_music"); tap("nav_tab_library"); if (it == 0) snap("library")
+            tap("nav_tab_yumix")
+            tap("nav_tab_yumix"); tap("space_tile_live"); if (it == 0) snap("stream")
+            tap("nav_tab_yumix"); tap("nav_tab_music"); tap("nav_tab_library"); if (it == 0) snap("library")
             back(); back()
             tap("nav_tab_music")
             tap("topbar_settings_action"); if (it == 0) snap("settings"); back()
@@ -168,8 +175,8 @@ class AppNavigationCrashTest {
         rule.mainClock.advanceTimeBy(3_000)
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("nav_tab_music", true).fetchSemanticsNodes().isNotEmpty() }
         rule.mainClock.advanceTimeBy(1_000)
-        snap("dark_home"); tap("nav_tab_videos"); snap("dark_videos")
-        tap("nav_tab_videos"); tap("video_source_live"); snap("dark_stream")
+        snap("dark_home"); tap("nav_tab_yumix"); snap("dark_videos")
+        tap("nav_tab_yumix"); tap("space_tile_live"); snap("dark_stream")
         tap("topbar_settings_action"); snap("dark_settings")
         tap("open_user_guide"); waitFor("user_guide_screen"); snap("dark_user_guide"); back()
         waitFor("open_user_guide"); back()
@@ -177,10 +184,13 @@ class AppNavigationCrashTest {
         tap("nav_tab_music"); snap("dark_music")
         tap("music_tab_1"); snap("dark_albums")
         tap("nav_tab_library"); snap("dark_library")
+        // r31 corrections item 4: the Library tools live in the Tools sheet.
+        tap("library_tools_action"); waitFor("library_tools_sheet")
         tap("lib_sc_videos"); waitFor("video_library"); snap("dark_library_videos"); back()
-        waitFor("lib_sc_reading"); tap("lib_sc_reading"); waitFor("reading_library"); snap("dark_library_reading"); back()
-        waitFor("library_shortcuts")
-        tap("nav_tab_home"); tap("quick_card_downloads"); snap("dark_downloads"); back()
+        waitFor("library_tools_action"); tap("library_tools_action"); waitFor("lib_sc_reading")
+        tap("lib_sc_reading"); waitFor("reading_library"); snap("dark_library_reading"); back()
+        waitFor("library_tools_action")
+        tap("space_tile_downloads"); snap("dark_downloads"); back()
         tap("nav_tab_music"); tap("music_tab_0")
         tap(firstTagWithPrefix("track_item_")); waitFor("now_playing_screen_root")
         // The fake test files can't be decoded; capture the error tip, then dismiss it for clean shots.
@@ -193,6 +203,12 @@ class AppNavigationCrashTest {
         tap("now_playing_info_button"); waitFor("now_playing_info_panel"); snap("dark_info")
         tap("now_playing_info_button"); waitFor("now_playing_artwork_box")
         tap("now_playing_collapse_button"); waitFor("mini_player_close_button"); snap("dark_mini_player")
+    }
+
+    /** Some tests switch Robolectric online for the Yumix feed; put the real (offline) state back. */
+    @org.junit.After fun restoreConnectivity() {
+        dev.asfakul.yumeiro.network.Connectivity.overrideForTests(
+            dev.asfakul.yumeiro.network.Connectivity.isOnline(androidx.test.core.app.ApplicationProvider.getApplicationContext()))
     }
 
     private fun awaitHome() {
@@ -224,7 +240,7 @@ class AppNavigationCrashTest {
         java.io.File(rule.activity.filesDir, "streams").deleteRecursively()
         dev.asfakul.yumeiro.stream.PlaylistStore.resetForTests()
         awaitHome()
-        tap("nav_tab_videos"); tap("video_source_live")
+        tap("nav_tab_yumix"); tap("space_tile_live")
         fun settle(cond: () -> Boolean) = rule.waitUntil(10_000) { rule.mainClock.advanceTimeBy(100); cond() }
         // NBUG-15 (c): playlists are managed on their own page, Tools → Playlists.
         tap("live_tools_button"); tap("live_tool_playlists")
@@ -263,7 +279,7 @@ class AppNavigationCrashTest {
             })
         }
         awaitHome()
-        tap("nav_tab_videos"); tap("video_source_live")
+        tap("nav_tab_yumix"); tap("space_tile_live")
         fun settle(cond: () -> Boolean) = rule.waitUntil(10_000) { rule.mainClock.advanceTimeBy(100); cond() }
         // NBUG-15 (c): playlists are managed on their own page, Tools → Playlists.
         tap("live_tools_button"); tap("live_tool_playlists")
@@ -273,8 +289,8 @@ class AppNavigationCrashTest {
         tap("playlist_${p.id}")
         settle { exists("playlist_detail_screen") && exists("playlist_channels") }
         org.junit.Assert.assertFalse("channels are not shown on the Stream tab", exists("stream_screen") || exists("playlists_page"))
-        // B13 (f2ae86f6): the bar stays on sub-pages, so the person can jump to another tab from here.
-        org.junit.Assert.assertTrue("bottom bar stays on the sub page (B13)", exists("nav_tab_videos"))
+        // r31 §4 replaces B13: the bar shows on main destinations only, not on a sub page like this one.
+        org.junit.Assert.assertFalse("bottom bar hidden on the sub page (r31 §4)", exists("nav_tab_yumix"))
         snap("playlist_detail")
         back()
         settle { exists("playlists_page") && !exists("playlist_detail_screen") }
@@ -290,72 +306,62 @@ class AppNavigationCrashTest {
     }
 
     /** Regression: quick-access card -> Home tab used to restore the previous tab (Home "dead"). */
-    @Test fun quickNavigationThenHomeDoesNotCrash() {
+    @Test fun spaceToolsThenYumixDoNotCrash() {
+        // r31 §3/§5: the old Home quick cards are gone; the same tools open from Yumeiro Space (the Yumix logo)
+        // and Yumix is the first tab. Back from each tool returns to Yumix without a crash.
+        dev.asfakul.yumeiro.network.Connectivity.overrideForTests(true) // Robolectric has no network; Yumix needs one.
         awaitHome()
         repeat(2) {
-            for (card in listOf("quick_card_hues", "quick_card_youtube", "quick_card_ytmusic", "quick_card_downloads")) {
-                tap(card)
-                if (card == "quick_card_downloads") back() else tap("nav_tab_home")
-                waitFor("home_screen_root")
-                tap(card)
+            for (tool in listOf("youtube", "ytmusic", "downloads", "device_videos")) {
+                tap("space_tile_$tool")
                 back()
-                waitFor("home_screen_root")
+                tap("nav_tab_yumix")
+                waitFor("online_home")
             }
         }
-        // Mixed: quick card, then bottom tabs, then Home again.
-        tap("quick_card_ytmusic"); tap("nav_tab_videos"); tap("nav_tab_home"); waitFor("home_screen_root")
-        tap("quick_card_hues"); tap("nav_tab_library"); tap("nav_tab_home"); waitFor("home_screen_root")
+        // Mixed: a Space tool, then the bar, then Yumix again.
+        tap("space_tile_ytmusic"); tap("nav_tab_library"); tap("nav_tab_yumix"); waitFor("tab_pager")
+        org.junit.Assert.assertFalse(rule.activity.isFinishing)
         snap("home_after_quick_nav")
     }
 
-    @Test fun homeShowsVideosAsGrid() {
-        // The phone's own videos fill Yumix random only when no online source is on; Yumeiro
-        // Drama is on by default from 1.8.0, so turn it off for this check.
-        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-        // Every part of the built-in "Yumeiro" source (drama, classics, anime, catalog) goes off with its one switch.
-        // Turning off only drama and classics left the anime and catalog parts on whenever an earlier test in the
-        // same JVM had started them (full suite 2026-11-25: Home showed the channel [Yumeiro], no phone videos).
-        dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, false)
-        try { homeShowsVideosAsGridBody() } finally { dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, true) }
-    }
-
-    private fun homeShowsVideosAsGridBody() {
+    @Test fun offlineYumixShowsTheGallery() {
+        // r31 §6: offline, Yumix shows the Gallery (the phone's own videos) instead of the online feed, and the
+        // feed comes back with the connection.
+        dev.asfakul.yumeiro.network.Connectivity.overrideForTests(true) // Robolectric has no network; Yumix needs one.
         awaitHome()
-        rule.mainClock.advanceTimeBy(1_000)
-        rule.waitForIdle()
-        // The vertical home list (the tabs themselves are a horizontal pager).
-        val list = androidx.compose.ui.test.hasScrollAction() and
-            androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)
-        rule.onAllNodes(list, true).fetchSemanticsNodes().first()
-        rule.onNode(androidx.compose.ui.test.hasTestTag("home_screen_root"), true)
-        // Scroll the home list to the videos section.
-        rule.onAllNodes(list, true)[0].performScrollToNode(androidx.compose.ui.test.hasTestTag("home_video_grid_row"))
-        rule.mainClock.advanceTimeBy(600)
-        val row = rule.onAllNodesWithTag("home_video_grid_row", true).fetchSemanticsNodes().first()
-        val cardsInRow = row.children.count {
-            it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("video_item_") == true
+        waitFor("online_home")
+        try {
+            dev.asfakul.yumeiro.network.Connectivity.overrideForTests(false)
+            rule.mainClock.advanceTimeBy(1_000); rule.waitForIdle()
+            waitFor("video_screen_root")
+            org.junit.Assert.assertFalse("no online feed offline", exists("online_home"))
+            org.junit.Assert.assertFalse("Yumix itself is not an offline notice", exists("offline_notice_videos"))
+            snap("home_video_grid")
+        } finally {
+            dev.asfakul.yumeiro.network.Connectivity.overrideForTests(true)
         }
-        org.junit.Assert.assertEquals("two videos per row on a phone", 2, cardsInRow)
-        snap("home_video_grid")
+        rule.mainClock.advanceTimeBy(1_000); rule.waitForIdle()
+        waitFor("online_home")
     }
 
-    @Test fun swipeAnywhereMovesBetweenTabsAndBackReturnsHome() {
+    @Test fun barMovesBetweenTabsAndBackReturnsToYumix() {
+        // r31 §4: tabs change from the bar only (no swipe paging); back on another tab returns to Yumix.
+        // Robolectric has no network: Music shows the device library and Yumix shows the Gallery (r31 §6).
         awaitHome()
-        // A swipe on the page content (not on empty space) follows the finger to the next tab.
-        rule.onNodeWithTag("tab_pager", useUnmergedTree = true).performTouchInput { swipeLeft() }
+        tap("nav_tab_music")
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
         waitFor("music_screen_root")
         fun pagerOffset() = rule.onNodeWithTag("tab_pager", useUnmergedTree = true).fetchSemanticsNode()
             .config[androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange].value()
-        org.junit.Assert.assertTrue("pager moved off Home", pagerOffset() > 0f)
-        // Back on another tab goes to Home first instead of exiting.
+        org.junit.Assert.assertTrue("pager moved off Yumix", pagerOffset() > 0f)
         back()
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
         org.junit.Assert.assertFalse(rule.activity.isFinishing)
         org.junit.Assert.assertEquals(0f, pagerOffset(), 0.5f)
-        waitFor("home_screen_root")
+        waitFor("video_screen_root")
     }
 
     @Test fun doubleBackPressExitsFromHome() {
@@ -397,7 +403,7 @@ class AppNavigationCrashTest {
 
     @Test fun videoOpensPortraitAndFullscreenGoesLandscape() {
         awaitHome()
-        tap("nav_tab_videos")
+        tap("nav_tab_yumix")
         tabsIfPresent("video_tab", 1)
         val videoTag = firstTagWithPrefix("video_item_")
         tap(videoTag)
@@ -429,7 +435,7 @@ class AppNavigationCrashTest {
 
     @Test fun nextAndPreviousVideoButtonsMoveThroughTheList() {
         awaitHome()
-        tap("nav_tab_videos")
+        tap("space_tile_device_videos") // r31 §5: the phone's videos are the Gallery tool
         tabsIfPresent("video_tab", 1)
         tap(firstTagWithPrefix("video_item_"))
         if (exists("dialog_play_video_btn")) tap("dialog_play_video_btn")
@@ -463,7 +469,8 @@ class AppNavigationCrashTest {
         snap("video_next")
         // Previous via the remote / headset transport key (works whatever is on screen).
         rule.onNodeWithTag("video_player_root", true).requestFocus()
-        rule.onRoot().performKeyInput { pressKey(androidx.compose.ui.input.key.Key.MediaPrevious) }
+        // Another window (a sheet or popup) can be up, so send the key to the player's own window.
+        rule.onNodeWithTag("video_player_root", true).performKeyInput { pressKey(androidx.compose.ui.input.key.Key.MediaPrevious) }
         rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
         waitFor("video_player_root")
         reveal()

@@ -26,6 +26,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -46,7 +48,7 @@ import kotlinx.coroutines.launch
  *
  * - One clock (0..1 over [SplashTiming.ANIM_MS]) drives everything, and it is read only in draw and
  *   graphicsLayer blocks: no recomposition per frame, so the splash keeps 60 fps while Home composes below.
- * - A twilight wash rises from the bottom in the theme's accent, a few stars twinkle and drift up, the mark
+ * - A twilight wash rises from the bottom (r31c S: no stars or veils any more, see [SplashSky]), the mark
  *   rises a little while its glow breathes, and the wordmark, tagline and by-line rise in one after another.
  * - Android 7–11 (no system splash icon): the crescent is drawn in by a sweep of moonlight first.
  *   Android 12+: the system splash has just shown the whole mark at 288 dp on the page colour, so the
@@ -60,8 +62,11 @@ import kotlinx.coroutines.launch
  *   per process ([SplashGate]), so no logo is left behind or shown again.
  */
 object SplashTiming {
-    /** B17: the arrival (wash, stars, the crescent's orbit, the triangle's push, words). */
-    const val ANIM_MS = 1300
+    /**
+     * The arrival. r31c S (item 10, minimal): a point of light traces the crescent and the moon fills in behind it,
+     * the play button glides in and presses once (tools/splash/render_splash.py); the sky and the words share the clock.
+     */
+    const val ANIM_MS = 2000
     /**
      * B17: the leave, still inside the splash: the mark drifts toward the viewer and dissolves (crescent keeps
      * turning, triangle pushes on), words sink. The logo is gone before the splash hands over, so a slow first
@@ -71,8 +76,8 @@ object SplashTiming {
     /** A tap skips to a shorter leave. */
     const val SKIP_LEAVE_MS = 200
     /** B17: time from the start of the motion until the splash hands over (≥ 1.5 s, owner rule). */
-    const val HOLD_MS = 1700L
-    const val HOLD_PRESS_MS = 1700L
+    const val HOLD_MS = 2400L
+    const val HOLD_PRESS_MS = 2400L
     const val HOLD_REDUCED_MS = 1500L
     /** After the hand-over only the plain page colour is left; it fades into Home. */
     const val EXIT_MS = 180
@@ -130,9 +135,10 @@ object SplashMotion {
             mark = base.copy(glow = maxOf(base.glow, breath)),
             markRiseDp = RISE_DP * ease(t),
             wash = 0.6f * ease(phase(t, 0f, 0.7f)),
-            title = ease(phase(t, if (fromSystem) 0.18f else 0.4f, if (fromSystem) 0.5f else 0.7f)),
-            tagline = ease(phase(t, if (fromSystem) 0.3f else 0.5f, if (fromSystem) 0.62f else 0.8f)),
-            byline = ease(phase(t, 0.55f, 0.9f)),
+            // r31 K v2: the words come in once the play button has formed (the clip's act 3, from 0.74).
+            title = ease(phase(t, 0.74f, 0.9f)),
+            tagline = ease(phase(t, 0.8f, 0.95f)),
+            byline = ease(phase(t, 0.84f, 1f)),
         )
     }
 
@@ -156,29 +162,20 @@ object SplashMotion {
             sky = fade,
         )
     }
+}
 
-    /** One star: place (fractions of the screen), size (dp) and when it twinkles (clock start). */
-    data class Star(val x: Float, val y: Float, val r: Float, val start: Float)
-
-    /** A fixed, hand-free field (same every launch): a small LCG, spread away from the mark in the centre. */
-    val stars: List<Star> by lazy {
-        var seed = 0x2545F491L
-        fun next(): Float { seed = (seed * 1103515245L + 12345L) and 0x7fffffffL; return seed / 2147483647f }
-        val out = ArrayList<Star>(18)
-        while (out.size < 18) {
-            val x = next(); val y = next() * 0.9f
-            val dx = x - 0.5f; val dy = y - 0.45f
-            if (dx * dx + dy * dy < 0.045f) continue
-            out += Star(x, y, 1f + next() * 1.3f, next() * 0.55f)
-        }
-        out
+/** r33 K: the name's letter cascade and its moonlight sweep on the arrival clock (pure, unit-tested). */
+object SplashWords {
+    const val FROM = 0.72f
+    const val STEP = 0.026f
+    const val EACH = 0.12f
+    const val SHEEN_FROM = 0.9f
+    const val SHEEN_TO = 1f
+    fun letter(t: Float, index: Int, count: Int): Float {
+        val a = FROM + STEP * index.coerceIn(0, maxOf(0, count - 1))
+        return dev.asfakul.yumeiro.ui.components.YuMarkGeometry.ease(dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, a, a + EACH))
     }
-
-    /** Star alpha at clock [t]: fades in, twinkles once, settles at a soft glow. */
-    fun starAlpha(s: Star, t: Float): Float {
-        val p = phase(t, s.start, s.start + 0.45f)
-        return (0.25f * ease(p) + 0.55f * bell(p)).coerceIn(0f, 1f)
-    }
+    fun sheen(t: Float): Float = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, SHEEN_FROM, SHEEN_TO)
 }
 
 /**
@@ -202,13 +199,19 @@ object SplashProbe {
     /** r28 item 10: frames the opening clip delivered to its view (0 = the clip did not play). */
     @Volatile var videoFrames = 0
     @Volatile internal var lastDrawn = -1f
+    /** r33 K: drawn frames with the moonlight halo up (> 0.3), with an echo ripple travelling, and with the halo blooming. */
+    @Volatile var haloFrames = 0
+    @Volatile var echoFrames = 0
+    @Volatile var bloomFrames = 0
+    /** r33 K: the arrival clock when the first echo frame was drawn (-1 = none). */
+    @Volatile var echoAt = -1f
     /** Test failure text: where the opening is (ms since it showed, -1 = not yet). */
     fun dump(): String {
         fun ms(t: Long) = if (t == 0L || shownAtNs == 0L) -1L else (t - shownAtNs) / 1_000_000L
         return "shown=${shownAtNs != 0L} motion=${ms(motionAtNs)} leave=${ms(leaveAtNs)} finished=${ms(finishedAtNs)} " +
-            "disposed=${ms(disposedAtNs)} moving=$movingFrames video=$videoFrames compositions=$compositions"
+            "disposed=${ms(disposedAtNs)} moving=$movingFrames video=$videoFrames compositions=$compositions halo=$haloFrames echo=$echoFrames bloom=$bloomFrames"
     }
-    fun reset() { shownAtNs = 0L; finishedAtNs = 0L; disposedAtNs = 0L; motionAtNs = 0L; leaveAtNs = 0L; movingFrames = 0; videoFrames = 0; lastDrawn = -1f }
+    fun reset() { shownAtNs = 0L; finishedAtNs = 0L; disposedAtNs = 0L; motionAtNs = 0L; leaveAtNs = 0L; movingFrames = 0; videoFrames = 0; lastDrawn = -1f; haloFrames = 0; echoFrames = 0; bloomFrames = 0; echoAt = -1f }
 }
 
 /**
@@ -244,16 +247,24 @@ object SplashGate {
  * - The clip plays through the platform MediaPlayer into a TextureView: the decode is the phone's video hardware, off
  *   the main thread, and nothing new is loaded (no ExoPlayer at start-up). It has no sound track, so it never asks
  *   for audio focus or interrupts music.
- * - Until the first video frame arrives, the still mark (the clip's frame 0, which is the Android 12+ system splash)
- *   is drawn underneath, so a slow decoder start shows the logo, never an empty page.
+ * - r31 K v2: the clip tells the story from the dark (its frame 0 is the empty sky, and the Android 12+ system splash
+ *   shows only the sky colour, no icon), so nothing is drawn under it; the still mark is the fallback.
  * - The words are app text (translated) in fixed colours over the clip, fading in with it and out with its leave.
  * - Hand-over rules are unchanged (B17): at least 1.5 s, a tap skips through a short leave, the logo is gone before
  *   Home takes over, once per process. Reduced motion / Remove animations: no video, the still mark, then a fade.
  * - If the clip cannot play (no decoder, error, timeout), the still mark stays for the normal time and fades out.
  */
 object SplashLook {
-    /** The sky: pure black survives video encoding exactly, so the clip's square never shows on the page. */
-    val Sky = Color(0xFF000000)
+    /**
+     * r31 K: Yumeiro's night sky, full screen on phones and TV, the same in every theme. [Sky] is the flat base (and the
+     * Android 12+ system splash colour), so the first frame continues the system splash; the dusk rises
+     * over it. The clip carries only the mark on black and is lighten-blended onto the sky, so its square never shows.
+     * v2 (owner, 2 Dec 2026): darker, on Tsuki Night's own background (Color.kt Dark.background 0E0E11); the veils
+     * are only a hint of colour.
+     */
+    val Sky = Color(0xFF0E0E11)
+    val Indigo = Color(0xFF12111A)
+    val Plum = Color(0xFF18131A)
     val Kana = Color(0xFFF0B455)
     val Title = Color(0xFFF4F1EA)
     val Tagline = Color(0xFFB9B4AA)
@@ -261,6 +272,16 @@ object SplashLook {
     /** The clip's square and the mark inside it (the 288 dp system splash icon). */
     const val VIEW_DP = 360
     const val MARK_DP = 288
+    /**
+     * r31c S (item 10, minimal): the low amber glow on the horizon is the only light on the dusk; v2's two drifting
+     * aurora veils and its 18 stars are gone, so nothing moves but the logo.
+     */
+    const val KANA_A = 0.07f
+    /** Halfway through the arrival a playing clip has delivered at least this many frames, or the still mark takes over. */
+    const val MIN_CLIP_FRAMES_HALFWAY = 20
+    const val LAG_FADE_MS = 300
+    /** Pure, unit-tested: the clip is too far behind halfway through the arrival. */
+    fun clipLagging(framesHalfway: Int): Boolean = framesHalfway < MIN_CLIP_FRAMES_HALFWAY
     /** The clip lasts ANIM_MS + LEAVE_MS; a clip that has not finished this long after it started is given up. */
     const val VIDEO_SLACK_MS = 1200L
 }
@@ -279,8 +300,10 @@ fun SplashScreen(
     val opening = stringResource(R.string.splash_opening)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val video = remember { SplashVideo() }
-    // Draw-phase state: the still mark shows until the clip draws its first frame (or always, without the clip).
-    val stillMark = remember { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    // Draw-phase state: the still mark. r31 K v2: the story starts from the dark (the system splash shows no icon), so
+    // with the clip nothing is drawn before its first frame; the still mark is only for Remove animations and for a
+    // clip that cannot play.
+    val stillMark = remember { androidx.compose.runtime.mutableFloatStateOf(if (reduced) 1f else 0f) }
 
     val finish = androidx.compose.runtime.rememberUpdatedState {
         if (SplashProbe.finishedAtNs == 0L) SplashProbe.finishedAtNs = System.nanoTime()
@@ -311,17 +334,30 @@ fun SplashScreen(
         // 1.7 s (an extra surface wait pushed the hand-over past it, CI 46194660911).
         val playing = video.start(context)
         SplashProbe.motionAtNs = System.nanoTime()
-        if (playing) {
-            // The clip's own first frame replaces the still mark (it is the same picture).
+        if (!playing) stillMark.floatValue = 1f
+        else {
+            // The clip's first frame is the empty dark; a clip that fails here falls back to the still mark.
             kotlinx.coroutines.withTimeoutOrNull(800) { video.firstFrame.await() }
-            stillMark.floatValue = 0f
+            if (video.failed) stillMark.floatValue = 1f
         }
-        clock.runOnFrames(SplashTiming.ANIM_MS)
+        // r31 K v2: halfway through the story the clip must be on its way (about 60 frames by now on a real screen).
+        // A starved decoder (CI software GPU: 2-5 frames, run 46828437946; slow low-RAM phones) would leave the dark
+        // sky with no logo, so the clip gives way to the still mark, which forms the logo instead.
+        clock.runOnFrames(SplashTiming.ANIM_MS / 2, to = 0.5f)
+        val lagged = playing && !video.failed && SplashLook.clipLagging(video.frames)
+        if (lagged) {
+            android.util.Log.i("YuSplash", "clip lagging (${video.frames} frames halfway): still mark instead")
+            // Hidden at once, not faded: a TextureView under alpha loses its "lighten" blend, so its dark frame
+            // would show as a darker square over the sky while it faded (TV run 46830142903, shot 17).
+            video.hide()
+            scope.launch { stillMark.fadeTo(1f, SplashLook.LAG_FADE_MS) }
+        }
+        clock.runOnFrames(SplashTiming.ANIM_MS / 2)
         SplashProbe.leaveAtNs = System.nanoTime()
-        if (!playing || video.failed) stillMark.floatValue = 1f
+        if (video.failed) stillMark.floatValue = 1f
         leaving.runOnFrames(SplashTiming.LEAVE_MS)
         // The clip ends on an empty sky; wait for its last frame so the hand-over never cuts the leave short.
-        if (playing && !video.failed) kotlinx.coroutines.withTimeoutOrNull(SplashLook.VIDEO_SLACK_MS) { video.done.await() }
+        if (playing && !video.failed && !lagged) kotlinx.coroutines.withTimeoutOrNull(SplashLook.VIDEO_SLACK_MS) { video.done.await() }
         // A slow decoder (low-RAM phones) can still be showing the mark here: the clip's surface fades out itself, so
         // the logo is gone before Home takes over (B17), whatever frame the clip reached.
         // Only a clip that is really playing needs it; without one the still mark has already dissolved with the leave.
@@ -340,6 +376,11 @@ fun SplashScreen(
             .drawBehind {
                 val v = clock.value + leaving.value
                 if (v != SplashProbe.lastDrawn) { if (SplashProbe.lastDrawn >= 0f) SplashProbe.movingFrames++; SplashProbe.lastDrawn = v }
+                val sky = if (reduced) SplashSky.Still else SplashSky.at(clock.value, leaving.value)
+                if (sky.halo > 0.3f) SplashProbe.haloFrames++
+                if (sky.echo > 0f) { if (SplashProbe.echoFrames == 0) SplashProbe.echoAt = clock.value; SplashProbe.echoFrames++ }
+                if (sky.bloom > 0f) SplashProbe.bloomFrames++
+                drawSky(sky)
             }
             // A tap skips the rest, but still through a short leave, so the logo never stays behind.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
@@ -375,12 +416,40 @@ fun SplashScreen(
         ) {
             Text(
                 stringResource(R.string.text_2), color = SplashLook.Kana, fontSize = 13.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Medium,
-                modifier = Modifier.graphicsLayer { val v = words().title; alpha = v; translationY = (1f - v) * 14.dp.toPx() },
+                // r33 K: the kana opens out to its tracking as it rises (a breath, not a fade).
+                modifier = Modifier.graphicsLayer { val v = words().title; alpha = v; translationY = (1f - v) * 14.dp.toPx(); scaleX = 1.3f - 0.3f * v },
             )
-            Text(
-                stringResource(R.string.app_name), color = SplashLook.Title, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
-                modifier = Modifier.graphicsLayer { val v = words().title; alpha = v; translationY = (1f - v) * 14.dp.toPx() },
-            )
+            // r33 K: the name arrives letter by letter (each rises and turns upright a beat after the one before), then
+            // one sweep of moonlight runs across it. Draw phase only: the letters compose once.
+            val name = stringResource(R.string.app_name)
+            androidx.compose.foundation.layout.Row(
+                Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        val sw = if (reduced) 0f else SplashWords.sheen(clock.value)
+                        if (sw > 0f && sw < 1f) {
+                            val x = -size.width * 0.4f + size.width * 1.8f * sw
+                            drawRect(
+                                Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.75f), Color.Transparent),
+                                    start = Offset(x - size.width * 0.25f, 0f), end = Offset(x + size.width * 0.25f, size.height)),
+                                blendMode = androidx.compose.ui.graphics.BlendMode.SrcAtop,
+                            )
+                        }
+                    }
+                    .testTag("splash_name"),
+            ) {
+                name.forEachIndexed { i, ch ->
+                    Text(
+                        ch.toString(), color = SplashLook.Title, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
+                        modifier = Modifier.graphicsLayer {
+                            val all = words().title
+                            val v = if (reduced) all else SplashWords.letter(clock.value, i, name.length) * (if (leaving.value > 0f) all else 1f)
+                            alpha = v; translationY = (1f - v) * 18.dp.toPx(); rotationZ = (1f - v) * -8f
+                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                        },
+                    )
+                }
+            }
             Text(
                 stringResource(R.string.music_video_streams), color = SplashLook.Tagline, fontSize = 13.sp,
                 modifier = Modifier.padding(top = 2.dp).graphicsLayer { val v = words().tagline; alpha = v; translationY = (1f - v) * 10.dp.toPx() },
@@ -407,6 +476,8 @@ internal class SplashVideo {
     val firstFrame = kotlinx.coroutines.CompletableDeferred<Unit>()
     val done = kotlinx.coroutines.CompletableDeferred<Unit>()
     @Volatile var failed = false; private set
+    /** Frames the clip has delivered to its view so far. */
+    @Volatile var frames = 0; private set
     private var player: android.media.MediaPlayer? = null
     private var surface: android.view.Surface? = null
     private var texture: android.view.TextureView? = null
@@ -416,6 +487,9 @@ internal class SplashVideo {
     fun view(c: android.content.Context): android.view.View = android.view.TextureView(c).also { tv ->
         texture = tv
         tv.isOpaque = false
+        // r31 K: the clip is the mark on black; "lighten" keeps the brighter of clip and sky, so black shows the sky and
+        // the mark keeps its exact colours.
+        tv.setLayerPaint(android.graphics.Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.LIGHTEN) })
         tv.surfaceTextureListener = object : android.view.TextureView.SurfaceTextureListener {
             override fun onSurfaceTextureAvailable(st: android.graphics.SurfaceTexture, w: Int, h: Int) {
                 surface = android.view.Surface(st)
@@ -423,7 +497,7 @@ internal class SplashVideo {
             override fun onSurfaceTextureSizeChanged(st: android.graphics.SurfaceTexture, w: Int, h: Int) {}
             override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean { release(); return true }
             override fun onSurfaceTextureUpdated(st: android.graphics.SurfaceTexture) {
-                SplashProbe.videoFrames++
+                SplashProbe.videoFrames++; frames++
                 if (!firstFrame.isCompleted) firstFrame.complete(Unit)
             }
         }
@@ -493,14 +567,95 @@ internal class SplashVideo {
     }
 }
 
-/** Runs this value from where it is to 1 over [ms] of frame time (vsync timestamps), one step per frame. */
-private suspend fun Animatable<Float, *>.runOnFrames(ms: Int) {
+/** Runs this value from where it is to [to] over [ms] of frame time (vsync timestamps), one step per frame. */
+private suspend fun Animatable<Float, *>.runOnFrames(ms: Int, to: Float = 1f) {
     val from = value
     val start = withFrameNanos { it }
     while (true) {
         val t = withFrameNanos { it }
         val f = ((t - start) / 1_000_000.0 / ms).coerceIn(0.0, 1.0).toFloat()
-        snapTo(from + (1f - from) * f)
+        snapTo(from + (to - from) * f)
         if (f >= 1f) break
+    }
+}
+
+/** Moves this draw-phase value to [to] over [ms] of frame time. */
+private suspend fun androidx.compose.runtime.MutableFloatState.fadeTo(to: Float, ms: Int) {
+    val from = floatValue
+    val start = withFrameNanos { it }
+    while (true) {
+        val t = withFrameNanos { it }
+        val f = ((t - start) / 1_000_000.0 / ms).coerceIn(0.0, 1.0).toFloat()
+        floatValue = from + (to - from) * f
+        if (f >= 1f) break
+    }
+}
+
+/**
+ * r31 K: the full-screen sky at a moment of the opening (pure, unit-tested). [dusk] is the dusk gradient's strength.
+ * At the very start only the flat base shows: the same picture as the system splash. r31c S: a still sky (no drift, no
+ * stars), only the dusk rising once under the logo.
+ */
+object SplashSky {
+    /**
+     * r33 K: [halo] the moonlight behind the mark (0..1), [echo] the two dream ripples sent out when the play button
+     * presses (0..1 travel, 0 = none), [bloom] the halo opening up as the mark leaves (0..1). All of it stays around the
+     * mark (inside [ECHO_MAX_DP]), so the sky itself stays calm (r31c: no stars, no veils).
+     */
+    data class Frame(val dusk: Float, val halo: Float = 0f, val echo: Float = 0f, val bloom: Float = 0f)
+
+    val Still = Frame(dusk = 1f, halo = 0.7f)
+    const val HALO_DP = 240f
+    const val ECHO_MIN_DP = 96f
+    const val ECHO_MAX_DP = 184f
+    /** The press of the play button in the arrival (the clip's act 2), when the ripples leave the mark. */
+    const val ECHO_FROM = 0.5f
+    const val ECHO_TO = 0.96f
+
+    private fun ease(t: Float) = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.ease(t)
+    private fun phase(t: Float, a: Float, b: Float) = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, a, b)
+
+    fun at(t: Float, leave: Float): Frame {
+        // The light holds while it blooms, then dissolves over the rest of the leave.
+        val gone = 1f - ease(phase(leave, 0.45f, 1f))
+        return Frame(
+            dusk = ease(phase(t, 0f, 0.75f)),
+            halo = (ease(phase(t, 0.18f, 0.62f)) * (0.82f + 0.18f * dev.asfakul.yumeiro.ui.components.YuMarkGeometry.bell(phase(t, 0.62f, 1f)))) * gone,
+            echo = phase(t, ECHO_FROM, ECHO_TO).let { if (it <= 0f || it >= 1f) 0f else it },
+            bloom = ease(phase(leave, 0f, 0.6f)) * gone,
+        )
+    }
+}
+
+/** r31 K: draws [f] full screen (draw phase only: no recomposition per frame). Works for portrait and landscape. */
+internal fun DrawScope.drawSky(f: SplashSky.Frame) {
+    if (f.dusk <= 0f) return
+    val w = size.width; val h = size.height; val big = maxOf(w, h)
+    drawRect(Brush.verticalGradient(0f to SplashLook.Sky, 0.55f to SplashLook.Indigo, 1f to SplashLook.Plum), alpha = f.dusk)
+    // One low amber glow on the horizon (the mark's amber): the only light on the sky.
+    val hz = Offset(w * 0.5f, h * 1.02f)
+    drawCircle(Brush.radialGradient(listOf(SplashLook.Kana.copy(alpha = SplashLook.KANA_A), Color.Transparent), hz, big * 0.55f), big * 0.55f, hz, alpha = f.dusk)
+    val c = Offset(w * 0.5f, h * 0.5f)
+    // r33 K: moonlight behind the mark; it opens up (bloom) as the mark drifts toward the viewer and dissolves.
+    if (f.halo > 0f) {
+        val r = SplashSky.HALO_DP.dp.toPx() * (1f + 0.35f * f.bloom)
+        drawCircle(Brush.radialGradient(0f to SplashLook.Kana.copy(alpha = 0.2f), 0.6f to SplashLook.Kana.copy(alpha = 0.08f), 1f to Color.Transparent, center = c, radius = r), r, c, alpha = f.halo)
+    }
+    // r33 K: two soft ripples leave the mark when the play button presses (a dream's echo), one after the other.
+    if (f.echo > 0f) for (k in 0..1) {
+        val p = ((f.echo - k * 0.22f) / 0.78f).coerceIn(0f, 1f)
+        if (p <= 0f || p >= 1f) continue
+        val e = 1f - (1f - p) * (1f - p)
+        val r = (SplashSky.ECHO_MIN_DP + (SplashSky.ECHO_MAX_DP - SplashSky.ECHO_MIN_DP) * e).dp.toPx()
+        val band = 14.dp.toPx()
+        val a = 0.22f * (1f - p) * (if (k == 0) 1f else 0.7f)
+        drawCircle(
+            Brush.radialGradient(
+                0f to Color.Transparent, ((r - band) / (r + band)).coerceIn(0f, 1f) to Color.Transparent,
+                (r / (r + band)) to SplashLook.Kana.copy(alpha = a), 1f to Color.Transparent,
+                center = c, radius = r + band,
+            ),
+            r + band, c,
+        )
     }
 }

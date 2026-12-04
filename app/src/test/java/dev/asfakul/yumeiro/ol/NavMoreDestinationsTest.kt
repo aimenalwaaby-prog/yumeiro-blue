@@ -33,14 +33,16 @@ class NavMoreDestinationsTest {
         val tags = NavPrefs.Shortcut.entries.map { it.item.testTag }
         assertEquals("nav tags must be unique", tags.size, tags.toSet().size)
         val offered = NavPrefs.Shortcut.offered().map { it.id }
-        for (id in newer) assertTrue("'$id' is not offered in Settings -> Navigation bar", id in offered)
+        // r31 §4: Reading is now one of the five fixed links, so it is not offered as a custom link.
+        for (id in newer - "reading") assertTrue("'$id' is not offered in Settings -> Navigation bar", id in offered)
+        assertTrue("Reading is a fixed link", NavPrefs.FIXED.contains(NavPrefs.SHORTCUT_PREFIX + "reading"))
     }
 
     @Test fun ol10_flagOffHidesOnlyTheNewerOnes() {
         FeatureFlags.set(ctx, FeatureFlags.Flag.NAV_MORE_DESTINATIONS, false)
         assertFalse(FeatureFlags.on(ctx, FeatureFlags.Flag.NAV_MORE_DESTINATIONS))
         val offered = NavPrefs.Shortcut.offered().map { it.id }
-        for (id in newer) assertFalse("'$id' offered with the flag off", id in offered)
+        for (id in newer - "reading") assertFalse("'$id' offered with the flag off", id in offered)
         assertTrue("older shortcuts must stay", "telegram" in offered && "inbox" in offered)
     }
 }

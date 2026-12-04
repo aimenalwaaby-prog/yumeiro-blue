@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.LiveTv
@@ -81,6 +82,18 @@ private val RX_STREAMWATCHPANEL_HOT_2 = Regex("""[^\p{L}\p{N}]+""")
 
 /** Channel list helpers (pure, unit tested). */
 object StreamWatch {
+    /**
+     * r31c item 16: a source whose played link is not the one to save (a signed-in Telegram video plays from a
+     * stream link and saves from its own download link) leaves its Download action here, keyed by the played link.
+     */
+    private val saveActions = java.util.concurrent.ConcurrentHashMap<String, (android.content.Context) -> Unit>()
+    fun setSave(url: String, action: (android.content.Context) -> Unit) { if (saveActions.size > 64) saveActions.clear(); saveActions[url] = action }
+    fun save(context: android.content.Context, base: StreamRequest, currentUrl: String) {
+        val own = saveActions[currentUrl]
+        if (own != null) own(context)
+        // OL-4: the same Offline / Permanent popup as every other download.
+        else dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, base, base.pageUrl ?: currentUrl)
+    }
     /**
      * UP-NEXT-1: the list a video that is NOT on the open Live TV playlist was opened from (a Telegram channel's
      * videos, ...). The watch page used to list the last Live TV playlist under "Up next on this list" for every
@@ -253,8 +266,7 @@ fun androidx.compose.foundation.layout.BoxScope.StreamPlayerOverlay(controlsVisi
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             dev.asfakul.yumeiro.ui.screens.online.PlayerChip(Icons.Default.Download, tr(R.string.download, "Download"), "stream_watch_download") {
-                // OL-4: the same Offline / Permanent popup as every other download.
-                dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, base, base.pageUrl ?: currentUrl)
+                StreamWatch.save(context, base, currentUrl)
             }
         }
     }
@@ -307,13 +319,6 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
     }
     Box(modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().testTag("stream_watch_panel"), state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
-            item(key = "controls") {
-                WatchControlBar(
-                    onPrevious = if (channels.size > 1) ({ StreamWatch.neighbour(channels, currentUrl, -1)?.let { StreamWatch.play(context, it) } }) else null,
-                    onNext = if (channels.size > 1) ({ StreamWatch.neighbour(channels, currentUrl, 1)?.let { StreamWatch.play(context, it) } }) else null,
-                    autoNextLabel = tr(R.string.watch_auto_zap, "Auto-zap"),
-                )
-            }
             item(key = "title") {
                 val format = base?.resolvedFormat()?.label
                 WatchTitle(
@@ -348,14 +353,21 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                     // BUG-7 7a: links and website videos can be saved from the player, as on the Play link page.
                     if (base != null && dev.asfakul.yumeiro.stream.StreamDownload.canSave(base)) {
                         WatchAction(Icons.Default.Download, tr(R.string.download, "Download"), "stream_watch_download") {
-                            // OL-4: the same Offline / Permanent popup as every other download.
-                            dev.asfakul.yumeiro.ui.screens.downloads.StreamDownloadAsk.ask(context, base, base.pageUrl ?: currentUrl)
+                            StreamWatch.save(context, base, currentUrl)
                         }
                     }
                     WatchAction(Icons.AutoMirrored.Filled.OpenInNew, tr(R.string.other_player, "Other player"), "stream_watch_external") {
                         val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(currentUrl), "video/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         runCatching { context.startActivity(Intent.createChooser(i, tr(R.string.open_with, "Open with")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }
+                    // r31 §10: Dim, Autoplay, Auto-zap and previous / next channel sit in the three-dot menu.
+                    WatchMoreMenu(
+                        onPrevious = if (channels.size > 1) ({ StreamWatch.neighbour(channels, currentUrl, -1)?.let { StreamWatch.play(context, it) } }) else null,
+                        onNext = if (channels.size > 1) ({ StreamWatch.neighbour(channels, currentUrl, 1)?.let { StreamWatch.play(context, it) } }) else null,
+                        autoNextLabel = tr(R.string.watch_auto_zap, "Auto-zap"),
+                        modifier = Modifier.weight(1f),
+                        button = { openMenu -> androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) { WatchBarSegment(Icons.Default.MoreHoriz, tr(R.string.more, "More"), "watch_more", onClick = openMenu) } },
+                    )
                 }
             }
             if (base != null) item(key = "servers") {
@@ -424,13 +436,13 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
     val reduce = dev.asfakul.yumeiro.ui.components.reducedMotion()
     androidx.compose.runtime.LaunchedEffect(searchOpen) {
         if (!searchOpen || channels.isEmpty()) return@LaunchedEffect
-        val label = 3 + (if (base != null) 1 else 0) // controls, title, [servers], actions, then the label
+        val label = 2 + (if (base != null) 1 else 0) // title, actions, [servers], then the label (r31: no control bar item)
         if (reduce) listState.scrollToItem(label) else listState.animateScrollToItem(label)
     }
     // Bring the playing channel into view when the page opens.
     androidx.compose.runtime.LaunchedEffect(currentUrl) {
         val k = list.indexOfFirst { it.value.url == currentUrl }
-        val fixed = 3 + (if (base != null) 1 else 0) + (if (searchOpen || query.isNotEmpty()) 1 else 0)
+        val fixed = 2 + (if (base != null) 1 else 0) + (if (searchOpen || query.isNotEmpty()) 1 else 0)
         if (k > 3) listState.scrollToItem(fixed + k - 2)
     }
 }

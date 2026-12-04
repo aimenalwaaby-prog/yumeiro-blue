@@ -33,6 +33,9 @@ Third-party code included in this repository:
   - AdChain link-shortener walk (app/src/main/java/dev/asfakul/yumeiro/adchain/) — adapted by siamform (2026)
     from the contribution at https://github.com/wanxtaexe-ai/legendary-octo-fishstick (yumeiro-adchain).
   - Kitsu public OAuth client id, as published in Aniyomi's Kitsu tracker — Apache-2.0.
+  - Icon outlines in app/src/main/java/dev/asfakul/yumeiro/ui/icons/HugeIcons.kt — Hugeicons free set,
+    MIT, https://hugeicons.com — Copyright (c) 2025 Hugeicons. Converted to Compose vectors by siamform (2026).
+    License text: licenses/Hugeicons-MIT.txt
   - Libraries used at runtime (not vendored): quickjs-kt (Apache-2.0, https://github.com/dokar3/quickjs-kt),
     smbj (Apache-2.0, https://github.com/hierynomus/smbj), NanoHTTPD (BSD-3-Clause),
     RxJava 1 (Apache-2.0), Injekt (MIT, https://github.com/mihonapp/injekt), Jsoup (MIT), OkHttp (Apache-2.0).

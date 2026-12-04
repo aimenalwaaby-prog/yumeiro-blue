@@ -38,8 +38,15 @@ object ResetCenter {
     suspend fun clearCache(context: Context): Long = withContext(Dispatchers.IO) {
         val c = context.applicationContext
         var freed = 0L
+        // r31 §11: Telegram's folder is cleared through TDLib while it runs (deleting under an open TDLib breaks its
+        // file database); every other cache folder is emptied on disk.
+        val tg = File(c.cacheDir, "tg")
+        val tgOpen = dev.asfakul.yumeiro.online.telegram.td.TgAccounts.openClient()
+        if (tgOpen != null) freed += runCatching {
+            dev.asfakul.yumeiro.online.telegram.td.TgCache.clear(c, tgOpen, dev.asfakul.yumeiro.online.telegram.td.TgAccounts.inUse())
+        }.getOrDefault(0L)
         listOfNotNull(c.cacheDir, c.externalCacheDir, c.codeCacheDir.takeIf { false }).forEach { root ->
-            root.listFiles()?.forEach { f -> freed += sizeOf(f); f.deleteRecursively() }
+            root.listFiles()?.forEach { f -> if (tgOpen != null && f == tg) return@forEach; freed += sizeOf(f); f.deleteRecursively() }
         }
         runCatching { dev.asfakul.yumeiro.cache.DataCache.clearMemory() }
         runCatching { dev.asfakul.yumeiro.sources.manga.MangaTranslate.clear(c) } // F-11: in-memory page translations too

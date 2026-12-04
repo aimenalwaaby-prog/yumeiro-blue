@@ -61,12 +61,16 @@ class MusicAccessDeviceTest {
     private fun openDeviceMusic() {
         // FINAL-44 (run 44671880872, tv-api34): Yumeiro TV has a side rail (tv_nav_tab_music), not the phone bar.
         assertTrue("no Music tab", waitFor(30_000) { FirstRun.hasNav(rule, "nav_tab_music") })
-        FirstRun.clickTag(rule, FirstRun.navTag(rule, "nav_tab_music")); rule.waitForIdle(); SystemClock.sleep(1_000)
+        // r31: the first tap can land while the permission dialog is still closing; tap until Music shows.
+        repeat(3) {
+            if (has("music_mix") || has("music_screen_root")) return@repeat
+            FirstRun.clickTag(rule, FirstRun.navTag(rule, "nav_tab_music")); rule.waitForIdle()
+            waitFor(5_000) { has("music_mix") || has("music_screen_root") }
+        }
         if (!has("music_screen_root")) {
-            assertTrue("no music source switch", waitFor(10_000) { has("music_source_switch") })
-            tap("music_source_switch"); rule.waitForIdle()
-            assertTrue("no On device choice", waitFor(5_000) { has("music_source_device") })
-            tap("music_source_device"); rule.waitForIdle()
+            // r31 §6: one Music page; Device music opens from the Mix.
+            assertTrue("no Device music link on the Mix · ${FirstRun.onScreen(rule)}", waitFor(10_000) { has("music_mix_device") })
+            tap("music_mix_device"); rule.waitForIdle()
         }
         assertTrue("device music library not shown", waitFor(10_000) { has("music_screen_root") })
     }

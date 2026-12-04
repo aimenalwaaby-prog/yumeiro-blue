@@ -83,13 +83,6 @@ class DownloadSheetTest {
         rule.onNodeWithTag("download_details_body").assertIsDisplayed()
     }
 
-    @Test fun ol6_sheetOnPhonesDialogOnTvAndWide() {
-        assertTrue(DownloadSheet.useSheet(360, tv = false))
-        assertTrue(DownloadSheet.useSheet(411, tv = false))
-        assertFalse("TV keeps a centred dialog (D-pad)", DownloadSheet.useSheet(411, tv = true))
-        assertFalse("tablets / landscape: dialog", DownloadSheet.useSheet(800, tv = false))
-    }
-
     @Test fun ol6_summaryIsOneShortLine() {
         assertEquals("Up to 720p · about 300 MB · 2.0 GB free", DownloadSheet.summary("Up to 720p", 300L * 1024 * 1024, 2L * 1024 * 1024 * 1024))
         assertEquals("Best", DownloadSheet.summary("Best", 0, 0))

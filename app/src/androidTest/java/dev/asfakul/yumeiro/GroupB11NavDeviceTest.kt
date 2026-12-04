@@ -68,7 +68,7 @@ class GroupB11NavDeviceTest {
             if (icon != null && !inside(icon, cap)) bad += "${item.testTag}: icon outside capsule"
             if (!inside(text, cap)) bad += "${item.testTag}: label outside capsule ($text vs $cap)"
             if (!centred) bad += "${item.testTag}: capsule not under the tab"
-            if (item.testTag == "nav_tab_videos" && filled.size == 1) {
+            if (item.testTag == "nav_tab_yumix" && filled.size == 1) {
                 // The lit Videos glyph is a filled screen with the play triangle cut out: the cut-out must
                 // show (it closed to a dot when the stroke ran round its inside).
                 val px = rule.onNodeWithTag("nav_icon_filled", true).captureToImage().toPixelMap()

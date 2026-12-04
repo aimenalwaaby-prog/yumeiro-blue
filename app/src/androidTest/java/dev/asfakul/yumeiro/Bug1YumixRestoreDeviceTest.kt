@@ -103,19 +103,10 @@ class Bug1YumixRestoreDeviceTest {
             assertTrue("history lost the title across the process death", e != null && e.positionMs == 240_000L)
             ensureArchive()
 
-            wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_home") } // TV: tv_nav_tab_home on the rail
-            FirstRun.tapVisible(rule, "nav_tab_home")
-            // TV (tv-api34, 44343884669): the Continue row is below the fold of the lazy Home list and is
-            // not composed until scrolled to; the phone shows it at once.
-            wait("Home → Jump back in shows the Yumix title", 30_000) {
-                runCatching { rule.onAllNodesWithTag("home_list", true)[0].performScrollToNode(hasTestTag("home_continue_video")) }
-                has("home_continue_video") && hasText(short)
-            }
-            FirstRun.shot("bug1y_home_jump_in")
-            log("BUG1Y_B home jump-in PASS")
-
-            FirstRun.tapVisible(rule, "quick_card_hues")
-            wait("Yumix resume banner", 90_000) { has("online_hero_resume") }
+            wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_yumix") } // TV: tv_nav_tab_home on the rail
+            FirstRun.tapVisible(rule, "nav_tab_yumix")
+            // r31 §3: the old Home and its Jump back in row are gone; the resume row is Yumix's Continue watching.
+            wait("Yumix banner", 90_000) { has("online_hero") }
             FirstRun.shot("bug1y_yumix_banner")
             log("BUG1Y_B yumix banner PASS")
             // The row sits below the banner in a lazy list; bring it into view first.

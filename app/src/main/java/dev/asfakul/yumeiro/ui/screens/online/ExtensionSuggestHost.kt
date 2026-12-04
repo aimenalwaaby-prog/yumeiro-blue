@@ -3,6 +3,8 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package dev.asfakul.yumeiro.ui.screens.online
 
 import android.widget.Toast
@@ -46,7 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.navigationBarsPadding
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.online.OnlineSession
 import dev.asfakul.yumeiro.ui.theme.OnAccent
@@ -65,19 +68,24 @@ fun ExtensionSuggestHost() {
     val context = LocalContext.current
     var busy by remember(s.remote.key) { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
-    Dialog(onDismissRequest = { if (!busy) OnlineSession.dismissSuggested() }) {
-        Surface(shape = yuRound(22), color = Color(0xF2121418), modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().testTag("ext_suggest")) {
-            Column(Modifier.padding(20.dp)) {
+    // r31 §2: the one Yumeiro sheet; it can't be swiped away while the install runs.
+    dev.asfakul.yumeiro.ui.components.YuSheet(
+        onDismissRequest = { if (!busy) OnlineSession.dismissSuggested() },
+        sheetState = dev.asfakul.yumeiro.ui.components.rememberLockedSheetState(busy),
+        dismissOnClickOutside = !busy,
+    ) {
+        Box(Modifier.fillMaxWidth().testTag("ext_suggest")) {
+            Column(Modifier.navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ExtensionIcon(s.remote.iconUrl, size = 48.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(s.remote.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("ext_suggest_name"))
-                        Text(s.remote.repoName, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(s.remote.name, color = dev.asfakul.yumeiro.ui.theme.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("ext_suggest_name"))
+                        Text(s.remote.repoName, color = dev.asfakul.yumeiro.ui.theme.TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.ext_suggest_body, s.remote.name), color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+                Text(stringResource(R.string.ext_suggest_body, s.remote.name), color = dev.asfakul.yumeiro.ui.theme.TextPrimary.copy(alpha = 0.9f), fontSize = 13.sp)
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("ext_suggest_safety")) {
                     Icon(Icons.Default.Shield, null, tint = levelColor(s.level), modifier = Modifier.size(18.dp))
@@ -87,7 +95,7 @@ fun ExtensionSuggestHost() {
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                     TextButton(onClick = { OnlineSession.dismissSuggested() }, enabled = !busy, modifier = Modifier.testTag("ext_suggest_later")) {
-                        Text(stringResource(R.string.ext_suggest_later), color = Color.White.copy(alpha = 0.8f))
+                        Text(stringResource(R.string.ext_suggest_later), color = dev.asfakul.yumeiro.ui.theme.TextSecondary)
                     }
                     Button(
                         onClick = {
@@ -95,7 +103,8 @@ fun ExtensionSuggestHost() {
                             OnlineSession.installSuggested(context) { r ->
                                 busy = false
                                 val msg = r.fold({ dev.asfakul.yumeiro.l10n.tr(R.string.ext_suggest_installed, "%1\$s installed", it.name) }, { it.message ?: dev.asfakul.yumeiro.l10n.tr(R.string.ext_suggest_failed, "Could not install the extension") })
-                                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                // K1: the themed app message, not the system toast.
+                                if (r.isSuccess) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, msg) else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, msg)
                             }
                         },
                         enabled = !busy,

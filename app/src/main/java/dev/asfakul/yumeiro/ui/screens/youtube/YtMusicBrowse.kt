@@ -363,7 +363,7 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
             }) {
                 val state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("ytm_results:" + sub + ":" + filter.name)
                 YtEndlessTrigger(state, results.canLoadMore) { moreResults() }
-                LazyColumn(Modifier.fillMaxSize().testTag("ytmusic_results"), state = state, contentPadding = PaddingValues(bottom = 160.dp)) {
+                LazyColumn(Modifier.fillMaxSize().testTag("ytmusic_results"), state = state, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                     pageBody(results, home = false, onOpen = open, onPlay = ::play, onRetry = { search(sub) })
                     val p = results.page
                     if (p != null && p.shelves.isEmpty() && !results.loading) item("none") { YtProblem(tr(R.string.no_results_for_2, "No results for “%1\$s”.", sub), null) }
@@ -379,7 +379,7 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
             }) {
             val state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("ytm_home:" + chip)
             YtEndlessTrigger(state, home.canLoadMore || endlessOpen) { moreHome() }
-            LazyColumn(Modifier.fillMaxSize().testTag("youtube_music_list"), state = state, contentPadding = PaddingValues(bottom = 160.dp)) {
+            LazyColumn(Modifier.fillMaxSize().testTag("youtube_music_list"), state = state, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 if (chip == CHIP_EXPLORE) item("explore_tiles") { ExploreTiles(open) }
                 if (chip == CHIP_HOME && listened.isNotEmpty()) item("listen_again") {
                     YmShelfHeader(tr(R.string.listen_again, "Listen again"), tr(R.string.from_your_history, "From your history"), Icons.Default.History, null)
@@ -763,7 +763,7 @@ private fun YmDetail(target: YmBrowse, onBack: () -> Unit, onOpen: (YmBrowse) ->
             ) { keep -> if (dev.asfakul.yumeiro.online.download.OnlineDownloads.enqueueYouTubeBatch(context, left, keep) == 0) tr(R.string.already_downloaded_or_queued, "Already downloaded or queued") else null })
         }
     }
-    LazyColumn(Modifier.fillMaxSize().testTag("ytmusic_detail"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("ytmusic_detail"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
         item("bar") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack, modifier = Modifier.testTag("ytmusic_back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = TextPrimary) }

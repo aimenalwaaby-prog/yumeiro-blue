@@ -8,13 +8,14 @@ package dev.asfakul.yumeiro.ui.screens.stream
 import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.theme.GlassFill
 import android.net.Uri
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -26,7 +27,6 @@ import dev.asfakul.yumeiro.stream.PinnedPlaylists
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import dev.asfakul.yumeiro.ui.screens.online.filterByTitle
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Apps
 import dev.asfakul.yumeiro.stream.StreamPlaylist
 import dev.asfakul.yumeiro.stream.guessTitle
@@ -65,11 +65,8 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Stream
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.SportsSoccer
@@ -84,7 +81,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -652,22 +649,22 @@ fun StreamScreen(
 
     // Round 8: the hub (channels first, tools as shortcuts) and the link player on its own page.
     val tools = listOf(
-        LiveTool("live_tool_playlists", "Playlists", tr(R.string.lists, "%1\$s lists", playlists.size), Icons.AutoMirrored.Filled.PlaylistPlay, liveHue("playlists")) { pane = "playlists" },
-        LiveTool("live_tool_link", tr(R.string.play_link, "Play link"), tr(R.string.url_magnet, "URL · magnet"), Icons.Default.ContentPaste, liveHue("link")) { advanced = false; pane = "link" },
-        LiveTool("live_tool_file", tr(R.string.m3u_file, "M3U file"), tr(R.string.from_storage, "From storage"), Icons.Default.FolderOpen, liveHue("file")) {
+        LiveTool("live_tool_playlists", "Playlists", tr(R.string.lists, "%1\$s lists", playlists.size), Icons.AutoMirrored.Filled.PlaylistPlay) { pane = "playlists" },
+        LiveTool("live_tool_link", tr(R.string.play_link, "Play link"), tr(R.string.url_magnet, "URL · magnet"), Icons.Default.ContentPaste) { advanced = false; pane = "link" },
+        LiveTool("live_tool_file", tr(R.string.m3u_file, "M3U file"), tr(R.string.from_storage, "From storage"), Icons.Default.FolderOpen) {
             runCatching { filePicker.launch(arrayOf("audio/x-mpegurl", "application/x-mpegurl", "audio/mpegurl", "application/vnd.apple.mpegurl", "text/plain", "*/*")) }
                 .onFailure { toast(tr(R.string.no_app_available_to_pick_files, "No app available to pick files")) }
         },
-        LiveTool("market_entry", tr(R.string.market, "Market"), "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, liveHue("market"), onOpenMarket),
-        LiveTool("stream_websites", tr(R.string.websites, "Websites"), tr(R.string.saved_sites, "Saved sites"), Icons.Default.Language, liveHue("websites"), onOpenWebsites),
-        LiveTool("stream_telegram", tr(R.string.telegram, "Telegram"), tr(R.string.public_channels, "Public channels"), Icons.AutoMirrored.Filled.Send, liveHue("telegram"), onOpenTelegram),
-        LiveTool("stream_reddit", tr(R.string.reddit, "Reddit"), tr(R.string.reddit_tool, "Subreddit feeds"), Icons.Default.Forum, liveHue("reddit"), onOpenReddit),
-        LiveTool("live_tool_sports", stringResource(R.string.sports_title), stringResource(R.string.sports_tool_status), Icons.Default.SportsSoccer, liveHue("sports"), onOpenSports),
-        LiveTool("live_tool_add_url", tr(R.string.add_url, "Add URL"), tr(R.string.remote_list, "Remote list"), Icons.Default.AddLink, liveHue("addurl")) { addingRemote = true },
-        LiveTool("live_tool_new", tr(R.string.new_list, "New list"), tr(R.string.your_own, "Your own"), Icons.AutoMirrored.Filled.PlaylistAdd, liveHue("newlist")) { creatingLocal = true },
-        LiveTool("live_tool_sync", tr(R.string.update_all_2, "Update all"), if (syncing) tr(R.string.updating, "Updating…") else tr(R.string.every_playlist, "Every playlist"), Icons.Default.Sync, liveHue("sync")) { sync() },
-        LiveTool("live_tool_recent", tr(R.string.recent_links, "Recent links"), if (history.isEmpty()) tr(R.string.headers_drm_2, "Headers · DRM") else "${history.size} streams", Icons.Default.History, liveHue("recent")) { pane = "link" },
-    )
+        LiveTool("market_entry", tr(R.string.market, "Market"), "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, onOpenMarket),
+        LiveTool("stream_websites", tr(R.string.websites, "Websites"), tr(R.string.saved_sites, "Saved sites"), Icons.Default.Language, onOpenWebsites),
+        LiveTool("stream_telegram", tr(R.string.telegram, "Telegram"), tr(R.string.public_channels, "Public channels"), Icons.AutoMirrored.Filled.Send, onOpenTelegram),
+        LiveTool("stream_reddit", tr(R.string.reddit, "Reddit"), tr(R.string.reddit_tool, "Subreddit feeds"), ImageVector.vectorResource(R.drawable.ic_brand_reddit), onOpenReddit),
+        LiveTool("live_tool_sports", stringResource(R.string.sports_title), stringResource(R.string.sports_tool_status), Icons.Default.SportsSoccer, onOpenSports),
+        LiveTool("live_tool_add_url", tr(R.string.add_url, "Add URL"), tr(R.string.remote_list, "Remote list"), Icons.Default.AddLink) { addingRemote = true },
+        LiveTool("live_tool_new", tr(R.string.new_list, "New list"), tr(R.string.your_own, "Your own"), Icons.AutoMirrored.Filled.PlaylistAdd) { creatingLocal = true },
+        LiveTool("live_tool_sync", tr(R.string.update_all_2, "Update all"), if (syncing) tr(R.string.updating, "Updating…") else tr(R.string.every_playlist, "Every playlist"), Icons.Default.Sync) { sync() },
+        LiveTool("live_tool_recent", tr(R.string.recent_links, "Recent links"), if (history.isEmpty()) tr(R.string.headers_drm_2, "Headers · DRM") else "${history.size} streams", Icons.Default.History) { pane = "link" },
+    ).map { t -> LiveLogo.toolIcon(t.tag)?.let { t.copy(icon = it) } ?: t } // r31 §8 (F3): HugeIcons where the set has one
     dev.asfakul.yumeiro.ui.components.TabSwap(pane, { when (it) { "hub" -> 0; "playlists" -> 1; else -> 2 } }, modifier.fillMaxSize(), label = "live_pane") { pn ->
     if (pn == "playlists") {
         // NBUG-15 (c): playlist management, opened from Tools → Playlists.
@@ -682,7 +679,7 @@ fun StreamScreen(
             val off = disabledPlaylists.filter(::match)
             LazyColumn(
                 Modifier.fillMaxSize().testTag("playlists_list"),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item(key = "playlists_header") {
@@ -735,7 +732,7 @@ fun StreamScreen(
             }
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item(key = "input") { linkCard() }
@@ -773,7 +770,7 @@ fun StreamScreen(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().testTag("stream_screen"),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp)),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "live_header") {
@@ -797,16 +794,16 @@ fun StreamScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (activePlaylists.isNotEmpty()) {
                             LiveIconButton(
-                                Icons.Default.Search, if (liveSearching) tr(R.string.close_channel_search, "Close channel search") else tr(R.string.search_channels, "Search channels"), "live_search_button",
+                                dev.asfakul.yumeiro.ui.icons.HugeIcons.Search01, if (liveSearching) tr(R.string.close_channel_search, "Close channel search") else tr(R.string.search_channels, "Search channels"), "live_search_button",
                                 onClick = { if (liveSearching) { liveSearching = false; liveQuery = "" } else liveSearching = true }, active = liveSearching,
                             )
                             if (liveCountries.size > 1) LiveIconButton(
-                                Icons.Default.Public, countryPicked?.let { "Showing ${it.label}. Change country" } ?: tr(R.string.pick_a_country, "Pick a country"), "live_country_button",
+                                dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02, countryPicked?.let { "Showing ${it.label}. Change country" } ?: tr(R.string.pick_a_country, "Pick a country"), "live_country_button",
                                 onClick = { countryOpen = true }, active = countryPicked != null,
                                 label = countryPicked?.let { c -> listOfNotNull(dev.asfakul.yumeiro.stream.LiveFind.flag(c.code), c.label).joinToString(" ") },
                             )
                             LiveIconButton(
-                                Icons.Default.FilterList, if (selName != null) tr(R.string.showing_change_filter, "Showing %1\$s. Change filter", selName) else tr(R.string.show_videos_from, "Show videos from"), "live_filter_button",
+                                dev.asfakul.yumeiro.ui.icons.HugeIcons.SlidersHorizontal, if (selName != null) tr(R.string.showing_change_filter, "Showing %1\$s. Change filter", selName) else tr(R.string.show_videos_from, "Show videos from"), "live_filter_button",
                                 onClick = { filterOpen = true }, active = selName != null, label = selName,
                             )
                         }
@@ -991,7 +988,7 @@ internal fun StreamRow(
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(yuRound(12)).background(GlassFill), contentAlignment = Alignment.Center) {
                 if (item.logoUrl != null) AsyncImage(model = item.logoUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(36.dp))
-                else Icon(Icons.Default.LiveTv, null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
+                else Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.Tv01, null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

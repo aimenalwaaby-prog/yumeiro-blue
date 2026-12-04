@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.intel
 
 import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.ui.theme.glass
 import dev.asfakul.yumeiro.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -46,7 +47,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -76,7 +76,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import dev.asfakul.yumeiro.intel.Aspect
 import dev.asfakul.yumeiro.intel.Discovery
 import dev.asfakul.yumeiro.intel.MediaCategory
@@ -175,7 +174,7 @@ private fun RecCard(r: Discovery.Rec, onClick: () -> Unit, onMore: () -> Unit, w
     val focused by source.collectIsFocusedAsState()
     Column(
         Modifier.width(width).yuEntrance("rec_" + r.key).yuPressScale(source).clip14()
-            .then(if (focused) Modifier.border(2.dp, Color.White, yuRound(14)) else Modifier)
+            .then(if (focused) Modifier.border(2.dp, dev.asfakul.yumeiro.ui.theme.TextPrimary, yuRound(14)) else Modifier)
             .onPreviewKeyEvent { e -> if (e.key == Key.Menu && e.type == KeyEventType.KeyUp) { onMore(); true } else e.key == Key.Menu }
             .combinedClickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = onMore, onLongClickLabel = tr(R.string.why_this_pick, "Why this pick"))
             .testTag("for_you_card").padding(bottom = 8.dp),
@@ -234,12 +233,13 @@ internal fun WhySheet(r: Discovery.Rec, onDismiss: () -> Unit, onOpen: () -> Uni
     }
     if (LocalTvMode.current) {
         val first = remember { FocusRequester() }
-        Dialog(onDismissRequest = onDismiss) {
-            Column(Modifier.widthIn(max = 460.dp).clip(yuRound(20)).background(Color(0xFF16161C)).padding(20.dp).verticalScroll(rememberScrollState()).testTag("why_sheet")) { body(first) }
+        // r31 §2: TV gets the same sheet (no drag handle there); focus is still pulled into it from inside.
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 20.dp).verticalScroll(rememberScrollState()).testTag("why_sheet")) { body(first) }
             LaunchedEffect(Unit) { repeat(20) { runCatching { first.requestFocus() }; kotlinx.coroutines.delay(60) } }
         }
     } else {
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp).testTag("why_sheet")) { body(null) }
         }
     }
@@ -251,7 +251,7 @@ private fun SheetAction(icon: androidx.compose.ui.graphics.vector.ImageVector, l
     val focused by source.collectIsFocusedAsState()
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(yuRound(14))
-            .then(if (focused) Modifier.border(2.dp, Color.White, yuRound(14)) else Modifier)
+            .then(if (focused) Modifier.border(2.dp, dev.asfakul.yumeiro.ui.theme.TextPrimary, yuRound(14)) else Modifier)
             .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
             .clickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick)
             .testTag(tag).padding(horizontal = 12.dp),
@@ -277,7 +277,7 @@ fun CompletionPrompt(modifier: Modifier = Modifier) {
     val e = entry ?: return
     val ref = TasteSignals.Ref(e.key, e.category, e.title, e.cover, e.year, e.ids)
     Column(
-        modifier.fillMaxWidth().clip(yuRound(16)).background(Color.White.copy(alpha = 0.06f)).padding(14.dp).testTag("completion_prompt"),
+        modifier.fillMaxWidth().glass(yuRound(16)).padding(14.dp).testTag("completion_prompt"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.AutoAwesome, null, tint = TextSecondary, modifier = Modifier.size(18.dp))

@@ -35,8 +35,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,6 +52,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import dev.asfakul.yumeiro.ui.theme.yuRound
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.online.OnlineItem
 import dev.asfakul.yumeiro.online.OnlineRepository
@@ -149,7 +158,7 @@ internal val EPISODE_CHOICES: List<Pair<Int?, Int?>> = listOf(1 to 1, 2 to 12, 1
 /** The sheet. Phones: a bottom sheet; TV: the same sheet, every chip is a focusable button (D-pad walks the rows). */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun SearchFiltersSheet(current: SearchFilters, extensions: List<String>, onDismiss: () -> Unit, onApply: (SearchFilters) -> Unit, mangaOnly: Boolean = false) {
+internal fun SearchFiltersSheet(current: SearchFilters, extensions: List<String>, onDismiss: () -> Unit, onApply: (SearchFilters) -> Unit, mangaOnly: Boolean = false, view: Boolean = false) {
     var d by remember { mutableStateOf(current) }
     val region = remember { Discover.region() }
     val services by produceState(Discover.providerMemory[region], region) {
@@ -159,48 +168,59 @@ internal fun SearchFiltersSheet(current: SearchFilters, extensions: List<String>
         if (value == null) value = emptyList()
     }
     // R28-42: opened fully, so every group can be reached by scrolling (half-open, the lower chips sat below the screen edge).
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = sheetDragHandle(), modifier = Modifier.testTag("sf_sheet")) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = sheetDragHandle(), modifier = Modifier.testTag("sf_sheet")) {
         Column(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 8.dp).testTag("sf_sheet_list")) {
                 Text(stringResource(R.string.filters), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 if (mangaOnly) Text(stringResource(R.string.sf_manga_note), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp).testTag("sf_manga_note"))
-                Group(stringResource(R.string.sf_sort), if (mangaOnly) null else if (d.sort == SearchFilters.Sort.POPULAR || d.sort == SearchFilters.Sort.TRENDING) stringResource(R.string.sf_sort_note) else null) {
+                // R31c item 9: the Individual / Combined row and the order of sources left the results page for here.
+                if (view) ViewSection()
+                FilterSection("sort", stringResource(R.string.sf_sort), if (mangaOnly) null else if (d.sort == SearchFilters.Sort.POPULAR || d.sort == SearchFilters.Sort.TRENDING) stringResource(R.string.sf_sort_note) else null,
+                    summary = if (d.sort != SearchFilters.Sort.BEST) sortLabel(d.sort) else null) {
                     SearchFilters.Sort.entries.filter { !mangaOnly || it != SearchFilters.Sort.OLDEST }.forEach { s -> Chip(sortLabel(s), d.sort == s, sortTag(s)) { d = d.copy(sort = s) } }
                 }
-                if (!mangaOnly) Group(stringResource(R.string.sf_kind), null) {
-                    SearchFilters.Kind.entries.forEach { k -> Chip(kindLabel(k), d.kind == k, "sf_kind_${k.name.lowercase()}") { d = d.copy(kind = k) } }
+                // R31c item 9: several kinds at once; All clears them.
+                if (!mangaOnly) FilterSection("kind", stringResource(R.string.sf_kind), null, summary = joined(d.kinds.sortedBy { it.ordinal }.map { kindLabel(it) })) {
+                    SearchFilters.Kind.entries.forEach { k ->
+                        val on = if (k == SearchFilters.Kind.ALL) d.kinds.isEmpty() else k in d.kinds
+                        Chip(kindLabel(k), on, "sf_kind_${k.name.lowercase()}") { d = d.copy(kinds = if (k == SearchFilters.Kind.ALL) emptySet() else d.kinds.toggle(k)) }
+                    }
                 }
-                Group(stringResource(R.string.sf_status), null) {
+                FilterSection("status", stringResource(R.string.sf_status), null, summary = joined(d.statuses.sortedBy { it.ordinal }.map { statusLabel(it) })) {
                     // Manga sources take one status (a single choice there).
                     SearchFilters.Status.entries.forEach { s -> Chip(statusLabel(s), s in d.statuses, "sf_status_${s.name.lowercase()}") {
                         d = d.copy(statuses = if (mangaOnly) (if (s in d.statuses) emptySet() else setOf(s)) else d.statuses.toggle(s)) } }
                 }
-                if (!mangaOnly) Group(stringResource(R.string.dw_released), null) {
+                if (!mangaOnly) FilterSection("year", stringResource(R.string.dw_released), null,
+                    summary = if (d.yearFrom != null || d.yearTo != null) yearsLabel(d.yearFrom, d.yearTo) else null) {
                     yearChoices().forEach { (a, b) ->
                         val on = d.yearFrom == a && d.yearTo == b
                         Chip(yearsLabel(a, b), on, "sf_year_${a ?: 0}_${b ?: 0}") { d = if (on) d.copy(yearFrom = null, yearTo = null) else d.copy(yearFrom = a, yearTo = b) }
                     }
                 }
-                if (!mangaOnly) Group(stringResource(R.string.sf_season), stringResource(R.string.sf_season_hint)) {
+                if (!mangaOnly) FilterSection("season", stringResource(R.string.sf_season), stringResource(R.string.sf_season_hint), summary = d.season?.let { seasonLabel(it) }) {
                     SearchFilters.Season.entries.forEach { s -> Chip(seasonLabel(s), d.season == s, "sf_season_${s.name.lowercase()}") { d = d.copy(season = if (d.season == s) null else s) } }
                 }
-                if (!mangaOnly) Group(stringResource(R.string.dw_score), stringResource(R.string.sf_score_hint)) {
+                if (!mangaOnly) FilterSection("score", stringResource(R.string.dw_score), stringResource(R.string.sf_score_hint), summary = d.minScore?.let { stringResource(R.string.dw_score_plus, it) }) {
                     (5..9).forEach { r -> Chip(stringResource(R.string.dw_score_plus, r), d.minScore == r, "sf_score_$r") { d = d.copy(minScore = if (d.minScore == r) null else r) } }
                 }
-                if (!mangaOnly) Group(stringResource(R.string.sf_format), null) {
+                if (!mangaOnly) FilterSection("format", stringResource(R.string.sf_format), null, summary = joined(d.formats.sortedBy { it.ordinal }.map { formatLabel(it) })) {
                     SearchFilters.Format.entries.forEach { f -> Chip(formatLabel(f), f in d.formats, "sf_format_${f.name.lowercase()}") { d = d.copy(formats = d.formats.toggle(f)) } }
                 }
-                if (!mangaOnly) Group(stringResource(R.string.sf_episodes), null) {
-                    EPISODE_CHOICES.forEach { (a, b) ->
-                        val on = d.episodesMin == a && d.episodesMax == b
-                        val label = when { b == null -> stringResource(R.string.dw_score_plus, a ?: 0); a == b -> "$a"; else -> stringResource(R.string.sf_range, a ?: 0, b) }
-                        Chip(label, on, "sf_eps_${a ?: 0}_${b ?: 0}") { d = if (on) d.copy(episodesMin = null, episodesMax = null) else d.copy(episodesMin = a, episodesMax = b) }
+                if (!mangaOnly) {
+                    FilterSection("eps", stringResource(R.string.sf_episodes), null,
+                        summary = if (d.episodesMin != null || d.episodesMax != null) epsLabel(d.episodesMin, d.episodesMax) else null) {
+                        EPISODE_CHOICES.forEach { (a, b) ->
+                            val on = d.episodesMin == a && d.episodesMax == b
+                            Chip(epsLabel(a, b), on, "sf_eps_${a ?: 0}_${b ?: 0}") { d = if (on) d.copy(episodesMin = null, episodesMax = null) else d.copy(episodesMin = a, episodesMax = b) }
+                        }
                     }
                 }
-                Group(stringResource(R.string.dw_genres), stringResource(R.string.sf_genres_hint)) {
+                FilterSection("genres", stringResource(R.string.dw_genres), stringResource(R.string.sf_genres_hint), summary = joined(d.genres.sorted())) {
                     SearchFilters.GENRES.forEach { g -> Chip(g, g in d.genres, "sf_genre_${g.lowercase().replace(' ', '_')}") { d = d.copy(genres = d.genres.toggle(g)) } }
                 }
-                if (!mangaOnly) Group(stringResource(R.string.dw_streaming_on), stringResource(R.string.sf_services_hint, countryName(Discover.providerRegion[region] ?: region))) {
+                if (!mangaOnly) FilterSection("services", stringResource(R.string.dw_streaming_on), stringResource(R.string.sf_services_hint, countryName(Discover.providerRegion[region] ?: region)),
+                    summary = joined(services.orEmpty().filter { it.id in d.services }.map { it.name }).let { it ?: if (d.services.isNotEmpty()) "${d.services.size}" else null }) {
                     val list = services
                     when {
                         list == null -> Text("…", color = TextTertiary)
@@ -208,7 +228,7 @@ internal fun SearchFiltersSheet(current: SearchFilters, extensions: List<String>
                         else -> list.take(24).forEach { p -> Chip(p.name, p.id in d.services, "sf_service_${p.id}") { d = d.copy(services = d.services.toggle(p.id)) } }
                     }
                 }
-                if (!mangaOnly && extensions.size > 1) Group(stringResource(R.string.sf_extensions), stringResource(R.string.sf_extensions_hint)) {
+                if (!mangaOnly && extensions.size > 1) FilterSection("ext", stringResource(R.string.sf_extensions), stringResource(R.string.sf_extensions_hint), summary = joined(d.extensions.sorted())) {
                     extensions.forEach { n -> Chip(n, n in d.extensions, "sf_ext_$n") { d = d.copy(extensions = d.extensions.toggle(n)) } }
                 }
             }
@@ -226,6 +246,30 @@ internal fun SearchFiltersSheet(current: SearchFilters, extensions: List<String>
 
 private fun <T> Set<T>.toggle(v: T): Set<T> = if (v in this) this - v else this + v
 
+@Composable
+private fun epsLabel(a: Int?, b: Int?): String = when { b == null -> stringResource(R.string.dw_score_plus, a ?: 0); a == b -> "$a"; else -> stringResource(R.string.sf_range, a ?: 0, b) }
+
+/** A closed section's summary: what is chosen, or null when nothing is. */
+internal fun joined(labels: List<String>): String? = labels.takeIf { it.isNotEmpty() }?.joinToString(", ")
+
+/**
+ * R31c item 9: Individual (one row per extension) or Combined (one card per title), and, for Individual, the order of
+ * the extension rows. Applied at once and kept on the device ([SearchView]); Reset leaves it, it is a view, not a filter.
+ */
+@Composable
+private fun ViewSection() {
+    val c = androidx.compose.ui.platform.LocalContext.current
+    FilterSection("view", stringResource(R.string.sf_view), null, summary = null, startOpen = true) {
+        Chip(stringResource(R.string.sf_view_individual), SearchView.grouped, "online_search_mode_grouped") { SearchView.grouped = true; SearchView.save(c) }
+        Chip(stringResource(R.string.sf_view_combined), !SearchView.grouped, "online_search_mode_mixed") { SearchView.grouped = false; SearchView.save(c) }
+    }
+    if (SearchView.grouped) FilterSection("view_order", stringResource(R.string.sf_view_order), null, summary = SearchView.sort.label, startOpen = true) {
+        dev.asfakul.yumeiro.online.SearchGroups.Sort.entries.forEach { s ->
+            Chip(s.label, SearchView.sort == s, "online_search_sort_${s.name.lowercase()}") { SearchView.sort = s; SearchView.save(c) }
+        }
+    }
+}
+
 /** Stable test tags for the sort chips (sf_sort_top, sf_sort_az, ...), not tied to the enum names. */
 internal fun sortTag(s: SearchFilters.Sort): String = "sf_sort_" + when (s) {
     SearchFilters.Sort.TOP_RATED -> "top"
@@ -234,12 +278,45 @@ internal fun sortTag(s: SearchFilters.Sort): String = "sf_sort_" + when (s) {
     else -> s.name.lowercase()
 }
 
+/**
+ * R31c item 9: one filter section that folds. The header (48dp, focusable on TV) says what is chosen in it, so a
+ * closed section still tells; a section with a choice starts open, the rest start closed. The body unfolds with one
+ * [AnimatedVisibility]; the chevron turns in graphicsLayer (draw phase only). Shared with BlackSource.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Group(title: String, hint: String?, content: @Composable FlowRowScope.() -> Unit) {
-    Text(title, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp))
-    if (hint != null) Text(hint, color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-    FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+internal fun FilterSection(
+    key: String, title: String, hint: String?, summary: String?, startOpen: Boolean = summary != null,
+    content: @Composable FlowRowScope.() -> Unit,
+) {
+    var open by rememberSaveable(key) { mutableStateOf(startOpen) }
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 180f else 0f,
+        if (reduced) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(200), label = "sf_chevron")
+    val state = if (open) stringResource(R.string.sf_expanded) else stringResource(R.string.sf_collapsed)
+    Row(
+        Modifier.fillMaxWidth().padding(top = 10.dp).clip(yuRound(14)).heightIn(min = 48.dp)
+            .clickable { open = !open }.semantics { stateDescription = state }.padding(horizontal = 4.dp).testTag("sf_group_$key"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        if (summary != null) Text(summary, color = SpotifyGreen, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(start = 10.dp).testTag("sf_group_${key}_summary"))
+        else Spacer(Modifier.weight(1f))
+        Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.ArrowDown01, null, tint = TextSecondary,
+            modifier = Modifier.padding(start = 8.dp).size(20.dp).graphicsLayer { rotationZ = turn })
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        open,
+        enter = if (reduced) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+        exit = if (reduced) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
+        label = "sf_section",
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("sf_group_${key}_body")) {
+            if (hint != null) Text(hint, color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+            FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+        }
+    }
 }
 
 @Composable
@@ -254,7 +331,7 @@ internal fun ActiveFiltersBar(f: SearchFilters, onOpen: () -> Unit, onClear: () 
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("sf_active")) {
         item { OnlineChip(stringResource(R.string.sf_filters_n, f.count), true, onOpen, Modifier.testTag("sf_active_open")) }
         if (f.sort != SearchFilters.Sort.BEST) item { OnlineChip(sortLabel(f.sort), true, onOpen) }
-        if (f.kind != SearchFilters.Kind.ALL) item { OnlineChip(kindLabel(f.kind), true, onOpen) }
+        items(f.kinds.sortedBy { it.ordinal }) { k -> OnlineChip(kindLabel(k), true, onOpen) }
         items(f.statuses.toList(), key = { "st" + it.name }) { OnlineChip(statusLabel(it), true, onOpen) }
         if (f.yearFrom != null || f.yearTo != null) item { OnlineChip(yearsLabel(f.yearFrom, f.yearTo), true, onOpen) }
         f.minScore?.let { item { OnlineChip(stringResource(R.string.dw_score_plus, it), true, onOpen) } }

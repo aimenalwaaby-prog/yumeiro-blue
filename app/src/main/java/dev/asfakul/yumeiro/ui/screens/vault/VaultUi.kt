@@ -43,8 +43,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stream
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -293,10 +291,10 @@ private fun EntryRow(e: VaultEntry, onOpen: () -> Unit, onRename: () -> Unit, on
         }
         Box {
             IconButton(onClick = { menu = true }, modifier = Modifier.testTag("vault_entry_menu")) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_for, e.title), tint = p.textSecondary) }
-            DropdownMenu(menu, { menu = false }) {
-                DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onRename() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.share_file)) }, leadingIcon = { Icon(Icons.Default.Share, null) }, onClick = { menu = false; onShare() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, leadingIcon = { Icon(Icons.Default.Delete, null) }, onClick = { menu = false; onDelete() }, modifier = Modifier.testTag("vault_entry_delete"))
+            dev.asfakul.yumeiro.ui.components.YuMenu(menu, { menu = false }) {
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onRename() })
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.share_file)) }, leadingIcon = { Icon(Icons.Default.Share, null) }, onClick = { menu = false; onShare() })
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.delete)) }, leadingIcon = { Icon(Icons.Default.Delete, null) }, onClick = { menu = false; onDelete() }, modifier = Modifier.testTag("vault_entry_delete"))
             }
         }
     }

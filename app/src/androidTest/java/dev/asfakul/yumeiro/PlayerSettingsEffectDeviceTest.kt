@@ -86,13 +86,13 @@ class PlayerSettingsEffectDeviceTest {
     private fun openClip() {
         // FINAL-27: the clip title alone is not enough — Home's "Jump back in" row shows it too (below the
         // fold, so a click there misses). Only skip the walk when the Videos → Device list is already up.
-        if (!(has("video_source_device") && hasText(title))) {
-            wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_videos") } // TV: rail
-            tap("nav_tab_videos")
-            wait("video source switch", 20_000) { has("video_source_device") || has("video_source_switch") }
-            if (!has("video_source_device")) tap("video_source_switch")
-            wait("device source", 15_000) { has("video_source_device") }
-            tap("video_source_device")
+        if (!(has("space_tile_device_videos") && hasText(title))) {
+            wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_yumix") } // TV: rail
+            tap("nav_tab_yumix")
+            wait("video source switch", 20_000) { has("space_tile_device_videos") || has("yumix_logo") }
+            if (!has("space_tile_device_videos")) tap("yumix_logo")
+            wait("device source", 15_000) { has("space_tile_device_videos") }
+            tap("space_tile_device_videos")
             repeat(4) {
                 if (hasText(title)) return@repeat
                 if (hasText("YumeiroTest")) runCatching { FirstRun.clickCard(rule, "YumeiroTest") }

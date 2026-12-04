@@ -2,26 +2,26 @@
 <resources>
     <!-- r28 item 10: the system splash is one fixed night sky in every theme (the opening clip's sky), so
          system splash → in-app opening → Home looks the same whichever theme is picked.
-         SPLASH-2 (Android 12+): the system splash shows Yumeiro's moon on the page colour, and the
-         in-app splash (SplashScreen.kt) draws the same moon at the same place, so the hand-over is seamless. -->
+         r31 K v2 (Android 12+): the system splash shows only the sky colour (ic_launch_blank, no icon), because the
+         in-app opening tells its story from the dark and builds the moon itself; one colour from tap to story. -->
     <style name="Theme.MyApplication" parent="Base.Yumeiro">
         <item name="android:windowBackground">@color/launch_bg</item>
         <item name="android:windowSplashScreenBackground">@color/splash_sky</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launch_moon</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launch_blank</item>
     </style>
     <style name="Theme.Yumeiro.Launch.Light" parent="Theme.MyApplication">
         <item name="android:windowBackground">@color/launch_bg_light</item>
         <item name="android:windowSplashScreenBackground">@color/splash_sky</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launch_moon</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launch_blank</item>
     </style>
     <style name="Theme.Yumeiro.Launch.Dark" parent="Theme.MyApplication">
         <item name="android:windowBackground">@color/launch_bg_dark</item>
         <item name="android:windowSplashScreenBackground">@color/splash_sky</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launch_moon</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launch_blank</item>
     </style>
     <style name="Theme.Yumeiro.Launch.Black" parent="Theme.MyApplication">
         <item name="android:windowBackground">@color/launch_bg_black</item>
         <item name="android:windowSplashScreenBackground">@color/splash_sky</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launch_moon</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launch_blank</item>
     </style>
 </resources>

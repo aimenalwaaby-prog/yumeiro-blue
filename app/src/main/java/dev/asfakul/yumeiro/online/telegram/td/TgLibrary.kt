@@ -127,6 +127,15 @@ class TgLibrary(private val client: TdClient) {
         fileOf(client.call("getMessage") { put("chat_id", chatId); put("message_id", messageId) })
     }.getOrNull()
 
+    /**
+     * r31 §11: one video post again (Continue watching opens it in a later run, when file ids have changed).
+     * getChat first, so TDLib knows a chat that wasn't listed yet this run. Null when the post is gone.
+     */
+    suspend fun video(chatId: Long, messageId: Long): TgVideo? = runCatching {
+        runCatching { client.call("getChat") { put("chat_id", chatId) } }
+        parseVideo(client.call("getMessage") { put("chat_id", chatId); put("message_id", messageId) })
+    }.getOrNull()
+
     /** TG-ME-1: the signed-in user (getMe). Null when TDLib can't answer. */
     suspend fun me(): TgMe? = runCatching { parseMe(client.call("getMe")) }.getOrNull()
 

@@ -29,13 +29,10 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
+import dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action as TopNavAction
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -98,7 +95,7 @@ fun GlassIconButton(
             .clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size((size * 0.5f).dp))
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size((size * 0.45f).dp)) // r33 item 25: glyph 22 -> 20 dp
     }
 }
 
@@ -108,7 +105,6 @@ fun MTTopBar(
     title: String,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    onSettingsClick: () -> Unit,
     /** Opens the notification inbox (bell). */
     onInboxClick: () -> Unit,
     showBackButton: Boolean = false,
@@ -130,6 +126,8 @@ fun MTTopBar(
     /** The source menu under the title is open (chevron turns up). */
     titleExpanded: Boolean = false,
     titleTag: String? = null,
+    /** r31 §5: the title is the Yumix logo and name; [onTitleClick] opens Yumeiro Space (no source menu, no chevron). */
+    titleIsLogo: Boolean = false,
     /** With [onTitleClick]: the current source, shown as a translucent pill next to the title ("Music  Mix ⌄"). */
     sourceLabel: String? = null,
     /** Replaces the inline library search (e.g. Yumix opens the all-extension search page). */
@@ -139,6 +137,22 @@ fun MTTopBar(
     onSearchOnline: ((String) -> Unit)? = null,
     /** B21: opens the assistant for this tab's category; null = no button (not set up). */
     onAssistantClick: (() -> Unit)? = null,
+    /** r31 §3: the Yumix header's Extensions icon (opens "Show videos from"); null = hidden (see YumixHeader.showExtensions). */
+    onExtensionsClick: (() -> Unit)? = null,
+    /** The feed is narrowed to one extension: the Extensions icon is lit. */
+    extensionsActive: Boolean = false,
+    /**
+     * r31 corrections items 3 + 4: the page's own action where Settings used to sit (Music: Online / Offline,
+     * Library: Tools). Settings itself lives only in the bar (a fixed link), never twice. Null = none.
+     */
+    pageAction: TopPageAction? = null,
+    /**
+     * r31 corrections item 1: the right-side icons the person picked (Settings → Navigation → Top
+     * navigation, at most 3). Null = every icon this page offers (previews and old callers).
+     */
+    topActions: List<dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action>? = null,
+    /** r31 corrections item 1: the Extensions icon (opens the Extensions page); null = not offered here. */
+    onExtensionsPageClick: (() -> Unit)? = null,
 ) {
     var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
     // The text last committed; suggestions hide until the user types something new.
@@ -280,8 +294,10 @@ fun MTTopBar(
                     // Narrow phones (≤ 380dp) get one step smaller so "Good morning" never clips.
                     val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 380
                     val titleStyle = if (narrow) dev.asfakul.yumeiro.ui.theme.PageTitleCompactStyle else dev.asfakul.yumeiro.ui.theme.PageTitleStyle
-                    if (onTitleClick == null) Text(
+                    if (titleIsLogo && onTitleClick != null) LogoTitle(title, titleStyle, onTitleClick, titleTag)
+                    else if (onTitleClick == null) Text(
                         text = title,
+                        modifier = if (titleTag != null) Modifier.testTag(titleTag) else Modifier,
                         style = titleStyle,
                         color = TextPrimary,
                         maxLines = 1,
@@ -297,35 +313,47 @@ fun MTTopBar(
                 // G12 X8: 4 dp, not 2: Compose widens each 40 dp tile to a 48 dp touch target only
                 // when the neighbours leave room; at 2 dp the accessibility check measured 46 dp.
                 Row(Modifier.tourTarget("topbar_actions"), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (showSearch) TopAction(
-                        icon = Icons.Default.Search,
+                    fun picked(a: TopNavAction) = topActions == null || a in topActions
+                    // Catalogue order: Search, Inbox, Yumeiro AI, Extensions, Show videos (the bar never reshuffles).
+                    if (showSearch && picked(TopNavAction.SEARCH)) TopAction(
+                        icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Search01,
                         contentDescription = searchDescription,
                         onClick = { if (onSearchClick != null) onSearchClick() else isSearchExpanded = true },
                         modifier = Modifier.testTag("topbar_search_action")
                     )
-                    if (onAssistantClick != null) TopAction(
-                        icon = Icons.Default.AutoAwesome,
-                        contentDescription = tr(R.string.ask_yumeiro_ai, "Ask Yumeiro AI"),
-                        onClick = onAssistantClick,
-                        modifier = Modifier.testTag("topbar_assistant_action")
-                    )
-                    TopAction(
-                        icon = if (unreadCount > 0) Icons.Default.NotificationsActive else Icons.Outlined.Notifications,
+                    if (picked(TopNavAction.INBOX)) TopAction(
+                        icon = if (unreadCount > 0) dev.asfakul.yumeiro.ui.icons.HugeIcons.Notification01Duo else dev.asfakul.yumeiro.ui.icons.HugeIcons.Notification01,
                         contentDescription = if (unreadCount > 0) tr(R.string.notifications_new, "Notifications, %1\$s new", unreadCount) else tr(R.string.notifications, "Notifications"),
                         onClick = onInboxClick,
                         badge = unreadCount,
                         badgeTag = "topbar_inbox_badge",
                         modifier = Modifier.testTag("topbar_inbox_action")
                     )
-                    // On TV the rail already has Settings at the bottom; one entry is enough.
-                    if (!showBackButton && !dev.asfakul.yumeiro.ui.tv.LocalTvMode.current) {
-                        TopAction(
-                            icon = Icons.Outlined.Settings,
-                            contentDescription = tr(R.string.open_settings_2, "Open Settings"),
-                            onClick = onSettingsClick,
-                            modifier = Modifier.testTag("topbar_settings_action")
-                        )
-                    }
+                    if (onAssistantClick != null && picked(TopNavAction.ASSISTANT)) TopAction(
+                        icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.AiMagic,
+                        contentDescription = tr(R.string.ask_yumeiro_ai, "Ask Yumeiro AI"),
+                        onClick = onAssistantClick,
+                        modifier = Modifier.testTag("topbar_assistant_action")
+                    )
+                    if (onExtensionsPageClick != null && topActions != null && TopNavAction.EXTENSIONS in topActions) TopAction(
+                        icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Puzzle,
+                        contentDescription = tr(R.string.extensions, "Extensions"),
+                        onClick = onExtensionsPageClick,
+                        modifier = Modifier.testTag("topbar_extensions_action")
+                    )
+                    if (onExtensionsClick != null && picked(TopNavAction.SHOW_VIDEOS)) TopAction(
+                        icon = if (extensionsActive) dev.asfakul.yumeiro.ui.icons.HugeIcons.Video01Duo else dev.asfakul.yumeiro.ui.icons.HugeIcons.Video01,
+                        contentDescription = tr(R.string.show_videos_from, "Show videos from"),
+                        onClick = onExtensionsClick,
+                        active = extensionsActive,
+                        modifier = Modifier.tourTarget("yumix_sources").testTag("online_filter")
+                    )
+                    if (pageAction != null && !showBackButton) TopAction(
+                        icon = pageAction.icon,
+                        contentDescription = pageAction.contentDescription,
+                        onClick = pageAction.onClick,
+                        modifier = Modifier.testTag(pageAction.tag)
+                    )
                 }
             }
         }
@@ -357,7 +385,7 @@ private fun Modifier.androidx_semantics_offline(): Modifier =
     )
 
 
-/** "夢色 · YUMEIRO": the signature overline (Home only); 夢色 is drawn in the accent colour. */
+/** "YUMEIRO": the signature overline (Home only); 夢色 is drawn in the accent colour. */
 @Composable
 private fun signatureOverline(text: String): androidx.compose.ui.text.AnnotatedString {
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
@@ -366,6 +394,27 @@ private fun signatureOverline(text: String): androidx.compose.ui.text.AnnotatedS
             pushStyle(androidx.compose.ui.text.SpanStyle(color = p.accent)); append("夢色"); pop()
             append(text.removePrefix("夢色"))
         } else append(text)
+    }
+}
+
+/** r31 §5 + corrections item 1: the Yumeiro mark and name; one tap opens Yumeiro Space. */
+@Composable
+private fun LogoTitle(title: String, style: androidx.compose.ui.text.TextStyle, onClick: () -> Unit, tag: String?) {
+    Row(
+        Modifier.clip(yuRound(14))
+            .tourTarget("topbar_yumix_logo")
+            .clickable(role = Role.Button, onClickLabel = tr(R.string.open_yumeiro_space, "Open Yumeiro Space"), onClick = onClick)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .padding(end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // r31 corrections item 1: the official Yumeiro mark (dream moon + play), in its own colours.
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(R.drawable.ic_yumeiro_mark), null,
+            modifier = Modifier.size(28.dp).testTag("topbar_yumeiro_mark"),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(title, style = style, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -457,3 +506,12 @@ object TopBarSearch {
         return q.take(MAX)
     }
 }
+
+/** r31 corrections items 3 + 4: one page action in the top bar (icon, TalkBack name, test tag, what it opens). */
+@androidx.compose.runtime.Immutable
+data class TopPageAction(
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val contentDescription: String,
+    val tag: String,
+    val onClick: () -> Unit,
+)

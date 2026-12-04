@@ -94,7 +94,7 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  * Everything runs on the device; nothing here needs a Yumeiro server.
  */
 @Composable
-fun SourcesHubScreen(onBack: () -> Unit, initialTab: Int = -1, onOpenCloudStream: (() -> Unit)? = null) {
+fun SourcesHubScreen(onBack: () -> Unit, initialTab: Int = -1, onOpenCloudStream: (() -> Unit)? = null, onOpenNovels: (() -> Unit)? = null) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { dev.asfakul.yumeiro.sources.Bridges.start(context.applicationContext) }
     // GROUP D: a stack of pages (overview → ecosystem → Browse / Repositories) instead of tabs inside tabs.
@@ -112,7 +112,7 @@ fun SourcesHubScreen(onBack: () -> Unit, initialTab: Int = -1, onOpenCloudStream
         val nav = SourcesPageNav(r, ::up, ::go)
         Column(Modifier.fillMaxSize().testTag(r.tag)) {
             when (r.page) {
-                SourcePage.HOME -> HomePage(nav, lastOpened?.let { n -> runCatching { SourcePage.valueOf(n) }.getOrNull() }, onOpenCloudStream)
+                SourcePage.HOME -> HomePage(nav, lastOpened?.let { n -> runCatching { SourcePage.valueOf(n) }.getOrNull() }, onOpenCloudStream, onOpenNovels)
                 SourcePage.ANIYOMI -> TachiyomiTab(TachiyomiExtensions.Kind.ANIME, nav)
                 SourcePage.MIHON -> TachiyomiTab(TachiyomiExtensions.Kind.MANGA, nav)
                 SourcePage.STREMIO -> StremioTab(nav)
@@ -135,15 +135,15 @@ internal fun SourcesPageNav.Header(title: String, subtitle: String? = null, acti
 }
 
 @Composable
-private fun HomePage(nav: SourcesPageNav, lastOpened: SourcePage?, onOpenCloudStream: (() -> Unit)?) {
+private fun HomePage(nav: SourcesPageNav, lastOpened: SourcePage?, onOpenCloudStream: (() -> Unit)?, onOpenNovels: (() -> Unit)?) {
     val context = LocalContext.current
     var any by rememberSaveable { mutableStateOf(false) }
-    nav.Header("Sources", tr(R.string.extensions_add_ons_and_home_servers, "Extensions, add-ons and home servers")) {
+    nav.Header(tr(R.string.ext_providers, "Providers"), tr(R.string.extensions_add_ons_and_home_servers, "Extensions, add-ons and home servers")) {
         dev.asfakul.yumeiro.ui.components.AddIconButton(tr(R.string.add_anything, "Add anything"), "sources_add_any", { any = true })
         dev.asfakul.yumeiro.ui.components.HelpIconButton(tr(R.string.about_sources, "About sources"), SourcesNav.HOME_HELP, "sources_help")
     }
     if (any) UniversalAddDialog(onDismiss = { any = false }, onServer = { out -> AppMessages.show(context, out.message); any = false; nav.go(SourceRoute(SourcePage.SERVERS)) })
-    SourcesHome(lastOpened, onOpenCloudStream) { nav.go(SourceRoute(it)) }
+    SourcesHome(lastOpened, onOpenCloudStream, onOpenNovels) { nav.go(SourceRoute(it)) }
 }
 
 /** Last fetched repository listings, so going Installed → Browse → back does not refetch every index. */

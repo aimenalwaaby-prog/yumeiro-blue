@@ -36,7 +36,7 @@ object Kitsu {
 
     fun token(): String? = OnlineSettings.secret("kitsu_token")
     fun user(): String? = OnlineSettings.secret("kitsu_user")
-    private fun userId(): String? = OnlineSettings.secret("kitsu_uid")
+    internal fun userId(): String? = OnlineSettings.secret("kitsu_uid")
     val signedIn: Boolean get() = token() != null && userId() != null
 
     /** Signs in with e-mail + password. The password is sent to Kitsu once and never stored. */

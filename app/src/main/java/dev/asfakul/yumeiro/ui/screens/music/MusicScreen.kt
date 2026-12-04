@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.music
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -47,8 +48,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -145,6 +144,8 @@ fun MusicScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("music_screen_root")
+            // r33 item 28: swipe left / right switches tabs.
+            .tabSwipe(activeTab, tabs.size, onTabChange, enabled = true)
     ) {
         // Tab Row
         PillTabRow(tabs = tabs, selectedIndex = activeTab, onSelect = onTabChange, tagPrefix = "music_tab")
@@ -224,7 +225,7 @@ fun MusicScreen(
                             )
                         }
 
-                        DropdownMenu(
+                        dev.asfakul.yumeiro.ui.components.YuMenu(
                             expanded = showSortMenu,
                             onDismissRequest = { showSortMenu = false },
                             modifier = Modifier.background(DarkSurfaceContainerHigh)
@@ -238,7 +239,7 @@ fun MusicScreen(
                                     TrackSort.ARTIST -> tr(R.string.artist, "Artist")
                                     TrackSort.ALBUM -> tr(R.string.album, "Album")
                                 }
-                                DropdownMenuItem(
+                                dev.asfakul.yumeiro.ui.components.YuMenuItem(
                                     text = {
                                         Text(
                                             text = label,
@@ -317,7 +318,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("music_tracks_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 4.dp)),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         items(currentTrackList, key = { "t_${it.id}" }) { track ->
@@ -358,7 +359,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("albums_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(albums, key = { "al_${it.id}_${it.name}" }) { album ->
@@ -491,7 +492,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("artists_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(artists, key = { "ar_${it.name}" }) { artist ->
@@ -613,7 +614,7 @@ fun MusicScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("music_folders_list"),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(folders, key = { "f_${it.path}_${it.name}" }) { folder ->
@@ -734,20 +735,22 @@ fun MusicScreen(
 enum class MusicMode(val key: String) { DEVICE("device"), ONLINE("online"), MIX("mix");
     companion object {
         fun of(key: String?): MusicMode = entries.firstOrNull { it.key == key } ?: DEVICE
-        /** Round 13: the mode the Music tab opens in. */
+        /**
+         * r31 corrections item 3 (replaces r31 §6 "Mix by default"): Music opens on online audio (YouTube Music)
+         * when there is internet; offline it is your device audio. The Online / Offline sheet picks another.
+         */
         fun defaultFor(online: Boolean): MusicMode = if (online) ONLINE else DEVICE
         /**
-         * The mode after the connection changes: follow it until the user picks; offline always leaves
-         * Online. G6-MO1: [picked] is the mode the user chose (null = none), not a yes/no flag, so a
-         * user who picked Online gets it back when the connection returns (it used to stay on
-         * On device for good). Pure.
+         * The mode after the connection changes. r31 §6: offline always shows the device audio (Online and the Mix
+         * need the internet for their YouTube Music half); online, a mode the user opened stays, else online audio. Pure.
          */
         fun follow(current: MusicMode, online: Boolean, picked: MusicMode?): MusicMode = when {
-            !online && current == ONLINE -> DEVICE
-            picked == ONLINE -> if (online) ONLINE else DEVICE
+            !online -> DEVICE
             picked != null -> picked
             else -> defaultFor(online)
         }
+        /** Back on another view of the Music page returns to the default (online audio, item 3) while online. */
+        fun backTo(current: MusicMode, online: Boolean): MusicMode? = if (online && current != ONLINE) ONLINE else null
     }
 }
 
@@ -756,20 +759,21 @@ fun musicSourceTitle(mode: MusicMode): String = when (mode) { MusicMode.DEVICE -
 
 /** The Music source menu: where songs come from, each with its live status. */
 fun musicSourceOptions(songCount: Int, online: Boolean): List<dev.asfakul.yumeiro.ui.components.SourceOption> = listOf(
-    dev.asfakul.yumeiro.ui.components.SourceOption(
-        "device", tr(R.string.on_device, "On device"), tr(R.string.songs_albums_artists_and_folders_on, "Songs, albums, artists and folders on this phone"),
-        if (songCount == 1) "1 song" else "$songCount songs",
-        androidx.compose.material.icons.Icons.Default.LibraryMusic, "music_source_device", attention = songCount == 0,
-    ),
+    // r31 corrections item 3: the Online / Offline sheet (the Mix of both stays as the third choice).
     dev.asfakul.yumeiro.ui.components.SourceOption(
         "online", tr(R.string.online, "Online"), tr(R.string.search_and_stream_from_youtube_music, "Search and stream from YouTube Music"),
         if (online) tr(R.string.streaming, "Streaming") else tr(R.string.needs_internet, "Needs internet"),
-        androidx.compose.material.icons.Icons.Default.Album, "music_source_online", attention = !online,
+        dev.asfakul.yumeiro.ui.icons.HugeIcons.Wifi01, "music_source_online", attention = !online,
+    ),
+    dev.asfakul.yumeiro.ui.components.SourceOption(
+        "device", tr(R.string.offline, "Offline"), tr(R.string.songs_on_this_phone, "Songs, albums and folders on this phone"),
+        if (songCount == 1) "1 song" else "$songCount songs",
+        dev.asfakul.yumeiro.ui.icons.HugeIcons.WifiOff01, "music_source_device", attention = songCount == 0,
     ),
     dev.asfakul.yumeiro.ui.components.SourceOption(
         "mix", tr(R.string.mix, "Mix"), tr(R.string.your_songs_and_online_picks_in, "Your songs and online picks in one place"),
         if (online) tr(R.string.device_online, "Device + online") else tr(R.string.device_part_only, "Device part only"),
-        androidx.compose.material.icons.Icons.Default.Album, "music_source_mix",
+        dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02, "music_source_mix",
     ),
 )
 

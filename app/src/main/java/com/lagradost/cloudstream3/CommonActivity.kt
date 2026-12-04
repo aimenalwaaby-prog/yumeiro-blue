@@ -49,7 +49,6 @@ object CommonActivity {
     @Volatile var toastHandler: ((String, Boolean) -> Unit)? = null
 
     private val main = Handler(Looper.getMainLooper())
-    private var lastToast: Toast? = null
 
     fun showToast(@StringRes message: Int, duration: Int? = null) = showToast(activity, message, duration)
     fun showToast(message: String?, duration: Int? = null) = showToast(activity, message, duration)
@@ -70,10 +69,8 @@ object CommonActivity {
             val handler = toastHandler
             if (handler != null) { runCatching { handler(message, long) }; return@post }
             val ctx = act ?: activity ?: CloudStreamApp.context ?: return@post
-            runCatching {
-                lastToast?.cancel()
-                lastToast = Toast.makeText(ctx, message, if (long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).also { it.show() }
-            }
+            // r31 §2: one toast style. AppMessages shows the app pill (or its own system-toast fallback).
+            runCatching { dev.asfakul.yumeiro.ui.components.AppMessages.show(ctx, message) }
         }
     }
 }

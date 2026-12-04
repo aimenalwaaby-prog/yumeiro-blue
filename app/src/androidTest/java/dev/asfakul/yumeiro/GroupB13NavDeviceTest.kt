@@ -63,11 +63,11 @@ class GroupB13NavDeviceTest {
         log("GB13 after Network stream: lit=$afterStream"); FirstRun.shot("gb13_a_stream")
         assertEquals("Network stream pinned and tapped", listOf("nav_shortcut_network_stream"), afterStream)
         androidx.test.espresso.Espresso.pressBackUnconditionally(); settle() // the link sheet
-        if (FirstRun.hasNav(rule, "nav_tab_videos")) {
-            FirstRun.clickTag(rule, "nav_tab_videos"); settle()
+        if (FirstRun.hasNav(rule, "nav_tab_yumix")) {
+            FirstRun.clickTag(rule, "nav_tab_yumix"); settle()
             val afterVideos = lit()
             log("GB13 after Videos: lit=$afterVideos")
-            assertEquals("Videos tapped", listOf("nav_tab_videos"), afterVideos)
+            assertEquals("Videos tapped", listOf("nav_tab_yumix"), afterVideos)
         }
         log("GB13_RESULT_A PASS")
     }
@@ -83,10 +83,10 @@ class GroupB13NavDeviceTest {
         FirstRun.shot("gb13_b_downloads")
         assertEquals("one bar on the Downloads page", 1, bars())
         assertEquals(listOf("nav_shortcut_downloads"), lit())
-        FirstRun.clickTag(rule, "nav_shortcut_settings"); settle()
+        FirstRun.clickTag(rule, "nav_tab_settings"); settle()
         log("GB13 Settings: bars=${bars()} lit=${lit()}"); FirstRun.shot("gb13_b_settings")
         assertEquals("one bar on Settings", 1, bars())
-        assertEquals(listOf("nav_shortcut_settings"), lit())
+        assertEquals(listOf("nav_tab_settings"), lit())
         // A main tab from a sub-page goes back to the tab and lights it.
         FirstRun.clickTag(rule, "nav_tab_music"); settle()
         log("GB13 Music from Settings: bars=${bars()} lit=${lit()}")

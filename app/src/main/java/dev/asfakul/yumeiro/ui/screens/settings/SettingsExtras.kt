@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.Star
@@ -112,7 +113,6 @@ fun AppearanceSettingsCard() {
     val mode by ThemeSettings.mode.collectAsState()
     val amoled by ThemeSettings.amoled.collectAsState()
     val ambient by ThemeSettings.ambient.collectAsState()
-    val kana by ThemeSettings.kana.collectAsState()
     SettingsCard {
         ThemeMode.entries.forEach { m ->
             Row(
@@ -191,18 +191,11 @@ fun AppearanceSettingsCard() {
             },
             testTag = "toggle_compact_ui",
         )
-        SettingsDivider()
-        SettingsToggleRow(
-            title = tr(R.string.japanese_accents, "Japanese accents"),
-            subtitle = tr(R.string.small_kana_labels_such_as_and, "Small kana labels such as 設定 and 音楽 above page titles. Off: English only"),
-            checked = kana,
-            onCheckedChange = { ThemeSettings.setKana(context, it) },
-            testTag = "toggle_kana",
-        )
+        // r33 item 36: no Japanese + English paired labels anywhere, so the "Japanese accents" switch is gone.
     }
 }
 
-/** TH-1: accent colour over the theme. Round moon swatches (48 dp targets) with their kana. */
+/** TH-1: accent colour over the theme. Round moon swatches (48 dp targets); r33 item 36: a check, no kana. */
 @Composable
 private fun AccentToneSection(mode: ThemeMode) {
     val context = LocalContext.current
@@ -229,7 +222,7 @@ private fun AccentToneSection(mode: ThemeMode) {
                         .background(Brush.radialGradient(listOf(t.swatch, t.swatch.copy(alpha = 0.55f))))
                         .border(if (selected) 3.dp else 1.dp, if (selected) TextPrimary else TextPrimary.copy(alpha = 0.18f), CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { Text(t.kana, color = Color(0xFF101014), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                ) { if (selected) androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Check, null, tint = Color(0xFF101014), modifier = Modifier.size(22.dp)) }
                 Spacer(Modifier.height(4.dp))
                 Text(t.label.substringBefore(' '), color = if (selected) TextPrimary else TextTertiary, fontSize = 11.sp, maxLines = 1)
             }

@@ -66,24 +66,34 @@ class ExtensionNavTest {
     }
 
     @Test fun homeShortcutOpensExtensionsOnce() {
+        // r31 §5: the old Home quick card is the Extensions tool in Yumeiro Space.
         awaitHome()
-        val list = "home_list"
-        runCatching { rule.onNodeWithTag(list, true).performScrollToNode(hasTestTag("quick_card_store")) }
-        settle(400)
-        rule.onNodeWithTag("quick_card_store", true).performClick()
+        rule.onNodeWithTag("nav_tab_yumix", true).performClick(); settle(1_000)
+        waitFor("yumix_logo")
+        rule.onNodeWithTag("yumix_logo", true).performClick(); settle(600)
+        waitFor("space_tile_extensions")
+        rule.onNodeWithTag("space_tile_extensions", true).performClick()
         waitFor("extensions_screen")
         assertSinglePage(StringBuilder())
     }
 
-    @Test fun yumixButtonOpensExtensionsOnce() {
+    @Test fun settingsRowOpensExtensionsOnce() {
+        // r31 §3: the Extensions and Market buttons moved from the Yumix page to Settings.
         awaitHome()
-        rule.onNodeWithTag("nav_tab_videos", true).performClick(); settle(1_000)
-        waitFor("video_source_switch")
-        rule.onNodeWithTag("video_source_switch", true).performClick(); settle(600)
-        rule.onNodeWithTag("video_source_online", true).performClick(); settle(1_500)
-        waitFor("online_extensions")
-        rule.onNodeWithTag("online_extensions", true).performClick()
+        rule.onNodeWithTag("nav_tab_settings", true).performClick(); settle(1_000)
+        waitFor("settings_home")
+        rule.onNodeWithTag("settings_home", true).performScrollToNode(hasTestTag("settings_cat_extensions")); settle(300)
+        rule.onNodeWithTag("settings_cat_extensions", true).performClick()
         waitFor("extensions_screen")
         assertSinglePage(StringBuilder())
+    }
+
+    @Test fun settingsRowOpensMarket() {
+        awaitHome()
+        rule.onNodeWithTag("nav_tab_settings", true).performClick(); settle(1_000)
+        waitFor("settings_home")
+        rule.onNodeWithTag("settings_home", true).performScrollToNode(hasTestTag("settings_cat_extension_market")); settle(300)
+        rule.onNodeWithTag("settings_cat_extension_market", true).performClick()
+        waitFor("market_screen")
     }
 }

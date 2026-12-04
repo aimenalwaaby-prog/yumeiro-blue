@@ -65,6 +65,9 @@ class GroupEWebsitesTest {
 
     @Test fun e1_headerIsIconsAndSettingsLiveBehindTheGear() {
         show()
+        // r31c item 12: the header has one Tools icon; the options are in its sheet.
+        assertTrue(has("site_tools")); assertFalse(has("site_search_toggle")); assertFalse(has("site_settings"))
+        click("site_tools")
         assertTrue(has("site_search_toggle")); assertTrue(has("site_add_open")); assertTrue(has("site_settings")); assertTrue(has("site_help"))
         assertFalse("share icon left the header", has("site_export"))
         assertFalse("import icon left the header", has("site_import"))
@@ -84,7 +87,7 @@ class GroupEWebsitesTest {
         ElementBlocker.add(ctx, "https://watch.example.com/a", "div.banner")
         ElementBlocker.add(ctx, "https://watch.example.com/b", "#popup")
         show()
-        click("site_settings"); click("site_manage_ads")
+        click("site_tools"); click("site_settings"); click("site_manage_ads")
         assertTrue(has("manage_ads"))
         assertTrue(shows("example.com")); assertTrue(shows("div.banner")); assertTrue(shows("#popup"))
         rule.onAllNodesWithTag("manage_ads_rule", true)[0].performClick(); rule.waitForIdle()

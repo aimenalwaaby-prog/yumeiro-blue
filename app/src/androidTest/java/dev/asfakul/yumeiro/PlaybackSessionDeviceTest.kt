@@ -62,7 +62,7 @@ class PlaybackSessionDeviceTest {
         FirstRun.toTabs(rule)
         // FINAL-40 (runs 44662694767, 44666813073, tv-api34): the TV layout has the side rail (tv_nav_tab_*),
         // not the phone bar, so this wait for nav_tab_* timed out after 30 s. FirstRun.hasNav knows both.
-        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_videos") || FirstRun.hasNav(rule, "nav_tab_home") }
+        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_yumix") || FirstRun.hasNav(rule, "nav_tab_yumix") }
         val c0 = PlaybackSession.created; val r0 = PlaybackSession.reused
         note("start")
         play("https://storage.googleapis.com/exoplayer-test-media-1/mp4/frame-counter-one-hour.mp4", "Session A"); note("A playing")

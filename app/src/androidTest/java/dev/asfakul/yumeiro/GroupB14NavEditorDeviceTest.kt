@@ -8,7 +8,6 @@ package dev.asfakul.yumeiro
 import android.os.SystemClock
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -20,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.ui.navigation.NavPrefs
-import dev.asfakul.yumeiro.ui.navigation.Screen
 import dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog
 import dev.asfakul.yumeiro.ui.screens.settings.SettingsLaunch
 import org.junit.After
@@ -59,47 +57,45 @@ class GroupB14NavEditorDeviceTest {
     private fun routes() = NavPrefs.config.value.routes
 
     @Test fun a_pinMoveDragReset() {
+        // r31 §4: the five fixed links are locked; only your own links are added, ordered and removed.
+        val tg = NavPrefs.SHORTCUT_PREFIX + NavPrefs.Shortcut.TELEGRAM.id
         NavPrefs.reset(ctx)
-        NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.SETTINGS, true)
         FirstRun.toTabs(rule)
         SettingsLaunch.request(SettingsCatalog.Category.NAVIGATION)
-        FirstRun.clickTag(rule, "nav_shortcut_settings") // TV: the rail's Settings entry (FirstRun.navTag)
-        waitFor("the editor") { has("nav_order_row_nav_tab_home") }
+        FirstRun.clickTag(rule, "nav_tab_settings") // TV: the rail's Settings entry (FirstRun.navTag)
+        waitFor("the editor") { has("nav_order_row_nav_tab_yumix") }
         FirstRun.shot("gb14_a_editor")
+        assertTrue("fixed links have no arrows", !has("nav_order_up_nav_tab_music") && !has("nav_order_down_nav_tab_library"))
 
         tap("nav_settings_shortcut_live")
         waitFor("Live on the bar") { live in routes() && has("nav_order_row_nav_shortcut_live") }
-        assertEquals(live, routes().last())
-        repeat(5) { if (routes().indexOf(live) > 1) tap("nav_order_up_nav_shortcut_live") }
-        waitFor("Live second") { routes().indexOf(live) == 1 }
+        tap("nav_settings_shortcut_telegram")
+        waitFor("Telegram on the bar") { tg in routes() && has("nav_order_row_nav_shortcut_telegram") }
+        assertEquals("custom links come after the fixed five", listOf(live, tg), routes().drop(5))
+        tap("nav_order_up_nav_shortcut_telegram")
+        waitFor("Telegram first of yours") { routes().drop(5) == listOf(tg, live) }
         log("GB14 after arrows: ${routes()}")
         FirstRun.shot("gb14_a_moved")
         if (!Edition.isTv) {
-            // The real bar on this page (B13) follows at once.
-            waitFor("bar order") { has("nav_shortcut_live") && has("nav_tab_music") }
-            val l = rule.onNodeWithTag("nav_shortcut_live", true).getUnclippedBoundsInRoot().left
-            val m = rule.onNodeWithTag("nav_tab_music", true).getUnclippedBoundsInRoot().left
-            assertTrue("Live left of Music on the bar ($l vs $m)", l < m)
-
-            // Drag Music down two rows by its handle.
-            val before = routes().indexOf(Screen.Music.route)
-            rule.onNodeWithTag("nav_order_handle_nav_tab_music", true).performScrollTo()
-            rule.onNodeWithTag("nav_order_handle_nav_tab_music", true).performTouchInput {
+            // Drag Live up one row by its handle.
+            rule.onNodeWithTag("nav_order_handle_nav_shortcut_live", true).performScrollTo()
+            rule.onNodeWithTag("nav_order_handle_nav_shortcut_live", true).performTouchInput {
                 val row = 60.dp.toPx()
                 down(center)
-                repeat(20) { moveBy(androidx.compose.ui.geometry.Offset(0f, row * 2 / 20f)) ; advanceEventTime(16) }
+                repeat(20) { moveBy(androidx.compose.ui.geometry.Offset(0f, -row / 20f)) ; advanceEventTime(16) }
                 up()
             }
-            waitFor("Music dragged two down") { routes().indexOf(Screen.Music.route) == before + 2 }
+            waitFor("Live dragged up") { routes().drop(5) == listOf(live, tg) }
             log("GB14 after drag: ${routes()}")
             FirstRun.shot("gb14_a_dragged")
         }
+        assertEquals("the fixed five never move", 5, routes().take(5).toSet().intersect(NavPrefs.FIXED.toSet()).size)
 
         tap("nav_settings_reset")
         waitFor("confirm") { has("nav_settings_reset_confirm") }
         FirstRun.shot("gb14_a_reset_confirm")
         tap("nav_settings_reset_confirm")
-        waitFor("defaults") { routes() == listOf(Screen.Home.route, Screen.Music.route, Screen.Videos.route, Screen.Library.route) }
+        waitFor("defaults") { routes() == NavPrefs.FIXED }
         log("GB14_RESULT_A PASS")
     }
 }

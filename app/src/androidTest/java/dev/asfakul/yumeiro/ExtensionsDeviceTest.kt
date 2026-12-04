@@ -9,6 +9,8 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import android.content.Context
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.percentOffset
@@ -162,7 +164,7 @@ class ExtensionsDeviceTest {
         log("bulk off: both off")
 
         // E7: search narrows the list; select all acts only on what is shown.
-        tap("extensions_search_toggle"); waitTag("extensions_search")
+        tap("extensions_tools"); waitTag("ext_tool_search"); tap("ext_tool_search"); waitTag("extensions_search")
         rule.onNodeWithTag("extensions_search").performTextInput("Internet")
         waitGone("extension_$second"); waitTag("extension_$IA")
         tap("extensions_select"); waitTag("extensions_selection_bar")
@@ -174,7 +176,19 @@ class ExtensionsDeviceTest {
         waitTag("extension_$second")
         log("search + select all on shown only: pass")
 
-        // E4: the single switch.
+        // E4: the single switch. R31 §7: the shelf tabs push the list down, so on a phone the second card can sit under
+        // the floating bar; bring it to the top of the list first.
+        runCatching { rule.onNodeWithTag("extensions_list", true).performScrollToNode(hasTestTag("extension_$second")) }
+        rule.waitForIdle()
+        runCatching {
+            val b = rule.onAllNodesWithTag("extension_toggle_$second", true).fetchSemanticsNodes().first().boundsInRoot
+            val dock = rule.onAllNodesWithTag("sub_dock", true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+            log("E4 toggle bounds=$b dock=$dock")
+        }
+        // Run 46795169591: the "Turned on 1 extension" toast from the bulk step sat on the switch and took the tap
+        // (a tap on a toast closes it). A person waits for it; so does the test.
+        waitGone("app_message", 15_000)
+        FirstRun.shot("ext_e4_before_toggle")
         tap("extension_toggle_$second")
         waitFor("second on by its switch") { enabled(second) }
 
@@ -196,7 +210,7 @@ class ExtensionsDeviceTest {
 
     @Test fun e8_brokenLinkShowsAnErrorInTheDialog() {
         openExtensions()
-        tap("extensions_add"); waitTag("extensions_add_link"); tap("extensions_add_link")
+        tap("extensions_tools"); waitTag("ext_tool_add"); tap("ext_tool_add"); waitTag("extensions_add_link"); tap("extensions_add_link")
         waitTag("input_dialog_field")
         rule.onNodeWithTag("input_dialog_field").performTextInput("https://yumeiro-test.invalid/Broken.cs3")
         tap("input_dialog_confirm")

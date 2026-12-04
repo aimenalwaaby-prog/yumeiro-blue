@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Persisted video-player preferences. */
 object PlayerSettings {
     private const val PREFS = "mt_player"
-    private val _backgroundPlay = MutableStateFlow(true)
+    private val _backgroundPlay = MutableStateFlow(false) // r33 item 34: off by default
     val backgroundPlay: StateFlow<Boolean> = _backgroundPlay.asStateFlow()
     private val _autoPip = MutableStateFlow(true)
     val autoPip: StateFlow<Boolean> = _autoPip.asStateFlow()
@@ -39,7 +39,7 @@ object PlayerSettings {
     fun init(context: Context) {
         if (loaded) return
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        _backgroundPlay.value = p.getBoolean("background_play", true)
+        _backgroundPlay.value = p.getBoolean("background_play", false)
         _autoPip.value = p.getBoolean("auto_pip", true)
         _captionsDefault.value = p.getBoolean("captions_default", true)
         _volumeBoost.value = p.getBoolean("volume_boost", true)

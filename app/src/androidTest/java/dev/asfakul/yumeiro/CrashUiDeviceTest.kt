@@ -62,7 +62,7 @@ class CrashUiDeviceTest {
         NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.SETTINGS, true)
         try {
             FirstRun.toTabs(rule)
-            FirstRun.tapVisible(rule, "nav_shortcut_settings")
+            FirstRun.tapVisible(rule, "nav_tab_settings")
             FirstRun.tapVisible(rule, "settings_cat_crashes")
             waitUntil("the report is listed") { has("crash_item_0") && hasText("YuCrashUi marker") }
 

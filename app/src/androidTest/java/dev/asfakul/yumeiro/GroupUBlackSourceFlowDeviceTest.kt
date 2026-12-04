@@ -125,9 +125,12 @@ class GroupUBlackSourceFlowDeviceTest {
         compose.waitForIdle()
         assertTrue("Opt-in alert shown although already opted in", !has("blacksource_optin"))
         compose.onNodeWithTag("blacksource_words", true).performTextInput("yu")
+        // R31c item 9: the chips live in the Filters sheet, in folding sections (Genres starts open).
+        compose.onNodeWithTag("bs_filters", true).performClick(); compose.waitForIdle()
         compose.onNodeWithTag("bs_genre_Fantasy", true).performScrollTo().performClick()
+        compose.onNodeWithTag("sf_group_bs_demo", true).performScrollTo().performClick(); compose.waitForIdle()
         compose.onNodeWithTag("bs_demo_Shounen", true).performScrollTo().performClick()
-        compose.onNodeWithTag("blacksource_search", true).performScrollTo().performClick()
+        compose.onNodeWithTag("bs_sheet_search", true).performClick()
         val listed = waitFor(20_000) { seek("blacksource_title") }
         val req = asked.firstOrNull { it.contains("/v1/blacksource/search") }.orEmpty()
         Log.i("YuGroupU", "GROUPU_b listed=$listed request=${req.substringAfter("/v1/")}")

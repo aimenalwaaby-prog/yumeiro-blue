@@ -71,7 +71,6 @@ import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -853,7 +852,7 @@ fun HomeScreen(
     }
 
     if (customizing) {
-        ModalBottomSheet(onDismissRequest = { customizing = false }, containerColor = p.surfaceContainerHigh, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+        dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { customizing = false }, containerColor = p.surfaceContainerHigh, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp).testTag("home_customize_sheet")) {
                 Text(stringResource(R.string.customize_home), style = SectionTitleStyle, color = p.textPrimary)
                 Text(stringResource(R.string.turn_sections_on_or_off_continue), style = MaterialTheme.typography.bodySmall, color = p.textSecondary, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
@@ -1030,7 +1029,8 @@ enum class HomeShortcut { ASSISTANT, TELEGRAM, PROFILES, STATS, UPCOMING, READIN
 private fun SpacesGroupLabel(kanji: String, title: String, modifier: Modifier = Modifier) {
     val p = LocalMtPalette.current
     Row(modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(kanji, color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+        // r33 item 36: English (or the chosen language) only, no kanji beside the label.
+        Box(Modifier.size(6.dp).clip(CircleShape).background(p.accent))
         Spacer(Modifier.width(8.dp))
         Text(title.uppercase(), color = p.textTertiary, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.semantics { heading() })
     }
@@ -1165,7 +1165,7 @@ private fun MoodSection(
 
     Column(Modifier.fillMaxWidth().testTag("home_moods")) {
         YuSection(
-            "気分", if (mood.key == hourMood.key) tr(R.string.mood_of_the_hour, "Mood of the hour") else "Mood", mood.title,
+            null, if (mood.key == hourMood.key) tr(R.string.mood_of_the_hour, "Mood of the hour") else "Mood", mood.title,
         )
         // Mood card: the kanji and a one-line description.
         Row(
@@ -1173,7 +1173,7 @@ private fun MoodSection(
                 .testTag("home_mood_${mood.key.substringBefore(':')}"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(mood.kanji, color = p.accent, fontSize = 30.sp, lineHeight = 30.sp, fontWeight = FontWeight.Black)
+            androidx.compose.material3.Icon(Icons.Default.GraphicEq, null, tint = p.accent, modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(mood.line, style = MaterialTheme.typography.bodyMedium, color = p.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -286,7 +286,7 @@ internal fun DownloadConfirmBody(req: DownloadPrompt.Request, keep: Boolean, onK
             if (free > 0) "${DownloadPrompt.sizeText(free)} free" else null,
         ).joinToString(" · "))
         if (req.sizeBytes > 0 && free in 1 until req.sizeBytes)
-            Text(stringResource(R.string.not_enough_free_space_for_this), color = if (dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.isDark) Color(0xFFFF8A80) else Color(0xFFB3261E), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(start = 26.dp, top = 2.dp))
+            Text(stringResource(R.string.not_enough_free_space_for_this), color = dev.asfakul.yumeiro.ui.theme.DangerTone, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.padding(start = 26.dp, top = 2.dp))
 
         // Where
         Spacer(Modifier.height(10.dp))

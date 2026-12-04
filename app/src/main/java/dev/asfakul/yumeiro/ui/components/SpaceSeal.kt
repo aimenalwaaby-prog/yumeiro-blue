@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -74,7 +75,7 @@ fun SpaceSeal(
     ) {
         if (kanji != null) Text(
             kanji, color = Color.White.copy(alpha = 0.20f), fontSize = (size.value * 0.59f).sp, lineHeight = (size.value * 0.59f).sp, fontWeight = FontWeight.Black,
-            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 6.dp, y = 8.dp).clearAndSetSemantics { },
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 6.dp, y = 8.dp).clearAndSetSemantics { testTag = "seal_kanji" },
         )
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.22f), 0.45f to Color.Transparent)))
         if (busy) CircularProgressIndicator(Modifier.size(size * 0.4f), color = Color.White, strokeWidth = 2.5.dp)

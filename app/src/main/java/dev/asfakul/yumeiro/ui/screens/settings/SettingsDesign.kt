@@ -275,9 +275,9 @@ private fun GuideStep(n: Int, s: SetupGuide.Step, context: Context) {
     val dark = LocalMtPalette.current.isDark
     Row(verticalAlignment = Alignment.Top) {
         Box(
-            Modifier.size(22.dp).clip(CircleShape).background(Brush.linearGradient(listOf(BrandGold, SpotifyGreen))),
+            Modifier.size(22.dp).clip(CircleShape).background(SpotifyGreen), // r33 item 32: the accent with its own ink
             contentAlignment = Alignment.Center,
-        ) { Text("$n", color = Color(0xFF15120C), fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+        ) { Text("$n", color = LocalMtPalette.current.onAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(s.text, color = TextPrimary, fontSize = 13.sp)

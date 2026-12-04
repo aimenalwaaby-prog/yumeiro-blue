@@ -75,6 +75,11 @@ sealed class Screen(val route: String) {
     data object OnlineLibrary : Screen("videos/library")
     /** Offline downloads: Permanent / Offline groups, settings and tips. */
     data object Downloads : Screen("videos/downloads")
+    /** #62: a downloaded title's offline page (details saved on the phone, its downloaded episodes). */
+    data object DownloadedTitle : Screen("videos/downloads/title?a={a}&u={u}&t={t}") {
+        fun route(api: String, url: String, title: String): String =
+            "videos/downloads/title?a=" + android.net.Uri.encode(api) + "&u=" + android.net.Uri.encode(url) + "&t=" + android.net.Uri.encode(title)
+    }
     /** Saved manga and continue reading (was Library's "Reading" tab). */
     data object ReadingLibrary : Screen("library/reading")
     data object Extensions : Screen("videos/online/extensions")
@@ -111,6 +116,8 @@ sealed class Screen(val route: String) {
     }
     data object Privacy : Screen("settings/privacy")
     data object Tracking : Screen("settings/tracking")
+    /** r33 item 23: the signed-in trackers' own lists, opened from Library › Tools. */
+    data object TrackedLists : Screen("library/tracking")
     data object AiSettings : Screen("settings/ai")
     /** R28 item 31: the person's instructions, translation style, glossary and notes for Yumeiro AI. */
     data object AiPersonal : Screen("settings/ai/personal")
@@ -133,33 +140,31 @@ data class BottomNavItem(
     val testTag: String
 )
 
+/**
+ * r31 §4: the pager tabs, in bar order. With Reading and Settings (fixed links, see
+ * [NavPrefs.FIXED]) they make the fixed five. The first is the Yumix slot: it holds the Yumix
+ * feed and, when opened from Space, YouTube, Gallery or Live TV in the same place.
+ */
 val bottomNavItems = listOf(
     BottomNavItem(
-        route = Screen.Home.route,
-        label = tr(R.string.home, "Home"),
-        selectedIcon = NavIcons.HomeFilled,
-        unselectedIcon = NavIcons.HomeOutline,
-        testTag = "nav_tab_home"
+        route = Screen.Videos.route,
+        label = tr(R.string.yumix, "Yumix"),
+        selectedIcon = dev.asfakul.yumeiro.ui.components.YumixLogo.Filled,
+        unselectedIcon = dev.asfakul.yumeiro.ui.components.YumixLogo.Icon,
+        testTag = "nav_tab_yumix"
     ),
     BottomNavItem(
         route = Screen.Music.route,
         label = tr(R.string.music, "Music"),
-        selectedIcon = NavIcons.MusicFilled,
-        unselectedIcon = NavIcons.MusicOutline,
+        selectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.MusicNote03Duo,
+        unselectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.MusicNote03,
         testTag = "nav_tab_music"
-    ),
-    BottomNavItem(
-        route = Screen.Videos.route,
-        label = tr(R.string.videos, "Videos"),
-        selectedIcon = NavIcons.VideosFilled,
-        unselectedIcon = NavIcons.VideosOutline,
-        testTag = "nav_tab_videos"
     ),
     BottomNavItem(
         route = Screen.Library.route,
         label = tr(R.string.library, "Library"),
-        selectedIcon = NavIcons.LibraryFilled,
-        unselectedIcon = NavIcons.LibraryOutline,
+        selectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.LibraryDuo,
+        unselectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Library,
         testTag = "nav_tab_library"
     )
 )

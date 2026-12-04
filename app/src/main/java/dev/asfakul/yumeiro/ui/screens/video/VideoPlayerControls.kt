@@ -65,8 +65,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -488,10 +486,10 @@ private fun VideoPlayerMoreMenu(
                 )
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.testTag("video_more_menu")) {
+        dev.asfakul.yumeiro.ui.components.YuMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.testTag("video_more_menu")) {
             @Composable
             fun item(label: String, tag: String, icon: androidx.compose.ui.graphics.vector.ImageVector, trailing: String? = null, onClick: () -> Unit) {
-                DropdownMenuItem(
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
                     trailingIcon = trailing?.let { t -> { Text(t, color = SpotifyGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold) } },
@@ -586,7 +584,7 @@ fun VideoPlayerCenterControls(
                     isPlaying -> tr(R.string.pause, "Pause")
                     else -> tr(R.string.play, "Play")
                 },
-                tint = Color(0xFF1C1636),
+                tint = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
                 modifier = Modifier.size(if (compact) 28.dp else 38.dp)
             )
         }
@@ -633,9 +631,10 @@ fun UpNextCard(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // r31c item 7: the card is the theme's tone, so its text is the theme's ink (white text was unreadable on light themes).
     androidx.compose.material3.Surface(
         shape = dev.asfakul.yumeiro.ui.theme.yuRound(24),
-        color = Color(0xFF2C2452),
+        color = dev.asfakul.yumeiro.ui.theme.PlayerCardTone,
         shadowElevation = 10.dp,
         modifier = modifier.widthIn(max = 440.dp).fillMaxWidth().testTag("video_up_next_card")
     ) {
@@ -644,12 +643,12 @@ fun UpNextCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(Color.White),
+                Modifier.size(44.dp).clip(CircleShape).background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = secondsLeft.toString(),
-                    color = Color(0xFF1C1636),
+                    color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 20.sp,
                     modifier = Modifier.testTag("video_up_next_countdown")
@@ -657,17 +656,17 @@ fun UpNextCard(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.up_next), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.up_next), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    next.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    next.title, color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
             androidx.compose.material3.TextButton(onClick = onCancel, modifier = Modifier.testTag("video_up_next_cancel")) {
-                Text(stringResource(R.string.cancel), color = Color.White.copy(alpha = 0.8f), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.cancel), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary, fontWeight = FontWeight.SemiBold)
             }
             androidx.compose.material3.TextButton(onClick = onPlayNow, modifier = Modifier.testTag("video_up_next_play_now")) {
-                Text(stringResource(R.string.play_now), color = Color(0xFFB9A6FF), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.play_now), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.let { if (it.isDark) it.accentBright else it.accent }, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -838,12 +837,12 @@ fun LockedFloatingUnlockButton(
 private fun DurationPending(isLive: Boolean, @Suppress("UNUSED_PARAMETER") isLoading: Boolean) {
     if (isLive) Text(
         stringResource(R.string.live),
-        color = Color.White,
+        color = dev.asfakul.yumeiro.ui.theme.OnLiveTone,
         fontSize = 10.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp,
         modifier = Modifier
-            .background(Color(0xFFE5484D), dev.asfakul.yumeiro.ui.theme.yuRound(6))
+            .background(dev.asfakul.yumeiro.ui.theme.LiveTone, dev.asfakul.yumeiro.ui.theme.yuRound(6))
             .padding(horizontal = 7.dp, vertical = 2.dp)
             .testTag("video_live_badge"),
     ) else Text(

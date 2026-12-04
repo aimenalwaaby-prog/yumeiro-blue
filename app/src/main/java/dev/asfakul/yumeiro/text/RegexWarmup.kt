@@ -43,6 +43,8 @@ object RegexWarmup {
 
     /** JVM names of the classes whose static initialiser compiles patterns. */
     val CLASSES: List<String> = listOf(
+        "dev.asfakul.yumeiro.online.telegram.td.TgShelf\$Episode", // r31 Telegram shelf episode names
+        "dev.asfakul.yumeiro.online.telegram.td.TgShelf\$Match", // r31 Telegram shelf matching
         "dev.asfakul.yumeiro.online.subtitles.FreeSubtitlesKt", // R28 item 51 keyless subtitle sites
         "dev.asfakul.yumeiro.online.upcoming.UpcomingQuery", // R28 item 48 Upcoming filter
         "dev.asfakul.yumeiro.online.upcoming.UpcomingSources", // R28 item 48 Upcoming sources
@@ -59,7 +61,8 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.intel.ai.Assistant", // B21 question parsing
         "dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate", // r28 subtitle translation
         "dev.asfakul.yumeiro.online.ServerMemory", // r28 item 26 server names
-        "dev.asfakul.yumeiro.online.reddit.RedditFeed", // r28 item 23 subreddit names
+        "dev.asfakul.yumeiro.online.reddit.RedditFeed", // r33 item 33: posts from the Reddit feed
+        "dev.asfakul.yumeiro.online.reddit.RedditWeb", // r28 item 23 / r31 §12 subreddit names
         "dev.asfakul.yumeiro.intel.ai.AiPersonal", // r28 item 31 instructions
         "dev.asfakul.yumeiro.intel.ai.AiKeys", // r28 item 15 key shapes
         "dev.asfakul.yumeiro.intel.ai.AiCatalog", // r28 item 15 model names
@@ -96,6 +99,7 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalogKt",
         "dev.asfakul.yumeiro.ui.screens.stream.StreamPlaylistUiKt",
         "dev.asfakul.yumeiro.ui.screens.stream.StreamScreenKt",
+        "dev.asfakul.yumeiro.sources.novel.NovelSpeech",
         "dev.asfakul.yumeiro.ui.screens.watch.StreamWatch",
         "dev.asfakul.yumeiro.ui.screens.watch.StreamWatchPanelKt",
         "dev.asfakul.yumeiro.ui.screens.watch.WatchKind",

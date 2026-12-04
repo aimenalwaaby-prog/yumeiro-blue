@@ -79,19 +79,25 @@ object CastSupport {
     }
 
     /** Runs [block] once when a cast session starts (or right away if one is running). */
-    fun whenConnected(ctx: Context, block: () -> Unit) {
+    fun whenConnected(ctx: Context, onFailed: () -> Unit = {}, block: () -> Unit) {
         val cc = get(ctx) ?: return
         if (connected(ctx)) { block(); return }
         val mgr = cc.sessionManager
         val l = object : com.google.android.gms.cast.framework.SessionManagerListener<com.google.android.gms.cast.framework.CastSession> {
             override fun onSessionStarted(session: com.google.android.gms.cast.framework.CastSession, sessionId: String) { mgr.removeSessionManagerListener(this, com.google.android.gms.cast.framework.CastSession::class.java); block() }
             override fun onSessionResumed(session: com.google.android.gms.cast.framework.CastSession, wasSuspended: Boolean) { mgr.removeSessionManagerListener(this, com.google.android.gms.cast.framework.CastSession::class.java); block() }
-            override fun onSessionStartFailed(session: com.google.android.gms.cast.framework.CastSession, error: Int) { mgr.removeSessionManagerListener(this, com.google.android.gms.cast.framework.CastSession::class.java) }
+            override fun onSessionStartFailed(session: com.google.android.gms.cast.framework.CastSession, error: Int) {
+                mgr.removeSessionManagerListener(this, com.google.android.gms.cast.framework.CastSession::class.java)
+                Log.w(TAG, "session start failed: $error"); onFailed()
+            }
             override fun onSessionStarting(session: com.google.android.gms.cast.framework.CastSession) {}
             override fun onSessionEnding(session: com.google.android.gms.cast.framework.CastSession) {}
             override fun onSessionEnded(session: com.google.android.gms.cast.framework.CastSession, error: Int) {}
             override fun onSessionResuming(session: com.google.android.gms.cast.framework.CastSession, sessionId: String) {}
-            override fun onSessionResumeFailed(session: com.google.android.gms.cast.framework.CastSession, error: Int) {}
+            override fun onSessionResumeFailed(session: com.google.android.gms.cast.framework.CastSession, error: Int) {
+                mgr.removeSessionManagerListener(this, com.google.android.gms.cast.framework.CastSession::class.java)
+                Log.w(TAG, "session resume failed: $error"); onFailed()
+            }
             override fun onSessionSuspended(session: com.google.android.gms.cast.framework.CastSession, reason: Int) {}
         }
         mgr.addSessionManagerListener(l, com.google.android.gms.cast.framework.CastSession::class.java)
@@ -100,11 +106,42 @@ object CastSupport {
     fun connected(ctx: Context): Boolean = runCatching { get(ctx)?.sessionManager?.currentCastSession?.isConnected == true }.getOrDefault(false)
 
     /** Opens the system device picker (Chromecast / Google TV). */
-    fun pickDevice(activity: Activity) {
-        val cc = get(activity) ?: return
-        runCatching {
-            androidx.mediarouter.app.MediaRouteChooserDialog(activity).apply { routeSelector = cc.mergedSelector ?: return }.show()
-        }.onFailure { Log.w(TAG, "chooser", it) }
+    /** Opens the system device picker (Chromecast / Google TV). False when it could not open (the caller says so). */
+    fun pickDevice(activity: Activity): Boolean {
+        val cc = get(activity) ?: return false
+        return runCatching {
+            val selector = cc.mergedSelector ?: return false
+            androidx.mediarouter.app.MediaRouteChooserDialog(activity).apply { routeSelector = selector }.show()
+            true
+        }.onFailure { Log.w(TAG, "chooser", it) }.getOrDefault(false)
+    }
+
+    /** Why a cast did not start ([Outcome.OK] when the TV accepted the stream). */
+    enum class Outcome { OK, NOT_CONNECTED, UNREACHABLE, TV_REFUSED }
+
+    /**
+     * #63: the TV fetches the stream itself, so a link only the phone can open (a file, content://, or a server on the
+     * phone's loopback such as the local stream server) can never play there. Pure; unit-tested.
+     */
+    internal fun reachableByTv(url: String): Boolean {
+        val u = runCatching { java.net.URI(url) }.getOrNull() ?: return false
+        if (u.scheme?.lowercase() !in setOf("http", "https")) return false
+        val h = u.host?.lowercase()?.trim('[', ']') ?: return false
+        return !(h == "localhost" || h.endsWith(".localhost") || h == "::1" || h == "0.0.0.0" || h.startsWith("127."))
+    }
+
+    /** #63: the stream's MIME type for the receiver (it was video/mp4 for every non-HLS/DASH link). Pure; unit-tested. */
+    internal fun contentType(url: String, isHls: Boolean, isDash: Boolean): String {
+        val path = url.substringBefore('?').substringBefore('#').lowercase()
+        return when {
+            isHls || path.endsWith(".m3u8") -> "application/x-mpegURL"
+            isDash || path.endsWith(".mpd") -> "application/dash+xml"
+            path.endsWith(".webm") -> "video/webm"
+            path.endsWith(".mkv") -> "video/x-matroska"
+            path.endsWith(".mp3") -> "audio/mpeg"
+            path.endsWith(".m4a") || path.endsWith(".aac") -> "audio/mp4"
+            else -> "video/mp4"
+        }
     }
 
     data class Media(
@@ -112,10 +149,14 @@ object CastSupport {
         val positionMs: Long, val subtitles: List<Pair<String, String>> = emptyList(),
     )
 
-    /** Starts [media] on the connected device. Returns false when nothing is connected. */
-    fun play(ctx: Context, media: Media): Boolean {
-        val session = runCatching { get(ctx)?.sessionManager?.currentCastSession }.getOrNull() ?: return false
-        val client = session.remoteMediaClient ?: return false
+    /**
+     * Starts [media] on the connected device and waits for the TV's answer (#63: it used to report success as soon
+     * as the request was sent, so a stream the TV refused looked like it was casting while nothing played).
+     */
+    suspend fun play(ctx: Context, media: Media): Outcome {
+        if (!reachableByTv(media.url)) return Outcome.UNREACHABLE
+        val session = runCatching { get(ctx)?.sessionManager?.currentCastSession }.getOrNull() ?: return Outcome.NOT_CONNECTED
+        val client = session.remoteMediaClient ?: return Outcome.NOT_CONNECTED
         watchSessionEnd(ctx)
         val meta = MediaMetadata(MediaMetadata.MEDIA_TYPE_MOVIE).apply {
             putString(MediaMetadata.KEY_TITLE, media.title)
@@ -130,15 +171,26 @@ object CastSupport {
         }
         val info = MediaInfo.Builder(media.url)
             .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
-            .setContentType(when { media.isHls -> "application/x-mpegURL"; media.isDash -> "application/dash+xml"; else -> "video/mp4" })
+            .setContentType(contentType(media.url, media.isHls, media.isDash))
             .setMetadata(meta)
             .apply { if (tracks.isNotEmpty()) setMediaTracks(tracks) }
             .build()
-        return runCatching {
+        val pending = runCatching {
             client.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).setCurrentTime(media.positionMs).build())
-            true
-        }.onFailure { Log.w(TAG, "load", it) }.getOrDefault(false)
+        }.onFailure { Log.w(TAG, "load", it) }.getOrNull() ?: return Outcome.TV_REFUSED
+        val ok = kotlinx.coroutines.withTimeoutOrNull(LOAD_TIMEOUT_MS) {
+            kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { cont ->
+                pending.setResultCallback { r ->
+                    if (!r.status.isSuccess) Log.w(TAG, "TV refused the stream: ${r.status.statusCode}")
+                    if (cont.isActive) cont.resumeWith(Result.success(r.status.isSuccess))
+                }
+            }
+        }
+        return if (ok == true) Outcome.OK else Outcome.TV_REFUSED
     }
+
+    /** How long the TV gets to open the stream before the cast counts as failed. */
+    const val LOAD_TIMEOUT_MS = 20_000L
 
     /** One subtitle the player has: [url] is http(s), file:// or content://. */
     data class Sub(val label: String, val url: String, val headers: Map<String, String> = emptyMap())

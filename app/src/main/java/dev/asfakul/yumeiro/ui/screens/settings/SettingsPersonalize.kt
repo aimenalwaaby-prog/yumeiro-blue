@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.NetworkCell
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
@@ -90,6 +91,7 @@ fun NavigationBarSettingsCard() {
         }
 
         NavBarEditor(cfg)
+        TopNavSettingsSection()
         if (!dev.asfakul.yumeiro.Edition.isTv) GroupLabel(tr(R.string.layout, "Layout"))
         if (!dev.asfakul.yumeiro.Edition.isTv) SettingsCard {
             remember(context) { dev.asfakul.yumeiro.ui.tv.TvMode.init(context); 0 }
@@ -115,10 +117,10 @@ fun NavigationBarSettingsCard() {
         }
         if (confirmReset) {
             val done = stringResource(R.string.nav_edit_reset_done)
-            androidx.compose.material3.AlertDialog(
+            dev.asfakul.yumeiro.ui.components.TsukiDialog(
                 onDismissRequest = { confirmReset = false },
                 title = { Text(stringResource(R.string.nav_edit_reset_title)) },
-                text = { Text(stringResource(R.string.nav_edit_reset_text)) },
+                text = { Text(stringResource(R.string.nav_edit_reset_text2)) },
                 confirmButton = {
                     androidx.compose.material3.TextButton(
                         onClick = { confirmReset = false; NavPrefs.reset(context); AppMessages.success(context, done) },
@@ -128,6 +130,41 @@ fun NavigationBarSettingsCard() {
                 dismissButton = {
                     androidx.compose.material3.TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.nav_edit_cancel)) }
                 },
+            )
+        }
+    }
+}
+
+/**
+ * r31 corrections item 1: "Top navigation". Which icons sit on the right of the top bar, at most
+ * [TopNavPrefs.MAX] at a time. Show videos appears by itself where it applies and can be hidden here.
+ */
+@Composable
+internal fun TopNavSettingsSection() {
+    val context = LocalContext.current
+    remember(context) { dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.init(context); 0 }
+    val on by dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.on.collectAsState()
+    val max = dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.MAX
+    GroupLabel(tr(R.string.top_nav_customization, "Top navigation"), Modifier.testTag("top_nav_settings"))
+    SettingsCard {
+        Text(
+            tr(R.string.top_nav_pick_up_to, "Pick up to %1\$d icons for the right side of the top bar (%2\$d on).", max, on.size),
+            color = TextSecondary, fontSize = 13.sp, modifier = Modifier.testTag("top_nav_count"),
+        )
+        Spacer(Modifier.height(6.dp))
+        val full = tr(R.string.top_nav_full, "The top bar holds %1\$d icons. Turn one off first.", max)
+        dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.entries.forEach { a ->
+            val (title, sub) = when (a) {
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.SEARCH -> tr(R.string.search, "Search") to tr(R.string.top_nav_search_detail, "Search the page you are on")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.INBOX -> tr(R.string.inbox, "Inbox") to tr(R.string.news_and_messages_from_yumeiro, "News and messages from Yumeiro")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.ASSISTANT -> tr(R.string.yumeiro_ai, "Yumeiro AI") to tr(R.string.ask_for_what_to_watch_or, "Ask for what to watch or read next")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.EXTENSIONS -> tr(R.string.extensions, "Extensions") to tr(R.string.install_and_manage_extensions, "Install and manage extensions")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.SHOW_VIDEOS -> tr(R.string.show_videos_from, "Show videos from") to tr(R.string.top_nav_show_videos_detail, "Shown by itself on Yumix when you have extensions to pick from")
+            }
+            SettingsToggleRow(
+                title = title, subtitle = sub, checked = a in on,
+                onCheckedChange = { if (!dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.toggle(context, a)) AppMessages.show(context, full) },
+                testTag = "top_nav_switch_${a.id}",
             )
         }
     }
@@ -240,12 +277,12 @@ private fun TierRow(t: AudioQuality.Tier, selected: Boolean, onClick: () -> Unit
             .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp).testTag("audio_quality_${t.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Kanji seal for the tier (極 · 高 · 盤 ...) — the Japanese voice of the app, not decoration.
+        // r33 item 36: an icon chip for the tier (no kanji label).
         Box(
             Modifier.size(36.dp).clip(yuRound(11))
                 .background(if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold.copy(alpha = 0.16f) else p.surfaceContainerHigh.copy(alpha = 0.6f)),
             contentAlignment = Alignment.Center,
-        ) { Text(t.kana, color = if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold else TextSecondary, fontSize = if (t.kana.length > 1) 13.sp else 16.sp, fontWeight = FontWeight.Bold) }
+        ) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.GraphicEq, null, tint = if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold else TextSecondary, modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -309,7 +346,7 @@ internal fun TorrServerCard() {
                 )
             }
         }
-        if (asking) androidx.compose.material3.AlertDialog(
+        if (asking) dev.asfakul.yumeiro.ui.components.TsukiDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.before_you_turn_it_on)) },
             text = { Text(dev.asfakul.yumeiro.stream.torrent.TorrentStreams.PRIVACY_NOTICE, modifier = Modifier.testTag("torrent_engine_notice")) },

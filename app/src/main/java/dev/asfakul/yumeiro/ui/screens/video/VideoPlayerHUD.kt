@@ -145,8 +145,8 @@ fun VolumeHUD(
             // F-06: the bar shows 100-200 %, in a warm warning colour, with a hearing warning beside it.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.loud_protect_your_hearing), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(end = 6.dp).clip(yuRound(8)).background(Color(0xCC8A2A12)).padding(horizontal = 8.dp, vertical = 4.dp).testTag("volume_boost_warning"),
+                    stringResource(R.string.loud_protect_your_hearing), color = dev.asfakul.yumeiro.ui.theme.OnDangerContainerTone, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(end = 6.dp).clip(yuRound(8)).background(dev.asfakul.yumeiro.ui.theme.DangerContainerTone.copy(alpha = 0.92f)).padding(horizontal = 8.dp, vertical = 4.dp).testTag("volume_boost_warning"),
                 )
                 VerticalLevelBar(boost, icon, tr(R.string.volume_boost, "Volume boost"), "volume_hud", number = dev.asfakul.yumeiro.player.VolumeBoost.percent(volumeLevel, maxVolume, boost), fill = Color(0xFFFF8A3D))
             }
@@ -189,7 +189,7 @@ fun ScrubSeekHUD(
                     Icon(
                         imageVector = if (isForward) Icons.Default.FastForward else Icons.Default.FastRewind,
                         contentDescription = if (isForward) tr(R.string.forward, "Forward") else tr(R.string.rewind, "Rewind"),
-                        tint = if (isForward) SpotifyGreen else Color(0xFFFF9800),
+                        tint = SpotifyGreen,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -197,7 +197,7 @@ fun ScrubSeekHUD(
                         text = "[$formattedDelta]",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (isForward) SpotifyGreen else Color(0xFFFF9800)
+                        color = SpotifyGreen
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
@@ -264,32 +264,27 @@ fun DoubleTapFeedback(
     }
 }
 
+/**
+ * The player's short notes ("Quality: 720p", "Captions on"). r31 §2: drawn with the app's one toast,
+ * [dev.asfakul.yumeiro.ui.components.AppMessagePill], with the same motion; only its place (above the seek bar) differs.
+ */
 @Composable
 fun ToastHUD(
     message: String,
     isVisible: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDismiss: () -> Unit = {},
 ) {
+    val msg = androidx.compose.runtime.remember(message) {
+        dev.asfakul.yumeiro.ui.components.AppMessages.Message(id = 0L, text = message, kind = dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO, actionLabel = null, action = null, durationMs = 2_200L)
+    }
     AnimatedVisibility(
         visible = isVisible && message.isNotBlank(),
-        enter = fadeIn() + scaleIn(initialScale = 0.9f),
-        exit = fadeOut() + scaleOut(targetScale = 0.9f),
-        modifier = modifier
+        enter = dev.asfakul.yumeiro.ui.components.AppMessageEnter,
+        exit = dev.asfakul.yumeiro.ui.components.AppMessageExit,
+        modifier = modifier,
     ) {
-        Surface(
-            shape = yuRound(24),
-            color = Color.Black.copy(alpha = 0.85f),
-            tonalElevation = 6.dp,
-            modifier = Modifier.testTag("toast_hud")
-        ) {
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
-            )
-        }
+        dev.asfakul.yumeiro.ui.components.AppMessagePill(msg, onDismiss = onDismiss, tag = "toast_hud")
     }
 }
 
@@ -302,7 +297,7 @@ fun ResumePill(
 ) {
     Surface(
         shape = yuRound(24),
-        color = androidx.compose.ui.graphics.Color(0xFF2C2452),
+        color = dev.asfakul.yumeiro.ui.theme.PlayerCardTone,
         shadowElevation = 10.dp,
         modifier = modifier.testTag("video_resume_pill")
     ) {
@@ -313,13 +308,13 @@ fun ResumePill(
             Text(
                 text = stringResource(R.string.resumed_at, formatDuration(playbackPositionMs)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = androidx.compose.ui.graphics.Color.White,
+                color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary,
                 fontWeight = FontWeight.Medium
             )
             Spacer(modifier = Modifier.width(6.dp))
             TextButton(
                 onClick = onRestart,
-                colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen),
+                colors = ButtonDefaults.textButtonColors(contentColor = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.let { if (it.isDark) it.accentBright else it.accent }),
                 modifier = Modifier.height(40.dp).testTag("video_resume_start_over")
             ) {
                 Icon(
@@ -341,7 +336,7 @@ fun ResumePill(
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.dismiss_resume_notice),
-                    tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
+                    tint = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary,
                     modifier = Modifier.size(16.dp)
                 )
             }

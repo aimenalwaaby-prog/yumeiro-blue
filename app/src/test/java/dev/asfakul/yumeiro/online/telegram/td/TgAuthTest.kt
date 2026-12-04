@@ -51,7 +51,8 @@ class TgAuthTest {
         assertEquals(TgAuthState.Unsupported("email"), TgAuth.parse(st("authorizationStateWaitEmailAddress")))
         assertEquals(TgAuthState.Unsupported("email"), TgAuth.parse(st("authorizationStateWaitEmailCode")))
         assertEquals(TgAuthState.Unsupported("premium"), TgAuth.parse(st("authorizationStateWaitPremiumPurchase")))
-        assertEquals(TgAuthState.Unsupported("qr"), TgAuth.parse(st("authorizationStateWaitOtherDeviceConfirmation")))
+        // r31 I (94e2226f): QR sign-in is supported now; the step carries the tg://login link to show as a QR code.
+        assertEquals(TgAuthState.WaitQr(""), TgAuth.parse(st("authorizationStateWaitOtherDeviceConfirmation")))
         assertEquals(TgAuthState.Ready, TgAuth.parse(st("authorizationStateReady")))
         assertEquals(TgAuthState.LoggingOut, TgAuth.parse(st("authorizationStateLoggingOut")))
         assertEquals(TgAuthState.Closed, TgAuth.parse(st("authorizationStateClosing")))

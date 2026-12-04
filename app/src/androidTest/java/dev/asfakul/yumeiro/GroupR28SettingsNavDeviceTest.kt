@@ -51,7 +51,7 @@ class GroupR28SettingsNavDeviceTest {
 
     private fun openSettings() {
         FirstRun.toTabs(rule)
-        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_home") }
+        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
         tap("topbar_settings_action")
         wait("Settings") { has("settings_layer_home") }
         rule.waitForIdle()
@@ -77,21 +77,21 @@ class GroupR28SettingsNavDeviceTest {
 
     @Test fun b_groupBarJumpsAndShowsWhereYouAre() {
         openSettings()
-        wait("group bar") { has("settings_jump_you") }
-        assertTrue("You is selected at the top", selected("settings_jump_you"))
+        wait("group bar") { has("settings_jump_profile") }
+        assertTrue("Profile is selected at the top", selected("settings_jump_profile"))
         // On a phone the last chips start off-screen: swipe the bar to System like a person would.
-        rule.onNodeWithTag("settings_group_bar", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("settings_jump_system"))
-        wait("System chip in the bar") { has("settings_jump_system") }
-        tap("settings_jump_system")
-        wait("System group in view", 15_000) { displayed("settings_group_system") }
-        wait("System chip selected", 10_000) { selected("settings_jump_system") }
-        assertEquals("only one chip selected", false, selected("settings_jump_you"))
+        rule.onNodeWithTag("settings_group_bar", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("settings_jump_account"))
+        wait("Account chip in the bar") { has("settings_jump_account") }
+        tap("settings_jump_account")
+        wait("Account group in view", 15_000) { displayed("settings_group_account") }
+        wait("Account chip selected", 10_000) { selected("settings_jump_account") }
+        assertEquals("only one chip selected", false, selected("settings_jump_profile"))
         FirstRun.shot("gr28set_b_system")
         // The bar follows the list: after the jump to System, scrolling back to the top brings the You chip back.
-        rule.onNodeWithTag("settings_group_bar", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("settings_jump_you"))
-        tap("settings_jump_you")
-        wait("You group in view", 15_000) { displayed("settings_group_you") }
-        wait("You chip selected", 10_000) { selected("settings_jump_you") }
+        rule.onNodeWithTag("settings_group_bar", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("settings_jump_profile"))
+        tap("settings_jump_profile")
+        wait("Profile group in view", 15_000) { displayed("settings_group_profile") }
+        wait("Profile chip selected", 10_000) { selected("settings_jump_profile") }
         log("GR28_SETTINGS_RESULT_b PASS")
     }
 }

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -47,8 +48,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -141,6 +140,8 @@ fun VideoScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("video_screen_root")
+            // r33 item 28: swipe left / right switches tabs.
+            .tabSwipe(activeTab, tabs.size, onTabChange, enabled = selectedFolder == null)
     ) {
         // Search is the top-bar magnifier (same query), so the page starts with its tabs.
         // Tab Row (only if not drilling down in folder)
@@ -244,7 +245,7 @@ fun VideoScreen(
                             )
                         }
 
-                        DropdownMenu(
+                        dev.asfakul.yumeiro.ui.components.YuMenu(
                             expanded = showSortMenu,
                             onDismissRequest = { showSortMenu = false }
                         ) {
@@ -257,7 +258,7 @@ fun VideoScreen(
                                 VideoSort.DURATION_ASC to tr(R.string.duration_shortest, "Duration (Shortest)"),
                                 VideoSort.SIZE_DESC to tr(R.string.file_size_largest, "File Size (Largest)")
                             ).forEach { (sort, label) ->
-                                DropdownMenuItem(
+                                dev.asfakul.yumeiro.ui.components.YuMenuItem(
                                     text = {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
@@ -463,7 +464,7 @@ fun VideoScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .testTag("video_folders_list"),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 items(visibleFolders, key = { "vf_${it.id}" }) { folder ->
@@ -572,7 +573,7 @@ fun VideoListOrGrid(
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag("video_grid"),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -596,7 +597,7 @@ fun VideoListOrGrid(
             modifier = modifier
                 .fillMaxSize()
                 .testTag("video_list"),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (header != null) item(key = "header", contentType = "header") { header() }

@@ -211,7 +211,7 @@ internal fun HuePage(
         if (query.isNotBlank() && !pagingBusy && canLoadMore && fullFeed.size < SECTION_SEARCH_CAP) { kotlinx.coroutines.delay(250); loadMore() }
     }
 
-    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
         item("channels") { strip() }
         item("channel_header") { ChannelHeader(name, feeds.size, fullFeed.size, onChangeFilter, onClearFilter) }
         // GROUP G2: the page's one search box (the top bar's magnifier hides while one extension is picked).
@@ -284,7 +284,7 @@ internal fun HuePage(
                         }
                     }
                     item("browse_all") {
-                        androidx.compose.material3.OutlinedButton(
+                        dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
                             onClick = { home = false },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp).heightIn(min = 48.dp).testTag("hue_browse_all"),
                         ) { Text(stringResource(R.string.browse_everything_on, name), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent) }

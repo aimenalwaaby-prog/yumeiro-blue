@@ -16,9 +16,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -152,7 +151,7 @@ internal fun AddonManagerPage() {
         }
     }
     confirmDelete?.let { item ->
-        AlertDialog(
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text(tr(R.string.am_delete_q, "Delete %1\$s?", item.name)) },
             text = { Text(if (item.kind == AddonManager.Kind.ENGINE) tr(R.string.am_delete_engine_sub, "It downloads again the next time it's needed.") else tr(R.string.am_delete_sub, "It's removed from this profile with its kept earlier version.")) },

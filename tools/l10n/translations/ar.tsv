@@ -2074,7 +2074,6 @@ pick_what_to_watch	اختر ما تشاهده
 same_pill_new_choices_yumix_youtube	الزر نفسه بخيارات جديدة: Yumix وYouTube والجهاز والبث المباشر. لكل منها شاشته وبحثه.
 tap_the_pill_to_look_or	انقر الزر لتلقي نظرة — أو «التالي» للمتابعة
 extensions_and_sources	الإضافات والمصادر
-the_shop_opens_the_extension_market	يفتح المتجر سوق الإضافات — أنمي وأفلام ودراما آسيوية وقصيرة. تدير قطعة الأحجية الإضافات التي ثبّتها. ثم يمزج Yumix ما تقدّمه.
 playlists_favourites_history_downloads_and_your	قوائم التشغيل والمفضلة والسجل والتنزيلات ورف المانغا.
 your_turn_tap_the_library_icon	دورك: انقر أيقونة المكتبة
 search_alerts_and_settings	البحث والتنبيهات والإعدادات
@@ -3609,3 +3608,9 @@ keys_and_sign_ins	المفاتيح وتسجيلات الدخول
 api_keys_yumeiro_ai_subtitles_tracker	مفاتيح API (Yumeiro AI، الترجمات)، وتسجيلات دخول المتتبّعات وLast.fm، وتسجيل دخول YouTube. فقط في نسخة مقفلة بكلمة مرور
 use_at_least_characters	استخدم %1$s أحرف على الأقل
 the_two_passwords_dont_match	كلمتا المرور غير متطابقتين
+gallery	المعرض
+nav_edit_fixed	دائمًا في الشريط
+nav_edit_on_bar_hint2	تبقى Yumix والموسيقى والقراءة والمكتبة والإعدادات دائمًا. اسحب المقبض أو استخدم الأسهم لترتيب روابطك.
+nav_edit_more_hint2	روابط لصفحات تفتحها كثيرًا. مع أكثر من خمسة، يمرَّر الشريط أفقيًا.
+nav_edit_kind_custom	رابطك
+nav_edit_reset_text2	Yumix والموسيقى والقراءة والمكتبة والإعدادات، بدون روابط خاصة بك.

@@ -3,8 +3,11 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package dev.asfakul.yumeiro.update.ui
 
+import androidx.compose.foundation.layout.navigationBarsPadding
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -56,7 +59,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -82,8 +85,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import dev.asfakul.yumeiro.ui.theme.DarkBackground
 import dev.asfakul.yumeiro.ui.theme.DarkOutline
 import dev.asfakul.yumeiro.ui.theme.DarkSurface
@@ -127,14 +128,16 @@ fun UpdateDialog(
         is UpdateState.Installing -> onDismiss
         else -> onDismiss
     }
-    Dialog(
+    // r31 §2: the update popup is the one Yumeiro sheet. A running download or install can't be swiped or
+    // tapped away by accident; Back still moves it to the background as before.
+    val busy = state is UpdateState.Downloading || state is UpdateState.Installing
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = dismissAction,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnClickOutside = state !is UpdateState.Downloading && state !is UpdateState.Installing,
-        ),
+        sheetState = dev.asfakul.yumeiro.ui.components.rememberLockedSheetState(busy),
+        dismissOnClickOutside = !busy,
     ) {
         UpdateDialogCard(
+            inSheet = true,
             state = state,
             currentVersion = currentVersion,
             needsInstallPermission = needsInstallPermission,
@@ -162,18 +165,9 @@ internal fun UpdateDialogCard(
     onInstall: () -> Unit = {},
     onRetry: () -> Unit = {},
     onDismiss: () -> Unit = {},
+    inSheet: Boolean = false,
 ) {
-    Surface(
-        modifier = Modifier
-            .padding(horizontal = 20.dp)
-            .widthIn(max = 440.dp)
-            .fillMaxWidth()
-            .testTag("update_dialog"),
-        shape = yuRound(28),
-        color = DarkSurface,
-        border = BorderStroke(0.5.dp, DarkOutline),
-        shadowElevation = 12.dp,
-    ) {
+    val body: @Composable () -> Unit = {
         AnimatedContent(
             targetState = state,
             contentKey = { it::class },
@@ -189,6 +183,23 @@ internal fun UpdateDialogCard(
                 else -> Spacer(Modifier.height(1.dp))
             }
         }
+    }
+    if (inSheet) {
+        Box(Modifier.fillMaxWidth().navigationBarsPadding().testTag("update_dialog")) { body() }
+        return
+    }
+    Surface(
+        modifier = Modifier
+            .padding(horizontal = 20.dp)
+            .widthIn(max = 440.dp)
+            .fillMaxWidth()
+            .testTag("update_dialog"),
+        shape = yuRound(28),
+        color = DarkSurfaceContainerHigh,
+        border = BorderStroke(0.5.dp, DarkOutline),
+        shadowElevation = 12.dp,
+    ) {
+        body()
     }
 }
 
@@ -335,7 +346,7 @@ private fun ReadyContent(
         )
         if (needsPermission) {
             Spacer(Modifier.height(14.dp))
-            Surface(shape = yuRound(14), color = DarkSurfaceContainerHigh) {
+            Surface(shape = yuRound(14), color = DarkSurface) {
                 Text(
                     stringResource(R.string.android_will_ask_you_to_allow),
                     modifier = Modifier.padding(12.dp),
@@ -490,7 +501,7 @@ fun ReleaseNotes(markdown: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = yuRound(16),
-        color = DarkSurfaceContainerHigh,
+        color = DarkSurface,
         border = BorderStroke(0.5.dp, DarkOutline),
     ) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(14.dp)) {

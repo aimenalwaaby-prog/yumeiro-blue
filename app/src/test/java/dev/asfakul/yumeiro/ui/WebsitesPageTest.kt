@@ -50,7 +50,7 @@ class WebsitesPageTest {
     @Test fun plusOpensTheAddCard() {
         show()
         assertFalse("with saved sites the add card waits behind +", has("site_add_field"))
-        click("site_add_open")
+        click("site_tools"); click("site_add_open")
         assertTrue(has("site_add_field"))
         rule.onNodeWithTag("site_add_field", true).performTextInput("a5x2nt.movielinkbd.at")
         click("site_add")
@@ -60,7 +60,7 @@ class WebsitesPageTest {
 
     @Test fun searchGoesToAnAddressOrTheWeb() {
         show()
-        click("site_search_toggle")
+        click("site_tools"); click("site_search_toggle")
         assertTrue(has("site_search"))
         rule.onNodeWithTag("site_search", true).performTextInput("archive")
         rule.waitForIdle()
@@ -80,7 +80,7 @@ class WebsitesPageTest {
         show()
         // R28 item 45: Recently visited is behind the history button.
         assertFalse(has("recent_row"))
-        click("site_history")
+        click("site_tools"); click("site_history")
         assertTrue(shows("Recently visited"))
         // archive.org is saved, so only MovieLinkBD is listed.
         assertEquals(1, rule.onAllNodesWithTag("recent_row", true).fetchSemanticsNodes().size)
@@ -88,7 +88,7 @@ class WebsitesPageTest {
         assertTrue(SavedSites.sites.value.any { it.name == "MovieLinkBD" })
         assertFalse(has("recent_row"))
         // Off: nothing is remembered and the list is cleared (GROUP E1: the switch lives behind the gear).
-        click("site_settings")
+        click("site_tools"); click("site_settings")
         click("recent_switch_row")
         SiteHistory.visit(ctx, "https://www.youtube.com/", "YouTube")
         assertTrue(SiteHistory.visits.value.isEmpty())

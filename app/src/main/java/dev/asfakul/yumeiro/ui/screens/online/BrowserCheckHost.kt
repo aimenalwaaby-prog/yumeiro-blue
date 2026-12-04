@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -80,7 +81,7 @@ fun BrowserCheckHost() {
     var openInPage by remember(p) { mutableStateOf<((String) -> Unit)?>(null) }
     Dialog(onDismissRequest = { BrowserCheck.cancel() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         FullScreenDialogBars()
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("browser_check")) {
+        Column(Modifier.fillMaxSize().pageBackground().testTag("browser_check")) {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.VerifiedUser, null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
@@ -207,7 +208,7 @@ fun BrowserCheckHost() {
                     onRelease = { openInPage = null; SafeWebView.dispose(it) },
                 )
                 if (!visible) Column(
-                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("browser_check_loading"),
+                    Modifier.fillMaxSize().pageBackground().testTag("browser_check_loading"),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 ) {
                     androidx.compose.material3.CircularProgressIndicator(color = SpotifyGreen, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
@@ -270,13 +271,13 @@ private const val POPUP_PROBE_TIMEOUT_MS = 5_000L
 internal fun AdShieldBar(count: Int, canOpen: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier.fillMaxWidth().padding(12.dp)
-            .background(androidx.compose.ui.graphics.Color(0xF0141414), dev.asfakul.yumeiro.ui.theme.yuRound(14))
+            .background(dev.asfakul.yumeiro.ui.theme.DarkSurfaceContainerHigh.copy(alpha = 0.96f), dev.asfakul.yumeiro.ui.theme.yuRound(14))
             .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp).testTag("ad_shield_bar"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Default.VerifiedUser, null, tint = SpotifyGreen, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(8.dp))
-        Text(dev.asfakul.yumeiro.online.web.AdShieldText.blocked(count), color = androidx.compose.ui.graphics.Color.White, fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text(dev.asfakul.yumeiro.online.web.AdShieldText.blocked(count), color = dev.asfakul.yumeiro.ui.theme.TextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
         if (canOpen) androidx.compose.material3.TextButton(onClick = onOpen, modifier = Modifier.testTag("ad_shield_open")) {
             Text(stringResource(R.string.open_anyway), color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         } else Spacer(Modifier.height(40.dp))

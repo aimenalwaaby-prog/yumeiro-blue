@@ -97,6 +97,7 @@ object TgAccounts {
     /** The open profile's session, starting TDLib (and downloading it the first time). Null when it can't start. */
     suspend fun session(context: Context): TgSession? = withContext(Dispatchers.IO) {
         val app = context.applicationContext
+        appContext = app
         if (!TdEngine.ensure(app, NetworkClient.get(app))) return@withContext null
         lock.withLock {
             val profile = Profiles.currentId(app)
@@ -109,7 +110,7 @@ object TgAccounts {
             val params = TgParams(
                 apiId = keys.apiId, apiHash = keys.apiHash,
                 databaseDir = File(root, "db").absolutePath,
-                filesDir = File(app.cacheDir, "tg/" + safe(profile) + if (useTestDc) "-test" else "").absolutePath,
+                filesDir = filesDirFor(app).absolutePath,
                 encryptionKey = key, useTestDc = useTestDc,
                 language = java.util.Locale.getDefault().language,
                 deviceModel = (Build.MANUFACTURER + " " + Build.MODEL).trim(),
@@ -123,9 +124,14 @@ object TgAccounts {
                 // TG-PAGE-1: remember whether this profile is signed in, so the Telegram page can say so without
                 // starting TDLib (it downloads and loads a native library). Only TDLib's own state sets it.
                 scope.launch {
+                    var swept = false
                     s.state.collect { st ->
                         when (st) {
-                            TgAuthState.Ready -> setSignedInHint(app, profile, true)
+                            TgAuthState.Ready -> {
+                                setSignedInHint(app, profile, true)
+                                // r31 §11: once per Telegram start, clean what the last run left behind.
+                                if (!swept) { swept = true; scope.launch { TgCache.sweep(app, s.client, downloadIds(s.client.id)) } }
+                            }
                             TgAuthState.WaitPhone, TgAuthState.LoggingOut -> setSignedInHint(app, profile, false)
                             else -> Unit
                         }
@@ -155,6 +161,25 @@ object TgAccounts {
         return key
     }
 
+    /** TDLib's files folder for the open profile: streamed videos, pictures, thumbnails (r31 §11 TgCache). */
+    fun filesDirFor(context: Context): File =
+        File(context.applicationContext.cacheDir, "tg/" + safe(Profiles.currentId(context)) + if (useTestDc) "-test" else "")
+
+    /** The open TDLib client, if Telegram runs now (null: not started this run, or closed). */
+    fun openClient(): TdClient? = session?.client?.takeIf { !it.closed }
+
+    /** File ids Yumeiro's downloader is saving for [clientId] (never deleted by the cache while it runs). */
+    fun downloadIds(clientId: Int): Set<Int> =
+        downloads.keys.mapNotNull { k -> k.split(':').takeIf { it.size == 2 && it[0] == clientId.toString() }?.get(1)?.toIntOrNull() }.toSet()
+
+    /** Files in use now: the download links, plus the video playing (its link is the newest published one). */
+    fun inUse(): Set<Int> {
+        val c = openClient() ?: return emptySet()
+        return downloadIds(c.id) + synchronized(published) { published.filter { it.src.alive && it.key.client == c.id }.map { it.key.fileId } }
+    }
+
+    @Volatile private var appContext: Context? = null
+
     private fun safe(id: String) = id.filter { it.isLetterOrDigit() || it == '_' || it == '-' }.ifEmpty { "default" }
 
     /** Plays [video] through the local server; returns the URL to hand to the player. */
@@ -167,8 +192,10 @@ object TgAccounts {
         val src = TdFileSource(session.client, video.fileId, video.size, video.mimeType, refresh = refreshOf(session, video))
         val url = server.publish(src)
         published.addLast(Published(key, url, src))
-        // Keep the last few (player + its next item); older ones stop downloading and disappear.
-        while (published.size > 3) {
+        // r31 §11: streaming keeps one video. Only the user's Play publishes a link (nothing preloads), so every older
+        // link stops and its file is deleted by TgCache (a download of the same file is kept).
+        appContext?.let { ctx -> scope.launch { TgCache.claim(ctx, session.client, video.fileId, downloadIds(session.client.id)) } }
+        while (published.size > 1) {
             val old = published.removeFirst()
             server.unpublish(old.url)
             // A download link for the same file keeps TDLib fetching it; only cancel when nothing else uses it.
@@ -193,6 +220,8 @@ object TgAccounts {
      */
     fun downloadUrl(session: TgSession, video: TgVideo): String {
         val key = "${session.client.id}:${video.fileId}"
+        // r31 §11: the downloader keeps its own copy, so TDLib's copy is cleaned at the next sweep (kept while saving).
+        appContext?.let { ctx -> scope.launch { TgCache.track(ctx, video.fileId) } }
         return downloads.getOrPut(key) { server.publish(TdFileSource(session.client, video.fileId, video.size, video.mimeType, refresh = refreshOf(session, video))) } +
             "/" + fileName(video)
     }

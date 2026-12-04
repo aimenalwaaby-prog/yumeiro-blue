@@ -1,5 +1,9 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package dev.asfakul.yumeiro.ui.screens.profiles
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
+import androidx.compose.foundation.layout.navigationBarsPadding
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -64,13 +68,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import dev.asfakul.yumeiro.FeatureFlags
 import dev.asfakul.yumeiro.profiles.Profiles
 import dev.asfakul.yumeiro.security.Privacy
 import dev.asfakul.yumeiro.ui.theme.DangerTone
-import dev.asfakul.yumeiro.ui.theme.DarkBackground
 import dev.asfakul.yumeiro.ui.theme.DarkSurfaceContainer
 import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
@@ -187,14 +188,14 @@ fun WhoIsWatching(activity: Activity, onManage: (() -> Unit)?) {
     val first = remember { FocusRequester() }
     BackHandler { activity.moveTaskToBack(true) }
     Column(
-        Modifier.fillMaxSize().background(DarkBackground)
+        Modifier.fillMaxSize().pageBackground()
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
             .verticalScroll(rememberScrollState()).padding(24.dp).testTag("profile_gate"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Spacer(Modifier.height(48.dp))
-        Text(stringResource(R.string.text), color = SpotifyGreen, fontSize = 13.sp, letterSpacing = 2.sp)
+        Text(tr(R.string.whos_watching_2, "Who's watching").uppercase(), color = SpotifyGreen, fontSize = 13.sp, letterSpacing = 2.sp)
         Text(stringResource(R.string.whos_watching), color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(28.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.widthIn(max = 640.dp)) {
@@ -318,10 +319,11 @@ fun PinPadDialog(
     // Every try clears the pad (the same "Wrong PIN" twice would not re-run an effect keyed on the text).
     fun submit() { val p = pin; pin = ""; onPin(p) }
     val focus = remember { FocusRequester() }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // r31 §2: the PIN pad is the one Yumeiro sheet too (thumb reach for the keys; scrolls on short landscape screens).
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
         Column(
-            Modifier.widthIn(max = 360.dp).fillMaxWidth().padding(20.dp).clip(yuRound(28))
-                .background(DarkSurfaceContainer).padding(20.dp).testTag("pin_pad")
+            Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 20.dp).testTag("pin_pad")
                 .onPreviewKeyEvent { e ->
                     if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     val d = digitOf(e.key)

@@ -44,8 +44,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -250,8 +248,8 @@ fun PlaylistDetailScreen(
                 }
                 if (state != LoadState.NotFound) Box {
                     IconButton(onClick = { menu = true }, modifier = Modifier.testTag("detail_menu")) { Icon(Icons.Default.MoreVert, stringResource(R.string.playlist_options), tint = TextSecondary) }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DarkSurface) {
-                        if (isOpened && channels.isNotEmpty()) DropdownMenuItem(
+                    dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DarkSurface) {
+                        if (isOpened && channels.isNotEmpty()) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                             text = { Text(stringResource(R.string.save_as_playlist)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) },
                             modifier = Modifier.testTag("channels_save"),
                             onClick = {
@@ -263,22 +261,22 @@ fun PlaylistDetailScreen(
                                 }
                             },
                         )
-                        if (playlist != null) DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; editing = true })
-                        if (channels.isNotEmpty() || playlist != null) DropdownMenuItem(
+                        if (playlist != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.edit)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; editing = true })
+                        if (channels.isNotEmpty() || playlist != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                             text = { Text(stringResource(R.string.export_as_m3u)) }, leadingIcon = { Icon(Icons.Default.FileDownload, null) },
                             onClick = { menu = false; runCatching { exportLauncher.launch(fileNameFor(title)) }.onFailure { fail(tr(R.string.no_app_available_to_save_files, "No app available to save files")) } },
                         )
-                        if (playlist != null && playlist.enabled) DropdownMenuItem(
+                        if (playlist != null && playlist.enabled) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                             text = { Text(stringResource(R.string.disable)) }, leadingIcon = { Icon(Icons.Default.VisibilityOff, null) },
                             onClick = { menu = false; launchSafe { PlaylistStore.setEnabled(app, playlist.id, false); StreamRepository.setPlaylist(null, emptyList()); onBack() } },
                         )
-                        if (isOpened) DropdownMenuItem(
+                        if (isOpened) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                             text = { Text(stringResource(R.string.close_list)) }, leadingIcon = { Icon(Icons.Default.Close, null) },
                             onClick = { menu = false; StreamRepository.setPlaylist(null, emptyList()); onBack() },
                         )
                         if (playlist != null) {
                             HorizontalDivider()
-                            DropdownMenuItem(
+                            dev.asfakul.yumeiro.ui.components.YuMenuItem(
                                 text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                                 leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                 onClick = { menu = false; deleting = true }, modifier = Modifier.testTag("detail_delete"),

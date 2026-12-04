@@ -214,52 +214,66 @@ fun BoxScope.AppMessageHost(bottomPadding: Dp = 96.dp) {
     val bottom = FloatingPlayerArea.messageBottom(bottomPadding.value.toInt(), navBarDp, floatEdges).dp
     AnimatedVisibility(
         visible = msg != null,
-        enter = fadeIn(tween(160)) + slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow)) { it / 2 },
-        exit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { it / 2 },
+        enter = AppMessageEnter,
+        exit = AppMessageExit,
         modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = bottom),
     ) {
         val m = msg ?: return@AnimatedVisibility
-        val (icon, tint) = when (m.kind) {
-            AppMessages.Kind.SUCCESS -> Icons.Default.CheckCircle to SpotifyGreen
-            AppMessages.Kind.ERROR -> Icons.Default.ErrorOutline to MaterialTheme.colorScheme.error
-            AppMessages.Kind.WARNING -> Icons.Default.WarningAmber to dev.asfakul.yumeiro.ui.theme.WarningTone
-            AppMessages.Kind.INFO -> androidx.compose.material.icons.Icons.Outlined.Lightbulb to TextSecondary
+        AppMessagePill(m, onDismiss = { AppMessages.dismiss(m.id) })
+    }
+}
+
+/** Enter and exit of every in-app message (r31 §2: one toast style, one motion). */
+internal val AppMessageEnter = fadeIn(tween(160)) + slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow)) { it / 2 }
+internal val AppMessageExit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { it / 2 }
+
+/**
+ * r31 §2: the one Yumeiro toast. [AppMessageHost] shows it for app-wide messages and the video player's
+ * `ToastHUD` shows the same pill for its own short notes, so a message looks the same everywhere.
+ */
+@Composable
+fun AppMessagePill(m: AppMessages.Message, onDismiss: () -> Unit, modifier: Modifier = Modifier, tag: String = "app_message") {
+    val (icon, tint) = when (m.kind) {
+        AppMessages.Kind.SUCCESS -> Icons.Default.CheckCircle to SpotifyGreen
+        AppMessages.Kind.ERROR -> Icons.Default.ErrorOutline to dev.asfakul.yumeiro.ui.theme.DangerTone
+        AppMessages.Kind.WARNING -> Icons.Default.WarningAmber to dev.asfakul.yumeiro.ui.theme.WarningTone
+        AppMessages.Kind.INFO -> androidx.compose.material.icons.Icons.Outlined.Lightbulb to TextSecondary
+    }
+    // One opaque, theme-aware surface: the old pill was always dark (unreadable in light mode)
+    // and drew its fill inside a transparent Surface, so the shadow and edges broke on glass.
+    val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+    val toastShape = yuRound(18)
+    // K2: the theme's own surfaces (was a fixed cream on every light theme).
+    val baseFill = if (p.isDark) p.surfaceContainerHigh else p.surface
+    val fill = androidx.compose.ui.graphics.lerp(baseFill, tint, if (p.isDark) 0.10f else 0.06f)
+    Surface(
+        shape = toastShape, color = fill, contentColor = p.textPrimary, shadowElevation = 10.dp, tonalElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Brush.horizontalGradient(listOf(tint.copy(alpha = 0.50f), p.accent.copy(alpha = 0.14f)))),
+        modifier = modifier.widthIn(max = 560.dp).fillMaxWidth().testTag(tag)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .clickable { onDismiss() },
+    ) {
+        // G10 (device 43891331959, api33-lowram 393 dp): a long message with an action button beside it
+        // ran past three lines and was cut ("…allow it in Android settings"). Long text with an action
+        // now stacks the action under the text (Material snackbar rule for long actions).
+        val stacked = m.actionLabel != null && m.action != null && m.text.length > STACK_ACTION_AFTER
+        val Action: @Composable () -> Unit = {
+            if (m.actionLabel != null && m.action != null) {
+                TextButton(onClick = { onDismiss(); runCatching { m.action.invoke() } }, modifier = Modifier.testTag("app_message_action")) {
+                    Text(m.actionLabel, color = SpotifyGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+            }
         }
-        // One opaque, theme-aware surface: the old pill was always dark (unreadable in light mode)
-        // and drew its fill inside a transparent Surface, so the shadow and edges broke on glass.
-        val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
-        val toastShape = yuRound(18)
-        val baseFill = if (p.isDark) DarkSurfaceContainerHigh else Color(0xFFFFFBF4)
-        val fill = androidx.compose.ui.graphics.lerp(baseFill, tint, if (p.isDark) 0.10f else 0.06f)
-        Surface(
-            shape = toastShape, color = fill, contentColor = p.textPrimary, shadowElevation = 10.dp, tonalElevation = 0.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, Brush.horizontalGradient(listOf(tint.copy(alpha = 0.50f), dev.asfakul.yumeiro.ui.theme.BrandGold.copy(alpha = 0.14f)))),
-            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().testTag("app_message")
-                .semantics { liveRegion = LiveRegionMode.Polite }
-                .clickable { AppMessages.dismiss(m.id) },
-        ) {
-            // G10 (device 43891331959, api33-lowram 393 dp): a long message with an action button beside it
-            // ran past three lines and was cut ("…allow it in Android settings"). Long text with an action
-            // now stacks the action under the text (Material snackbar rule for long actions).
-            val stacked = m.actionLabel != null && m.action != null && m.text.length > STACK_ACTION_AFTER
-            val Action: @Composable () -> Unit = {
-                if (m.actionLabel != null && m.action != null) {
-                    TextButton(onClick = { AppMessages.dismiss(m.id); runCatching { m.action.invoke() } }, modifier = Modifier.testTag("app_message_action")) {
-                        Text(m.actionLabel, color = SpotifyGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
+        Column(Modifier.padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = if (stacked) 2.dp else 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = tint, modifier = Modifier.size(19.dp))
                 }
+                Spacer(Modifier.width(10.dp))
+                Text(m.text, color = p.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = if (stacked) 5 else 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
+                if (!stacked && m.actionLabel != null && m.action != null) Action() else if (!stacked) Spacer(Modifier.width(8.dp))
             }
-            Column(Modifier.padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = if (stacked) 2.dp else 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                        Icon(icon, null, tint = tint, modifier = Modifier.size(19.dp))
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Text(m.text, color = p.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = if (stacked) 5 else 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
-                    if (!stacked && m.actionLabel != null && m.action != null) Action() else if (!stacked) Spacer(Modifier.width(8.dp))
-                }
-                if (stacked) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { Action() }
-            }
+            if (stacked) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { Action() }
         }
     }
 }

@@ -44,8 +44,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -177,18 +175,18 @@ internal fun PlaylistCard(
                 IconButton(onClick = { menu = true }, modifier = Modifier.testTag("playlist_menu_${playlist.id}")) {
                     Icon(Icons.Default.MoreVert, stringResource(R.string.playlist_options), tint = TextSecondary)
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DarkSurface) {
-                    if (playlist.enabled) DropdownMenuItem(text = { Text(stringResource(R.string.widget_open)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null) }, onClick = { menu = false; onOpen() })
-                    if (!playlist.isLocal) DropdownMenuItem(text = { Text(stringResource(R.string.refresh_now)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onRefresh() })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onEdit() }, modifier = Modifier.testTag("playlist_edit"))
-                    DropdownMenuItem(text = { Text(stringResource(R.string.export_as_m3u)) }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
-                    DropdownMenuItem(
+                dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DarkSurface) {
+                    if (playlist.enabled) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.widget_open)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null) }, onClick = { menu = false; onOpen() })
+                    if (!playlist.isLocal) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.refresh_now)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onRefresh() })
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.edit)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onEdit() }, modifier = Modifier.testTag("playlist_edit"))
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.export_as_m3u)) }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(
                         text = { Text(if (playlist.enabled) tr(R.string.disable, "Disable") else tr(R.string.enable, "Enable")) },
                         leadingIcon = { Icon(if (playlist.enabled) Icons.Default.VisibilityOff else Icons.Default.Visibility, null) },
                         onClick = { menu = false; onToggle(!playlist.enabled) },
                     )
                     HorizontalDivider()
-                    DropdownMenuItem(
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(
                         text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                         leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
                         onClick = { menu = false; onDelete() }, modifier = Modifier.testTag("playlist_delete"),
@@ -225,9 +223,9 @@ internal fun PlaylistsHeader(
             if (searchOpen != null) dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen, onToggleSearch, "playlists_search_open", tr(R.string.search_playlists, "Search playlists"))
             Box {
                 IconButton(onClick = { menu = true }, modifier = Modifier.testTag("playlists_more")) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_playlist_actions), tint = TextSecondary) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DarkSurface) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.playlist_market)) }, leadingIcon = { Icon(Icons.Default.Storefront, null) }, onClick = { menu = false; onMarket() }, modifier = Modifier.testTag("playlists_market"))
-                    DropdownMenuItem(text = { Text(stringResource(R.string.restore_default_playlist)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onRestore() }, modifier = Modifier.testTag("playlists_restore"))
+                dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DarkSurface) {
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.playlist_market)) }, leadingIcon = { Icon(Icons.Default.Storefront, null) }, onClick = { menu = false; onMarket() }, modifier = Modifier.testTag("playlists_market"))
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.restore_default_playlist)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onRestore() }, modifier = Modifier.testTag("playlists_restore"))
                 }
             }
         }

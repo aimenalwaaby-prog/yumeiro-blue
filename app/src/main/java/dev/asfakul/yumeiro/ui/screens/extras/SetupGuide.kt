@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.extras
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -224,7 +225,7 @@ fun SetupGuideOverlay(onAction: (SetupStep) -> Unit, onExplore: () -> Unit = { E
     BackHandler { if (page > 0) page = 0 else skip() }
 
     Column(
-        Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding().testTag("setup_guide"),
+        Modifier.fillMaxSize().pageBackground().statusBarsPadding().navigationBarsPadding().testTag("setup_guide"),
     ) {
         androidx.compose.animation.AnimatedContent(
             targetState = page, modifier = Modifier.weight(1f).fillMaxWidth(),

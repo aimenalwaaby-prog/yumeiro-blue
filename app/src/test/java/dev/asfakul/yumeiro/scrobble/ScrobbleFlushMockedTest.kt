@@ -53,6 +53,10 @@ class ScrobbleFlushMockedTest {
         val form = Buffer().also { req.body?.writeTo(it) }.readUtf8()
         val fields = form.split('&').map { java.net.URLDecoder.decode(it, "UTF-8") }
         val tracks = fields.filter { it.startsWith("track[") }.sortedBy { it.substringAfter('[').substringBefore(']').toInt() }.map { it.substringAfter('=') }
+        // Only scrobble batches count: another request that reaches the shared client from background work in the same
+        // test JVM (CI 46842911977: one call with no tracks) is answered and left out.
+        if (!fields.contains("method=track.scrobble")) return@Interceptor Response.Builder().request(req).protocol(Protocol.HTTP_1_1).code(200).message("ok")
+            .body("{}".toResponseBody("application/json".toMediaType())).build()
         val n = sent.size
         sent += tracks
         val a = answer(n) ?: throw IOException("offline")

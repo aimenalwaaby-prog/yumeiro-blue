@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -171,9 +172,9 @@ private fun SortChip(sort: HubDiscover.Sort, onPick: (HubDiscover.Sort) -> Unit)
     var open by remember { mutableStateOf(false) }
     Box {
         OnlineChip(stringResource(R.string.dw_sort_label, sortLabel(sort)), false, { open = true }, Modifier.testTag("discover_sort"))
-        DropdownMenu(open, onDismissRequest = { open = false }) {
+        dev.asfakul.yumeiro.ui.components.YuMenu(open, onDismissRequest = { open = false }) {
             HubDiscover.Sort.entries.forEach { s ->
-                DropdownMenuItem(text = { Text(sortLabel(s)) }, onClick = { onPick(s); open = false }, modifier = Modifier.testTag("discover_sort_${s.key}").semantics { selected = s == sort })
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(sortLabel(s)) }, onClick = { onPick(s); open = false }, modifier = Modifier.testTag("discover_sort_${s.key}").semantics { selected = s == sort })
             }
         }
     }
@@ -260,7 +261,7 @@ private fun FilterSheet(current: DiscoverFilter, onDismiss: () -> Unit, onApply:
     val services by produceState(Discover.providerMemory[region], region) {
         if (value == null) HubDiscover.providersNear(region)?.let { (r, list) -> Discover.providerMemory[region] = list; Discover.providerRegion[region] = r; value = list }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = sheetDragHandle(), modifier = Modifier.testTag("discover_sheet")) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = sheetDragHandle(), modifier = Modifier.testTag("discover_sheet")) {
       // Group W (B1): Reset / Show results stay pinned under the scrolling filters (they were at the very end of a
       // long list, out of reach on phones and several D-pad presses away on TV).
       Column(Modifier.fillMaxWidth()) {
@@ -314,7 +315,7 @@ private fun FilterSheet(current: DiscoverFilter, onDismiss: () -> Unit, onApply:
             }
         }
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 16.dp).testTag("discover_sheet_footer"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { draft = draft.cleared() }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("discover_sheet_reset")) { Text(stringResource(R.string.dw_reset)) }
+                dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(onClick = { draft = draft.cleared() }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("discover_sheet_reset")) { Text(stringResource(R.string.dw_reset)) }
                 Button(onClick = { onApply(draft) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("discover_sheet_apply"),
                     colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = Color.Black)) {
                     Text(if (draft.activeCount > 0) stringResource(R.string.dw_show_results_n, draft.activeCount) else stringResource(R.string.dw_show_results))
@@ -401,7 +402,7 @@ private fun GroupTitle(title: String, hint: String? = null) {
 }
 
 /**
- * A genre card: the backdrop of the genre's most popular title (looked up once per genre and kind, kept for the
+ * A genre card: the backdrop of the genre's most popular title that no other genre card wears (looked up once per genre and kind, kept for the
  * session; a failed lookup is remembered too, so it is not asked again), under a shade and the name. Fixed size.
  */
 @Composable
@@ -412,7 +413,9 @@ internal fun GenreArtCard(genre: GenreCatalog.Genre?, kind: GenreCatalog.Kind, l
         val g = genre ?: return@produceState
         if (artKey == null || Discover.genreArt.containsKey(artKey)) return@produceState
         val page = DiscoverFilter(kind = kind, genres = listOf(g.key)).load(1)
-        val url = page?.items?.firstOrNull { it.backdrop != null }?.backdrop
+        // r31c group P (item 6): a picture of this genre only, not the one blockbuster every genre shares.
+        val url = page?.items?.mapNotNull { it.backdrop }?.let { Discover.pickGenreArt(it, Discover.genreArtUsed) }
+        url?.let { Discover.genreArtUsed += it }
         // Only a real answer is kept (a failed call is asked again next time the page opens).
         if (page != null) Discover.genreArt[artKey] = url.orEmpty()
         value = url.orEmpty()
@@ -486,7 +489,7 @@ internal val ServiceCardHeight = 84.dp
 internal fun ServiceCard(p: HubDiscover.Provider, modifier: Modifier, onClick: () -> Unit) {
     Row(
         modifier.height(ServiceCardHeight).clip(yuRound(16)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-            .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.06f)), yuRound(16))
+            .border(BorderStroke(1.dp, dev.asfakul.yumeiro.ui.theme.TextPrimary.copy(alpha = 0.08f)), yuRound(16))
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.dw_open, p.name), onClick = onClick).padding(10.dp).testTag("service_card_${p.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

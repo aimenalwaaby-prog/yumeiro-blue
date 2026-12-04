@@ -106,7 +106,7 @@ fun SubtitleStyleEditor(modifier: Modifier = Modifier) {
                 val sel = !s.followSystem && s.color == c
                 Box(
                     Modifier.size(34.dp).clip(CircleShape).background(Color(c.argb))
-                        .border(if (sel) 3.dp else 1.dp, if (sel) SpotifyGreen else Color.White.copy(alpha = 0.3f), CircleShape)
+                        .border(if (sel) 3.dp else 1.dp, if (sel) SpotifyGreen else dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.outline, CircleShape)
                         .clickable(role = Role.RadioButton) { change { it.copy(color = c) } }
                         .semantics { contentDescription = c.label; selected = sel }
                         .testTag("sub_color_${c.name.lowercase()}"),

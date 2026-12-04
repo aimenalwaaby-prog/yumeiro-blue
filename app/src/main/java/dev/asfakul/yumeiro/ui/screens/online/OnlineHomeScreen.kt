@@ -14,8 +14,6 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material.icons.filled.VideoLibrary
-import dev.asfakul.yumeiro.ui.components.ModeOption
-import dev.asfakul.yumeiro.ui.components.ModeSwitcher
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,6 +53,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -200,6 +201,14 @@ fun OnlineHomeScreen(
     onOpenUpcoming: (() -> Unit)? = null,
     /** B20: opens a For You pick; null = no For You shelves here. */
     onOpenRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -> Unit)? = null,
+    /** r31 §3: height of the floating Yumix header the page runs under (0 = the header sits above the page). */
+    topInset: androidx.compose.ui.unit.Dp = 0.dp,
+    /** r31c item 2: height of the glass dock the feed runs under (0 = the dock sits below the page). */
+    bottomInset: androidx.compose.ui.unit.Dp = 0.dp,
+    /** r31 §3: plays a YouTube video or song from the feed's YouTube sections; null = no YouTube sections. */
+    onPlayYouTube: ((dev.asfakul.yumeiro.youtube.YtItem, List<dev.asfakul.yumeiro.youtube.YtItem>) -> Unit)? = null,
+    onOpenYouTube: (() -> Unit)? = null,
+    onOpenYtMusic: (() -> Unit)? = null,
 ) {
     androidx.compose.runtime.SideEffect { dev.asfakul.yumeiro.diagnostics.DrawCounter.hit("yumix") } // FREEZE-4
     val context = LocalContext.current
@@ -408,39 +417,19 @@ fun OnlineHomeScreen(
     val openItem: (OnlineItem) -> Unit = { OnlineRepository.previews[it.key] = it; onOpenTitle(it) }
     val openInfo: (OnlineItem) -> Unit = { OnlineRepository.previews[it.key] = it; onOpenInfo(it) }
 
-    // Round 13 made the extension bar slide away while scrolling down; B2/B3 (Beta chapter): it now
-    // moves with the scroll in the draw/placement phase (HideOnScrollColumn) instead of an
-    // expand/shrink layout animation of the whole page, and the category bar below follows it.
-    val barHide = dev.asfakul.yumeiro.ui.components.rememberHideOnScrollState()
-    dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(modifier.fillMaxSize().testTag("online_home"), state = barHide, enabled = !showFilter, header = {
-        // Search lives in the top bar (one magnifier per tab); this slim strip only says what feeds the
-        // page and keeps the market / extension manager one tap away.
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 2.dp).testTag("online_extension_bar"), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                dev.asfakul.yumeiro.ui.components.Kana.overline("拡張", if (providers.isEmpty()) (if (engine.installed.isEmpty()) tr(R.string.no_extensions_yet, "No extensions yet") else tr(R.string.all_extensions_off, "All extensions off")) else "${providers.size} source${if (providers.size == 1) "" else "s"} on", dev.asfakul.yumeiro.ui.components.kanaEnabled()).orEmpty(),
-                style = dev.asfakul.yumeiro.ui.theme.OverlineStyle, color = TextTertiary, maxLines = 1,
-                modifier = Modifier.weight(1f).clickable(onClickLabel = tr(R.string.manage_extensions, "Manage extensions"), onClick = onOpenExtensions).padding(vertical = 12.dp),
-            )
-            Row(Modifier.tourTarget("yumix_sources")) {
-            IconButton(onClick = onOpenMarket, modifier = Modifier.testTag("online_market")) {
-                Icon(Icons.Default.Storefront, stringResource(R.string.extension_market), tint = TextPrimary)
-            }
-            IconButton(onClick = onOpenExtensions, modifier = Modifier.testTag("online_extensions")) {
-                val errors = engine.installed.count { engine.info(it.key).error != null }
-                BadgedBox(badge = { if (errors > 0) Badge { Text("$errors") } }) {
-                    Icon(Icons.Default.Extension, stringResource(R.string.extensions), tint = TextPrimary)
-                }
-            }
-            // Round 10: one filter button replaces the row of round extension shortcuts. It opens a
-            // sheet listing every extension that's on; a dot shows when the feed is narrowed to one.
-            if (providers.size > 1) IconButton(onClick = { showFilter = true }, modifier = Modifier.testTag("online_filter")) {
-                BadgedBox(badge = { if (selected != null) Badge(containerColor = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent) }) {
-                    Icon(Icons.Default.FilterList, if (selected != null) "Filter: $selected" else tr(R.string.filter_by_extension, "Filter by extension"), tint = if (selected != null) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent else TextPrimary)
-                }
-            }
-            }
-        }
-        }) {
+    // r31 §3 (C2a): the old "拡張 · N sources on" strip is gone. Market and Extensions moved to Settings
+    // (Sources & accounts); the filter is the Extensions icon of the floating Yumix header.
+    LaunchedEffect(providers) { YumixHeader.pickable.value = YumixHeader.thirdParty(providers.map { it.name }) }
+    LaunchedEffect(selected) {
+        YumixHeader.narrowed.value = selected != null
+        YumixHeader.yumeiroSelected.value = selected == dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME
+    }
+    LaunchedEffect(Unit) {
+        val seen = YumixHeader.pickerAsks.value
+        YumixHeader.pickerAsks.collect { if (it != seen) showFilter = true }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { YumixHeader.reset(); YumixHeader.pickable.value = 0; YumixHeader.narrowed.value = false; YumixHeader.yumeiroSelected.value = false } }
+    androidx.compose.foundation.layout.Box(modifier.fillMaxSize().recordLaunchPoint().testTag("online_home")) { // r33 item 31
         // R15 Phase 5: favourite extensions come first in "Show videos from" (only those that are on).
         // PIN-1 (2.1.0, owner's master list): the extra row of pinned chips on the feed is gone; pins
         // order the filter sheet and the feed, the sheet is the one place to pick an extension.
@@ -474,20 +463,44 @@ fun OnlineHomeScreen(
 
         // GATE-1-VIDEOS-LOWRAM: the strip above shows in the page's first frame, the feed one frame later
         // (api33-lowram composed both in one 790 ms message, run 44939433464).
-        val feedNextFrame = remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.TAB_NEXT_FRAME) }
+        val feedNextFrame = remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.TAB_NEXT_FRAME) && !dev.asfakul.yumeiro.ui.components.NextFramePages.returning() }
+        val pullState = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+        var hubAsk by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        // The spinner comes down below what floats over the feed (header and chips).
+        var pullTop by remember { mutableStateOf(topInset) }
         dev.asfakul.yumeiro.ui.components.NextFramePage(feedNextFrame) {
+        // r31 §3: nothing in Yumix until the Yumeiro extension is on (it is on by default).
+        val yumeiroOn = remember(engine.generation, hubAsk) { dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(context) }
         when {
-            !engine.ready && providers.isEmpty() -> LazyColumn(Modifier.fillMaxSize()) { items(3) { PosterGridSkeleton(); Spacer(Modifier.height(12.dp)) } }
-            engine.installed.isEmpty() && providers.isEmpty() -> GetStarted(onOpenMarket = onOpenMarket, onAddManually = onOpenExtensions)
-            providers.isEmpty() -> StateMessage(
+            !yumeiroOn -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) { StateMessage(
+                icon = Icons.Default.Extension,
+                title = tr(R.string.yumix_needs_yumeiro, "Turn on the Yumeiro extension"),
+                message = tr(R.string.yumix_needs_yumeiro_message, "Yumix builds its feed from the Yumeiro extension. Turn it on to see what's new."),
+                primary = tr(R.string.turn_on, "Turn on") to {
+                    dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(context, true)
+                    hubAsk++
+                },
+                testTag = "yumix_needs_yumeiro",
+            ) }
+            !engine.ready && providers.isEmpty() -> LazyColumn(Modifier.fillMaxSize().padding(top = topInset, bottom = bottomInset)) { items(3) { PosterGridSkeleton(); Spacer(Modifier.height(12.dp)) } }
+            engine.installed.isEmpty() && providers.isEmpty() -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) { GetStarted(onOpenMarket = onOpenMarket, onAddManually = onOpenExtensions) }
+            providers.isEmpty() -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) { StateMessage(
                 icon = Icons.Default.Extension,
                 title = tr(R.string.all_extensions_are_turned_off, "All extensions are turned off"),
                 message = tr(R.string.turn_an_extension_on_to_see, "Turn an extension on to see its videos here."),
                 primary = tr(R.string.manage_extensions, "Manage extensions") to onOpenExtensions,
                 secondary = tr(R.string.open_market, "Open market") to onOpenMarket,
                 testTag = "online_empty",
-            )
+            ) }
             else -> PullToRefreshBox(
+                state = pullState,
+                // r31 §3: the spinner comes down below the floating header, not behind its icons.
+                indicator = {
+                    androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
+                        state = pullState, isRefreshing = refreshing,
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = pullTop),
+                    )
+                },
                 isRefreshing = refreshing,
                 onRefresh = { scope.launch {
                     refreshing = true
@@ -532,6 +545,8 @@ fun OnlineHomeScreen(
                 androidx.activity.compose.BackHandler(enabled = selected != openedOn && (openedOn == null || openedOn in providerNames)) { selected = openedOn }
                 dev.asfakul.yumeiro.ui.components.TabSwap(selected, { n -> if (n == null) -1 else channelNames.indexOf(n) }, Modifier.fillMaxSize(), label = "yumix_channel") { sel ->
                 val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("online_home:" + (sel ?: ""))
+                if (topInset > 0.dp && sel == null) YumixHeaderFollows(listState)
+                YumixScrollTop(listState)
                 if (sel == null) {
                     // DEDUP-1 (owner list 14): one card per title across extensions on "All"; an extension's own page is unfiltered.
                     // PERF-A1: de-duplication (4 regex passes per new card) and its evidence log ran in composition, on the
@@ -540,12 +555,17 @@ fun OnlineHomeScreen(
                     val feedReady by androidx.compose.runtime.produceState(dev.asfakul.yumeiro.online.TitleDedupe.Cache.peek(ready) ?: ready, ready) {
                         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { dev.asfakul.yumeiro.online.TitleDedupe.Cache.get(ready) }
                     }
+                    val discoverOnNow = providers.any { it.name == dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME } && dev.asfakul.yumeiro.sources.hub.YumeiroHub.catalogOn() && dev.asfakul.yumeiro.sources.hub.HubDiscover.available()
                     val hero = remember(feedReady) { heroPicks(feedReady.mapNotNull { (_, rows) -> rows.firstOrNull { it.items.isNotEmpty() }?.items }) }
                     // Round 10 order: Resume → banners (spotlight + new episodes) → Continue → Fresh
                     // from your sources → Latest episodes (categories are the chip bar on top) → per-extension → endless mix.
                     val latestAll = remember(feedReady) { YumixFeed.latest(feedReady, 30) }
-                    val banner = remember(hero, latestAll) { YumixFeed.bannerSlides(hero, latestAll) }
-                    val resume = remember(continueItems) { continueItems.firstOrNull { it.fraction < 0.92f } }
+                    // r31 §3: five titles in the cover-flow; the rest stay in the shelves below. When the user's sources
+                    // have fewer than five, the Yumeiro extension's hot titles fill the rest.
+                    val hotFill by androidx.compose.runtime.produceState(remember(discoverOnNow) { if (discoverOnNow) Discover.hotTodayNow().orEmpty() else emptyList() }, discoverOnNow) {
+                        if (discoverOnNow) value = runCatching { Discover.hotToday() }.getOrDefault(emptyList())
+                    }
+                    val banner = remember(hero, latestAll, hotFill) { YumixFeed.bannerSlides(YumixFeed.bannerFill(hero, hotFill, COVER_FLOW_CARDS), latestAll, max = COVER_FLOW_CARDS) }
                     val bannerKeys = remember(banner) { banner.first.map { it.key }.toSet() }
                     val latest = remember(latestAll, bannerKeys) { latestAll.filter { it.key !in bannerKeys } }
                     // "Fresh from your sources": one mixed row across every extension (round-robin, de-duplicated).
@@ -618,7 +638,7 @@ fun OnlineHomeScreen(
                     val stagedOn = remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.FEED_STAGED_REVEAL) }
                     val staged = dev.asfakul.yumeiro.ui.components.rememberStagedCount(stagedOn, listState)
                     val lateOn = remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.FEED_STAGED_LATE) }
-                    val late = dev.asfakul.yumeiro.ui.components.rememberStagedLate(lateOn)
+                    val late = dev.asfakul.yumeiro.ui.components.rememberStagedLate(lateOn, listState)
                     val nearEnd by remember { derivedStateOf { val info = listState.layoutInfo; val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0; info.totalItemsCount > 0 && last >= info.totalItemsCount - 6 && staged.intValue == dev.asfakul.yumeiro.ui.components.StagedReveal.ALL } }
                     LaunchedEffect(nearEnd, groups.size, ready.size, exploreItems.size, exploreBusy) {
                         if (!nearEnd) return@LaunchedEffect
@@ -637,28 +657,77 @@ fun OnlineHomeScreen(
                     val exploreSnap = exploreItems.toList()
                     // Group O: Discover needs the catalog part (its cards open as catalog titles).
                     val hubPublished = providers.any { it.name == dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME }
-                    val discoverOn = hubPublished && dev.asfakul.yumeiro.sources.hub.YumeiroHub.catalogOn() && dev.asfakul.yumeiro.sources.hub.HubDiscover.available()
+                    val discoverOn = discoverOnNow
                     val discoverSeeds = remember(continueItems) { continueItems.map { it.toItem() } }
                     val exploreRows = remember(exploreSnap, exploreLimit) { hueGridRows(exploreSnap.take(exploreLimit)) }
                     val catItems = remember(cats, cat) { cats.firstOrNull { it.first.name == cat }?.second }
                     // GATE-1-RENDER-2: sections join one per frame on open (StagedReveal), flag FEED_STAGED_REVEAL.
                     // B2: the category bar stays at the top and slides away on scroll down, back on scroll up
                     // (it used to be the list's first row, gone for good once scrolled past).
-                    dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(showKey = cat, header = {
+                    // r31 §3: with the floating header the chips float with it and the banner runs under both.
+                    val ytVideos = if (onPlayYouTube != null) rememberYumixYouTube(music = false) else emptyList()
+                    val ytSongs = if (onPlayYouTube != null) rememberYumixYouTube(music = true) else emptyList()
+                    // r33 item 37: the playing-card hand under the banner; every card wears pictures from where it leads.
+                    val deckUpcoming by androidx.compose.runtime.produceState(emptyList<String>(), upcomingOn) {
+                        if (!upcomingOn) return@produceState
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            val today = java.time.LocalDate.now()
+                            dev.asfakul.yumeiro.online.upcoming.Upcoming.Kind.entries.flatMap { k -> runCatching { dev.asfakul.yumeiro.online.upcoming.Upcoming.cached(context, k, today) }.getOrNull().orEmpty() }
+                                .sortedBy { it.day }.mapNotNull { it.posterUrl }
+                        }
+                    }
+                    val recState by dev.asfakul.yumeiro.intel.Discovery.state.collectAsState()
+                    val deckRec = remember(recState) { recState.values.flatMap { it.recs }.filter { !it.cover.isNullOrBlank() }.shuffled(kotlin.random.Random(YumixMemory.generation.toLong() + shuffleSeed)).firstOrNull() }
+                    val deckFaces = remember(discoverOn, upcomingOn, continueItems, hotFill, deckUpcoming, deckRec, onOpenRec, onOpenUpcoming) {
+                        val order = YumixDeck.cards(discover = discoverOn, upcoming = upcomingOn && onOpenUpcoming != null, lastWatched = continueItems.isNotEmpty(), forYou = onOpenRec != null && deckRec != null)
+                        val hot = hotFill.map { it.posterUrl }
+                        YumixDeck.faces(order, mapOf(
+                            YumixDeck.Card.GENRES to (Discover.genreArt.values.toList() + hot.drop(6)),
+                            YumixDeck.Card.COMING_UP to deckUpcoming,
+                            YumixDeck.Card.LAST_WATCHED to continueItems.map { it.posterUrl },
+                            YumixDeck.Card.SERVICES to hot.drop(3),
+                            YumixDeck.Card.IF_YOU_LIKE to Discover.seeds(discoverSeeds, hotFill).map { it.posterUrl },
+                            YumixDeck.Card.DISCOVER to hot,
+                            YumixDeck.Card.RANDOM_FOR_YOU to listOf(deckRec?.cover),
+                        ))
+                    }
+                    val onDeck: (YumixDeck.Card) -> Unit = { card ->
+                        when (card) {
+                            YumixDeck.Card.COMING_UP -> onOpenUpcoming?.invoke()
+                            YumixDeck.Card.LAST_WATCHED -> continueItems.firstOrNull()?.let { onOpenTitle(it.toItem()) }
+                            YumixDeck.Card.RANDOM_FOR_YOU -> deckRec?.let { r -> onOpenRec?.invoke(r) }
+                            else -> YumixDeck.targetKey(card)?.let { key -> Discover.section = Discover.Section.DISCOVER; scope.launch { YumixDeck.scrollToKey(listState, key) } }
+                        }
+                    }
+                    val bannerOn = catItems == null && (banner.first.isNotEmpty() || loadingNames.isNotEmpty())
+                    YumixFeedFrame(floating = topInset > 0.dp, topInset = topInset, showKey = cat, chips = {
                         if (cats.isNotEmpty()) CategoryBar(cats, cat, onPick = { cat = it })
-                    }) {
-                    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+                    }) { overlayTop ->
+                    if (pullTop != overlayTop) androidx.compose.runtime.SideEffect { pullTop = overlayTop }
+                    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(top = if (bannerOn) 0.dp else overlayTop, bottom = maxOf(160.dp, bottomInset + 24.dp))) {
                         val st = dev.asfakul.yumeiro.ui.components.StagedList(this, staged.intValue, late)
                         if (catItems != null) {
                             st.items(categoryGridRows(catItems), key = { r -> "cat_" + cat + "_" + r.first().key }) { r -> CategoryGridRow(r, openInfo) }
                         } else {
-                        if (banner.first.isNotEmpty() || resume != null) st.item("hero") {
-                            HeroCarousel(banner.first, onPlay = openItem, onInfo = openInfo, resume = resume, onResume = { onOpenTitle(it.toItem()) }, newKeys = banner.second)
+                        if (banner.first.isNotEmpty()) st.item("hero") {
+                            YumixCoverFlow(banner.first, onDetails = openInfo, topPad = overlayTop, newKeys = banner.second)
                         } else if (loadingNames.isNotEmpty()) st.item("hero_skel") {
-                            dev.asfakul.yumeiro.ui.components.SkeletonBlock(null, HERO_HEIGHT, Modifier.padding(horizontal = 20.dp), yuRound(24))
+                            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(top = overlayTop + 12.dp), contentAlignment = Alignment.Center) {
+                                dev.asfakul.yumeiro.ui.components.SkeletonBlock(196.dp, 294.dp, shape = yuRound(20))
+                            }
                         }
+                        if (deckFaces.isNotEmpty()) st.item("yumix_deck") { YumixDeckRow(deckFaces, onDeck) }
                         if (continueItems.isNotEmpty()) st.item("continue") {
                             ContinueRow(continueItems, onClick = { onOpenTitle(it) }, onSeeAll = onOpenHistory)
+                        }
+                        // r31 §3 order: resume, latest, coming up, picks, genres and services, source rows, YouTube, YT Music.
+                        if (latest.isNotEmpty()) st.item("latest") {
+                            PosterShelf(tr(R.string.latest_episodes, "Latest episodes"), "New from ${ready.count { (_, rows) -> rows.any { YumixFeed.isLatestRow(it.title) } }} extension(s)", latest, horizontal = false, onClick = openInfo, onSeeAll = null)
+                        }
+                        // F-08: one compact entry to the release calendar (kill switch FeatureFlags.UPCOMING).
+                        if (onOpenUpcoming != null && upcomingOn) st.item("upcoming_entry") {
+                            // UP-BANNER-1 (R21 item 16A): a rotating "Coming up" card; the plain entry when nothing is due.
+                            UpcomingBanner(onOpenUpcoming, onSearch = { q -> OnlineSearchPending.query = q; onOpenSearch() })
                         }
                         // B20: this profile's own picks (anime, movies, series each from its own taste); empty until honest.
                         if (onOpenRec != null) {
@@ -666,6 +735,9 @@ fun OnlineHomeScreen(
                             listOf(dev.asfakul.yumeiro.intel.MediaCategory.ANIME, dev.asfakul.yumeiro.intel.MediaCategory.MOVIE, dev.asfakul.yumeiro.intel.MediaCategory.SERIES).forEach { c ->
                                 st.item("for_you_${c.code}", contentType = "for_you") { dev.asfakul.yumeiro.ui.screens.intel.ForYouShelf(c, onOpen = onOpenRec, gutter = 16.dp) }
                             }
+                        }
+                        if (picks.isNotEmpty()) st.item("feed_label") {
+                            PosterShelf(tr(R.string.fresh_from_your_sources, "Fresh from your sources"), "Mixed from ${ready.size} of ${providers.size} sources", picks, horizontal = false, onClick = openInfo, onSeeAll = null)
                         }
                         // Group O (F5, F6, F9): Discover (section bar, then that section's shelves, one list item each).
                         if (discoverOn) {
@@ -686,17 +758,6 @@ fun OnlineHomeScreen(
                         if (favorites.isNotEmpty()) st.item("favorites") {
                             PosterShelf(tr(R.string.favorites, "Favorites"), null, favorites.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
                         }
-                        // F-08: one compact entry to the release calendar (kill switch FeatureFlags.UPCOMING).
-                        if (onOpenUpcoming != null && upcomingOn) st.item("upcoming_entry") {
-                            // UP-BANNER-1 (R21 item 16A): a rotating "Coming up" card; the plain entry when nothing is due.
-                            UpcomingBanner(onOpenUpcoming, onSearch = { q -> OnlineSearchPending.query = q; onOpenSearch() })
-                        }
-                        if (picks.isNotEmpty()) st.item("feed_label") {
-                            PosterShelf(tr(R.string.fresh_from_your_sources, "Fresh from your sources"), "Mixed from ${ready.size} of ${providers.size} sources", picks, horizontal = false, onClick = openInfo, onSeeAll = null)
-                        }
-                        if (latest.isNotEmpty()) st.item("latest") {
-                            PosterShelf(tr(R.string.latest_episodes, "Latest episodes"), "New from ${ready.count { (_, rows) -> rows.any { YumixFeed.isLatestRow(it.title) } }} extension(s)", latest, horizontal = false, onClick = openInfo, onSeeAll = null)
-                        }
                         groups.forEach { g ->
                             // Round 2, order 4: no "extension name + View" header between sections; the
                             // shelf's small subtitle says which extension it is from.
@@ -708,6 +769,10 @@ fun OnlineHomeScreen(
                                     )
                                 }
                             }
+                        }
+                        if (onPlayYouTube != null) {
+                            if (ytVideos.isNotEmpty()) st.item("yumix_youtube") { YumixYouTubeRow(ytVideos, music = false, onPlay = onPlayYouTube, onSeeAll = onOpenYouTube) }
+                            if (ytSongs.isNotEmpty()) st.item("yumix_ytmusic") { YumixYouTubeRow(ytSongs, music = true, onPlay = onPlayYouTube, onSeeAll = onOpenYtMusic) }
                         }
                         if (groupsDone && exploreSnap.isNotEmpty()) {
                             st.item("explore_h") {
@@ -766,6 +831,7 @@ fun OnlineHomeScreen(
                                 ?.let { dev.asfakul.yumeiro.online.OtherCopy.pick(mine, engine.installed, it) }
                         }
                     }
+                    androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) {
                     HuePage(
                         name = name, api = api,
                         rows = (h as? ProviderHome.Ready)?.rows,
@@ -804,6 +870,7 @@ fun OnlineHomeScreen(
                             }
                         },
                     )
+                    }
                 }
                 }
             }
@@ -888,31 +955,6 @@ fun videoSourceOptions(extensionCount: Int, deviceCount: Int, online: Boolean): 
         }
     }
 
-/** The four Videos modes (Yumix · YouTube · Device · Live TV) as mode cards. */
-@Composable
-fun VideoSourceSwitch(
-    source: VideoSource,
-    onChange: (VideoSource) -> Unit,
-    modifier: Modifier = Modifier,
-    extensionCount: Int = 0,
-    deviceCount: Int = 0,
-) {
-    ModeSwitcher(
-        options = VideoSource.entries.map { v ->
-            when (v) {
-                VideoSource.ONLINE -> ModeOption(v.tag, tr(R.string.yumix, "Yumix"), if (extensionCount == 0) tr(R.string.add_sources, "Add sources") else "$extensionCount sources", dev.asfakul.yumeiro.ui.components.YumixLogo.Icon, "video_source_" + v.tag)
-                VideoSource.YOUTUBE -> ModeOption(v.tag, "YouTube", tr(R.string.no_login, "No login"), Icons.Default.SmartDisplay, "video_source_" + v.tag)
-                VideoSource.DEVICE -> ModeOption(v.tag, tr(R.string.device, "Device"), "$deviceCount files", Icons.Default.VideoLibrary, "video_source_" + v.tag)
-                VideoSource.LIVE -> ModeOption(v.tag, tr(R.string.live_tv, "Live TV"), tr(R.string.iptv_m3u, "IPTV · M3U"), Icons.Default.LiveTv, "video_source_" + v.tag)
-            }
-        },
-        selectedKey = source.tag,
-        onSelect = { k -> VideoSource.entries.firstOrNull { it.tag == k }?.let(onChange) },
-        modifier = modifier,
-        testTag = "video_source_switch",
-    )
-}
-
 @Composable
 internal fun UpcomingEntryCard(onClick: () -> Unit) {
     androidx.compose.foundation.layout.Row(
@@ -934,4 +976,102 @@ internal fun UpcomingEntryCard(onClick: () -> Unit) {
 /** GROUP G2: the extension picked in "Show videos from" (null = all), read by the top bar. */
 object YumixPick {
     val selected = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+}
+
+/**
+ * r31 corrections item 15: Yumix tapped again while its feed is on screen goes back to the very top.
+ * A far list first jumps close to the top, then glides the rest (a long glide reads as lag).
+ */
+@Composable
+private fun YumixScrollTop(listState: androidx.compose.foundation.lazy.LazyListState) {
+    LaunchedEffect(listState) {
+        val seen = YumixHeader.topAsks.value
+        YumixHeader.topAsks.collect { n ->
+            if (n == seen) return@collect
+            runCatching {
+                if (listState.firstVisibleItemIndex > 6) listState.scrollToItem(3)
+                listState.animateScrollToItem(0)
+            }
+            // Device run 46901085745: a heavy row composing mid-animation can leave the list short of the top
+            // (the header then stays hidden); finish with a snap so a re-tap always lands at the very top.
+            if (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0) runCatching { listState.scrollToItem(0) }
+        }
+    }
+}
+
+/**
+ * r31 §3 (C2a) + corrections item 1: drives [YumixHeader.hidden] from the feed list: hidden once it
+ * scrolls down, back only at the very top. Reads scroll state in a snapshotFlow, so the
+ * page itself never recomposes for it.
+ */
+@Composable
+private fun YumixHeaderFollows(listState: androidx.compose.foundation.lazy.LazyListState) {
+    LaunchedEffect(listState) {
+        var last = listState.firstVisibleItemIndex.toLong() shl 32 or listState.firstVisibleItemScrollOffset.toLong()
+        androidx.compose.runtime.snapshotFlow {
+            Triple(listState.isScrollInProgress, listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+        }.collect { (scrolling, index, offset) ->
+            val pos = index.toLong() shl 32 or offset.toLong()
+            val next = YumixHeader.nextHidden(scrolling, movedDown = pos > last, atTop = index == 0 && offset == 0, wasHidden = YumixHeader.hidden.value)
+            last = pos
+            val away = !(index == 0 && offset == 0)
+            if (away != YumixHeader.scrolled.value) YumixHeader.scrolled.value = away
+            if (next != YumixHeader.hidden.value) YumixHeader.hidden.value = next
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(listState) { onDispose { YumixHeader.reset() } }
+}
+
+/**
+ * r31 §3: the frame of the Yumix feed. Under the floating header the category chips float with it
+ * (they leave and come back together) and the list starts at the top of the screen, so the banner
+ * runs under the status bar; [content] gets the height they cover. Without the floating header
+ * (TV, other sources) the chips keep their bar that slides away on scroll.
+ */
+@Composable
+private fun YumixFeedFrame(
+    floating: Boolean,
+    topInset: androidx.compose.ui.unit.Dp,
+    showKey: Any?,
+    chips: @Composable () -> Unit,
+    content: @Composable (overlayTop: androidx.compose.ui.unit.Dp) -> Unit,
+) {
+    if (!floating) {
+        dev.asfakul.yumeiro.ui.components.HideOnScrollColumn(state = YumixHeader.chipBar, showKey = showKey, header = chips) { content(0.dp) }
+        return
+    }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var chipsPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val hidden by YumixHeader.hidden.collectAsState()
+    val scrolled by YumixHeader.scrolled.collectAsState()
+    LaunchedEffect(showKey) { YumixHeader.hidden.value = false }
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    // Same motion as the header in MTPlayerApp, so the two move as one.
+    val away by androidx.compose.animation.core.animateFloatAsState(
+        if (hidden) 1f else 0f,
+        androidx.compose.animation.core.tween(if (reduced) 0 else if (hidden) 160 else 220, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),
+        label = "yumix_chips")
+    val solid by androidx.compose.animation.core.animateFloatAsState(
+        if (scrolled) 1f else 0f,
+        androidx.compose.animation.core.tween(if (reduced) 0 else 240, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Standard),
+        label = "yumix_chips_scrim")
+    val bg = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+        content(topInset + with(density) { chipsPx.toDp() })
+        androidx.compose.foundation.layout.Column(
+            Modifier.fillMaxWidth().padding(top = topInset)
+                .onSizeChanged { if (chipsPx != it.height) chipsPx = it.height }
+                .graphicsLayer { translationY = -away * (size.height + topInset.toPx()); alpha = 1f - away }
+                .drawBehind {
+                    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0f to bg.copy(alpha = solid),
+                        0.7f to bg.copy(alpha = 0.94f * solid),
+                        1f to bg.copy(alpha = 0f)))
+                }
+                .testTag("hide_on_scroll_header"),
+        ) {
+            chips()
+            Spacer(Modifier.height(10.dp))
+        }
+    }
 }

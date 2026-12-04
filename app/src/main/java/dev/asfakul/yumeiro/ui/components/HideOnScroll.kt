@@ -60,6 +60,21 @@ class HideOnScrollState {
 
     fun show() { offsetPx = 0f }
 
+    private var shownFor: Any? = NotYet
+    private object NotYet
+
+    /**
+     * True (and remembered) when the category [key] or [enabled] differs from the last time. r33 item 29 (TV run
+     * 47289359732): a state kept across navigation does not pop the bar back when the page returns, so the
+     * feed is not pushed down 48 dp under the person's eyes.
+     */
+    fun keyChanged(key: Any?, enabled: Boolean): Boolean {
+        val k = key to enabled
+        if (k == shownFor) return false
+        shownFor = k
+        return true
+    }
+
     internal fun consume(dy: Float): Float {
         val h = heightPx.toFloat()
         if (h <= 0f || dy == 0f) return 0f
@@ -105,7 +120,7 @@ fun HideOnScrollColumn(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     state.reduced = reducedMotion()
-    LaunchedEffect(showKey, enabled) { state.show() }
+    LaunchedEffect(showKey, enabled) { if (state.keyChanged(showKey, enabled)) state.show() }
     Layout(
         content = {
             Column(Modifier.testTag("hide_on_scroll_header").onFocusChanged { if (it.hasFocus) state.show() }) { header() }

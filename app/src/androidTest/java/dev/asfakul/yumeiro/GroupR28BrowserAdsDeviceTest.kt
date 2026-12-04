@@ -141,8 +141,8 @@ class GroupR28BrowserAdsDeviceTest {
     @Test fun tapsNewTabsLongPressAndHistory() {
         inst.runOnMainSync { SavedSites.add(ctx, "$local/cine", "YuCine") }
         show()
-        // The history button is in the header (the old page showed a "Recently visited" list instead).
-        check("history_button", waitFor(10_000) { has("site_history") })
+        // The history button is in the header's Tools sheet (r31c item 12; the old page showed a "Recently visited" list).
+        check("history_button", waitFor(10_000) { has("site_tools") })
         assertTrue("no YuCine row", waitFor(15_000) { hasText("YuCine") })
         compose.onAllNodesWithText("YuCine", substring = false, useUnmergedTree = true).onFirst().performClick()
         assertTrue("the website page did not open", waitFor(10_000) { has("browser_bar") })
@@ -191,7 +191,9 @@ class GroupR28BrowserAdsDeviceTest {
         // Same composition (a second setContent is not allowed): with no tab open the list comes back.
         inst.runOnMainSync { WebsiteTab.closeAll() }
         compose.waitForIdle()
-        if (waitFor(10_000) { has("site_history") }) {
+        if (waitFor(10_000) { has("site_tools") }) {
+            compose.onAllNodesWithTag("site_tools", true).onFirst().performClick()
+            check("tools_sheet", waitFor(8_000) { has("site_history") })
             compose.onAllNodesWithTag("site_history", true).onFirst().performClick()
             check("history_sheet", waitFor(8_000) { has("site_history_sheet") })
         } else check("history_sheet", false, "no history button")

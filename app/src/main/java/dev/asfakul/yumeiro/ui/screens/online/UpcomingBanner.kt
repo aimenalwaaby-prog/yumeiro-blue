@@ -157,7 +157,7 @@ internal fun UpcomingCarousel(list: List<UpcomingSoon.Pick>, today: LocalDate, t
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.88f))))
             Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
                 Text("${whenText.uppercase()} · ${pick.kind.label.uppercase()}", color = LocalMtPalette.current.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(e.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 18.sp)
+                Text(e.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = BANNER_TITLE_LINES, overflow = TextOverflow.Ellipsis, lineHeight = 18.sp)
                 val sub = listOfNotNull(Upcoming.timeLabel(e), e.episodeLabel).joinToString(" • ")
                 if (sub.isNotEmpty()) Text(sub, color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

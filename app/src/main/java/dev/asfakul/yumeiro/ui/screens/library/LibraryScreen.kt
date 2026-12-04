@@ -123,8 +123,13 @@ fun LibraryScreen(
     onOpenReading: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
     onOpenDownloads: () -> Unit = {},
+    onOpenDownloadedTitle: (api: String, titleUrl: String, title: String) -> Unit = { _, _, _ -> },
     onOpenTogether: () -> Unit = {},
+    onOpenTracking: () -> Unit = {},
     onOpenStats: (() -> Unit)? = null,
+    onOpenOnlineTitle: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit = {},
+    onOpenManga: (dev.asfakul.yumeiro.sources.manga.MangaItem) -> Unit = {},
+    onOpenNovel: (dev.asfakul.yumeiro.sources.novel.NovelItem) -> Unit = {},
 ) {
     var selectedPlaylistId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // kept across rotation
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -138,6 +143,28 @@ fun LibraryScreen(
     val trackMap = remember(allTracks) { allTracks.associateBy { it.id } }
     val selectedPlaylist = playlists.firstOrNull { it.id == selectedPlaylistId }
     val listenedMs by dev.asfakul.yumeiro.player.ListeningTime.total.collectAsState()
+    // r31 §8 (F1): the shelves read the saved shows and books (loaded off the main thread).
+    val shelfContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { dev.asfakul.yumeiro.online.OnlineBookmarks.ensureLoaded(shelfContext) }
+            runCatching { dev.asfakul.yumeiro.sources.manga.MangaLibrary.load(shelfContext) }
+            runCatching { dev.asfakul.yumeiro.sources.novel.NovelLibrary.ensureLoaded(shelfContext) }
+        }
+    }
+    val shelfBookmarks by dev.asfakul.yumeiro.online.OnlineBookmarks.items.collectAsState()
+    val shelfManga by dev.asfakul.yumeiro.sources.manga.MangaLibrary.entries.collectAsState()
+    val shelfNovels by dev.asfakul.yumeiro.sources.novel.NovelLibrary.entries.collectAsState()
+    val shelfMyList = remember(shelfBookmarks) { LibraryShelves.myList(shelfBookmarks) }
+    val shelfSaved = remember(shelfBookmarks) { shelfBookmarks.count { it.listed || it.favorite } }
+    val shelfBooks = remember(shelfManga, shelfNovels) { LibraryShelves.reading(shelfManga, shelfNovels.values) }
+    val shelfBooksCount = remember(shelfManga, shelfNovels) { LibraryShelves.readingCount(shelfManga, shelfNovels.values) }
+    // #62: finished downloads (never the private vault) as a Downloaded shelf.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.online.download.OnlineDownloads.ensureLoaded(shelfContext) } }
+    }
+    val shelfDownloads by dev.asfakul.yumeiro.online.download.PrivateDownloads.visibleState()
+    val shelfDownloadedAll = remember(shelfDownloads) { LibraryShelves.downloadedAll(shelfDownloads) }
 
     // Dialog: Create Playlist
     if (showCreateDialog) {
@@ -294,6 +321,20 @@ fun LibraryScreen(
         )
     }
 
+    // r31 corrections item 4: the tools moved from the page into the Tools sheet (top-bar Tools icon).
+    var toolsOpen by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val seen = LibraryTools.asks.value
+        LibraryTools.asks.collect { n -> if (n != seen) toolsOpen = true }
+    }
+    if (toolsOpen) LibraryToolsSheet(
+        libraryShortcuts(
+            scanning = stats.isScanning, onVideos = onOpenVideos, onReading = onOpenReading, onEqualizer = onNavigateToEqualizer,
+            onNewPlaylist = { showCreateDialog = true }, onRescan = onRescanClick, onHistory = onOpenHistory,
+            onDownloads = onOpenDownloads, onTogether = onOpenTogether, onTracking = onOpenTracking,
+        ),
+        onDismiss = { toolsOpen = false },
+    )
     if (selectedPlaylist != null) {
         // Detailed Playlist View
         BackHandler { selectedPlaylistId = null }
@@ -304,7 +345,7 @@ fun LibraryScreen(
             modifier = modifier
                 .fillMaxSize()
                 .testTag("playlist_detail_view"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp)),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
@@ -513,7 +554,7 @@ fun LibraryScreen(
             modifier = modifier
                 .fillMaxSize()
                 .testTag("library_screen_root"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp)),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             musicOverview(
@@ -521,13 +562,21 @@ fun LibraryScreen(
                 recentlyPlayed = recentlyPlayed, mostPlayed = mostPlayed, currentPlayingTrack = currentPlayingTrack,
                 onPlay = onTrackClick, onOpenMusic = onNavigateToMusic, onOpenEqualizer = onNavigateToEqualizer,
                 onRescan = onRescanClick, onCreatePlaylist = { showCreateDialog = true }, onOpenPlaylist = { selectedPlaylistId = it },
-                shortcuts = libraryShortcuts(
-                    scanning = stats.isScanning, onVideos = onOpenVideos, onReading = onOpenReading, onEqualizer = onNavigateToEqualizer,
-                    onNewPlaylist = { showCreateDialog = true }, onRescan = onRescanClick, onHistory = onOpenHistory,
-                    onDownloads = onOpenDownloads, onTogether = onOpenTogether,
-                ),
                 listenedMs = listenedMs,
                 statsEntry = onOpenStats?.let { open -> { dev.asfakul.yumeiro.ui.screens.stats.StatsEntryCard(open) } },
+                shelves = {
+                    libraryShelves(
+                        shelfMyList, shelfBooks, shelfBooksCount, shelfSaved,
+                        onOpenTitle = { onOpenOnlineTitle(it.toItem()) },
+                        onOpenBook = { b ->
+                            if (b.kind == LibraryShelves.Kind.MANGA) onOpenManga(dev.asfakul.yumeiro.sources.manga.MangaItem(b.owner, b.url, b.title, b.cover))
+                            else onOpenNovel(dev.asfakul.yumeiro.sources.novel.NovelItem(b.owner, b.title, b.url, b.cover))
+                        },
+                        onSeeMyList = onOpenVideos, onSeeReading = onOpenReading,
+                        downloaded = shelfDownloadedAll.take(LibraryShelves.MAX), downloadedCount = shelfDownloadedAll.size,
+                        onOpenDownloaded = { onOpenDownloadedTitle(it.api, it.titleUrl, it.title) }, onSeeDownloads = onOpenDownloads,
+                    )
+                },
             )
         }
     }

@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.sites
 
 import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.ui.theme.glass
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.rememberScrollState
@@ -54,8 +55,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -155,6 +154,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
     // F1: the Vault opens in place from the Websites header.
     var vault by rememberSaveable { mutableStateOf(false) }
     var historyOpen by rememberSaveable { mutableStateOf(false) }
+    var toolsOpen by rememberSaveable { mutableStateOf(false) }
     if (vault && !telegramPage) {
         dev.asfakul.yumeiro.ui.screens.vault.VaultScreen(onBack = { vault = false })
         return
@@ -170,7 +170,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
         value = if (accountEnabled && signedIn) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.online.telegram.td.TgAccounts.meHint(context) } else null
     }
     if (account && accountEnabled) {
-        TelegramAccountScreen(onBack = { account = false }, onPlay = { req -> IncomingMedia.open(context, req) })
+        TelegramAccountScreen(onBack = { account = false }, preferQr = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current)
         return
     }
 
@@ -292,7 +292,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
 
     if (historyOpen) {
         val all = dev.asfakul.yumeiro.online.web.SiteHistory.unsaved(visits, allSites)
-        androidx.compose.material3.AlertDialog(
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
             onDismissRequest = { historyOpen = false },
             modifier = Modifier.testTag("site_history_sheet"),
             title = { Text(stringResource(R.string.recently_visited)) },
@@ -318,22 +318,34 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             title = if (telegramPage) tr(R.string.telegram, "Telegram") else tr(R.string.websites, "Websites"), onBack = onBack,
             subtitle = if (sites.isNotEmpty()) "${sites.size} saved" else if (telegramPage) tr(R.string.public_channels_no_login, "Public channels, no login") else tr(R.string.play_videos_from_any_site, "Play videos from any site"),
         ) {
-            if (!telegramPage) {
-                dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen, { searchOpen = !searchOpen; if (!searchOpen) query = "" }, "site_search_toggle", tr(R.string.search_or_type_an_address, "Search or type an address"))
-                IconButton(onClick = { adding = !adding }, modifier = Modifier.testTag("site_add_open")) { Icon(Icons.Default.Add, if (adding) "Close add website" else "Add website", tint = if (adding) p.accent else p.textPrimary) }
-            }
-            if (!telegramPage) {
-                // R28 item 45 (owner): Recently visited lives behind a history button, not in the page.
-                IconButton(onClick = { historyOpen = true }, modifier = Modifier.testTag("site_history")) { Icon(Icons.Default.History, tr(R.string.recently_visited, "Recently visited"), tint = p.textSecondary) }
-                IconButton(onClick = { vault = true }, modifier = Modifier.testTag("site_vault")) { Icon(Icons.Default.Inventory2, stringResource(R.string.vault), tint = p.textSecondary) }
-                IconButton(onClick = { settings = true }, modifier = Modifier.testTag("site_settings")) { Icon(Icons.Default.Settings, stringResource(R.string.website_settings), tint = p.textSecondary) }
+            // r31c item 12: the page's options (Search, Add, Recently visited, Vault, Settings, Help) sit behind one
+            // Tools icon, in the same Tools sheet as Library's.
+            if (!telegramPage) IconButton(onClick = { toolsOpen = true }, modifier = Modifier.testTag("site_tools")) {
+                Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.Tools, tr(R.string.website_tools, "Website tools"), tint = if (searchOpen || adding) p.accent else p.textPrimary)
             }
             // GROUP E1: no Share button on the website page (the Telegram page is TelegramHome; it returns above).
-            IconButton(onClick = { help = true }, modifier = Modifier.testTag("site_help")) { Icon(Icons.AutoMirrored.Filled.HelpOutline, if (telegramPage) "How Telegram works" else "How websites work", tint = p.textSecondary) }
+            else IconButton(onClick = { help = true }, modifier = Modifier.testTag("site_help")) { Icon(Icons.AutoMirrored.Filled.HelpOutline, "How Telegram works", tint = p.textSecondary) }
         }
+        if (toolsOpen) dev.asfakul.yumeiro.ui.screens.library.ToolsSheet(tr(R.string.website_tools, "Website tools"), "site_tools_sheet",
+            listOf(
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(if (searchOpen) tr(R.string.close_search, "Close search") else tr(R.string.search, "Search"), Icons.Default.Search,
+                    androidx.compose.ui.graphics.Color(0xFF2D7BFF), androidx.compose.ui.graphics.Color(0xFF5CC8FF), "site_search_toggle") { searchOpen = !searchOpen; if (!searchOpen) query = "" },
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(tr(R.string.add, "Add"), Icons.Default.Add,
+                    androidx.compose.ui.graphics.Color(0xFFFFA41B), androidx.compose.ui.graphics.Color(0xFFFFD43B), "site_add_open") { adding = !adding },
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(tr(R.string.recently_visited, "Recently visited"), Icons.Default.History,
+                    androidx.compose.ui.graphics.Color(0xFFFF3D8B), androidx.compose.ui.graphics.Color(0xFFFF7EB6), "site_history") { historyOpen = true },
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(stringResource(R.string.vault), Icons.Default.Inventory2,
+                    androidx.compose.ui.graphics.Color(0xFF8E5CFF), androidx.compose.ui.graphics.Color(0xFFC77DFF), "site_vault") { vault = true },
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(stringResource(R.string.website_settings), Icons.Default.Settings,
+                    androidx.compose.ui.graphics.Color(0xFF00B89C), androidx.compose.ui.graphics.Color(0xFF43E3A5), "site_settings") { settings = true },
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(tr(R.string.ext_help, "Help"), Icons.AutoMirrored.Filled.HelpOutline,
+                    androidx.compose.ui.graphics.Color(0xFF4F46E5), androidx.compose.ui.graphics.Color(0xFF7C8CFF), "site_help") { help = true },
+            ),
+            onDismiss = { toolsOpen = false },
+        )
         val addCard: @Composable () -> Unit = {
                 Column(
-                    Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh)
+                    Modifier.fillMaxWidth().glass(yuRound(22))
                         .border(1.dp, p.textPrimary.copy(alpha = 0.06f), yuRound(22)).padding(14.dp),
                 ) {
                     Text(when (only) { SavedSites.Kind.TELEGRAM -> tr(R.string.add_a_public_telegram_channel, "Add a public Telegram channel"); SavedSites.Kind.WEBSITE -> tr(R.string.add_a_website, "Add a website"); null -> tr(R.string.add_a_website_or_telegram_channel, "Add a website or Telegram channel") }, color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -368,7 +380,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             tab?.takeIf { tabs && !it.visible }?.let { t ->
                 item("website_tab_card") {
                     Row(
-                        Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh)
+                        Modifier.fillMaxWidth().glass(yuRound(22))
                             .clickable { WebsiteTab.resume() }.heightIn(min = 56.dp).padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).testTag("website_tab_card"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -388,7 +400,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             if (telegramPage) item("add") { addCard() }
             if (accountEnabled) item("tg_account_card") {
                 Row(
-                    Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh)
+                    Modifier.fillMaxWidth().glass(yuRound(22))
                         .clickable(onClickLabel = if (signedIn) tr(R.string.open_your_chats, "Open your chats") else tr(R.string.sign_in_to_telegram, "Sign in to Telegram")) { account = true }
                         .heightIn(min = 56.dp).padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 12.dp).testTag("tg_account_card"),
                     verticalAlignment = Alignment.CenterVertically,
@@ -414,7 +426,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                 }
             } else if (telegramPage && accountUnavailable != null) item("tg_account_unavailable") {
                 Column(
-                    Modifier.fillMaxWidth().clip(yuRound(22)).background(p.surfaceContainerHigh).padding(16.dp).testTag("tg_account_unavailable"),
+                    Modifier.fillMaxWidth().glass(yuRound(22)).padding(16.dp).testTag("tg_account_unavailable"),
                 ) {
                     Text(stringResource(R.string.sign_in_isnt_available_here), color = p.textPrimary, fontWeight = FontWeight.SemiBold)
                     Text(accountUnavailable, color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
@@ -439,7 +451,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                     SiteGo.target(query)?.let { (url, name) ->
                         val web = SiteGo.isSearch(url)
                         Row(
-                            Modifier.fillMaxWidth().clip(yuRound(16)).background(p.surfaceContainerHigh)
+                            Modifier.fillMaxWidth().glass(yuRound(16))
                                 .combinedClickable(onClickLabel = if (web) tr(R.string.search_the_web, "Search the web") else tr(R.string.widget_open, "Open"), onClick = { openUnsaved(url, name) })
                                 .padding(horizontal = 14.dp, vertical = 12.dp).testTag(if (web) "site_web_search" else "site_go"),
                             verticalAlignment = Alignment.CenterVertically,
@@ -535,7 +547,7 @@ internal fun SiteRow(
     val p = LocalMtPalette.current
     var menu by remember { mutableStateOf(false) }
     Row(
-        modifier.fillMaxWidth().clip(yuRound(18)).background(p.surfaceContainerHigh)
+        modifier.fillMaxWidth().glass(yuRound(18))
             .combinedClickable(onClickLabel = tr(R.string.dw_open, "Open %1\$s", site.name), onLongClick = { menu = true }, onClick = onOpen)
             .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp).testTag("site_row"),
         verticalAlignment = Alignment.CenterVertically,
@@ -563,15 +575,15 @@ internal fun SiteRow(
         }
         Box {
             IconButton(onClick = { menu = true }, modifier = Modifier.testTag("site_menu")) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_for, site.name), tint = p.textSecondary) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text(if (site.pinned) "Unpin" else "Pin to top") }, leadingIcon = { Icon(Icons.Default.PushPin, null) }, onClick = { menu = false; onPin() }, modifier = Modifier.testTag("site_pin"))
+            dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(if (site.pinned) "Unpin" else "Pin to top") }, leadingIcon = { Icon(Icons.Default.PushPin, null) }, onClick = { menu = false; onPin() }, modifier = Modifier.testTag("site_pin"))
                 if (onMove != null) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.move_up)) }, leadingIcon = { Icon(Icons.Default.ArrowUpward, null) }, onClick = { menu = false; onMove(true) }, modifier = Modifier.testTag("site_move_up"))
-                    DropdownMenuItem(text = { Text(stringResource(R.string.move_down)) }, leadingIcon = { Icon(Icons.Default.ArrowDownward, null) }, onClick = { menu = false; onMove(false) }, modifier = Modifier.testTag("site_move_down"))
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.move_up)) }, leadingIcon = { Icon(Icons.Default.ArrowUpward, null) }, onClick = { menu = false; onMove(true) }, modifier = Modifier.testTag("site_move_up"))
+                    dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.move_down)) }, leadingIcon = { Icon(Icons.Default.ArrowDownward, null) }, onClick = { menu = false; onMove(false) }, modifier = Modifier.testTag("site_move_down"))
                 }
-                DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onRename() })
-                if (onDuplicate != null) DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onDuplicate() }, modifier = Modifier.testTag("site_duplicate"))
-                DropdownMenuItem(text = { Text(stringResource(R.string.remove_2)) }, leadingIcon = { Icon(Icons.Default.Delete, null) }, onClick = { menu = false; onRemove() }, modifier = Modifier.testTag("site_remove"))
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onRename() })
+                if (onDuplicate != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.duplicate)) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onDuplicate() }, modifier = Modifier.testTag("site_duplicate"))
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.remove_2)) }, leadingIcon = { Icon(Icons.Default.Delete, null) }, onClick = { menu = false; onRemove() }, modifier = Modifier.testTag("site_remove"))
             }
         }
     }

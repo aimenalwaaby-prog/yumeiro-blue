@@ -68,46 +68,7 @@ class GroupBMotionTest {
         }
     }
 
-    @Test fun capsuleSlidesToTheNewTabAndTicksOnce() {
-        val haptics = Haptics()
-        var route by mutableStateOf(bottomNavItems[0].route)
-        setBar(false, haptics, { route }) { route = it }
-        rule.waitForIdle()
-        val start = capsuleCentre()
-        assertEquals("capsule starts under the first tab", tabCentre(0).value, start.value, 1f)
-
-        val target = bottomNavItems.lastIndex
-        rule.mainClock.autoAdvance = false
-        rule.onNodeWithTag(bottomNavItems[target].testTag).performClick()
-        val seen = mutableListOf<Float>()
-        repeat(30) { rule.mainClock.advanceTimeByFrame(); seen += capsuleCentre().value }
-        rule.mainClock.autoAdvance = true
-        rule.waitForIdle()
-
-        val end = tabCentre(target).value
-        val between = seen.filter { it > start.value + 4f && it < end - 4f }.distinct()
-        assertTrue("capsule passes through the tabs on the way (slide, not a fade): $seen", between.size >= 3)
-        assertEquals("capsule lands centred under the new tab", end, capsuleCentre().value, 1f)
-        assertEquals("one haptic tick per tab change", 1, haptics.ticks.size)
-
-        rule.onNodeWithTag(bottomNavItems[target].testTag).performClick()
-        rule.waitForIdle()
-        assertEquals("tapping the open tab gives no tick", 1, haptics.ticks.size)
-    }
-
-    @Test fun reducedMotionJumpsTheCapsule() {
-        val haptics = Haptics()
-        var route by mutableStateOf(bottomNavItems[0].route)
-        setBar(true, haptics, { route }) { route = it }
-        rule.waitForIdle()
-        rule.mainClock.autoAdvance = false
-        rule.onNodeWithTag(bottomNavItems[2].testTag).performClick()
-        val trail = mutableListOf<Float>()
-        repeat(4) { rule.mainClock.advanceTimeByFrame(); trail += capsuleCentre().value }
-        assertEquals("reduced motion: the capsule is there within 4 frames (the spring needs ~18): $trail", tabCentre(2).value, trail.last(), 1f)
-        assertTrue("no positions in between: $trail", trail.none { it > trail.first() + 4f && it < tabCentre(2).value - 4f })
-        rule.mainClock.autoAdvance = true
-    }
+    // r31 §4: the sliding capsule became a growing pill; its motion tests live in GroupR31BarTest.
 
     @Test fun entranceStaggersABurstOncePerCard() {
         Entrance.resetForTest()

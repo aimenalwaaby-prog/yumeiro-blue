@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.equalizer
 
+import dev.asfakul.yumeiro.ui.theme.glass
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -73,7 +74,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.player.equalizer.EqualizerBand
 import dev.asfakul.yumeiro.player.equalizer.EqualizerState
-import dev.asfakul.yumeiro.ui.theme.DarkBackground
 import dev.asfakul.yumeiro.ui.theme.DarkOutline
 import dev.asfakul.yumeiro.ui.theme.DarkOutlineVariant
 import dev.asfakul.yumeiro.ui.theme.DarkSurface
@@ -236,8 +236,7 @@ fun EqualizerScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(120.dp)
-                                .clip(yuRound(20))
-                                .background(DarkBackground)
+                                .glass(yuRound(20))
                         )
                     }
                 }
@@ -367,6 +366,8 @@ fun EqualizerFrequencyCurve(
     modifier: Modifier = Modifier
 ) {
     val accentColor = SpotifyGreen
+    val offColor = dev.asfakul.yumeiro.ui.theme.TextTertiary
+    val zeroLine = dev.asfakul.yumeiro.ui.theme.TextPrimary.copy(alpha = 0.2f) // r33 item 32: was white on every theme
     Canvas(modifier = modifier) {
         val width = size.width
         val height = size.height
@@ -374,7 +375,7 @@ fun EqualizerFrequencyCurve(
 
         // Draw 0dB reference center line
         drawLine(
-            color = Color(0x33FFFFFF),
+            color = zeroLine,
             start = Offset(0f, centerY),
             end = Offset(width, centerY),
             strokeWidth = 1.dp.toPx()
@@ -422,7 +423,7 @@ fun EqualizerFrequencyCurve(
         }
 
         // Gradient Fill
-        val curveColor = if (isEnabled) accentColor else Color(0xFF6B7A72)
+        val curveColor = if (isEnabled) accentColor else offColor
         drawPath(
             path = fillPath,
             brush = Brush.verticalGradient(

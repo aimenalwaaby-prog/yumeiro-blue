@@ -164,7 +164,7 @@ fun MusicMixScreen(
     Box(modifier.fillMaxSize()) {
     if (query.isNotBlank()) LazyColumn(
         Modifier.fillMaxSize().testTag("music_mix_results"),
-        contentPadding = PaddingValues(top = dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H, bottom = 170.dp),
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(top = dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H, bottom = 170.dp)),
     ) {
         item("dev_head") { MixHeader(tr(R.string.on_this_phone, "On this phone"), if (deviceHits.isEmpty()) tr(R.string.no_matching_songs, "No matching songs") else "${deviceHits.size} song${if (deviceHits.size == 1) "" else "s"}") }
         itemsIndexed(deviceHits.take(50), key = { _, t -> "sd" + t.id }) { _, t -> MixRow(MixEntry.Device(t), t.id == currentTrackId) { onPlayTrack(t, deviceHits) } }
@@ -187,7 +187,7 @@ fun MusicMixScreen(
         itemsIndexed(onlineHits, key = { _, y -> "so" + y.id }) { _, y -> MixRow(MixEntry.Online(y), YouTubePlayback.toTrack(y).id == currentTrackId) { onPlayOnline(y, onlineHits) } }
     } else LazyColumn(
         Modifier.fillMaxSize().testTag("music_mix"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("music_mix"),
-        contentPadding = PaddingValues(top = if (searching) dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H else 0.dp, bottom = 170.dp),
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(top = if (searching) dev.asfakul.yumeiro.ui.screens.youtube.YT_SEARCH_BAR_H else 0.dp, bottom = 170.dp)),
     ) {
         item("hero") {
             val shape = yuRound(22)
@@ -219,6 +219,13 @@ fun MusicMixScreen(
                 ) { Icon(Icons.Default.PlayArrow, stringResource(R.string.play_your_mix), tint = if (canMix) p.onAccent else p.textTertiary, modifier = Modifier.size(28.dp)) }
             }
         }
+        // r31 §6: the one Music page always reaches the full device library and YouTube Music from here.
+        item("links") {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MixLink(tr(R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice, "music_mix_device")
+                MixLink(tr(R.string.online_music, "Online music"), Icons.Default.Album, onOpenOnline, "music_mix_online")
+            }
+        }
         if (tracks.isEmpty() && onlinePool.isEmpty() && !loading) item("empty") {
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.nothing_to_mix_yet), style = MaterialTheme.typography.titleMedium, color = p.textPrimary)
@@ -226,11 +233,6 @@ fun MusicMixScreen(
                     if (online) tr(R.string.add_songs_to_this_phone_or, "Add songs to this phone or play something on YouTube Music.") else tr(R.string.connect_to_the_internet_for_online, "Connect to the internet for online picks, or add songs to this phone."),
                     style = MaterialTheme.typography.bodySmall, color = p.textSecondary,
                 )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MixLink(tr(R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice)
-                    MixLink(tr(R.string.online_music, "Online music"), Icons.Default.Album, onOpenOnline)
-                }
             }
         }
         if (woven.isNotEmpty()) {
@@ -342,10 +344,10 @@ private fun OnlineShelf(title: String, subtitle: String, songs: List<YtItem>, on
 }
 
 @Composable
-private fun MixLink(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+private fun MixLink(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, tag: String) {
     val p = LocalMtPalette.current
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(p.textPrimary.copy(alpha = 0.07f)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp),
+        Modifier.clip(RoundedCornerShape(50)).background(p.textPrimary.copy(alpha = 0.07f)).clickable(onClick = onClick).testTag(tag).padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = p.accent, modifier = Modifier.size(16.dp))

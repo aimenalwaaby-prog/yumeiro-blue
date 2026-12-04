@@ -398,10 +398,10 @@ private fun YtBrowse(
             val relatedSearches = store.related
             YtEndlessTrigger(listState, res.canLoadMore) { res.more() }
             val rcols = if (music) 1 else ytVideoColumns()
-            LazyColumn(Modifier.fillMaxSize().testTag("youtube_results"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+            LazyColumn(Modifier.fillMaxSize().testTag("youtube_results"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 item("res_head") {
                     YtFeedHeader(
-                        title = sub, overline = if (music) tr(R.string.songs_2, "Songs · 検索") else tr(R.string.results, "Results · 検索"),
+                        title = sub, overline = if (music) tr(R.string.songs_2, "Songs") else tr(R.string.results, "Results"),
                         pinned = isTopic(sub), onPin = { pin(sub) }, onUnpin = { unpin(sub) },
                     )
                 }
@@ -459,7 +459,7 @@ private fun YtBrowse(
             val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("yt_feed:" + selected.id)
             YtEndlessTrigger(listState, selected.pages && page.started && page.canLoadMore) { page.more() }
             val fcols = if (music) 1 else ytVideoColumns()
-            LazyColumn(Modifier.fillMaxSize().testTag("youtube_feed_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+            LazyColumn(Modifier.fillMaxSize().testTag("youtube_feed_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 item("feed_head") {
                     YtFeedHeader(
                         title = selected.title, overline = selected.overline,
@@ -508,7 +508,7 @@ private fun YtBrowse(
             }
             val cols = ytVideoColumns()
             val rows = if (cols == 1) null else remember(videos.size, videos.firstOrNull()?.id, cols) { videos.toList().chunked(cols) }
-            LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = listState, contentPadding = PaddingValues(bottom = 160.dp)) {
+            LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 if (videos.isEmpty() && anyLoading && netOnline) itemsIndexed(List(4) { it }, key = { i, _ -> "hsk$i" }) { _, _ ->
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                         SkeletonBlock(null, 200.dp, shape = yuRound(18))
@@ -526,7 +526,7 @@ private fun YtBrowse(
                     YtVideoRow(row, cols, openChannel) { item -> onPlay(item, videos.toList()) }
                     if (ri == 0 && shorts.isNotEmpty()) {
                         Column(Modifier.padding(vertical = 8.dp).testTag("youtube_shorts_shelf")) {
-                            YtLabel(tr(R.string.shorts, "Shorts"), "ショート")
+                            YtLabel(tr(R.string.shorts, "Shorts"), null)
                             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 itemsIndexed(shorts, key = { _, s -> "s_${s.id}" }) { _, s -> YtShortCard(s, Modifier.width(150.dp)) { onPlay(s, shorts.toList()) } }
                             }
@@ -540,7 +540,7 @@ private fun YtBrowse(
                     YtVideoCard(item, wide = true, onChannel = openChannel) { onPlay(item, videos.toList()) }
                     if (i == 1 && shorts.isNotEmpty()) {
                         Column(Modifier.padding(vertical = 8.dp).testTag("youtube_shorts_shelf")) {
-                            YtLabel(tr(R.string.shorts, "Shorts"), "ショート")
+                            YtLabel(tr(R.string.shorts, "Shorts"), null)
                             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 itemsIndexed(shorts, key = { _, s -> "s_${s.id}" }) { _, s -> YtShortCard(s, Modifier.width(150.dp)) { onPlay(s, shorts.toList()) } }
                             }
@@ -558,7 +558,7 @@ private fun YtBrowse(
                     )
                 }
             }
-        } else LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("youtube_home"), contentPadding = PaddingValues(bottom = 160.dp)) {
+        } else LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("youtube_home"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
             item("for_you_head") {
                 Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -832,7 +832,7 @@ internal fun YtVideoCard(item: YtItem, wide: Boolean, showChannel: Boolean = tru
             PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.SmartDisplay)
             val badge = when { item.live -> "LIVE"; item.durationSec > 0 -> formatYtDuration(item.durationSec); else -> null }
             if (badge != null) Surface(
-                shape = yuRound(6), color = if (item.live) Color(0xFFE53950) else Color.Black.copy(alpha = 0.78f),
+                shape = yuRound(6), color = if (item.live) dev.asfakul.yumeiro.ui.theme.LiveTone else Color.Black.copy(alpha = 0.78f),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
             ) { Text(badge, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)) }
         }

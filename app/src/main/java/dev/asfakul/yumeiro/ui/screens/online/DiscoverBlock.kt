@@ -43,8 +43,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.draw.alpha
 import dev.asfakul.yumeiro.ui.components.shimmer
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -73,8 +71,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import dev.asfakul.yumeiro.online.OnlineItem
 import dev.asfakul.yumeiro.sources.hub.HubDiscover
@@ -176,6 +172,32 @@ object Discover {
     internal val providerRegion = ConcurrentHashMap<String, String>()
     /** Group W (B2): genre card art ("" = the genre has none), per kind and genre. */
     internal val genreArt = ConcurrentHashMap<String, String>()
+    /** r31c group P (item 6): backdrops already worn by a genre card, so the next genre picks its own picture. */
+    internal val genreArtUsed: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /**
+     * Pure (r31c group P, item 6): the genre's picture — the most popular of its titles whose backdrop no other genre
+     * card shows yet (one blockbuster tops Action, Adventure and Sci-Fi alike). None free: no picture (the genre's own
+     * colour shows), never another genre's image.
+     */
+    internal fun pickGenreArt(backdrops: List<String>, used: Set<String>): String? = backdrops.firstOrNull { it.isNotBlank() && it !in used }
+
+    /** r33 item 29: the hot titles already loaded, without waiting (null before the first load). */
+    internal fun hotTodayNow(): List<OnlineItem>? = runCatching {
+        val row = shelves(Section.DISCOVER).filterIsInstance<Row>().first { it.shelf == "hot_today" }
+        memory[row.key + row.query + row.shelf]?.let { page -> with(HubDiscover) { page.items.filter { !it.poster.isNullOrBlank() }.map { it.toOnlineItem() } } }
+    }.getOrNull()
+
+    /**
+     * r31 §3: today's hot titles (the Discover "Hot right now" row) for the Yumix banner when the user's own sources
+     * have none to offer; shares the row's page cache, so the shelf below does not load it twice.
+     */
+    internal suspend fun hotToday(): List<OnlineItem> {
+        val row = shelves(Section.DISCOVER).filterIsInstance<Row>().first { it.shelf == "hot_today" }
+        val mem = row.key + row.query + row.shelf
+        val page = memory[mem] ?: row.load(1)?.also { memory[mem] = it }
+        return with(HubDiscover) { page?.items.orEmpty().filter { !it.poster.isNullOrBlank() }.map { it.toOnlineItem() } }
+    }
 
     /** The section shown on Home and Yumix. */
     internal var section by mutableStateOf(Section.DISCOVER)
@@ -199,22 +221,15 @@ private val Chip = RoundedCornerShape(50)
 private val Tile = yuRound(16)
 
 /**
- * The section bar: "Find something" (opens the results page with every filter) above one row of section chips.
+ * The section bar: the Discover heading above one row of section chips (r33 item 30: no big filter bar).
  * Group W (B1): before, "Find something new" was only a heading; nothing on it could be tapped.
  */
 @Composable
 internal fun DiscoverBar(section: Discover.Section, onPick: (Discover.Section) -> Unit, modifier: Modifier = Modifier, onFind: () -> Unit = { Discover.openFilter(dev.asfakul.yumeiro.sources.hub.DiscoverFilter()) }) {
     Column(modifier.fillMaxWidth().testTag("discover_bar")) {
-        dev.asfakul.yumeiro.ui.components.YuSection("発見", tr(R.string.discover, "Discover"), tr(R.string.find_something_new, "Find something new"), modifier = Modifier.padding(horizontal = 16.dp))
-        Row(
-            Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp).fillMaxWidth().height(48.dp).clip(Chip)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.dw_find_something), onClick = onFind).padding(horizontal = 16.dp).testTag("discover_find"),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Filled.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-            Text(stringResource(R.string.dw_find_hint), color = TextSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp).weight(1f))
-        }
+        dev.asfakul.yumeiro.ui.components.YuSection(null, tr(R.string.discover, "Discover"), tr(R.string.find_something_new, "Find something new"), modifier = Modifier.padding(horizontal = 16.dp))
+        // r33 item 30: the big "Find something" bar with its filter icon is gone; the section chips stay and every
+        // shelf's "See all" still opens the results page with its filters.
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(Discover.Section.entries, key = { it.name }) { s ->
                 OnlineChip(s.label, s == section, { onPick(s) }, Modifier.testTag("discover_section_${s.name.lowercase()}"))
@@ -317,9 +332,9 @@ private fun IfYouLikeRow(seeds: List<OnlineItem>, onOpen: (OnlineItem) -> Unit, 
                     Text(seed.name, color = MaterialTheme.colorScheme.primary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                dev.asfakul.yumeiro.ui.components.YuMenu(menu, onDismissRequest = { menu = false }) {
                     all.forEach { s ->
-                        DropdownMenuItem(text = { Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = { seedUrl = s.url; menu = false }, modifier = Modifier.testTag("discover_seed_option"))
+                        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = { seedUrl = s.url; menu = false }, modifier = Modifier.testTag("discover_seed_option"))
                     }
                 }
             }

@@ -191,6 +191,7 @@ class GroupRVaultDeviceTest {
         val f = saveTitlePage()
         inst.runOnMainSync { WebsiteTab.closeAll() }
         assertTrue("did not return to the list", waitFor(10_000) { !has("browser_bar") })
+        click("site_tools"); assertTrue("the Tools sheet did not open", waitFor(5_000) { has("site_vault") })
         click("site_vault")
         assertTrue("the Vault page did not open", waitFor(10_000) { has("vault_screen") })
         assertTrue("the saved title is not listed", waitFor(10_000) { has("vault_entry") && hasText("Yu Vault Movie") })

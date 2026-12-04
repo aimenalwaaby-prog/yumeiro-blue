@@ -39,6 +39,7 @@ object NavActive {
             NavPrefs.Shortcut.DEVICE_VIDEOS -> videos && s.videoSource == "device"
             NavPrefs.Shortcut.YTMUSIC -> music && s.musicMode == "online"
             NavPrefs.Shortcut.MIX -> music && s.musicMode == "mix"
+            NavPrefs.Shortcut.AUDIO -> music && s.musicMode == "device"
             NavPrefs.Shortcut.MANGA -> under("manga")
             NavPrefs.Shortcut.NOVELS -> under("novels")
             NavPrefs.Shortcut.DOWNLOADS -> r == Screen.Downloads.route
@@ -81,7 +82,45 @@ object NavActive {
         return lastTab?.takeIf { it in items }
     }
 
+    /**
+     * r31 §4: is the screen a main destination (a pager tab, or a page that a bar item describes:
+     * Reading, Settings, a custom link)? The navigation bar shows only there; other pages
+     * (Website, Telegram, Reddit, Downloads... unless pinned) have no bar.
+     */
+    fun isMainDestination(s: State, items: List<String>): Boolean {
+        val r = s.route ?: return false
+        if (r == Screen.Videos.route || r == Screen.Music.route || r == Screen.Library.route) return true
+        return items.any { it.startsWith(P) && matches(it, s) }
+    }
+
+    /**
+     * r31 §4 dynamic Yumix slot: which source the first bar item shows ("online", "youtube",
+     * "device", "live"). YouTube, Gallery and Live TV take the slot while open in it, unless the
+     * person pinned them as custom links (then that link lights and the slot stays Yumix).
+     */
+    fun slotSource(videoSource: String, items: List<String>): String {
+        val pinned = when (videoSource) {
+            "youtube" -> P + NavPrefs.Shortcut.YOUTUBE.id
+            "device" -> P + NavPrefs.Shortcut.DEVICE_VIDEOS.id
+            "live" -> P + NavPrefs.Shortcut.LIVE.id
+            else -> return "online"
+        }
+        if (pinned in items) return "online"
+        if (videoSource == "live" && (P + NavPrefs.Shortcut.NETWORK_STREAM.id) in items) return "online"
+        return videoSource
+    }
+
     /** The tap is forgotten once the user is on a tab it does not describe (swiped away, Back). */
     fun keepIntent(intent: String?, s: State, onTab: Boolean): String? =
         if (intent != null && onTab && !matches(intent, s)) null else intent
+}
+
+/**
+ * r31 §4: a main destination that opened a page inside itself (Settings › a category or the user
+ * guide) is a sub-page for the bar: the bar hides there like on any other sub-page.
+ */
+object InnerPage {
+    private val _open = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val open: kotlinx.coroutines.flow.StateFlow<Boolean> = _open
+    fun set(open: Boolean) { _open.value = open }
 }

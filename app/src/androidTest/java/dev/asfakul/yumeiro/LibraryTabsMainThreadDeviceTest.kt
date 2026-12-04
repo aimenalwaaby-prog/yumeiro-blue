@@ -54,7 +54,7 @@ class LibraryTabsMainThreadDeviceTest {
             rule.setContent {
                 Column {
                     VideoLibraryContent(deviceContinue = emptyList(), onOpenTitle = {}, onPlayVideo = {}, onBrowseOnline = {}, onOpenHistory = {})
-                    ReadingLibraryContent(onBrowse = {}, onOpenTitle = {}, onOpenSources = {})
+                    ReadingLibraryContent(onOpenTitle = {}, onOpenSources = {})
                 }
             }
             rule.waitForIdle()

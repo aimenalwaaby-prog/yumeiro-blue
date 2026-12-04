@@ -35,7 +35,7 @@ class GroupR28RateDeviceTest {
     @Test fun a_finishingATitleAsksHowItWasOnce() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         FirstRun.toTabs(rule)
-        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_home") }
+        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_yumix") }
         val key = "test:rate:" + System.currentTimeMillis()
         val ref = TasteSignals.Ref(key, MediaCategory.ANIME, "Solo Leveling", year = 2024)
         // Watched to the end: the film-style title (no episode data) is complete.

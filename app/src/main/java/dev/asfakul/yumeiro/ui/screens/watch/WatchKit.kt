@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -225,18 +226,26 @@ object AudioSplit {
 }
 
 /**
- * Yumeiro's "moon dial": a glass card under the player with capsule toggles (Dim, Autoplay,
- * Auto-advance, Skip intros) and round previous / next buttons. Active toggles glow in Tsuki gold.
+ * r31 §10: Dim, Autoplay, Auto-advance, Skip intros and the previous / next buttons left the bar under the
+ * player and live in one three-dot menu: four switches, then Previous / Next, then any [extra] items
+ * (Cast, Download …). The switches keep the menu open so several can be set in one go; Dim, Previous and
+ * Next close it (the page changes under it).
  */
 @Composable
-fun WatchControlBar(
+fun WatchMoreMenu(
     onPrevious: (() -> Unit)?,
     onNext: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    tag: String = "watch_more",
+    menuTag: String = "watch_more_menu",
     nextLabel: String = tr(R.string.next, "Next"),
     previousLabel: String = tr(R.string.previous, "Previous"),
     autoNextLabel: String = tr(R.string.watch_auto_advance, "Auto-advance"),
     autoSkip: Boolean? = null,
     onAutoSkip: (Boolean) -> Unit = {},
+    /** r32 item 20: the button that opens the menu (the action bar's More segment); null = the round 48 dp button. */
+    button: (@Composable (open: () -> Unit) -> Unit)? = null,
+    extra: @Composable (close: () -> Unit) -> Unit = {},
 ) {
     val context = LocalContext.current
     remember { WatchPrefs.init(context); true }
@@ -244,80 +253,50 @@ fun WatchControlBar(
     val autoPlay by WatchPrefs.autoPlay.collectAsState()
     val autoNext by WatchPrefs.autoNext.collectAsState()
     val p = LocalMtPalette.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .clip(yuRound(22))
-            .background(Brush.verticalGradient(listOf(p.accent.copy(alpha = 0.10f), dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.03f))))
-            .border(1.dp, Brush.horizontalGradient(listOf(p.accent.copy(alpha = 0.45f), dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.05f), p.accent2.copy(alpha = 0.35f))), yuRound(22))
-            .padding(horizontal = 6.dp, vertical = 6.dp)
-            .testTag("watch_control_bar"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ControlToggle(Icons.Default.DarkMode, tr(R.string.watch_dim, "Dim"), lightsOff, "watch_light") { WatchPrefs.setLightsOff(!lightsOff) }
-            ControlToggle(Icons.Default.PlayCircle, tr(R.string.watch_autoplay, "Autoplay"), autoPlay, "watch_autoplay") { WatchPrefs.setAutoPlay(context, !autoPlay) }
-            ControlToggle(Icons.Default.SkipNext, autoNextLabel, autoNext, "watch_autonext") { WatchPrefs.setAutoNext(context, !autoNext) }
-            if (autoSkip != null) ControlToggle(Icons.Default.FastForward, tr(R.string.skip_intros, "Skip intros"), autoSkip, "watch_autoskip") { onAutoSkip(!autoSkip) }
-        }
-        Spacer(Modifier.width(6.dp))
-        StepButton(Icons.Default.SkipPrevious, previousLabel, onPrevious, "watch_prev", filled = false)
-        Spacer(Modifier.width(6.dp))
-        StepButton(Icons.Default.SkipNext, nextLabel, onNext, "watch_next", filled = true)
-    }
-}
-
-@Composable
-private fun ControlToggle(icon: ImageVector, label: String, on: Boolean, tag: String, onClick: () -> Unit) {
-    val p = LocalMtPalette.current
-    val shape = CircleShape
-    Row(
-        Modifier
-            .clip(shape)
-            .background(if (on) p.accent.copy(alpha = 0.18f) else Color.Transparent)
-            .border(1.dp, if (on) p.accent.copy(alpha = 0.7f) else dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.10f), shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 7.dp)
-            .testTag(tag),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = if (on) p.accent else dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.5f), modifier = Modifier.size(14.dp))
-        Spacer(Modifier.width(5.dp))
-        Text(label, color = if (on) p.accent else dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
-    }
-}
-
-@Composable
-private fun StepButton(icon: ImageVector, label: String, onClick: (() -> Unit)?, tag: String, filled: Boolean) {
-    val p = LocalMtPalette.current
-    val enabled = onClick != null
-    val brush = dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush()
-    Box(
-        Modifier
-            .size(38.dp)
-            .clip(CircleShape)
-            .then(
-                when {
-                    !enabled -> Modifier.background(dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.04f))
-                    filled -> Modifier.background(brush)
-                    else -> Modifier.background(dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.08f))
-                }
+    var open by remember { mutableStateOf(false) }
+    val close = { open = false }
+    Box(modifier) {
+        if (button != null) button { open = true } else Box(
+            // r31c Q: as tall as the pill tabs beside it (PILL_TAB_HEIGHT), so its gap matches the gap between them.
+            Modifier.size(48.dp).clip(CircleShape).background(p.glass).border(1.dp, p.accent.copy(alpha = 0.22f), CircleShape)
+                .clickable(onClickLabel = tr(R.string.more, "More")) { open = true }.testTag(tag),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Default.MoreVert, tr(R.string.more, "More"), tint = p.textPrimary, modifier = Modifier.size(22.dp)) }
+        dev.asfakul.yumeiro.ui.components.YuMenu(expanded = open, onDismissRequest = close, modifier = Modifier.testTag(menuTag)) {
+            MenuSwitch(Icons.Default.DarkMode, tr(R.string.watch_dim, "Dim"), lightsOff, "watch_light") { open = false; WatchPrefs.setLightsOff(!lightsOff) }
+            MenuSwitch(Icons.Default.PlayCircle, tr(R.string.watch_autoplay, "Autoplay"), autoPlay, "watch_autoplay") { WatchPrefs.setAutoPlay(context, !autoPlay) }
+            MenuSwitch(Icons.Default.SkipNext, autoNextLabel, autoNext, "watch_autonext") { WatchPrefs.setAutoNext(context, !autoNext) }
+            if (autoSkip != null) MenuSwitch(Icons.Default.FastForward, tr(R.string.skip_intros, "Skip intros"), autoSkip, "watch_autoskip") { onAutoSkip(!autoSkip) }
+            androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 4.dp), color = p.textTertiary.copy(alpha = 0.2f))
+            dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                text = { Text(previousLabel) }, leadingIcon = { Icon(Icons.Default.SkipPrevious, null) }, enabled = onPrevious != null,
+                onClick = { open = false; onPrevious?.invoke() }, modifier = Modifier.testTag("watch_prev"),
             )
-            .clickable(enabled = enabled) { onClick?.invoke() }
-            .testTag(tag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            icon, label,
-            tint = when { !enabled -> dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.25f); filled -> p.onAccent; else -> dev.asfakul.yumeiro.ui.theme.PageInk.copy(alpha = 0.9f) },
-            modifier = Modifier.size(20.dp),
-        )
+            dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                text = { Text(nextLabel) }, leadingIcon = { Icon(Icons.Default.SkipNext, null) }, enabled = onNext != null,
+                onClick = { open = false; onNext?.invoke() }, modifier = Modifier.testTag("watch_next"),
+            )
+            extra(close)
+        }
     }
+}
+
+@Composable
+private fun MenuSwitch(icon: ImageVector, label: String, on: Boolean, tag: String, onClick: () -> Unit) {
+    val p = LocalMtPalette.current
+    val state = if (on) tr(R.string.on, "On") else tr(R.string.off, "Off")
+    dev.asfakul.yumeiro.ui.components.YuMenuItem(
+        text = { Text(label) },
+        leadingIcon = { Icon(icon, null, tint = if (on) p.accent else p.textSecondary) },
+        trailingIcon = {
+            androidx.compose.material3.Switch(
+                checked = on, onCheckedChange = null, modifier = Modifier.padding(start = 12.dp),
+                colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = p.accent, checkedThumbColor = p.onAccent),
+            )
+        },
+        onClick = onClick,
+        modifier = Modifier.testTag(tag).semantics { selected = on; stateDescription = state },
+    )
 }
 
 /**
@@ -711,5 +690,71 @@ fun BoxScope.WatchLightsOverlay() {
                 Text(stringResource(R.string.dimmed_for_focus_tap_to_brighten), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
             }
         }
+    }
+}
+
+/**
+ * r32 item 20: the action bar under the player. One full-width glass bar split into even segments (icon over a
+ * short label), so Details, Subtitles, Download, Like and More always fill the screen's width with no hole at
+ * the end. Its own look (a segmented bar), not the round pill / icon tabs of the title page.
+ */
+@Composable
+fun WatchActionBar(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val p = LocalMtPalette.current
+    val shape = RoundedCornerShape(22.dp)
+    Row(
+        modifier.fillMaxWidth().heightIn(min = WATCH_BAR_HEIGHT).clip(shape).background(p.glass)
+            .border(1.dp, p.accent.copy(alpha = 0.16f), shape).padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/** The bar's height (also the tap size of each segment, well over 48 dp). */
+val WATCH_BAR_HEIGHT = 64.dp
+
+/**
+ * One segment of [WatchActionBar]. [selected]: the tab on screen (a soft accent wash). [active]: a state that is
+ * on, e.g. the title is liked (the icon is the filled one, in the accent colour). [role]: Tab for the page tabs,
+ * Button for actions (Download, More).
+ */
+@Composable
+fun androidx.compose.foundation.layout.RowScope.WatchBarSegment(
+    icon: ImageVector,
+    label: String,
+    tag: String,
+    selected: Boolean = false,
+    active: Boolean = false,
+    activeIcon: ImageVector? = null,
+    stateText: String? = null,
+    role: androidx.compose.ui.semantics.Role = androidx.compose.ui.semantics.Role.Button,
+    onClick: () -> Unit,
+) {
+    val p = LocalMtPalette.current
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    val wash by androidx.compose.animation.animateColorAsState(
+        if (selected) p.accent.copy(alpha = 0.18f) else Color.Transparent,
+        androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "watch_bar_wash")
+    val ink by androidx.compose.animation.animateColorAsState(
+        if (selected || active) p.accent else p.textSecondary,
+        androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "watch_bar_ink")
+    val segShape = RoundedCornerShape(18.dp)
+    Column(
+        Modifier.weight(1f).heightIn(min = WATCH_BAR_HEIGHT - 8.dp).clip(segShape).background(wash)
+            .clickable(role = role, onClickLabel = label, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                if (role == androidx.compose.ui.semantics.Role.Tab) this.selected = selected
+                stateText?.let { stateDescription = it }
+            }
+            .testTag(tag)
+            .padding(horizontal = 2.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(if (active && activeIcon != null) activeIcon else icon, null, tint = ink, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(
+            label, color = if (selected || active) p.accent else p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
     }
 }

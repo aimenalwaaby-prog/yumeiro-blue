@@ -361,6 +361,7 @@ dependencies {
   implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.ui)
+  implementation(libs.haze)
   implementation(libs.androidx.compose.ui.graphics)
   implementation(libs.androidx.core.ktx)
   // CloudStream extensions build their settings screens with AppCompat / Fragment / Material views.
@@ -384,6 +385,7 @@ dependencies {
   implementation(libs.androidx.navigation.fragment)
   implementation(libs.coil.compose)
   implementation(libs.coil.svg) // NB14-OB1: SVG channel logos
+  implementation(libs.zxing.core) // r31 §11: Telegram QR sign-in (Apache-2.0)
 
   // Media3
   implementation(libs.media3.exoplayer)

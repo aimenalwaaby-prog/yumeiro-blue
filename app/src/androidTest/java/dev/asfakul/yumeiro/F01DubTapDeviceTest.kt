@@ -12,7 +12,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.online.ExtensionManager
@@ -88,6 +90,11 @@ class F01DubTapDeviceTest {
         // Version chips: shown when the title has more than one version.
         val chips = runCatching {
             rule.waitUntil(90_000) { rule.onAllNodesWithTag("online_detail_play", true).fetchSemanticsNodes().isNotEmpty() || rule.onAllNodesWithTag("online_detail_error", true).fetchSemanticsNodes().isNotEmpty() }
+            // r31 §9 (group G): the versions are in the Audio dropdown; open it to read which one is picked.
+            if (rule.onAllNodesWithTag("online_audio", true).fetchSemanticsNodes().isNotEmpty()) {
+                runCatching { rule.onNodeWithTag("online_detail_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("online_audio")) }
+                rule.onAllNodesWithTag("online_audio", true)[0].performClick(); rule.waitForIdle()
+            }
             rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("version chip") { n ->
                 n.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("online_version_") == true
             }, true).fetchSemanticsNodes()

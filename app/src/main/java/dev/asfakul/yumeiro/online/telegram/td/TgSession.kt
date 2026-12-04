@@ -135,6 +135,20 @@ class TgSession(val client: TdClient, private val params: TgParams, private val 
         }
     }
 
+    /**
+     * r31 §11: ask for a QR login link (shown as a code to scan). TDLib takes it at the phone question; it refreshes the
+     * link by itself while the code is up, so the screen just follows [state].
+     */
+    suspend fun requestQr(): Boolean = act("qr") {
+        client.call("requestQrCodeAuthentication", timeoutMs = 30_000) { put("other_user_ids", kotlinx.serialization.json.JsonArray(emptyList())) }
+    }
+
+    /**
+     * r31 §11: leave a half-finished sign-in (a QR code is up and the user wants the phone number instead). Nobody is
+     * signed in yet, so TDLib's logOut only throws the attempt away; it closes, and the next session starts fresh.
+     */
+    suspend fun restartSignIn(): Boolean = act("restart") { client.call("logOut", timeoutMs = 60_000) }
+
     suspend fun logOut(): Boolean = act("logout") { client.call("logOut", timeoutMs = 60_000) }
 
     /** Closes TDLib (screen gone for good, profile switch). The account stays signed in on disk. */

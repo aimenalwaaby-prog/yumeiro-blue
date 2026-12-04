@@ -119,7 +119,8 @@ internal fun sportLabel(s: Sport): String = stringResource(
     }
 )
 
-private val LiveRed = Color(0xFFE5484D)
+/** Live text / offline banner: the theme's readable red (the pulsing dot uses LiveTone). */
+private val LiveRed: Color @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable get() = dev.asfakul.yumeiro.ui.theme.DangerTone
 
 /**
  * B15: Live TV → Tools → Sports. Pick a sport and a day; matches come grouped by league, live ones first.
@@ -370,7 +371,7 @@ private fun LiveDot() {
         val v by t.animateFloat(1f, 0.35f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "sports_live_a")
         v
     }
-    Box(Modifier.padding(bottom = 4.dp).size(8.dp).alpha(pulse).clip(CircleShape).background(LiveRed).testTag("sports_live_dot"))
+    Box(Modifier.padding(bottom = 4.dp).size(8.dp).alpha(pulse).clip(CircleShape).background(dev.asfakul.yumeiro.ui.theme.LiveTone).testTag("sports_live_dot"))
 }
 
 @Composable

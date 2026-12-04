@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -99,7 +102,9 @@ fun BlackSourceScreen(
     var yearTo by rememberSaveable { mutableStateOf("") }
     var minScore by rememberSaveable { mutableStateOf<Int?>(null) }
     var sort by rememberSaveable { mutableStateOf("popular") }
-    var more by rememberSaveable { mutableStateOf(false) }
+    // R31c item 9: the filters live in a sheet of folding sections; the words box steps aside once AniList answers.
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    var wordsOpen by rememberSaveable { mutableStateOf(false) }
     var onlyFound by rememberSaveable { mutableStateOf(false) }
     // B9: which sources are asked, across every ecosystem; kept between visits.
     var off by remember { mutableStateOf(BlackSource.sourcesOff(context)) }
@@ -125,7 +130,7 @@ fun BlackSourceScreen(
     fun start() {
         if (filter.empty) return
         job?.cancel(); hits.clear(); progress = 0 to 0
-        focus.clearFocus()
+        focus.clearFocus(); wordsOpen = false; filtersOpen = false
         val f = filter
         job = scope.launch {
             phase = BsPhase.Loading
@@ -159,12 +164,67 @@ fun BlackSourceScreen(
         )
     }
 
+    fun reset() {
+        words = ""; tagsText = ""; genres = emptyList(); demographic = null; without = emptyList(); formats = emptyList()
+        statuses = emptyList(); yearFrom = ""; yearTo = ""; minScore = null; sort = "popular"
+    }
+    val showWords = wordsOpen || phase !is BsPhase.Done
+    val wordsFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    var focusAsk by remember { mutableStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(focusAsk) { if (focusAsk > 0) runCatching { wordsFocus.requestFocus() } }
+
+    if (filtersOpen) BsFiltersSheet(
+        count = filter.count, canSearch = !filter.empty && phase != BsPhase.Loading, onDismiss = { filtersOpen = false }, onReset = ::reset, onSearch = ::start,
+    ) {
+        FilterSection("bs_genres", stringResource(R.string.bs_genres), null, joined(genres), startOpen = true) {
+            BlackSource.GENRES.forEach { g ->
+                BsChip(g, g in genres, "bs_genre_$g") { genres = if (g in genres) genres - g else (genres + g).takeLast(4); without = without - g }
+            }
+        }
+        FilterSection("bs_demo", stringResource(R.string.bs_demographic), null, demographic) {
+            BlackSource.DEMOGRAPHICS.forEach { d -> BsChip(d, demographic == d, "bs_demo_$d") { demographic = if (demographic == d) null else d } }
+        }
+        FilterSection("bs_tags", stringResource(R.string.bs_tags), null, tagsText.trim().takeIf { it.isNotEmpty() }) {
+            BsField(tagsText, { tagsText = it.take(200) }, stringResource(R.string.bs_tags_hint), "blacksource_tags", onDone = ::start)
+        }
+        FilterSection("bs_without", stringResource(R.string.bs9_without), null, joined(without)) {
+            BlackSource.GENRES.forEach { g -> BsChip(g, g in without, "bs_without_$g") {
+                without = if (g in without) without - g else (without + g).takeLast(BlackSource.MAX_GENRES); genres = genres - g } }
+        }
+        FilterSection("bs_format", stringResource(R.string.bs9_format), null, joined(formats.map { bsFormatLabel(it) })) {
+            BlackSource.FORMATS.forEach { x -> BsChip(bsFormatLabel(x), x in formats, "bs_format_$x") { formats = if (x in formats) formats - x else formats + x } }
+        }
+        FilterSection("bs_status", stringResource(R.string.bs9_status), null, joined(statuses.map { bsStatusLabel(it) })) {
+            BlackSource.STATUSES.forEach { x -> BsChip(bsStatusLabel(x), x in statuses, "bs_status_$x") { statuses = if (x in statuses) statuses - x else statuses + x } }
+        }
+        FilterSection("bs_years", stringResource(R.string.bs9_years), null,
+            listOf(yearFrom, yearTo).takeIf { it.any(String::isNotEmpty) }?.joinToString("–")) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) { BsField(yearFrom, { yearFrom = it.filter(Char::isDigit).take(4) }, stringResource(R.string.bs9_year_from), "bs_year_from", number = true, onDone = {}) }
+                Column(Modifier.weight(1f)) { BsField(yearTo, { yearTo = it.filter(Char::isDigit).take(4) }, stringResource(R.string.bs9_year_to), "bs_year_to", number = true, onDone = {}) }
+            }
+        }
+        FilterSection("bs_score", stringResource(R.string.bs9_score), null, minScore?.let { stringResource(R.string.bs9_score_at_least, it) }) {
+            BlackSource.SCORES.forEach { sc -> BsChip(stringResource(R.string.bs9_score_at_least, sc), minScore == sc, "bs_score_$sc") { minScore = if (minScore == sc) null else sc } }
+        }
+        FilterSection("bs_sort", stringResource(R.string.bs9_sort), null, sort.takeIf { it != "popular" }?.let { bsSortLabel(it) }) {
+            BlackSource.SORTS.forEach { so -> BsChip(bsSortLabel(so), sort == so, "bs_sort_$so") { sort = so } }
+        }
+    }
+
     if (sourcesSheet) BsSourcesSheet(all, off, onChange = { off = it; BlackSource.setSourcesOff(context, it) }, onDismiss = { sourcesSheet = false })
 
     Column(Modifier.fillMaxSize().imePadding().testTag("blacksource_screen")) {
         SubPageHeader(
             title = stringResource(R.string.bs_title), onBack = onBack, subtitle = stringResource(R.string.bs_subtitle),
             actions = {
+                if (optedIn) {
+                    val closable = showWords && phase is BsPhase.Done
+                    dev.asfakul.yumeiro.ui.components.SearchIconButton(closable, {
+                        if (closable) { wordsOpen = false; focus.clearFocus() } else { wordsOpen = true; focusAsk++ }
+                    }, "bs_search_open")
+                    dev.asfakul.yumeiro.ui.components.FilterIconButton(filter.count, { filtersOpen = true }, "bs_filters")
+                }
                 if (optedIn) TextButton(onClick = { BlackSource.setOptedIn(context, false); job?.cancel(); onBack() }, modifier = Modifier.testTag("blacksource_turn_off")) {
                     Text(stringResource(R.string.bs_turn_off), color = TextSecondary)
                 }
@@ -172,32 +232,23 @@ fun BlackSourceScreen(
         )
         LazyColumn(Modifier.fillMaxSize().testTag("blacksource_list"), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
             item {
-                BsField(words, { words = it.take(80) }, stringResource(R.string.bs_words_hint), "blacksource_words", onDone = ::start)
-                Spacer(Modifier.height(12.dp))
-                BsLabel(stringResource(R.string.bs_genres))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    BlackSource.GENRES.forEach { g ->
-                        BsChip(g, g in genres, "bs_genre_$g") { genres = if (g in genres) genres - g else (genres + g).takeLast(4); without = without - g }
+                androidx.compose.animation.AnimatedVisibility(
+                    showWords,
+                    enter = if (dev.asfakul.yumeiro.ui.components.reducedMotion()) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                    exit = if (dev.asfakul.yumeiro.ui.components.reducedMotion()) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
+                    label = "bs_words",
+                ) {
+                    Column {
+                        BsField(words, { words = it.take(80) }, stringResource(R.string.bs_words_hint), "blacksource_words", onDone = ::start, focus = wordsFocus)
+                        Spacer(Modifier.height(12.dp))
                     }
                 }
-                Spacer(Modifier.height(12.dp))
-                BsLabel(stringResource(R.string.bs_demographic))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    BlackSource.DEMOGRAPHICS.forEach { d -> BsChip(d, demographic == d, "bs_demo_$d") { demographic = if (demographic == d) null else d } }
+                // What is chosen, one tap from the sheet (the chips themselves live there now).
+                if (filter.count > 0) Surface(onClick = { filtersOpen = true }, color = GlassFill, shape = yuRound(14), modifier = Modifier.fillMaxWidth().testTag("bs_chosen")) {
+                    Text((genres + listOfNotNull(demographic) + filter.tags + without.map { "−$it" } + formats.map { bsFormatLabel(it) } + statuses.map { bsStatusLabel(it) }).joinToString(", ")
+                        .ifEmpty { stringResource(R.string.sf_filters_n, filter.count) },
+                        color = TextPrimary, fontSize = 13.sp, maxLines = 2, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
                 }
-                Spacer(Modifier.height(12.dp))
-                BsField(tagsText, { tagsText = it.take(200) }, stringResource(R.string.bs_tags_hint), "blacksource_tags", onDone = ::start)
-                Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { more = !more }, modifier = Modifier.testTag("bs_more")) {
-                    Text(stringResource(if (more) R.string.bs9_fewer else R.string.bs9_more), color = SpotifyGreen)
-                }
-                if (more) BsAdvanced(
-                    without, { g -> without = if (g in without) without - g else (without + g).takeLast(BlackSource.MAX_GENRES); genres = genres - g },
-                    formats, { x -> formats = if (x in formats) formats - x else formats + x },
-                    statuses, { x -> statuses = if (x in statuses) statuses - x else statuses + x },
-                    yearFrom, { yearFrom = it.filter(Char::isDigit).take(4) }, yearTo, { yearTo = it.filter(Char::isDigit).take(4) },
-                    minScore, { s -> minScore = if (minScore == s) null else s }, sort, { sort = it },
-                )
                 Spacer(Modifier.height(8.dp))
                 // B9: the sources asked; a tap opens the multi-select across ecosystems.
                 Surface(onClick = { sourcesSheet = true }, color = GlassFill, shape = yuRound(14), modifier = Modifier.fillMaxWidth().testTag("bs_sources")) {
@@ -214,14 +265,10 @@ fun BlackSourceScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 androidx.compose.material3.Button(
-                    onClick = ::start, enabled = !filter.empty && phase != BsPhase.Loading, shape = yuRound(22),
+                    onClick = { if (filter.empty) filtersOpen = true else start() }, enabled = phase != BsPhase.Loading, shape = yuRound(22),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                     modifier = Modifier.fillMaxWidth().testTag("blacksource_search"),
                 ) { Text(stringResource(R.string.bs_search), fontWeight = FontWeight.Bold) }
-                if (filter.count > 0 || filter.words.isNotBlank()) TextButton(onClick = {
-                    words = ""; tagsText = ""; genres = emptyList(); demographic = null; without = emptyList(); formats = emptyList()
-                    statuses = emptyList(); yearFrom = ""; yearTo = ""; minScore = null; sort = "popular"
-                }, modifier = Modifier.testTag("bs_clear")) { Text(stringResource(R.string.bs9_clear, filter.count), color = TextSecondary) }
                 Spacer(Modifier.height(12.dp))
             }
             when (val p = phase) {
@@ -268,44 +315,33 @@ fun BlackSourceScreen(
     }
 }
 
-/** B9: leave-out genres, format, status, start years, minimum score and order. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * R31c item 9: BlackSource's filters in one sheet of folding sections (the same [FilterSection] as Yumix search):
+ * genres, demographic, tags, leave-out genres, format, status, start years, minimum score and order. Choices apply as
+ * they are made; Search runs the search and closes the sheet.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun BsAdvanced(
-    without: List<String>, onWithout: (String) -> Unit, formats: List<String>, onFormat: (String) -> Unit,
-    statuses: List<String>, onStatus: (String) -> Unit, from: String, onFrom: (String) -> Unit, to: String, onTo: (String) -> Unit,
-    score: Int?, onScore: (Int) -> Unit, sort: String, onSort: (String) -> Unit,
-) {
-    Column(Modifier.fillMaxWidth().testTag("bs_advanced")) {
-        BsLabel(stringResource(R.string.bs9_format))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            BlackSource.FORMATS.forEach { x -> BsChip(bsFormatLabel(x), x in formats, "bs_format_$x") { onFormat(x) } }
-        }
-        Spacer(Modifier.height(12.dp))
-        BsLabel(stringResource(R.string.bs9_status))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            BlackSource.STATUSES.forEach { x -> BsChip(bsStatusLabel(x), x in statuses, "bs_status_$x") { onStatus(x) } }
-        }
-        Spacer(Modifier.height(12.dp))
-        BsLabel(stringResource(R.string.bs9_years))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f)) { BsField(from, onFrom, stringResource(R.string.bs9_year_from), "bs_year_from", number = true, onDone = {}) }
-            Column(Modifier.weight(1f)) { BsField(to, onTo, stringResource(R.string.bs9_year_to), "bs_year_to", number = true, onDone = {}) }
-        }
-        Spacer(Modifier.height(12.dp))
-        BsLabel(stringResource(R.string.bs9_score))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            BlackSource.SCORES.forEach { s -> BsChip(stringResource(R.string.bs9_score_at_least, s), score == s, "bs_score_$s") { onScore(s) } }
-        }
-        Spacer(Modifier.height(12.dp))
-        BsLabel(stringResource(R.string.bs9_without))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            BlackSource.GENRES.forEach { g -> BsChip(g, g in without, "bs_without_$g") { onWithout(g) } }
-        }
-        Spacer(Modifier.height(12.dp))
-        BsLabel(stringResource(R.string.bs9_sort))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            BlackSource.SORTS.forEach { s -> BsChip(bsSortLabel(s), sort == s, "bs_sort_$s") { onSort(s) } }
+private fun BsFiltersSheet(count: Int, canSearch: Boolean, onDismiss: () -> Unit, onReset: () -> Unit, onSearch: () -> Unit, content: @Composable () -> Unit) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(
+        onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), modifier = Modifier.testTag("bs_filters_sheet"),
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(horizontal = 20.dp).padding(bottom = 8.dp).testTag("bs_filters_list")) {
+                Text(stringResource(R.string.filters), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                content()
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(onClick = onReset, enabled = count > 0, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("bs_clear")) {
+                    Text(stringResource(R.string.dw_reset))
+                }
+                androidx.compose.material3.Button(onClick = onSearch, enabled = canSearch, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("bs_sheet_search"),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent)) {
+                    Text(stringResource(R.string.bs_search), fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
@@ -334,7 +370,7 @@ private fun bsSortLabel(s: String) = when (s) {
 private fun BsSourcesSheet(all: List<MainAPI>, off: Set<String>, onChange: (Set<String>) -> Unit, onDismiss: () -> Unit) {
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
     val groups = remember(all) { all.groupBy { dev.asfakul.yumeiro.sources.SourceHub.ecosystemOf(it).label }.toSortedMap() }
-    androidx.compose.material3.ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = p.surfaceContainerHigh, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), modifier = Modifier.testTag("bs_sources_sheet"),
     ) {
@@ -379,7 +415,8 @@ private fun BsChip(label: String, selected: Boolean, tag: String, onClick: () ->
 )
 
 @Composable
-private fun BsField(value: String, onChange: (String) -> Unit, hint: String, tag: String, number: Boolean = false, onDone: () -> Unit) = OutlinedTextField(
+private fun BsField(value: String, onChange: (String) -> Unit, hint: String, tag: String, number: Boolean = false, onDone: () -> Unit,
+    focus: androidx.compose.ui.focus.FocusRequester? = null) = OutlinedTextField(
     value = value, onValueChange = onChange, singleLine = true, shape = yuRound(22),
     placeholder = { Text(hint, color = TextTertiary, fontSize = 13.sp) },
     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, keyboardType = if (number) androidx.compose.ui.text.input.KeyboardType.Number else androidx.compose.ui.text.input.KeyboardType.Text),
@@ -388,7 +425,7 @@ private fun BsField(value: String, onChange: (String) -> Unit, hint: String, tag
         focusedBorderColor = SpotifyGreen, unfocusedBorderColor = DarkOutline, focusedContainerColor = GlassFill, unfocusedContainerColor = GlassFill,
         focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary,
     ),
-    modifier = Modifier.fillMaxWidth().testTag(tag),
+    modifier = Modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier).testTag(tag),
 )
 
 @Composable

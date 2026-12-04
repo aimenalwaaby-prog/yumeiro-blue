@@ -8,8 +8,8 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <!-- SPLASH-2: the window colour before the first frame (matches Palettes.Light / Palettes.Dark background). -->
-    <!-- r28 item 10: the opening's sky (SplashLook.Sky); black survives the clip's YUV encoding exactly. -->
-    <color name="splash_sky">#FF000000</color>
+    <!-- r31 K: the opening's sky base (SplashLook.Sky); the clip is lighten-blended onto it. -->
+    <color name="splash_sky">#FF0E0E11</color>
     <color name="launch_bg">#FFF6F5F2</color>
     <color name="launch_bg_light">#FFF6F5F2</color>
     <color name="launch_bg_dark">#FF0E0E11</color>

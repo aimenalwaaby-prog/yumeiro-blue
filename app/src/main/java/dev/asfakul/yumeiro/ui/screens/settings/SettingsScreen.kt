@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.ViewWeek
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Insights
@@ -122,7 +123,7 @@ import dev.asfakul.yumeiro.youtube.YtAccount
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /**
- * Settings home: a search box, a quick health strip and five groups of categories. Each category
+ * Settings home: header search and six groups of categories (R31 §7: no top shortcuts; statuses sit on the rows). Each category
  * opens its own focused page (inside this screen) or an existing full screen via [onOpenPage].
  */
 @Composable
@@ -155,6 +156,12 @@ fun SettingsScreen(
         }
     }
 
+    // r31 §4: a category or the guide is a sub-page, so the bar hides while it is open.
+    val inner = open != null || showGuide
+    androidx.compose.runtime.DisposableEffect(inner) {
+        dev.asfakul.yumeiro.ui.navigation.InnerPage.set(inner)
+        onDispose { dev.asfakul.yumeiro.ui.navigation.InnerPage.set(false) }
+    }
     val reducedSettingsMotion = dev.asfakul.yumeiro.ui.components.reducedMotion()
     Box(modifier.fillMaxSize().testTag("settings_screen_root")) {
         AnimatedContent(
@@ -203,6 +210,8 @@ internal fun Category.look(): CategoryLook = when (this) {
     Category.MUSIC -> CategoryLook(Icons.Default.GraphicEq, BrandAmber)
     Category.DOWNLOADS -> CategoryLook(Icons.Default.Download, Teal)
     Category.LIBRARY -> CategoryLook(Icons.Default.Folder, Mint)
+    Category.EXTENSIONS -> CategoryLook(dev.asfakul.yumeiro.ui.icons.HugeIcons.Puzzle, Violet)
+    Category.EXTENSION_MARKET -> CategoryLook(Icons.Default.Storefront, BrandCoral)
     Category.SOURCES -> CategoryLook(Icons.Default.Extension, Violet)
     Category.ADDONS -> CategoryLook(Icons.Default.Widgets, Sky)
     Category.SOURCE_STATUS -> CategoryLook(Icons.Default.MonitorHeart, Mint)
@@ -227,7 +236,7 @@ internal fun Category.look(): CategoryLook = when (this) {
 /** The page's Japanese name, shown as a watermark on its banner. */
 internal fun Category.kana(): String = when (this) {
     Category.APPEARANCE -> "彩"; Category.NAVIGATION -> "道"; Category.PROFILES -> "人"; Category.STATS -> "数"; Category.TELEGRAM -> "電報"; Category.WEBSITES -> "網"; Category.PLAYER -> "映"; Category.VIDEO_QUALITY -> "画"; Category.SUBTITLES -> "字幕"; Category.MUSIC -> "音"
-    Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.SOURCES -> "源"; Category.ADDONS -> "拡張"
+    Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.SOURCES -> "源"; Category.ADDONS -> "拡張"; Category.EXTENSIONS -> "拡張機能"; Category.EXTENSION_MARKET -> "市場"
     Category.SOURCE_STATUS -> "診"; Category.TRACKING -> "記録"; Category.AI -> "知"; Category.YOUTUBE -> "動画"; Category.TOGETHER -> "共"
     Category.NOTIFICATIONS -> "通知"; Category.BACKGROUND -> "電池"; Category.NETWORK -> "接続"; Category.PRIVACY -> "鍵"
     Category.BACKUP -> "控"; Category.UPDATES -> "新"; Category.SETUP -> "始"; Category.GUIDE -> "案内"; Category.CRASHES -> "記録"; Category.ABOUT -> "夢色"
@@ -298,7 +307,7 @@ private fun SettingsHome(
         if (query.isBlank()) SettingsGroupBar(groups, listState)
         LazyColumn(
             Modifier.fillMaxSize().testTag("settings_home"), state = listState,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp)),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item("hero") { SettingsHero() }
@@ -310,8 +319,6 @@ private fun SettingsHome(
                 }
                 return@LazyColumn
             }
-
-            item("health") { HealthStrip(statuses, onOpen) }
 
             SettingsCatalog.byGroup().forEach { (group, cats) ->
                 item("g_${group.name}") {
@@ -432,10 +439,10 @@ private fun SettingsGroupBar(groups: List<SettingsCatalog.Group>, listState: and
     }
 }
 
-/** Index of a group's item in the home list: hero, health, then one item per group with "support" after Downloads. */
-private fun groupIndex(g: SettingsCatalog.Group): Int {
+/** Index of a group's item in the home list: hero, then one item per group with "support" after Download & library. */
+internal fun groupIndex(g: SettingsCatalog.Group): Int {
     val groups = SettingsCatalog.byGroup().map { it.first }
-    var idx = 2
+    var idx = 1
     for (x in groups) {
         if (x == g) return idx
         idx += 1 + if (x == SettingsCatalog.Group.DOWNLOADS) 1 else 0
@@ -454,29 +461,6 @@ private fun CategoryList(cats: List<Category>, statuses: Map<Category, Status>, 
 }
 
 /** Three tiles that answer "is anything wrong?" at a glance: notifications, battery, network. */
-@Composable
-private fun HealthStrip(statuses: Map<Category, Status>, onOpen: (Category) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Category.NOTIFICATIONS, Category.BACKGROUND, Category.NETWORK).forEach { c ->
-            val s = statuses[c]
-            val look = c.look()
-            val warn = s?.ok == false
-            val warnColor = dev.asfakul.yumeiro.ui.theme.WarnTone
-            Column(
-                Modifier.weight(1f).clip(yuRound(18))
-                    .background(Brush.verticalGradient(listOf(look.tint.copy(alpha = if (warn) 0.10f else 0.16f), GlassFill)))
-                    .border(1.dp, if (warn) warnColor.copy(alpha = 0.55f) else BrandGold.copy(alpha = 0.22f), yuRound(18))
-                    .clickable { onOpen(c) }.padding(12.dp).testTag("settings_health_${c.name.lowercase()}"),
-            ) {
-                Icon(look.icon, null, tint = if (warn) warnColor else look.tint.legibleOnTheme(), modifier = Modifier.size(20.dp))
-                Spacer(Modifier.height(6.dp))
-                Text(when (c) { Category.BACKGROUND -> tr(R.string.battery, "Battery"); else -> c.title }, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
-                Text(s?.text ?: "—", color = if (warn) warnColor else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
-        }
-    }
-}
-
 // endregion
 
 // region category pages
@@ -510,7 +494,7 @@ private fun CategoryPage(
         SubPageHeader(title = c.title, onBack = onBack, subtitle = c.group.label)
         LazyColumn(
             Modifier.fillMaxSize(), state = pageList,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
+            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp)),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item("hero") { CategoryHero(look.icon, look.tint.legibleOnTheme(), c.title, c.summary, c.kana()) }

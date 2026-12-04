@@ -57,7 +57,7 @@ object LaunchLook {
     }
 
     /** r28 item 10: SplashLook.Sky as an ARGB int (no Compose needed before setContent). */
-    const val SPLASH_SKY: Int = 0xFF000000.toInt()
+    const val SPLASH_SKY: Int = 0xFF0E0E11.toInt()
 
     /** Paints the window and (Android 13+) sets the next system splash. Cheap; safe to repeat. */
     fun apply(activity: Activity, look: Look, exact: Int = look.color.toInt()) {

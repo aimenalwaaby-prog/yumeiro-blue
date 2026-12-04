@@ -61,7 +61,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -410,28 +410,15 @@ fun WatchTitle(title: String, overline: String? = null, meta: String? = null) {
     }
 }
 
+/** r32 item 20: one segment of the player's full-width action bar (see WatchActionBar). */
 @Composable
-fun WatchAction(icon: ImageVector, label: String, tag: String, highlighted: Boolean = false, onClick: () -> Unit) {
-    Surface(
-        shape = CircleShape,
-        color = if (highlighted) SpotifyGreen else GlassFill,
-        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).testTag(tag),
-    ) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = if (highlighted) OnAccent else TextPrimary, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(label, color = if (highlighted) OnAccent else TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        }
-    }
-}
+fun androidx.compose.foundation.layout.RowScope.WatchAction(icon: ImageVector, label: String, tag: String, highlighted: Boolean = false, onClick: () -> Unit) =
+    WatchBarSegment(icon, label, tag, active = highlighted, onClick = onClick)
 
+/** r32 item 20: the actions under a player share the one full-width segmented bar. */
 @Composable
-fun WatchActionsRow(content: @Composable () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
-    ) { content() }
-}
+fun WatchActionsRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) =
+    WatchActionBar(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), content)
 
 /** Collapsible description card ("…more"). */
 @Composable
@@ -566,7 +553,7 @@ private fun RelatedRow(item: YtItem, onClick: () -> Unit) {
             PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.SmartDisplay)
             val badge = when { item.live -> "LIVE"; item.durationSec > 0 -> formatYtDuration(item.durationSec); else -> null }
             if (badge != null) Surface(
-                shape = yuRound(6), color = if (item.live) Color(0xFFE53950) else Color.Black.copy(alpha = 0.75f),
+                shape = yuRound(6), color = if (item.live) dev.asfakul.yumeiro.ui.theme.LiveTone else Color.Black.copy(alpha = 0.75f),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(5.dp),
             ) { Text(badge, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)) }
         }

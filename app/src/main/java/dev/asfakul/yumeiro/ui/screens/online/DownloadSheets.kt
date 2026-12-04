@@ -6,6 +6,10 @@
 package dev.asfakul.yumeiro.ui.screens.online
 
 import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
@@ -39,8 +43,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -105,19 +108,27 @@ internal fun EpisodeDownloadIcon(d: OnlineDetail, version: String, index: Int, e
 
 /** "Download" button on a title page: opens the episode download sheet. */
 @Composable
-internal fun TitleDownloadButton(d: OnlineDetail, version: String, ordered: List<OnlineEpisode>, season: List<IndexedValue<OnlineEpisode>>, seasonTitle: String?, modifier: Modifier = Modifier, current: Int? = null, onVersion: ((String) -> Unit)? = null) {
+internal fun TitleDownloadButton(d: OnlineDetail, version: String, ordered: List<OnlineEpisode>, season: List<IndexedValue<OnlineEpisode>>, seasonTitle: String?, modifier: Modifier = Modifier, current: Int? = null, onVersion: ((String) -> Unit)? = null, compact: Boolean = false) {
     val all by dev.asfakul.yumeiro.online.download.PrivateDownloads.visibleState()
     var open by remember { mutableStateOf(false) }
     val folder = remember(d, version) { DownloadNaming.seriesFolder(d.name, d.api, version) }
     val saved = all.count { it.folder == folder && it.status == OnlineDownloads.Status.DONE }
     val active = all.count { it.folder == folder && it.active }
-    OutlinedButton(onClick = { open = true }, shape = yuRound(24), modifier = modifier.height(46.dp).testTag("online_detail_download")) {
+    val label = when { active > 0 -> tr(R.string.downloading, "Downloading %1\$s", active); saved > 0 -> "$saved saved"; else -> tr(R.string.download, "Download") }
+    // r31 §9: [compact] is the icon (and a count) in the row under a title's banner; TalkBack reads the full label.
+    OutlinedButton(
+        onClick = { open = true }, shape = yuRound(24), contentPadding = if (compact) PaddingValues(horizontal = 14.dp) else ButtonDefaults.ContentPadding,
+        modifier = modifier.height(46.dp).testTag("online_detail_download").then(if (compact) Modifier.semantics { contentDescription = label } else Modifier),
+    ) {
         Icon(if (saved > 0 && active == 0) Icons.Default.DownloadDone else Icons.Default.Download, null, tint = if (saved > 0) SpotifyGreen else TextPrimary)
-        Spacer(Modifier.width(6.dp))
-        Text(
-            when { active > 0 -> tr(R.string.downloading, "Downloading %1\$s", active); saved > 0 -> "$saved saved"; else -> "Download" },
-            color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1,
-        )
+        val count = if (active > 0) active else saved
+        if (!compact) {
+            Spacer(Modifier.width(6.dp))
+            Text(label, color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        } else if (count > 0) {
+            Spacer(Modifier.width(4.dp))
+            Text("$count", color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
     }
     if (open) EpisodeDownloadSheet(d, version, ordered, season, seasonTitle, folder, current, onVersion) { open = false }
 }
@@ -139,7 +150,7 @@ private fun EpisodeDownloadSheet(
         onDismiss()
         askEpisodes(context, d, version, list, if (what == "title") "this movie" else if (list.size == 1) list.first().second.label else "${list.size} episodes", movie = what == "title")
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 16.dp).testTag("episode_download_sheet")) {
             Text(stringResource(R.string.download_for_offline), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Spacer(Modifier.height(6.dp))
@@ -299,7 +310,7 @@ fun YouTubeDownloadSheet(item: YtItem, onDismiss: () -> Unit) {
     }
     if (oneSheet && !choices.isNullOrEmpty()) return
     var audioTab by remember(item.id) { mutableStateOf(item.music) }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 16.dp).testTag("yt_download_sheet")) {
             Text(stringResource(R.string.download), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Text(item.title, color = TextSecondary, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))

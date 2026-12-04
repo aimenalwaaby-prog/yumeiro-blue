@@ -53,13 +53,14 @@ class Own5ScriptSourcesListTest {
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
 
     @Test fun installedVegaProvidersShowWithAManageShortcut() {
-        var scriptRepos = 0
-        rule.setContent { MTPlayerTheme { ExtensionsScreen(onBack = {}, onOpenMarket = {}, onOpenSources = {}, onOpenScriptRepos = { scriptRepos++ }) } }
+        // R31 §7: script sources are rows on the Anime shelf with their provider tag; a tap opens Script repos (tab 5).
+        var tab = -1
+        rule.setContent { MTPlayerTheme { ExtensionsScreen(onBack = {}, onOpenMarket = {}, onOpenSources = {}, onOpenHubTab = { tab = it }) } }
         rule.waitUntil(10_000) { has("extensions_list") }
-        rule.onNodeWithTag("extensions_list").performScrollToNode(hasTestTag("extensions_script_sources"))
-        rule.waitUntil(10_000) { has("extensions_script_sources") }
+        rule.onNodeWithTag("extensions_list").performScrollToNode(hasTestTag("ext_row"))
+        rule.waitUntil(10_000) { has("ext_row") && has("ext_tag_vega") }
         assertEquals(1, rule.onAllNodesWithText("VMovies", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
-        rule.onNodeWithTag("extensions_script_sources").performClick()
-        assertEquals(1, scriptRepos)
+        rule.onNodeWithTag("ext_row").performClick()
+        assertEquals(5, tab)
     }
 }

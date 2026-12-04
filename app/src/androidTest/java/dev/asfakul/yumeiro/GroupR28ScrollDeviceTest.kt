@@ -167,9 +167,9 @@ class GroupR28ScrollDeviceTest {
 
     @Test fun homeAndYumixKeepTheirScrollAfterAStream() {
         val problems = mutableListOf<String>()
-        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         check("home_list", "home")?.let { problems += it }
-        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
         assertTrue("Yumix did not open · ${FirstRun.onScreen(rule)}", waitTag("online_filter", 120_000))
         runCatching { rule.waitUntil(60_000) { has("online_home_list") } }
@@ -212,7 +212,7 @@ class GroupR28ScrollDeviceTest {
      * on both screens (no section indented more or less than the others). Log GR28_GUTTER_RESULT PASS.
      */
     @Test fun homeAndYumixShareOneGutter() {
-        FirstRun.tapVisible(rule, "nav_tab_home"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         assertTrue("home_list is there", waitTag("home_list", 60_000))
         SystemClock.sleep(3_000); rule.waitForIdle()
         val home = allEdges("home_list")

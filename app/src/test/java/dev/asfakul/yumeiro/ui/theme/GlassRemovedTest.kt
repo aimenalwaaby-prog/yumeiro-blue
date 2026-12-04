@@ -35,14 +35,16 @@ class GlassRemovedTest {
         }
     }
 
-    /** No see-through card fill, dock or mini player on any theme (they let other pages show through). */
-    @Test fun sharedSurfacesAreSolidOnEveryTheme() {
+    /**
+     * r31c item 2 replaces R19 "solid surfaces": cards, dock and mini player are see-through glass on every theme
+     * while keeping the theme's tone (a dark theme's glass is dark, a light theme's is light).
+     */
+    @Test fun sharedSurfacesAreGlassOnEveryTheme() {
         for (base in listOf(Palettes.Dark, Palettes.Light, Palettes.Afterglow, Palettes.Morning, Palettes.Noon, Palettes.Afternoon, Palettes.Evening, Palettes.Midnight)) {
-            val p = base.solidSurfaces()
-            assertEquals(1f, p.glass.alpha); assertEquals(1f, p.navBar.alpha); assertEquals(1f, p.miniPlayer.alpha)
+            val p = base.liquidSurfaces()
+            assertTrue(p.glass.alpha < 1f); assertTrue(p.navBar.alpha < 1f); assertTrue(p.miniPlayer.alpha < 1f)
             assertEquals(base.isDark, p.isDark)
-            // Same tone: a dark theme's card stays dark, a light theme's stays light.
-            assertEquals(base.isDark, p.glass.luminance() < 0.5f)
+            assertEquals(base.isDark, p.navBar.copy(alpha = 1f).luminance() < 0.5f)
         }
     }
 }

@@ -76,7 +76,7 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  * (0 Aniyomi … 5 Script repos) open that page with the overview underneath.
  */
 enum class SourcePage(val tag: String, val title: String) {
-    HOME("home", tr(R.string.as_sources, "Sources")),
+    HOME("home", tr(R.string.ext_providers, "Providers")),
     ANIYOMI("aniyomi", tr(R.string.aniyomi, "Aniyomi")),
     MIHON("mihon", tr(R.string.mihon, "Mihon")),
     STREMIO("stremio", tr(R.string.stremio, "Stremio")),
@@ -192,58 +192,131 @@ internal fun SubPageLink(tag: String, title: String, hint: String, onOpen: () ->
 
 private fun count(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"
 
-/** The overview page body. [lastOpened] gets focus back when the user returns (remote / keyboard). */
+/**
+ * R31 §7 (E3): the Providers page. One row per provider Yumeiro runs, grouped by what it plays. Rows lead to the
+ * page that manages that provider (several providers share the Script repos and JavaScript pages).
+ */
+object ProvidersPage {
+    enum class Section(val tag: String) { VIDEO("video"), MANGA("manga"), NOVEL("novel") }
+
+    /** [page] null: CloudStream opens the Extensions page; novel rows open the Novel sources page. */
+    enum class Entry(val tag: String, val section: Section, val page: SourcePage?) {
+        CLOUDSTREAM("src_page_cloudstream", Section.VIDEO, null),
+        ANIYOMI("src_page_aniyomi", Section.VIDEO, SourcePage.ANIYOMI),
+        SORA("src_page_sora", Section.VIDEO, SourcePage.SCRIPTS),
+        MANGAYOMI("src_page_js", Section.VIDEO, SourcePage.JS),
+        STREMIO("src_page_stremio", Section.VIDEO, SourcePage.STREMIO),
+        NUVIO("src_page_nuvio", Section.VIDEO, SourcePage.SCRIPTS),
+        VEGA("src_page_vega", Section.VIDEO, SourcePage.SCRIPTS),
+        LEGACY("src_page_scripts", Section.VIDEO, SourcePage.SCRIPTS),
+        SERVERS("src_page_servers", Section.VIDEO, SourcePage.SERVERS),
+        MIHON("src_page_mihon", Section.MANGA, SourcePage.MIHON),
+        MANGAYOMI_MANGA("src_page_js_manga", Section.MANGA, SourcePage.JS),
+        SORA_MANGA("src_page_sora_manga", Section.MANGA, SourcePage.SCRIPTS),
+        LNREADER("src_page_novel_lnreader", Section.NOVEL, null),
+        LEGADO("src_page_novel_legado", Section.NOVEL, null),
+        MANGAYOMI_NOVEL("src_page_novel_mangayomi", Section.NOVEL, null),
+        SORA_NOVEL("src_page_novel_sora", Section.NOVEL, null),
+    }
+
+    fun sectionTitle(s: Section): String = when (s) {
+        Section.VIDEO -> tr(R.string.prov_video, "Video")
+        Section.MANGA -> tr(R.string.ext_shelf_manga, "Manga")
+        Section.NOVEL -> tr(R.string.ext_shelf_novel, "Novel")
+    }
+
+    /** The rows shown: CloudStream only when the host can open it, novels only when it can open Novel sources. */
+    fun shown(hasCloudStream: Boolean, hasNovels: Boolean): List<Entry> = Entry.entries.filter {
+        (it != Entry.CLOUDSTREAM || hasCloudStream) && (it.section != Section.NOVEL || hasNovels)
+    }
+
+    /** Script-ecosystem rows: which ecosystems each one counts. */
+    fun ecosystems(e: Entry): Set<dev.asfakul.yumeiro.sources.SourceHub.Ecosystem> = when (e) {
+        Entry.SORA, Entry.SORA_MANGA -> setOf(dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.SORA)
+        Entry.NUVIO -> setOf(dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.NUVIO)
+        Entry.VEGA -> setOf(dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.VEGA)
+        Entry.LEGACY -> setOf(dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.SKYSTREAM, dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.ZANGETSU, dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.HIKARI)
+        else -> emptySet()
+    }
+
+    fun novelFormat(e: Entry): String? = when (e) {
+        Entry.LNREADER -> dev.asfakul.yumeiro.sources.novel.NovelBackends.LNREADER
+        Entry.LEGADO -> dev.asfakul.yumeiro.sources.novel.NovelBackends.LEGADO
+        Entry.MANGAYOMI_NOVEL -> dev.asfakul.yumeiro.sources.novel.NovelBackends.MANGAYOMI
+        Entry.SORA_NOVEL -> dev.asfakul.yumeiro.sources.novel.NovelBackends.SORA
+        else -> null
+    }
+}
+
+/** The Providers page body. [lastOpened] gets focus back when the user returns (remote / keyboard). */
 @Composable
-internal fun SourcesHome(lastOpened: SourcePage?, onOpenCloudStream: (() -> Unit)?, onOpen: (SourcePage) -> Unit) {
+internal fun SourcesHome(lastOpened: SourcePage?, onOpenCloudStream: (() -> Unit)?, onOpenNovels: (() -> Unit)? = null, onOpen: (SourcePage) -> Unit) {
     val tachi by TachiyomiExtensions.state.collectAsState()
     val js by dev.asfakul.yumeiro.sources.js.JsSources.state.collectAsState()
     val addons by StremioAddons.addons.collectAsState()
     val servers by HomeServers.servers.collectAsState()
     val scripts by EcosystemRegistry.state.collectAsState()
     val scriptProblems by EcosystemRegistry.problems.collectAsState()
+    val novels by dev.asfakul.yumeiro.sources.novel.NovelSources.state.collectAsState()
     val focus = remember { SourcePage.entries.associateWith { FocusRequester() } }
     LaunchedEffect(lastOpened) { if (lastOpened != null) runCatching { focus.getValue(lastOpened).requestFocus() } }
+    val notSet = tr(R.string.not_set_up, "Not set up")
 
     fun tachiStatus(kind: TachiyomiExtensions.Kind): Pair<String, String?> {
         val inst = tachi.installed.filter { it.kind == kind }
         val repos = tachi.repos.count { it.kind == kind }
-        if (inst.isEmpty() && repos == 0) return tr(R.string.not_set_up, "Not set up") to null
+        if (inst.isEmpty() && repos == 0) return notSet to null
         val untrusted = inst.count { !it.trusted || it.error != null }
         return "${count(inst.size, "extension")} · ${count(repos, "repository", "repositories")}" to (if (untrusted > 0) tr(R.string.to_check, "%1\$s to check", untrusted) else null)
     }
+    fun jsStatus(type: Int?): String {
+        val inst = if (type == null) js.installed.filter { it.itemType != 0 && it.itemType != 2 } else js.installed.filter { it.itemType == type }
+        return if (inst.isEmpty() && js.repos.isEmpty()) notSet else "${count(inst.size, "source")} · ${count(js.repos.size, "repository", "repositories")}"
+    }
+    fun scriptStatus(e: ProvidersPage.Entry, kind: dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind? = null): Pair<String, String?> {
+        val eco = ProvidersPage.ecosystems(e)
+        val repos = scripts.repos.count { it.ecosystem in eco }
+        val inst = scripts.installed.filter { it.ecosystem in eco && (kind == null || dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.kind(it) == kind) }
+        if (inst.isEmpty() && repos == 0) return notSet to null
+        val bad = inst.count { scriptProblems[it.key] != null }
+        return "${count(inst.size, "source")} · ${count(repos, "repository", "repositories")}" to (if (bad > 0) tr(R.string.not_loaded, "%1\$s not loaded", bad) else null)
+    }
+    fun novelStatus(e: ProvidersPage.Entry): String {
+        val n = novels.installed.count { it.owner == null && it.format == ProvidersPage.novelFormat(e) }
+        return if (n == 0) notSet else count(n, "plugin")
+    }
 
+    val rows = ProvidersPage.shown(onOpenCloudStream != null, onOpenNovels != null)
     LazyColumn(Modifier.fillMaxSize().testTag("src_home"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("src_home"),
         contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item("h_ext") { SectionTitle(tr(R.string.extensions, "Extensions")) }
-        if (onOpenCloudStream != null) item("cloudstream") {
-            SourcePageRow("src_page_cloudstream", Icons.Filled.Movie, "CloudStream", tr(R.string.movies_series_anime_and_live_tv, "Movies, series, anime and live TV"), tr(R.string.extensions_and_repositories, "Extensions and repositories"), onOpen = onOpenCloudStream)
-        }
-        item("aniyomi") {
-            val (s, a) = tachiStatus(TachiyomiExtensions.Kind.ANIME)
-            SourcePageRow("src_page_aniyomi", Icons.Filled.Extension, tr(R.string.aniyomi, "Aniyomi"), tr(R.string.anime_extensions, "Anime extensions"), s, a, focus.getValue(SourcePage.ANIYOMI)) { onOpen(SourcePage.ANIYOMI) }
-        }
-        item("mihon") {
-            val (s, a) = tachiStatus(TachiyomiExtensions.Kind.MANGA)
-            SourcePageRow("src_page_mihon", Icons.Filled.MenuBook, tr(R.string.mihon, "Mihon"), tr(R.string.manga_extensions, "Manga extensions"), s, a, focus.getValue(SourcePage.MIHON)) { onOpen(SourcePage.MIHON) }
-        }
-        item("js") {
-            val s = if (js.installed.isEmpty() && js.repos.isEmpty()) tr(R.string.not_set_up, "Not set up") else "${count(js.installed.size, "source")} · ${count(js.repos.size, "repository", "repositories")}"
-            SourcePageRow("src_page_js", Icons.Filled.Code, "JavaScript", tr(R.string.mangayomi_format_sources, "Mangayomi-format sources"), s, null, focus.getValue(SourcePage.JS)) { onOpen(SourcePage.JS) }
-        }
-        item("h_add") { SectionTitle(tr(R.string.add_ons_and_scripts, "Add-ons and scripts")) }
-        item("stremio") {
-            val s = if (addons.isEmpty()) tr(R.string.not_set_up, "Not set up") else count(addons.size, "add-on")
-            SourcePageRow("src_page_stremio", Icons.Filled.Hub, tr(R.string.stremio, "Stremio"), tr(R.string.catalogs_and_streams, "Catalogs and streams"), s, null, focus.getValue(SourcePage.STREMIO)) { onOpen(SourcePage.STREMIO) }
-        }
-        item("scripts") {
-            val s = if (scripts.repos.isEmpty()) tr(R.string.not_set_up, "Not set up") else "${count(scripts.installed.size, "source")} · ${count(scripts.repos.size, "repository", "repositories")}"
-            val bad = scripts.installed.count { scriptProblems[it.key] != null }
-            SourcePageRow("src_page_scripts", Icons.Filled.Terminal, tr(R.string.script_repos, "Script repos"), tr(R.string.vega_provider_repositories, "Vega provider repositories"), s, if (bad > 0) tr(R.string.not_loaded, "%1\$s not loaded", bad) else null, focus.getValue(SourcePage.SCRIPTS)) { onOpen(SourcePage.SCRIPTS) }
-        }
-        item("h_own") { SectionTitle(tr(R.string.your_media, "Your media")) }
-        item("servers") {
-            val s = if (servers.isEmpty()) tr(R.string.none_added, "None added") else count(servers.size, "server")
-            SourcePageRow("src_page_servers", Icons.Filled.Dns, tr(R.string.home_servers, "Home servers"), tr(R.string.jellyfin_emby_plex_dlna_webdav_smb, "Jellyfin, Emby, Plex, DLNA, WebDAV, SMB"), s, null, focus.getValue(SourcePage.SERVERS)) { onOpen(SourcePage.SERVERS) }
+        for (section in ProvidersPage.Section.entries) {
+            val inSection = rows.filter { it.section == section }
+            if (inSection.isEmpty()) continue
+            item("h_" + section.tag) { Box(Modifier.testTag("src_section_" + section.tag)) { SectionTitle(ProvidersPage.sectionTitle(section)) } }
+            items(inSection.size, key = { inSection[it].name }) { i ->
+                val e = inSection[i]
+                val open: () -> Unit = { when { e == ProvidersPage.Entry.CLOUDSTREAM -> onOpenCloudStream?.invoke(); e.page == null -> onOpenNovels?.invoke(); else -> onOpen(e.page) } }
+                // Focus returns to the first row of the page the user came back from.
+                val f = e.page?.takeIf { p -> rows.first { it.page == p } == e }?.let { focus.getValue(it) }
+                when (e) {
+                    ProvidersPage.Entry.CLOUDSTREAM -> SourcePageRow(e.tag, Icons.Filled.Movie, "CloudStream", tr(R.string.movies_series_anime_and_live_tv, "Movies, series, anime and live TV"), tr(R.string.extensions_and_repositories, "Extensions and repositories"), null, null, open)
+                    ProvidersPage.Entry.ANIYOMI -> { val (s, a) = tachiStatus(TachiyomiExtensions.Kind.ANIME); SourcePageRow(e.tag, Icons.Filled.Extension, tr(R.string.aniyomi, "Aniyomi"), tr(R.string.anime_extensions, "Anime extensions"), s, a, f, open) }
+                    ProvidersPage.Entry.SORA -> { val (s, a) = scriptStatus(e, dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind.VIDEO); SourcePageRow(e.tag, Icons.Filled.Terminal, "Sora", tr(R.string.prov_sora_about, "Sora modules"), s, a, f, open) }
+                    ProvidersPage.Entry.MANGAYOMI -> SourcePageRow(e.tag, Icons.Filled.Code, "Mangayomi", tr(R.string.mangayomi_format_sources, "Mangayomi-format sources"), jsStatus(null), null, f, open)
+                    ProvidersPage.Entry.STREMIO -> SourcePageRow(e.tag, Icons.Filled.Hub, tr(R.string.stremio, "Stremio"), tr(R.string.catalogs_and_streams, "Catalogs and streams"), if (addons.isEmpty()) notSet else count(addons.size, "add-on"), null, f, open)
+                    ProvidersPage.Entry.NUVIO -> { val (s, a) = scriptStatus(e); SourcePageRow(e.tag, Icons.Filled.Terminal, "Nuvio", tr(R.string.prov_nuvio_about, "Nuvio providers"), s, a, f, open) }
+                    ProvidersPage.Entry.VEGA -> { val (s, a) = scriptStatus(e); SourcePageRow(e.tag, Icons.Filled.Terminal, "Vega", tr(R.string.vega_provider_repositories, "Vega provider repositories"), s, a, f, open) }
+                    ProvidersPage.Entry.LEGACY -> { val (s, a) = scriptStatus(e); SourcePageRow(e.tag, Icons.Filled.Terminal, tr(R.string.prov_legacy, "Legacy script repos"), tr(R.string.prov_legacy_about, "SkyStream, Zangetsu and Hikari repositories"), s, a, f, open) }
+                    ProvidersPage.Entry.SERVERS -> SourcePageRow(e.tag, Icons.Filled.Dns, tr(R.string.prov_home_server, "Home server"), tr(R.string.jellyfin_emby_plex_dlna_webdav_smb, "Jellyfin, Emby, Plex, DLNA, WebDAV, SMB"), if (servers.isEmpty()) tr(R.string.none_added, "None added") else count(servers.size, "server"), null, f, open)
+                    ProvidersPage.Entry.MIHON -> { val (s, a) = tachiStatus(TachiyomiExtensions.Kind.MANGA); SourcePageRow(e.tag, Icons.Filled.MenuBook, tr(R.string.mihon, "Mihon") + " / " + tr(R.string.aniyomi, "Aniyomi"), tr(R.string.manga_extensions, "Manga extensions"), s, a, f, open) }
+                    ProvidersPage.Entry.MANGAYOMI_MANGA -> SourcePageRow(e.tag, Icons.Filled.Code, "Mangayomi", tr(R.string.mangayomi_format_sources, "Mangayomi-format sources"), jsStatus(0), null, f, open)
+                    ProvidersPage.Entry.SORA_MANGA -> { val (s, a) = scriptStatus(e, dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind.MANGA); SourcePageRow(e.tag, Icons.Filled.Terminal, "Sora", tr(R.string.prov_sora_about, "Sora modules"), s, a, f, open) }
+                    ProvidersPage.Entry.LNREADER -> SourcePageRow(e.tag, Icons.Filled.MenuBook, "LNReader", tr(R.string.prov_novel_about, "Novel plugins"), novelStatus(e), null, null, open)
+                    ProvidersPage.Entry.LEGADO -> SourcePageRow(e.tag, Icons.Filled.MenuBook, "Legado", tr(R.string.prov_novel_about, "Novel plugins"), novelStatus(e), null, null, open)
+                    ProvidersPage.Entry.MANGAYOMI_NOVEL -> SourcePageRow(e.tag, Icons.Filled.Code, "Mangayomi", tr(R.string.prov_novel_about, "Novel plugins"), novelStatus(e), null, null, open)
+                    ProvidersPage.Entry.SORA_NOVEL -> SourcePageRow(e.tag, Icons.Filled.Terminal, "Sora", tr(R.string.prov_novel_about, "Novel plugins"), novelStatus(e), null, null, open)
+                }
+            }
         }
     }
 }

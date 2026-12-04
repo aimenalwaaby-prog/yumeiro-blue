@@ -347,7 +347,7 @@ private fun HistoryDeleteSheet(entries: List<OnlineHistory.Entry>, adultOnly: Bo
         dev.asfakul.yumeiro.online.HistoryRange.entries.associateWith { r -> dev.asfakul.yumeiro.online.HistoryDeleteFilter(r, apis, types).pick(entries, now).size }
     }
     val n = counts[range] ?: 0
-    androidx.compose.material3.ModalBottomSheet(
+    dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = p.surfaceContainerHigh, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle(), modifier = Modifier.testTag("history_delete_sheet"),
     ) {

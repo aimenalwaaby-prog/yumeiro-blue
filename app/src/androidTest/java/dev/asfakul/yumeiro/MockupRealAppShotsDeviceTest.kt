@@ -80,12 +80,12 @@ class MockupRealAppShotsDeviceTest {
         return ready?.let { waitTag(it) } ?: !has("settings_home")
     }
     private fun videosOnline() {
-        tab("nav_tab_videos")
-        rule.waitUntil(20_000) { has("video_source_online") || has("video_source_switch") || has("online_home") }
+        tab("nav_tab_yumix")
+        rule.waitUntil(20_000) { has("space_tile_yumix") || has("yumix_logo") || has("online_home") }
         if (!has("online_home")) {
-            if (!has("video_source_online")) FirstRun.clickTag(rule, "video_source_switch")
-            rule.waitUntil(15_000) { has("video_source_online") }
-            FirstRun.clickTag(rule, "video_source_online")
+            if (!has("space_tile_yumix")) FirstRun.clickTag(rule, "yumix_logo")
+            rule.waitUntil(15_000) { has("space_tile_yumix") }
+            FirstRun.clickTag(rule, "space_tile_yumix")
         }
         waitTag("online_home", 30_000)
     }
@@ -125,17 +125,18 @@ class MockupRealAppShotsDeviceTest {
         }
         // 3 Extensions screen and 4 the market.
         step("extensions") {
-            FirstRun.tapVisible(rule, "online_extensions"); pause(4_000)
+            FirstRun.openSettingsCategory(rule, "extensions"); pause(4_000)
             snap("extensions", hasText("HiAnime") || hasText("AniKoto"))
             back()
         }
         step("market") {
-            FirstRun.tapVisible(rule, "online_market"); pause(8_000)
+            FirstRun.openSettingsCategory(rule, "extension_market"); pause(8_000)
             snap("market", !has("online_home"))
             back()
         }
         // 5 Search "Solo Leveling" across the installed extensions.
         step("search") {
+            if (!has("online_home")) FirstRun.clickTag(rule, "nav_tab_yumix")
             waitTag("online_home")
             FirstRun.tapVisible(rule, "topbar_search_action")
             assertTrue("search did not open", waitTag("online_search_input"))
@@ -176,9 +177,9 @@ class MockupRealAppShotsDeviceTest {
         }
         // 8 Home with Continue watching, 9 Library.
         step("home") {
-            back(2); tab("nav_tab_home")
-            waitTag("home_screen_root"); pause(5_000); FirstRun.dismissPrompts(rule)
-            snap("home", has("home_screen_root"))
+            back(2); tab("nav_tab_yumix")
+            waitTag("online_home"); pause(5_000); FirstRun.dismissPrompts(rule)
+            snap("home", has("online_home"))
         }
         step("library") {
             tab("nav_tab_library"); waitTag("library_screen_root"); pause(4_000)

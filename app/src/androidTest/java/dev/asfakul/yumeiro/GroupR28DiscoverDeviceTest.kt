@@ -45,7 +45,7 @@ class GroupR28DiscoverDeviceTest {
     @Test fun b_yumixDiscoverShelvesShowPosters() {
         HubDiscover.baseForTest = null
         FirstRun.toTabs(rule)
-        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_home") }
+        rule.waitUntil(30_000) { FirstRun.hasNav(rule, "nav_tab_yumix") }
         FirstRun.scrollTo(rule, "quick_card_hues")
         FirstRun.tapVisible(rule, "quick_card_hues")
         rule.waitUntil(60_000) { count("online_home_list") > 0 }
