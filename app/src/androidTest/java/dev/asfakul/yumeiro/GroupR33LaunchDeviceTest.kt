@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro
 
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performKeyInput
 import android.os.SystemClock
 import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
@@ -55,7 +58,13 @@ class GroupR33LaunchDeviceTest {
         val card = rule.onAllNodesWithTag("online_hero_card", true)[0].getBoundsInRoot()
         val rootW = rule.onAllNodes(androidx.compose.ui.test.isRoot(), true)[0].getBoundsInRoot().right
         val rootH = rule.onAllNodes(androidx.compose.ui.test.isRoot(), true)[0].getBoundsInRoot().bottom
-        FirstRun.clickTag(rule, "online_hero_card")
+        if (Edition.isTv) {
+            // TV: the person presses OK on the focused hero strip (the D-pad path), not a touch.
+            val strip = rule.onAllNodesWithTag("online_hero_strip", true)[0]
+            strip.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.RequestFocus); rule.waitForIdle()
+            @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+            strip.performKeyInput { pressKey(androidx.compose.ui.input.key.Key.DirectionCenter) }
+        } else FirstRun.clickTag(rule, "online_hero_card")
         wait("Stream Details", 60_000) { has("online_detail_hero") }
         val o = DetailLaunch.origin
         val fx = (card.left + card.right) / 2f / rootW; val fy = (card.top + card.bottom) / 2f / rootH

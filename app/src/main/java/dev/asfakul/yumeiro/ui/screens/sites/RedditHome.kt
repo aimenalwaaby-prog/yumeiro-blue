@@ -93,9 +93,11 @@ internal fun RedditHome(
     LaunchedEffect(url, reload) {
         failed = false
         posts = if (reload == 0) RedditFeed.cached(url) else null
+        if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuReddit", "feed $url cached=${posts?.size}")
         if (posts != null) return@LaunchedEffect
         withContext(Dispatchers.IO) { runCatching { RedditFeed.load(NetworkClient.get(context), url) } }
             .onSuccess { posts = it }.onFailure { failed = true }
+            .also { r -> if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuReddit", "feed $url got=${r.getOrNull()?.size} error=${r.exceptionOrNull()}") }
     }
 
     LazyColumn(Modifier.fillMaxSize().testTag("reddit_list"), contentPadding = PaddingValues(bottom = 32.dp)) {

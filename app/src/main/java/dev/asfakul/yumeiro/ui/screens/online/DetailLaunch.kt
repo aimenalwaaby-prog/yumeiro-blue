@@ -5,6 +5,11 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.foundation.onFocusedBoundsChanged
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
@@ -102,10 +107,27 @@ object DetailLaunch {
         else scaleIn(tween(CLOSE_MS, easing = YuMotion.Emphasized), initialScale = UNDER_SCALE)
 }
 
+private val launchKeys = setOf(androidx.compose.ui.input.key.Key.DirectionCenter, androidx.compose.ui.input.key.Key.Enter, androidx.compose.ui.input.key.Key.NumPadEnter)
+
 /** Yumix: remember where each touch went down (does not consume it, children keep their gestures). */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun Modifier.recordLaunchPoint(): Modifier = composed {
     val box = remember { arrayOfNulls<LayoutCoordinates>(1) }
-    onGloballyPositioned { box[0] = it }.pointerInput(Unit) {
+    // TV / keyboard: OK on a focused card opens from that card (its centre), like a touch does on the phone.
+    val focusedCard = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    onFocusedBoundsChanged { focusedCard[0] = it }
+        .onPreviewKeyEvent { e ->
+            if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.key in launchKeys) {
+                val c = focusedCard[0]?.takeIf { it.isAttached }
+                if (c != null) {
+                    val rootSize = generateSequence(c) { it.parentLayoutCoordinates }.last().size
+                    val r = c.boundsInRoot()
+                    DetailLaunch.noteDown(r.center, rootSize, android.os.SystemClock.uptimeMillis())
+                }
+            }
+            false
+        }
+        .onGloballyPositioned { box[0] = it }.pointerInput(Unit) {
         awaitEachGesture {
             val d = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val c = box[0] ?: return@awaitEachGesture

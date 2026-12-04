@@ -75,7 +75,8 @@ class GroupR33YumixBackDeviceTest {
         assertTrue("the feed scrolled down (scroll $sBefore)", sBefore > 200f)
         // Open a poster in the middle of the screen.
         val nodes = rule.onAllNodesWithTag("online_poster", true).fetchSemanticsNodes()
-        val i = nodes.indexOfFirst { it.boundsInRoot.top > screenH * 0.2f && it.boundsInRoot.bottom < screenH * 0.8f && it.layoutInfo.isPlaced }
+        // TV posters are tall next to a 540 dp screen, so the poster's centre (not its whole box) is in the middle band.
+        val i = nodes.indexOfFirst { val c = (it.boundsInRoot.top + it.boundsInRoot.bottom) / 2f; c > screenH * 0.25f && c < screenH * 0.75f && it.layoutInfo.isPlaced }
         assertTrue("a poster in the middle of the screen", i >= 0)
         rule.onAllNodesWithTag("online_poster", true)[i].performClick()
         wait("Stream Details opened", 60_000) { has("online_detail_screen") }
