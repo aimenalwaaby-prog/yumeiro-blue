@@ -93,11 +93,9 @@ internal fun RedditHome(
     LaunchedEffect(url, reload) {
         failed = false
         posts = if (reload == 0) RedditFeed.cached(url) else null
-        if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuReddit", "feed $url cached=${posts?.size}")
         if (posts != null) return@LaunchedEffect
         withContext(Dispatchers.IO) { runCatching { RedditFeed.load(NetworkClient.get(context), url) } }
             .onSuccess { posts = it }.onFailure { failed = true }
-            .also { r -> if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuReddit", "feed $url got=${r.getOrNull()?.size} error=${r.exceptionOrNull()}") }
     }
 
     // r33 (device runs 47289359732, 47292402290, 47292407047): when the skeleton showed first, posts that arrived
@@ -139,7 +137,6 @@ internal fun RedditHome(
                 if (source != null && source != "popular" && subs.none { it.equals(source, true) }) SelectChip("r/$source", true, "reddit_src_$source") {}
             }
         }
-        if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuReddit", "list url=$url failed=$loadFailed posts=${list?.size}")
         when {
             loadFailed -> item("error") {
                 StateMessage(Icons.Default.ErrorOutline, tr(R.string.rd_load_error, "Couldn't load Reddit right now"), null,
