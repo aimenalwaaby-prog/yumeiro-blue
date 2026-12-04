@@ -11,6 +11,32 @@ Yumeiro Beta installs next to the stable app with its own data (yumeiro.click/be
 real app on Android emulators (phone API 36, phone API 33 low-RAM, Android TV API 34 and API 24); checks on real
 phones and TVs are listed as open. The full list is on [yumeiro.click/changelog](https://yumeiro.click/changelog).
 
+### Changed (Beta r32–r33 round 3)
+- Bars: the top bar hides while you scroll down on every bar page and the bottom bar is see-through; sheets have one
+  clean outline with no stray lines.
+- Player: the action bar spans the full width, Download sits after Subtitles, and Like stays filled once liked.
+- Readers: swipe left or right for the next or previous chapter in Manga (strip and paged) and Novels. Read aloud picks
+  a voice for the text's own language and speaks in natural phrases.
+- Library › Tools › Tracking shows the lists of the trackers you signed in to (AniList, MyAnimeList, Simkl, Trakt,
+  Kitsu).
+- Yumix: Back from Stream Details keeps the exact place, with no reload. The big filter bar in Discover is gone (filters
+  stay behind the header icon). A playing-card hand at the top leads to Genres, Coming up, Last watched, Streaming
+  service, If you like, Discover and a random pick.
+- Stream Details grows out of the card you tapped on Yumix, folds back into it on Back, and the hero lands in three
+  beats.
+- Tabs: one sliding-pill style everywhere, and swiping left or right on the content switches tabs.
+- One liquid glass: outlined buttons, tabs and cards use the same glass tinted by the theme colour.
+- Sizes: titles, labels, tabs, pills and nav icons are one step smaller and consistent. Body text is unchanged.
+- Contrast: drawings, badges, focus rings and chips use the theme's own ink, so they read on every theme.
+- Tool icons carry a faint Japanese seal behind them.
+- Reddit shows posts inside the app: your saved subreddits on open, in-app search, and Top with a time range.
+- Fresh installs: background play for video is off and the Yumeiro extension starts off. Paired Japanese and English
+  labels are gone.
+- Opening (stage K): the official logo animation on the signature dusk, now with a moonlight halo, echo ripples when
+  the play button presses, the name arriving letter by letter under a moonlight sweep, and a bloom as it hands over.
+  It is full screen on phone and TV.
+- Fixes: a duplicate playlist id no longer crashes Library on low-RAM phones.
+
 ### Changed (Beta r31 corrections, branch `beta-r31`)
 - Top bar: no greeting, the Yumeiro name and logo, hides while you scroll down and comes back at the top, no AI-setup
   dot; Navigation bar settings gain Top bar icons (up to 3 of Search, Inbox, Yumeiro AI, Extensions, Show video).

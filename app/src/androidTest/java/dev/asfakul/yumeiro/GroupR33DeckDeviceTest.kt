@@ -26,10 +26,10 @@ import dev.asfakul.yumeiro.ui.screens.online.YumixDeck
 import dev.asfakul.yumeiro.ui.screens.online.YumixDeckRow
 import dev.asfakul.yumeiro.ui.theme.MTPlayerTheme
 import kotlinx.coroutines.launch
-import okhttp3.mockwebserver.Dispatcher
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
-import okhttp3.mockwebserver.RecordedRequest
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -65,14 +65,14 @@ class GroupR33DeckDeviceTest {
     @Before fun up() {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                asked += request.path.orEmpty()
-                return MockResponse().setHeader("Content-Type", "image/png").setBody(Buffer().write(png))
+                asked += request.url.encodedPath
+                return MockResponse.Builder().addHeader("Content-Type", "image/png").body(Buffer().write(png)).build()
             }
         }
         server.start()
     }
 
-    @After fun down() { server.shutdown() }
+    @After fun down() { runCatching { server.close() } }
 
     private fun faces() = YumixDeck.Card.entries.map { c -> YumixDeck.Face(c, (1..2).map { server.url("/${c.tag}_$it.png").toString() }) }
 

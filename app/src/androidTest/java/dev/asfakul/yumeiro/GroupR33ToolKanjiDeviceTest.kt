@@ -36,7 +36,7 @@ class GroupR33ToolKanjiDeviceTest {
         rule.onAllNodes(hasTestTag("seal_kanji") and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
 
     @Test fun a_libraryToolsSeals() {
-        rule.setContent { MTPlayerTheme { ToolsSheet("Library tools", "library_tools_sheet", libraryShortcuts(false, {}, {}, {}, {}, {}, {}, {}, {}, {}), {}) } }
+        rule.setContent { MTPlayerTheme { ToolsSheet("Library tools", "library_tools_sheet", libraryShortcuts(false, {}, {}, {}, {}, {}, {}, {}, {}), {}) } }
         rule.waitForIdle()
         val tags = listOf("lib_sc_videos", "lib_sc_reading", "lib_eq_card", "add_playlist_button", "banner_rescan_button", "lib_sc_history", "lib_sc_downloads", "lib_sc_together", "lib_sc_tracking")
         val missing = tags.filterNot { stamped(it) }
