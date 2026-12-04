@@ -123,10 +123,13 @@ fun YouTubeAccountScreen(onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().testTag("youtube_account")) {
-        SubPageHeader(title = tr(R.string.youtube_account, "YouTube account"), onBack = onBack, subtitle = tr(R.string.optional_off_unless_you_sign_in, "Optional · off unless you sign in")) {
+        SubPageHeader(title = tr(R.string.yt_set_title, "YouTube"), onBack = onBack, subtitle = tr(R.string.yt_set_subtitle, "Playback, downloads and optional sign-in")) {
             GuideHelpButton(SetupGuides.youtube)
         }
         Column(Modifier.verticalScroll(dev.asfakul.yumeiro.ui.components.ScrollMemory.scroll("yt_account")).padding(horizontal = 16.dp).padding(bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // r34 items 26 + 27: YouTube's own playback and download settings, above the account.
+            YouTubePlaybackSettings()
+            Text(tr(R.string.youtube_account, "YouTube account"), color = dev.asfakul.yumeiro.ui.theme.TextTertiary, fontSize = 12.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp))
             GlassGroup {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

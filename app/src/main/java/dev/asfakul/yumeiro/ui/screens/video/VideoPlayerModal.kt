@@ -282,7 +282,11 @@ private fun VideoPlayerModalContent(
     // composition runs on (a test's Unconfined dispatcher resumed them on the IO thread: run 44593053433).
     val coroutineScope = rememberCoroutineScope { kotlinx.coroutines.Dispatchers.Main.immediate }
     remember { dev.asfakul.yumeiro.ui.screens.watch.WatchPrefs.init(context); true }
-    val autoNextOn by dev.asfakul.yumeiro.ui.screens.watch.WatchPrefs.autoNext.collectAsState()
+    val watchAutoNext by dev.asfakul.yumeiro.ui.screens.watch.WatchPrefs.autoNext.collectAsState()
+    // r34 item 26: YouTube has its own Autoplay next switch (Settings → YouTube and the watch page).
+    val isYtVideo = video.id.startsWith("yt:")
+    val ytAutoNext by dev.asfakul.yumeiro.youtube.YtPrefs.autoNext.collectAsState()
+    val autoNextOn = if (isYtVideo) ytAutoNext else watchAutoNext
     // Watch pages (Hues / YouTube / Stream) honour the Auto Play switch; device videos always start.
     val autoPlayStart = remember(video.id) { watchPage == null || dev.asfakul.yumeiro.ui.screens.watch.WatchPrefs.autoPlay.value }
     var startedOnce by remember(video.id) { mutableStateOf(false) }
@@ -403,7 +407,10 @@ private fun VideoPlayerModalContent(
 
     // Initialize ExoPlayer
     remember(context) { PlayerSettings.init(context); PlayerSettings }
-    val backgroundPlayEnabled by PlayerSettings.backgroundPlay.collectAsState()
+    val playerBackground by PlayerSettings.backgroundPlay.collectAsState()
+    // r34 item 27: Settings → YouTube → Background play keeps YouTube videos playing when the app is left.
+    val ytBackground by dev.asfakul.yumeiro.youtube.YtPrefs.background.collectAsState()
+    val backgroundPlayEnabled = playerBackground || (ytBackground && video.id.startsWith("yt:"))
     val autoPipEnabled by PlayerSettings.autoPip.collectAsState()
     // Subtitles that came with an online source are offered in the captions menu right away.
     var externalSubs by remember(video.id) {

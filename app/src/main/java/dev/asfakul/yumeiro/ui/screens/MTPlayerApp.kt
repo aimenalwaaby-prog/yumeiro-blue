@@ -1901,6 +1901,10 @@ fun MTPlayerApp(
                 val streamNextItem = remember(streamNext) { streamNext?.toVideoItem() }
                 val streamPrev = remember(video.uri, streamChannels, isStream) { if (isStream) dev.asfakul.yumeiro.ui.screens.watch.StreamWatch.neighbour(streamChannels, video.uri, -1) else null }
                 val closeYt: () -> Unit = { viewModel.closeVideoPlayer(); dev.asfakul.yumeiro.youtube.YtWatch.end() }
+                // r34 item 26: YouTube's next video is the first "Up next" one (the player's auto-next countdown plays it).
+                val ytWatch by dev.asfakul.yumeiro.youtube.YtWatch.state.collectAsStateWithLifecycle()
+                val ytNext = remember(isYt, ytWatch?.item?.id, ytWatch?.related) { if (isYt) dev.asfakul.yumeiro.youtube.ytUpNext(ytWatch) else null }
+                val ytNextItem = remember(ytNext) { ytNext?.let { n -> dev.asfakul.yumeiro.data.model.VideoItem(id = "yt:${n.id}", title = n.title, durationMs = n.durationSec.coerceAtLeast(0) * 1000L, uri = n.url, thumbnailUri = n.thumbnail, folderName = "YouTube") } }
                 val watchPage: (@Composable androidx.compose.foundation.layout.ColumnScope.(dev.asfakul.yumeiro.ui.screens.video.PlayerHandle) -> Unit)? = when {
                     online != null -> { handle ->
                         dev.asfakul.yumeiro.ui.screens.online.OnlineWatchPanel(player = handle, onOpenItem = { item -> closePlayer(); openOnline(item) })
@@ -1922,12 +1926,13 @@ fun MTPlayerApp(
                     video = video,
                     onClose = if (online != null) closePlayer else if (isYt) closeYt else viewModel::closeVideoPlayer,
                     onProgressUpdate = if (online != null) { id, pos, dur -> dev.asfakul.yumeiro.online.OnlineSession.onProgress(context, id, pos, dur) } else viewModel::updateVideoPlaybackProgress,
-                    nextVideo = when { online != null -> nextEpisode; streamNextItem != null -> streamNextItem; else -> nextVideo },
+                    nextVideo = when { online != null -> nextEpisode; streamNextItem != null -> streamNextItem; isYt -> ytNextItem; else -> nextVideo },
                     hasPreviousVideo = online?.hasPrevious ?: (streamPrev != null || hasPreviousVideo),
                     onNextVideo = {
                         when {
                             online != null -> dev.asfakul.yumeiro.online.OnlineSession.next(context)
                             streamNext != null -> dev.asfakul.yumeiro.ui.screens.watch.StreamWatch.play(context, streamNext)
+                            isYt -> ytNext?.let { dev.asfakul.yumeiro.youtube.YouTubePlayback.playVideo(context, it) }
                             else -> viewModel.playNextVideo()
                         }
                     },

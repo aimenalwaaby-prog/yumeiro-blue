@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.watch
 
+import androidx.compose.ui.draw.scale
+import androidx.compose.foundation.selection.toggleable
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -532,7 +534,23 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
                 WatchDescription(info.description, header = watchTags.takeIf { it.isNotEmpty() }?.joinToString("  ") { "#" + it.replace(" ", "") })
             }
         }
-        item(key = "upnext") { WatchSectionLabel(tr(R.string.up_next, "Up next"), if (state.related.isNotEmpty()) "${state.related.size} videos" else null) }
+        item(key = "upnext") {
+            // r34 item 26: Autoplay next, beside Up next (same switch as Settings → YouTube).
+            val autoNext by dev.asfakul.yumeiro.youtube.YtPrefs.autoNext.collectAsState()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { WatchSectionLabel(tr(R.string.up_next, "Up next"), if (state.related.isNotEmpty()) "${state.related.size} videos" else null) }
+                Row(
+                    Modifier.padding(end = 8.dp, top = 10.dp).clip(yuRound(20))
+                        .toggleable(value = autoNext, role = androidx.compose.ui.semantics.Role.Switch) { dev.asfakul.yumeiro.youtube.YtPrefs.setAutoNext(context, it) }
+                        .padding(start = 10.dp, end = 4.dp).testTag("yt_watch_autonext"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(tr(R.string.yt_set_autonext, "Autoplay next"), color = TextSecondary, fontSize = 12.sp)
+                    Spacer(Modifier.width(6.dp))
+                    androidx.compose.material3.Switch(checked = autoNext, onCheckedChange = null, colors = dev.asfakul.yumeiro.ui.theme.yumeSwitchColors(), modifier = Modifier.scale(0.8f))
+                }
+            }
+        }
         if (state.loading) {
             items(6, key = { "yt_sk_$it" }) { Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { WatchRowSkeleton() } }
         } else if (state.related.isEmpty()) {
