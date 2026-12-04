@@ -130,15 +130,16 @@ class GroupR34DamagedFileDeviceTest {
         rule.runOnUiThread { vm().playVideo(item) }
         var pos = -1L
         var error: String? = null
-        val until = System.currentTimeMillis() + 90_000L
-        while (System.currentTimeMillis() < until) {
-            inst.runOnMainSync {
-                val p = PlaybackSession.playerForTest
-                pos = p?.currentPosition ?: -1L
-                error = p?.playerError?.let { "${it.errorCodeName}: ${it.cause?.javaClass?.simpleName} ${it.cause?.message}" }
+        // Waiting through the rule lets the screen compose (the player only opens while the test syncs with it).
+        runCatching {
+            rule.waitUntil(90_000L) {
+                inst.runOnMainSync {
+                    val p = PlaybackSession.playerForTest
+                    pos = p?.currentPosition ?: -1L
+                    error = p?.playerError?.let { "${it.errorCodeName}: ${it.cause?.javaClass?.simpleName} ${it.cause?.message}" }
+                }
+                error != null || pos >= PLAYED_MS
             }
-            if (error != null || pos >= PLAYED_MS) break
-            Thread.sleep(250)
         }
         sampling.set(false); sampler.join(1_000)
         val peak = peakBytes.get()
@@ -158,7 +159,10 @@ class GroupR34DamagedFileDeviceTest {
         const val MB = 1024L * 1024L
         const val CLAIM = 100 * 1024 * 1024
         const val PLAYED_MS = 5_000L
-        /** A 100 MB frame in the heap is the bug; normal playback of this clip moves the heap by a few MB. */
-        const val SPIKE_LIMIT_MB = 40L
+        /**
+         * A 100 MB frame in the heap is the bug. The app's own feed loading moves the heap by up to ~36 MB in the
+         * same window (fail-before run 47442935228, before the player opened), so the line sits between the two.
+         */
+        const val SPIKE_LIMIT_MB = 80L
     }
 }
