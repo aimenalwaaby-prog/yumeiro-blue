@@ -717,13 +717,14 @@ fun MTPlayerApp(
                         // One search entry per tab, always the magnifier up here (no fixed boxes on the page).
                         showSearch = if (barTitle != null) false else when (tabRoute) {
                             Screen.Stream.route -> false
-                            // GROUP G2: one search on a single-extension page: its own box, so no second magnifier up here.
-                            Screen.Videos.route -> videoSource != dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE &&
-                                !(videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE && yumixPick != null)
+                            // r34 item 7: a single-extension page searches from this magnifier too (its page box is gone).
+                            Screen.Videos.route -> videoSource != dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE
                             Screen.Music.route -> true
                             else -> true
                         },
                         onSearchClick = if (barTitle != null) null else when {
+                            tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE && yumixPick != null ->
+                                ({ dev.asfakul.yumeiro.ui.components.TabSearch.toggle(dev.asfakul.yumeiro.ui.components.TabSearch.YUMIX_PICK) })
                             tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE -> ({ navigateSub(Screen.OnlineSearch.route) })
                             tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE -> ({ dev.asfakul.yumeiro.ui.components.TabSearch.toggle(dev.asfakul.yumeiro.ui.components.TabSearch.YT_VIDEO) })
                             tabRoute == Screen.Music.route && musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE -> ({ dev.asfakul.yumeiro.ui.components.TabSearch.toggle(dev.asfakul.yumeiro.ui.components.TabSearch.YT_MUSIC) })

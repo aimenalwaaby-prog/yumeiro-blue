@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -170,6 +172,10 @@ internal fun HuePage(
         value = if (query.isBlank()) fullFeed else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { filterByTitle(fullFeed, query) { it.first.name } }
     }
     val feed = if (query.isBlank()) fullFeed else searched
+    val searchAsked = dev.asfakul.yumeiro.ui.components.TabSearch.open.collectAsState().value == dev.asfakul.yumeiro.ui.components.TabSearch.YUMIX_PICK
+    // The field closes with the page (another extension, All) and clears when the magnifier closes it.
+    androidx.compose.runtime.DisposableEffect(name) { onDispose { dev.asfakul.yumeiro.ui.components.TabSearch.close(dev.asfakul.yumeiro.ui.components.TabSearch.YUMIX_PICK) } }
+    LaunchedEffect(searchAsked) { if (!searchAsked) query = "" }
     val shelves = home && only == null && query.isBlank() && feeds.size > 1
     val pagingBusy by remember(feeds) { derivedStateOf { feeds.any { it.loading } } }
     val canLoadMore by remember(feeds, only) { derivedStateOf { (if (only != null) listOfNotNull(feeds.getOrNull(only!!)) else feeds).any { it.hasNext } } }
@@ -211,13 +217,17 @@ internal fun HuePage(
         if (query.isNotBlank() && !pagingBusy && canLoadMore && fullFeed.size < SECTION_SEARCH_CAP) { kotlinx.coroutines.delay(250); loadMore() }
     }
 
+    // r34 item 7: marks the single-extension page (its header row is gone).
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("hue_page")) {
     LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
         item("channels") { strip() }
-        item("channel_header") { ChannelHeader(name, feeds.size, fullFeed.size, onChangeFilter, onClearFilter) }
-        // GROUP G2: the page's one search box (the top bar's magnifier hides while one extension is picked).
-        if (feeds.isNotEmpty() || (api != null && !runCatching { api.hasMainPage }.getOrDefault(false))) item("section_search") {
+        // r34 item 7: no name / filter / close row: the top bar's lit "Show videos from" icon says a filter is on and
+        // changes it, Back or "All extensions" clears it. The search box opens from the top bar's magnifier.
+        if (searchAsked || query.isNotBlank()) item("section_search") {
+            val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+            LaunchedEffect(Unit) { if (query.isBlank()) runCatching { focus.requestFocus() } }
             dev.asfakul.yumeiro.ui.screens.watch.WatchSearchField(
-                query = query, onQuery = { query = it.take(80) },
+                query = query, onQuery = { query = it.take(80) }, fieldModifier = Modifier.focusRequester(focus),
                 hint = if (feeds.isEmpty()) tr(R.string.search_2, "Search %1\$s", name) else "Search ${fullFeed.size}${if (canLoadMore) "+" else ""} titles on $name",
                 tag = "hue_section_search", modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 // Enter searches the whole site when the loaded titles have no match (or nothing is loaded).
@@ -311,6 +321,7 @@ internal fun HuePage(
                 }
             }
         }
+    }
     }
 }
 
