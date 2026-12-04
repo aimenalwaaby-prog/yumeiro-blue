@@ -11,6 +11,16 @@ Yumeiro Beta installs next to the stable app with its own data (yumeiro.click/be
 real app on Android emulators (phone API 36, phone API 33 low-RAM, Android TV API 34 and API 24); checks on real
 phones and TVs are listed as open. The full list is on [yumeiro.click/changelog](https://yumeiro.click/changelog).
 
+### Fixed (Beta r33b)
+- Yumix: the Genres, Streaming service and Discover cards in the playing-card hand open the same page as that section's
+  See all button.
+- After you swipe Yumeiro away from recent apps and open it again, Home starts at the very top instead of at Continue
+  watching.
+- Security review: the Hikari helper page only opens web pages, in a locked-down view; Stremio, SubtitleCat, ESPN and
+  TheSportsDB are reached over HTTPS only.
+- Releases: only the newest Beta stays on the Releases page (older Betas keep their tags), and the website's Beta
+  download always hands out the newest Beta.
+
 ### Changed (Beta r32–r33 round 3)
 - Bars: the top bar hides while you scroll down on every bar page and the bottom bar is see-through; sheets have one
   clean outline with no stray lines.

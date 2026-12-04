@@ -115,7 +115,13 @@ object ScrollMemory {
             kotlinx.coroutines.coroutineScope {
                 val watch = launch {
                     var was: Triple<Int, Int, Any?>? = null
-                    snapshotFlow { Triple(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset, state.layoutInfo.visibleItemsInfo.firstOrNull()?.key) }
+                    // Index and key both come from the same layout pass: scrollToItem() moves firstVisibleItemIndex a
+                    // frame before the layout, and mixing the two looked like "pushed down" on every programmatic jump.
+                    snapshotFlow {
+                        val first = state.layoutInfo.visibleItemsInfo.firstOrNull()
+                        val atTop = state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0
+                        Triple(first?.index ?: -1, if (atTop) 0 else 1, first?.key)
+                    }
                         .collect { now ->
                             if (pushedFromTop(was, now.first, now.third)) {
                                 runCatching { state.scrollToItem(0) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
