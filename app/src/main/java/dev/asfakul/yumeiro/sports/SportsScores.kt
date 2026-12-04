@@ -72,7 +72,10 @@ object SportsScores {
         val link: String?,
         /** ESPN "sport/league" path for the match page ([loadDetail]); null when the source has no detail feed. */
         val espnPath: String? = null,
+        /** r34 item 25: where the match is on, as the source lists it (ESPN: US TV and streaming). */
+        val watch: List<Broadcast> = emptyList(),
     )
+    data class Broadcast(val name: String, val streaming: Boolean)
     data class League(val name: String, val matches: List<Match>)
     data class Board(
         val sport: Sport, val day: LocalDate, val leagues: List<League>, val sources: List<Source>, val fetchedAt: Long,
@@ -91,6 +94,7 @@ object SportsScores {
     private val DAY = DateTimeFormatter.BASIC_ISO_DATE
     private const val MAX_TEXT = 80
     private const val MAX_MATCHES = 400
+    private const val MAX_BROADCASTS = 8
 
     fun espnUrl(sport: Sport, day: LocalDate, query: String = sport.espn.first()): String =
         "https://site.web.api.espn.com/apis/v2/scoreboard/header?$query&dates=${day.format(DAY)}&lang=en&region=us"
@@ -134,6 +138,20 @@ object SportsScores {
             else -> LocalDateTime.parse(t).toInstant(ZoneOffset.UTC) // TheSportsDB strTimestamp is UTC
         }
     }.getOrNull()
+
+    /** r34 item 25: ESPN's `broadcasts` (names, TV or streaming), else its "A/B" `broadcast` line; never guessed. */
+    internal fun broadcasts(e: JSONObject): List<Broadcast> {
+        val out = LinkedHashMap<String, Broadcast>()
+        val arr = e.optJSONArray("broadcasts")
+        if (arr != null) for (i in 0 until arr.length()) {
+            val b = arr.optJSONObject(i) ?: continue
+            val n = clean(b.optString("name")).ifEmpty { clean(b.optString("shortName")) }
+            if (n.isNotEmpty()) out.putIfAbsent(n.lowercase(), Broadcast(n, clean(b.optString("type")).equals("STREAMING", true)))
+        }
+        if (out.isEmpty()) clean(e.optString("broadcast")).split('/').map { it.trim() }.filter { it.isNotEmpty() }
+            .forEach { out.putIfAbsent(it.lowercase(), Broadcast(it, it.endsWith("+"))) }
+        return out.values.take(MAX_BROADCASTS)
+    }
 
     fun parseEspn(json: String, sport: Sport, day: LocalDate, now: Long): Board {
         val root = JSONObject(json)
@@ -199,7 +217,7 @@ object SportsScores {
                         link = safeLink(links.optJSONObject(q)?.optString("href"), hosts); if (link != null) break
                     }
                     if (link == null) link = safeLink(e.optString("link"), hosts)
-                    matches += Match(id, instant(e.optString("date")), state, detail, note, ordered.map { it.second }.take(2), link, path)
+                    matches += Match(id, instant(e.optString("date")), state, detail, note, ordered.map { it.second }.take(2), link, path, broadcasts(e))
                     total++
                 }
                 if (matches.isNotEmpty()) leagues += League(name, sortMatches(matches))
@@ -244,6 +262,7 @@ object SportsScores {
                 note = if (state == State.OFF) clean(e.optString("strStatus")) else "",
                 sides = listOf(side(home, hs, e.optString("strHomeTeamBadge"), done && hn!! > an!!), side(away, aws, e.optString("strAwayTeamBadge"), done && an!! > hn!!)),
                 link = null,
+                watch = clean(e.optString("strTVStation")).takeIf { it.isNotEmpty() && it != "null" }?.let { listOf(Broadcast(it, false)) } ?: emptyList(),
             )
         }
         return Board(sport, day, sortLeagues(byLeague.map { League(it.key, sortMatches(it.value)) }), Source.SPORTSDB, now)

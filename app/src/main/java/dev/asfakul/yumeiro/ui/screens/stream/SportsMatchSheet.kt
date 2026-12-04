@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.stream
 
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -81,6 +84,7 @@ internal fun SportsMatchSheet(
     clock: (Instant) -> String,
     onDismiss: () -> Unit,
     onOpenLink: (String) -> Unit,
+    league: String = "",
 ) {
     val context = LocalContext.current
     val p = LocalMtPalette.current
@@ -101,6 +105,28 @@ internal fun SportsMatchSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "head") { Scoreboard(m, detail, sportName, clock) }
+            // r34 item 25: where it is on (as the source lists it) and one tap to share all of it.
+            if (m.watch.isNotEmpty()) item(key = "watch") { WhereToWatch(m.watch) }
+            item(key = "share") {
+                val labels = dev.asfakul.yumeiro.sports.SportsShare.Labels(
+                    stringResource(R.string.sports_where_watch), stringResource(R.string.sports_watch_tv), stringResource(R.string.sports_watch_stream),
+                )
+                val whenText = m.start?.let { st -> java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()).format(st.atZone(java.time.ZoneId.systemDefault())) + ", " + clock(st) }.orEmpty()
+                val shareTitle = stringResource(R.string.sports_share)
+                androidx.compose.material3.FilledTonalButton(
+                    onClick = {
+                        val text = dev.asfakul.yumeiro.sports.SportsShare.text(m, league, sportName, whenText, labels)
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+                        runCatching { context.startActivity(android.content.Intent.createChooser(send, shareTitle).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("sports_share"),
+                    colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = p.accent.copy(alpha = 0.16f), contentColor = p.textPrimary),
+                ) {
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Share, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(shareTitle)
+                }
+            }
             val d = detail
             when {
                 loading -> item(key = "loading") {
@@ -293,5 +319,31 @@ private fun Quiet(text: String, tag: String, error: Boolean = false) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
         if (error) { Icon(Icons.Default.ErrorOutline, null, tint = TextTertiary, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
         Text(text, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** r34 item 25: the match's broadcasters, TV or streaming, as the source lists them (ESPN lists US ones). */
+@Composable
+private fun WhereToWatch(watch: List<SportsScores.Broadcast>) {
+    val p = LocalMtPalette.current
+    Column(Modifier.fillMaxWidth().testTag("sports_where_watch"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.sports_where_watch), color = TextSecondary, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            watch.forEach { b ->
+                Row(
+                    Modifier.clip(CircleShape).background(p.surfaceContainer).padding(horizontal = 12.dp, vertical = 7.dp).testTag("sports_watch_item"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.material3.Icon(
+                        if (b.streaming) androidx.compose.material.icons.Icons.Default.PlayCircle else androidx.compose.material.icons.Icons.Default.LiveTv,
+                        if (b.streaming) stringResource(R.string.sports_watch_stream) else stringResource(R.string.sports_watch_tv),
+                        tint = p.accent, modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(b.name, color = TextPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                }
+            }
+        }
+        Text(stringResource(R.string.sports_where_watch_note), color = TextTertiary, style = MaterialTheme.typography.labelSmall)
     }
 }

@@ -1062,6 +1062,13 @@
     <string name="sports_starts">starts %1$s</string>
     <string name="sport_volleyball">Volleyball</string>
     <string name="sport_handball">Handball</string>
+    <string name="sports_pick_sport">Sports</string>
+    <string name="sports_pick_day">Days</string>
+    <string name="sports_where_watch">Where to watch</string>
+    <string name="sports_where_watch_note">Broadcasters as ESPN lists them (US)</string>
+    <string name="sports_watch_tv">TV</string>
+    <string name="sports_watch_stream">Streaming</string>
+    <string name="sports_share">Share match</string>
     <string name="sports_watch">Watch sports channels on Live TV</string>
     <string name="sports_stale">Couldn\'t update. Showing what the source sent at %1$s.</string>
     <string name="sports_err_busy">The score service asked Yumeiro to slow down. Try again in a minute.</string>
