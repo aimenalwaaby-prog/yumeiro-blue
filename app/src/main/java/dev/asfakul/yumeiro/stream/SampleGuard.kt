@@ -62,10 +62,15 @@ class SampleGuardExtractorsFactory(private val delegate: ExtractorsFactory) : Ex
         /** Samples cut since the process started (device tests and the debug overlay read it). */
         val trimmed = AtomicLong()
 
-        /** Largest single sample kept for a track of [trackType]. Real 4K intra frames stay under ~16 MB. */
+        /**
+         * Largest single sample kept for a track of [trackType]. Real 4K HEVC/AV1 intra frames stay under ~6 MB and
+         * audio frames under 1 MB. The video cap must also stay at or below the smallest player buffer
+         * ([StreamMediaFactory.bufferBudgetBytes], 16 MB): a sample larger than the buffer can never finish loading,
+         * so a damaged file would freeze instead of crash.
+         */
         fun capFor(trackType: Int): Int = when (trackType) {
-            C.TRACK_TYPE_VIDEO -> 48 * MB
-            C.TRACK_TYPE_AUDIO -> 8 * MB
+            C.TRACK_TYPE_VIDEO -> 16 * MB
+            C.TRACK_TYPE_AUDIO -> 2 * MB
             C.TRACK_TYPE_IMAGE -> 8 * MB
             else -> 2 * MB // metadata, text, camera motion
         }
@@ -112,7 +117,13 @@ internal class GuardedTrackOutput(
 
     private val audioVideo get() = trackType == C.TRACK_TYPE_VIDEO || trackType == C.TRACK_TYPE_AUDIO
 
-    override fun format(format: Format) = inner.format(format)
+    /**
+     * The container's own "largest sample" claim goes to the decoder as its input buffer size (MP4 takes it from the
+     * sample table). A damaged table claims hundreds of MB, and the codec would allocate that per input buffer.
+     */
+    override fun format(format: Format) = inner.format(
+        if (format.maxInputSize != Format.NO_VALUE && format.maxInputSize > cap) format.buildUpon().setMaxInputSize(cap).build() else format,
+    )
 
     override fun sampleData(input: DataReader, length: Int, allowEndOfInput: Boolean, sampleDataPart: Int): Int {
         val room = if (silenced) 0L else cap - kept
@@ -153,15 +164,10 @@ internal class GuardedTrackOutput(
         }
         if (dropped > 0) SampleGuardExtractorsFactory.trimmed.incrementAndGet()
         if (silenced) { seen = offset.toLong(); kept = offset.toLong(); return }
-        // Kept bytes of this sample = what reached the queue, minus the later samples' bytes ([offset]).
-        val keptSize = (kept - offset).coerceIn(0, cap.toLong()).toInt()
-        if (audioVideo && keptSize > 0) {
-            inner.sampleMetadata(timeUs, flags, keptSize, offset.coerceAtMost(kept.toInt()), cryptoData)
-        } else {
-            // A metadata / text / image sample this big is garbage: stop the track. The bytes already queued are
-            // never committed, so no renderer ever reads them.
-            silenced = !audioVideo
-        }
+        // An over-cap sample is garbage whatever the track: it is never committed (decoders skip a missing frame;
+        // a cut one is corrupt anyway and could exceed the codec's buffer). The bytes already queued are released
+        // with the next committed sample. A broken metadata / text / image track stops for the rest of the file.
+        silenced = !audioVideo
         seen = offset.toLong().coerceAtMost(kept); kept = seen
     }
 

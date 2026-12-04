@@ -59,16 +59,33 @@ class SampleGuardTest {
         assertTrue(rec.bytes <= cap)
     }
 
-    @Test fun aHugeVideoSampleIsCutToTheCapAndPlaybackGoesOn() {
+    @Test fun aHugeVideoSampleIsDroppedAndPlaybackGoesOn() {
         val rec = Recorder(); val cap = SampleGuardExtractorsFactory.capFor(C.TRACK_TYPE_VIDEO)
         val g = GuardedTrackOutput(rec, cap, C.TRACK_TYPE_VIDEO)
         write(g, 257_535_640L)
         g.sampleMetadata(0, C.BUFFER_FLAG_KEY_FRAME, 257_535_640, 0, null)
-        assertEquals(listOf(cap), rec.samples)
+        assertEquals("the broken frame is not committed", emptyList<Int>(), rec.samples)
+        assertTrue(rec.bytes <= cap)
         // The next ordinary frame passes untouched.
         write(g, 40_000); g.sampleMetadata(33_000, 0, 40_000, 0, null)
-        assertEquals(listOf(cap, 40_000), rec.samples)
+        assertEquals(listOf(40_000), rec.samples)
         assertEquals(cap + 40_000L, rec.bytes)
+    }
+
+    @Test fun theContainersLargestSampleClaimIsCappedForTheDecoder() {
+        var seen: Format? = null
+        val rec = object : TrackOutput by Recorder() { override fun format(format: Format) { seen = format } }
+        val cap = SampleGuardExtractorsFactory.capFor(C.TRACK_TYPE_AUDIO)
+        val g = GuardedTrackOutput(rec, cap, C.TRACK_TYPE_AUDIO)
+        g.format(Format.Builder().setSampleMimeType("audio/mp4a-latm").setMaxInputSize(257_535_640).build())
+        assertEquals(cap, seen?.maxInputSize)
+        g.format(Format.Builder().setSampleMimeType("audio/mp4a-latm").setMaxInputSize(1_024).build())
+        assertEquals(1_024, seen?.maxInputSize)
+    }
+
+    @Test fun theVideoCapFitsTheSmallestPlayerBuffer() {
+        // A sample bigger than the buffer never finishes loading: the file would freeze.
+        assertTrue(SampleGuardExtractorsFactory.capFor(C.TRACK_TYPE_VIDEO) <= StreamMediaFactory.bufferBudgetBytes(0))
     }
 
     @Test fun ordinarySamplesPassExactlyIncludingOffsets() {
@@ -83,8 +100,8 @@ class SampleGuardTest {
     }
 
     @Test fun capsLeaveRoomForReal4kFrames() {
-        assertTrue(SampleGuardExtractorsFactory.capFor(C.TRACK_TYPE_VIDEO) >= 32 * 1024 * 1024)
-        assertTrue(SampleGuardExtractorsFactory.capFor(C.TRACK_TYPE_AUDIO) >= 4 * 1024 * 1024)
+        assertTrue(SampleGuardExtractorsFactory.capFor(C.TRACK_TYPE_VIDEO) >= 12 * 1024 * 1024)
+        assertTrue(SampleGuardExtractorsFactory.capFor(C.TRACK_TYPE_AUDIO) >= 1024 * 1024)
     }
 
     @Test fun localFilesGetAHeapCappedBuffer() {
