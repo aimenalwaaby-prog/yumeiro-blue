@@ -175,7 +175,9 @@ internal fun HuePage(
     val searchAsked = dev.asfakul.yumeiro.ui.components.TabSearch.open.collectAsState().value == dev.asfakul.yumeiro.ui.components.TabSearch.YUMIX_PICK
     // The field closes with the page (another extension, All) and clears when the magnifier closes it.
     androidx.compose.runtime.DisposableEffect(name) { onDispose { dev.asfakul.yumeiro.ui.components.TabSearch.close(dev.asfakul.yumeiro.ui.components.TabSearch.YUMIX_PICK) } }
-    LaunchedEffect(searchAsked) { if (!searchAsked) query = "" }
+    // r34 item 7: the field is the list's second item; a page scrolled down would open it out of sight, so the
+    // magnifier brings the top of the page back with it.
+    LaunchedEffect(searchAsked) { if (!searchAsked) query = "" else if (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0) runCatching { listState.scrollToItem(0) } }
     val shelves = home && only == null && query.isBlank() && feeds.size > 1
     val pagingBusy by remember(feeds) { derivedStateOf { feeds.any { it.loading } } }
     val canLoadMore by remember(feeds, only) { derivedStateOf { (if (only != null) listOfNotNull(feeds.getOrNull(only!!)) else feeds).any { it.hasNext } } }

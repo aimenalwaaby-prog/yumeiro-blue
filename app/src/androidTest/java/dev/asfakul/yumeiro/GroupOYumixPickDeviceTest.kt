@@ -74,6 +74,21 @@ class GroupOYumixPickDeviceTest {
     private fun saved(): String? = ctx.getSharedPreferences(
         dev.asfakul.yumeiro.profiles.Profiles.prefsName(ctx, "yumix_defaults"), Context.MODE_PRIVATE).getString("picked", null)
 
+    companion object {
+        private const val BRIDGE = "yu-groupo-b18"
+        private const val A = "YuB18 Alpha"
+        private const val B = "YuB18 Beta"
+
+        /**
+         * The activity starts before @Before, so a pick another test class left on disk (Group G saves one) would
+         * already be on screen. Cleared once, before this class's first activity; b and c build on a's pick.
+         */
+        @org.junit.BeforeClass @JvmStatic fun clearSavedPick() {
+            val c = InstrumentationRegistry.getInstrumentation().targetContext
+            c.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, "yumix_defaults"), Context.MODE_PRIVATE).edit().remove("picked").commit()
+        }
+    }
+
     @Before fun setUp() {
         val ui = inst.uiAutomation
         runCatching { ui.grantRuntimePermission(ctx.packageName, "android.permission.POST_NOTIFICATIONS") }
@@ -149,9 +164,4 @@ class GroupOYumixPickDeviceTest {
         log("GROUPO_B18_RESULT c PASS")
     }
 
-    private companion object {
-        const val BRIDGE = "yu-groupo-b18"
-        const val A = "YuB18 Alpha"
-        const val B = "YuB18 Beta"
-    }
 }
