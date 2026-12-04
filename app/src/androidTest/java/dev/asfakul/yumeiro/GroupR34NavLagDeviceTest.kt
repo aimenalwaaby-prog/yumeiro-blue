@@ -106,6 +106,18 @@ class GroupR34NavLagDeviceTest {
         NavPrefs.reset(ctx)
         FirstRun.toTabs(rule)
         UiLiveness.pump(rule, 3_000)
+        // Disk reads / writes on the main thread from app code during the moves (what a phone feels as a hitch).
+        val disk = java.util.Collections.synchronizedList(ArrayList<String>())
+        var oldPolicy: android.os.StrictMode.ThreadPolicy? = null
+        rule.runOnUiThread {
+            oldPolicy = android.os.StrictMode.getThreadPolicy()
+            android.os.StrictMode.setThreadPolicy(android.os.StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites()
+                .penaltyListener(java.util.concurrent.Executors.newSingleThreadExecutor()) { v ->
+                    val st = v.stackTrace
+                    val mine = st.firstOrNull { e -> e.className.startsWith("dev.asfakul.yumeiro") && TEST_HELPERS.none { e.className.startsWith("dev.asfakul.yumeiro.$it") } && !e.className.contains("MTApplication") }
+                    if (mine != null) disk += "${v.javaClass.simpleName} at ${mine.className.substringAfterLast('.')}.${mine.methodName}:${mine.lineNumber}"
+                }.build())
+        }
         val moves = ArrayList<Move>()
         repeat(2) { round ->
             moves += move("r$round yumix->music", "nav_tab_music")
@@ -132,10 +144,17 @@ class GroupR34NavLagDeviceTest {
         }
         log("R34NAV_AB blurOn(r1)=${moves.filter { it.name.startsWith("r1") }.map { it.lagMs }} blurOff=${noBlur.map { it.lagMs }}")
         FirstRun.shot("r34nav_end")
+        rule.runOnUiThread { oldPolicy?.let { android.os.StrictMode.setThreadPolicy(it) } }
+        val diskSeen = synchronized(disk) { disk.distinct() }
+        log("R34NAV disk=$diskSeen")
         // Budget. The CI emulator has no GPU (SwiftShader draws on the CPU), so a full-screen move waits on the
         // render thread for hundreds of ms even with the blur off (R34NAV_AB); that time says nothing about a phone.
         // The gate is the app's own share: no move may run app code on the main thread for more than BUDGET_MS in
-        // one unbroken stretch (sampled every SAMPLE_MS). Raw lag is logged for comparison between runs.
+        // one unbroken stretch (sampled every SAMPLE_MS). The emulator shares a CI runner's CPU and also rasterises
+        // every frame on it, so app code runs far slower than on a phone; 400 ms catches real blocking work
+        // (a file read, a big synchronous build) without failing on plain page composition. Raw lag is logged.
+        // And no move may read or write the disk on the main thread from app code (StrictMode, above).
+        assertTrue("disk access on the main thread during page moves: $diskSeen", diskSeen.isEmpty())
         val slow = moves.filter { it.ownMs > BUDGET_MS }
         log("R34NAV slow=${slow.map { "${it.name}:${it.ownMs}" }} rawLag=${moves.map { it.lagMs }}")
         assertTrue("page moves ran app code on the main thread too long: ${slow.joinToString { "${it.name} ${it.ownMs}ms at ${it.where}" }}", slow.isEmpty())
@@ -143,7 +162,7 @@ class GroupR34NavLagDeviceTest {
     }
 
     private companion object {
-        const val BUDGET_MS = 250L
+        const val BUDGET_MS = 400L
         const val SAMPLE_MS = 20L
         /** This test's helpers that run on the main thread (not app code). */
         val TEST_HELPERS = listOf("Group", "FirstRun", "UiLiveness", "MainStallWatch")

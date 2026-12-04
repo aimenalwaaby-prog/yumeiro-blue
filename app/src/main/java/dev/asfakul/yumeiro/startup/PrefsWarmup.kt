@@ -54,7 +54,17 @@ object PrefsWarmup {
         "reminders",              // Reminders
         "mt_network",             // NetworkSettings (G12 X11-2; Settings and the first request read it)
         "feature_flags",          // FeatureFlags (FF-LOAD: isOn reads the saved file, first frame included)
+        // r34 item 11 (GroupR34NavLagDeviceTest run 47433528042, StrictMode): still read on main at start or on a
+        // page move.
+        "yu_top_nav",             // TopNavPrefs.init
+        "yumix_defaults",         // YumixDefaults.init
+        "yumeiro_catalog",        // YumeiroHub.seedDefault
+        "activity_log",           // ActivityLog (Library's activity card, first Library visit)
     )
+
+    /** Files opened under the profile's name ([dev.asfakul.yumeiro.profiles.Profiles.prefsName]) that are not in
+     *  SCOPED_PREFS (the backup's per-profile list). */
+    val PER_PROFILE_TOO = setOf("yumix_defaults")
 
     fun start(context: Context) {
         val app = context.applicationContext
@@ -67,7 +77,7 @@ object PrefsWarmup {
             // B19 (GH-47): files kept per profile are warmed under the open profile's name.
             val all = FIRST_FRAME.mapNotNull { n ->
                 runCatching {
-                    val name = if (n in dev.asfakul.yumeiro.profiles.Profiles.SCOPED_PREFS) dev.asfakul.yumeiro.profiles.Profiles.prefsName(app, n) else n
+                    val name = if (n in dev.asfakul.yumeiro.profiles.Profiles.SCOPED_PREFS || n in PER_PROFILE_TOO) dev.asfakul.yumeiro.profiles.Profiles.prefsName(app, n) else n
                     app.getSharedPreferences(name, Context.MODE_PRIVATE)
                 }.getOrNull()
             }
@@ -77,6 +87,8 @@ object PrefsWarmup {
             runCatching { dev.asfakul.yumeiro.FeatureFlags.warm(app) }
             // The inbox JSON file is read when Home draws its bell badge.
             runCatching { dev.asfakul.yumeiro.notify.Inbox.ensureLoaded(app) }
+            // r34 item 11: the Library's activity card decoded this list on main during the move to Library.
+            runCatching { dev.asfakul.yumeiro.stats.ActivityLog.ensureLoaded(app) }
             // FINAL-47: after an update, one Inbox note on where the new features are.
             runCatching { dev.asfakul.yumeiro.notify.WhatsNew.postOnce(app) }
             // R16 (stress 43687396407 StrictMode): the page backdrop checks its photo file, Home
