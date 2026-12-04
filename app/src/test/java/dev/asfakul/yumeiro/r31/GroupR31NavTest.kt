@@ -47,28 +47,30 @@ class GroupR31NavTest {
     }
 
     @Test fun fixedLinksCannotBeHiddenMovedOrAddedTwice() {
-        fixed.forEach { assertFalse("hide $it", NavPrefs.setTab(ctx, it, false)) }
+        // r34 item 16: only Yumix and Settings are locked now (Music, Reading, Library: see r34/NavEditableTest).
+        listOf(fixed.first(), fixed.last()).forEach { assertFalse("hide $it", NavPrefs.setTab(ctx, it, false)) }
         assertFalse(NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.READING, true))
         assertFalse(NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.SETTINGS, false))
         assertFalse("Yumix is the slot itself", NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.YUMIX, true))
         assertTrue(NavPrefs.Shortcut.offered().none { it.id in setOf("reading", "settings", "yumix") })
-        fixed.forEachIndexed { i, r -> assertFalse("move $r", NavPrefs.move(ctx, r, (i + 1) % 5)) }
+        assertFalse(NavPrefs.move(ctx, fixed.first(), 2)); assertFalse(NavPrefs.move(ctx, fixed.last(), 1))
         assertEquals(fixed, routes())
     }
 
     @Test fun customLinksComeAfterReorderAndPersist() {
+        val head = fixed.dropLast(1); val tail = fixed.last()
         assertTrue(NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.LIVE, true))
         assertTrue(NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.TELEGRAM, true))
         assertTrue("adding twice keeps one", NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.LIVE, true))
-        assertEquals(fixed + listOf(p + "live", p + "telegram"), routes())
-        assertFalse("no custom link onto a fixed slot", NavPrefs.move(ctx, p + "telegram", 2))
-        assertTrue(NavPrefs.move(ctx, p + "telegram", 5))
-        assertEquals(fixed + listOf(p + "telegram", p + "live"), routes())
+        assertEquals(head + listOf(p + "live", p + "telegram") + tail, routes())
+        assertFalse("nothing after Settings", NavPrefs.move(ctx, p + "telegram", 6))
+        assertTrue(NavPrefs.move(ctx, p + "telegram", 4))
+        assertEquals(head + listOf(p + "telegram", p + "live") + tail, routes())
         val prefs = ctx.getSharedPreferences("yu_nav", Context.MODE_PRIVATE)
         assertEquals("telegram,live".split(',').toSet(), prefs.getString("shortcuts", "")!!.split(',').toSet())
-        assertEquals("shortcut:telegram,shortcut:live", prefs.getString("order", null))
+        assertEquals(head.drop(1) + listOf(p + "telegram", p + "live"), prefs.getString("order", null)!!.split(','))
         assertTrue(NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.LIVE, false))
-        assertEquals(fixed + (p + "telegram"), routes())
+        assertEquals(head + (p + "telegram") + tail, routes())
     }
 
     @Test fun upToSixCustomLinks() {
@@ -85,7 +87,7 @@ class GroupR31NavTest {
             shortcuts = listOf(NavPrefs.Shortcut.READING, NavPrefs.Shortcut.LIVE, NavPrefs.Shortcut.SETTINGS, NavPrefs.Shortcut.LIVE),
             order = listOf("home", p + "settings", p + "live", "music"),
         ))
-        assertEquals(fixed + (p + "live"), old.routes)
+        assertEquals("r34 item 16: Settings stays last", fixed.dropLast(1) + (p + "live") + fixed.last(), old.routes)
     }
 
     @Test fun barShowsOnlyOnMainDestinations() {
