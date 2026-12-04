@@ -195,7 +195,7 @@ fun WhoIsWatching(activity: Activity, onManage: (() -> Unit)?) {
         verticalArrangement = Arrangement.Center,
     ) {
         Spacer(Modifier.height(48.dp))
-        Text(stringResource(R.string.text), color = SpotifyGreen, fontSize = 13.sp, letterSpacing = 2.sp)
+        Text(tr(R.string.whos_watching_2, "Who's watching").uppercase(), color = SpotifyGreen, fontSize = 13.sp, letterSpacing = 2.sp)
         Text(stringResource(R.string.whos_watching), color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(28.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.widthIn(max = 640.dp)) {

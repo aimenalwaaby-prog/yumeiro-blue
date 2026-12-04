@@ -33,7 +33,7 @@
     <string name="bug_fixes_and_improvements">Bug fixes and improvements.</string>
     <string name="downloaded">downloaded</string>
     <string name="equalizer">Equalizer</string>
-    <string name="response">音響 · RESPONSE</string>
+    <string name="response">RESPONSE</string>
     <string name="presets">Presets</string>
     <string name="bands">Bands</string>
     <string name="enhancements">Enhancements</string>
@@ -372,7 +372,7 @@
     <string name="close_shorts">Close Shorts</string>
     <string name="thats_the_whole_list_search_or">That\'s the whole list. Search or pick another chip for more.</string>
     <string name="streams_come_straight_from_youtube_without">Streams come straight from YouTube without an account. Your topics, searches and history stay on this device.</string>
-    <string name="for_you">おすすめ · FOR YOU</string>
+    <string name="for_you">FOR YOU</string>
     <string name="topics">Topics</string>
     <string name="add_a_topic">Add a topic</string>
     <string name="your_topics">Your topics</string>
@@ -442,7 +442,7 @@
     <string name="copy">Copy %1$s</string>
     <string name="buy_a_coffee">Buy a coffee</string>
     <string name="start_using_yumeiro">Start using Yumeiro</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">New to Yumeiro?</string>
     <string name="explore_and_discover_what_you_can">Explore and discover what you can do here.</string>
     <string name="already_familiar_with_yumeiro">Already familiar with Yumeiro?</string>
@@ -460,7 +460,7 @@
     <string name="play_folder">Play folder</string>
     <string name="sort_options">Sort options</string>
     <string name="shuffle_all">Shuffle all</string>
-    <string name="your_mix">混 · YOUR MIX</string>
+    <string name="your_mix">YOUR MIX</string>
     <string name="device_youtube_music">Device + YouTube Music</string>
     <string name="nothing_to_mix_yet">Nothing to mix yet</string>
     <string name="play_your_mix">Play your mix</string>
@@ -621,7 +621,7 @@
     <string name="streams_opened_not_saved">%1$s streams · opened, not saved</string>
     <string name="more_playlist_actions">More playlist actions</string>
     <string name="follow_a_series_with_reminders_on">Follow a series with reminders on and its new episodes show here first.</string>
-    <string name="youre_all_caught_up">夢色 · You\'re all caught up.</string>
+    <string name="youre_all_caught_up">You\'re all caught up.</string>
     <string name="customize_home">Customize home</string>
     <string name="turn_sections_on_or_off_continue">Turn sections on or off. Continue always stays at the top.</string>
     <string name="finish_setting_up">Finish setting up</string>
@@ -659,7 +659,7 @@
     <string name="move_up_2">Move %1$s up</string>
     <string name="move_down_2">Move %1$s down</string>
     <string name="backdrop">Backdrop</string>
-    <string name="the_picture_behind_every_page_each">夢色 — the picture behind every page. Each theme has its own scene.</string>
+    <string name="the_picture_behind_every_page_each">The picture behind every page. Each theme has its own scene.</string>
     <string name="intensity">Intensity</string>
     <string name="no_settings_match_try_a_shorter">No settings match “%1$s”. Try a shorter word.</string>
     <string name="make_yumeiro_yours">Make Yumeiro yours</string>
@@ -1543,7 +1543,7 @@
     <string name="library">Library</string>
     <string name="couldnt_load_more">Couldn\'t load more</string>
     <string name="music_access">Music access</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">Search every extension</string>
     <string name="search_youtube">Search YouTube</string>
     <string name="search_youtube_music">Search YouTube Music</string>
@@ -1681,13 +1681,13 @@
     <string name="couldnt_play_this">Couldn\'t play this.</string>
     <string name="finding_the_best_source">Finding the best source…</string>
     <string name="opening_the_film">Opening the film…</string>
-    <string name="movie">映画 · MOVIE</string>
+    <string name="movie">MOVIE</string>
     <string name="loading_episodes">Loading episodes…</string>
-    <string name="series">連続 · SERIES</string>
+    <string name="series">SERIES</string>
     <string name="starting_the_video">Starting the video…</string>
-    <string name="play_2">再生 · PLAY</string>
+    <string name="play_2">PLAY</string>
     <string name="opening_the_title_page">Opening the title page…</string>
-    <string name="title_2">作品 · TITLE</string>
+    <string name="title_2">TITLE</string>
     <string name="getting_it_ready">Getting it ready…</string>
     <string name="next_episode">Next episode</string>
     <string name="no_sources">No sources</string>
@@ -2072,8 +2072,8 @@
     <string name="songs_artists_anime_osts">Songs, artists, anime OSTs…</string>
     <string name="channel_not_known_yet_play_the">Channel not known yet. Play the video once to learn it</string>
     <string name="nothing_here_right_now">Nothing here right now.</string>
-    <string name="songs_2">Songs · 検索</string>
-    <string name="results">Results · 検索</string>
+    <string name="songs_2">Songs</string>
+    <string name="results">Results</string>
     <string name="no_results_for_2">No results for “%1$s”.</string>
     <string name="watch_again">Watch again</string>
     <string name="play_a_few_things_and_this">Play a few things and this page learns what you like</string>

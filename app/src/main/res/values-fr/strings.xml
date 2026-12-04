@@ -373,7 +373,7 @@
     <string name="close_shorts">Fermer les Shorts</string>
     <string name="thats_the_whole_list_search_or">C\'est toute la liste. Effectuez une recherche ou choisissez un autre filtre pour en voir plus.</string>
     <string name="streams_come_straight_from_youtube_without">Les flux proviennent directement de YouTube sans compte. Vos sujets, recherches et historique restent sur cet appareil.</string>
-    <string name="for_you">おすすめ · FOR YOU</string>
+    <string name="for_you">FOR YOU</string>
     <string name="topics">Sujets</string>
     <string name="add_a_topic">Ajouter un sujet</string>
     <string name="your_topics">Vos sujets</string>
@@ -443,7 +443,7 @@
     <string name="copy">Copier %1$s</string>
     <string name="buy_a_coffee">Offrir un café</string>
     <string name="start_using_yumeiro">Commencer à utiliser Yumeiro</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">Nouveau sur Yumeiro ?</string>
     <string name="explore_and_discover_what_you_can">Explorez et découvrez ce que vous pouvez faire ici.</string>
     <string name="already_familiar_with_yumeiro">Vous connaissez déjà Yumeiro ?</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">Lire le dossier</string>
     <string name="sort_options">Options de tri</string>
     <string name="shuffle_all">Tout mélanger</string>
-    <string name="your_mix">混 · VOTRE MIX</string>
+    <string name="your_mix">VOTRE MIX</string>
     <string name="device_youtube_music">Appareil + YouTube Music</string>
     <string name="nothing_to_mix_yet">Rien à mélanger pour l\'instant</string>
     <string name="play_your_mix">Lire votre mix</string>
@@ -622,7 +622,7 @@
     <string name="streams_opened_not_saved">%1$s flux · ouverts, non enregistrés</string>
     <string name="more_playlist_actions">Plus d\'actions sur la playlist</string>
     <string name="follow_a_series_with_reminders_on">Suivez une série avec les rappels activés pour voir ses nouveaux épisodes s\'afficher ici en premier.</string>
-    <string name="youre_all_caught_up">夢色 · Vous êtes à jour.</string>
+    <string name="youre_all_caught_up">Vous êtes à jour.</string>
     <string name="customize_home">Personnaliser l\'accueil</string>
     <string name="turn_sections_on_or_off_continue">Activer ou désactiver les sections. Reprendre reste toujours en haut.</string>
     <string name="finish_setting_up">Terminer la configuration</string>
@@ -660,7 +660,7 @@
     <string name="move_up_2">Déplacer %1$s vers le haut</string>
     <string name="move_down_2">Déplacer %1$s vers le bas</string>
     <string name="backdrop">Arrière-plan</string>
-    <string name="the_picture_behind_every_page_each">夢色 — l\'image derrière chaque page. Chaque thème a sa propre scène.</string>
+    <string name="the_picture_behind_every_page_each">L\'image derrière chaque page. Chaque thème a sa propre scène.</string>
     <string name="intensity">Intensité</string>
     <string name="no_settings_match_try_a_shorter">Aucun paramètre ne correspond à « %1$s ». Essayez un mot plus court.</string>
     <string name="make_yumeiro_yours">Personnalisez Yumeiro</string>
@@ -1539,7 +1539,7 @@
     <string name="library">Bibliothèque</string>
     <string name="couldnt_load_more">Impossible de charger plus de contenu</string>
     <string name="music_access">Accès à la musique</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">Rechercher dans toutes les extensions</string>
     <string name="search_youtube">Rechercher sur YouTube</string>
     <string name="search_youtube_music">Rechercher sur YouTube Music</string>
@@ -1677,13 +1677,13 @@
     <string name="couldnt_play_this">Lecture impossible.</string>
     <string name="finding_the_best_source">Recherche de la meilleure source…</string>
     <string name="opening_the_film">Ouverture du film…</string>
-    <string name="movie">映画 · MOVIE</string>
+    <string name="movie">MOVIE</string>
     <string name="loading_episodes">Chargement des épisodes…</string>
-    <string name="series">連続 · SERIES</string>
+    <string name="series">SERIES</string>
     <string name="starting_the_video">Lancement de la vidéo…</string>
-    <string name="play_2">再生 · PLAY</string>
+    <string name="play_2">PLAY</string>
     <string name="opening_the_title_page">Ouverture de la page du titre…</string>
-    <string name="title_2">作品 · TITLE</string>
+    <string name="title_2">TITLE</string>
     <string name="getting_it_ready">Préparation en cours…</string>
     <string name="next_episode">Épisode suivant</string>
     <string name="no_sources">Aucune source</string>
@@ -2068,8 +2068,8 @@
     <string name="songs_artists_anime_osts">Chansons, artistes, OST d\'anime...</string>
     <string name="channel_not_known_yet_play_the">Chaîne encore inconnue. Lisez la vidéo une fois pour l\'identifier</string>
     <string name="nothing_here_right_now">Rien pour le moment.</string>
-    <string name="songs_2">Chansons · 検索</string>
-    <string name="results">Résultats · 検索</string>
+    <string name="songs_2">Chansons</string>
+    <string name="results">Résultats</string>
     <string name="no_results_for_2">Aucun résultat pour « %1$s ».</string>
     <string name="watch_again">Regarder à nouveau</string>
     <string name="play_a_few_things_and_this">Regardez quelques éléments pour que cette page apprenne vos goûts</string>

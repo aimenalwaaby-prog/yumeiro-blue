@@ -21,6 +21,7 @@ object Bridges {
         dev.asfakul.yumeiro.sources.servers.HomeServers.start(app)
         dev.asfakul.yumeiro.sources.js.JsSources.start(app)
         dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.start(app)
+        dev.asfakul.yumeiro.sources.hub.YumeiroHub.seedDefault(app) // r33 item 35: off on a fresh install
         dev.asfakul.yumeiro.sources.drama.YumeiroDrama.start(app)
         dev.asfakul.yumeiro.sources.classics.YumeiroClassics.start(app)
         dev.asfakul.yumeiro.sources.anime.YumeiroAnime.start(app) // ANIME-1

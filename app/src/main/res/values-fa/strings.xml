@@ -443,7 +443,7 @@
     <string name="copy">کپی %1$s</string>
     <string name="buy_a_coffee">حمایت مالی (خرید قهوه)</string>
     <string name="start_using_yumeiro">شروع استفاده از Yumeiro</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">تازه با Yumeiro آشنا شدید؟</string>
     <string name="explore_and_discover_what_you_can">کاوش کنید و ببینید چه کارهایی می‌توانید اینجا انجام دهید.</string>
     <string name="already_familiar_with_yumeiro">قبلاً با Yumeiro آشنا بودید؟</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">پخش پوشه</string>
     <string name="sort_options">گزینه‌های مرتب‌سازی</string>
     <string name="shuffle_all">پخش تصادفی همه</string>
-    <string name="your_mix">混 · میکس شما</string>
+    <string name="your_mix">میکس شما</string>
     <string name="device_youtube_music">دستگاه + YouTube Music</string>
     <string name="nothing_to_mix_yet">هنوز چیزی برای میکس وجود ندارد</string>
     <string name="play_your_mix">پخش میکس شما</string>
@@ -1539,7 +1539,7 @@
     <string name="library">کتابخانه</string>
     <string name="couldnt_load_more">بارگیری بیشتر ممکن نیست</string>
     <string name="music_access">دسترسی به موسیقی</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">جستجو در همه افزونه‌ها</string>
     <string name="search_youtube">جستجو در YouTube</string>
     <string name="search_youtube_music">جستجو در YouTube Music</string>
@@ -2068,8 +2068,8 @@
     <string name="songs_artists_anime_osts">آهنگ‌ها، هنرمندان، موسیقی متن انیمه‌ها…</string>
     <string name="channel_not_known_yet_play_the">کانال هنوز شناخته‌شده نیست. ویدیو را یک بار پخش کنید تا شناسایی شود</string>
     <string name="nothing_here_right_now">در حال حاضر اینجا چیزی نیست.</string>
-    <string name="songs_2">آهنگ‌ها · 検索</string>
-    <string name="results">نتایج · 検索</string>
+    <string name="songs_2">آهنگ‌ها</string>
+    <string name="results">نتایج</string>
     <string name="no_results_for_2">نتیجه‌ای برای «%1$s» یافت نشد.</string>
     <string name="watch_again">دوباره تماشا کنید</string>
     <string name="play_a_few_things_and_this">چند مورد را پخش کنید تا این صفحه علایق شما را یاد بگیرد</string>

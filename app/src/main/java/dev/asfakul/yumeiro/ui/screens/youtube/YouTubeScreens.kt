@@ -401,7 +401,7 @@ private fun YtBrowse(
             LazyColumn(Modifier.fillMaxSize().testTag("youtube_results"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 item("res_head") {
                     YtFeedHeader(
-                        title = sub, overline = if (music) tr(R.string.songs_2, "Songs · 検索") else tr(R.string.results, "Results · 検索"),
+                        title = sub, overline = if (music) tr(R.string.songs_2, "Songs") else tr(R.string.results, "Results"),
                         pinned = isTopic(sub), onPin = { pin(sub) }, onUnpin = { unpin(sub) },
                     )
                 }
@@ -526,7 +526,7 @@ private fun YtBrowse(
                     YtVideoRow(row, cols, openChannel) { item -> onPlay(item, videos.toList()) }
                     if (ri == 0 && shorts.isNotEmpty()) {
                         Column(Modifier.padding(vertical = 8.dp).testTag("youtube_shorts_shelf")) {
-                            YtLabel(tr(R.string.shorts, "Shorts"), "ショート")
+                            YtLabel(tr(R.string.shorts, "Shorts"), null)
                             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 itemsIndexed(shorts, key = { _, s -> "s_${s.id}" }) { _, s -> YtShortCard(s, Modifier.width(150.dp)) { onPlay(s, shorts.toList()) } }
                             }
@@ -540,7 +540,7 @@ private fun YtBrowse(
                     YtVideoCard(item, wide = true, onChannel = openChannel) { onPlay(item, videos.toList()) }
                     if (i == 1 && shorts.isNotEmpty()) {
                         Column(Modifier.padding(vertical = 8.dp).testTag("youtube_shorts_shelf")) {
-                            YtLabel(tr(R.string.shorts, "Shorts"), "ショート")
+                            YtLabel(tr(R.string.shorts, "Shorts"), null)
                             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 itemsIndexed(shorts, key = { _, s -> "s_${s.id}" }) { _, s -> YtShortCard(s, Modifier.width(150.dp)) { onPlay(s, shorts.toList()) } }
                             }

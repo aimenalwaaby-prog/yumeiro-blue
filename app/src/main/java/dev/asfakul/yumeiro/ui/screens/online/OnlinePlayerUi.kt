@@ -461,7 +461,7 @@ fun OnlineResolveLayer(playerOpen: Boolean, onOpenTitle: (api: String, url: Stri
             // OWN-1: during the hand-off the title page is already pushed; a Back must close that page (it used
             // to only hide this layer, leaving the page open: HomeNavigationDeviceTest h2, device run 45032861815).
             backEnabled = !handoff,
-            screen = { WatchScreenStatus(tr(R.string.starting_the_video, "Starting the video…"), onCancel = { OnlineSession.cancelOpening() }, overline = tr(R.string.play_2, "再生 · PLAY")) },
+            screen = { WatchScreenStatus(tr(R.string.starting_the_video, "Starting the video…"), onCancel = { OnlineSession.cancelOpening() }, overline = tr(R.string.play_2, "PLAY")) },
         ) {
             dev.asfakul.yumeiro.ui.screens.watch.WatchTitle(item.name, overline = item.api, meta = listOfNotNull(item.type, item.quality).joinToString(" · "))
             dev.asfakul.yumeiro.ui.screens.watch.WatchDetailsSkeleton(kind)
@@ -516,7 +516,7 @@ private fun BoxScope.CompactResolve(state: OnlineSession.State, onClose: () -> U
             Spacer(Modifier.height(10.dp))
             // Film vs episode: the status says what is being opened.
             Text(
-                if (state.episodes.size > 1) "連続 · EPISODE ${state.index + 1} OF ${state.episodes.size}" else tr(R.string.movie, "映画 · MOVIE"),
+                if (state.episodes.size > 1) "EPISODE ${state.index + 1} OF ${state.episodes.size}" else tr(R.string.movie, "MOVIE"),
                 color = SpotifyGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp,
                 modifier = Modifier.testTag("online_resolving_kind"),
             )

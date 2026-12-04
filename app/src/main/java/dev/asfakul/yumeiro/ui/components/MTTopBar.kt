@@ -385,7 +385,7 @@ private fun Modifier.androidx_semantics_offline(): Modifier =
     )
 
 
-/** "夢色 · YUMEIRO": the signature overline (Home only); 夢色 is drawn in the accent colour. */
+/** "YUMEIRO": the signature overline (Home only); 夢色 is drawn in the accent colour. */
 @Composable
 private fun signatureOverline(text: String): androidx.compose.ui.text.AnnotatedString {
     val p = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current

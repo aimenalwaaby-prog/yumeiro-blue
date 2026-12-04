@@ -373,7 +373,7 @@
     <string name="close_shorts">Tutup Shorts</string>
     <string name="thats_the_whole_list_search_or">Itu seluruh daftarnya. Cari atau pilih kategori lain untuk lainnya.</string>
     <string name="streams_come_straight_from_youtube_without">Aliran berasal langsung dari YouTube tanpa akun. Topik, pencarian, and riwayat Anda tetap berada di perangkat ini.</string>
-    <string name="for_you">おすすめ · FOR YOU</string>
+    <string name="for_you">FOR YOU</string>
     <string name="topics">Topik</string>
     <string name="add_a_topic">Tambahkan topik</string>
     <string name="your_topics">Topik Anda</string>
@@ -443,7 +443,7 @@
     <string name="copy">Salin %1$s</string>
     <string name="buy_a_coffee">Traktir kopi</string>
     <string name="start_using_yumeiro">Mulai menggunakan Yumeiro</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">Baru mengenal Yumeiro?</string>
     <string name="explore_and_discover_what_you_can">Jelajahi dan temukan apa yang dapat Anda lakukan di sini.</string>
     <string name="already_familiar_with_yumeiro">Sudah akrab dengan Yumeiro?</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">Putar folder</string>
     <string name="sort_options">Opsi urutan</string>
     <string name="shuffle_all">Acak semua</string>
-    <string name="your_mix">混 · CAMPURAN ANDA</string>
+    <string name="your_mix">CAMPURAN ANDA</string>
     <string name="device_youtube_music">Perangkat + YouTube Music</string>
     <string name="nothing_to_mix_yet">Belum ada yang bisa dicampur</string>
     <string name="play_your_mix">Putar campuran Anda</string>
@@ -622,7 +622,7 @@
     <string name="streams_opened_not_saved">%1$s stream · dibuka, tidak disimpan</string>
     <string name="more_playlist_actions">Aksi daftar putar lainnya</string>
     <string name="follow_a_series_with_reminders_on">Ikuti seri dengan pengingat aktif dan episode barunya akan muncul di sini terlebih dahulu.</string>
-    <string name="youre_all_caught_up">夢色 · Anda sudah membaca semuanya.</string>
+    <string name="youre_all_caught_up">Anda sudah membaca semuanya.</string>
     <string name="customize_home">Sesuaikan beranda</string>
     <string name="turn_sections_on_or_off_continue">Aktifkan atau nonaktifkan bagian. Lanjutkan selalu tetap di atas.</string>
     <string name="finish_setting_up">Selesaikan pengaturan</string>
@@ -660,7 +660,7 @@
     <string name="move_up_2">Pindahkan %1$s ke atas</string>
     <string name="move_down_2">Pindahkan %1$s ke bawah</string>
     <string name="backdrop">Latar belakang</string>
-    <string name="the_picture_behind_every_page_each">夢色 — gambar di balik setiap halaman. Setiap tema memiliki adegannya sendiri.</string>
+    <string name="the_picture_behind_every_page_each">Gambar di balik setiap halaman. Setiap tema memiliki adegannya sendiri.</string>
     <string name="intensity">Intensitas</string>
     <string name="no_settings_match_try_a_shorter">Tidak ada pengaturan yang cocok dengan “%1$s”. Coba kata yang lebih pendek.</string>
     <string name="make_yumeiro_yours">Jadikan Yumeiro milik Anda</string>
@@ -1539,7 +1539,7 @@
     <string name="library">Pustaka</string>
     <string name="couldnt_load_more">Tidak dapat memuat lebih banyak</string>
     <string name="music_access">Akses musik</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">Cari di semua ekstensi</string>
     <string name="search_youtube">Cari di YouTube</string>
     <string name="search_youtube_music">Cari di YouTube Music</string>
@@ -1677,13 +1677,13 @@
     <string name="couldnt_play_this">Tidak dapat memutar ini.</string>
     <string name="finding_the_best_source">Mencari sumber terbaik…</string>
     <string name="opening_the_film">Membuka film…</string>
-    <string name="movie">映画 · MOVIE</string>
+    <string name="movie">MOVIE</string>
     <string name="loading_episodes">Memuat episode…</string>
-    <string name="series">連続 · SERIES</string>
+    <string name="series">SERIES</string>
     <string name="starting_the_video">Memulai video…</string>
-    <string name="play_2">再生 · PLAY</string>
+    <string name="play_2">PLAY</string>
     <string name="opening_the_title_page">Membuka halaman judul…</string>
-    <string name="title_2">作品 · TITLE</string>
+    <string name="title_2">TITLE</string>
     <string name="getting_it_ready">Menyiapkan…</string>
     <string name="next_episode">Episode berikutnya</string>
     <string name="no_sources">Tidak ada sumber</string>
@@ -2068,8 +2068,8 @@
     <string name="songs_artists_anime_osts">Lagu, artis, OST anime…</string>
     <string name="channel_not_known_yet_play_the">Saluran belum dikenal. Putar video sekali untuk mengenalinya</string>
     <string name="nothing_here_right_now">Tidak ada apa pun di sini saat ini.</string>
-    <string name="songs_2">Lagu · 検索</string>
-    <string name="results">Hasil · 検索</string>
+    <string name="songs_2">Lagu</string>
+    <string name="results">Hasil</string>
     <string name="no_results_for_2">Tidak ada hasil untuk “%1$s”.</string>
     <string name="watch_again">Tonton lagi</string>
     <string name="play_a_few_things_and_this">Putar beberapa hal dan halaman ini akan mempelajari kesukaan Anda</string>

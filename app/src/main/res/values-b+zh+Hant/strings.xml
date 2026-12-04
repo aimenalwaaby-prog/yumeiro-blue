@@ -34,7 +34,7 @@
     <string name="bug_fixes_and_improvements">修復錯誤並提升效能。</string>
     <string name="downloaded">已下載</string>
     <string name="equalizer">等化器</string>
-    <string name="response">音響 · RESPONSE</string>
+    <string name="response">RESPONSE</string>
     <string name="presets">預設集</string>
     <string name="bands">頻段</string>
     <string name="enhancements">增強功能</string>
@@ -373,7 +373,7 @@
     <string name="close_shorts">關閉 Shorts</string>
     <string name="thats_the_whole_list_search_or">已顯示全部內容。請搜尋或選擇其他標籤。</string>
     <string name="streams_come_straight_from_youtube_without">串流內容直接來自 YouTube，無需帳號。您的主題、搜尋和紀錄將保留在此裝置上。</string>
-    <string name="for_you">おすすめ · 為您推薦</string>
+    <string name="for_you">為您推薦</string>
     <string name="topics">主題</string>
     <string name="add_a_topic">新增主題</string>
     <string name="your_topics">您的主題</string>
@@ -443,7 +443,7 @@
     <string name="copy">複製 %1$s</string>
     <string name="buy_a_coffee">請我喝杯咖啡</string>
     <string name="start_using_yumeiro">開始使用 Yumeiro</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">第一次使用 Yumeiro 嗎？</string>
     <string name="explore_and_discover_what_you_can">探索並發現您可以在這裡做什麼。</string>
     <string name="already_familiar_with_yumeiro">已經熟悉 Yumeiro 了嗎？</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">播放資料夾</string>
     <string name="sort_options">排序選項</string>
     <string name="shuffle_all">全部隨機播放</string>
-    <string name="your_mix">混 · YOUR MIX</string>
+    <string name="your_mix">YOUR MIX</string>
     <string name="device_youtube_music">裝置 + YouTube Music</string>
     <string name="nothing_to_mix_yet">目前沒有可混合的內容</string>
     <string name="play_your_mix">播放您的混合清單</string>
@@ -1539,7 +1539,7 @@
     <string name="library">媒體庫</string>
     <string name="couldnt_load_more">無法載入更多內容</string>
     <string name="music_access">音樂存取權限</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">搜尋所有擴充功能</string>
     <string name="search_youtube">搜尋 YouTube</string>
     <string name="search_youtube_music">搜尋 YouTube Music</string>
@@ -1677,13 +1677,13 @@
     <string name="couldnt_play_this">無法播放此內容。</string>
     <string name="finding_the_best_source">正在尋找最佳來源…</string>
     <string name="opening_the_film">正在開啟電影…</string>
-    <string name="movie">映画 · MOVIE</string>
+    <string name="movie">MOVIE</string>
     <string name="loading_episodes">正在載入集數…</string>
-    <string name="series">連続 · SERIES</string>
+    <string name="series">SERIES</string>
     <string name="starting_the_video">正在啟動影片…</string>
-    <string name="play_2">再生 · PLAY</string>
+    <string name="play_2">PLAY</string>
     <string name="opening_the_title_page">正在開啟作品頁面…</string>
-    <string name="title_2">作品 · TITLE</string>
+    <string name="title_2">TITLE</string>
     <string name="getting_it_ready">正在準備中…</string>
     <string name="next_episode">下一集</string>
     <string name="no_sources">無來源</string>
@@ -2068,8 +2068,8 @@
     <string name="songs_artists_anime_osts">歌曲、藝人、動漫原聲帶…</string>
     <string name="channel_not_known_yet_play_the">尚未識別頻道。請播放一次影片以進行識別</string>
     <string name="nothing_here_right_now">目前這裡沒有內容。</string>
-    <string name="songs_2">歌曲 · 搜尋</string>
-    <string name="results">結果 · 搜尋</string>
+    <string name="songs_2">搜尋</string>
+    <string name="results">搜尋</string>
     <string name="no_results_for_2">找不到「%1$s」的結果。</string>
     <string name="watch_again">再次觀看</string>
     <string name="play_a_few_things_and_this">播放一些內容後，此頁面會學習您的喜好</string>

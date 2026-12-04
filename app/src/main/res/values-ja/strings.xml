@@ -34,7 +34,7 @@
     <string name="bug_fixes_and_improvements">バグ修正とパフォーマンスの向上。</string>
     <string name="downloaded">ダウンロード済み</string>
     <string name="equalizer">イコライザー</string>
-    <string name="response">音響 · RESPONSE</string>
+    <string name="response">RESPONSE</string>
     <string name="presets">プリセット</string>
     <string name="bands">バンド</string>
     <string name="enhancements">拡張</string>
@@ -373,7 +373,7 @@
     <string name="close_shorts">ショートを閉じる</string>
     <string name="thats_the_whole_list_search_or">リストは以上です。検索するか、別のカテゴリを選択してください。</string>
     <string name="streams_come_straight_from_youtube_without">ストリーミングはアカウント不要でYouTubeから直接配信されます。トピック、検索、履歴はこの端末に保存されます。</string>
-    <string name="for_you">おすすめ · FOR YOU</string>
+    <string name="for_you">FOR YOU</string>
     <string name="topics">トピック</string>
     <string name="add_a_topic">トピックを追加</string>
     <string name="your_topics">あなたのトピック</string>
@@ -443,7 +443,7 @@
     <string name="copy">%1$s をコピー</string>
     <string name="buy_a_coffee">コーヒーをおごる</string>
     <string name="start_using_yumeiro">Yumeiroを使ってみる</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">Yumeiroは初めてですか？</string>
     <string name="explore_and_discover_what_you_can">ここでできることを見つけてみましょう。</string>
     <string name="already_familiar_with_yumeiro">Yumeiroをご存知ですか？</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">フォルダーを再生</string>
     <string name="sort_options">並べ替えオプション</string>
     <string name="shuffle_all">すべてシャッフル</string>
-    <string name="your_mix">混 · YOUR MIX</string>
+    <string name="your_mix">YOUR MIX</string>
     <string name="device_youtube_music">デバイス + YouTube Music</string>
     <string name="nothing_to_mix_yet">ミックスするアイテムがまだありません</string>
     <string name="play_your_mix">マイク・ミックスを再生</string>
@@ -1539,7 +1539,7 @@
     <string name="library">ライブラリ</string>
     <string name="couldnt_load_more">これ以上読み込めませんでした</string>
     <string name="music_access">音楽へのアクセス</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">すべての拡張機能を検索</string>
     <string name="search_youtube">YouTubeを検索</string>
     <string name="search_youtube_music">YouTube Musicを検索</string>
@@ -1677,13 +1677,13 @@
     <string name="couldnt_play_this">再生できませんでした。</string>
     <string name="finding_the_best_source">最適なソースを検索中…</string>
     <string name="opening_the_film">映画を開いています…</string>
-    <string name="movie">映画 · MOVIE</string>
+    <string name="movie">MOVIE</string>
     <string name="loading_episodes">エピソードを読み込み中…</string>
-    <string name="series">シリーズ · SERIES</string>
+    <string name="series">SERIES</string>
     <string name="starting_the_video">動画を開始中…</string>
-    <string name="play_2">再生 · PLAY</string>
+    <string name="play_2">PLAY</string>
     <string name="opening_the_title_page">タイトルページを開いています…</string>
-    <string name="title_2">作品 · TITLE</string>
+    <string name="title_2">TITLE</string>
     <string name="getting_it_ready">準備中…</string>
     <string name="next_episode">次のエピソード</string>
     <string name="no_sources">ソースがありません</string>
@@ -2068,8 +2068,8 @@
     <string name="songs_artists_anime_osts">曲、アーティスト、アニソン…</string>
     <string name="channel_not_known_yet_play_the">チャンネルがまだ不明です。動画を一度再生して読み込んでください</string>
     <string name="nothing_here_right_now">現在、ここには何もありません。</string>
-    <string name="songs_2">曲 · 検索</string>
-    <string name="results">結果 · 検索</string>
+    <string name="songs_2">検索</string>
+    <string name="results">検索</string>
     <string name="no_results_for_2">「%1$s」のresultsはありません。</string>
     <string name="watch_again">もう一度見る</string>
     <string name="play_a_few_things_and_this">いくつかの作品を再生すると、このページにお好みが学習されます</string>

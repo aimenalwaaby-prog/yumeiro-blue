@@ -116,6 +116,18 @@ gate_quiet() {
   echo "GATE_QUIET settled=$([ "$calm" -ge 3 ] && echo yes || echo no) after $(( $(date +%s) - t0 )) s"
   timeout 20 adb shell top -b -n 1 -m 8 < /dev/null 2>/dev/null | tr -d '\r' | head -16 | sed 's/^/GATE_QUIET top /'
 }
+# r33 item 35: a fresh install starts with the Yumeiro extension off. The tests written before item 35 expect the
+# Yumix feed, so the app starts each class as a user who switched it on (only where no choice is saved yet).
+# GroupR33DefaultsDeviceTest removes these keys itself to check the real fresh-install state.
+seed_yumeiro_on() {
+  adb shell am force-stop dev.asfakul.yumeiro.debug > /dev/null 2>&1
+  printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name=\"enabled\" value=\"true\" /></map>" > /tmp/yu_on.xml
+  adb push /tmp/yu_on.xml /data/local/tmp/yu_on.xml > /dev/null 2>&1 && adb shell chmod 644 /data/local/tmp/yu_on.xml > /dev/null 2>&1
+  for F in yumeiro_catalog yumeiro_drama yumeiro_classics yumeiro_anime; do
+    adb shell "run-as dev.asfakul.yumeiro.debug sh -c 'mkdir -p shared_prefs; [ -f shared_prefs/$F.xml ] || cp /data/local/tmp/yu_on.xml shared_prefs/$F.xml'" > /dev/null 2>&1 || true
+  done
+  echo "SEED_YUMEIRO $(adb shell "run-as dev.asfakul.yumeiro.debug ls shared_prefs" 2>/dev/null | tr -d '\r' | grep -c '^yumeiro_') prefs present"
+}
 for N in $(seq 1 "$REPEAT"); do
 for C in $(echo "$FILTER" | tr ',' ' '); do
   adb_alive || break 2
@@ -131,6 +143,7 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
   if [ "$SDK" -lt 28 ]; then
     for PERM in READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE; do adb shell pm grant dev.asfakul.yumeiro.debug android.permission.$PERM > /dev/null 2>&1; done
   fi
+  seed_yumeiro_on
   recover_system_anr
   echo "::group::$C (run $N/$REPEAT)"
   # GATE-1-PREPARE-COLD: the first start after install is measured on a settled CPU too, so a stall there

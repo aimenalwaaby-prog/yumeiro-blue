@@ -34,7 +34,7 @@
     <string name="bug_fixes_and_improvements">Исправление ошибок и улучшения.</string>
     <string name="downloaded">скачано</string>
     <string name="equalizer">Эквалайзер</string>
-    <string name="response">音響 · ОТКЛИК</string>
+    <string name="response">ОТКЛИК</string>
     <string name="presets">Пресеты</string>
     <string name="bands">Полосы</string>
     <string name="enhancements">Улучшения</string>
@@ -373,7 +373,7 @@
     <string name="close_shorts">Закрыть Shorts</string>
     <string name="thats_the_whole_list_search_or">Это весь список. Воспользуйтесь поиском или выберите другой тег.</string>
     <string name="streams_come_straight_from_youtube_without">Потоки загружаются напрямую с YouTube без аккаунта. Ваши темы, поиск и история хранятся только на этом устройстве.</string>
-    <string name="for_you">おすすめ · ДЛЯ ВАС</string>
+    <string name="for_you">ДЛЯ ВАС</string>
     <string name="topics">Темы</string>
     <string name="add_a_topic">Добавить тему</string>
     <string name="your_topics">Ваши темы</string>
@@ -443,7 +443,7 @@
     <string name="copy">Скопировать %1$s</string>
     <string name="buy_a_coffee">Угостить кофе</string>
     <string name="start_using_yumeiro">Начать использовать Yumeiro</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">Впервые в Yumeiro?</string>
     <string name="explore_and_discover_what_you_can">Узнайте о возможностях приложения.</string>
     <string name="already_familiar_with_yumeiro">Уже знакомы с Yumeiro?</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">Воспроизвести папку</string>
     <string name="sort_options">Параметры сортировки</string>
     <string name="shuffle_all">Перемешать все</string>
-    <string name="your_mix">混 · ВАШ МИКС</string>
+    <string name="your_mix">ВАШ МИКС</string>
     <string name="device_youtube_music">Устройство + YouTube Music</string>
     <string name="nothing_to_mix_yet">Пока нечего перемешивать</string>
     <string name="play_your_mix">Слушать ваш микс</string>
@@ -622,7 +622,7 @@
     <string name="streams_opened_not_saved">Открыто потоков (не сохранено): %1$s</string>
     <string name="more_playlist_actions">Другие действия с плейлистом</string>
     <string name="follow_a_series_with_reminders_on">Отслеживайте релизы с уведомлениями, и новые серии появятся здесь в первую очередь.</string>
-    <string name="youre_all_caught_up">夢色 · Вы всё посмотрели.</string>
+    <string name="youre_all_caught_up">Вы всё посмотрели.</string>
     <string name="customize_home">Настроить Главную</string>
     <string name="turn_sections_on_or_off_continue">Включайте и отключайте разделы. «Продолжить» всегда находится наверху.</string>
     <string name="finish_setting_up">Завершить настройку</string>
@@ -660,7 +660,7 @@
     <string name="move_up_2">Переместить %1$s вверх</string>
     <string name="move_down_2">Переместить %1$s вниз</string>
     <string name="backdrop">Фон</string>
-    <string name="the_picture_behind_every_page_each">夢色 — изображение на фоне каждой страницы. У каждой темы своё оформление.</string>
+    <string name="the_picture_behind_every_page_each">Изображение на фоне каждой страницы. У каждой темы своё оформление.</string>
     <string name="intensity">Интенсивность</string>
     <string name="no_settings_match_try_a_shorter">Настройки по запросу «%1$s» не найдены. Попробуйте сформулировать короче.</string>
     <string name="make_yumeiro_yours">Настройте Yumeiro под себя</string>
@@ -1539,7 +1539,7 @@
     <string name="library">Библиотека</string>
     <string name="couldnt_load_more">Не удалось загрузить еще</string>
     <string name="music_access">Доступ к музыке</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">Поиск по всем расширениям</string>
     <string name="search_youtube">Поиск в YouTube</string>
     <string name="search_youtube_music">Поиск в YouTube Music</string>
@@ -2068,8 +2068,8 @@
     <string name="songs_artists_anime_osts">Песни, исполнители, саундтреки из аниме…</string>
     <string name="channel_not_known_yet_play_the">Канал пока не распознан. Запустите видео, чтобы приложение его запомнило.</string>
     <string name="nothing_here_right_now">Здесь пока пусто.</string>
-    <string name="songs_2">Песни · 検索</string>
-    <string name="results">Результаты · 検索</string>
+    <string name="songs_2">Песни</string>
+    <string name="results">Результаты</string>
     <string name="no_results_for_2">Нет результатов для «%1$s».</string>
     <string name="watch_again">Смотреть снова</string>
     <string name="play_a_few_things_and_this">Запустите пару видео, и эта страница поймет, что вам нравится.</string>

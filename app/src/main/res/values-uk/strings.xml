@@ -34,7 +34,7 @@
     <string name="bug_fixes_and_improvements">Виправлення помилок та покращення.</string>
     <string name="downloaded">завантажено</string>
     <string name="equalizer">Еквалайзер</string>
-    <string name="response">音響 · RESPONSE</string>
+    <string name="response">RESPONSE</string>
     <string name="presets">Пресети</string>
     <string name="bands">Смуги</string>
     <string name="enhancements">Покращення</string>
@@ -443,7 +443,7 @@
     <string name="copy">Копіювати %1$s</string>
     <string name="buy_a_coffee">Підтримати проєкт</string>
     <string name="start_using_yumeiro">Почати користуватися Yumeiro</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">Вперше у Yumeiro?</string>
     <string name="explore_and_discover_what_you_can">Досліджуйте та відкривайте для себе можливості додатка.</string>
     <string name="already_familiar_with_yumeiro">Вже знайомі з Yumeiro?</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">Відтворити папку</string>
     <string name="sort_options">Параметри сортування</string>
     <string name="shuffle_all">Перемішати все</string>
-    <string name="your_mix">混 · ВАШ МІКС</string>
+    <string name="your_mix">ВАШ МІКС</string>
     <string name="device_youtube_music">Пристрій + YouTube Music</string>
     <string name="nothing_to_mix_yet">Ще немає нічого для міксу</string>
     <string name="play_your_mix">Відтворити ваш мікс</string>
@@ -1539,7 +1539,7 @@
     <string name="library">Бібліотека</string>
     <string name="couldnt_load_more">Не вдалося завантажити більше</string>
     <string name="music_access">Доступ до музики</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">Пошук у всіх розширеннях</string>
     <string name="search_youtube">Пошук у YouTube</string>
     <string name="search_youtube_music">Пошук у YouTube Music</string>
@@ -1677,13 +1677,13 @@
     <string name="couldnt_play_this">Не вдалося відтворити.</string>
     <string name="finding_the_best_source">Пошук найкращого джерела…</string>
     <string name="opening_the_film">Відкриття фільму…</string>
-    <string name="movie">映画 · ФІЛЬМ</string>
+    <string name="movie">ФІЛЬМ</string>
     <string name="loading_episodes">Завантаження епізодів…</string>
-    <string name="series">連続 · СЕРІАЛ</string>
+    <string name="series">СЕРІАЛ</string>
     <string name="starting_the_video">Запуск відео…</string>
-    <string name="play_2">再生 · ВІДТВОРИТИ</string>
+    <string name="play_2">ВІДТВОРИТИ</string>
     <string name="opening_the_title_page">Відкриття сторінки назви…</string>
-    <string name="title_2">作品 · НАЗВА</string>
+    <string name="title_2">НАЗВА</string>
     <string name="getting_it_ready">Підготовка…</string>
     <string name="next_episode">Наступний епізод</string>
     <string name="no_sources">Немає джерел</string>
@@ -2068,8 +2068,8 @@
     <string name="songs_artists_anime_osts">Пісні, виконавці, саундтреки до аніме…</string>
     <string name="channel_not_known_yet_play_the">Канал ще не розпізнано. Відтворіть відео один раз, щоб дізнатися про нього</string>
     <string name="nothing_here_right_now">Тут поки що нічого немає.</string>
-    <string name="songs_2">Пісні · 検索</string>
-    <string name="results">Результати · 検索</string>
+    <string name="songs_2">Пісні</string>
+    <string name="results">Результати</string>
     <string name="no_results_for_2">Немає результатів для «%1$s».</string>
     <string name="watch_again">Дивитися знову</string>
     <string name="play_a_few_things_and_this">Відтворіть кілька відео, і ця сторінка вивчить ваші вподобання</string>

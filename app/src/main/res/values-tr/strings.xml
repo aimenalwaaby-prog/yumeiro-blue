@@ -34,7 +34,7 @@
     <string name="bug_fixes_and_improvements">Hata düzeltmeleri ve iyileştirmeler.</string>
     <string name="downloaded">indirildi</string>
     <string name="equalizer">Ekolayzer</string>
-    <string name="response">音響 · YANIT</string>
+    <string name="response">YANIT</string>
     <string name="presets">Hazır ayarlar</string>
     <string name="bands">Bantlar</string>
     <string name="enhancements">İyileştirmeler</string>
@@ -373,7 +373,7 @@
     <string name="close_shorts">Shorts\'u kapat</string>
     <string name="thats_the_whole_list_search_or">Listenin tamamı bu. Daha fazlası için arama yapın veya başka bir etiket seçin.</string>
     <string name="streams_come_straight_from_youtube_without">Yayınlar hesap gerekmeden doğrudan YouTube\'dan gelir. İlgi alanlarınız, aramalarınız ve geçmişiniz bu cihazda kalır.</string>
-    <string name="for_you">おすすめ · SENİN İÇİN</string>
+    <string name="for_you">SENİN İÇİN</string>
     <string name="topics">Konular</string>
     <string name="add_a_topic">Konu ekle</string>
     <string name="your_topics">Konuların</string>
@@ -443,7 +443,7 @@
     <string name="copy">%1$s kopyala</string>
     <string name="buy_a_coffee">Bir kahve ısmarla</string>
     <string name="start_using_yumeiro">Yumeiro\'yu kullanmaya başla</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">Yumeiro\'da yeni misiniz?</string>
     <string name="explore_and_discover_what_you_can">Burada neler yapabileceğinizi keşfedin.</string>
     <string name="already_familiar_with_yumeiro">Yumeiro\'ya zaten aşina mısınız?</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">Klasörü oynat</string>
     <string name="sort_options">Sıralama seçenekleri</string>
     <string name="shuffle_all">Tümünü karıştır</string>
-    <string name="your_mix">混 · KARMAN</string>
+    <string name="your_mix">KARMAN</string>
     <string name="device_youtube_music">Cihaz + YouTube Music</string>
     <string name="nothing_to_mix_yet">Henüz karıştırılacak bir şey yok</string>
     <string name="play_your_mix">Karmanı oynat</string>
@@ -622,7 +622,7 @@
     <string name="streams_opened_not_saved">%1$s yayın · açıldı, kaydedilmedi</string>
     <string name="more_playlist_actions">Diğer liste eylemleri</string>
     <string name="follow_a_series_with_reminders_on">Hatırlatıcıları açarak bir seriyi takip edin; yeni bölümler ilk burada görünür.</string>
-    <string name="youre_all_caught_up">夢色 · Hepsini izlediniz.</string>
+    <string name="youre_all_caught_up">Hepsini izlediniz.</string>
     <string name="customize_home">Ana sayfayı özelleştir</string>
     <string name="turn_sections_on_or_off_continue">Bölümleri açın veya kapatın. İzlemeye devam et her zaman en üstte kalır.</string>
     <string name="finish_setting_up">Kurulumu tamamla</string>
@@ -660,7 +660,7 @@
     <string name="move_up_2">%1$s öğesini yukarı taşı</string>
     <string name="move_down_2">%1$s öğesini aşağı taşı</string>
     <string name="backdrop">Arka plan</string>
-    <string name="the_picture_behind_every_page_each">夢色 — her sayfanın arkasındaki resim. Her temanın kendi sahnesi vardır.</string>
+    <string name="the_picture_behind_every_page_each">Her sayfanın arkasındaki resim. Her temanın kendi sahnesi vardır.</string>
     <string name="intensity">Yoğunluk</string>
     <string name="no_settings_match_try_a_shorter">“%1$s” ile eşleşen ayar yok. Daha kısa bir kelime deneyin.</string>
     <string name="make_yumeiro_yours">Yumeiro\'yu kişiselleştirin</string>
@@ -1539,7 +1539,7 @@
     <string name="library">Kitaplık</string>
     <string name="couldnt_load_more">Daha fazlası yüklenemedi</string>
     <string name="music_access">Müzik erişimi</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">Tüm eklentilerde ara</string>
     <string name="search_youtube">YouTube\'da ara</string>
     <string name="search_youtube_music">YouTube Music\'te ara</string>
@@ -1677,13 +1677,13 @@
     <string name="couldnt_play_this">Bu oynatılamadı.</string>
     <string name="finding_the_best_source">En iyi kaynak bulunuyor…</string>
     <string name="opening_the_film">Film açılıyor…</string>
-    <string name="movie">映画 · FİLM</string>
+    <string name="movie">FİLM</string>
     <string name="loading_episodes">Bölümler yükleniyor…</string>
-    <string name="series">連続 · DİZİ</string>
+    <string name="series">DİZİ</string>
     <string name="starting_the_video">Video başlatılıyor…</string>
-    <string name="play_2">再生 · OYNAT</string>
+    <string name="play_2">OYNAT</string>
     <string name="opening_the_title_page">Başlık sayfası açılıyor…</string>
-    <string name="title_2">作品 · BAŞLIK</string>
+    <string name="title_2">BAŞLIK</string>
     <string name="getting_it_ready">Hazırlanıyor…</string>
     <string name="next_episode">Sonraki bölüm</string>
     <string name="no_sources">Kaynak yok</string>

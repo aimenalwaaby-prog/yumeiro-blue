@@ -34,7 +34,7 @@
     <string name="bug_fixes_and_improvements">বাগ ঠিক করা ও উন্নতি।</string>
     <string name="downloaded">ডাউনলোড হয়েছে</string>
     <string name="equalizer">ইকুয়ালাইজার</string>
-    <string name="response">音響 · রেসপন্স</string>
+    <string name="response">রেসপন্স</string>
     <string name="presets">প্রিসেট</string>
     <string name="bands">ব্যান্ড</string>
     <string name="enhancements">উন্নত শব্দ</string>
@@ -373,7 +373,7 @@
     <string name="close_shorts">Shorts বন্ধ করুন</string>
     <string name="thats_the_whole_list_search_or">পুরো তালিকা এটুকুই। আরও দেখতে খুঁজুন বা অন্য চিপ বেছে নিন।</string>
     <string name="streams_come_straight_from_youtube_without">স্ট্রিম কোনো অ্যাকাউন্ট ছাড়াই সরাসরি YouTube থেকে আসে। আপনার বিষয়, খোঁজ ও ইতিহাস এই ডিভাইসেই থাকে।</string>
-    <string name="for_you">おすすめ · আপনার জন্য</string>
+    <string name="for_you">আপনার জন্য</string>
     <string name="topics">বিষয়</string>
     <string name="add_a_topic">একটি বিষয় যোগ করুন</string>
     <string name="your_topics">আপনার বিষয়</string>
@@ -443,7 +443,7 @@
     <string name="copy">%1$s কপি করুন</string>
     <string name="buy_a_coffee">এক কাপ কফি কিনে দিন</string>
     <string name="start_using_yumeiro">Yumeiro ব্যবহার শুরু করুন</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">Yumeiro-তে নতুন?</string>
     <string name="explore_and_discover_what_you_can">ঘুরে দেখুন এখানে কী কী করা যায়।</string>
     <string name="already_familiar_with_yumeiro">Yumeiro আগে থেকেই চেনা?</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">ফোল্ডার চালান</string>
     <string name="sort_options">সাজানোর বিকল্প</string>
     <string name="shuffle_all">সব এলোমেলো চালান</string>
-    <string name="your_mix">混 · আপনার মিক্স</string>
+    <string name="your_mix">আপনার মিক্স</string>
     <string name="device_youtube_music">ডিভাইস + YouTube Music</string>
     <string name="nothing_to_mix_yet">মিক্স করার মতো এখনও কিছু নেই</string>
     <string name="play_your_mix">আপনার মিক্স চালান</string>
@@ -622,7 +622,7 @@
     <string name="streams_opened_not_saved">%1$sটি স্ট্রিম · খোলা হয়েছে, সংরক্ষিত নয়</string>
     <string name="more_playlist_actions">প্লেলিস্টের আরও কাজ</string>
     <string name="follow_a_series_with_reminders_on">রিমাইন্ডার চালু রেখে একটি সিরিজ ফলো করুন, এর নতুন এপিসোড এখানে আগে দেখা যাবে।</string>
-    <string name="youre_all_caught_up">夢色 · আপনি সব দেখে ফেলেছেন।</string>
+    <string name="youre_all_caught_up">আপনি সব দেখে ফেলেছেন।</string>
     <string name="customize_home">হোম সাজান</string>
     <string name="turn_sections_on_or_off_continue">অংশগুলো চালু বা বন্ধ করুন। দেখা চালিয়ে যান সবসময় ওপরে থাকে।</string>
     <string name="finish_setting_up">সেট আপ শেষ করুন</string>
@@ -660,7 +660,7 @@
     <string name="move_up_2">%1$s ওপরে সরান</string>
     <string name="move_down_2">%1$s নিচে সরান</string>
     <string name="backdrop">পটভূমি</string>
-    <string name="the_picture_behind_every_page_each">夢色 — প্রতিটি পাতার পেছনের ছবি। প্রতিটি থিমের নিজস্ব দৃশ্য আছে।</string>
+    <string name="the_picture_behind_every_page_each">প্রতিটি পাতার পেছনের ছবি। প্রতিটি থিমের নিজস্ব দৃশ্য আছে।</string>
     <string name="intensity">তীব্রতা</string>
     <string name="no_settings_match_try_a_shorter">“%1$s”-এর সাথে কোনো সেটিং মেলেনি। ছোট শব্দ দিয়ে চেষ্টা করুন।</string>
     <string name="make_yumeiro_yours">Yumeiro-কে নিজের মতো করুন</string>
@@ -1539,7 +1539,7 @@
     <string name="library">লাইব্রেরি</string>
     <string name="couldnt_load_more">আর লোড করা যায়নি</string>
     <string name="music_access">মিউজিকের অনুমতি</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">সব এক্সটেনশনে খুঁজুন</string>
     <string name="search_youtube">YouTube-এ খুঁজুন</string>
     <string name="search_youtube_music">YouTube Music-এ খুঁজুন</string>
@@ -1677,13 +1677,13 @@
     <string name="couldnt_play_this">এটি চালানো যায়নি।</string>
     <string name="finding_the_best_source">সেরা সোর্স খোঁজা হচ্ছে…</string>
     <string name="opening_the_film">সিনেমাটি খোলা হচ্ছে…</string>
-    <string name="movie">映画 · সিনেমা</string>
+    <string name="movie">সিনেমা</string>
     <string name="loading_episodes">এপিসোডগুলো লোড হচ্ছে…</string>
-    <string name="series">連続 · সিরিজ</string>
+    <string name="series">সিরিজ</string>
     <string name="starting_the_video">ভিডিও শুরু হচ্ছে…</string>
-    <string name="play_2">再生 · চালান</string>
+    <string name="play_2">চালান</string>
     <string name="opening_the_title_page">টাইটেলের পেজ খোলা হচ্ছে…</string>
-    <string name="title_2">作品 · টাইটেল</string>
+    <string name="title_2">টাইটেল</string>
     <string name="getting_it_ready">প্রস্তুত করা হচ্ছে…</string>
     <string name="next_episode">পরের এপিসোড</string>
     <string name="no_sources">কোনো সোর্স নেই</string>
@@ -2068,8 +2068,8 @@
     <string name="songs_artists_anime_osts">গান, শিল্পী, অ্যানিমের OST…</string>
     <string name="channel_not_known_yet_play_the">চ্যানেল এখনও অজানা। জানতে ভিডিওটি একবার চালান</string>
     <string name="nothing_here_right_now">এই মুহূর্তে এখানে কিছু নেই।</string>
-    <string name="songs_2">গান · 検索</string>
-    <string name="results">ফলাফল · 検索</string>
+    <string name="songs_2">গান</string>
+    <string name="results">ফলাফল</string>
     <string name="no_results_for_2">“%1$s”-এর কোনো ফলাফল নেই।</string>
     <string name="watch_again">আবার দেখুন</string>
     <string name="play_a_few_things_and_this">কয়েকটা জিনিস চালান, এই পেজ আপনার পছন্দ শিখে নেবে</string>

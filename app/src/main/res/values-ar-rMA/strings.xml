@@ -24,7 +24,7 @@
     <string name="headers_are_sent_with_every_manifest">يتم إرسال الترويسات مع كل طلب بيان ومقطع ومفتاح — استخدمها عندما لا يقبل المضيف إلا مشغله على الويب.</string>
     <string name="recent_streams">عمليات البث الأخيرة</string>
     <string name="recently_played">تم تشغيله مؤخرًا</string>
-    <string name="youre_all_caught_up">夢色 · أنت على اطلاع بكل جديد.</string>
+    <string name="youre_all_caught_up">أنت على اطلاع بكل جديد.</string>
     <string name="highest_quality_to_save_lower_saves">الجودة الأعلى للحفظ. الجودة الأقل توفر المساحة والبيانات.</string>
     <string name="search_upcoming">البحث في العروض القادمة</string>
     <string name="everything_mixed_in_one_feed">كل شيء مدمج في خلاصة واحدة</string>

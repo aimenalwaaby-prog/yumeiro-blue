@@ -276,12 +276,12 @@ private fun TierRow(t: AudioQuality.Tier, selected: Boolean, onClick: () -> Unit
             .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp).testTag("audio_quality_${t.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Kanji seal for the tier (極 · 高 · 盤 ...) — the Japanese voice of the app, not decoration.
+        // r33 item 36: an icon chip for the tier (no kanji label).
         Box(
             Modifier.size(36.dp).clip(yuRound(11))
                 .background(if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold.copy(alpha = 0.16f) else p.surfaceContainerHigh.copy(alpha = 0.6f)),
             contentAlignment = Alignment.Center,
-        ) { Text(t.kana, color = if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold else TextSecondary, fontSize = if (t.kana.length > 1) 13.sp else 16.sp, fontWeight = FontWeight.Bold) }
+        ) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.GraphicEq, null, tint = if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold else TextSecondary, modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

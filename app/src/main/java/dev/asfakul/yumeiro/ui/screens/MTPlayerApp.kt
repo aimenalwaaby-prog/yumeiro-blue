@@ -665,7 +665,7 @@ fun MTPlayerApp(
                         sourceLabel = null,
                         overline = if (barTitle != null) dev.asfakul.yumeiro.ui.components.Kana.overline(androidx.compose.runtime.remember(barTitle) { dev.asfakul.yumeiro.ui.components.Kana.forTitle(barTitle) }, null, kanaOn)
                         else when (tabRoute) {
-                            Screen.Home.route -> tr(R.string.yumeiro_4, "夢色 · YUMEIRO")
+                            Screen.Home.route -> tr(R.string.yumeiro_4, "YUMEIRO")
                             Screen.Music.route -> dev.asfakul.yumeiro.ui.components.Kana.overline("音楽", "LISTEN", kanaOn)
                             // r31 corrections item 1: no "Good morning / Good evening" line in the top nav.
                             Screen.Videos.route -> null

@@ -34,7 +34,7 @@
     <string name="bug_fixes_and_improvements">Sửa lỗi và cải thiện.</string>
     <string name="downloaded">đã tải xuống</string>
     <string name="equalizer">Bộ cân chỉnh âm thanh</string>
-    <string name="response">音響 · RESPONSE</string>
+    <string name="response">RESPONSE</string>
     <string name="presets">Cài đặt sẵn</string>
     <string name="bands">Dải tần</string>
     <string name="enhancements">Cải thiện</string>
@@ -373,7 +373,7 @@
     <string name="close_shorts">Đóng Shorts</string>
     <string name="thats_the_whole_list_search_or">Đó là toàn bộ danh sách. Hãy tìm kiếm hoặc chọn thẻ khác để xem thêm.</string>
     <string name="streams_come_straight_from_youtube_without">Luồng phát đến thẳng từ YouTube mà không cần tài khoản. Chủ đề, lịch sử tìm kiếm và lịch sử xem của bạn nằm trên thiết bị này.</string>
-    <string name="for_you">おすすめ · FOR YOU</string>
+    <string name="for_you">FOR YOU</string>
     <string name="topics">Chủ đề</string>
     <string name="add_a_topic">Thêm chủ đề</string>
     <string name="your_topics">Chủ đề của bạn</string>
@@ -443,7 +443,7 @@
     <string name="copy">Sao chép %1$s</string>
     <string name="buy_a_coffee">Mua cho tôi một ly cà phê</string>
     <string name="start_using_yumeiro">Bắt đầu sử dụng Yumeiro</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">Mới dùng Yumeiro?</string>
     <string name="explore_and_discover_what_you_can">Khám phá và tìm hiểu những gì bạn có thể làm ở đây.</string>
     <string name="already_familiar_with_yumeiro">Đã quen thuộc với Yumeiro?</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">Phát thư mục</string>
     <string name="sort_options">Tùy chọn sắp xếp</string>
     <string name="shuffle_all">Phát ngẫu nhiên tất cả</string>
-    <string name="your_mix">混 · DANH MỤC KẾT HỢP CỦA BẠN</string>
+    <string name="your_mix">DANH MỤC KẾT HỢP CỦA BẠN</string>
     <string name="device_youtube_music">Thiết bị + YouTube Music</string>
     <string name="nothing_to_mix_yet">Chưa có gì để kết hợp</string>
     <string name="play_your_mix">Phát danh mục kết hợp của bạn</string>
@@ -1539,7 +1539,7 @@
     <string name="library">Thư viện</string>
     <string name="couldnt_load_more">Không thể tải thêm</string>
     <string name="music_access">Quyền truy cập nhạc</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">Tìm kiếm mọi tiện ích mở rộng</string>
     <string name="search_youtube">Tìm kiếm trên YouTube</string>
     <string name="search_youtube_music">Tìm kiếm trên YouTube Music</string>
@@ -1677,13 +1677,13 @@
     <string name="couldnt_play_this">Không thể phát nội dung này.</string>
     <string name="finding_the_best_source">Đang tìm nguồn tốt nhất…</string>
     <string name="opening_the_film">Đang mở phim…</string>
-    <string name="movie">映画 · PHIM LẺ</string>
+    <string name="movie">PHIM LẺ</string>
     <string name="loading_episodes">Đang tải các tập…</string>
-    <string name="series">連続 · PHIM BỘ</string>
+    <string name="series">PHIM BỘ</string>
     <string name="starting_the_video">Đang bắt đầu video…</string>
-    <string name="play_2">再生 · PHÁT</string>
+    <string name="play_2">PHÁT</string>
     <string name="opening_the_title_page">Đang mở trang thông tin…</string>
-    <string name="title_2">作品 · TÁC PHẨM</string>
+    <string name="title_2">TÁC PHẨM</string>
     <string name="getting_it_ready">Đang chuẩn bị…</string>
     <string name="next_episode">Tập tiếp theo</string>
     <string name="no_sources">Không có nguồn</string>
@@ -2068,8 +2068,8 @@
     <string name="songs_artists_anime_osts">Bài hát, nghệ sĩ, nhạc phim anime…</string>
     <string name="channel_not_known_yet_play_the">Chưa xác định được kênh. Hãy phát video một lần để nhận diện</string>
     <string name="nothing_here_right_now">Hiện không có gì ở đây.</string>
-    <string name="songs_2">Bài hát · 検索</string>
-    <string name="results">Kết quả · 検索</string>
+    <string name="songs_2">Bài hát</string>
+    <string name="results">Kết quả</string>
     <string name="no_results_for_2">Không có kết quả cho \"%1$s\".</string>
     <string name="watch_again">Xem lại</string>
     <string name="play_a_few_things_and_this">Hãy xem một vài nội dung để trang này tìm hiểu sở thích của bạn</string>

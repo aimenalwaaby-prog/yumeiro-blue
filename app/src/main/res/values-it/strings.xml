@@ -373,7 +373,7 @@
     <string name="close_shorts">Chiudi Shorts</string>
     <string name="thats_the_whole_list_search_or">Questa è l\'intera lista. Cerca o scegli un\'altra categoria per altro.</string>
     <string name="streams_come_straight_from_youtube_without">Gli streaming provengono direttamente da YouTube senza un account. I tuoi argomenti, le ricerche e la cronologia rimangono su questo dispositivo.</string>
-    <string name="for_you">おすすめ · PER TE</string>
+    <string name="for_you">PER TE</string>
     <string name="topics">Argomenti</string>
     <string name="add_a_topic">Aggiungi un argomento</string>
     <string name="your_topics">I tuoi argomenti</string>
@@ -443,7 +443,7 @@
     <string name="copy">Copia %1$s</string>
     <string name="buy_a_coffee">Offri un caffè</string>
     <string name="start_using_yumeiro">Inizia a usare Yumeiro</string>
-    <string name="yumeiro">夢色 YUMEIRO</string>
+    <string name="yumeiro">YUMEIRO</string>
     <string name="new_to_yumeiro">Nuovo su Yumeiro?</string>
     <string name="explore_and_discover_what_you_can">Esplora e scopri cosa puoi fare qui.</string>
     <string name="already_familiar_with_yumeiro">Conosci già Yumeiro?</string>
@@ -461,7 +461,7 @@
     <string name="play_folder">Riproduci cartella</string>
     <string name="sort_options">Opzioni di ordinamento</string>
     <string name="shuffle_all">Riproduzione casuale</string>
-    <string name="your_mix">混 · IL TUO MIX</string>
+    <string name="your_mix">IL TUO MIX</string>
     <string name="device_youtube_music">Dispositivo + YouTube Music</string>
     <string name="nothing_to_mix_yet">Niente ancora da mixare</string>
     <string name="play_your_mix">Riproduci il tuo mix</string>
@@ -1539,7 +1539,7 @@
     <string name="library">Libreria</string>
     <string name="couldnt_load_more">Impossibile caricare altro</string>
     <string name="music_access">Accesso musica</string>
-    <string name="yumeiro_4">夢色 · YUMEIRO</string>
+    <string name="yumeiro_4">YUMEIRO</string>
     <string name="search_every_extension">Cerca in ogni estensione</string>
     <string name="search_youtube">Cerca su YouTube</string>
     <string name="search_youtube_music">Cerca su YouTube Music</string>
@@ -2068,8 +2068,8 @@
     <string name="songs_artists_anime_osts">Brani, artisti, OST anime…</string>
     <string name="channel_not_known_yet_play_the">Canale ancora sconosciuto. Riproduci il video una volta per apprenderlo</string>
     <string name="nothing_here_right_now">Niente qui al momento.</string>
-    <string name="songs_2">Brani · 検索</string>
-    <string name="results">Risultati · 検索</string>
+    <string name="songs_2">Brani</string>
+    <string name="results">Risultati</string>
     <string name="no_results_for_2">Nessun risultato per “%1$s”.</string>
     <string name="watch_again">Guarda di nuovo</string>
     <string name="play_a_few_things_and_this">Riproduci qualche contenuto e questa pagina imparerà cosa ti piace</string>
