@@ -65,6 +65,16 @@ class GroupR34YouTubeSettingsDeviceTest {
         wait("Settings → YouTube in the results") { rule.onAllNodes(hit, true).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodes(hit, true).onFirst().performClick()
         wait("YouTube page with Playback and Downloads") { has("youtube_account") && has("yt_settings_playback") }
+        // The search keyboard must not stay over the page that opened (TV run 47440231157 showed it did).
+        rule.waitForIdle()
+        var ime = true
+        val until = System.currentTimeMillis() + 3_000L
+        while (System.currentTimeMillis() < until) {
+            rule.runOnUiThread { ime = android.os.Build.VERSION.SDK_INT >= 30 && rule.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) == true }
+            if (!ime) break
+            Thread.sleep(200)
+        }
+        assertTrue("the search keyboard stayed open over Settings → YouTube", !ime)
         FirstRun.shot("r34ytset_page")
 
         val bg = YtPrefs.background.value

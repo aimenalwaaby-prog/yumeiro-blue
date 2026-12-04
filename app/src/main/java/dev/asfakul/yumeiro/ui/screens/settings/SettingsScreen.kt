@@ -317,7 +317,14 @@ private fun SettingsHome(
             if (query.isNotBlank()) {
                 item("results") {
                     if (results.isEmpty()) Text(stringResource(R.string.no_settings_match_try_a_shorter, query), color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("settings_no_results"))
-                    else GlassGroup(Modifier.testTag("settings_results")) { ResultList(results, statuses, onOpen, onOpenSetting) }
+                    else GlassGroup(Modifier.testTag("settings_results")) {
+                        // A picked result opens its page without the search keyboard on top of it.
+                        val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+                        val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+                        ResultList(results, statuses,
+                            { c -> keyboard?.hide(); focusManager.clearFocus(); onOpen(c) },
+                            { c, setting -> keyboard?.hide(); focusManager.clearFocus(); onOpenSetting(c, setting) })
+                    }
                 }
                 return@LazyColumn
             }
