@@ -167,7 +167,7 @@ object SplashMotion {
 /** r33 K: the name's letter cascade and its moonlight sweep on the arrival clock (pure, unit-tested). */
 object SplashWords {
     const val FROM = 0.72f
-    const val STEP = 0.028f
+    const val STEP = 0.026f
     const val EACH = 0.12f
     const val SHEEN_FROM = 0.9f
     const val SHEEN_TO = 1f
@@ -616,7 +616,8 @@ object SplashSky {
     private fun phase(t: Float, a: Float, b: Float) = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, a, b)
 
     fun at(t: Float, leave: Float): Frame {
-        val gone = 1f - ease(phase(leave, 0f, 0.8f))
+        // The light holds while it blooms, then dissolves over the rest of the leave.
+        val gone = 1f - ease(phase(leave, 0.45f, 1f))
         return Frame(
             dusk = ease(phase(t, 0f, 0.75f)),
             halo = (ease(phase(t, 0.18f, 0.62f)) * (0.82f + 0.18f * dev.asfakul.yumeiro.ui.components.YuMarkGeometry.bell(phase(t, 0.62f, 1f)))) * gone,

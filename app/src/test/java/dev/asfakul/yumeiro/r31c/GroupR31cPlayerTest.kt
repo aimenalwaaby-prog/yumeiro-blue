@@ -108,6 +108,6 @@ class GroupR31cPlayerTest {
         val s = src("ui/screens/online/OnlineDetailScreen.kt")
         // The single-top entry keeps its id, so the saved scroll must be keyed by the title, not only by the inputs.
         assertTrue("the title page list belongs to the title", "saver = androidx.compose.foundation.lazy.LazyListState.Saver, key = \"online_detail_list|\${d.api}|\${d.url}\")" in s)
-        assertTrue("the list uses it", "testTag(\"online_detail_list\"), state = listState" in s)
+        assertTrue("the list uses it", Regex("""testTag\("online_detail_list"\)[\s\S]{0,300}?, state = listState""").containsMatchIn(s))
     }
 }

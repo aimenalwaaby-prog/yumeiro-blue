@@ -85,7 +85,8 @@ class GroupR31cGlassTest {
     /** No solid parent behind the dock: the Yumix feed runs under it and the chrome blurs the pages. */
     @Test fun f_feedRunsUnderTheGlassDock() {
         val app = src("ui/screens/MTPlayerApp.kt")
-        assertTrue(app.contains("if (yumixFloats) 0.dp else maxOf(tabBottomH"))
+        // r32 item 18: every phone tab page (Yumix included) runs under the see-through dock.
+        assertTrue(app.contains("if (!tvLayout) 0.dp else maxOf(tabBottomH"))
         assertTrue(app.contains(".hazeSource(glassHaze)"))
         assertTrue("the one dock blurs the tab pages", app.contains("LocalGlassHaze provides (if (dockOnHome) glassHaze else null)"))
         assertTrue(app.contains("Modifier.hazeEffect(glassHaze)"))

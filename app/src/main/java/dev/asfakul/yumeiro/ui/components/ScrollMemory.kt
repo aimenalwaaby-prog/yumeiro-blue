@@ -12,7 +12,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.gestures.scrollBy
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -41,7 +43,52 @@ object ScrollMemory {
         if (index <= 0 && offset <= 0) spots.remove(key) else spots[key] = Spot(index, offset, now)
     }
 
-    @Synchronized fun clear() { spots.clear(); kept.clear() }
+    @Synchronized fun clear() { spots.clear(); kept.clear(); seen.clear() }
+
+    /**
+     * r33 item 29 (run 47277756711, api33-lowram): following the first card's key is not enough when that card and the
+     * shelves around it shrink while the page is away (a Discover shelf that finished loading empty collapses); the
+     * list then lands thousands of pixels further on. So the cards on screen when the page left are remembered
+     * (string keys and offsets), and on the way back the first of them still on screen is put back where it was.
+     */
+    private val seen = HashMap<String, List<Pair<String, Int>>>()
+
+    /** Pure rule: pixels to scroll so the first remembered card that is on screen again sits where it was; null when none is. */
+    fun anchorShift(left: List<Pair<String, Int>>, now: List<Pair<String, Int>>): Int? {
+        if (left.isEmpty() || now.isEmpty()) return null
+        val at = now.toMap()
+        for ((k, o) in left) { val n = at[k] ?: continue; return n - o }
+        return null
+    }
+
+    private fun onScreen(state: LazyListState): List<Pair<String, Int>> =
+        state.layoutInfo.visibleItemsInfo.mapNotNull { i -> (i.key as? String)?.let { it to i.offset } }
+
+    @Composable
+    private fun Anchor(key: String, state: LazyListState, reused: Boolean) {
+        DisposableEffect(key, state) {
+            onDispose { synchronized(this@ScrollMemory) { seen[key] = onScreen(state) } }
+        }
+        if (!reused) return
+        LaunchedEffect(key, state) {
+            val left = synchronized(this@ScrollMemory) { seen[key] }.orEmpty()
+            if (left.isEmpty()) return@LaunchedEffect
+            // Watch the layouts of the first seconds back; stop as soon as the person drags the list.
+            kotlinx.coroutines.coroutineScope {
+                val watch = launch {
+                    withTimeoutOrNull(ANCHOR_WATCH_MS) {
+                        snapshotFlow { onScreen(state) }.collect { now ->
+                            val shift = anchorShift(left, now) ?: return@collect
+                            if (shift != 0) state.scrollBy(shift.toFloat())
+                        }
+                    }
+                }
+                val drag = launch { state.interactionSource.interactions.first { it is androidx.compose.foundation.interaction.DragInteraction.Start }; watch.cancel() }
+                watch.join(); drag.cancel()
+            }
+        }
+    }
+    private const val ANCHOR_WATCH_MS = 3_000L
 
     /**
      * r33 item 29: the list states themselves, kept while their page is away (a title, a stream, the player).
@@ -90,6 +137,7 @@ object ScrollMemory {
         val saved = remember(key) { if (reuse != null) null else get(key) }
         val state = remember(key) { reuse ?: LazyListState(saved?.index ?: 0, saved?.offset ?: 0) }
         Keep(key, state)
+        Anchor(key, state, reuse != null)
         if (dev.asfakul.yumeiro.BuildConfig.DEBUG) Trace(key, state, reuse != null)
         Track(key, saved, { state.layoutInfo.totalItemsCount }, { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset },
             { state.isScrollInProgress }, { i, o -> state.scrollToItem(i, o) })

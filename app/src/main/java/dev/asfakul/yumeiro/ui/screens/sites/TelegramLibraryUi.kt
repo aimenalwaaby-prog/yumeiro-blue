@@ -172,7 +172,7 @@ internal fun TgVideoTile(
     val ep = remember(v.name, v.caption) { TgShelf.Episode.parse(v.name) ?: TgShelf.Episode.parse(v.caption.take(200)) }
     Column(modifier.fillMaxWidth().testTag("tg_video_${v.messageId}")) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(yuRound(14)).background(p.surfaceContainerHigh)
+            Modifier.fillMaxWidth().aspectRatio(16f / 9f).glass(yuRound(14))
                 .clickable(onClickLabel = tr(R.string.play_3, "Play %1\$s", title), onClick = onPlay),
             contentAlignment = Alignment.Center,
         ) {

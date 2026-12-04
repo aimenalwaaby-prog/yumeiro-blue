@@ -7,7 +7,9 @@ package dev.asfakul.yumeiro.r33
 
 import dev.asfakul.yumeiro.ui.components.NextFramePages
 import dev.asfakul.yumeiro.ui.components.ScrollMemory
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -23,5 +25,14 @@ class GroupR33YumixBackTest {
         assertTrue(NextFramePages.isReturn(now = 10_500, at = 10_000))
         assertFalse(NextFramePages.isReturn(now = 10_000 + NextFramePages.RETURN_MS + 1, at = 10_000))
         assertFalse("a clock before the return is not a return", NextFramePages.isReturn(now = 9_000, at = 10_000))
+    }
+
+    @Test fun collapsedShelvesDoNotMoveTheCardsYouSaw() {
+        // Run 47277756711 (api33-lowram): the cards left at 1290 px came back 305 px above the top.
+        val left = listOf("discover_services_all" to -305, "ex_onshort" to 1290)
+        assertEquals(-1595, ScrollMemory.anchorShift(left, listOf("ex_onshort" to -305, "ex_next" to 600)))
+        assertEquals("nothing moved", 0, ScrollMemory.anchorShift(left, listOf("discover_services_all" to -305, "ex_onshort" to 1290)))
+        assertNull("no remembered card on screen: leave it", ScrollMemory.anchorShift(left, listOf("other" to 0)))
+        assertNull(ScrollMemory.anchorShift(emptyList(), listOf("other" to 0)))
     }
 }
