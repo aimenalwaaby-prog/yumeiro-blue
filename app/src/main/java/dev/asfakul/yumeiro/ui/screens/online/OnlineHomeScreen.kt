@@ -638,7 +638,7 @@ fun OnlineHomeScreen(
                     val stagedOn = remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.FEED_STAGED_REVEAL) }
                     val staged = dev.asfakul.yumeiro.ui.components.rememberStagedCount(stagedOn, listState)
                     val lateOn = remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.FEED_STAGED_LATE) }
-                    val late = dev.asfakul.yumeiro.ui.components.rememberStagedLate(lateOn)
+                    val late = dev.asfakul.yumeiro.ui.components.rememberStagedLate(lateOn, listState)
                     val nearEnd by remember { derivedStateOf { val info = listState.layoutInfo; val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0; info.totalItemsCount > 0 && last >= info.totalItemsCount - 6 && staged.intValue == dev.asfakul.yumeiro.ui.components.StagedReveal.ALL } }
                     LaunchedEffect(nearEnd, groups.size, ready.size, exploreItems.size, exploreBusy) {
                         if (!nearEnd) return@LaunchedEffect

@@ -36,6 +36,14 @@ object StagedReveal {
 
     /** Pure: the next count after one frame. */
     fun next(current: Int): Int = if (current == ALL || current + 1 > MAX_STAGES) ALL else current + 1
+
+    /**
+     * Pure (r33 item 29): a list that comes back already scrolled down (Back from Stream Details) shows
+     * every section it had in its first pass. Holding the sections above the saved spot back one per
+     * frame moved the remembered first card and the list came back far below where the person was
+     * (device run 47281745014, api33-lowram: first item 11 -> 16, an Explore row instead of Services).
+     */
+    fun restoring(firstVisibleIndex: Int, firstVisibleOffset: Int): Boolean = firstVisibleIndex > 0 || firstVisibleOffset > 0
 }
 
 /** The number of sections to show, growing one per frame from the first composition (see [StagedReveal]). */
@@ -74,7 +82,9 @@ class StagedLate {
     }
 
     /** One per list: the [StagedLate] state, the frame [tick] and the "need another frame" signal. */
-    class Holder {
+    class Holder(restoring: Boolean = false) {
+        /** True until the first frame of a list that came back scrolled is drawn: it shows everything at once. */
+        @Volatile var restoring: Boolean = restoring
         val late = StagedLate()
         val tick = mutableIntStateOf(0)
         val signal = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
@@ -83,9 +93,12 @@ class StagedLate {
 
 /** The [StagedLate.Holder] of one list, or null when GATE-1-FEED-LATE is off. Bumps the tick one frame after a hold. */
 @Composable
-fun rememberStagedLate(enabled: Boolean): StagedLate.Holder? {
+fun rememberStagedLate(enabled: Boolean, listState: LazyListState? = null): StagedLate.Holder? {
     if (!enabled) return null
-    val h = remember { StagedLate.Holder() }
+    val h = remember { StagedLate.Holder(listState != null && StagedReveal.restoring(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)) }
+    LaunchedEffect(h) {
+        if (h.restoring) { withFrameNanos { }; h.restoring = false }
+    }
     LaunchedEffect(h) {
         for (s in h.signal) {
             withFrameNanos { }
@@ -100,7 +113,7 @@ class StagedList(private val scope: LazyListScope, private val limit: Int, priva
     private var n = 0
     // Read in the lazy content, so a tick re-runs it; opening = the GATE-1-RENDER-2 reveal still runs.
     private val tick = late?.tick?.intValue ?: 0
-    private val opening = limit != StagedReveal.ALL
+    private val opening = limit != StagedReveal.ALL || late?.restoring == true
     /** Sections declared so far (shown or not). */
     val declared: Int get() = n
 
