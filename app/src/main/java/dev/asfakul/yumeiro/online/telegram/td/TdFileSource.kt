@@ -23,6 +23,13 @@ import java.io.RandomAccessFile
  * 64 MB read-ahead; ours is [window]) and tops it up when the player gets within [lowWater] of its end, instead of
  * asking for the whole rest of the file (`limit 0`). Stopping or leaving the player therefore leaves at most one
  * window on disk, and [TgAccounts.released] deletes that too. Downloads use window 0 (the whole file).
+ *
+ * r34 item 29 (studied from how TMPlayer starts Telegram videos, our own code): the player reads far from where it
+ * plays all the time (an MP4's moov or an MKV's Cues at the end of the file, index lookups). Such a read used to aim
+ * TDLib's one download there with a full [window], so the first frame waited for 32 MB at the far end. A read far
+ * past the main window is now a small [PROBE_BYTES] fetch ([planAt]), the main download goes back to the playhead
+ * on the next read there, and a reader that keeps going past [PROMOTE_AFTER] probes was a real seek: it gets the
+ * window from there.
  */
 class TdFileSource(
     private val client: TdClient,
@@ -112,12 +119,24 @@ class TdFileSource(
 
     private fun hasDisk(f: JsonObject): Boolean = f.obj("local")?.str("path").orEmpty().isNotEmpty()
 
+    /** r34 item 29: end of the last main window asked for (-1 before the first), and the probe run past it. */
+    @Volatile private var mainEnd = -1L
+    @Volatile private var probeEnd = -1L
+    @Volatile private var probeRun = 0
+
     private fun request(position: Long) {
         askedAt = position
+        val plan = planAt(position, length, window, mainEnd, probeEnd, probeRun)
+        if (plan.probe) { probeRun = if (position == probeEnd) probeRun + 1 else 1; probeEnd = position + plan.limit }
+        else { if (window > 0) mainEnd = position + plan.limit; probeRun = 0; probeEnd = -1L }
+        ask(position, plan.limit)
+    }
+
+    private fun ask(position: Long, limit: Long) {
         val f = runCatching {
             runBlocking {
                 client.call("downloadFile") {
-                    put("file_id", fileId); put("priority", 32); put("offset", position); put("limit", limitAt(position)); put("synchronous", false)
+                    put("file_id", fileId); put("priority", 32); put("offset", position); put("limit", limit); put("synchronous", false)
                 }
             }
         }.getOrElse { e ->
@@ -133,10 +152,10 @@ class TdFileSource(
         client.remember(f, authoritative = true)
     }
 
-    private fun limitAt(position: Long): Long = if (window <= 0) 0L else minOf(window, (length - position).coerceAtLeast(0L))
-
     /** r34 item 4: the window is nearly used up and TDLib stopped at its end: ask for the next one from there. */
     private fun topUp(f: JsonObject, position: Long) {
+        // r34 item 29: only the main window is topped up; a probe (the file's index far away) stays small.
+        if (mainEnd >= 0 && position > mainEnd) return
         val next = nextWindowAt(f, position, length, lowWater) ?: return
         if (askedAt == next) return
         runCatching { request(next) }
@@ -189,10 +208,30 @@ class TdFileSource(
         runCatching { client.send("cancelDownloadFile") { put("file_id", fileId); put("only_if_pending", false) } }
     }
 
+    /** r34 item 29: what one TDLib request fetches ([limit] 0 = the rest of the file) and whether it is a probe. */
+    data class Plan(val limit: Long, val probe: Boolean)
+
     companion object {
         private const val SUPERSEDED_GRACE_MS = 2_000L
         /** r34 item 4: what a play source keeps ahead of the player. */
         const val PLAY_WINDOW = 32L * 1024 * 1024
+        /** r34 item 29: a read far from the playhead (a file's index) fetches this much, not a whole window. */
+        const val PROBE_BYTES = 4L * 1024 * 1024
+        /** r34 item 29: probes read straight through this many times were a seek; the next one gets the window. */
+        const val PROMOTE_AFTER = 2
+
+        /**
+         * r34 item 29 (pure): how much TDLib fetches for a read at [position]. Downloads ([window] 0) take the rest
+         * of the file. A play source takes its window, except far past the main window ([mainEnd] + [window]):
+         * there a [PROBE_BYTES] probe, until the reader has read straight through [PROMOTE_AFTER] of them.
+         */
+        fun planAt(position: Long, length: Long, window: Long, mainEnd: Long, probeEnd: Long, probeRun: Int): Plan {
+            val left = (length - position).coerceAtLeast(0L)
+            if (window <= 0) return Plan(0L, false)
+            val far = mainEnd >= 0 && position > mainEnd + window
+            val seek = position == probeEnd && probeRun >= PROMOTE_AFTER
+            return if (far && !seek) Plan(minOf(PROBE_BYTES, left), true) else Plan(minOf(window, left), false)
+        }
 
         /**
          * r34 item 4 (pure): where the next window starts, or null. Only when TDLib is idle on this file (not
