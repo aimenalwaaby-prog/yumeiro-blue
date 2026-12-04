@@ -100,6 +100,11 @@ internal fun RedditHome(
             .also { r -> if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuReddit", "feed $url got=${r.getOrNull()?.size} error=${r.exceptionOrNull()}") }
     }
 
+    // r33 (device runs 47289359732, 47292402290, 47292407047): when the skeleton showed first, posts that arrived
+    // later sometimes never reached the screen; the state was only read inside the lazy content. Reading it here
+    // recomposes the list with the loaded posts.
+    val list = posts
+    val loadFailed = failed
     LazyColumn(Modifier.fillMaxSize().testTag("reddit_list"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item("sort") {
             Column(Modifier.padding(top = 10.dp)) {
@@ -134,10 +139,9 @@ internal fun RedditHome(
                 if (source != null && source != "popular" && subs.none { it.equals(source, true) }) SelectChip("r/$source", true, "reddit_src_$source") {}
             }
         }
-        val list = posts
-        if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuReddit", "list url=$url failed=$failed posts=${list?.size}")
+        if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuReddit", "list url=$url failed=$loadFailed posts=${list?.size}")
         when {
-            failed -> item("error") {
+            loadFailed -> item("error") {
                 StateMessage(Icons.Default.ErrorOutline, tr(R.string.rd_load_error, "Couldn't load Reddit right now"), null,
                     primary = tr(R.string.retry, "Retry") to { reload++ }, secondary = tr(R.string.rd_open_site, "Open on Reddit") to { onOpenSite(siteUrl) },
                     testTag = "reddit_feed_error", suggestions = false)
