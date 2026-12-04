@@ -4893,4 +4893,11 @@
     <string name="tl_error">Não foi possível carregar esta lista</string>
     <string name="tl_subtitle">Suas listas dos seus rastreadores</string>
     <string name="tl_open_settings">Configurações de rastreamento</string>
+    <string name="rd_week">Esta semana</string>
+    <string name="rd_month">Este mês</string>
+    <string name="rd_year">Este ano</string>
+    <string name="rd_load_error">Não foi possível carregar o Reddit agora</string>
+    <string name="rd_open_site">Abrir no Reddit</string>
+    <string name="rd_results">Resultados para “%1$s”</string>
+    <string name="rd_empty">Ainda não há publicações aqui</string>
 </resources>

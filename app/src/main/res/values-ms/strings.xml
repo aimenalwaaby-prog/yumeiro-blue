@@ -4893,4 +4893,11 @@
     <string name="tl_error">Senarai ini tidak dapat dimuatkan</string>
     <string name="tl_subtitle">Senarai anda daripada penjejak anda</string>
     <string name="tl_open_settings">Tetapan penjejakan</string>
+    <string name="rd_week">Minggu ini</string>
+    <string name="rd_month">Bulan ini</string>
+    <string name="rd_year">Tahun ini</string>
+    <string name="rd_load_error">Reddit tidak dapat dimuatkan sekarang</string>
+    <string name="rd_open_site">Buka di Reddit</string>
+    <string name="rd_results">Hasil untuk “%1$s”</string>
+    <string name="rd_empty">Belum ada siaran di sini</string>
 </resources>

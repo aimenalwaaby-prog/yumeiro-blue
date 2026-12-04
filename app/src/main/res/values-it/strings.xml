@@ -4893,4 +4893,11 @@
     <string name="tl_error">Impossibile caricare questa lista</string>
     <string name="tl_subtitle">Le tue liste dai tuoi tracker</string>
     <string name="tl_open_settings">Impostazioni di tracciamento</string>
+    <string name="rd_week">Questa settimana</string>
+    <string name="rd_month">Questo mese</string>
+    <string name="rd_year">Quest’anno</string>
+    <string name="rd_load_error">Impossibile caricare Reddit ora</string>
+    <string name="rd_open_site">Apri su Reddit</string>
+    <string name="rd_results">Risultati per «%1$s»</string>
+    <string name="rd_empty">Ancora nessun post qui</string>
 </resources>

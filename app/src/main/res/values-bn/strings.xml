@@ -4893,4 +4893,11 @@
     <string name="tl_error">এই তালিকা লোড করা যায়নি</string>
     <string name="tl_subtitle">তোমার ট্র্যাকারগুলোর তালিকা</string>
     <string name="tl_open_settings">ট্র্যাকিং সেটিংস</string>
+    <string name="rd_week">এই সপ্তাহ</string>
+    <string name="rd_month">এই মাস</string>
+    <string name="rd_year">এই বছর</string>
+    <string name="rd_load_error">এই মুহূর্তে Reddit লোড করা যায়নি</string>
+    <string name="rd_open_site">Reddit-এ খোলো</string>
+    <string name="rd_results">“%1$s”-এর ফলাফল</string>
+    <string name="rd_empty">এখানে এখনও কোনো পোস্ট নেই</string>
 </resources>

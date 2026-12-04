@@ -96,6 +96,11 @@ class GroupR31RedditDeviceTest {
 </body></html>
 """.trimIndent()
 
+    private val POST = "/r/yumeirotest/comments/abc123/yu_post/"
+    private fun atom() = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<entry><author><name>/u/yutester</name></author><category term="$SUB" label="r/$SUB"/><content type="html">&lt;div class=&quot;md&quot;&gt;&lt;p&gt;Yu body&lt;/p&gt;&lt;/div&gt;</content>
+<id>t3_abc123</id><link href="${server.url(POST)}"/><published>2026-12-01T10:00:00+00:00</published><title>Yu post</title></entry></feed>"""
+
     @Before fun setUp() {
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
@@ -103,6 +108,8 @@ class GroupR31RedditDeviceTest {
                 val path = request.url.encodedPath
                 paths += path
                 return when {
+                    // r33 item 33: Home reads Reddit's Atom feeds in the app; a post opens its page.
+                    path.endsWith(".rss") -> MockResponse.Builder().addHeader("Content-Type", "application/atom+xml; charset=UTF-8").body(atom()).build()
                     path.startsWith("/r/") -> MockResponse.Builder().addHeader("Content-Type", "text/html; charset=utf-8").body(page).build()
                     path.startsWith("/media/") -> MockResponse.Builder().addHeader("Content-Type", "video/mp4").body(Buffer().write(ByteArray(2048))).build()
                     else -> MockResponse.Builder().code(404).build()
@@ -147,18 +154,21 @@ class GroupR31RedditDeviceTest {
         assertTrue(fail("$what: browser not shown"), waitTag("page_finder_close", 10_000))
     }
 
-    @Test fun a_hubAddSubOpensTheRealSite() {
+    @Test fun a_hubAddSubShowsItsPosts() {
         log("R31RD_A tv=$tv")
-        for (t in listOf("reddit_search_toggle", "reddit_sign_in", "reddit_add", "reddit_home", "reddit_popular")) assertTrue(fail("hub: $t"), reach(t))
+        for (t in listOf("reddit_search_toggle", "reddit_sign_in", "reddit_add", "reddit_src_all", "reddit_src_popular")) assertTrue(fail("hub: $t"), reach(t))
         click("reddit_search_toggle")
         assertTrue(fail("search behind its icon"), waitTag("reddit_search", 5_000))
         for (i in 0..3) assertTrue(fail("sort $i"), has("reddit_sort_$i"))
         assertTrue(fail("default subs"), reach("reddit_sub_anime"))
-        assertTrue(fail("note"), reach("reddit_note"))
         FirstRun.shot("r31reddit_a_hub")
         addSub()
         assertTrue("saved: ${savedSubs()}", savedSubs().any { it.equals(SUB, true) })
-        opened("/r/$SUB/hot/", "add opens the sub")
+        // r33 item 33: the new subreddit's posts show in the app; a post opens on the site.
+        assertTrue(fail("feed asked: $paths"), waitFor(15_000) { "/r/$SUB/.rss" in paths })
+        assertTrue(fail("post in the app"), waitTag("reddit_post", 15_000))
+        click("reddit_post")
+        opened(POST, "a post opens its page")
         FirstRun.shot("r31reddit_a_site")
         click("page_finder_close")
         assertTrue(fail("close returns to the hub"), waitFor(10_000) { WebsiteTab.tab.value == null && has("reddit_screen") && !has("page_finder_close") })
@@ -174,7 +184,10 @@ class GroupR31RedditDeviceTest {
         assertTrue("sort saved: ${savedSort()}", waitFor(5_000) { savedSort() == "NEW" })
         assertTrue(fail("row"), reach("reddit_sub_$SUB"))
         click("reddit_sub_$SUB")
-        opened("/r/$SUB/new/", "the sub opens in New")
+        assertTrue(fail("the sub's feed in New: $paths"), waitFor(15_000) { "/r/$SUB/new/.rss" in paths })
+        assertTrue(fail("post in the app"), waitTag("reddit_post", 15_000))
+        click("reddit_post")
+        opened(POST, "a post opens its page")
         assertTrue(fail("the page's video is listed"), waitTag("page_finder_stream", 25_000))
         compose.onAllNodesWithTag("page_finder_stream", true).onFirst().let { n -> if (tv) n.performSemanticsAction(SemanticsActions.OnClick) else n.performClick() }
         assertTrue(fail("plays in Yumeiro: ${IncomingMedia.pending.value?.uri}"), waitFor(15_000) { IncomingMedia.pending.value?.uri?.endsWith("/media/clip.mp4") == true })

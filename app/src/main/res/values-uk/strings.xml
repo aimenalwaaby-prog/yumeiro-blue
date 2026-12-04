@@ -4893,4 +4893,11 @@
     <string name="tl_error">Не вдалося завантажити цей список</string>
     <string name="tl_subtitle">Ваші списки з трекерів</string>
     <string name="tl_open_settings">Налаштування трекінгу</string>
+    <string name="rd_week">За тиждень</string>
+    <string name="rd_month">За місяць</string>
+    <string name="rd_year">За рік</string>
+    <string name="rd_load_error">Не вдалося завантажити Reddit</string>
+    <string name="rd_open_site">Відкрити на Reddit</string>
+    <string name="rd_results">Результати для «%1$s»</string>
+    <string name="rd_empty">Тут поки немає дописів</string>
 </resources>

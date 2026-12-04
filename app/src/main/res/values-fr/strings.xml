@@ -4893,4 +4893,11 @@
     <string name="tl_error">Impossible de charger cette liste</string>
     <string name="tl_subtitle">Vos listes depuis vos services de suivi</string>
     <string name="tl_open_settings">Paramètres de suivi</string>
+    <string name="rd_week">Cette semaine</string>
+    <string name="rd_month">Ce mois-ci</string>
+    <string name="rd_year">Cette année</string>
+    <string name="rd_load_error">Impossible de charger Reddit pour le moment</string>
+    <string name="rd_open_site">Ouvrir sur Reddit</string>
+    <string name="rd_results">Résultats pour « %1$s »</string>
+    <string name="rd_empty">Aucune publication pour l’instant</string>
 </resources>

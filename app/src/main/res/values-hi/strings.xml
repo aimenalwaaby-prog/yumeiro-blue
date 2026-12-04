@@ -4893,4 +4893,11 @@
     <string name="tl_error">यह सूची लोड नहीं हो सकी</string>
     <string name="tl_subtitle">आपके ट्रैकर्स की सूचियाँ</string>
     <string name="tl_open_settings">ट्रैकिंग सेटिंग</string>
+    <string name="rd_week">इस सप्ताह</string>
+    <string name="rd_month">इस महीने</string>
+    <string name="rd_year">इस साल</string>
+    <string name="rd_load_error">अभी Reddit लोड नहीं हो सका</string>
+    <string name="rd_open_site">Reddit पर खोलें</string>
+    <string name="rd_results">“%1$s” के परिणाम</string>
+    <string name="rd_empty">यहाँ अभी कोई पोस्ट नहीं है</string>
 </resources>

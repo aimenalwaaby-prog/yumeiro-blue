@@ -4893,4 +4893,11 @@
     <string name="tl_error">Bu liste yüklenemedi</string>
     <string name="tl_subtitle">İzleyicilerindeki listelerin</string>
     <string name="tl_open_settings">Takip ayarları</string>
+    <string name="rd_week">Bu hafta</string>
+    <string name="rd_month">Bu ay</string>
+    <string name="rd_year">Bu yıl</string>
+    <string name="rd_load_error">Reddit şu anda yüklenemedi</string>
+    <string name="rd_open_site">Reddit\'te aç</string>
+    <string name="rd_results">“%1$s” için sonuçlar</string>
+    <string name="rd_empty">Burada henüz gönderi yok</string>
 </resources>

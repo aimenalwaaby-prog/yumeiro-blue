@@ -112,6 +112,11 @@ fun RedditScreen(onBack: () -> Unit) {
     // r31c item 17: search waits behind a Search icon beside Sign in; the page has its own dock (Home, Subreddits).
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var section by rememberSaveable { mutableStateOf(RedditNav.HOME) }
+    // r33 item 33: what Home shows — null = every saved subreddit together, "popular", or one subreddit — the Top
+    // range, and a submitted search (shown here, not on the website).
+    var source by rememberSaveable { mutableStateOf<String?>(null) }
+    var time by rememberSaveable { mutableStateOf(dev.asfakul.yumeiro.online.reddit.RedditFeed.Time.DAY) }
+    var searched by rememberSaveable { mutableStateOf<String?>(null) }
     androidx.compose.runtime.DisposableEffect(Unit) {
         dev.asfakul.yumeiro.ui.navigation.InnerPage.set(true)
         onDispose { dev.asfakul.yumeiro.ui.navigation.InnerPage.set(false) }
@@ -165,7 +170,12 @@ fun RedditScreen(onBack: () -> Unit) {
         if (searchOpen) {
             val focus = remember { androidx.compose.ui.focus.FocusRequester() }
             androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-            fun go() { RedditWeb.searchUrl(query, sort)?.let { open(it, tr(R.string.reddit, "Reddit")) } }
+            fun go() {
+                if (query.isBlank()) return
+                val sub = dev.asfakul.yumeiro.online.reddit.RedditFeed.subOf(query)
+                if (sub != null) { source = sub; searched = null } else searched = query.trim()
+                section = RedditNav.HOME; searchOpen = false; query = ""
+            }
             OutlinedTextField(
                 value = query, onValueChange = { query = it.take(120) }, singleLine = true,
                 placeholder = { Text(tr(R.string.reddit_search_hint, "Search Reddit or type r/name"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -186,28 +196,13 @@ fun RedditScreen(onBack: () -> Unit) {
             transitionSpec = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) },
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) { sec ->
-        if (sec == RedditNav.HOME) LazyColumn(Modifier.fillMaxSize().testTag("reddit_list"), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
-            item("sort") {
-                Column(Modifier.padding(top = 14.dp)) {
-                    Text(tr(R.string.reddit_sort, "Sort"), color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
-                    PillTabRow(
-                        tabs = RedditWeb.Sort.entries.map { sortLabel(it) }, selectedIndex = sort.ordinal,
-                        onSelect = { i -> RedditPrefs.update(context, settings.copy(sort = RedditWeb.Sort.entries[i])) }, tagPrefix = "reddit_sort",
-                    )
-                }
-            }
-            item("feeds") {
-                Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    FeedCard(Icons.Default.Home, tr(R.string.home, "Home"), "reddit_home", Modifier.weight(1f)) { open(RedditWeb.homeUrl(), tr(R.string.reddit, "Reddit")) }
-                    FeedCard(Icons.Default.Whatshot, tr(R.string.reddit_popular, "Popular"), "reddit_popular", Modifier.weight(1f)) { open(RedditWeb.popularUrl(sort), "r/popular") }
-                }
-            }
-            item("note") {
-                Text(
-                    tr(R.string.reddit_why_site, "Reddit no longer lets apps read posts without its approval, so Yumeiro opens reddit.com itself. Sign in there to see your own feed; press play on any video to watch it in Yumeiro."),
-                    color = p.textTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 18.dp).testTag("reddit_note"),
-                )
-            }
+        if (sec == RedditNav.HOME) RedditHome(
+            subs = subs, sort = sort, source = source, time = time, searched = searched,
+            onSort = { RedditPrefs.update(context, settings.copy(sort = it)) }, onTime = { time = it },
+            onSource = { source = it; searched = null }, onClearSearch = { searched = null },
+            onOpenPost = { post -> open(post.permalink, post.sub?.let { "r/$it" } ?: tr(R.string.reddit, "Reddit")) },
+            onOpenSite = { url -> open(url, tr(R.string.reddit, "Reddit")) },
+        )
         } else LazyColumn(Modifier.fillMaxSize().testTag("reddit_subs_list"), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
             item("subs_head") {
                 YuSectionHeader(tr(R.string.reddit_your_subs, "Your subreddits"), hint = sortLabel(sort), modifier = Modifier.padding(top = 18.dp, bottom = 6.dp))
@@ -222,14 +217,14 @@ fun RedditScreen(onBack: () -> Unit) {
                 }
             }
             items(subs, key = { "s_" + it.lowercase() }) { name ->
-                SubRow(name, onOpen = { open(RedditWeb.subUrl(name, sort), "r/$name") }, onRemove = { RedditPrefs.remove(context, name) })
+                SubRow(name, onOpen = { source = name; searched = null; section = RedditNav.HOME }, onRemove = { RedditPrefs.remove(context, name); if (source == name) source = null })
             }
         }
         }
         RedditDock(section) { section = it }
     }
 
-    if (adding) AddSubSheet(onDismiss = { adding = false }) { name -> adding = false; section = RedditNav.SUBS; open(RedditWeb.subUrl(name, sort), "r/$name") }
+    if (adding) AddSubSheet(onDismiss = { adding = false }) { name -> adding = false; source = name; searched = null; section = RedditNav.HOME }
 }
 
 /** r31c item 17: the Reddit page's own links, in dock order. */
@@ -256,27 +251,11 @@ internal fun RedditDock(current: Int, onSelect: (Int) -> Unit) {
 }
 
 @Composable
-private fun sortLabel(s: RedditWeb.Sort): String = when (s) {
+internal fun sortLabel(s: RedditWeb.Sort): String = when (s) {
     RedditWeb.Sort.HOT -> stringResource(R.string.reddit_sort_hot)
     RedditWeb.Sort.NEW -> stringResource(R.string.reddit_sort_new)
     RedditWeb.Sort.TOP -> stringResource(R.string.reddit_sort_top)
     RedditWeb.Sort.RISING -> stringResource(R.string.reddit_sort_rising)
-}
-
-@Composable
-private fun FeedCard(icon: ImageVector, label: String, tag: String, modifier: Modifier, onClick: () -> Unit) {
-    val p = LocalMtPalette.current
-    Row(
-        modifier.clip(yuRound(18)).background(p.surfaceContainerHigh).clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 12.dp).testTag(tag),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(32.dp).clip(yuRound(10)).background(RedditOrange.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = RedditOrange, modifier = Modifier.size(18.dp))
-        }
-        Spacer(Modifier.width(10.dp))
-        Text(label, color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
 }
 
 @Composable

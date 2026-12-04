@@ -4893,4 +4893,11 @@
     <string name="tl_error">تعذّر تحميل هذه القائمة</string>
     <string name="tl_subtitle">قوائمك من خدمات التتبّع</string>
     <string name="tl_open_settings">إعدادات التتبّع</string>
+    <string name="rd_week">هذا الأسبوع</string>
+    <string name="rd_month">هذا الشهر</string>
+    <string name="rd_year">هذا العام</string>
+    <string name="rd_load_error">تعذّر تحميل Reddit الآن</string>
+    <string name="rd_open_site">افتح في Reddit</string>
+    <string name="rd_results">نتائج «%1$s»</string>
+    <string name="rd_empty">لا توجد منشورات هنا بعد</string>
 </resources>

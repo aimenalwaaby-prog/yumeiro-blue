@@ -4893,4 +4893,11 @@
     <string name="tl_error">このリストを読み込めませんでした</string>
     <string name="tl_subtitle">トラッカーのリスト</string>
     <string name="tl_open_settings">トラッキング設定</string>
+    <string name="rd_week">今週</string>
+    <string name="rd_month">今月</string>
+    <string name="rd_year">今年</string>
+    <string name="rd_load_error">今は Reddit を読み込めませんでした</string>
+    <string name="rd_open_site">Reddit で開く</string>
+    <string name="rd_results">「%1$s」の結果</string>
+    <string name="rd_empty">まだ投稿はありません</string>
 </resources>

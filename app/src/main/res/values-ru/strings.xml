@@ -4893,4 +4893,11 @@
     <string name="tl_error">Не удалось загрузить этот список</string>
     <string name="tl_subtitle">Ваши списки из трекеров</string>
     <string name="tl_open_settings">Настройки трекинга</string>
+    <string name="rd_week">За неделю</string>
+    <string name="rd_month">За месяц</string>
+    <string name="rd_year">За год</string>
+    <string name="rd_load_error">Не удалось загрузить Reddit</string>
+    <string name="rd_open_site">Открыть на Reddit</string>
+    <string name="rd_results">Результаты по «%1$s»</string>
+    <string name="rd_empty">Здесь пока нет постов</string>
 </resources>

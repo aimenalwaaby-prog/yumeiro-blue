@@ -62,12 +62,12 @@ class GroupR31cRedditDeviceTest {
         assertEquals(listOf("reddit_nav_home", "reddit_nav_subs"), RedditNav.tags)
         for (t in RedditNav.tags) assertTrue("link $t", has(t))
         assertTrue("the app's dock steps aside", InnerPage.open.value)
-        for (t in listOf("reddit_list", "reddit_sort_0", "reddit_home", "reddit_popular")) assertTrue("Home: $t", has(t))
+        for (t in listOf("reddit_list", "reddit_sort_0", "reddit_src_all", "reddit_src_popular")) assertTrue("Home: $t", has(t))
         assertFalse("subreddits are not on Home", has("reddit_sub_anime"))
         click("reddit_nav_subs")
         assertTrue("Subreddits page", has("reddit_subs_list") && has("reddit_sub_anime"))
-        assertFalse("Home content gone", has("reddit_home"))
+        assertFalse("Home content gone", has("reddit_src_all"))
         click("reddit_nav_home")
-        assertTrue("back on Home", has("reddit_home"))
+        assertTrue("back on Home", has("reddit_src_all"))
     }
 }

@@ -4893,4 +4893,11 @@
     <string name="tl_error">Couldn\'t load this list</string>
     <string name="tl_subtitle">Your lists from your trackers</string>
     <string name="tl_open_settings">Tracking settings</string>
+    <string name="rd_week">This week</string>
+    <string name="rd_month">This month</string>
+    <string name="rd_year">This year</string>
+    <string name="rd_load_error">Couldn\'t load Reddit right now</string>
+    <string name="rd_open_site">Open on Reddit</string>
+    <string name="rd_results">Results for “%1$s”</string>
+    <string name="rd_empty">No posts here yet</string>
 </resources>

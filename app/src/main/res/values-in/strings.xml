@@ -4893,4 +4893,11 @@
     <string name="tl_error">Daftar ini tidak dapat dimuat</string>
     <string name="tl_subtitle">Daftarmu dari pelacakmu</string>
     <string name="tl_open_settings">Setelan pelacakan</string>
+    <string name="rd_week">Minggu ini</string>
+    <string name="rd_month">Bulan ini</string>
+    <string name="rd_year">Tahun ini</string>
+    <string name="rd_load_error">Reddit tidak dapat dimuat sekarang</string>
+    <string name="rd_open_site">Buka di Reddit</string>
+    <string name="rd_results">Hasil untuk “%1$s”</string>
+    <string name="rd_empty">Belum ada postingan di sini</string>
 </resources>

@@ -4893,4 +4893,11 @@
     <string name="tl_error">این فهرست بارگیری نشد</string>
     <string name="tl_subtitle">فهرست‌هایت از ردیاب‌هایت</string>
     <string name="tl_open_settings">تنظیمات ردیابی</string>
+    <string name="rd_week">این هفته</string>
+    <string name="rd_month">این ماه</string>
+    <string name="rd_year">امسال</string>
+    <string name="rd_load_error">اکنون Reddit بارگیری نشد</string>
+    <string name="rd_open_site">باز کردن در Reddit</string>
+    <string name="rd_results">نتایج «%1$s»</string>
+    <string name="rd_empty">هنوز پستی اینجا نیست</string>
 </resources>

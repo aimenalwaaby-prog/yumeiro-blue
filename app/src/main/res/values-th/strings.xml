@@ -4893,4 +4893,11 @@
     <string name="tl_error">โหลดรายการนี้ไม่ได้</string>
     <string name="tl_subtitle">รายการจากตัวติดตามของคุณ</string>
     <string name="tl_open_settings">การตั้งค่าการติดตาม</string>
+    <string name="rd_week">สัปดาห์นี้</string>
+    <string name="rd_month">เดือนนี้</string>
+    <string name="rd_year">ปีนี้</string>
+    <string name="rd_load_error">โหลด Reddit ไม่ได้ในตอนนี้</string>
+    <string name="rd_open_site">เปิดใน Reddit</string>
+    <string name="rd_results">ผลลัพธ์สำหรับ “%1$s”</string>
+    <string name="rd_empty">ยังไม่มีโพสต์ที่นี่</string>
 </resources>

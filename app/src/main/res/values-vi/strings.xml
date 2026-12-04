@@ -4893,4 +4893,11 @@
     <string name="tl_error">Không tải được danh sách này</string>
     <string name="tl_subtitle">Danh sách từ các trình theo dõi của bạn</string>
     <string name="tl_open_settings">Cài đặt theo dõi</string>
+    <string name="rd_week">Tuần này</string>
+    <string name="rd_month">Tháng này</string>
+    <string name="rd_year">Năm nay</string>
+    <string name="rd_load_error">Hiện không tải được Reddit</string>
+    <string name="rd_open_site">Mở trên Reddit</string>
+    <string name="rd_results">Kết quả cho “%1$s”</string>
+    <string name="rd_empty">Chưa có bài đăng nào</string>
 </resources>

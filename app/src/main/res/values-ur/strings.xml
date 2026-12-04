@@ -4893,4 +4893,11 @@
     <string name="tl_error">یہ فہرست لوڈ نہیں ہو سکی</string>
     <string name="tl_subtitle">آپ کے ٹریکرز کی فہرستیں</string>
     <string name="tl_open_settings">ٹریکنگ کی ترتیبات</string>
+    <string name="rd_week">اس ہفتے</string>
+    <string name="rd_month">اس مہینے</string>
+    <string name="rd_year">اس سال</string>
+    <string name="rd_load_error">ابھی Reddit لوڈ نہیں ہو سکا</string>
+    <string name="rd_open_site">Reddit پر کھولیں</string>
+    <string name="rd_results">“%1$s” کے نتائج</string>
+    <string name="rd_empty">یہاں ابھی کوئی پوسٹ نہیں</string>
 </resources>

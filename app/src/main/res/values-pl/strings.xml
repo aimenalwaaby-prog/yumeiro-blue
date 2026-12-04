@@ -4893,4 +4893,11 @@
     <string name="tl_error">Nie udało się wczytać tej listy</string>
     <string name="tl_subtitle">Twoje listy z serwisów śledzenia</string>
     <string name="tl_open_settings">Ustawienia śledzenia</string>
+    <string name="rd_week">W tym tygodniu</string>
+    <string name="rd_month">W tym miesiącu</string>
+    <string name="rd_year">W tym roku</string>
+    <string name="rd_load_error">Nie udało się teraz wczytać Reddita</string>
+    <string name="rd_open_site">Otwórz na Reddicie</string>
+    <string name="rd_results">Wyniki dla „%1$s”</string>
+    <string name="rd_empty">Nie ma tu jeszcze postów</string>
 </resources>
