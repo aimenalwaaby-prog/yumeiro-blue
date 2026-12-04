@@ -90,9 +90,24 @@ object ScrollMemory {
         val saved = remember(key) { if (reuse != null) null else get(key) }
         val state = remember(key) { reuse ?: LazyListState(saved?.index ?: 0, saved?.offset ?: 0) }
         Keep(key, state)
+        if (dev.asfakul.yumeiro.BuildConfig.DEBUG) Trace(key, state, reuse != null)
         Track(key, saved, { state.layoutInfo.totalItemsCount }, { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset },
             { state.isScrollInProgress }, { i, o -> state.scrollToItem(i, o) })
         return state
+    }
+
+    /** Debug builds: where a kept list was left and where it comes back (device tests read it from logcat). */
+    @Composable
+    private fun Trace(key: String, state: LazyListState, reused: Boolean) {
+        fun at(): String = "first=${state.firstVisibleItemIndex}/${state.firstVisibleItemScrollOffset} " +
+            "key=${state.layoutInfo.visibleItemsInfo.firstOrNull()?.key} total=${state.layoutInfo.totalItemsCount}"
+        DisposableEffect(key, state) {
+            if (reused) android.util.Log.d("YuScrollMem", "back $key ${at()}")
+            onDispose { android.util.Log.d("YuScrollMem", "left $key ${at()}") }
+        }
+        if (reused) LaunchedEffect(key, state) {
+            for (ms in listOf(100L, 400L, 1_000L, 2_500L)) { kotlinx.coroutines.delay(ms); android.util.Log.d("YuScrollMem", "back+$ms $key ${at()}") }
+        }
     }
 
     /** A [LazyGridState] that comes back to where [key] was left. */

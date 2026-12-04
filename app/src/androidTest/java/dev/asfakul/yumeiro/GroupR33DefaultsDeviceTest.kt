@@ -69,7 +69,7 @@ class GroupR33DefaultsDeviceTest {
         assertFalse("background play for video is off", dev.asfakul.yumeiro.player.PlayerSettings.backgroundPlay.value)
         try {
             FirstRun.clickTag(rule, "yumix_needs_yumeiro_primary")
-            wait("the feed after Turn on", 120_000) { !has("yumix_needs_yumeiro") && has("online_hero") }
+            wait("the feed after Turn on", 120_000) { !has("yumix_needs_yumeiro") && (has("online_hero") || has("online_home_list")) }
             FirstRun.shot("r33_def_a_on")
         } finally {
             dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, true)

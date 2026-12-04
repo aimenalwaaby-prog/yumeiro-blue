@@ -1076,7 +1076,7 @@ fun MTPlayerApp(
                                     bottomInset = dockInset,
                                     onOpenRow = { row -> navigateSub(Screen.OnlineRow.route(row.api, row.title, row.pageName.orEmpty(), row.pageData.orEmpty())) },
                                     onOpenHistory = { navigateSub(Screen.OnlineHistory.route) },
-                                    onOpenInfo = { navigateSub(Screen.OnlineTitle.route(it.api, it.url)) },
+                                    onOpenInfo = { dev.asfakul.yumeiro.ui.screens.online.DetailLaunch.arm(android.os.SystemClock.uptimeMillis()); navigateSub(Screen.OnlineTitle.route(it.api, it.url)) },
                                     onOpenLibrary = { navigateSub(Screen.OnlineLibrary.route) },
                                     onOpenUpcoming = { navigateSub(Screen.OnlineUpcoming.route) },
                                     onOpenRec = openRec,

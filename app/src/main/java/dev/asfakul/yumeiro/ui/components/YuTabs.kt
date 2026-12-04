@@ -102,9 +102,9 @@ fun SegmentedTabs(
     val reduced = reducedMotion()
     val shape = yuRound(22)
     BoxWithConstraints(
-        modifier.fillMaxWidth().height(44.dp).clip(shape).background(dev.asfakul.yumeiro.ui.theme.AccentGlass.fill(p), shape) // r33 item 27: one accent glass
-            .border(dev.asfakul.yumeiro.ui.theme.LiquidGlass.Rim, dev.asfakul.yumeiro.ui.theme.AccentGlass.rim(p), shape).padding(3.dp)
-            .then(if (containerTag != null) Modifier.testTag(containerTag) else Modifier),
+        modifier.then(if (containerTag != null) Modifier.testTag(containerTag) else Modifier) // the tag spans the whole 44 dp track
+            .fillMaxWidth().height(44.dp).clip(shape).background(dev.asfakul.yumeiro.ui.theme.AccentGlass.fill(p), shape) // r33 item 27: one accent glass
+            .border(dev.asfakul.yumeiro.ui.theme.LiquidGlass.Rim, dev.asfakul.yumeiro.ui.theme.AccentGlass.rim(p), shape).padding(3.dp),
     ) {
         val n = labels.size.coerceAtLeast(1)
         val w = maxWidth / n
