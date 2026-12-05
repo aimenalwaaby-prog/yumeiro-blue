@@ -60,12 +60,15 @@ class GroupR36BackdropDeviceTest {
     }
 
     /** Black bands (start..end rows) in a system screenshot. */
-    private fun bands(bmp: Bitmap): List<IntRange> {
+    private fun bands(bmp: Bitmap, masks: List<android.graphics.Rect> = emptyList()): List<IntRange> {
         val w = bmp.width; val row = IntArray(w); val out = ArrayList<IntRange>(); var start = -1
         for (y in 0 until bmp.height) {
             bmp.getPixels(row, 0, w, 0, y, w, 1)
-            val dark = row.count { p -> (Color.red(p) * 299 + Color.green(p) * 587 + Color.blue(p) * 114) / 1000 < 28 }
-            val black = dark >= w * 0.95
+            // Poster pixels are content, not the backdrop; only the rest of the row counts.
+            val here = masks.filter { y >= it.top && y < it.bottom }
+            val open = (0 until w).filter { x -> here.none { x >= it.left && x < it.right } }
+            val dark = open.count { x -> val p = row[x]; (Color.red(p) * 299 + Color.green(p) * 587 + Color.blue(p) * 114) / 1000 < 28 }
+            val black = open.size >= w * 0.05 && dark >= open.size * 0.95
             if (black && start < 0) start = y
             if (!black && start >= 0) { if (y - start >= 6) out += start until y; start = -1 }
         }
@@ -77,7 +80,14 @@ class GroupR36BackdropDeviceTest {
         Thread.sleep(1_500); rule.waitForIdle()
         val bmp = inst.uiAutomation.takeScreenshot() ?: return emptyList<IntRange>().also { log("R36_BAND $page no-screenshot") }
         FirstRun.shot("r36_backdrop_${form}_$page")
-        val b = bands(bmp)
+        // Device run 47537981497: a black poster (Internet Archive logo) across the cover flow read as a band. The
+        // cover-flow cards are content, not the backdrop, so their pixels are masked; the backdrop around them counts.
+        val masks = listOf("online_hero_card", "online_hero_side").flatMap { tag ->
+            runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().map { n ->
+                val r = n.boundsInWindow; android.graphics.Rect(r.left.toInt(), r.top.toInt(), r.right.toInt(), r.bottom.toInt()) } }.getOrDefault(emptyList())
+        }
+        if (masks.isNotEmpty()) log("R36_MASK $page ${masks.size} cards")
+        val b = bands(bmp, masks)
         log("R36_BAND $page ${bmp.width}x${bmp.height} " + if (b.isEmpty()) "none" else b.joinToString { "rows ${it.first}..${it.last}" })
         return b
     }
