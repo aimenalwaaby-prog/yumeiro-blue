@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">재생목록 삭제됨</string>
     <string name="yt_playlist_empty">아직 비어 있습니다. 동영상 아래의 저장을 눌러 추가하세요.</string>
     <string name="yt_playlists_empty">여기서 재생목록을 만들거나 동영상 아래의 저장을 누르세요.</string>
+    <string name="find_in_page">페이지에서 찾기</string>
+    <string name="desktop_site">데스크톱 사이트</string>
+    <string name="br_edit_address">주소 수정</string>
 </resources>

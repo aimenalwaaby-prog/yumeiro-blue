@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">प्लेलिस्ट हटाई गई</string>
     <string name="yt_playlist_empty">यहाँ अभी कुछ नहीं है। जोड़ने के लिए वीडियो के नीचे सेव टैप करें।</string>
     <string name="yt_playlists_empty">यहाँ प्लेलिस्ट बनाएँ या वीडियो के नीचे सेव टैप करें।</string>
+    <string name="find_in_page">पेज में खोजें</string>
+    <string name="desktop_site">डेस्कटॉप साइट</string>
+    <string name="br_edit_address">पता बदलें</string>
 </resources>

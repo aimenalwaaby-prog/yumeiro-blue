@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">Плейлист удалён</string>
     <string name="yt_playlist_empty">Пока пусто. Нажмите «Сохранить» под видео, чтобы добавить его.</string>
     <string name="yt_playlists_empty">Создайте плейлист здесь или нажмите «Сохранить» под видео.</string>
+    <string name="find_in_page">Найти на странице</string>
+    <string name="desktop_site">Версия для ПК</string>
+    <string name="br_edit_address">Изменить адрес</string>
 </resources>

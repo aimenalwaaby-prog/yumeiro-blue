@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">فهرست پخش حذف شد</string>
     <string name="yt_playlist_empty">هنوز چیزی اینجا نیست. زیر ویدیو روی ذخیره بزنید.</string>
     <string name="yt_playlists_empty">اینجا فهرست پخش بسازید یا زیر ویدیو روی ذخیره بزنید.</string>
+    <string name="find_in_page">یافتن در صفحه</string>
+    <string name="desktop_site">نسخه رایانه</string>
+    <string name="br_edit_address">ویرایش نشانی</string>
 </resources>

@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">Playlist supprimée</string>
     <string name="yt_playlist_empty">Rien ici pour l\'instant. Touchez Enregistrer sous une vidéo pour l\'ajouter.</string>
     <string name="yt_playlists_empty">Créez une playlist ici ou touchez Enregistrer sous une vidéo.</string>
+    <string name="find_in_page">Rechercher dans la page</string>
+    <string name="desktop_site">Version pour ordinateur</string>
+    <string name="br_edit_address">Modifier l\'adresse</string>
 </resources>

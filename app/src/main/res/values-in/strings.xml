@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">Playlist dihapus</string>
     <string name="yt_playlist_empty">Belum ada apa-apa. Ketuk Simpan di bawah video untuk menambahkannya.</string>
     <string name="yt_playlists_empty">Buat playlist di sini atau ketuk Simpan di bawah video.</string>
+    <string name="find_in_page">Cari di halaman</string>
+    <string name="desktop_site">Situs desktop</string>
+    <string name="br_edit_address">Edit alamat</string>
 </resources>

@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">播放清單已刪除</string>
     <string name="yt_playlist_empty">這裡還沒有內容。點按影片下方的儲存即可加入。</string>
     <string name="yt_playlists_empty">在這裡建立播放清單，或點按影片下方的儲存。</string>
+    <string name="find_in_page">在網頁中尋找</string>
+    <string name="desktop_site">電腦版網站</string>
+    <string name="br_edit_address">修改網址</string>
 </resources>

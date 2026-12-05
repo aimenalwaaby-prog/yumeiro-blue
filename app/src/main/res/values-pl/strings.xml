@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">Usunięto playlistę</string>
     <string name="yt_playlist_empty">Na razie pusto. Stuknij Zapisz pod filmem, aby go dodać.</string>
     <string name="yt_playlists_empty">Utwórz tu playlistę lub stuknij Zapisz pod filmem.</string>
+    <string name="find_in_page">Znajdź na stronie</string>
+    <string name="desktop_site">Wersja na komputer</string>
+    <string name="br_edit_address">Edytuj adres</string>
 </resources>

@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">Đã xóa danh sách phát</string>
     <string name="yt_playlist_empty">Chưa có gì. Nhấn Lưu dưới video để thêm.</string>
     <string name="yt_playlists_empty">Tạo danh sách phát ở đây hoặc nhấn Lưu dưới video.</string>
+    <string name="find_in_page">Tìm trong trang</string>
+    <string name="desktop_site">Trang web cho máy tính</string>
+    <string name="br_edit_address">Sửa địa chỉ</string>
 </resources>

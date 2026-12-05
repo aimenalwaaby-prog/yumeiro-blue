@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">Oynatma listesi silindi</string>
     <string name="yt_playlist_empty">Henüz bir şey yok. Eklemek için videonun altında Kaydet\'e dokunun.</string>
     <string name="yt_playlists_empty">Burada bir liste oluşturun veya videonun altında Kaydet\'e dokunun.</string>
+    <string name="find_in_page">Sayfada bul</string>
+    <string name="desktop_site">Masaüstü sitesi</string>
+    <string name="br_edit_address">Adresi düzenle</string>
 </resources>

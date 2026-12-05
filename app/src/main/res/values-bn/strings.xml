@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">প্লেলিস্ট মুছে ফেলা হয়েছে</string>
     <string name="yt_playlist_empty">এখানে এখনো কিছু নেই। যোগ করতে ভিডিওর নিচে সেভ চাপুন।</string>
     <string name="yt_playlists_empty">এখানে প্লেলিস্ট বানান বা ভিডিওর নিচে সেভ চাপুন।</string>
+    <string name="find_in_page">পেজে খুঁজুন</string>
+    <string name="desktop_site">ডেস্কটপ সাইট</string>
+    <string name="br_edit_address">ঠিকানা বদলান</string>
 </resources>

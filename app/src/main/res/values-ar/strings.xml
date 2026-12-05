@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">تم حذف قائمة التشغيل</string>
     <string name="yt_playlist_empty">لا شيء هنا بعد. اضغط حفظ أسفل فيديو لإضافته.</string>
     <string name="yt_playlists_empty">أنشئ قائمة تشغيل هنا أو اضغط حفظ أسفل فيديو.</string>
+    <string name="find_in_page">البحث في الصفحة</string>
+    <string name="desktop_site">موقع سطح المكتب</string>
+    <string name="br_edit_address">تعديل العنوان</string>
 </resources>

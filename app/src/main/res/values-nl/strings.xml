@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">Playlist verwijderd</string>
     <string name="yt_playlist_empty">Nog niets hier. Tik onder een video op Opslaan om die toe te voegen.</string>
     <string name="yt_playlists_empty">Maak hier een playlist of tik onder een video op Opslaan.</string>
+    <string name="find_in_page">Zoeken op pagina</string>
+    <string name="desktop_site">Desktopsite</string>
+    <string name="br_edit_address">Adres bewerken</string>
 </resources>

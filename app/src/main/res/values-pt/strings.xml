@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">Playlist excluída</string>
     <string name="yt_playlist_empty">Nada aqui ainda. Toque em Salvar abaixo de um vídeo para adicioná-lo.</string>
     <string name="yt_playlists_empty">Crie uma playlist aqui ou toque em Salvar abaixo de um vídeo.</string>
+    <string name="find_in_page">Localizar na página</string>
+    <string name="desktop_site">Site para computador</string>
+    <string name="br_edit_address">Editar endereço</string>
 </resources>

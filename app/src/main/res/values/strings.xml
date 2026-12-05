@@ -5002,4 +5002,7 @@
     <string name="yt_playlist_deleted">Playlist deleted</string>
     <string name="yt_playlist_empty">Nothing here yet. Tap Save under a video to add it.</string>
     <string name="yt_playlists_empty">Make a playlist here or tap Save under a video.</string>
+    <string name="find_in_page">Find in page</string>
+    <string name="desktop_site">Desktop site</string>
+    <string name="br_edit_address">Edit address</string>
 </resources>

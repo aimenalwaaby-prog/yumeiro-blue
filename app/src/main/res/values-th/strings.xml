@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">ลบเพลย์ลิสต์แล้ว</string>
     <string name="yt_playlist_empty">ยังไม่มีอะไร แตะบันทึกใต้วิดีโอเพื่อเพิ่ม</string>
     <string name="yt_playlists_empty">สร้างเพลย์ลิสต์ที่นี่หรือแตะบันทึกใต้วิดีโอ</string>
+    <string name="find_in_page">ค้นหาในหน้า</string>
+    <string name="desktop_site">เว็บไซต์เวอร์ชันเดสก์ท็อป</string>
+    <string name="br_edit_address">แก้ไขที่อยู่</string>
 </resources>

@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">Senarai main dipadam</string>
     <string name="yt_playlist_empty">Belum ada apa-apa. Ketik Simpan di bawah video untuk menambahnya.</string>
     <string name="yt_playlists_empty">Buat senarai main di sini atau ketik Simpan di bawah video.</string>
+    <string name="find_in_page">Cari dalam halaman</string>
+    <string name="desktop_site">Tapak desktop</string>
+    <string name="br_edit_address">Edit alamat</string>
 </resources>

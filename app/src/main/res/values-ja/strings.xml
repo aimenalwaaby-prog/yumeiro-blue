@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">プレイリストを削除しました</string>
     <string name="yt_playlist_empty">まだ何もありません。動画の下の「保存」で追加できます。</string>
     <string name="yt_playlists_empty">ここでプレイリストを作るか、動画の下の「保存」をタップします。</string>
+    <string name="find_in_page">ページ内検索</string>
+    <string name="desktop_site">PC 版サイト</string>
+    <string name="br_edit_address">アドレスを編集</string>
 </resources>

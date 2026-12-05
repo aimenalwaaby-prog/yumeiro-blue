@@ -4998,4 +4998,7 @@
     <string name="yt_playlist_deleted">Playlist gelöscht</string>
     <string name="yt_playlist_empty">Noch nichts hier. Tippe unter einem Video auf Speichern.</string>
     <string name="yt_playlists_empty">Erstelle hier eine Playlist oder tippe unter einem Video auf Speichern.</string>
+    <string name="find_in_page">Auf Seite suchen</string>
+    <string name="desktop_site">Desktopversion</string>
+    <string name="br_edit_address">Adresse bearbeiten</string>
 </resources>
