@@ -167,13 +167,14 @@ fun QualityAndAudioCard() {
     SettingsCard {
         ChoiceRow(tr(R.string.default_player, "Default player"), "qa_player", VideoPrefs.DefaultPlayer.entries, player, { it.label }, { it.detail }) { VideoPrefs.setDefaultPlayer(context, it) }
         SettingsDivider()
-        if (player != VideoPrefs.DefaultPlayer.YUMEIRO) {
-            // F-07: which other app; only players that are installed are offered.
+        // F-07 / r36 N3 (owner: "an option to select default external player"): always here, since "Play in another
+        // app", Open in and the no-picture fallback use it too. Every installed video player is offered.
+        run {
             val ext by VideoPrefs.externalApp.collectAsState()
-            val apps = androidx.compose.runtime.remember { listOf<dev.asfakul.yumeiro.player.ExternalPlayers.App?>(null) + dev.asfakul.yumeiro.player.ExternalPlayers.installed(context) }
+            val apps = androidx.compose.runtime.remember { listOf<dev.asfakul.yumeiro.player.ExternalPlayers.Player?>(null) + dev.asfakul.yumeiro.player.ExternalPlayers.players(context) }
             val picked = apps.firstOrNull { it?.pkg == ext } ?: apps.first()
-            ChoiceRow(tr(R.string.other_player_app, "Other player app"), "qa_external_app", apps, picked, { it?.label ?: tr(R.string.choose_each_time, "Choose each time") },
-                { a -> when { a == null -> tr(R.string.android_asks_which_app_to_use, "Android asks which app to use"); dev.asfakul.yumeiro.player.ExternalPlayers.passesHeaders(a) -> tr(R.string.gets_the_links_headers_and_subtitles, "Gets the link's headers and subtitles"); else -> tr(R.string.gets_subtitles_links_that_need_a, "Gets subtitles; links that need a login or referer may not play") } }) {
+            ChoiceRow(tr(R.string.default_external_player, "Default external player"), "qa_external_app", apps, picked, { it?.label ?: tr(R.string.choose_each_time, "Choose each time") },
+                { a -> when { a == null -> tr(R.string.android_asks_which_app_to_use, "Android asks which app to use"); a.app != null && dev.asfakul.yumeiro.player.ExternalPlayers.passesHeaders(a.app) -> tr(R.string.gets_the_links_headers_and_subtitles, "Gets the link's headers and subtitles"); else -> tr(R.string.gets_subtitles_links_that_need_a, "Gets subtitles; links that need a login or referer may not play") } }) {
                 VideoPrefs.setExternalApp(context, it?.pkg.orEmpty())
             }
             SettingsDivider()

@@ -5013,4 +5013,5 @@
     <string name="lib_no_match">У Моєму списку нічого не знайдено</string>
     <string name="ep_run_source">Джерело</string>
     <string name="ep_run_copy">Джерело %1$s</string>
+    <string name="default_external_player">Зовнішній плеєр за замовчуванням</string>
 </resources>

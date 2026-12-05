@@ -79,6 +79,11 @@
         <package android:name="com.mxtech.videoplayer.ad" />
         <package android:name="com.mxtech.videoplayer.pro" />
         <package android:name="com.brouken.player" />
+        <!-- r36 N3: every installed video player, for Settings > Player > Default external player. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" android:mimeType="video/*" />
+        </intent>
         <!-- R28 item 36: the old separate Beta app (moving its data into this app) and the one app (seen from the
              old Beta's last update). -->
         <package android:name="${legacyBetaPackage}" />

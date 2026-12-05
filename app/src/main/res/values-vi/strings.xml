@@ -5013,4 +5013,5 @@
     <string name="lib_no_match">Không có mục nào khớp trong Danh sách của tôi</string>
     <string name="ep_run_source">Nguồn</string>
     <string name="ep_run_copy">Nguồn %1$s</string>
+    <string name="default_external_player">Trình phát ngoài mặc định</string>
 </resources>

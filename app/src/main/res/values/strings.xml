@@ -5017,4 +5017,5 @@
     <string name="lib_no_match">Nothing in My List matches</string>
     <string name="ep_run_source">Source</string>
     <string name="ep_run_copy">Source %1$s</string>
+    <string name="default_external_player">Default external player</string>
 </resources>

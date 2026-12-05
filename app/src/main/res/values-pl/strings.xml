@@ -5013,4 +5013,5 @@
     <string name="lib_no_match">Nic na Mojej liście nie pasuje</string>
     <string name="ep_run_source">Źródło</string>
     <string name="ep_run_copy">Źródło %1$s</string>
+    <string name="default_external_player">Domyślny zewnętrzny odtwarzacz</string>
 </resources>

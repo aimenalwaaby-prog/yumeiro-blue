@@ -5013,4 +5013,5 @@
     <string name="lib_no_match">Tidak ada yang cocok di Daftarku</string>
     <string name="ep_run_source">Sumber</string>
     <string name="ep_run_copy">Sumber %1$s</string>
+    <string name="default_external_player">Pemutar eksternal default</string>
 </resources>

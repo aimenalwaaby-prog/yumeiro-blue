@@ -5013,4 +5013,5 @@
     <string name="lib_no_match">내 목록에 일치하는 항목이 없습니다</string>
     <string name="ep_run_source">소스</string>
     <string name="ep_run_copy">소스 %1$s</string>
+    <string name="default_external_player">기본 외부 플레이어</string>
 </resources>
