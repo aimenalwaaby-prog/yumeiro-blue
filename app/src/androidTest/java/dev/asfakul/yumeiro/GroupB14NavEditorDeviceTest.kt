@@ -95,9 +95,9 @@ class GroupB14NavEditorDeviceTest {
         assertEquals("Yumix first", dev.asfakul.yumeiro.ui.navigation.Screen.Videos.route, routes().first())
         // r36 B10: Settings comes off the bar and back.
         val st = NavPrefs.SHORTCUT_PREFIX + "settings"
-        tap("nav_settings_tab_settings")
+        tap("nav_settings_shortcut_settings")
         waitFor("Settings off the bar") { st !in routes() }
-        tap("nav_settings_tab_settings")
+        tap("nav_settings_shortcut_settings")
         waitFor("Settings back") { routes().lastOrNull() == st }
         // Music off the bar, then back on from "More you can add".
         tap("nav_settings_tab_music")
