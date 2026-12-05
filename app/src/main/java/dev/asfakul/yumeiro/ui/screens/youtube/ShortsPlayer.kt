@@ -73,6 +73,9 @@ import kotlinx.coroutines.launch
  * resolved (a small network call); no second player or decoder is ever built, so a 2 GB phone stays at one.
  */
 object ShortsWindow {
+    /** Quality limit for Shorts (r36 A2). */
+    fun maxQuality(lowEnd: Boolean, default: Int): Int = if (lowEnd) 480 else 720
+
     /** Pages to resolve after [index] settles, nearest first: 2 ahead + 1 behind; 1 ahead on low-RAM phones. */
     fun prefetch(index: Int, size: Int, lowEnd: Boolean): List<Int> {
         val wanted = if (lowEnd) listOf(index + 1) else listOf(index + 1, index + 2, index - 1)
@@ -133,7 +136,7 @@ private fun ShortsPlayer(items: List<YtItem>, startIndex: Int, onClose: () -> Un
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val lowEnd = dev.asfakul.yumeiro.DeviceClass.lowEnd
-    val height = if (lowEnd) 480 else 720
+    val height = remember(lowEnd) { ShortsWindow.maxQuality(lowEnd, dev.asfakul.yumeiro.youtube.YouTubeStreams.defaultHeight()) }
     val pager = rememberPagerState(initialPage = startIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0))) { items.size }
     val resolved = remember { mutableStateMapOf<String, StreamRequest>() }
     val failed = remember { mutableStateMapOf<String, String>() }
