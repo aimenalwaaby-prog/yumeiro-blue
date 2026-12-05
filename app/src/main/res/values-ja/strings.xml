@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">オーディオ サンプルレート</string>
     <string name="yt_set_audio_rate_line">動画および音声のみのダウンロードに適用。自動：利用可能な最高レートを選択します</string>
     <string name="yt_set_auto">自動</string>
+    <string name="approve_on_service">%1$s で承認</string>
+    <string name="code_expires_in">コードの有効期限まで %1$s</string>
+    <string name="copy_code">コードをコピー</string>
+    <string name="open_service">%1$s を開く</string>
+    <string name="trakt_development_note">Trakt でアプリが開発中と表示される場合、Trakt が Yumeiro を承認するまではテスターのみがサインインできます。キャンセルをタップしてください。</string>
+    <string name="data_credits">データの出典</string>
 </resources>

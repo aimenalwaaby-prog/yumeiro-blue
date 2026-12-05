@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">نرخ نمونه‌برداری صدا</string>
     <string name="yt_set_audio_rate_line">برای ویدیوها و دانلودهای فقط صوتی. خودکار: بالاترین میزان ارائه‌شده توسط ویدیو</string>
     <string name="yt_set_auto">خودکار</string>
+    <string name="approve_on_service">در %1$s تأیید کنید</string>
+    <string name="code_expires_in">کد تا %1$s دیگر منقضی می‌شود</string>
+    <string name="copy_code">کپی کد</string>
+    <string name="open_service">باز کردن %1$s</string>
+    <string name="trakt_development_note">اگر Trakt بگوید برنامه هنوز در حال توسعه است، تا وقتی Trakt برنامه Yumeiro را تأیید نکند فقط آزمایش‌کنندگان می‌توانند وارد شوند. روی لغو بزنید.</string>
+    <string name="data_credits">منابع داده</string>
 </resources>

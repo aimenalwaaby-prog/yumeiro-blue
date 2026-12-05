@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Fréquence d\'échantillonnage audio</string>
     <string name="yt_set_audio_rate_line">Pour les vidéos et les téléchargements audio seuls. Auto : la plus élevée proposée par la vidéo</string>
     <string name="yt_set_auto">Auto</string>
+    <string name="approve_on_service">Approuver sur %1$s</string>
+    <string name="code_expires_in">Le code expire dans %1$s</string>
+    <string name="copy_code">Copier le code</string>
+    <string name="open_service">Ouvrir %1$s</string>
+    <string name="trakt_development_note">Si Trakt indique que l\'app est encore en développement, seuls les testeurs peuvent se connecter tant que Trakt n\'a pas approuvé Yumeiro. Touchez Annuler.</string>
+    <string name="data_credits">Sources des données</string>
 </resources>

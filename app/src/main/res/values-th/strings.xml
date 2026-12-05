@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">อัตราตัวอย่างเสียง</string>
     <string name="yt_set_audio_rate_line">สำหรับวิดีโอและการดาวน์โหลดเฉพาะเสียง อัตโนมัติ: สูงที่สุดที่วิดีโอนั้นมีให้</string>
     <string name="yt_set_auto">อัตโนมัติ</string>
+    <string name="approve_on_service">อนุมัติบน %1$s</string>
+    <string name="code_expires_in">รหัสจะหมดอายุใน %1$s</string>
+    <string name="copy_code">คัดลอกรหัส</string>
+    <string name="open_service">เปิด %1$s</string>
+    <string name="trakt_development_note">หาก Trakt แจ้งว่าแอปยังอยู่ระหว่างพัฒนา จะมีเพียงผู้ทดสอบที่ลงชื่อเข้าใช้ได้จนกว่า Trakt จะอนุมัติ Yumeiro แตะยกเลิก</string>
+    <string name="data_credits">แหล่งข้อมูล</string>
 </resources>

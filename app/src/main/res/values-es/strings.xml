@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Tasa de muestreo de audio</string>
     <string name="yt_set_audio_rate_line">Para vídeos y descargas de solo audio. Auto: la máxima que ofrezca el vídeo</string>
     <string name="yt_set_auto">Auto</string>
+    <string name="approve_on_service">Aprueba en %1$s</string>
+    <string name="code_expires_in">El código caduca en %1$s</string>
+    <string name="copy_code">Copiar código</string>
+    <string name="open_service">Abrir %1$s</string>
+    <string name="trakt_development_note">Si Trakt dice que la app sigue en desarrollo, solo los testers pueden iniciar sesión hasta que Trakt apruebe Yumeiro. Toca Cancelar.</string>
+    <string name="data_credits">Créditos de datos</string>
 </resources>
