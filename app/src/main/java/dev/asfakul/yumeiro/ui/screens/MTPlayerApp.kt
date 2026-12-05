@@ -567,6 +567,9 @@ fun MTPlayerApp(
     val yumixOnYumeiro by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.yumeiroSelected.collectAsStateWithLifecycle()
     remember(context) { dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.init(context); 0 }
     val topNavActions by dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.on.collectAsStateWithLifecycle()
+    // r34 item 34: pages on the top bar open like the same page from the bottom bar ([onBarNavigate], set below).
+    val topNavPages by dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.pages.collectAsStateWithLifecycle()
+    val topPageNav = remember { arrayOfNulls<(String) -> Unit>(1) }
     val appPage by dev.asfakul.yumeiro.ui.screens.extras.AppPages.page.collectAsStateWithLifecycle()
     val isOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsStateWithLifecycle()
     val sourceExtCount = dev.asfakul.yumeiro.online.ExtensionManager.state.collectAsStateWithLifecycle().value.installed.count { it.enabled }
@@ -711,9 +714,11 @@ fun MTPlayerApp(
                                 tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE, yumixPickable, yumeiroSelected = yumixOnYumeiro))
                             ({ dev.asfakul.yumeiro.ui.screens.online.YumixHeader.askPicker() }) else null,
                         extensionsActive = yumixNarrowed,
-                        // r31 corrections item 1: the right-side icons the person picked (at most 3).
+                        // r31 corrections item 1: the right-side icons the person picked (r34 item 34: at most 4).
                         topActions = topNavActions,
                         onExtensionsPageClick = { navigateSub(Screen.Extensions.route) },
+                        topPages = topNavPages,
+                        onTopPageClick = { page -> topPageNav[0]?.invoke(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + page.id) },
                         onInboxClick = { dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX) },
                         unreadCount = inboxUnread,
                         // Videos (Hues / YouTube / device) and Stream have their own search box, so does online Music.
@@ -859,6 +864,7 @@ fun MTPlayerApp(
             }
         }
     }
+    topPageNav[0] = onBarNavigate
     val tabTopBar: @Composable () -> Unit = { pageTopBar(null) }
     val tabBottomBar: @Composable (Boolean) -> Unit = { showNav ->
                 run {

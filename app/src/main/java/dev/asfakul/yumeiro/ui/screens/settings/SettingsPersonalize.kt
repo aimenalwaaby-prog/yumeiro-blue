@@ -139,16 +139,18 @@ fun NavigationBarSettingsCard() {
  * r31 corrections item 1: "Top navigation". Which icons sit on the right of the top bar, at most
  * [TopNavPrefs.MAX] at a time. Show videos appears by itself where it applies and can be hidden here.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TopNavSettingsSection() {
     val context = LocalContext.current
     remember(context) { dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.init(context); 0 }
     val on by dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.on.collectAsState()
+    val pages by dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.pages.collectAsState()
     val max = dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.MAX
     GroupLabel(tr(R.string.top_nav_customization, "Top navigation"), Modifier.testTag("top_nav_settings"))
     SettingsCard {
         Text(
-            tr(R.string.top_nav_pick_up_to, "Pick up to %1\$d icons for the right side of the top bar (%2\$d on).", max, on.size),
+            tr(R.string.top_nav_pick_up_to, "Pick up to %1\$d icons for the right side of the top bar (%2\$d on).", max, on.size + pages.size),
             color = TextSecondary, fontSize = 13.sp, modifier = Modifier.testTag("top_nav_count"),
         )
         Spacer(Modifier.height(6.dp))
@@ -166,6 +168,20 @@ internal fun TopNavSettingsSection() {
                 onCheckedChange = { if (!dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.toggle(context, a)) AppMessages.show(context, full) },
                 testTag = "top_nav_switch_${a.id}",
             )
+        }
+        // r34 item 34: like the bottom bar, a page can sit up here too (after the actions, in the order added).
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.nav_edit_more), color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.testTag("top_nav_pages_head"))
+        Spacer(Modifier.height(8.dp))
+        val offered = remember { dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.offeredPages() }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            offered.forEach { page ->
+                SelectChip(
+                    label = page.label, selected = page in pages, tag = "top_nav_page_${page.id}",
+                    leading = { Icon(page.item.unselectedIcon, null, tint = if (page in pages) LocalMtPalette.current.onAccent else TextSecondary, modifier = Modifier.size(16.dp)) },
+                ) { if (!dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.togglePage(context, page)) AppMessages.show(context, full) }
+            }
         }
     }
 }
