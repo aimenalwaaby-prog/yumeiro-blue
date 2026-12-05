@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">여기까지 시청함으로 표시</string>
     <string name="newest_first">최신순</string>
     <string name="oldest_first">오래된순</string>
+    <string name="music_history_clear_ask">이 목록을 지울까요? 노래와 재생목록은 그대로 남습니다.</string>
+    <string name="music_history_cleared">감상 기록을 지웠습니다</string>
 </resources>

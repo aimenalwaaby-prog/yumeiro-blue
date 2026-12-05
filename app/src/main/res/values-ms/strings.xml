@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Tandakan sudah ditonton hingga sini</string>
     <string name="newest_first">Terbaharu dahulu</string>
     <string name="oldest_first">Terlama dahulu</string>
+    <string name="music_history_clear_ask">Kosongkan senarai ini? Lagu dan senarai main anda kekal.</string>
+    <string name="music_history_cleared">Sejarah mendengar dikosongkan</string>
 </resources>

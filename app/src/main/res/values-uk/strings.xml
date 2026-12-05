@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Позначити переглянутим до цього місця</string>
     <string name="newest_first">Спочатку нові</string>
     <string name="oldest_first">Спочатку старі</string>
+    <string name="music_history_clear_ask">Очистити цей список? Ваші пісні й плейлисти залишаться.</string>
+    <string name="music_history_cleared">Історію прослуховування очищено</string>
 </resources>

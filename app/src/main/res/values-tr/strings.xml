@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Buraya kadar izlendi olarak işaretle</string>
     <string name="newest_first">Önce en yeni</string>
     <string name="oldest_first">Önce en eski</string>
+    <string name="music_history_clear_ask">Bu liste temizlensin mi? Şarkılarınız ve çalma listeleriniz kalır.</string>
+    <string name="music_history_cleared">Dinleme geçmişi temizlendi</string>
 </resources>

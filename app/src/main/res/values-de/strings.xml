@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Bis hier als angesehen markieren</string>
     <string name="newest_first">Neueste zuerst</string>
     <string name="oldest_first">Älteste zuerst</string>
+    <string name="music_history_clear_ask">Diese Liste leeren? Deine Songs und Playlists bleiben.</string>
+    <string name="music_history_cleared">Hörverlauf gelöscht</string>
 </resources>

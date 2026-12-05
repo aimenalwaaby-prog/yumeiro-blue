@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">标记到此处为已看</string>
     <string name="newest_first">最新优先</string>
     <string name="oldest_first">最早优先</string>
+    <string name="music_history_clear_ask">清除此列表？你的歌曲和播放列表会保留。</string>
+    <string name="music_history_cleared">已清除收听记录</string>
 </resources>

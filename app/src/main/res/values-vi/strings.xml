@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Đánh dấu đã xem đến đây</string>
     <string name="newest_first">Mới nhất trước</string>
     <string name="oldest_first">Cũ nhất trước</string>
+    <string name="music_history_clear_ask">Xóa danh sách này? Bài hát và danh sách phát của bạn vẫn còn.</string>
+    <string name="music_history_cleared">Đã xóa lịch sử nghe</string>
 </resources>

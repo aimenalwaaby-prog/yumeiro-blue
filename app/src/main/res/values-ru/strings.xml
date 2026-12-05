@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Отметить просмотренным до этого места</string>
     <string name="newest_first">Сначала новые</string>
     <string name="oldest_first">Сначала старые</string>
+    <string name="music_history_clear_ask">Очистить этот список? Ваши песни и плейлисты останутся.</string>
+    <string name="music_history_cleared">История прослушивания очищена</string>
 </resources>

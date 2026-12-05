@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Oznacz jako obejrzane do tego miejsca</string>
     <string name="newest_first">Najnowsze najpierw</string>
     <string name="oldest_first">Najstarsze najpierw</string>
+    <string name="music_history_clear_ask">Wyczyścić tę listę? Twoje utwory i playlisty zostaną.</string>
+    <string name="music_history_cleared">Wyczyszczono historię słuchania</string>
 </resources>

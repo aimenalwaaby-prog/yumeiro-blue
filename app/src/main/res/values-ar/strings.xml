@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">وضع علامة كمُشاهَد حتى هنا</string>
     <string name="newest_first">الأحدث أولاً</string>
     <string name="oldest_first">الأقدم أولاً</string>
+    <string name="music_history_clear_ask">هل تريد مسح هذه القائمة؟ تبقى أغانيك وقوائم التشغيل.</string>
+    <string name="music_history_cleared">تم مسح سجل الاستماع</string>
 </resources>

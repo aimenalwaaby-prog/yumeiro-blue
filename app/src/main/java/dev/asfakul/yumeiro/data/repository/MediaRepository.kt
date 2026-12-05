@@ -848,6 +848,13 @@ class OfflineMediaRepository(
         runCatching { dev.asfakul.yumeiro.data.PlayCounts.forget(context) { it.kind == dev.asfakul.yumeiro.data.PlayCounts.Kind.DEVICE } }
     }
 
+    override fun recentlyPlayedIds(): List<String> = _recentlyPlayedIds.value
+
+    override suspend fun setRecentlyPlayedIds(ids: List<String>) {
+        _recentlyPlayedIds.value = ids.distinct().take(dev.asfakul.yumeiro.data.MusicPlayHistory.MAX_RECENT)
+        persistHistory()
+    }
+
     override suspend fun clearListeningHistory() {
         _recentlyPlayedIds.value = emptyList()
         _playCounts.value = emptyMap()

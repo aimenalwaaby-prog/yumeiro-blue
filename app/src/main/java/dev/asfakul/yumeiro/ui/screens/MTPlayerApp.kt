@@ -993,6 +993,8 @@ fun MTPlayerApp(
                                     },
                                     onOpenDevice = { pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.DEVICE) },
                                     onOpenOnline = { pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE) },
+                                    onRemoveRecent = { ids -> viewModel.removeRecentlyPlayed(ids) },
+                                    onRestoreRecent = { before -> viewModel.restoreRecentlyPlayed(before) },
                                 )
                             } else if (mm == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE) {
                                 Column(Modifier.fillMaxSize()) {

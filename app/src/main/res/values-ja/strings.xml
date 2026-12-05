@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">ここまで視聴済みにする</string>
     <string name="newest_first">新しい順</string>
     <string name="oldest_first">古い順</string>
+    <string name="music_history_clear_ask">このリストを消去しますか？曲とプレイリストは残ります。</string>
+    <string name="music_history_cleared">再生履歴を消去しました</string>
 </resources>

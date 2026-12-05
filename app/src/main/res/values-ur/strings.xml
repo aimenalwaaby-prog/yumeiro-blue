@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">یہاں تک دیکھا ہوا نشان زد کریں</string>
     <string name="newest_first">نئے پہلے</string>
     <string name="oldest_first">پرانے پہلے</string>
+    <string name="music_history_clear_ask">یہ فہرست صاف کریں؟ آپ کے گانے اور پلے لسٹس رہیں گی۔</string>
+    <string name="music_history_cleared">سننے کی تاریخ صاف کر دی گئی</string>
 </resources>

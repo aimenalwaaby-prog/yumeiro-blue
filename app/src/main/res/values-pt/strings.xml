@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Marcar como assistido até aqui</string>
     <string name="newest_first">Mais recentes primeiro</string>
     <string name="oldest_first">Mais antigos primeiro</string>
+    <string name="music_history_clear_ask">Limpar esta lista? Suas músicas e playlists ficam.</string>
+    <string name="music_history_cleared">Histórico de reprodução limpo</string>
 </resources>

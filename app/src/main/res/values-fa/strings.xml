@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">علامت دیده‌شده تا اینجا</string>
     <string name="newest_first">جدیدترین‌ها اول</string>
     <string name="oldest_first">قدیمی‌ترین‌ها اول</string>
+    <string name="music_history_clear_ask">این فهرست پاک شود؟ آهنگ‌ها و فهرست‌های پخش شما می‌مانند.</string>
+    <string name="music_history_cleared">سابقهٔ شنیدن پاک شد</string>
 </resources>

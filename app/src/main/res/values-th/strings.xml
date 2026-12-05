@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">ทำเครื่องหมายว่าดูแล้วถึงตรงนี้</string>
     <string name="newest_first">ใหม่สุดก่อน</string>
     <string name="oldest_first">เก่าสุดก่อน</string>
+    <string name="music_history_clear_ask">ล้างรายการนี้ไหม เพลงและเพลย์ลิสต์ของคุณยังอยู่</string>
+    <string name="music_history_cleared">ล้างประวัติการฟังแล้ว</string>
 </resources>

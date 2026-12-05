@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">এখান পর্যন্ত দেখা হয়েছে চিহ্নিত করুন</string>
     <string name="newest_first">নতুনগুলো আগে</string>
     <string name="oldest_first">পুরোনোগুলো আগে</string>
+    <string name="music_history_clear_ask">এই তালিকা মুছবেন? আপনার গান ও প্লেলিস্ট থেকে যাবে।</string>
+    <string name="music_history_cleared">শোনার ইতিহাস মুছে ফেলা হয়েছে</string>
 </resources>

@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Segna come visto fino a qui</string>
     <string name="newest_first">Prima i più recenti</string>
     <string name="oldest_first">Prima i più vecchi</string>
+    <string name="music_history_clear_ask">Cancellare questo elenco? Brani e playlist restano.</string>
+    <string name="music_history_cleared">Cronologia di ascolto cancellata</string>
 </resources>

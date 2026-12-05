@@ -4966,4 +4966,7 @@
     <string name="mark_watched_up_to_here">Mark as watched up to here</string>
     <string name="newest_first">Newest first</string>
     <string name="oldest_first">Oldest first</string>
+    <!-- r36 B5: Music history -->
+    <string name="music_history_clear_ask">Clear this list? Your songs and playlists stay.</string>
+    <string name="music_history_cleared">Listening history cleared</string>
 </resources>

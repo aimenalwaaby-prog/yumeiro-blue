@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Tot hier markeren als bekeken</string>
     <string name="newest_first">Nieuwste eerst</string>
     <string name="oldest_first">Oudste eerst</string>
+    <string name="music_history_clear_ask">Deze lijst wissen? Je nummers en playlists blijven.</string>
+    <string name="music_history_cleared">Luistergeschiedenis gewist</string>
 </resources>

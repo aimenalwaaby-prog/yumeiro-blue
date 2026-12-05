@@ -4964,4 +4964,6 @@
     <string name="mark_watched_up_to_here">Tandai sudah ditonton sampai sini</string>
     <string name="newest_first">Terbaru dulu</string>
     <string name="oldest_first">Terlama dulu</string>
+    <string name="music_history_clear_ask">Hapus daftar ini? Lagu dan playlist Anda tetap ada.</string>
+    <string name="music_history_cleared">Riwayat dengar dihapus</string>
 </resources>
