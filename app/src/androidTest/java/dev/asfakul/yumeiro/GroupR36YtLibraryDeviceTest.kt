@@ -73,7 +73,10 @@ class GroupR36YtLibraryDeviceTest {
         assertTrue("watch page", waitVisible("yt_watch_save", 30_000))
         assertTrue("subscribed shows under the video too", waitVisible("yt_watch_subscribe", 10_000))
         tap("yt_watch_save")
-        assertTrue("Save to playlist sheet", waitVisible("yt_save_new_playlist", 10_000))
+        // The low-RAM phone (api33, 2 GB) can take a while to lay out the sheet while it collects memory.
+        val sheet = waitVisible("yt_save_new_playlist", 25_000)
+        if (!sheet) { FirstRun.shot("r36_ytlib_fail_save_sheet"); log("no save sheet · ${FirstRun.onScreen(rule)}") }
+        assertTrue("Save to playlist sheet · ${FirstRun.onScreen(rule)}", sheet)
         FirstRun.shot("r36_ytlib_2_save_sheet")
         tap("yt_save_new_playlist")
         assertTrue("name dialog", waitVisible("yt_playlist_name_input", 10_000))
