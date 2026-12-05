@@ -121,6 +121,8 @@ object OnlineSettings {
      */
     private val opened = java.util.concurrent.ConcurrentHashMap<String, Pair<String, String>>()
     @Volatile var keystoreOpens = 0; private set
+    /** R35b item 3: Keystore opens made on the main thread (each one stalls a frame; the Tracking screen must make none). */
+    @Volatile var keystoreOpensOnMain = 0; private set
 
     private fun readSecret(name: String): String? {
         volatileSecrets[name]?.let { return it }
@@ -128,6 +130,7 @@ object OnlineSettings {
         opened[name]?.let { (sealed, plain) -> if (sealed == stored) return plain }
         if (dev.asfakul.yumeiro.security.SecretBox.isSealed(stored)) {
             keystoreOpens++
+            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) keystoreOpensOnMain++
             return dev.asfakul.yumeiro.security.SecretBox.open(stored)?.also { opened[name] = stored to it }
         }
         // Legacy plaintext from older versions: encrypt it in place (or drop it from disk if the Keystore fails).
@@ -140,8 +143,22 @@ object OnlineSettings {
         opened.remove(name)
         if (value.isNullOrBlank()) { volatileSecrets.remove(name); p.edit().remove(name).apply(); return }
         val sealed = dev.asfakul.yumeiro.security.SecretBox.seal(value)
-        if (sealed != null) { volatileSecrets.remove(name); p.edit().putString(name, sealed).apply() }
+        // R35b item 3: the value just written is known; the next read must not go back to the Keystore for it.
+        if (sealed != null) { volatileSecrets.remove(name); opened[name] = sealed to value; p.edit().putString(name, sealed).apply() }
         else { volatileSecrets[name] = value; p.edit().remove(name).apply() }
+    }
+
+    /** R35b item 3: true once every stored secret has been opened once ([warmSecrets]); reads are then memory only. */
+    @Volatile var secretsWarm = false; private set
+
+    /**
+     * R35b item 3: opens every stored secret once, off the main thread (each Keystore open took ~150 ms on the CI
+     * phone; the Tracking screen reads six trackers' tokens while it draws and stalled for about a second).
+     */
+    fun warmSecrets(context: Context) {
+        init(context)
+        (secrets?.all?.keys.orEmpty()).forEach { n -> runCatching { readSecret(n) } }
+        secretsWarm = true
     }
 
     /**
@@ -153,6 +170,11 @@ object OnlineSettings {
         val names = (secrets?.all?.keys.orEmpty() + volatileSecrets.keys).toSortedSet()
         return names.mapNotNull { n -> readSecret(n)?.takeIf { it.isNotBlank() }?.let { n to it } }.toMap()
     }
+
+    @androidx.annotation.VisibleForTesting
+    /** R35b: forgets the opened copies, as after a cold start (secrets on disk stay). */
+    @androidx.annotation.VisibleForTesting
+    fun forgetOpenedForTests() { opened.clear(); secretsWarm = false; keystoreOpensOnMain = 0 }
 
     @androidx.annotation.VisibleForTesting
     internal fun resetForTests() { ready = false; prefs = null; secrets = null; volatileSecrets.clear() }

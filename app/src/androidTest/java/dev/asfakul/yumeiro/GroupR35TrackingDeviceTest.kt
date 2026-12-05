@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -53,12 +54,16 @@ class GroupR35TrackingDeviceTest {
 
     @Test fun trackingScreenWithEveryTrackerSignedInOpensQuickly() {
         keys.forEach { OnlineSettings.setSecret(ctx, it, if (it.endsWith("_user")) "r35" else "tok-r35") }
+        // R35b: as after a cold start, nothing opened yet. Each Keystore open took ~150 ms on the main thread.
+        OnlineSettings.forgetOpenedForTests()
         val t0 = SystemClock.elapsedRealtime()
         compose.setContent { MTPlayerTheme { TrackingScreen(onBack = {}) } }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("tracker_trakt", true).fetchSemanticsNodes().isNotEmpty() }
         val ms = SystemClock.elapsedRealtime() - t0
         Log.i("R35", "Tracking screen first draw: $ms ms")
         assertTrue("took $ms ms", ms < 5_000)
+        Log.i("R35", "Keystore opens on the main thread: ${OnlineSettings.keystoreOpensOnMain}")
+        assertEquals("tokens opened on the main thread while Tracking drew", 0, OnlineSettings.keystoreOpensOnMain)
     }
 
     @Test fun codeWindowClosesWithCancel() {
@@ -83,8 +88,9 @@ class GroupR35TrackingDeviceTest {
         val browser = inst.addMonitor(filter, null, true)
         try {
             compose.setContent { MTPlayerTheme { TrackingScreen(onBack = {}) } }
-            compose.waitUntil(10_000) { compose.onAllNodesWithTag("tracker_trakt_signin", true).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag("tracker_trakt_signin", true).performClick()
+            compose.waitUntil(15_000) { compose.onAllNodesWithTag("tracker_trakt_signin", true).fetchSemanticsNodes().isNotEmpty() }
+            // The Trakt card sits below the first screen on a phone: a tap off screen lands nowhere.
+            compose.onNodeWithTag("tracker_trakt_signin", true).performScrollTo().performClick()
             val shown = runCatching { compose.waitUntil(30_000) { compose.onAllNodesWithTag("trakt_code", true).fetchSemanticsNodes().isNotEmpty() }; true }.getOrDefault(false)
             Log.i("R35", "trakt code window shown=$shown browserHits=${browser.hits}")
             assertTrue("no Trakt code window (network or client id)", shown)

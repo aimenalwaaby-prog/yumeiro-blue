@@ -242,7 +242,9 @@ fun TrackingScreen(onBack: () -> Unit) {
     var subdlForm by remember { mutableStateOf(false) }
     // A key saved before B19 (Settings → Subtitles) has no account name yet: ask SubDL once.
     LaunchedEffect(Unit) {
-        if (dev.asfakul.yumeiro.online.subtitles.SubDL.available() && dev.asfakul.yumeiro.online.subtitles.SubDL.account() == null) {
+        // R35b item 3: these read stored tokens (Keystore), so the check runs off the main thread.
+        val ask = withContext(Dispatchers.IO) { dev.asfakul.yumeiro.online.subtitles.SubDL.available() && dev.asfakul.yumeiro.online.subtitles.SubDL.account() == null }
+        if (ask) {
             val r = withContext(Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.online.subtitles.SubDL.checkKey(NetworkClient.get(context), dev.asfakul.yumeiro.online.OnlineSettings.subdlKey.value) }.getOrNull() }
             if (r is dev.asfakul.yumeiro.online.subtitles.SubDL.KeyCheck.Valid) { OnlineSettings.setSecret(context, "subdl_user", r.account ?: tr(R.string.subdl_account, "SubDL account")); refresh++ }
         }
@@ -252,7 +254,14 @@ fun TrackingScreen(onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().testTag("tracking_screen")) {
         SubPageHeader(title = tr(R.string.tracking, "Tracking"), onBack = onBack, subtitle = tr(R.string.watched_episodes_update_your_lists_automatically, "Watched episodes update your lists automatically"))
-        androidx.compose.runtime.key(refresh) {
+        // R35b item 3: the trackers' tokens are opened off the main thread before the cards read them.
+        var secretsReady by remember { mutableStateOf(OnlineSettings.secretsWarm) }
+        LaunchedEffect(Unit) {
+            if (!secretsReady) { withContext(Dispatchers.IO) { OnlineSettings.warmSecrets(context) }; secretsReady = true }
+        }
+        if (!secretsReady) {
+            Box(Modifier.fillMaxSize().testTag("tracking_loading"), contentAlignment = Alignment.Center) { dev.asfakul.yumeiro.ui.components.YuLoader() }
+        } else androidx.compose.runtime.key(refresh) {
             Column(Modifier.verticalScroll(dev.asfakul.yumeiro.ui.components.ScrollMemory.scroll("tracking")).padding(horizontal = 16.dp).padding(bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.every_tracker_is_free_kitsu_simkl),
                     color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
