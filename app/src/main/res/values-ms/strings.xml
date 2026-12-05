@@ -4977,4 +4977,5 @@
     <string name="shelf_scroll_horizontal">Rak mendatar</string>
     <string name="shelf_not_started">Belum dimulakan</string>
     <string name="library_video_empty_hint">Simpan tajuk ke Senarai Saya, muat turun episod atau simpan buku, dan ia akan muncul di sini.</string>
+    <string name="nav_edit_keep_one">Kekalkan sekurang-kurangnya satu item pada bar</string>
 </resources>

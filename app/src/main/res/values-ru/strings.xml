@@ -4977,4 +4977,5 @@
     <string name="shelf_scroll_horizontal">Горизонтальные полки</string>
     <string name="shelf_not_started">Не начато</string>
     <string name="library_video_empty_hint">Добавьте тайтл в «Мой список», скачайте серию или сохраните книгу — и она появится здесь.</string>
+    <string name="nav_edit_keep_one">Оставьте на панели хотя бы один пункт</string>
 </resources>

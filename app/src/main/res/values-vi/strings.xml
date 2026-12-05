@@ -4977,4 +4977,5 @@
     <string name="shelf_scroll_horizontal">Kệ ngang</string>
     <string name="shelf_not_started">Chưa bắt đầu</string>
     <string name="library_video_empty_hint">Lưu một tựa vào Danh sách của tôi, tải một tập hoặc giữ một cuốn sách, nó sẽ hiện ở đây.</string>
+    <string name="nav_edit_keep_one">Giữ ít nhất một mục trên thanh</string>
 </resources>

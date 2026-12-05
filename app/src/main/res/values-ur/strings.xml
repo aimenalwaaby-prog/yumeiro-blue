@@ -4977,4 +4977,5 @@
     <string name="shelf_scroll_horizontal">افقی شیلف</string>
     <string name="shelf_not_started">شروع نہیں ہوا</string>
     <string name="library_video_empty_hint">میری فہرست میں کوئی ٹائٹل محفوظ کریں، کوئی قسط ڈاؤن لوڈ کریں یا کوئی کتاب رکھیں، وہ یہاں نظر آئے گا۔</string>
+    <string name="nav_edit_keep_one">بار پر کم از کم ایک آئٹم رکھیں</string>
 </resources>

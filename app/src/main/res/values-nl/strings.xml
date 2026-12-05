@@ -4977,4 +4977,5 @@
     <string name="shelf_scroll_horizontal">Horizontale planken</string>
     <string name="shelf_not_started">Niet begonnen</string>
     <string name="library_video_empty_hint">Zet een titel in Mijn lijst, download een aflevering of bewaar een boek, en het verschijnt hier.</string>
+    <string name="nav_edit_keep_one">Houd minstens één item in de balk</string>
 </resources>

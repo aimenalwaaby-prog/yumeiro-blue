@@ -4977,4 +4977,5 @@
     <string name="shelf_scroll_horizontal">Yatay raflar</string>
     <string name="shelf_not_started">Başlanmadı</string>
     <string name="library_video_empty_hint">Listeme bir yapım kaydedin, bir bölüm indirin veya bir kitap saklayın; burada görünür.</string>
+    <string name="nav_edit_keep_one">Çubukta en az bir öğe bırakın</string>
 </resources>

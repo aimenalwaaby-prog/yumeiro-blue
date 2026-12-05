@@ -373,6 +373,8 @@ object Profiles {
 
     /** Preference files that are kept per profile (removed with the profile). */
     val SCOPED_PREFS = listOf(
+        // r36 N2 (#74): the bottom bar too.
+        "yu_nav",
         "yt_history", "online_settings", "private_vault", "pinned_extensions", "pinned_playlists", "upcoming",
         // B19 (GH-47): searches, saved and visited websites, site sign-in marks, Play Link / Live TV recents and
         // episode marks are the profile's own too (they were shared by every profile).

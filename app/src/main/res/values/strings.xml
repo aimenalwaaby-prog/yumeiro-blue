@@ -1027,6 +1027,7 @@
     <string name="nav_edit_reset_text">Home, Music, Videos and Library, in that order, with no shortcuts.</string>
     <string name="nav_edit_reset">Reset</string>
     <string name="nav_edit_fixed">Always on the bar</string>
+    <string name="nav_edit_keep_one">Keep at least one item on the bar</string>
     <string name="nav_edit_on_bar_hint2">Yumix, Music, Reading, Library and Settings always stay. Drag a handle or use the arrows to order your own links.</string>
     <string name="nav_edit_on_bar_hint3">Yumix and Settings always stay. Move Music, Reading, Library and your own links with a handle or the arrows, or switch them off.</string>
     <string name="nav_edit_more_hint2">Links to pages you open often. With more than five, the bar scrolls sideways.</string>

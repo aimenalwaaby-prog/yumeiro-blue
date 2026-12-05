@@ -719,6 +719,9 @@ fun MTPlayerApp(
                         onExtensionsPageClick = { navigateSub(Screen.Extensions.route) },
                         topPages = topNavPages,
                         onTopPageClick = { page -> topPageNav[0]?.invoke(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + page.id) },
+                        // r36 B10: Settings taken off the bar stays one tap away (TV keeps the rail's own Settings).
+                        onSettingsClick = if (!dev.asfakul.yumeiro.ui.tv.LocalTvMode.current && barItems.none { it.route == dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + "settings" })
+                            ({ topPageNav[0]?.invoke(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + "settings") }) else null,
                         onInboxClick = { dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX) },
                         unreadCount = inboxUnread,
                         // Videos (Hues / YouTube / device) and Stream have their own search box, so does online Music.

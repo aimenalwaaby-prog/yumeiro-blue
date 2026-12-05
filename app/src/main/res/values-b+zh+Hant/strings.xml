@@ -4977,4 +4977,5 @@
     <string name="shelf_scroll_horizontal">橫向書架</string>
     <string name="shelf_not_started">未開始</string>
     <string name="library_video_empty_hint">將作品加入我的片單、下載一集或收藏一本書，它就會顯示在這裡。</string>
+    <string name="nav_edit_keep_one">導覽列至少要保留一項</string>
 </resources>

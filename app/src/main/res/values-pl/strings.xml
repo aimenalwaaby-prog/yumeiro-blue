@@ -4977,4 +4977,5 @@
     <string name="shelf_scroll_horizontal">Półki poziome</string>
     <string name="shelf_not_started">Nierozpoczęte</string>
     <string name="library_video_empty_hint">Zapisz tytuł na Mojej liście, pobierz odcinek lub zachowaj książkę, a pojawi się tutaj.</string>
+    <string name="nav_edit_keep_one">Zostaw na pasku co najmniej jeden element</string>
 </resources>

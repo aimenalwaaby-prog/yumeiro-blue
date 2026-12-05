@@ -4977,4 +4977,5 @@
     <string name="shelf_scroll_horizontal">আনুভূমিক তাক</string>
     <string name="shelf_not_started">শুরু হয়নি</string>
     <string name="library_video_empty_hint">আমার তালিকায় কোনো টাইটেল রাখুন, একটি পর্ব ডাউনলোড করুন বা একটি বই রাখুন, তা এখানে দেখা যাবে।</string>
+    <string name="nav_edit_keep_one">বারে অন্তত একটি আইটেম রাখুন</string>
 </resources>

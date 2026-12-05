@@ -4977,4 +4977,5 @@
     <string name="shelf_scroll_horizontal">Horizontale Regale</string>
     <string name="shelf_not_started">Nicht begonnen</string>
     <string name="library_video_empty_hint">Speichere einen Titel in Meine Liste, lade eine Folge herunter oder behalte ein Buch – dann erscheint es hier.</string>
+    <string name="nav_edit_keep_one">Mindestens ein Eintrag muss in der Leiste bleiben</string>
 </resources>
