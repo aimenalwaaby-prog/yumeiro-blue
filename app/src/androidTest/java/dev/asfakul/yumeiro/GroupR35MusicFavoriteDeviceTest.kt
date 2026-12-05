@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -56,8 +55,7 @@ class GroupR35MusicFavoriteDeviceTest {
     }
 
     @Test fun heartFillsForASongOutsideTheLibrary() {
-        runCatching { compose.waitUntil(20_000) { has("home_screen_root") } }
-        assumeTrue("Home did not show", has("home_screen_root"))
+        // setUp's FirstRun.toTabs already reached the tabs; the song is started straight from the app's model.
         clip = TestClip.put(ctx, NAME, "yumeiro_test_clip.mp4")
         val song = AudioTrack(id = ID, title = "Yumeiro outside song", artist = "Yumeiro", album = "YouTube Music",
             durationMs = 12_000, uri = clip.toString())
