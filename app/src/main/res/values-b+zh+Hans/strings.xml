@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">音频采样率</string>
     <string name="yt_set_audio_rate_line">适用于视频和纯音频下载。“自动”将使用视频提供的最高采样率</string>
     <string name="yt_set_auto">自动</string>
+    <string name="approve_on_service">在 %1$s 上批准</string>
+    <string name="code_expires_in">验证码将在 %1$s 后过期</string>
+    <string name="copy_code">复制验证码</string>
+    <string name="open_service">打开 %1$s</string>
+    <string name="trakt_development_note">如果 Trakt 提示应用仍在开发中，在 Trakt 批准 Yumeiro 之前只有测试人员可以登录。请点按“取消”。</string>
+    <string name="data_credits">数据来源</string>
 </resources>

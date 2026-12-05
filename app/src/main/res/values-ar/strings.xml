@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">معدل عينة الصوت</string>
     <string name="yt_set_audio_rate_line">للفيديوهات والتنزيلات الصوتية فقط. تلقائي: أعلى معدل يوفره الفيديو</string>
     <string name="yt_set_auto">تلقائي</string>
+    <string name="approve_on_service">وافق على %1$s</string>
+    <string name="code_expires_in">تنتهي صلاحية الرمز خلال %1$s</string>
+    <string name="copy_code">نسخ الرمز</string>
+    <string name="open_service">افتح %1$s</string>
+    <string name="trakt_development_note">إذا قال Trakt إن التطبيق ما زال قيد التطوير، فلا يستطيع تسجيل الدخول إلا المختبرون حتى يوافق Trakt على Yumeiro. اضغط إلغاء.</string>
+    <string name="data_credits">مصادر البيانات</string>
 </resources>

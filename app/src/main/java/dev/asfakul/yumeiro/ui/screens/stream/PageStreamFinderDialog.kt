@@ -161,6 +161,19 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
         return onRequest(url, "GET", emptyMap(), hint)
     }
 
+    /**
+     * R35 item 7: a frame's own fetch/XHR got a whole video file (its first bytes are a Matroska/WebM or MP4 header),
+     * as players that feed MediaSource themselves do (cinefreak's vidzer plays MKV this way; the address and the
+     * `<video>` element, a blob:, say nothing). [referer] is that frame's page; [totalBytes] from Content-Range, when
+     * the page could read it, keeps small init files out.
+     */
+    fun onPageFile(url: String, referer: String?, totalBytes: Long?): CapturedStream? {
+        if (totalBytes != null && totalBytes in 1 until MIN_WHOLE_FILE) return null
+        val hint = StreamSniffer.fromUrl(url)?.takeIf { it.kind == MediaKind.VIDEO } ?: Sniff(MediaKind.VIDEO, null, "page")
+        val h = referer?.takeIf { it.startsWith("http", true) }?.let { mapOf("Referer" to it) } ?: emptyMap()
+        return onRequest(url, "GET", h, hint)
+    }
+
     private fun onRequest(url: String, method: String, headers: Map<String, String>, hint: Sniff?): CapturedStream? {
         if (!url.startsWith("http", ignoreCase = true)) return null
         // r34 item 3: Telegram Web's service-worker addresses only exist inside its page; never offered.
@@ -453,6 +466,20 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
   }
   function tell(u, k){ try { if (k && window.MTFinder && MTFinder.onManifest) MTFinder.onManifest(String(u), k); } catch(e) {} }
   function bytes(a, n){ var s = ''; n = Math.min(a.length, n); for (var i = 0; i < n; i++) s += String.fromCharCode(a[i]); return s; }
+  // R35 item 7: players that feed a whole file into MediaSource themselves (cinefreak's vidzer plays MKV this way)
+  // fetch it with no telling address; its first bytes are a Matroska/WebM or MP4 header.
+  function box(a){
+    if (!a || a.length < 8) return false;
+    if (a[0] === 0x1A && a[1] === 0x45 && a[2] === 0xDF && a[3] === 0xA3) return true;
+    var t = String.fromCharCode(a[4], a[5], a[6], a[7]);
+    return t === 'ftyp';
+  }
+  function file(u, range){
+    try {
+      var total = range ? String(range).split('/').pop() : '';
+      if (window.MTFinder && MTFinder.onFile) MTFinder.onFile(String(u), String(location.href), String(total || ''));
+    } catch(e) {}
+  }
   try {
     var X = XMLHttpRequest.prototype, op = X.open, sd = X.send;
     X.open = function(m, u){ try { this.__yuU = new URL(u, location.href).href; } catch(e) {} return op.apply(this, arguments); };
@@ -463,7 +490,11 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
           try {
             var rt = x.responseType, t = '';
             if (rt === '' || rt === 'text') t = x.responseText;
-            else if (rt === 'arraybuffer' && x.response) t = bytes(new Uint8Array(x.response), 4096);
+            else if (rt === 'arraybuffer' && x.response) {
+              var ab = new Uint8Array(x.response, 0, Math.min(x.response.byteLength, 4096));
+              if (box(ab)) file(x.responseURL || x.__yuU, x.getResponseHeader('Content-Range'));
+              t = bytes(ab, 4096);
+            }
             tell(x.responseURL || x.__yuU, kind(t));
           } catch(e) {}
         });
@@ -478,7 +509,12 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
         try {
           if (r && r.body && r.clone && !r.bodyUsed) {
             var rd = r.clone().body.getReader();
-            rd.read().then(function(c){ try { rd.cancel(); } catch(e) {} if (c && c.value) tell(r.url, kind(bytes(c.value, 4096))); }).catch(function(){});
+            rd.read().then(function(c){
+              try { rd.cancel(); } catch(e) {}
+              if (!c || !c.value) return;
+              if (box(c.value)) file(r.url, r.headers && r.headers.get('Content-Range'));
+              else tell(r.url, kind(bytes(c.value, 4096)));
+            }).catch(function(){});
           }
         } catch(e) {}
         return r;
@@ -495,6 +531,33 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
             androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web, MEDIA_TAP_JS, setOf("*"))
             true
         }.getOrDefault(false)
+
+        /**
+         * R35 item 7: requests a page's service worker makes (players that fetch media from one) reach [record] too.
+         * One WebView client at a time: the newest finder page wins; [stopServiceWorkers] when it closes.
+         */
+        @android.annotation.SuppressLint("RequiresFeature")
+        fun watchServiceWorkers(record: (String, String, Map<String, String>) -> Unit): Boolean = runCatching {
+            if (!androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.SERVICE_WORKER_BASIC_USAGE) ||
+                !androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST)) return@runCatching false
+            androidx.webkit.ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : androidx.webkit.ServiceWorkerClientCompat() {
+                override fun shouldInterceptRequest(request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? {
+                    runCatching { record(request.url.toString(), request.method ?: "GET", request.requestHeaders.orEmpty()) }
+                    return null
+                }
+            })
+            true
+        }.getOrDefault(false)
+
+        @android.annotation.SuppressLint("RequiresFeature")
+        fun stopServiceWorkers() {
+            runCatching {
+                if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST))
+                    androidx.webkit.ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : androidx.webkit.ServiceWorkerClientCompat() {
+                        override fun shouldInterceptRequest(request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? = null
+                    })
+            }
+        }
 
         /** How long auto mode waits for the page's stream before showing the page itself. */
         const val AUTO_TIMEOUT_MS = 25_000L
@@ -1010,6 +1073,7 @@ fun PageStreamFinderDialog(
         onDispose {
             // OL-1: a kept page only leaves the screen; its owner releases it.
             if (keep == null) webViewRef?.apply { stopLoading(); onPause(); destroy() }
+            if (keep == null) PageStreamCapture.stopServiceWorkers()
             webViewRef = null
         }
     }
@@ -1083,6 +1147,9 @@ fun PageStreamFinderDialog(
                                 addJavascriptInterface(object {
                                     @JavascriptInterface fun onMedia(src: String) = pageMedia(src, "element")
                                     @JavascriptInterface fun onManifest(url: String, kind: String) = pageMedia(url, kind)
+                                    @JavascriptInterface fun onFile(url: String, referer: String, total: String) {
+                                        synchronized(capture) { capture.onPageFile(url, referer, total.trim().toLongOrNull()) }?.let { c -> shown(c) }
+                                    }
                                     @JavascriptInterface fun onNewMedia(title: String) = switched(title)
                                     @JavascriptInterface fun onTitle(title: String) = titled(title)
                                     @JavascriptInterface fun onDrm(system: String) {
@@ -1147,6 +1214,8 @@ fun PageStreamFinderDialog(
                                 dev.asfakul.yumeiro.online.web.BrowserFilters.shield(this, browser = browser)
                                 // SD-1: playlists the page's player loads are found by their content, in every frame.
                                 PageStreamCapture.addMediaTap(this)
+                                // R35 item 7: a site's service worker fetches media where the WebView's client never sees it.
+                                PageStreamCapture.watchServiceWorkers { u, m, h -> record(u, m, h) }
                                 // DL-WEB: a file link on the page opens the shared download popup.
                                 // ADCHAIN-2: a video / audio file the page hands over plays in Yumeiro's player.
                                 dev.asfakul.yumeiro.online.web.WebDownloads.attach(this, { currentUrl }) { req ->

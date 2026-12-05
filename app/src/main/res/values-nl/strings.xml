@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Audiosamplefrequentie</string>
     <string name="yt_set_audio_rate_line">Voor video\'s en downloads met alleen audio. Auto: de hoogste kwaliteit die de video biedt</string>
     <string name="yt_set_auto">Auto</string>
+    <string name="approve_on_service">Goedkeuren op %1$s</string>
+    <string name="code_expires_in">Code verloopt over %1$s</string>
+    <string name="copy_code">Code kopiëren</string>
+    <string name="open_service">%1$s openen</string>
+    <string name="trakt_development_note">Als Trakt zegt dat de app nog in ontwikkeling is, kunnen alleen testers inloggen totdat Trakt Yumeiro goedkeurt. Tik op Annuleren.</string>
+    <string name="data_credits">Gegevensbronnen</string>
 </resources>

@@ -373,6 +373,11 @@ builds on. You may study, change and share the code; modified versions must stay
 The **Yumeiro name, logo and icon are not covered by the licence**: forks must use their own name, icon and
 `applicationId`. See [TRADEMARKS.md](TRADEMARKS.md) and [NOTICE](NOTICE).
 
+## Data credits
+
+**Yumeiro uses Trakt but is not endorsed or certified by Trakt.** Watch history sync uses the [Trakt](https://trakt.tv) API.
+Data: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
+
 Fonts: Manrope and Unbounded, and Shippori Mincho in the README artwork, all SIL Open Font License 1.1
 ([licenses](licenses/)).
 

@@ -1384,7 +1384,8 @@ private fun VideoPlayerModalContent(
     if (onFatalError == null && isNetworkStream) LaunchedEffect(video.id) {
         val done = mutableListOf<dev.asfakul.yumeiro.player.StartRotation.Step>()
         while (true) {
-            val watch = dev.asfakul.yumeiro.player.StartWatch()
+            val loop = dev.asfakul.yumeiro.stream.isLoopbackUrl(StreamRepository.requestFor(video.uri)?.url ?: video.uri)
+            val watch = dev.asfakul.yumeiro.player.StartWatch.forStream(loop)
             var started = false
             while (true) {
                 delay(1_000L)
@@ -1392,7 +1393,7 @@ private fun VideoPlayerModalContent(
                     firstFrame = dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value.firstFrame,
                     failed = playerError != null,
                     counting = exoPlayer.playWhenReady && !resolving,
-                    bufferedMs = exoPlayer.totalBufferedDuration,
+                    bufferedMs = dev.asfakul.yumeiro.player.StartWatch.progress(exoPlayer.totalBufferedDuration, dev.asfakul.yumeiro.stream.local.LocalStreamServer.served.get(), loop),
                 )
                 if (v == dev.asfakul.yumeiro.player.StartWatch.Verdict.STARTED) { started = true; break }
                 if (v == dev.asfakul.yumeiro.player.StartWatch.Verdict.GIVE_UP) break

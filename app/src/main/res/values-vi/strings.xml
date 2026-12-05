@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Tần số lấy mẫu âm thanh</string>
     <string name="yt_set_audio_rate_line">Dành cho video và bản tải xuống chỉ có âm thanh. Tự động: Mức cao nhất mà video cung cấp</string>
     <string name="yt_set_auto">Tự động</string>
+    <string name="approve_on_service">Phê duyệt trên %1$s</string>
+    <string name="code_expires_in">Mã hết hạn sau %1$s</string>
+    <string name="copy_code">Sao chép mã</string>
+    <string name="open_service">Mở %1$s</string>
+    <string name="trakt_development_note">Nếu Trakt báo ứng dụng vẫn đang phát triển, chỉ người thử nghiệm mới đăng nhập được cho đến khi Trakt phê duyệt Yumeiro. Nhấn Hủy.</string>
+    <string name="data_credits">Nguồn dữ liệu</string>
 </resources>

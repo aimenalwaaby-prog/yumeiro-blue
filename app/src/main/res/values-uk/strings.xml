@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Частота дискретизації аудіо</string>
     <string name="yt_set_audio_rate_line">Для відео та завантажень лише з аудіо. Авто: найвища, яку пропонує відео</string>
     <string name="yt_set_auto">Авто</string>
+    <string name="approve_on_service">Підтвердьте в %1$s</string>
+    <string name="code_expires_in">Код спливе через %1$s</string>
+    <string name="copy_code">Копіювати код</string>
+    <string name="open_service">Відкрити %1$s</string>
+    <string name="trakt_development_note">Якщо Trakt пише, що застосунок ще в розробці, увійти можуть лише тестувальники, доки Trakt не схвалить Yumeiro. Натисніть «Скасувати».</string>
+    <string name="data_credits">Джерела даних</string>
 </resources>

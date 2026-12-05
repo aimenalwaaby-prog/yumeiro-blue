@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">অডিও স্যাম্পল রেট</string>
     <string name="yt_set_audio_rate_line">ভিডিও এবং শুধুমাত্র অডিও ডাউনলোডের জন্য। অটো: ভিডিওর সর্বোচ্চ রেট</string>
     <string name="yt_set_auto">অটো</string>
+    <string name="approve_on_service">%1$s-এ অনুমোদন দিন</string>
+    <string name="code_expires_in">কোডের মেয়াদ শেষ হবে %1$s পরে</string>
+    <string name="copy_code">কোড কপি করুন</string>
+    <string name="open_service">%1$s খুলুন</string>
+    <string name="trakt_development_note">Trakt যদি বলে অ্যাপটি এখনও ডেভেলপমেন্টে আছে, তাহলে Trakt Yumeiro অনুমোদন না করা পর্যন্ত শুধু টেস্টাররা সাইন ইন করতে পারবেন। বাতিল চাপুন।</string>
+    <string name="data_credits">ডেটার উৎস</string>
 </resources>

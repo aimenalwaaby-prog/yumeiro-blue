@@ -593,6 +593,7 @@ private fun CategoryPage(
                     item("social") { GroupLabel(tr(R.string.community, "Community")); SocialMediaCard() }
                     item("support") { GroupLabel(tr(R.string.support_yumeiro, "Support Yumeiro")); dev.asfakul.yumeiro.ui.screens.extras.SupportYumeiroCard(full = true) }
                     item("guide") { UserGuideEntryCard(onOpen = { onOpenCategory(Category.GUIDE) }) }
+                    item("credits") { GroupLabel(tr(R.string.data_credits, "Data credits")); DataCreditsCard() }
                 }
                 // Categories with their own screens never open here; offer the jump just in case.
                 else -> item("c") {
@@ -605,6 +606,22 @@ private fun CategoryPage(
 }
 
 // endregion
+
+/** Required third-party notices (Trakt API Use Policy, TMDB terms), shown in Settings > About. */
+@Composable
+internal fun DataCreditsCard() {
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    SettingsCard {
+        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+            Text(tr(R.string.yumeiro_uses_trakt_but_is_not, "Yumeiro uses Trakt but is not endorsed or certified by Trakt."),
+                color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.testTag("about_trakt_notice"))
+            androidx.compose.material3.TextButton(onClick = { runCatching { uri.openUri("https://trakt.tv") } },
+                modifier = Modifier.testTag("about_trakt_link")) { Text("trakt.tv", color = SpotifyGreen, fontSize = 13.sp) }
+            Text(tr(R.string.data_tmdb_this_product_uses_the, "Data: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."),
+                color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp)
+        }
+    }
+}
 
 // region shared rows (used by every settings card)
 

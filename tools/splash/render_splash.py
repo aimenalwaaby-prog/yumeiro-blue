@@ -5,8 +5,8 @@
 r34 K (v3, "Yume no shizuku", a dream's drop): renders Yumeiro's opening (app/src/main/res/raw/yumeiro_splash.mp4).
 
   The drop: one bead of warm light falls into the still night and touches it where the play button will be.
-  Ripples: thin rings spread like ink on still water. On the dark they are a whisper; where they cross the crescent
-           they are gold, and the moon is painted in behind them. The ring grain then melts into the logo's gradient.
+  Ripples: thin rings spread like ink on still water, a whisper on the dark. The moon fills with its colour from 0 to
+           100 % behind one soft front spreading from the drop (r35b: per pixel, so no rings or seams flicker on it).
   The echo: one ripple runs back in to the drop's point, and the play button condenses there from a bright bead.
   Sheen: one sweep of moonlight runs along the rim. It ends on the exact still logo, then leaves (drifts forward and
          dissolves), as before. Design notes: yumeiro-docs, session r34 round 4, SPLASH_K.md.
@@ -20,6 +20,7 @@ Layout: a square of 360 dp at 2 px / dp; the mark's 288-unit canvas is 288 dp in
 """
 import math, os, shutil, subprocess, sys, tempfile
 import cairo
+import numpy as np
 
 FPS = 60
 ANIM_MS, LEAVE_MS = 2000, 400
@@ -76,10 +77,40 @@ DROP_AT = PLAY_C                      # where the drop lands (mark units)
 RING_BIRTHS = [0.20 + 0.034 * k for k in range(7)]
 RING_SPEED = 150.0                    # mark units per unit of t
 REVEAL_FROM, REVEAL_TO = 0.20, 0.56   # the crescent fills in behind the ripple front
-SOLID_FROM, SOLID_TO = 0.42, 0.66     # the ripple grain melts into the logo's own gradient
+SOLID_FROM, SOLID_TO = 0.42, 0.66     # the moon's fill reaches 100 % at SOLID_TO
 ECHO_FROM, ECHO_TO = 0.56, 0.70       # one ripple runs back in to the drop's point
 PLAY_FROM, PLAY_TO = 0.66, 0.82       # the play button condenses where it met
 SHEEN_FROM, SHEEN_TO = 0.80, 0.97     # one sweep of moonlight along the rim
+
+
+FEATHER = 14.0                        # mark units: width of the fill's soft front
+_L = {}
+
+
+def _layer():
+    """The finished moon (premultiplied, 0..1) and each pixel's distance from the drop's point, in mark units."""
+    if not _L:
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, SIZE, SIZE); cr = cairo.Context(surf)
+        cr.translate(OX, OX); cr.scale(K, K); moon_path(cr)
+        cr.set_source(grad(list(zip((0, .55, 1), MOON_COLORS)), 24, 84, 84, 24, 1.0)); cr.fill(); surf.flush()
+        a = np.ndarray((SIZE, SIZE, 4), np.uint8, surf.get_data(), strides=(surf.get_stride(), 4, 1)).astype(np.float32) / 255
+        yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32) + 0.5
+        d = np.hypot((xx - OX) / K - DROP_AT[0], (yy - OX) / K - DROP_AT[1])
+        _L["l"], _L["d"] = a, d
+        _L["dmax"] = float(d[a[..., 3] > 0].max())
+    return _L["l"], _L["d"], _L["dmax"]
+
+
+def smooth_fill(cr, f, alpha):
+    layer, d, dmax = _layer()
+    c = -FEATHER / 2 + (dmax + FEATHER) * f
+    x = np.clip((c - d) / FEATHER + 0.5, 0, 1); m = (x * x * (3 - 2 * x)) * alpha
+    surf = cr.get_target(); surf.flush()
+    buf = np.ndarray((SIZE, SIZE, 4), np.uint8, surf.get_data(), strides=(surf.get_stride(), 4, 1))
+    dst = buf[..., :3].astype(np.float32) / 255.0
+    k = (layer[..., 3] * m)[..., None]
+    buf[..., :3] = np.round((layer[..., :3] * m[..., None] + dst * (1 - k)) * 255).astype(np.uint8)
+    surf.mark_dirty()
 
 
 def ring_path(cr, c, r, wob, seed):
@@ -120,23 +151,13 @@ def draw(cr, t, leave=0.0):
 
     cr.save(); cr.translate(OX, OX); cr.scale(K, K)
     src = grad(list(zip((0, .55, 1), MOON_COLORS)), 24, 84, 84, 24, 1.0)
-    # 2. Ripples (0.20-0.62): thin rings leave the drop. On the "water" they are a whisper; inside the crescent they
-    #    are gold and leave the moon painted behind them.
+    # 2. Ripples (0.20-0.62): thin rings leave the drop, a whisper on the "water"; the moon fills 0-100 % behind them.
     front = RING_SPEED * max(0.0, t - RING_BIRTHS[0])
-    solid = ease_in_out(phase(t, SOLID_FROM, SOLID_TO))
     if t > REVEAL_FROM:
-        # The crescent filled up to the ripple front, as rings of colour that melt into the solid logo.
-        cr.save(); moon_path(cr); cr.clip()
-        cr.arc(DROP_AT[0], DROP_AT[1], max(front * 0.92, 0.01), 0, 2 * math.pi); cr.clip()
-        cr.set_source(src); cr.paint_with_alpha((0.28 + 0.72 * solid) * fade)
-        grain = 1 - solid
-        if grain > 0:
-            for k in range(14):
-                r = 3.0 + k * 3.4
-                if r > front: break
-                cr.arc(DROP_AT[0], DROP_AT[1], r, 0, 2 * math.pi)
-                cr.set_source_rgba(*WARM, 0.35 * grain * fade); cr.set_line_width(1.2); cr.stroke()
-        cr.restore()
+        # The crescent fills with colour from 0 to 100 %: one soft front spreading out from the drop's point, computed
+        # per pixel (nothing else is drawn on the moon), so every pixel of the moon only ever gets brighter.
+        fm = ease_in_out(phase(t, REVEAL_FROM, SOLID_TO))
+        cr.restore(); smooth_fill(cr, fm, fade); cr.save(); cr.translate(OX, OX); cr.scale(K, K)
     for k, born in enumerate(RING_BIRTHS):
         age = t - born
         if age <= 0: continue
@@ -146,13 +167,11 @@ def draw(cr, t, leave=0.0):
         wob = 0.035 * life
         a_water = 0.16 * life ** 1.5 * (1 - 0.5 * k / len(RING_BIRTHS)) * fade
         if a_water > 0.004:
+            # On the dark only: the moon itself is left to its fill.
+            cr.save(); cr.rectangle(-OX / K, -OX / K, SIZE / K, SIZE / K); moon_path(cr)
+            cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); cr.clip()
             ring_path(cr, DROP_AT, r, wob, k * 1.3)
-            cr.set_source_rgba(*GOLD, a_water); cr.set_line_width(0.55); cr.stroke()
-        a_moon = 0.9 * life * (1 - solid) * fade
-        if a_moon > 0.004:
-            cr.save(); moon_path(cr); cr.clip()
-            ring_path(cr, DROP_AT, r, wob, k * 1.3)
-            cr.set_source_rgba(*WARM, 0.7 * a_moon); cr.set_line_width(1.8); cr.stroke(); cr.restore()
+            cr.set_source_rgba(*GOLD, a_water); cr.set_line_width(0.55); cr.stroke(); cr.restore()
 
     # 3. The echo (0.56-0.70): one ripple runs back in from the rim to the drop's point.
     echo = phase(t, ECHO_FROM, ECHO_TO)
@@ -190,7 +209,7 @@ def draw(cr, t, leave=0.0):
 
 def main():
     keep = sys.argv[sys.argv.index("--frames") + 1] if "--frames" in sys.argv else None
-    out = os.path.join(os.path.dirname(__file__), "..", "..", "app", "src", "main", "res", "raw", "yumeiro_splash.mp4")
+    out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(os.path.dirname(__file__), "..", "..", "app", "src", "main", "res", "raw", "yumeiro_splash.mp4")
     tmp = tempfile.mkdtemp()
     n_anim, n_leave = ANIM_MS * FPS // 1000, LEAVE_MS * FPS // 1000
     surf = cairo.ImageSurface(cairo.FORMAT_RGB24, SIZE, SIZE)
@@ -201,7 +220,7 @@ def main():
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(tmp, "f%03d.png"),
                     "-c:v", "libx264", "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
                     "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                    "-crf", "26", "-preset", "veryslow", "-g", str(FPS), "-movflags", "+faststart", "-an",
+                    "-crf", "24", "-preset", "veryslow", "-g", "600", "-keyint_min", "600", "-sc_threshold", "0", "-movflags", "+faststart", "-an",
                     "-metadata", "title=Yumeiro opening", os.path.abspath(out)], check=True)
     if keep:
         os.makedirs(keep, exist_ok=True)

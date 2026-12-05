@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Audio-Abtastrate</string>
     <string name="yt_set_audio_rate_line">Für Videos und reine Audio-Downloads. Auto: die höchste verfügbare Rate</string>
     <string name="yt_set_auto">Auto</string>
+    <string name="approve_on_service">Auf %1$s bestätigen</string>
+    <string name="code_expires_in">Code läuft ab in %1$s</string>
+    <string name="copy_code">Code kopieren</string>
+    <string name="open_service">%1$s öffnen</string>
+    <string name="trakt_development_note">Wenn Trakt meldet, dass die App noch in Entwicklung ist, können sich nur Tester anmelden, bis Trakt Yumeiro freigibt. Tippe auf Abbrechen.</string>
+    <string name="data_credits">Datenquellen</string>
 </resources>

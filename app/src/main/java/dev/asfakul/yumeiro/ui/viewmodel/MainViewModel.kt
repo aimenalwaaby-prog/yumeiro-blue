@@ -59,13 +59,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         playerManager.playbackState
             .map { it.copy(currentPositionMs = 0L, bufferedPositionMs = 0L) }
             .distinctUntilChanged(),
-        repository.audioTracks
-    ) { state, tracks ->
-        if (tracks.isEmpty()) return@combine state
+        repository.audioTracks,
+        repository.favoriteTrackIds,
+    ) { state, tracks, favs ->
+        // R35 item 1: the heart comes from the liked set for every track, so songs outside the library
+        // (YouTube Music, Telegram, shared files) fill it too.
         val byId = tracks.associateBy { it.id }
         state.copy(
-            currentTrack = state.currentTrack?.let { byId[it.id] ?: it },
-            queue = state.queue.map { byId[it.id] ?: it }
+            currentTrack = state.currentTrack?.let { dev.asfakul.yumeiro.data.music.FavoriteLook.mark(it, byId, favs) },
+            queue = state.queue.map { dev.asfakul.yumeiro.data.music.FavoriteLook.mark(it, byId, favs) }
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, playerManager.playbackState.value)
 
@@ -620,9 +622,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun onToggleFavorite(trackId: String) {
         viewModelScope.launch {
-            repository.toggleFavorite(trackId)
+            // R35 item 1: keep a song's details when it is not in the library, so Favorites can play it.
+            val ps = playerManager.playbackState.value
+            val track = ps.currentTrack?.takeIf { it.id == trackId } ?: ps.queue.firstOrNull { it.id == trackId }
+                ?: favoriteOutsideTracks.value.firstOrNull { it.id == trackId }
+            if (track != null) repository.toggleFavorite(track) else repository.toggleFavorite(trackId)
         }
     }
+
+    /** R35b item 1: the song menu passes the whole track, so a song that is neither playing nor in the library keeps its details. */
+    fun onToggleFavorite(track: AudioTrack) {
+        viewModelScope.launch { repository.toggleFavorite(track) }
+    }
+
+    /** Liked songs that are not in the phone's library (YouTube Music, Telegram, shared files). */
+    val favoriteOutsideTracks: StateFlow<List<AudioTrack>> = repository.favoriteOutsideTracks
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun onPermissionResult(granted: Boolean, permanentlyDenied: Boolean = false) {
         repository.updatePermissionStatus(granted, permanentlyDenied)

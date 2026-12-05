@@ -216,8 +216,20 @@ object OnlineRepository {
     /** One home row call's limit; also the budget for asking more batches (FE-2b). Changed only by tests. */
     @androidx.annotation.VisibleForTesting @Volatile internal var homeTimeoutMs = HOME_TIMEOUT_MS
     private const val SEARCH_TIMEOUT = 25_000L
-    private const val LOAD_TIMEOUT = 35_000L
-    private const val LINKS_TIMEOUT = 75_000L
+    /** R35b item 7: a title page's default budget when the extension declares none (CloudStream's own default). */
+    internal const val LOAD_TIMEOUT = 120_000L
+    /**
+     * R35 item 7: slow extractor chains (cinefreak's: a play ticket, then the file host) need longer than 75 s; Hikari
+     * gives CloudStream extensions their full 2 min, like the CloudStream app. Links found earlier still stream in at once.
+     */
+    internal const val LINKS_TIMEOUT = 120_000L
+
+    /**
+     * R35b item 7 (pure): the time an extension call gets. A CloudStream extension may declare its own budget
+     * (`loadTimeoutMs`, `loadLinksTimeoutMs`); slow chains such as cinefreak's do. It is honoured within 5 s..8 min,
+     * as CloudStream and Hikari do; with none declared the call gets [fallback].
+     */
+    internal fun budgetMs(declared: Long?, fallback: Long): Long = declared?.coerceIn(5_000L, 480_000L) ?: fallback
     private const val CACHE_MS = 15 * 60 * 1000L
     /** Same query, same Hue: reuse results for a while (typing back and forth, retries). */
     private const val SEARCH_CACHE_MS = 10 * 60 * 1000L
@@ -614,7 +626,7 @@ object OnlineRepository {
             detailCache[key] = Timed(System.currentTimeMillis(), saved)
             return@withContext saved
         }
-        val resp = withContext(ProviderBase(runCatching { api.mainUrl }.getOrDefault(""))) { ExtensionCall.bounded(LOAD_TIMEOUT) { api.load(url) } } ?: throw IllegalStateException("This title isn't available anymore")
+        val resp = withContext(ProviderBase(runCatching { api.mainUrl }.getOrDefault(""))) { ExtensionCall.bounded(budgetMs(runCatching { api.loadTimeoutMs }.getOrNull(), LOAD_TIMEOUT)) { api.load(url) } } ?: throw IllegalStateException("This title isn't available anymore")
         val detail = map(api, resp)
         detailCache[key] = Timed(System.currentTimeMillis(), detail)
         if (detail.unsupportedReason == null) dev.asfakul.yumeiro.cache.DataCache.write("detail", dk, dev.asfakul.yumeiro.cache.OnlineCodec.detail(detail))
@@ -708,7 +720,7 @@ object OnlineRepository {
         val base = runCatching { api.mainUrl }.getOrNull().orEmpty()
         val job = launch(Dispatchers.IO + ProviderBase(base)) {
             val result = runCatching {
-                ExtensionCall.bounded(LINKS_TIMEOUT) {
+                ExtensionCall.bounded(budgetMs(runCatching { api.loadLinksTimeoutMs }.getOrNull(), LINKS_TIMEOUT)) {
                     api.loadLinks(
                         data, false,
                         { sub -> UrlFix.normalize(sub.url, base).takeIf { UrlFix.isHttp(it) }?.let { trySend(LinkEvent.Subtitle(OnlineSubtitle(sub.lang.ifBlank { "Unknown" }, it, sub.headers.orEmpty()))) } },

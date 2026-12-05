@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Kadar sampel audio</string>
     <string name="yt_set_audio_rate_line">Untuk video dan muat turun audio sahaja. Auto: paling tinggi yang ditawarkan oleh video</string>
     <string name="yt_set_auto">Auto</string>
+    <string name="approve_on_service">Luluskan di %1$s</string>
+    <string name="code_expires_in">Kod tamat tempoh dalam %1$s</string>
+    <string name="copy_code">Salin kod</string>
+    <string name="open_service">Buka %1$s</string>
+    <string name="trakt_development_note">Jika Trakt mengatakan apl masih dalam pembangunan, hanya penguji boleh log masuk sehingga Trakt meluluskan Yumeiro. Ketik Batal.</string>
+    <string name="data_credits">Sumber data</string>
 </resources>

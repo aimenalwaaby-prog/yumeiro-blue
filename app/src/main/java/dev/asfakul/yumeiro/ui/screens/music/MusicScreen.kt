@@ -114,6 +114,7 @@ fun MusicScreen(
     onSortChange: (TrackSort) -> Unit,
     onTrackClick: (AudioTrack, List<AudioTrack>) -> Unit,
     onToggleFavorite: (String) -> Unit,
+    outsideFavorites: List<AudioTrack> = emptyList(),
     onTrackOptionsClick: (AudioTrack) -> Unit,
     onToggleSelectionMode: (String?) -> Unit,
     onToggleTrackSelection: (String) -> Unit,
@@ -137,7 +138,7 @@ fun MusicScreen(
     var expandedArtistName by remember { mutableStateOf<String?>(null) }
     var expandedFolderPath by remember { mutableStateOf<String?>(null) }
 
-    val favoriteTracks = remember(tracks) { tracks.filter { it.isFavorite } }
+    val favoriteTracks = remember(tracks, outsideFavorites) { tracks.filter { it.isFavorite } + outsideFavorites }
     val currentTrackList = if (activeTab == 4) favoriteTracks else tracks
 
     Column(
