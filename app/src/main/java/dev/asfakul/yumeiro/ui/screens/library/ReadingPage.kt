@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -100,12 +101,29 @@ fun ReadingPage(
 ) {
     // r31c item 14: Reading opens on Manga every time; Novels shows only while it is picked (not stored).
     var tab by rememberSaveable { mutableStateOf(ReadingTab.MANGA) }
+    // r36 B3 (#62-3): Continuing / History sits behind the clock icon at the top right; Back closes it.
+    var history by rememberSaveable { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = history) { history = false }
     Column(modifier.fillMaxSize().testTag("reading_page")) {
-        ReadingTabs(tab) { t -> tab = t }
-        dev.asfakul.yumeiro.ui.components.TabSwap(tab, { it.ordinal }, Modifier.fillMaxSize().tabSwipe(tab.ordinal, ReadingTab.entries.size, { tab = ReadingTab.entries[it] }), label = "reading_tab_swap") { t ->
-            when (t) {
-                ReadingTab.MANGA -> ReadingLibraryContent(onOpenTitle = onOpenManga, onOpenSources = onOpenMangaSources, onResume = onResumeManga)
-                ReadingTab.NOVELS -> NovelShelfContent(onOpenNovel = onOpenNovel, onOpenSources = onOpenNovelSources, onResume = onResumeNovel)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { ReadingTabs(tab) { t -> tab = t } }
+            val on = history
+            androidx.compose.material3.IconButton(
+                onClick = { history = !history },
+                modifier = Modifier.padding(end = 8.dp).semantics { selected = on }.testTag("reading_history_open"),
+            ) {
+                androidx.compose.material3.Icon(
+                    androidx.compose.material.icons.Icons.Default.History, tr(R.string.history, "History"),
+                    tint = if (on) SpotifyGreen else TextPrimary,
+                )
+            }
+        }
+        dev.asfakul.yumeiro.ui.components.TabSwap(history to tab, { (if (it.first) 2 else 0) + it.second.ordinal }, Modifier.fillMaxSize().tabSwipe(tab.ordinal, ReadingTab.entries.size, { tab = ReadingTab.entries[it] }), label = "reading_tab_swap") { (h, t) ->
+            when {
+                h && t == ReadingTab.MANGA -> MangaHistoryList(onOpenTitle = onOpenManga, onResume = onResumeManga)
+                h -> NovelHistoryList(onOpenNovel = onOpenNovel, onResume = onResumeNovel)
+                t == ReadingTab.MANGA -> ReadingLibraryContent(onOpenTitle = onOpenManga, onOpenSources = onOpenMangaSources, onResume = onResumeManga)
+                else -> NovelShelfContent(onOpenNovel = onOpenNovel, onOpenSources = onOpenNovelSources, onResume = onResumeNovel)
             }
         }
     }
@@ -117,28 +135,13 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
     val context = LocalContext.current
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { NovelLibrary.ensureLoaded(context) } }
     val library by NovelLibrary.entries.collectAsState()
-    val reading = remember(library) { library.values.filter { it.readAt > 0 && !it.chapterPath.isNullOrBlank() }.sortedByDescending { it.readAt } }
     val saved = remember(library) { library.values.filter { it.saved }.sortedBy { it.name.lowercase() } }
     fun item(e: NovelLibrary.Entry) = NovelItem(e.pluginId, e.name, e.path, e.cover)
-    // r34 item 1: same history delete as Manga.
-    var asking by remember { mutableStateOf<NovelLibrary.Entry?>(null) }
-    dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(asking?.name, { asking?.let { dev.asfakul.yumeiro.ui.components.ReadingHistory.removeNovel(context, it) } }, { asking = null })
     LazyColumn(
         modifier.fillMaxSize().testTag("reading_novels"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_novels"),
         contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp, 8.dp, 16.dp, 140.dp)), verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // r31c item 14: no "Your shelf · Browse" card; the page is the shelf itself.
-        if (reading.isNotEmpty()) {
-            item("cr_h") { LibrarySectionHeader("Continue reading") }
-            item("cr_clear") { dev.asfakul.yumeiro.ui.components.ClearHistoryBar(reading.size, { dev.asfakul.yumeiro.ui.components.ReadingHistory.clearNovels(context) }, "reading_novel_history_clear") }
-            item("cr") {
-                LazyRow(Modifier.testTag("reading_continue_row"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(reading.take(20), key = { "ncr_" + it.key }) { e ->
-                        NovelShelfCover(e, e.chapterName, onLongClick = { asking = e }) { val r = onResume; if (r != null) r(e) else onOpenNovel(item(e)) }
-                    }
-                }
-            }
-        }
         item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else tr(R.string.titles, "%1\$s titles", saved.size)) }
         if (saved.isEmpty()) item("sv_empty") {
             Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp).testTag("reading_novels_empty")) {

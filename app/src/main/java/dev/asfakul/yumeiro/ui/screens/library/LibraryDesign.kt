@@ -347,22 +347,10 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
     val context = LocalContext.current
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaLibrary.load(context) } }
     val entries by MangaLibrary.entries.collectAsState()
-    val reading = remember(entries) { entries.filter { it.lastChapterUrl != null }.sortedByDescending { it.updatedAt } }
     val saved = remember(entries) { entries.filter { it.saved }.sortedBy { it.title.lowercase() } }
-    // r34 item 1: long-press a title in Continue reading to remove it; Clear history empties the row (Undo).
-    var asking by remember { mutableStateOf<MangaLibrary.Entry?>(null) }
-    dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(asking?.title, { asking?.let { dev.asfakul.yumeiro.ui.components.ReadingHistory.removeManga(context, it) } }, { asking = null })
+    // r36 B3: Continue reading (with remove / clear) moved to the History list behind the top-right icon.
     LazyColumn(modifier.fillMaxSize().testTag("reading_library"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_library"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp, 8.dp, 16.dp, 140.dp)), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // r31c item 14: no "Your shelf · Browse" card; the page is the shelf itself.
-        if (reading.isNotEmpty()) {
-            item("cr_h") { LibrarySectionHeader("Continue reading") }
-            item("cr_clear") { dev.asfakul.yumeiro.ui.components.ClearHistoryBar(reading.size, { dev.asfakul.yumeiro.ui.components.ReadingHistory.clearManga(context) }, "reading_manga_history_clear") }
-            item("cr") {
-                LazyRow(Modifier.testTag("reading_continue_row"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(reading.take(20), key = { "cr_" + it.key }) { e -> ShelfCover(e, e.lastChapterName, onLongClick = { asking = e }) { val r = onResume; if (r != null && e.lastChapterUrl != null) r(e) else onOpenTitle(MangaItem(e.providerId, e.url, e.title, e.cover)) } }
-                }
-            }
-        }
         item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else tr(R.string.titles, "%1\$s titles", saved.size)) }
         if (saved.isEmpty()) item("sv_empty") {
             Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp)) {
