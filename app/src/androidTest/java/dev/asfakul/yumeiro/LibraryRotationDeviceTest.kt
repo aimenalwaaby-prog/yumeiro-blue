@@ -49,7 +49,9 @@ class LibraryRotationDeviceTest {
             )
         }
         rule.waitForIdle()
-        rule.onNodeWithTag("library_screen_root").performScrollToNode(hasTestTag("playlist_item_pl_rotate"))
+        // r36 B4: playlists live on the Library's Music tab.
+        rule.onNodeWithTag("library_tab_music", useUnmergedTree = true).performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("library_music").performScrollToNode(hasTestTag("playlist_item_pl_rotate"))
         rule.onNodeWithTag("playlist_item_pl_rotate", useUnmergedTree = true).performClick()
         rule.waitForIdle()
         val openBefore = has("playlist_detail_view")

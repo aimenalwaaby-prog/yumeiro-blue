@@ -61,7 +61,7 @@ class LibraryLayoutTest {
     @Test fun specRoundTripsAndFallsBack() {
         val s = ShelfLayout.Spec(4, ShelfLayout.Card.POSTER, ShelfLayout.Scroll.VERTICAL)
         assertEquals(s, ShelfLayout.decode(ShelfLayout.Page.LIBRARY, ShelfLayout.encode(s)))
-        assertEquals(ShelfLayout.Scroll.HORIZONTAL, ShelfLayout.defaults(ShelfLayout.Page.LIBRARY).scroll)
+        assertEquals("#62-12 downward scroll by default", ShelfLayout.Scroll.VERTICAL, ShelfLayout.defaults(ShelfLayout.Page.LIBRARY).scroll)
         assertEquals(ShelfLayout.Scroll.VERTICAL, ShelfLayout.defaults(ShelfLayout.Page.READING).scroll)
         assertEquals("only 3 or 4 per row", 3, ShelfLayout.decode(ShelfLayout.Page.READING, "c=9;k=nope").columns)
     }
@@ -95,9 +95,10 @@ class LibraryLayoutTest {
         assertTrue("Video tab: the Reading shelf", has("lib_shelf_reading"))
         assertFalse("music is not on the Video tab", has("lib_fav_card"))
         assertTrue("layout sheet on the Video tab", has("shelf_layout_open"))
-        click("shelf_layout_open"); click("shelf_scroll_vertical")
-        assertFalse("vertical grid: no shelf plank", has("lib_shelf_reading_plank"))
+        assertFalse("vertical grid by default: no shelf plank", has("lib_shelf_reading_plank"))
         assertTrue(has("lib_shelf_book"))
+        click("shelf_layout_open"); click("shelf_scroll_horizontal")
+        assertTrue("horizontal shelves on request", has("lib_shelf_reading_plank"))
         click("library_tab_music")
         assertTrue("Music tab: liked songs", has("lib_fav_card"))
         assertFalse(has("lib_shelf_reading"))

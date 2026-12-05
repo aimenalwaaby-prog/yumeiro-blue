@@ -108,15 +108,13 @@ internal object LibraryShelves {
 /** A shelf: header (kanji · label, title, See all), the covers in a row and the plank under them. */
 @Composable
 internal fun LibraryShelf(
-    title: String, count: Int, tag: String, onSeeAll: () -> Unit,
+    title: String, count: Int, tag: String, onSeeAll: (() -> Unit)?,
+    gap: androidx.compose.ui.unit.Dp = 12.dp,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val p = LocalMtPalette.current
     Column(Modifier.fillMaxWidth().testTag(tag)) {
-        dev.asfakul.yumeiro.ui.components.YuSection(
-            kana = "棚", label = tr(R.string.lib_shelf_count, "%1\$s saved", count), title = title,
-            top = 6.dp, action = tr(R.string.see_all, "See all"), onAction = onSeeAll, actionTag = tag + "_all",
-        )
+        ShelfHeader(title, count, tag, onSeeAll)
         Box(Modifier.fillMaxWidth()) {
             // The plank: a soft accent board the covers stand on, with a shadow line under it.
             Box(
@@ -127,70 +125,81 @@ internal fun LibraryShelf(
                     .testTag(tag + "_plank"),
             )
             LazyRow(
-                Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(gap),
                 contentPadding = PaddingValues(horizontal = 6.dp), content = content,
             )
         }
     }
 }
 
-/** One cover standing on a shelf: the cover, the title and a small note (chapter, status). */
 @Composable
-internal fun ShelfBook(title: String, note: String?, tag: String, onClick: () -> Unit, cover: @Composable () -> Unit) {
-    Column(
-        Modifier.width(104.dp).clip(yuRound(12)).clickable(role = Role.Button, onClickLabel = title, onClick = onClick).testTag(tag),
-    ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(0.68f).shadow(4.dp, yuRound(10)).clip(yuRound(10)).background(GlassFill)) { cover() }
-        Spacer(Modifier.height(6.dp))
-        Text(title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(note?.takeIf { it.isNotBlank() } ?: " ", color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(10.dp))
+private fun ShelfHeader(title: String, count: Int, tag: String, onSeeAll: (() -> Unit)?) {
+    dev.asfakul.yumeiro.ui.components.YuSection(
+        kana = "棚", label = tr(R.string.lib_shelf_count, "%1\$s saved", count), title = title,
+        top = 6.dp, action = if (onSeeAll != null) tr(R.string.see_all, "See all") else null, onAction = onSeeAll, actionTag = tag + "_all",
+    )
+}
+
+/**
+ * r36 B6/B12: one titled section in the chosen layout. Horizontal: a shelf of posters sized so [ShelfLayout.Spec.columns]
+ * fit (plus a peek). Vertical: the header, then a grid with that many posters per row.
+ */
+internal fun <T> androidx.compose.foundation.lazy.LazyListScope.shelfSection(
+    title: String, count: Int, tag: String, onSeeAll: (() -> Unit)?, list: List<T>, spec: ShelfLayout.Spec,
+    available: androidx.compose.ui.unit.Dp, key: (T) -> String, card: @Composable (item: T, width: androidx.compose.ui.unit.Dp?) -> Unit,
+) {
+    if (list.isEmpty()) return
+    val cols = ShelfLayout.effectiveColumns(spec.columns, available)
+    val gap = shelfGap(spec.card)
+    if (spec.scroll == ShelfLayout.Scroll.HORIZONTAL) item(key = tag) {
+        val w = ShelfLayout.shelfPosterWidth(available - 12.dp, cols, gap)
+        LibraryShelf(title, count, tag, onSeeAll, gap) {
+            items(list, key = { "$tag:" + key(it) }) { e -> card(e, w) }
+        }
+    } else {
+        item(key = tag) { Box(Modifier.testTag(tag)) { ShelfHeader(title, count, tag, onSeeAll) } }
+        shelfGrid(list, cols, gap, "$tag:", key) { e -> card(e, null) }
     }
 }
 
-/** The two Library shelves (My List, Reading) as list items; each shows only when something is on it. */
+/** One cover on a shelf or in a grid: the cover, the title and a small note (chapter, status). */
+@Composable
+internal fun ShelfBook(title: String, note: String?, tag: String, onClick: () -> Unit, card: ShelfLayout.Card = ShelfLayout.Card.STANDARD, width: androidx.compose.ui.unit.Dp? = 104.dp, cover: @Composable () -> Unit) {
+    ShelfCard(title, note, card, tag, width = width, onClick = onClick, cover = cover)
+}
+
+/** The Library shelves (Downloaded, My List, Reading) as list items; each shows only when something is on it. */
 internal fun androidx.compose.foundation.lazy.LazyListScope.libraryShelves(
     myList: List<OnlineBookmarks.Bookmark>, books: List<LibraryShelves.Book>, booksCount: Int, savedCount: Int,
     onOpenTitle: (OnlineBookmarks.Bookmark) -> Unit, onOpenBook: (LibraryShelves.Book) -> Unit,
     onSeeMyList: () -> Unit, onSeeReading: () -> Unit,
     downloaded: List<LibraryShelves.Downloaded> = emptyList(), downloadedCount: Int = 0,
     onOpenDownloaded: (LibraryShelves.Downloaded) -> Unit = {}, onSeeDownloads: () -> Unit = {},
+    spec: ShelfLayout.Spec = ShelfLayout.defaults(ShelfLayout.Page.LIBRARY), available: androidx.compose.ui.unit.Dp = 360.dp,
 ) {
     // #62: downloads live in the Library too; a tap opens the title's offline page.
-    if (downloaded.isNotEmpty()) item(key = "shelf_downloaded") {
-        LibraryShelf(tr(R.string.lib_shelf_downloaded, "Downloaded"), downloadedCount, "lib_shelf_downloaded", onSeeDownloads) {
-            items(downloaded, key = { "sld_" + it.key }) { d ->
-                val ctx = androidx.compose.ui.platform.LocalContext.current
-                val poster = androidx.compose.runtime.produceState(d.posterUrl, d.key) {
-                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        dev.asfakul.yumeiro.online.download.OfflineMeta.imageOrUrl(ctx, d.api, d.titleUrl, d.posterUrl)
-                    }
-                }.value
-                ShelfBook(d.title, tr(R.string.lib_downloaded_eps, "%1\$s downloaded", d.episodes), "lib_shelf_dl", { onOpenDownloaded(d) }) {
-                    dev.asfakul.yumeiro.ui.screens.online.PosterImage(poster, d.posterHeaders, Modifier.fillMaxSize())
-                }
+    shelfSection(tr(R.string.lib_shelf_downloaded, "Downloaded"), downloadedCount, "lib_shelf_downloaded", onSeeDownloads, downloaded, spec, available, { it.key }) { d, w ->
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val poster = androidx.compose.runtime.produceState(d.posterUrl, d.key) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                dev.asfakul.yumeiro.online.download.OfflineMeta.imageOrUrl(ctx, d.api, d.titleUrl, d.posterUrl)
             }
+        }.value
+        ShelfBook(d.title, tr(R.string.lib_downloaded_eps, "%1\$s downloaded", d.episodes), "lib_shelf_dl", { onOpenDownloaded(d) }, spec.card, w) {
+            dev.asfakul.yumeiro.ui.screens.online.PosterImage(poster, d.posterHeaders, Modifier.fillMaxSize())
         }
     }
-    if (myList.isNotEmpty()) item(key = "shelf_mylist") {
-        LibraryShelf(tr(R.string.my_list, "My List"), savedCount, "lib_shelf_mylist", onSeeMyList) {
-            items(myList, key = { "slm_" + it.key }) { b ->
-                ShelfBook(b.name, b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label ?: b.api, "lib_shelf_title", { onOpenTitle(b) }) {
-                    dev.asfakul.yumeiro.ui.screens.online.PosterImage(b.posterUrl, b.posterHeaders, Modifier.fillMaxSize())
-                }
-            }
+    shelfSection(tr(R.string.my_list, "My List"), savedCount, "lib_shelf_mylist", onSeeMyList, myList, spec, available, { it.key }) { b, w ->
+        ShelfBook(b.name, b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label ?: b.api, "lib_shelf_title", { onOpenTitle(b) }, spec.card, w) {
+            dev.asfakul.yumeiro.ui.screens.online.PosterImage(b.posterUrl, b.posterHeaders, Modifier.fillMaxSize())
         }
     }
-    if (books.isNotEmpty()) item(key = "shelf_reading") {
-        LibraryShelf(tr(R.string.reading, "Reading"), booksCount, "lib_shelf_reading", onSeeReading) {
-            items(books, key = { "slr_" + it.key }) { b ->
-                ShelfBook(b.title, b.note, "lib_shelf_book", { onOpenBook(b) }) {
-                    if (b.kind == LibraryShelves.Kind.MANGA) dev.asfakul.yumeiro.ui.screens.manga.MangaCoverImage(b.owner, b.cover, Modifier.fillMaxSize())
-                    else dev.asfakul.yumeiro.ui.screens.online.PosterImage(
-                        b.cover, dev.asfakul.yumeiro.sources.novel.NovelImageHeaders.of(b.owner), Modifier.fillMaxSize(), fallbackIcon = Icons.AutoMirrored.Filled.MenuBook,
-                    )
-                }
-            }
+    shelfSection(tr(R.string.reading, "Reading"), booksCount, "lib_shelf_reading", onSeeReading, books, spec, available, { it.key }) { b, w ->
+        ShelfBook(b.title, b.note, "lib_shelf_book", { onOpenBook(b) }, spec.card, w) {
+            if (b.kind == LibraryShelves.Kind.MANGA) dev.asfakul.yumeiro.ui.screens.manga.MangaCoverImage(b.owner, b.cover, Modifier.fillMaxSize())
+            else dev.asfakul.yumeiro.ui.screens.online.PosterImage(
+                b.cover, dev.asfakul.yumeiro.sources.novel.NovelImageHeaders.of(b.owner), Modifier.fillMaxSize(), fallbackIcon = Icons.AutoMirrored.Filled.MenuBook,
+            )
         }
     }
 }

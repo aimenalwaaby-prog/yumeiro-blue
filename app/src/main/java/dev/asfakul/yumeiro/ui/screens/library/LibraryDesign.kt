@@ -349,36 +349,44 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
     val entries by MangaLibrary.entries.collectAsState()
     val saved = remember(entries) { entries.filter { it.saved }.sortedBy { it.title.lowercase() } }
     // r36 B3: Continue reading (with remove / clear) moved to the History list behind the top-right icon.
-    LazyColumn(modifier.fillMaxSize().testTag("reading_library"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_library"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp, 8.dp, 16.dp, 140.dp)), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // r31c item 14: no "Your shelf · Browse" card; the page is the shelf itself.
-        item("sv_h") { LibrarySectionHeader("Saved", if (saved.isEmpty()) null else tr(R.string.titles, "%1\$s titles", saved.size)) }
-        if (saved.isEmpty()) item("sv_empty") {
-            Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp)) {
-                Text(stringResource(R.string.nothing_on_your_shelf_yet), color = TextPrimary, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.install_a_manga_source_open_a), color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.add_manga_sources), color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                    modifier = Modifier.clip(yuRound(20)).background(SpotifyGreen).clickable(onClick = onOpenSources).padding(horizontal = 16.dp, vertical = 8.dp))
+    val spec = rememberShelfLayout(ShelfLayout.Page.READING)
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+    val available = maxWidth - 32.dp
+    LazyColumn(Modifier.fillMaxSize().testTag("reading_library"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_library"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp, 8.dp, 16.dp, 140.dp)), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (saved.isEmpty()) {
+            item("sv_h") { LibrarySectionHeader("Saved", null) }
+            item("sv_empty") {
+                Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp)) {
+                    Text(stringResource(R.string.nothing_on_your_shelf_yet), color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.install_a_manga_source_open_a), color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.add_manga_sources), color = OnAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                        modifier = Modifier.clip(yuRound(20)).background(SpotifyGreen).clickable(onClick = onOpenSources).padding(horizontal = 16.dp, vertical = 8.dp))
+                }
             }
-        } else items(saved.chunked(3), key = { r -> "sv_" + r.joinToString { it.key } }) { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { e -> Box(Modifier.weight(1f)) { ShelfCover(e, e.lastChapterName, fill = true) { onOpenTitle(MangaItem(e.providerId, e.url, e.title, e.cover)) } } }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+        } else readingSections(saved, spec, available, "sv", { it.key }, { it.lastChapterName != null }) { e, w ->
+            ShelfCard(e.title, e.lastChapterName, spec.card, "reading_manga_cover", width = w, onClick = { onOpenTitle(MangaItem(e.providerId, e.url, e.title, e.cover)) }) {
+                dev.asfakul.yumeiro.ui.screens.manga.MangaCoverImage(e.providerId, e.cover, Modifier.fillMaxSize())
             }
         }
     }
-}
-
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-private fun ShelfCover(e: MangaLibrary.Entry, subtitle: String?, fill: Boolean = false, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
-    Column((if (fill) Modifier.fillMaxWidth() else Modifier.width(108.dp)).clip(yuRound(14)).combinedClickable(onLongClick = onLongClick, onClick = onClick).padding(bottom = 10.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(0.7f).clip(yuRound(14)).background(GlassFill)) {
-            dev.asfakul.yumeiro.ui.screens.manga.MangaCoverImage(e.providerId, e.cover, Modifier.fillMaxSize())
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(e.title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
-        subtitle?.let { Text(it, color = TextTertiary, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }
 
+/**
+ * r36 B12: Reading's saved titles in the chosen layout. Vertical: one "Saved" grid (as before). Horizontal: two
+ * shelves, In progress (a chapter opened) and Not started, so the row layout reads like the Library's.
+ */
+internal fun <T> androidx.compose.foundation.lazy.LazyListScope.readingSections(
+    saved: List<T>, spec: ShelfLayout.Spec, available: androidx.compose.ui.unit.Dp, tag: String, key: (T) -> String, started: (T) -> Boolean,
+    card: @Composable (T, androidx.compose.ui.unit.Dp?) -> Unit,
+) {
+    if (spec.scroll == ShelfLayout.Scroll.VERTICAL) {
+        item(tag + "_h") { LibrarySectionHeader("Saved", tr(R.string.titles, "%1\$s titles", saved.size)) }
+        shelfGrid(saved, ShelfLayout.effectiveColumns(spec.columns, available), shelfGap(spec.card), tag + "_", key, { card(it, null) })
+    } else {
+        val (going, fresh) = saved.partition(started)
+        shelfSection(tr(R.string.in_progress, "In progress"), going.size, tag + "_going", null, going, spec, available, key, card)
+        shelfSection(tr(R.string.shelf_not_started, "Not started"), fresh.size, tag + "_fresh", null, fresh, spec, available, key, card)
+    }
+}

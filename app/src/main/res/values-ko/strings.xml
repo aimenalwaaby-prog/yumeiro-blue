@@ -4966,4 +4966,15 @@
     <string name="oldest_first">오래된순</string>
     <string name="music_history_clear_ask">이 목록을 지울까요? 노래와 재생목록은 그대로 남습니다.</string>
     <string name="music_history_cleared">감상 기록을 지웠습니다</string>
+    <string name="shelf_poster_size">포스터 크기</string>
+    <string name="shelf_per_row">한 줄에 %1$s개</string>
+    <string name="shelf_card_style">카드 스타일</string>
+    <string name="shelf_card_standard">기본</string>
+    <string name="shelf_card_compact">간단히</string>
+    <string name="shelf_card_poster">포스터만</string>
+    <string name="shelf_scroll">스크롤</string>
+    <string name="shelf_scroll_vertical">세로 그리드</string>
+    <string name="shelf_scroll_horizontal">가로 선반</string>
+    <string name="shelf_not_started">시작 안 함</string>
+    <string name="library_video_empty_hint">내 목록에 작품을 저장하거나 에피소드를 다운로드하거나 책을 보관하면 여기에 표시됩니다.</string>
 </resources>

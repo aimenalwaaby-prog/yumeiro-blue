@@ -4966,4 +4966,15 @@
     <string name="oldest_first">古い順</string>
     <string name="music_history_clear_ask">このリストを消去しますか？曲とプレイリストは残ります。</string>
     <string name="music_history_cleared">再生履歴を消去しました</string>
+    <string name="shelf_poster_size">ポスターのサイズ</string>
+    <string name="shelf_per_row">1行に%1$s個</string>
+    <string name="shelf_card_style">カードのスタイル</string>
+    <string name="shelf_card_standard">標準</string>
+    <string name="shelf_card_compact">コンパクト</string>
+    <string name="shelf_card_poster">ポスターのみ</string>
+    <string name="shelf_scroll">スクロール</string>
+    <string name="shelf_scroll_vertical">縦のグリッド</string>
+    <string name="shelf_scroll_horizontal">横の棚</string>
+    <string name="shelf_not_started">未読</string>
+    <string name="library_video_empty_hint">マイリストに作品を保存するか、エピソードをダウンロードするか、本を保存するとここに表示されます。</string>
 </resources>

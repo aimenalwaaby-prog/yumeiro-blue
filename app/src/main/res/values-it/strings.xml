@@ -4966,4 +4966,15 @@
     <string name="oldest_first">Prima i più vecchi</string>
     <string name="music_history_clear_ask">Cancellare questo elenco? Brani e playlist restano.</string>
     <string name="music_history_cleared">Cronologia di ascolto cancellata</string>
+    <string name="shelf_poster_size">Dimensione locandine</string>
+    <string name="shelf_per_row">%1$s per riga</string>
+    <string name="shelf_card_style">Stile scheda</string>
+    <string name="shelf_card_standard">Standard</string>
+    <string name="shelf_card_compact">Compatto</string>
+    <string name="shelf_card_poster">Solo locandina</string>
+    <string name="shelf_scroll">Scorrimento</string>
+    <string name="shelf_scroll_vertical">Griglia verticale</string>
+    <string name="shelf_scroll_horizontal">Scaffali orizzontali</string>
+    <string name="shelf_not_started">Non iniziato</string>
+    <string name="library_video_empty_hint">Salva un titolo nella Mia lista, scarica un episodio o tieni un libro e comparirà qui.</string>
 </resources>

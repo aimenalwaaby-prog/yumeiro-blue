@@ -4966,4 +4966,15 @@
     <string name="oldest_first">الأقدم أولاً</string>
     <string name="music_history_clear_ask">هل تريد مسح هذه القائمة؟ تبقى أغانيك وقوائم التشغيل.</string>
     <string name="music_history_cleared">تم مسح سجل الاستماع</string>
+    <string name="shelf_poster_size">حجم الملصق</string>
+    <string name="shelf_per_row">%1$s في كل صف</string>
+    <string name="shelf_card_style">نمط البطاقة</string>
+    <string name="shelf_card_standard">قياسي</string>
+    <string name="shelf_card_compact">مضغوط</string>
+    <string name="shelf_card_poster">الملصق فقط</string>
+    <string name="shelf_scroll">التمرير</string>
+    <string name="shelf_scroll_vertical">شبكة عمودية</string>
+    <string name="shelf_scroll_horizontal">رفوف أفقية</string>
+    <string name="shelf_not_started">لم يبدأ</string>
+    <string name="library_video_empty_hint">احفظ عنوانًا في قائمتي أو نزّل حلقة أو احتفظ بكتاب، وسيظهر هنا.</string>
 </resources>

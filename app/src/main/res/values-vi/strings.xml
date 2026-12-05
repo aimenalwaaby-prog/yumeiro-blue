@@ -4966,4 +4966,15 @@
     <string name="oldest_first">Cũ nhất trước</string>
     <string name="music_history_clear_ask">Xóa danh sách này? Bài hát và danh sách phát của bạn vẫn còn.</string>
     <string name="music_history_cleared">Đã xóa lịch sử nghe</string>
+    <string name="shelf_poster_size">Kích thước poster</string>
+    <string name="shelf_per_row">%1$s mỗi hàng</string>
+    <string name="shelf_card_style">Kiểu thẻ</string>
+    <string name="shelf_card_standard">Tiêu chuẩn</string>
+    <string name="shelf_card_compact">Thu gọn</string>
+    <string name="shelf_card_poster">Chỉ poster</string>
+    <string name="shelf_scroll">Cuộn</string>
+    <string name="shelf_scroll_vertical">Lưới dọc</string>
+    <string name="shelf_scroll_horizontal">Kệ ngang</string>
+    <string name="shelf_not_started">Chưa bắt đầu</string>
+    <string name="library_video_empty_hint">Lưu một tựa vào Danh sách của tôi, tải một tập hoặc giữ một cuốn sách, nó sẽ hiện ở đây.</string>
 </resources>

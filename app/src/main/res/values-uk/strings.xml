@@ -4966,4 +4966,15 @@
     <string name="oldest_first">Спочатку старі</string>
     <string name="music_history_clear_ask">Очистити цей список? Ваші пісні й плейлисти залишаться.</string>
     <string name="music_history_cleared">Історію прослуховування очищено</string>
+    <string name="shelf_poster_size">Розмір постерів</string>
+    <string name="shelf_per_row">%1$s у ряду</string>
+    <string name="shelf_card_style">Стиль картки</string>
+    <string name="shelf_card_standard">Звичайний</string>
+    <string name="shelf_card_compact">Компактний</string>
+    <string name="shelf_card_poster">Лише постер</string>
+    <string name="shelf_scroll">Прокручування</string>
+    <string name="shelf_scroll_vertical">Вертикальна сітка</string>
+    <string name="shelf_scroll_horizontal">Горизонтальні полиці</string>
+    <string name="shelf_not_started">Не розпочато</string>
+    <string name="library_video_empty_hint">Додайте тайтл до «Мого списку», завантажте серію або збережіть книжку — і вона з\'явиться тут.</string>
 </resources>

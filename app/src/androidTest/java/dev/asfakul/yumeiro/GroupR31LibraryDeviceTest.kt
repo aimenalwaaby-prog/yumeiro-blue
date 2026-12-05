@@ -77,7 +77,7 @@ class GroupR31LibraryDeviceTest {
     }
 
     private fun scrollLibrary(tag: String) {
-        runCatching { rule.onNodeWithTag("library_screen_root", true).performScrollToNode(hasTestTag(tag)) }
+        runCatching { rule.onNodeWithTag("library_video", true).performScrollToNode(hasTestTag(tag)) }
         settle(400)
     }
 
@@ -89,6 +89,11 @@ class GroupR31LibraryDeviceTest {
         scrollLibrary("lib_shelf_mylist")
         wait("My List shelf") { has("lib_shelf_mylist") }
         wait("saved show on the shelf") { hasText("Yu Shelf Show") }
+        // r36 B12: Library opens as a vertical grid (#62-12); horizontal shelves keep the plank.
+        dev.asfakul.yumeiro.ui.screens.library.ShelfLayout.set(ctx, dev.asfakul.yumeiro.ui.screens.library.ShelfLayout.Page.LIBRARY,
+            dev.asfakul.yumeiro.ui.screens.library.ShelfLayout.defaults(dev.asfakul.yumeiro.ui.screens.library.ShelfLayout.Page.LIBRARY)
+                .copy(scroll = dev.asfakul.yumeiro.ui.screens.library.ShelfLayout.Scroll.HORIZONTAL))
+        settle()
         wait("shelf plank") { has("lib_shelf_mylist_plank") }
         scrollLibrary("lib_shelf_reading")
         wait("Reading shelf") { has("lib_shelf_reading") }

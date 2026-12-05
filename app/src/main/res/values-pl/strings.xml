@@ -4966,4 +4966,15 @@
     <string name="oldest_first">Najstarsze najpierw</string>
     <string name="music_history_clear_ask">Wyczyścić tę listę? Twoje utwory i playlisty zostaną.</string>
     <string name="music_history_cleared">Wyczyszczono historię słuchania</string>
+    <string name="shelf_poster_size">Rozmiar plakatu</string>
+    <string name="shelf_per_row">%1$s w rzędzie</string>
+    <string name="shelf_card_style">Styl karty</string>
+    <string name="shelf_card_standard">Standardowy</string>
+    <string name="shelf_card_compact">Kompaktowy</string>
+    <string name="shelf_card_poster">Tylko plakat</string>
+    <string name="shelf_scroll">Przewijanie</string>
+    <string name="shelf_scroll_vertical">Siatka pionowa</string>
+    <string name="shelf_scroll_horizontal">Półki poziome</string>
+    <string name="shelf_not_started">Nierozpoczęte</string>
+    <string name="library_video_empty_hint">Zapisz tytuł na Mojej liście, pobierz odcinek lub zachowaj książkę, a pojawi się tutaj.</string>
 </resources>

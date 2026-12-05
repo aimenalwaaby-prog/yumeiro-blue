@@ -4966,4 +4966,15 @@
     <string name="oldest_first">最早优先</string>
     <string name="music_history_clear_ask">清除此列表？你的歌曲和播放列表会保留。</string>
     <string name="music_history_cleared">已清除收听记录</string>
+    <string name="shelf_poster_size">海报大小</string>
+    <string name="shelf_per_row">每行 %1$s 个</string>
+    <string name="shelf_card_style">卡片样式</string>
+    <string name="shelf_card_standard">标准</string>
+    <string name="shelf_card_compact">紧凑</string>
+    <string name="shelf_card_poster">仅海报</string>
+    <string name="shelf_scroll">滚动</string>
+    <string name="shelf_scroll_vertical">纵向网格</string>
+    <string name="shelf_scroll_horizontal">横向书架</string>
+    <string name="shelf_not_started">未开始</string>
+    <string name="library_video_empty_hint">将作品加入我的片单、下载一集或收藏一本书，它就会显示在这里。</string>
 </resources>

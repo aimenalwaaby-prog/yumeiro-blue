@@ -4966,4 +4966,15 @@
     <string name="oldest_first">পুরোনোগুলো আগে</string>
     <string name="music_history_clear_ask">এই তালিকা মুছবেন? আপনার গান ও প্লেলিস্ট থেকে যাবে।</string>
     <string name="music_history_cleared">শোনার ইতিহাস মুছে ফেলা হয়েছে</string>
+    <string name="shelf_poster_size">পোস্টারের আকার</string>
+    <string name="shelf_per_row">প্রতি সারিতে %1$sটি</string>
+    <string name="shelf_card_style">কার্ডের ধরন</string>
+    <string name="shelf_card_standard">সাধারণ</string>
+    <string name="shelf_card_compact">কমপ্যাক্ট</string>
+    <string name="shelf_card_poster">শুধু পোস্টার</string>
+    <string name="shelf_scroll">স্ক্রল</string>
+    <string name="shelf_scroll_vertical">উল্লম্ব গ্রিড</string>
+    <string name="shelf_scroll_horizontal">আনুভূমিক তাক</string>
+    <string name="shelf_not_started">শুরু হয়নি</string>
+    <string name="library_video_empty_hint">আমার তালিকায় কোনো টাইটেল রাখুন, একটি পর্ব ডাউনলোড করুন বা একটি বই রাখুন, তা এখানে দেখা যাবে।</string>
 </resources>

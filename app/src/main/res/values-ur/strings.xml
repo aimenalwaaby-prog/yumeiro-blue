@@ -4966,4 +4966,15 @@
     <string name="oldest_first">پرانے پہلے</string>
     <string name="music_history_clear_ask">یہ فہرست صاف کریں؟ آپ کے گانے اور پلے لسٹس رہیں گی۔</string>
     <string name="music_history_cleared">سننے کی تاریخ صاف کر دی گئی</string>
+    <string name="shelf_poster_size">پوسٹر کا سائز</string>
+    <string name="shelf_per_row">ہر قطار میں %1$s</string>
+    <string name="shelf_card_style">کارڈ کا انداز</string>
+    <string name="shelf_card_standard">معیاری</string>
+    <string name="shelf_card_compact">مختصر</string>
+    <string name="shelf_card_poster">صرف پوسٹر</string>
+    <string name="shelf_scroll">اسکرول</string>
+    <string name="shelf_scroll_vertical">عمودی گرڈ</string>
+    <string name="shelf_scroll_horizontal">افقی شیلف</string>
+    <string name="shelf_not_started">شروع نہیں ہوا</string>
+    <string name="library_video_empty_hint">میری فہرست میں کوئی ٹائٹل محفوظ کریں، کوئی قسط ڈاؤن لوڈ کریں یا کوئی کتاب رکھیں، وہ یہاں نظر آئے گا۔</string>
 </resources>

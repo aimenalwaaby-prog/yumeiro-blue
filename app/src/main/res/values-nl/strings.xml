@@ -4966,4 +4966,15 @@
     <string name="oldest_first">Oudste eerst</string>
     <string name="music_history_clear_ask">Deze lijst wissen? Je nummers en playlists blijven.</string>
     <string name="music_history_cleared">Luistergeschiedenis gewist</string>
+    <string name="shelf_poster_size">Postergrootte</string>
+    <string name="shelf_per_row">%1$s per rij</string>
+    <string name="shelf_card_style">Kaartstijl</string>
+    <string name="shelf_card_standard">Standaard</string>
+    <string name="shelf_card_compact">Compact</string>
+    <string name="shelf_card_poster">Alleen poster</string>
+    <string name="shelf_scroll">Scrollen</string>
+    <string name="shelf_scroll_vertical">Verticaal raster</string>
+    <string name="shelf_scroll_horizontal">Horizontale planken</string>
+    <string name="shelf_not_started">Niet begonnen</string>
+    <string name="library_video_empty_hint">Zet een titel in Mijn lijst, download een aflevering of bewaar een boek, en het verschijnt hier.</string>
 </resources>

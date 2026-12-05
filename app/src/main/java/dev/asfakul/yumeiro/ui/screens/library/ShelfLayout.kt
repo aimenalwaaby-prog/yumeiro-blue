@@ -70,8 +70,8 @@ object ShelfLayout {
 
     val COLUMNS = listOf(3, 4)
 
-    /** Today's look: Library = horizontal shelves, Reading = a vertical grid; 3 standard posters per row. */
-    fun defaults(page: Page) = Spec(3, Card.STANDARD, if (page == Page.LIBRARY) Scroll.HORIZONTAL else Scroll.VERTICAL)
+    /** #62-12 ("make it downward scroll not side scroll"): both pages open as a vertical grid of 3 standard posters. */
+    @Suppress("UNUSED_PARAMETER") fun defaults(page: Page) = Spec(3, Card.STANDARD, Scroll.VERTICAL)
 
     fun encode(s: Spec): String = "c=${s.columns};k=${s.card.key};s=${s.scroll.key}"
 

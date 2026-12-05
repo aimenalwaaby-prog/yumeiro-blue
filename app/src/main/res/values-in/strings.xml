@@ -4966,4 +4966,15 @@
     <string name="oldest_first">Terlama dulu</string>
     <string name="music_history_clear_ask">Hapus daftar ini? Lagu dan playlist Anda tetap ada.</string>
     <string name="music_history_cleared">Riwayat dengar dihapus</string>
+    <string name="shelf_poster_size">Ukuran poster</string>
+    <string name="shelf_per_row">%1$s per baris</string>
+    <string name="shelf_card_style">Gaya kartu</string>
+    <string name="shelf_card_standard">Standar</string>
+    <string name="shelf_card_compact">Ringkas</string>
+    <string name="shelf_card_poster">Poster saja</string>
+    <string name="shelf_scroll">Gulir</string>
+    <string name="shelf_scroll_vertical">Kisi vertikal</string>
+    <string name="shelf_scroll_horizontal">Rak horizontal</string>
+    <string name="shelf_not_started">Belum dimulai</string>
+    <string name="library_video_empty_hint">Simpan judul ke Daftar Saya, unduh episode, atau simpan buku, dan itu akan muncul di sini.</string>
 </resources>

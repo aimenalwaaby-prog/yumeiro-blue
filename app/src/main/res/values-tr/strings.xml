@@ -4966,4 +4966,15 @@
     <string name="oldest_first">Önce en eski</string>
     <string name="music_history_clear_ask">Bu liste temizlensin mi? Şarkılarınız ve çalma listeleriniz kalır.</string>
     <string name="music_history_cleared">Dinleme geçmişi temizlendi</string>
+    <string name="shelf_poster_size">Afiş boyutu</string>
+    <string name="shelf_per_row">Satır başına %1$s</string>
+    <string name="shelf_card_style">Kart stili</string>
+    <string name="shelf_card_standard">Standart</string>
+    <string name="shelf_card_compact">Kompakt</string>
+    <string name="shelf_card_poster">Yalnızca afiş</string>
+    <string name="shelf_scroll">Kaydırma</string>
+    <string name="shelf_scroll_vertical">Dikey ızgara</string>
+    <string name="shelf_scroll_horizontal">Yatay raflar</string>
+    <string name="shelf_not_started">Başlanmadı</string>
+    <string name="library_video_empty_hint">Listeme bir yapım kaydedin, bir bölüm indirin veya bir kitap saklayın; burada görünür.</string>
 </resources>

@@ -4966,4 +4966,15 @@
     <string name="oldest_first">पुराने पहले</string>
     <string name="music_history_clear_ask">यह सूची साफ़ करें? आपके गाने और प्लेलिस्ट बने रहेंगे।</string>
     <string name="music_history_cleared">सुनने का इतिहास साफ़ किया गया</string>
+    <string name="shelf_poster_size">पोस्टर का आकार</string>
+    <string name="shelf_per_row">हर पंक्ति में %1$s</string>
+    <string name="shelf_card_style">कार्ड शैली</string>
+    <string name="shelf_card_standard">सामान्य</string>
+    <string name="shelf_card_compact">कॉम्पैक्ट</string>
+    <string name="shelf_card_poster">सिर्फ़ पोस्टर</string>
+    <string name="shelf_scroll">स्क्रॉल</string>
+    <string name="shelf_scroll_vertical">लंबवत ग्रिड</string>
+    <string name="shelf_scroll_horizontal">क्षैतिज शेल्फ़</string>
+    <string name="shelf_not_started">शुरू नहीं हुआ</string>
+    <string name="library_video_empty_hint">मेरी सूची में कोई टाइटल सहेजें, कोई एपिसोड डाउनलोड करें या कोई किताब रखें, वह यहाँ दिखेगा।</string>
 </resources>
