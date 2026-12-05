@@ -8,6 +8,7 @@ package dev.asfakul.yumeiro
 import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
