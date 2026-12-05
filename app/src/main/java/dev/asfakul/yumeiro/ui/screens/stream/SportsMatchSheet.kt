@@ -108,10 +108,11 @@ internal fun SportsMatchSheet(
             // r34 item 25: where it is on (as the source lists it) and one tap to share all of it.
             if (m.watch.isNotEmpty()) item(key = "watch") { WhereToWatch(m.watch) }
             item(key = "share") {
+                val shareLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.getDefault()
                 val labels = dev.asfakul.yumeiro.sports.SportsShare.Labels(
                     stringResource(R.string.sports_where_watch), stringResource(R.string.sports_watch_tv), stringResource(R.string.sports_watch_stream),
                 )
-                val whenText = m.start?.let { st -> java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()).format(st.atZone(java.time.ZoneId.systemDefault())) + ", " + clock(st) }.orEmpty()
+                val whenText = m.start?.let { st -> java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", shareLocale).format(st.atZone(java.time.ZoneId.systemDefault())) + ", " + clock(st) }.orEmpty()
                 val shareTitle = stringResource(R.string.sports_share)
                 androidx.compose.material3.FilledTonalButton(
                     onClick = {

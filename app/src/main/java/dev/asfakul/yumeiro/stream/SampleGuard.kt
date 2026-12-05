@@ -37,7 +37,7 @@ import java.util.concurrent.atomic.AtomicLong
  * sample is committed with what was kept; a broken non-audio/video track is silenced for the rest of the file. The
  * video and the sound keep playing; at worst one damaged frame shows, instead of the app closing.
  */
-@OptIn(UnstableApi::class)
+@OptIn(UnstableApi::class, androidx.media3.common.util.ExperimentalApi::class)
 class SampleGuardExtractorsFactory(private val delegate: ExtractorsFactory) : ExtractorsFactory {
     override fun createExtractors(): Array<Extractor> = delegate.createExtractors().map(::GuardedExtractor).toTypedArray()
 

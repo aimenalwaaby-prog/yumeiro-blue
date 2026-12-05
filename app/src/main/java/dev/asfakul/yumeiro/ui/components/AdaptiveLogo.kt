@@ -81,7 +81,7 @@ object LogoContrast {
         samples[key]?.let { return it }
         val src = (d as? BitmapDrawable)?.bitmap ?: return null
         val bmp = runCatching {
-            val soft = if (src.config == Bitmap.Config.HARDWARE) src.copy(Bitmap.Config.ARGB_8888, false) else src
+            val soft = if (android.os.Build.VERSION.SDK_INT >= 26 && src.config == Bitmap.Config.HARDWARE) src.copy(Bitmap.Config.ARGB_8888, false) else src
             Bitmap.createScaledBitmap(soft, 24, 24, true)
         }.getOrNull() ?: return null
         val px = IntArray(24 * 24)

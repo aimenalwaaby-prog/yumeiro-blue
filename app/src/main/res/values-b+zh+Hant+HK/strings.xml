@@ -12,7 +12,7 @@
     <string name="pick_what_you_watch">挑選你想看的內容</string>
     <string name="yumeiro_doesnt_host_own_or_check">Yumeiro 不代管、不擁有也不審核擴充功能顯示的內容。請僅使用你所在地區合法授權的來源。</string>
     <string name="yumix_opens_with_these_pick_at">Yumix 將以此開啟。請至少選擇一個；你稍後仍可從此清單中選擇任何擴充功能。</string>
-    <string name="if_you_like">如果你喜歡 </string>
+    <string name="if_you_like">"如果你喜歡 "</string>
     <string name="sites_that_asked_to_confirm_youre">要求確認你是真人的網站。每個網站僅詢問一次；Yumeiro 會重複使用驗證結果，若你關閉檢查，該視窗會暫時不再出現。</string>
     <string name="extensions_are_third_party_code_found">擴充功能是自動尋得的第三方代碼。Yumeiro 不代管或審核其內容，且絕不繞過 DRM 或登入。請僅安裝你信任且獲得授權觀看的內容。</string>
     <string name="checks_run_on_your_phone_and">檢查是在您的裝置與網絡上進行。若您所在地點封鎖了該網站，來源可能會在其他地方正常但在這裡失效。</string>
