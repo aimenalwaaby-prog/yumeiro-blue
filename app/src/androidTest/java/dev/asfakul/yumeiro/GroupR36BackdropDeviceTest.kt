@@ -92,12 +92,15 @@ class GroupR36BackdropDeviceTest {
         val found = LinkedHashMap<String, List<IntRange>>()
         found["start"] = capture("start")
         for (tab in listOf("nav_tab_yumix", "nav_tab_music", "nav_tab_library")) {
-            if (!has(tab)) { log("R36_BAND $tab not-in-bar"); continue }
-            runCatching { rule.onAllNodesWithTag(tab, true).onFirst().performClick() }
+            // TV shows the side rail instead of the bottom bar; its items carry a "tv_" prefix.
+            val t = listOf(tab, "tv_$tab").firstOrNull { has(it) }
+            if (t == null) { log("R36_BAND $tab not-in-bar"); continue }
+            runCatching { rule.onAllNodesWithTag(t, true).onFirst().performClick() }
             found[tab.removePrefix("nav_tab_")] = capture(tab.removePrefix("nav_tab_"))
         }
-        if (has("topbar_settings_action")) {
-            runCatching { rule.onAllNodesWithTag("topbar_settings_action", true).onFirst().performClick() }
+        val settings = listOf("topbar_settings_action", "tv_nav_settings").firstOrNull { has(it) }
+        if (settings != null) {
+            runCatching { rule.onAllNodesWithTag(settings, true).onFirst().performClick() }
             found["settings"] = capture("settings")
         }
         val bad = found.filterValues { it.isNotEmpty() }
