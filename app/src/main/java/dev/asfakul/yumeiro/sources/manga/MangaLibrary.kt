@@ -132,6 +132,27 @@ object MangaLibrary {
         )
     }
 
+    /** r34 item 1: titles in the reading history (a last chapter is known), newest first. */
+    fun history(): List<Entry> = _entries.value.filter { it.lastChapterUrl != null }.sortedByDescending { it.updatedAt }
+
+    /**
+     * r34 item 1: removes [keys] (null = all) from the reading history. A saved title stays saved and keeps its
+     * read-chapter marks; only its "where I was" pointer goes. A title that is only in the history leaves the
+     * library. Returns the library as it was, for Undo ([restore]).
+     */
+    @Synchronized
+    fun forgetHistory(context: Context, keys: Set<String>? = null): List<Entry> {
+        load(context)
+        val before = _entries.value
+        _entries.value = dev.asfakul.yumeiro.sources.HistoryRules.forgetManga(before, keys)
+        save(context)
+        return before
+    }
+
+    /** Undo of [forgetHistory]: puts the library back exactly as it was. */
+    @Synchronized
+    fun restore(context: Context, snapshot: List<Entry>) { load(context); _entries.value = snapshot; save(context) }
+
     fun remove(context: Context, key: String) { load(context); _entries.value = _entries.value.filterNot { it.key == key }; save(context) }
 
     /** For backups. */

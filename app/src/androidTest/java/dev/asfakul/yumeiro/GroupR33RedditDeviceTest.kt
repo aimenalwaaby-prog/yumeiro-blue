@@ -169,6 +169,9 @@ class GroupR33RedditDeviceTest {
 
     @Test fun c_sortAndTimeRange() {
         waitFor("feed") { has("reddit_post") }
+        // r34 item 14: the order opens with the Search icon.
+        click("reddit_search_toggle")
+        waitFor("order behind Search") { has("reddit_sort_1") }
         click("reddit_sort_1")
         waitFor("New feed") { askedPath("/r/anime+AnimeClips+manga+movies/new/.rss") && hasLabel("YuR anime+AnimeClips+manga+movies new 1") }
         click("reddit_sort_2")

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -194,7 +195,8 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
         }
     }
 
-    Column(Modifier.fillMaxSize().testTag("market_screen")) {
+    // r34 item 13: swipe left / right anywhere on the page to change tab (sideways rows keep their own drags).
+    Column(Modifier.fillMaxSize().testTag("market_screen").tabSwipe(tab.ordinal, MarketTab.entries.size, { tab = MarketTab.entries[it] })) {
         SubPageHeader(
             title = tr(R.string.extension_market, "Extension market"), onBack = onBack,
             subtitle = data?.let { d -> "${safe.count { it.primary }} extensions · ${d.repos.size} repositories" } ?: tr(R.string.loading_2, "Loading…"),

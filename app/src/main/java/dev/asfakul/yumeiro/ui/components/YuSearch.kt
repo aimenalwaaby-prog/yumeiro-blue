@@ -50,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -114,7 +115,11 @@ fun HeaderSearchField(
     ) {
         val focus = remember { FocusRequester() }
         val focusManager = LocalFocusManager.current
+        val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
         LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+        // r34: opening a result (Settings → YouTube) left the keyboard over the new page, most visibly on TV.
+        // When the field goes away, so does its keyboard.
+        DisposableEffect(Unit) { onDispose { keyboard?.hide() } }
         val shape = yuRound(22)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = horizontalPadding, vertical = 4.dp).height(44.dp).clip(shape)

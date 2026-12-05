@@ -56,6 +56,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Search
@@ -201,6 +202,7 @@ private val YtRed = Color(0xFFFF4E45)
 
 internal fun Category.look(): CategoryLook = when (this) {
     Category.APPEARANCE -> CategoryLook(Icons.Default.Palette, Rose)
+    Category.LANGUAGE -> CategoryLook(Icons.Default.Translate, Sky)
     Category.NAVIGATION -> CategoryLook(Icons.Default.ViewWeek, Sky)
     Category.PROFILES -> CategoryLook(Icons.Default.Groups, Violet)
     Category.STATS -> CategoryLook(Icons.Default.Insights, Teal)
@@ -235,7 +237,7 @@ internal fun Category.look(): CategoryLook = when (this) {
 
 /** The page's Japanese name, shown as a watermark on its banner. */
 internal fun Category.kana(): String = when (this) {
-    Category.APPEARANCE -> "彩"; Category.NAVIGATION -> "道"; Category.PROFILES -> "人"; Category.STATS -> "数"; Category.TELEGRAM -> "電報"; Category.WEBSITES -> "網"; Category.PLAYER -> "映"; Category.VIDEO_QUALITY -> "画"; Category.SUBTITLES -> "字幕"; Category.MUSIC -> "音"
+    Category.APPEARANCE -> "彩"; Category.LANGUAGE -> "言葉"; Category.NAVIGATION -> "道"; Category.PROFILES -> "人"; Category.STATS -> "数"; Category.TELEGRAM -> "電報"; Category.WEBSITES -> "網"; Category.PLAYER -> "映"; Category.VIDEO_QUALITY -> "画"; Category.SUBTITLES -> "字幕"; Category.MUSIC -> "音"
     Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.SOURCES -> "源"; Category.ADDONS -> "拡張"; Category.EXTENSIONS -> "拡張機能"; Category.EXTENSION_MARKET -> "市場"
     Category.SOURCE_STATUS -> "診"; Category.TRACKING -> "記録"; Category.AI -> "知"; Category.YOUTUBE -> "動画"; Category.TOGETHER -> "共"
     Category.NOTIFICATIONS -> "通知"; Category.BACKGROUND -> "電池"; Category.NETWORK -> "接続"; Category.PRIVACY -> "鍵"
@@ -315,7 +317,14 @@ private fun SettingsHome(
             if (query.isNotBlank()) {
                 item("results") {
                     if (results.isEmpty()) Text(stringResource(R.string.no_settings_match_try_a_shorter, query), color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(8.dp).testTag("settings_no_results"))
-                    else GlassGroup(Modifier.testTag("settings_results")) { ResultList(results, statuses, onOpen, onOpenSetting) }
+                    else GlassGroup(Modifier.testTag("settings_results")) {
+                        // A picked result opens its page without the search keyboard on top of it.
+                        val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+                        val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+                        ResultList(results, statuses,
+                            { c -> keyboard?.hide(); focusManager.clearFocus(); onOpen(c) },
+                            { c, setting -> keyboard?.hide(); focusManager.clearFocus(); onOpenSetting(c, setting) })
+                    }
                 }
                 return@LazyColumn
             }
@@ -500,6 +509,7 @@ private fun CategoryPage(
             item("hero") { CategoryHero(look.icon, look.tint.legibleOnTheme(), c.title, c.summary, c.kana()) }
             when (c) {
                 Category.APPEARANCE -> item("c") { AppearanceSettingsCard() }
+                Category.LANGUAGE -> item("c") { SettingsCard { LanguageRow() } }
                 Category.PLAYER -> {
                     item("c") { VideoPlayerSettingsCard() }
                     // PC-1 (owner list 11): the player's buttons are set where the player is (was under Video quality).

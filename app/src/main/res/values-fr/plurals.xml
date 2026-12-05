@@ -46,4 +46,9 @@
         <item quantity="many">Vos %1$d extensions par défaut, combinées en un seul flux</item>
         <item quantity="other">Vos %1$d extensions par défaut, combinées en un seul flux</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d titre</item>
+        <item quantity="many">%d titres</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
 </resources>

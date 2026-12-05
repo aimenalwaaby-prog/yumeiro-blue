@@ -78,6 +78,14 @@ class GroupB15SportsDeviceTest {
         return out
     }
 
+    /** r34 item 24: sport and day are picked from icon menus (multi-select); pick [on], drop [off], close the menu. */
+    private fun pick(menu: String, on: String, off: String) {
+        click(menu); assertTrue("$menu menu did not open", waitFor(10_000) { has(on) })
+        click(on); click(off)
+        androidx.test.espresso.Espresso.pressBack(); rule.waitForIdle()
+        assertTrue("$menu menu did not close", waitFor(10_000) { !has(on) })
+    }
+
     private fun waitBoard(what: String) {
         assertTrue("$what: the page never finished loading", waitFor(45_000) { has("sports_list") || has("sports_empty") || has("sports_error") })
         assertTrue("$what: the score service failed on a working network", !has("sports_error"))
@@ -114,10 +122,21 @@ class GroupB15SportsDeviceTest {
             val madeUp = scores.filter { it.isNotEmpty() && it !in allScores }
             assertTrue("scores ESPN never sent: $madeUp", madeUp.isEmpty())
         }
-        click("sports_sport_cricket"); waitBoard("cricket today")
+        pick("sports_pick_sport", "sports_sport_cricket", "sports_sport_football"); waitBoard("cricket today")
         SystemClock.sleep(600); rule.waitForIdle(); FirstRun.shot("gb15_a_cricket")
         log("GB15 cricket teams=${texts("sports_team").take(6)} scores=${texts("sports_score").take(6)}")
-        click("sports_day_1"); waitBoard("cricket tomorrow")
+        // r34 item 24: two sports at once; each league heading then names its sport.
+        click("sports_pick_sport"); assertTrue(waitFor(10_000) { has("sports_sport_football") })
+        click("sports_sport_football"); androidx.test.espresso.Espresso.pressBack(); rule.waitForIdle()
+        waitBoard("football + cricket today")
+        SystemClock.sleep(600); rule.waitForIdle(); FirstRun.shot("gb15_a_two_sports")
+        val heads = texts("sports_league")
+        log("GB15 two-sport headings=${heads.take(6)}")
+        assertTrue("two sports picked but headings do not name the sport: $heads", has("sports_empty") || heads.all { it.contains(" · ") })
+        click("sports_pick_sport"); assertTrue(waitFor(10_000) { has("sports_sport_football") })
+        click("sports_sport_football"); androidx.test.espresso.Espresso.pressBack(); rule.waitForIdle()
+        waitBoard("cricket today again")
+        pick("sports_pick_day", "sports_day_1", "sports_day_0"); waitBoard("cricket tomorrow")
         rule.waitForIdle(); FirstRun.shot("gb15_a_cricket_tomorrow")
         // Nothing has started tomorrow, so no score may show.
         val tomorrowScores = texts("sports_score").filter { it.isNotEmpty() }
@@ -143,7 +162,7 @@ class GroupB15SportsDeviceTest {
         click("live_tool_sports")
         assertTrue("Sports page did not open", waitFor(10_000) { has("sports_page") })
         // Yesterday always has finished football somewhere, so the match page has real numbers to show.
-        click("sports_day_-1"); waitBoard("football yesterday")
+        pick("sports_pick_day", "sports_day_-1", "sports_day_0"); waitBoard("football yesterday")
         assertTrue("no football yesterday", has("sports_match"))
         val truth = espn("sport=soccer", LocalDate.now().minusDays(1)) + espn("sport=soccer", LocalDate.now())
         rule.onAllNodesWithTag("sports_match", true)[0].performSemanticsAction(SemanticsActions.OnClick); rule.waitForIdle()
@@ -162,11 +181,13 @@ class GroupB15SportsDeviceTest {
         val allScores = truth.values.flatten().toSet()
         score.split(":").map { it.trim() }.filter { it.isNotEmpty() && it != "–" }.forEach { assertTrue("score '$it' ESPN never sent", it in allScores) }
         assertTrue("a working network still failed the match page", !has("sports_detail_failed"))
+        // r34 item 25: the match page can be shared (and lists where it is on when ESPN says).
+        assertTrue("match page has no Share", has("sports_share"))
+        log("GB15 where-to-watch=${texts("sports_watch_item", merged = true).take(6)}")
         androidx.test.espresso.Espresso.pressBack(); rule.waitForIdle()
         assertTrue("sheet did not close", waitFor(10_000) { !has("sports_match_sheet") })
-        click("sports_day_0")
-        rule.onNodeWithTag("sports_sports", true).performScrollToNode(hasTestTag("sports_sport_volleyball")); rule.waitForIdle()
-        click("sports_sport_volleyball"); waitBoard("volleyball today")
+        pick("sports_pick_day", "sports_day_0", "sports_day_-1")
+        pick("sports_pick_sport", "sports_sport_volleyball", "sports_sport_football"); waitBoard("volleyball today")
         SystemClock.sleep(600); rule.waitForIdle(); FirstRun.shot("gb15_b_volleyball")
         val vSource = texts("sports_source", merged = true).joinToString(" ")
         log("GB15 volleyball source=$vSource teams=${texts("sports_team").take(6)} empty=${has("sports_empty")}")

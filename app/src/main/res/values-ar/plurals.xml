@@ -73,4 +73,12 @@
         <item quantity="many">إضافاتك الافتراضية الـ %1$d، مدمجة في موجز واحد</item>
         <item quantity="other">إضافاتك الافتراضية الـ %1$d، مدمجة في موجز واحد</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="zero">%d عنوان</item>
+        <item quantity="one">%d عنوان</item>
+        <item quantity="two">عنوانان %d</item>
+        <item quantity="few">%d عناوين</item>
+        <item quantity="many">%d عنواناً</item>
+        <item quantity="other">%d عنوان</item>
+    </plurals>
 </resources>

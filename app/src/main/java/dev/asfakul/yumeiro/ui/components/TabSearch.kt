@@ -18,6 +18,8 @@ object TabSearch {
     const val YT_VIDEO = "yt_video"
     const val YT_MUSIC = "yt_music"
     const val MUSIC_MIX = "music_mix"
+    /** r34 item 7: the search of one extension's page on Yumix (its own box is gone from the page). */
+    const val YUMIX_PICK = "yumix_pick"
 
     private val _open = MutableStateFlow<String?>(null)
     val open: StateFlow<String?> = _open.asStateFlow()

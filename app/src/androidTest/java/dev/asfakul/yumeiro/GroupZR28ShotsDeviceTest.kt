@@ -315,9 +315,9 @@ class GroupZR28BanglaShotsDeviceTest {
         assertTrue("no Settings", waitFor(15_000) { has("settings_home") })
         SystemClock.sleep(1_000)
         snap("settings", has("settings_home") && hasText(settingsBn))
-        FirstRun.scrollTo(rule, "settings_cat_appearance")
-        click("settings_cat_appearance")
-        assertTrue("no Appearance page", waitFor(15_000) { has("settings_page_appearance") })
+        FirstRun.scrollTo(rule, "settings_cat_language") // r34 item 15: Language has its own page
+        click("settings_cat_language")
+        assertTrue("no Language page", waitFor(15_000) { has("settings_page_language") })
         waitFor(15_000) { FirstRun.scrollTo(rule, "settings_language"); has("settings_language") }
         click("settings_language")
         assertTrue("no language picker", waitFor(10_000) { has("language_search") })

@@ -180,6 +180,8 @@ class GroupR31RedditDeviceTest {
         log("R31RD_B tv=$tv")
         inst.runOnMainSync { val (c, o) = obj("RedditPrefs"); c.getMethod("add", android.content.Context::class.java, String::class.java).invoke(o, ctx, SUB) }
         if (!has("reddit_list")) click("reddit_nav_home")
+        click("reddit_search_toggle") // r34 item 14: the order is behind the Search icon
+        assertTrue(fail("order behind Search"), waitTag("reddit_sort_1", 5_000))
         click("reddit_sort_1")
         assertTrue("sort saved: ${savedSort()}", waitFor(5_000) { savedSort() == "NEW" })
         assertTrue(fail("row"), reach("reddit_sub_$SUB"))

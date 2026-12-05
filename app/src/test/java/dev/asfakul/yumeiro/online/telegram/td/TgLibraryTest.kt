@@ -61,7 +61,8 @@ class TgLibraryTest {
         })
         val v = TgLibrary.parseVideo(m)!!
         assertEquals(43, v.fileId)
-        assertEquals("application/octet-stream", v.mimeType)
+        // r34 item 29: the player is told the file name's type (Matroska first), not the generic one.
+        assertEquals("video/x-matroska", v.mimeType)
         val noMime = message(tdObject("messageDocument") { put("document", tdObject("document") { put("file_name", "a.mkv"); put("document", file(44, 10)) }) })
         assertEquals("video/x-matroska", TgLibrary.parseVideo(noMime)!!.mimeType)
     }

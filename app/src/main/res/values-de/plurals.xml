@@ -37,4 +37,8 @@
         <item quantity="one">Deine %1$d Standard-Erweiterung, kombiniert in einem Feed</item>
         <item quantity="other">Deine %1$d Standard-Erweiterungen, kombiniert in einem Feed</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
 </resources>

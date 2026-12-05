@@ -98,26 +98,34 @@ class GroupGDeviceTest {
         log("sheet rows: $rows ready=$names pick=$pick")
         assertTrue("need an extension in the sheet: $rows", pick != null)
         rule.onAllNodesWithTag(pick!!, true)[0].performClick(); rule.waitForIdle()
-        waitTag("online_channel_header", 60_000)
-        waitTag("hue_section_search", 120_000)
+        // r34 item 7: no header row (name filter / close) and no box on the page; the top bar's magnifier opens its search.
+        waitTag("hue_page", 60_000)
         rule.waitForIdle()
         val found = mapOf(
             "header" to n("online_channel_header"), "box" to n("hue_section_search"), "topbar" to n("topbar_search_action"),
             "showing" to rule.onAllNodesWithText("Showing", substring = true).fetchSemanticsNodes().size,
-            "filter" to n("online_filter_active"), "clear" to n("online_filter_active_clear"),
+            "clear" to n("online_filter_active_clear"), "lit" to n("online_filter"),
         )
         log("RESULT_A $pick $found")
         FirstRun.shot("groupg_one_extension")
-        assertEquals("one header: $found", 1, found["header"])
-        assertEquals("one search box: $found", 1, found["box"])
-        assertEquals("no top-bar magnifier on a one-extension page: $found", 0, found["topbar"])
+        assertEquals("no header row: $found", 0, found["header"])
+        assertEquals("no close button: $found", 0, found["clear"])
+        assertEquals("no box until asked: $found", 0, found["box"])
+        if (!tv) assertEquals("the top-bar magnifier searches this page: $found", 1, found["topbar"])
         assertEquals("no 'Showing:' strip repeating the name: $found", 0, found["showing"])
-        assertEquals("filter action in the header: $found", 1, found["filter"])
-        assertEquals("show-all action in the header: $found", 1, found["clear"])
-        FirstRun.tapVisible(rule, "online_filter_active_clear")
-        val back = runCatching { rule.waitUntil(20_000) { !has("online_channel_header") }; true }.getOrDefault(false)
+        assertEquals("the lit Show videos from icon changes the filter: $found", 1, found["lit"])
+        if (!tv) {
+        FirstRun.tapVisible(rule, "topbar_search_action")
+        assertTrue("the magnifier did not open the page's search", runCatching { rule.waitUntil(20_000) { has("hue_section_search") }; true }.getOrDefault(false))
+        assertEquals("exactly one search box", 1, n("hue_section_search"))
+        FirstRun.shot("groupg_one_extension_search")
+        FirstRun.tapVisible(rule, "topbar_search_action")
+        }
+        FirstRun.tapVisible(rule, "online_filter"); waitTag("online_filter_sheet")
+        FirstRun.tapVisible(rule, "online_filter_all")
+        val back = runCatching { rule.waitUntil(20_000) { !has("hue_page") }; true }.getOrDefault(false)
         log("RESULT_A cleared=$back topbar=${n("topbar_search_action")}")
-        assertTrue("show all returns to every extension", back)
+        assertTrue("All extensions returns to every extension", back)
         if (!tv) { rule.waitUntil(10_000) { has("topbar_search_action") }; assertEquals(1, n("topbar_search_action")) }
     }
 

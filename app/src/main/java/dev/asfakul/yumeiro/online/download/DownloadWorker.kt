@@ -73,7 +73,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         var item = OnlineDownloads.get(id) ?: return Result.failure()
         if (item.status == OnlineDownloads.Status.DONE || item.status == OnlineDownloads.Status.PAUSED) return Result.success()
         val label = listOfNotNull(item.title.takeIf { it.isNotBlank() }, item.episodeLabel?.takeIf { item.kind == OnlineDownloads.Kind.EPISODE }).joinToString(" · ")
-        val notifId = 0x5000 + (id.hashCode() and 0xfff)
+        val notifId = DownloadNotices.idFor(id)
+        DownloadNotices.open(id)
         runCatching { setForeground(foreground(notifId, label, 0, 0, true)) }
         val client = NetworkClient.get(applicationContext).newBuilder().addInterceptor(BrowserCheck.MediaInterceptor).build()
         try {
@@ -90,7 +91,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 if (now - lastNotified > 900) {
                     lastNotified = now
                     val pct = if (total > 0) ((done * 100) / total).toInt() else 0
-                    runCatching { notifications.notify(notifId, notification(label, pct, 100, total <= 0).build()) }
+                    if (!isStopped) DownloadNotices.post(applicationContext, id, notifId, notification(label, pct, 100, total <= 0).build())
                 }
             }
             val bytes = when (item.kind) {
@@ -119,13 +120,15 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 runCatching { SubtitleSaver.save(client, OnlineDownloads.get(id) ?: item, out) }
             YtDownloads.afterDownload(applicationContext, item, out)
             OnlineDownloads.finished(id, bytes)
-            done(notifId, label, if (OnlineDownloads.get(id)?.keep == true) tr(R.string.saved_permanent_tap_to_open_downloads, "Saved · Permanent · tap to open Downloads") else tr(R.string.saved_offline_tap_to_open_downloads, "Saved · Offline · tap to open Downloads"))
+            done(id, notifId, label, if (OnlineDownloads.get(id)?.keep == true) tr(R.string.saved_permanent_tap_to_open_downloads, "Saved · Permanent · tap to open Downloads") else tr(R.string.saved_offline_tap_to_open_downloads, "Saved · Offline · tap to open Downloads"))
             return Result.success()
         } catch (e: CancellationException) {
             // R16 (G8): a stop by the system (network lost, quota) used to mark the item PAUSED, so the
             // rerun WorkManager makes when the network is back saw PAUSED and quit: stuck until tapped.
             // A user pause or delete already set its own state; only a running item goes back to QUEUED.
             OnlineDownloads.stopped(id)
+            // r34 item 32: no progress bar left behind by a stop (the rerun posts its own).
+            runCatching { notifications.cancel(notifId) }
             // G8 (R17): a delete cancels the work, but a connection that was mid-read finishes its
             // piece and can write a side file after delete removed them; clean up once it stopped.
             if (OnlineDownloads.get(id) == null && item.fileName.isNotBlank()) runCatching { OnlineDownloads.removeFiles(OnlineDownloads.fileOf(applicationContext, item)) }
@@ -146,7 +149,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             // A full disk doesn't get better by retrying; the partial file stays for a later resume.
             if (!diskFull && e is IOException && e !is HttpStatus && e !is NoLink && runAttemptCount < 3) return Result.retry()
             OnlineDownloads.failed(id, msg)
-            done(notifId, label, tr(R.string.download_failed_tap_to_retry_in, "Download failed: %1\$s · tap to retry in Downloads", msg))
+            done(id, notifId, label, tr(R.string.download_failed_tap_to_retry_in, "Download failed: %1\$s · tap to retry in Downloads", msg))
             return Result.failure()
         }
     }
@@ -317,10 +320,12 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ForegroundInfo(id, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else ForegroundInfo(id, n)
     }
 
-    private fun done(id: Int, title: String, text: String) {
+    private fun done(downloadId: String, id: Int, title: String, text: String) {
         channel()
+        // r34 item 32: a download deleted while it ended leaves no "Saved" / "Failed" notice behind.
+        if (OnlineDownloads.get(downloadId) == null) return
         runCatching {
-            notifications.notify(id + 0x1000, NotificationCompat.Builder(applicationContext, CHANNEL)
+            DownloadNotices.post(applicationContext, downloadId, id + DownloadNotices.END_OFFSET, NotificationCompat.Builder(applicationContext, CHANNEL)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle(title.ifBlank { "Download" }).setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text)).setContentIntent(openDownloads()).setAutoCancel(true).build())

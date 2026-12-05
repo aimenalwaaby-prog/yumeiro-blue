@@ -11,6 +11,7 @@ import dev.asfakul.yumeiro.R
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -183,6 +184,9 @@ fun NovelHomeScreen(onBack: () -> Unit, onOpenNovel: (NovelItem) -> Unit, onOpen
         submitted = q
     }
 
+    NovelHistoryAsk.entry.let { asked ->
+        dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(asked?.name, { asked?.let { dev.asfakul.yumeiro.ui.components.ReadingHistory.removeNovel(context, it) } }, { NovelHistoryAsk.entry = null })
+    }
     Column(Modifier.fillMaxSize().testTag("novel_home")) {
         SubPageHeader(title = tr(R.string.novels, "Novels"), onBack = onBack, subtitle = if (state.installed.isEmpty()) tr(R.string.add_a_source_to_start_reading, "Add a source to start reading") else if (choice == NovelFeedMerge.ALL) stringResource(R.string.nx_all_sources) else plugin?.name) {
             // GROUP C: search and the source choice are icons; the box and the sheet open on demand.
@@ -240,7 +244,7 @@ fun NovelHomeScreen(onBack: () -> Unit, onOpenNovel: (NovelItem) -> Unit, onOpen
         }) {
             when (feed) {
                 Feed.SAVED -> EntryGrid(library.values.filter { it.saved }.sortedByDescending { maxOf(it.readAt, it.addedAt) }, tr(R.string.nothing_saved_yet, "Nothing saved yet"), tr(R.string.tap_the_bookmark_on_a_novel, "Tap the bookmark on a novel to keep it here."), onOpenNovel)
-                Feed.HISTORY -> EntryGrid(library.values.filter { it.readAt > 0 }.sortedByDescending { it.readAt }, tr(R.string.nothing_read_yet, "Nothing read yet"), tr(R.string.novels_you_open_are_listed_here, "Novels you open are listed here with the chapter you reached."), onOpenNovel)
+                Feed.HISTORY -> EntryGrid(library.values.filter { it.readAt > 0 }.sortedByDescending { it.readAt }, tr(R.string.nothing_read_yet, "Nothing read yet"), tr(R.string.novels_you_open_are_listed_here, "Novels you open are listed here with the chapter you reached."), onOpenNovel, history = true)
                 else -> {
                     // GROUP G3: the page opens on a banner: the novel you were reading, then this source's top picks.
                     val reading = remember(library) { library.values.filter { it.readAt > 0 }.maxByOrNull { it.readAt } }
@@ -259,13 +263,20 @@ fun NovelHomeScreen(onBack: () -> Unit, onOpenNovel: (NovelItem) -> Unit, onOpen
     }
 }
 
+/** r34 item 1: the title whose "Remove from history" sheet is open (one sheet for the whole Novels page). */
+internal object NovelHistoryAsk { var entry by mutableStateOf<NovelLibrary.Entry?>(null) }
+
 @Composable
-private fun EntryGrid(entries: List<NovelLibrary.Entry>, emptyTitle: String, emptyText: String, onOpen: (NovelItem) -> Unit) {
+private fun EntryGrid(entries: List<NovelLibrary.Entry>, emptyTitle: String, emptyText: String, onOpen: (NovelItem) -> Unit, history: Boolean = false) {
+    val context = LocalContext.current
     if (entries.isEmpty()) { StateMessage(Icons.Default.BookmarkBorder, emptyTitle, emptyText, testTag = "novel_entries_empty"); return }
-    LazyVerticalGrid(GridCells.Adaptive(108.dp), modifier = Modifier.fillMaxSize().testTag("novel_entries_grid"),
+    LazyVerticalGrid(GridCells.Adaptive(108.dp), modifier = Modifier.fillMaxSize().testTag(if (history) "novel_history_grid" else "novel_entries_grid"),
         contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 48.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (history) item(span = { GridItemSpan(maxLineSpan) }, key = "clear") {
+            dev.asfakul.yumeiro.ui.components.ClearHistoryBar(entries.size, { dev.asfakul.yumeiro.ui.components.ReadingHistory.clearNovels(context) }, "novel_history_clear")
+        }
         itemsIndexed(entries, key = { _, e -> e.key }) { _, e ->
-            NovelCover(NovelItem(e.pluginId, e.name, e.path, e.cover), e.chapterName) { onOpen(it) }
+            NovelCover(NovelItem(e.pluginId, e.name, e.path, e.cover), e.chapterName, onLongClick = if (history) ({ NovelHistoryAsk.entry = e }) else null) { onOpen(it) }
         }
     }
 }
@@ -462,7 +473,7 @@ private fun androidx.compose.foundation.lazy.grid.LazyGridScope.novelContinueRow
                 items(continuing.size, key = { continuing[it].key }) { i ->
                     val e = continuing[i]
                     Box(Modifier.testTag("novel_continue_${e.path}")) {
-                        NovelCover(NovelItem(e.pluginId, e.name, e.path, e.cover), e.chapterName, width = 96.dp) { onResume(e) }
+                        NovelCover(NovelItem(e.pluginId, e.name, e.path, e.cover), e.chapterName, width = 96.dp, onLongClick = { NovelHistoryAsk.entry = e }) { onResume(e) }
                     }
                 }
             }
@@ -470,9 +481,10 @@ private fun androidx.compose.foundation.lazy.grid.LazyGridScope.novelContinueRow
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun NovelCover(n: NovelItem, subtitle: String?, width: androidx.compose.ui.unit.Dp? = null, onClick: (NovelItem) -> Unit) {
-    Column((if (width != null) Modifier.width(width) else Modifier.fillMaxWidth()).clickable(onClickLabel = "Open ${n.name}") { onClick(n) }.testTag("novel_cover")) {
+private fun NovelCover(n: NovelItem, subtitle: String?, width: androidx.compose.ui.unit.Dp? = null, onLongClick: (() -> Unit)? = null, onClick: (NovelItem) -> Unit) {
+    Column((if (width != null) Modifier.width(width) else Modifier.fillMaxWidth()).combinedClickable(onClickLabel = "Open ${n.name}", onLongClick = onLongClick) { onClick(n) }.testTag("novel_cover")) {
         Box(Modifier.fillMaxWidth().aspectRatio(0.7f).clip(yuRound(12)).background(GlassFill), contentAlignment = Alignment.Center) {
             dev.asfakul.yumeiro.ui.screens.online.PosterImage(n.cover, dev.asfakul.yumeiro.sources.novel.NovelImageHeaders.of(n.pluginId), Modifier.fillMaxSize(), fallbackIcon = Icons.AutoMirrored.Filled.MenuBook)
         }

@@ -148,11 +148,14 @@ fun MTTopBar(
     pageAction: TopPageAction? = null,
     /**
      * r31 corrections item 1: the right-side icons the person picked (Settings → Navigation → Top
-     * navigation, at most 3). Null = every icon this page offers (previews and old callers).
+     * navigation, at most 4 with the pages). Null = every icon this page offers (previews and old callers).
      */
     topActions: List<dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action>? = null,
     /** r31 corrections item 1: the Extensions icon (opens the Extensions page); null = not offered here. */
     onExtensionsPageClick: (() -> Unit)? = null,
+    /** r34 item 34: pages the person put on the top bar (after the actions); [onTopPageClick] opens one. */
+    topPages: List<dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut> = emptyList(),
+    onTopPageClick: ((dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut) -> Unit)? = null,
 ) {
     var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
     // The text last committed; suggestions hide until the user types something new.
@@ -348,6 +351,14 @@ fun MTTopBar(
                         active = extensionsActive,
                         modifier = Modifier.tourTarget("yumix_sources").testTag("online_filter")
                     )
+                    if (onTopPageClick != null) topPages.forEach { page ->
+                        TopAction(
+                            icon = page.item.unselectedIcon,
+                            contentDescription = page.label,
+                            onClick = { onTopPageClick(page) },
+                            modifier = Modifier.testTag("topbar_page_${page.id}")
+                        )
+                    }
                     if (pageAction != null && !showBackButton) TopAction(
                         icon = pageAction.icon,
                         contentDescription = pageAction.contentDescription,

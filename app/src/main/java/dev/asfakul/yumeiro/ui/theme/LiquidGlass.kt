@@ -35,6 +35,17 @@ object LiquidGlass {
     enum class Level { CHROME, SHEET }
 
     val BlurRadius: Dp = 18.dp
+
+    /**
+     * r34 item 11: the backdrop is blurred from a third-size copy. With an 18 dp radius the picture is the same, but
+     * the GPU blurs a ninth of the pixels on every frame the page under the glass moves (page moves profiled at
+     * 46-72 % of main-thread time waiting on the render thread, GroupR34NavLagDeviceTest).
+     */
+    const val INPUT_SCALE = 1f / 3f
+    val InputScale: dev.chrisbanes.haze.HazeInputScale = dev.chrisbanes.haze.HazeInputScale.Fixed(INPUT_SCALE)
+
+    /** Test hook (device A/B only): true turns the chrome's backdrop blur off for the whole app. */
+    val testBlurOff = androidx.compose.runtime.mutableStateOf(false)
     val Rim: Dp = 1.dp
 
     /** Base tone each glass level starts from (the theme surface family). */
@@ -83,6 +94,7 @@ fun Modifier.liquidChrome(): Modifier {
     val fill = LiquidGlass.fill(p, LiquidGlass.Level.CHROME, blur)
     return if (haze != null && blur) hazeEffect(haze) {
         blurRadius = LiquidGlass.BlurRadius
+        inputScale = LiquidGlass.InputScale
         noiseFactor = 0f
         backgroundColor = p.background
         tints = listOf(HazeTint(fill))

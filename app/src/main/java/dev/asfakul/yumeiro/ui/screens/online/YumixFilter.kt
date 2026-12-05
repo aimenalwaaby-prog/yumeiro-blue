@@ -80,6 +80,18 @@ internal sealed interface SourceStatus {
     /** EXT-SETUP-1 (A3): loaded, shows nothing until set up in its own settings. */
     data object NeedsSetup : SourceStatus
     data class Ready(val titles: Int) : SourceStatus
+    /** r34 item 33: not fetched yet (outside the feed's working set or the mix); picking it loads it. No spinner. */
+    data object Idle : SourceStatus
+}
+
+/** r34 item 33: one row's status in Yumix's "Show videos from" ([readyTitles] null = no home on screen yet). */
+internal fun yumixRowStatus(readyTitles: Int?, failed: Boolean, needsSetup: Boolean, loading: Boolean, hasMainPage: Boolean): SourceStatus = when {
+    readyTitles != null -> SourceStatus.Ready(readyTitles)
+    failed -> SourceStatus.Failed
+    needsSetup -> SourceStatus.NeedsSetup
+    loading -> SourceStatus.Loading
+    !hasMainPage -> SourceStatus.Ready(0)
+    else -> SourceStatus.Idle
 }
 
 /**
@@ -203,6 +215,7 @@ internal fun SourceFilterSheet(
                         SourceStatus.Failed -> t.failed
                         SourceStatus.NeedsSetup -> tr(R.string.needs_setup, "Needs setup")
                         is SourceStatus.Ready -> t.ready(st.titles)
+                        SourceStatus.Idle -> tr(R.string.tap_to_load, "Tap to load")
                     }
                     val info = remember(n, details) { details?.invoke(n) }
                     FilterRow(

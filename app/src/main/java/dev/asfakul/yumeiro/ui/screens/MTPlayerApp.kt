@@ -567,6 +567,9 @@ fun MTPlayerApp(
     val yumixOnYumeiro by dev.asfakul.yumeiro.ui.screens.online.YumixHeader.yumeiroSelected.collectAsStateWithLifecycle()
     remember(context) { dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.init(context); 0 }
     val topNavActions by dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.on.collectAsStateWithLifecycle()
+    // r34 item 34: pages on the top bar open like the same page from the bottom bar ([onBarNavigate], set below).
+    val topNavPages by dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.pages.collectAsStateWithLifecycle()
+    val topPageNav = remember { arrayOfNulls<(String) -> Unit>(1) }
     val appPage by dev.asfakul.yumeiro.ui.screens.extras.AppPages.page.collectAsStateWithLifecycle()
     val isOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsStateWithLifecycle()
     val sourceExtCount = dev.asfakul.yumeiro.online.ExtensionManager.state.collectAsStateWithLifecycle().value.installed.count { it.enabled }
@@ -651,7 +654,10 @@ fun MTPlayerApp(
     var tabTopH by remember { mutableStateOf(0.dp) }
     var tabBottomH by remember { mutableStateOf(0.dp) }
     // r31c item 2: backdrop blur for the glass chrome (Android 12+, not on low-RAM devices).
-    val glassHaze = dev.chrisbanes.haze.rememberHazeState(blurEnabled = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(navContext) })
+    val blurAllowedHere = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(navContext) }
+    val glassHaze = dev.chrisbanes.haze.rememberHazeState(blurEnabled = blurAllowedHere)
+    val blurTestOff by dev.asfakul.yumeiro.ui.theme.LiquidGlass.testBlurOff
+    LaunchedEffect(blurTestOff) { glassHaze.blurEnabled = blurAllowedHere && !blurTestOff }
     // r31 corrections item 4: a bar page that is a sub-page (Reading) wears the same top nav as the tabs, titled
     // [barTitle] (no back arrow, no tab-only actions), so changing pages from the bar does not swap the header style.
     val pageTopBar: @Composable (String?) -> Unit = { barTitle ->
@@ -708,22 +714,25 @@ fun MTPlayerApp(
                                 tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE, yumixPickable, yumeiroSelected = yumixOnYumeiro))
                             ({ dev.asfakul.yumeiro.ui.screens.online.YumixHeader.askPicker() }) else null,
                         extensionsActive = yumixNarrowed,
-                        // r31 corrections item 1: the right-side icons the person picked (at most 3).
+                        // r31 corrections item 1: the right-side icons the person picked (r34 item 34: at most 4).
                         topActions = topNavActions,
                         onExtensionsPageClick = { navigateSub(Screen.Extensions.route) },
+                        topPages = topNavPages,
+                        onTopPageClick = { page -> topPageNav[0]?.invoke(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + page.id) },
                         onInboxClick = { dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX) },
                         unreadCount = inboxUnread,
                         // Videos (Hues / YouTube / device) and Stream have their own search box, so does online Music.
                         // One search entry per tab, always the magnifier up here (no fixed boxes on the page).
                         showSearch = if (barTitle != null) false else when (tabRoute) {
                             Screen.Stream.route -> false
-                            // GROUP G2: one search on a single-extension page: its own box, so no second magnifier up here.
-                            Screen.Videos.route -> videoSource != dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE &&
-                                !(videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE && yumixPick != null)
+                            // r34 item 7: a single-extension page searches from this magnifier too (its page box is gone).
+                            Screen.Videos.route -> videoSource != dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE
                             Screen.Music.route -> true
                             else -> true
                         },
                         onSearchClick = if (barTitle != null) null else when {
+                            tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE && yumixPick != null ->
+                                ({ dev.asfakul.yumeiro.ui.components.TabSearch.toggle(dev.asfakul.yumeiro.ui.components.TabSearch.YUMIX_PICK) })
                             tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE -> ({ navigateSub(Screen.OnlineSearch.route) })
                             tabRoute == Screen.Videos.route && videoSource == dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE -> ({ dev.asfakul.yumeiro.ui.components.TabSearch.toggle(dev.asfakul.yumeiro.ui.components.TabSearch.YT_VIDEO) })
                             tabRoute == Screen.Music.route && musicMode == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE -> ({ dev.asfakul.yumeiro.ui.components.TabSearch.toggle(dev.asfakul.yumeiro.ui.components.TabSearch.YT_MUSIC) })
@@ -855,6 +864,7 @@ fun MTPlayerApp(
             }
         }
     }
+    topPageNav[0] = onBarNavigate
     val tabTopBar: @Composable () -> Unit = { pageTopBar(null) }
     val tabBottomBar: @Composable (Boolean) -> Unit = { showNav ->
                 run {
@@ -1289,6 +1299,7 @@ fun MTPlayerApp(
                                     .then(if (glassHaze.blurEnabled) Modifier.hazeEffect(glassHaze) {
                                         alpha = scrimSolid
                                         blurRadius = dev.asfakul.yumeiro.ui.theme.LiquidGlass.BlurRadius
+                                        inputScale = dev.asfakul.yumeiro.ui.theme.LiquidGlass.InputScale
                                         noiseFactor = 0f
                                         tints = listOf(dev.chrisbanes.haze.HazeTint(headerGlass))
                                     } else Modifier)
@@ -1847,6 +1858,12 @@ fun MTPlayerApp(
         // Full-screen Video Player Modal
         // Media opened from the Stream tab or from other apps ("Open with" / "Share")
         val incoming by IncomingMedia.pending.collectAsStateWithLifecycle()
+        // r34 item 8/9: decorative tickers behind a full-screen video stop (PlayingNow.covered).
+        val playerCovers = activePlayingVideo != null && !videoMinimized
+        androidx.compose.runtime.DisposableEffect(playerCovers) {
+            dev.asfakul.yumeiro.online.PlayingNow.cover(playerCovers)
+            onDispose { dev.asfakul.yumeiro.online.PlayingNow.cover(false) }
+        }
         LaunchedEffect(activePlayingVideo == null) {
             if (activePlayingVideo == null) {
                 videoMinimized = false
@@ -1894,6 +1911,10 @@ fun MTPlayerApp(
                 val streamNextItem = remember(streamNext) { streamNext?.toVideoItem() }
                 val streamPrev = remember(video.uri, streamChannels, isStream) { if (isStream) dev.asfakul.yumeiro.ui.screens.watch.StreamWatch.neighbour(streamChannels, video.uri, -1) else null }
                 val closeYt: () -> Unit = { viewModel.closeVideoPlayer(); dev.asfakul.yumeiro.youtube.YtWatch.end() }
+                // r34 item 26: YouTube's next video is the first "Up next" one (the player's auto-next countdown plays it).
+                val ytWatch by dev.asfakul.yumeiro.youtube.YtWatch.state.collectAsStateWithLifecycle()
+                val ytNext = remember(isYt, ytWatch?.item?.id, ytWatch?.related) { if (isYt) dev.asfakul.yumeiro.youtube.ytUpNext(ytWatch) else null }
+                val ytNextItem = remember(ytNext) { ytNext?.let { n -> dev.asfakul.yumeiro.data.model.VideoItem(id = "yt:${n.id}", title = n.title, durationMs = n.durationSec.coerceAtLeast(0) * 1000L, uri = n.url, thumbnailUri = n.thumbnail, folderName = "YouTube") } }
                 val watchPage: (@Composable androidx.compose.foundation.layout.ColumnScope.(dev.asfakul.yumeiro.ui.screens.video.PlayerHandle) -> Unit)? = when {
                     online != null -> { handle ->
                         dev.asfakul.yumeiro.ui.screens.online.OnlineWatchPanel(player = handle, onOpenItem = { item -> closePlayer(); openOnline(item) })
@@ -1915,12 +1936,13 @@ fun MTPlayerApp(
                     video = video,
                     onClose = if (online != null) closePlayer else if (isYt) closeYt else viewModel::closeVideoPlayer,
                     onProgressUpdate = if (online != null) { id, pos, dur -> dev.asfakul.yumeiro.online.OnlineSession.onProgress(context, id, pos, dur) } else viewModel::updateVideoPlaybackProgress,
-                    nextVideo = when { online != null -> nextEpisode; streamNextItem != null -> streamNextItem; else -> nextVideo },
+                    nextVideo = when { online != null -> nextEpisode; streamNextItem != null -> streamNextItem; isYt -> ytNextItem; else -> nextVideo },
                     hasPreviousVideo = online?.hasPrevious ?: (streamPrev != null || hasPreviousVideo),
                     onNextVideo = {
                         when {
                             online != null -> dev.asfakul.yumeiro.online.OnlineSession.next(context)
                             streamNext != null -> dev.asfakul.yumeiro.ui.screens.watch.StreamWatch.play(context, streamNext)
+                            isYt -> ytNext?.let { dev.asfakul.yumeiro.youtube.YouTubePlayback.playVideo(context, it) }
                             else -> viewModel.playNextVideo()
                         }
                     },

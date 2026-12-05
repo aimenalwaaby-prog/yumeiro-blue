@@ -181,7 +181,10 @@ class MusicPlayerManager(
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            val message = when (error.errorCode) {
+            // r34 item 10: a YouTube Music song is being reloaded / skipped (YmRecovery runs first); no error flash.
+            if (dev.asfakul.yumeiro.youtube.music.YmRecovery.isRecovering()) return
+            val yt = dev.asfakul.yumeiro.youtube.music.YmRecovery.finalMessage(player, error)
+            val message = if (yt != null) yt else when (error.errorCode) {
                 PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> tr(R.string.audio_file_not_found_on_device, "Audio file not found on device")
                 PlaybackException.ERROR_CODE_DECODING_FAILED -> tr(R.string.unsupported_audio_format, "Unsupported audio format")
                 else -> "Playback error: ${error.localizedMessage ?: "File unplayable"}"

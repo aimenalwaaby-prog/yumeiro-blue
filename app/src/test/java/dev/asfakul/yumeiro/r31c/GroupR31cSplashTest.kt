@@ -35,7 +35,8 @@ class GroupR31cSplashTest {
     @Test fun b_clipIsOneCalmLogoAnimation() {
         val py = File("../tools/splash/render_splash.py").readText()
         for (gone in listOf("LIGHTS", "PLAYERS", "def glyph", "path_pos", "def spark")) assertFalse("no $gone in the opening clip", gone in py)
-        for (kept in listOf("moon_path", "PLAY_C", "trace", "glide", "ring")) assertTrue("the logo animation keeps $kept", kept in py)
+        // r34 K (v3): the drop, its ripples, the echo and the sheen replace the trace and glide of v2.
+        for (kept in listOf("moon_path", "PLAY_C", "DROP_AT", "ring_path", "ECHO_FROM", "SHEEN_FROM")) assertTrue("the logo animation keeps $kept", kept in py)
         val clip = File("src/main/res/raw/yumeiro_splash.mp4")
         assertTrue("clip is small (${clip.length()} bytes)", clip.length() in 20_000L..160_000L)
     }

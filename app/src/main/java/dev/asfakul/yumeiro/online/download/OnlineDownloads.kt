@@ -367,11 +367,15 @@ object OnlineDownloads {
         // R16 (G8): state first, so the cancelled worker sees PAUSED and leaves it.
         set(id) { if (it.active) it.copy(status = Status.PAUSED) else it }
         WorkManager.getInstance(context.applicationContext).cancelUniqueWork("dl_$id")
+        // r34 item 32: its progress notification went on showing after the stop.
+        DownloadNotices.close(context, id)
     }
 
     fun delete(context: Context, id: String) {
         ensureLoaded(context)
         WorkManager.getInstance(context.applicationContext).cancelUniqueWork("dl_$id")
+        // r34 item 32: the progress and the "Saved" / "Failed" notice of a deleted download stayed.
+        DownloadNotices.close(context, id)
         val item = get(id)
         update { list -> list.filterNot { it.id == id } }
         // G8 D8 (R17): the files and the MediaStore row (a binder call) were removed on the main
@@ -538,6 +542,7 @@ object OnlineDownloads {
             if (item.fileName.isNotBlank()) runCatching { removeFiles(fileOf(context, item)) }
             item.publicUri?.let { u -> runCatching { context.contentResolver.delete(android.net.Uri.parse(u), null, null) } }
             runCatching { WorkManager.getInstance(context.applicationContext).cancelUniqueWork("dl_${item.id}") }
+            DownloadNotices.close(context, item.id)
         }
         if (gone.isNotEmpty()) update { list -> list.filterNot { it.profile == profile } }
         runCatching { profileRoot(context, profile).deleteRecursively() }

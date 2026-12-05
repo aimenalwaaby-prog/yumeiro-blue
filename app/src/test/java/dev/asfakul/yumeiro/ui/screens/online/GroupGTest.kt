@@ -39,34 +39,34 @@ class GroupGTest {
         assertEquals("no chip for this type → it stays in the line", "Podcast", posterSubline(odd, false))
     }
 
+    /**
+     * r34 item 7 (replaces G2's header): a single-extension page has no name / filter / close row and no box of its
+     * own; the top bar's magnifier opens its one search box (TabSearch.YUMIX_PICK), closing it clears the query.
+     */
     @Test fun g2OneSearchOnASingleExtensionPage() {
-        var changed = 0; var cleared = 0
         val items = (1..6).map { OnlineItem("T $it", "https://s.example/$it", "Site", null) }
+        dev.asfakul.yumeiro.ui.components.TabSearch.close(dev.asfakul.yumeiro.ui.components.TabSearch.YUMIX_PICK)
         rule.setContent {
             MTPlayerTheme {
                 HuePage(
                     name = "Site", api = null, rows = listOf(OnlineRow("Site", "Trending", items)), loading = false, error = null,
                     listState = rememberLazyListState(), strip = {}, onSearch = {}, onRetry = {}, openItem = {}, openInfo = {},
-                    onOpenRow = {}, onChangeFilter = { changed++ }, onClearFilter = { cleared++ },
+                    onOpenRow = {}, onChangeFilter = {}, onClearFilter = {},
                 )
             }
         }
         rule.waitForIdle()
-        assertEquals("one header", 1, rule.onAllNodesWithTag("online_channel_header", true).fetchSemanticsNodes().size)
-        val header = rule.onNodeWithTag("online_channel_header", true).fetchSemanticsNode()
-        val descs = ArrayList<String>()
-        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
-            if (n.config.contains(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)) descs += n.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription]
-            n.children.forEach { c -> walk(c) }
-        }
-        walk(header)
-        assertEquals("no second magnifier in the header: $descs", 0, descs.count { it.contains("Search", true) })
-        assertEquals("exactly one search box", 1, rule.onAllNodesWithTag("hue_section_search", true).fetchSemanticsNodes().size)
+        assertEquals("the page is there", 1, rule.onAllNodesWithTag("hue_page", true).fetchSemanticsNodes().size)
+        assertEquals("no header row (name filter)", 0, rule.onAllNodesWithTag("online_channel_header", true).fetchSemanticsNodes().size)
+        assertEquals("no close button", 0, rule.onAllNodesWithTag("online_filter_active_clear", true).fetchSemanticsNodes().size)
+        assertEquals("no box until the top bar asks", 0, rule.onAllNodesWithTag("hue_section_search", true).fetchSemanticsNodes().size)
         assertEquals("no 'Showing:' strip repeating the name", 0, rule.onAllNodesWithText("Showing", substring = true).fetchSemanticsNodes().size)
-        rule.onNodeWithTag("online_filter_active", true).performClick()
-        rule.onNodeWithTag("online_filter_active_clear", true).performClick()
+        dev.asfakul.yumeiro.ui.components.TabSearch.toggle(dev.asfakul.yumeiro.ui.components.TabSearch.YUMIX_PICK)
         rule.waitForIdle()
-        assertEquals(1, changed); assertEquals(1, cleared)
+        assertEquals("exactly one search box from the top bar", 1, rule.onAllNodesWithTag("hue_section_search", true).fetchSemanticsNodes().size)
+        dev.asfakul.yumeiro.ui.components.TabSearch.toggle(dev.asfakul.yumeiro.ui.components.TabSearch.YUMIX_PICK)
+        rule.waitForIdle()
+        assertEquals("closed again from the top bar", 0, rule.onAllNodesWithTag("hue_section_search", true).fetchSemanticsNodes().size)
     }
 
     @Test fun g3NovelBannerContinueFirstThenPicksWithCovers() {

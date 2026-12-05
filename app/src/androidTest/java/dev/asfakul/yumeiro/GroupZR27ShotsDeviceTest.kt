@@ -97,15 +97,17 @@ class GroupZR27ShotsDeviceTest {
         click("live_tool_sports")
         assertTrue(waitFor(10_000) { has("sports_page") })
         board(); snap("sports_football", has("sports_match"))
-        click("sports_day_-1"); board()
+        click("sports_pick_day"); waitFor(10_000) { has("sports_day_-1") }; click("sports_day_-1"); click("sports_day_0")
+        androidx.test.espresso.Espresso.pressBack(); rule.waitForIdle(); board()
         rule.onAllNodesWithTag("sports_match", true)[0].performSemanticsAction(SemanticsActions.OnClick); rule.waitForIdle()
         waitFor(30_000) { listOf("sports_detail_stat", "sports_detail_moment", "sports_detail_form", "sports_detail_periods").any { has(it) } }
         snap("sports_match", has("sports_match_sheet") && !has("sports_detail_failed"))
         androidx.test.espresso.Espresso.pressBack(); rule.waitForIdle()
         waitFor(10_000) { !has("sports_match_sheet") }
-        click("sports_day_0")
-        rule.onNodeWithTag("sports_sports", true).performScrollToNode(hasTestTag("sports_sport_cricket")); rule.waitForIdle()
-        click("sports_sport_cricket"); board()
+        click("sports_pick_day"); waitFor(10_000) { has("sports_day_0") }; click("sports_day_0"); click("sports_day_-1")
+        androidx.test.espresso.Espresso.pressBack(); rule.waitForIdle()
+        click("sports_pick_sport"); waitFor(10_000) { has("sports_sport_cricket") }; click("sports_sport_cricket"); click("sports_sport_football")
+        androidx.test.espresso.Espresso.pressBack(); rule.waitForIdle(); board()
         snap("sports_cricket", has("sports_match") || has("sports_empty"))
     }
 

@@ -103,6 +103,8 @@ class PlaybackService : MediaSessionService() {
 
                 // R16: scrobbling follows the shared player, not the screen (see BackgroundPlaybackWatch).
                 dev.asfakul.yumeiro.player.BackgroundPlaybackWatch.attach(app, player)
+                // r34 item 10: a YouTube Music song that fails to load gets a fresh link, then the next song.
+                dev.asfakul.yumeiro.youtube.music.YmRecovery.attach(app, player)
 
                 sharedPlayer = player
                 if (builtListeners.isNotEmpty()) mainHandler.post { builtListeners.forEach { it(player) } }

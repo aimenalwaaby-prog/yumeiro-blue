@@ -503,6 +503,7 @@
     <string name="scrobble_what_i_play">مزامنة ما أشغّله</string>
     <string name="redirect_url">رابط إعادة التوجيه</string>
     <string name="redirect_uri">معرّف الموارد لإعادة التوجيه</string>
+    <string name="liked_songs">الأغاني المعجب بها</string>
     <string name="try_another_source_while_the_site">جرّب مصدرًا آخر حتى يهدأ الموقع</string>
     <string name="the_site_may_be_blocked_on">قد يكون الموقع محظورًا على هذه الشبكة — فعّل VPN أو أوقفه، أو جرّب شبكة أخرى</string>
     <string name="retry_yumeiro_also_retries_automatically">أعد المحاولة — يعيد Yumeiro المحاولة تلقائيًا</string>

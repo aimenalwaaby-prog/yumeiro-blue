@@ -120,7 +120,36 @@ object RedditFeed {
         return when { m < 60 -> "${m}m"; m < 24 * 60 -> "${m / 60}h"; m < 365L * 24 * 60 -> "${m / (24 * 60)}d"; else -> "${m / (365L * 24 * 60)}y" }
     }
 
-    private const val UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 Yumeiro"
+    /** Plain browser agent (no app suffix: Reddit refuses agents that look like an unregistered bot). */
+    private const val UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+
+    /** r34 item 14: the agent the WebView's Reddit cookies were made with, so the feed request matches them. */
+    @Volatile internal var agent: () -> String = {
+        runCatching { dev.asfakul.yumeiro.online.web.BrowserCheck.userAgent() }.getOrNull()?.takeIf { it.isNotBlank() } ?: UA
+    }
+
+    /**
+     * r34 item 14 (pure): the hosts to ask, in order. Reddit's edge often refuses www for a network or a client while
+     * old.reddit.com still serves the same Atom feeds, so a refused feed moves on to it. Test servers get one host.
+     */
+    internal fun hostsFor(url: String): List<String> {
+        val base = RedditWeb.base.trimEnd('/')
+        val alt = oldSite.trimEnd('/')
+        if (alt.isEmpty() || alt == base || !url.startsWith("$base/")) return listOf(url)
+        return listOf(url, alt + url.removePrefix(base))
+    }
+
+    internal const val OLD_SITE = "https://old.reddit.com"
+
+    /** Tests point this at a second local server. */
+    @Volatile internal var oldSite: String = OLD_SITE
+
+    /** Seconds Reddit asks to wait on a 429 (Retry-After or x-ratelimit-reset), clamped to 1..3 s. */
+    internal fun waitMs(retryAfter: String?, reset: String?): Long {
+        val s = (retryAfter ?: reset)?.trim()?.toDoubleOrNull() ?: 1.5
+        return (s * 1000).toLong().coerceIn(1_000, 3_000)
+    }
+
     private val cache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Post>>>()
     private const val CACHE_MS = 3 * 60_000L
 
@@ -128,17 +157,32 @@ object RedditFeed {
 
     fun forget() = cache.clear()
 
-    /** Reads one feed (blocking). A 429 (Reddit's "slow down") is retried once after a short pause. */
+    /**
+     * Reads one feed (blocking). A 429 (Reddit's "slow down") is retried once after the wait it asks for; a refused
+     * answer (403/404/429/5xx) moves to the next host in [hostsFor]. A feed that arrives with entries is used even
+     * when the status isn't 2xx (Reddit sometimes sends a real feed with 404).
+     */
     fun load(client: OkHttpClient, url: String): List<Post> {
-        val cookie = runCatching { android.webkit.CookieManager.getInstance().getCookie(RedditWeb.base) }.getOrNull()
-        fun once(): Pair<Int, String> {
-            val req = Request.Builder().url(url).header("User-Agent", UA).header("Accept", "application/atom+xml, application/xml;q=0.9, */*;q=0.5")
-                .apply { if (!cookie.isNullOrBlank()) header("Cookie", cookie) }.build()
-            return client.newCall(req).execute().use { r -> r.code to (if (r.isSuccessful) r.body.string() else "") }
+        val cookieOf = { u: String -> runCatching { android.webkit.CookieManager.getInstance().getCookie(u) }.getOrNull() }
+        val ua = agent()
+        var lastCode = 0
+        for (target in hostsFor(url)) {
+            val cookie = cookieOf(target)
+            fun once(): Triple<Int, String, Long> {
+                val req = Request.Builder().url(target).header("User-Agent", ua).header("Accept", "application/atom+xml, application/xml;q=0.9, */*;q=0.5")
+                    .apply { if (!cookie.isNullOrBlank()) header("Cookie", cookie) }.build()
+                return client.newCall(req).execute().use { r ->
+                    val body = if (r.isSuccessful || r.code == 404) r.body.string() else ""
+                    Triple(r.code, body, waitMs(r.header("Retry-After"), r.header("x-ratelimit-reset")))
+                }
+            }
+            var (code, body, wait) = once()
+            if (code == 429) { Thread.sleep(wait); once().let { code = it.first; body = it.second } }
+            lastCode = code
+            val posts = if (body.isNotBlank()) runCatching { parse(body) }.getOrNull() else null
+            if (code in 200..299 && posts != null || !posts.isNullOrEmpty()) return posts!!.also { cache[url] = System.currentTimeMillis() to it }
+            android.util.Log.i("RedditFeed", "feed refused ($code) on ${java.net.URI(target).host}")
         }
-        var (code, body) = once()
-        if (code == 429) { Thread.sleep(1_500); once().let { code = it.first; body = it.second } }
-        if (code !in 200..299) throw FeedError(code)
-        return parse(body).also { cache[url] = System.currentTimeMillis() to it }
+        throw FeedError(lastCode)
     }
 }

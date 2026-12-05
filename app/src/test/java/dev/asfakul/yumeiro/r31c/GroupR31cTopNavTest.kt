@@ -48,25 +48,28 @@ class GroupR31cTopNavTest {
     @Test fun a_defaultsAreSearchInboxShowVideos() {
         assertEquals(listOf(Action.SEARCH, Action.INBOX, Action.SHOW_VIDEOS), TopNavPrefs.DEFAULT)
         assertFalse("the AI sparkle is not on every page by default", Action.ASSISTANT in TopNavPrefs.DEFAULT)
-        assertEquals(3, TopNavPrefs.MAX)
+        assertEquals("r34 item 34: the owner raised it from 3", 4, TopNavPrefs.MAX)
     }
 
-    @Test fun b_fourthIconIsRefusedAndOrderIsCatalogue() {
-        assertNull("4th refused", TopNavPrefs.toggled(TopNavPrefs.DEFAULT, Action.ASSISTANT))
+    @Test fun b_fifthIconIsRefusedAndOrderIsCatalogue() {
+        val four = TopNavPrefs.toggled(TopNavPrefs.DEFAULT, Action.ASSISTANT)!!
+        assertEquals(listOf(Action.SEARCH, Action.INBOX, Action.ASSISTANT, Action.SHOW_VIDEOS), four)
+        assertNull("5th refused", TopNavPrefs.toggled(four, Action.EXTENSIONS))
         val two = TopNavPrefs.toggled(TopNavPrefs.DEFAULT, Action.INBOX)!!
         assertEquals(listOf(Action.SEARCH, Action.SHOW_VIDEOS), two)
         assertEquals(listOf(Action.SEARCH, Action.ASSISTANT, Action.SHOW_VIDEOS), TopNavPrefs.toggled(two, Action.ASSISTANT))
-        assertEquals("sanitize caps and orders", listOf(Action.SEARCH, Action.INBOX, Action.ASSISTANT),
-            TopNavPrefs.sanitize(listOf(Action.SHOW_VIDEOS, Action.ASSISTANT, Action.INBOX, Action.SEARCH, Action.SEARCH)))
+        assertEquals("sanitize caps and orders", listOf(Action.SEARCH, Action.INBOX, Action.ASSISTANT, Action.EXTENSIONS),
+            TopNavPrefs.sanitize(listOf(Action.SHOW_VIDEOS, Action.EXTENSIONS, Action.ASSISTANT, Action.INBOX, Action.SEARCH, Action.SEARCH)))
         assertEquals("only what this page offers", listOf(Action.SEARCH), TopNavPrefs.shown(TopNavPrefs.DEFAULT, setOf(Action.SEARCH, Action.EXTENSIONS)))
     }
 
     @Test fun c_choiceIsSavedAndReloaded() {
         assertTrue(TopNavPrefs.toggle(ctx, Action.SHOW_VIDEOS))
         assertTrue(TopNavPrefs.toggle(ctx, Action.EXTENSIONS))
-        assertFalse(TopNavPrefs.toggle(ctx, Action.ASSISTANT))
+        assertTrue(TopNavPrefs.toggle(ctx, Action.ASSISTANT))
+        assertFalse("5th refused", TopNavPrefs.toggle(ctx, Action.SHOW_VIDEOS))
         val saved = ctx.getSharedPreferences("yu_top_nav", Context.MODE_PRIVATE).getString("actions", null)
-        assertEquals("search,inbox,extensions", saved)
+        assertEquals("search,inbox,assistant,extensions", saved)
     }
 
     @Test fun d_barShowsYumeiroMarkNoGreetingAndOnlyPickedIcons() {
@@ -105,7 +108,8 @@ class GroupR31cTopNavTest {
         assertEquals(1, count("topbar_inbox_action"))
     }
 
-    @Test fun f_settingsSectionTogglesAndRefusesTheFourth() {
+    /** r34 item 34: four icons now (actions and pages together); the fifth is refused. */
+    @Test fun f_settingsSectionTogglesAndRefusesTheFifth() {
         rule.setContent { MTPlayerTheme { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
             dev.asfakul.yumeiro.ui.screens.settings.TopNavSettingsSection()
         } } }
@@ -116,14 +120,16 @@ class GroupR31cTopNavTest {
         rule.onNodeWithTag("top_nav_switch_assistant", true).assertIsOff()
         rule.onNodeWithTag("top_nav_switch_assistant", true).performScrollTo().performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("top_nav_switch_assistant", true).assertIsOff()
-        assertEquals(TopNavPrefs.DEFAULT, TopNavPrefs.on.value)
-        rule.onNodeWithTag("top_nav_switch_inbox", true).performScrollTo().performClick()
-        rule.onNodeWithTag("top_nav_switch_assistant", true).performScrollTo().performClick()
-        rule.waitForIdle()
         rule.onNodeWithTag("top_nav_switch_assistant", true).assertIsOn()
+        assertEquals(listOf(Action.SEARCH, Action.INBOX, Action.ASSISTANT, Action.SHOW_VIDEOS), TopNavPrefs.on.value)
+        rule.onNodeWithTag("top_nav_page_downloads", true).performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue("a 5th (a page) is refused", TopNavPrefs.pages.value.isEmpty())
+        rule.onNodeWithTag("top_nav_switch_inbox", true).performScrollTo().performClick()
+        rule.onNodeWithTag("top_nav_page_downloads", true).performScrollTo().performClick()
+        rule.waitForIdle()
         rule.onNodeWithTag("top_nav_switch_inbox", true).assertIsOff()
-        assertEquals(listOf(Action.SEARCH, Action.ASSISTANT, Action.SHOW_VIDEOS), TopNavPrefs.on.value)
+        assertEquals(listOf(dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.DOWNLOADS), TopNavPrefs.pages.value)
     }
 
     /** Item 15: a tap on the bar link already shown reaches the app (device run 46916157395: it was dropped). */

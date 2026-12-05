@@ -279,7 +279,7 @@ class TgLibrary(private val client: TdClient) {
                     if (!isAudio && !mime.startsWith("video/") && ext !in VIDEO_EXT) return null
                     TgVideo(
                         chatId = m.long("chat_id"), messageId = m.long("id"), fileId = f.int("id"),
-                        name = name.ifBlank { "Video" }, mimeType = mime.ifBlank { mimeFor(ext) },
+                        name = name.ifBlank { "Video" }, mimeType = playMime(mime, ext),
                         size = f.long("size").takeIf { it > 0 } ?: f.long("expected_size"),
                         durationSec = 0, width = 0, height = 0, date = m.long("date"), caption = caption,
                         thumbFileId = d.obj("thumbnail")?.obj("file")?.int("id") ?: 0, audio = isAudio,
@@ -311,6 +311,19 @@ class TgLibrary(private val client: TdClient) {
                 else -> null
             }?.takeIf { it.fileId != 0 && it.size > 0 }
         }
+
+        /**
+         * r34 item 29: the type the player is told for a Telegram file. Files sent as documents often say
+         * "application/octet-stream"; the player then tries its container readers in a fixed order (Matroska late)
+         * before the one that fits. The file name's type goes first instead.
+         */
+        fun playMime(mime: String, ext: String): String =
+            when {
+                mime.startsWith("video/") || mime.startsWith("audio/") -> mime
+                // mimeFor's "video/mp4" is its fallback: only trusted for real MP4 names.
+                (ext in VIDEO_EXT || ext in AUDIO_EXT) && (mimeFor(ext) != "video/mp4" || ext == "mp4" || ext == "m4v") -> mimeFor(ext)
+                else -> mime.ifBlank { mimeFor(ext) }
+            }
 
         fun mimeFor(ext: String): String = when (ext) {
             "mkv" -> "video/x-matroska"
