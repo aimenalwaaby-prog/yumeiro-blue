@@ -242,7 +242,9 @@ object SplashGate {
 
 /**
  * r28 item 10: the opening is a short video now (res/raw/yumeiro_splash.mp4, rendered by tools/splash/render_splash.py
- * from the logo's own geometry and the B17 motion above), on one fixed night sky in every theme.
+ * from the logo's own geometry), on one fixed night sky in every theme. r34 K (v3, "a dream's drop"): one drop of light
+ * falls where the play button will be, its ripples paint the crescent, one ripple runs back in and the play button
+ * condenses there, a sheen runs along the rim, and it rests on the exact still mark. Timing and hand-over unchanged.
  *
  * - The clip plays through the platform MediaPlayer into a TextureView: the decode is the phone's video hardware, off
  *   the main thread, and nothing new is loaded (no ExoPlayer at start-up). It has no sound track, so it never asks
@@ -608,9 +610,12 @@ object SplashSky {
     const val HALO_DP = 240f
     const val ECHO_MIN_DP = 96f
     const val ECHO_MAX_DP = 184f
-    /** The press of the play button in the arrival (the clip's act 2), when the ripples leave the mark. */
-    const val ECHO_FROM = 0.5f
-    const val ECHO_TO = 0.96f
+    /**
+     * r34 K (clip v3, a dream's drop): the play button condenses at 0.66-0.82, so the sky's two ripples leave the mark
+     * as it forms (they continue the clip's own ripples onto the full screen).
+     */
+    const val ECHO_FROM = 0.7f
+    const val ECHO_TO = 0.98f
 
     private fun ease(t: Float) = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.ease(t)
     private fun phase(t: Float, a: Float, b: Float) = dev.asfakul.yumeiro.ui.components.YuMarkGeometry.phase(t, a, b)
