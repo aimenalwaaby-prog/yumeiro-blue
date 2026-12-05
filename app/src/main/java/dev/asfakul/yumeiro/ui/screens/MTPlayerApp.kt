@@ -1794,7 +1794,7 @@ fun MTPlayerApp(
                 onPlayNext = { viewModel.playNext(track) },
                 onAddToQueue = { viewModel.addToQueue(track) },
                 onAddToPlaylist = { viewModel.openAddToPlaylist(listOf(track.id)) },
-                onToggleFavorite = { viewModel.onToggleFavorite(track.id) },
+                onToggleFavorite = { viewModel.onToggleFavorite(track) },
                 onShowDetails = { trackForDetailsDialog = track },
                 onDownload = if (dev.asfakul.yumeiro.online.download.SongDownloads.fromTrack(track) != null) ({
                     dev.asfakul.yumeiro.online.download.SongDownloads.ask(track)

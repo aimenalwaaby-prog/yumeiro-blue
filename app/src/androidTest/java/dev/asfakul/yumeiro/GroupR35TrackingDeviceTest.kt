@@ -70,4 +70,31 @@ class GroupR35TrackingDeviceTest {
         compose.waitForIdle()
         assertEquals(1, cancelled)
     }
+
+    /**
+     * R35b item 3, end to end with the real Trakt service: Sign in asks auth.trakt.tv for a real code, the
+     * code window shows it, and Back (not only Cancel) closes it. Before, Back was ignored and the window had
+     * no Cancel, so the screen looked frozen. The browser hand-off is caught so the app stays in front.
+     */
+    @Test fun traktSignInShowsARealCodeAndBackClosesIt() {
+        org.junit.Assume.assumeTrue("no Trakt client id in this build", dev.asfakul.yumeiro.tracking.Trakt.configured)
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val filter = android.content.IntentFilter(android.content.Intent.ACTION_VIEW).apply { addDataScheme("https") }
+        val browser = inst.addMonitor(filter, null, true)
+        try {
+            compose.setContent { MTPlayerTheme { TrackingScreen(onBack = {}) } }
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("tracker_trakt_signin", true).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("tracker_trakt_signin", true).performClick()
+            val shown = runCatching { compose.waitUntil(30_000) { compose.onAllNodesWithTag("trakt_code", true).fetchSemanticsNodes().isNotEmpty() }; true }.getOrDefault(false)
+            Log.i("R35", "trakt code window shown=$shown browserHits=${browser.hits}")
+            assertTrue("no Trakt code window (network or client id)", shown)
+            androidx.test.espresso.Espresso.pressBack()
+            compose.waitForIdle()
+            val gone = runCatching { compose.waitUntil(5_000) { compose.onAllNodesWithTag("trakt_code_dialog", true).fetchSemanticsNodes().isEmpty() }; true }.getOrDefault(false)
+            Log.i("R35", "trakt code window closed by Back=$gone")
+            assertTrue("Back did not close the Trakt code window", gone)
+            // The screen still answers: Sign in is there again.
+            assertTrue(compose.onAllNodesWithTag("tracker_trakt_signin", true).fetchSemanticsNodes().isNotEmpty())
+        } finally { inst.removeMonitor(browser) }
+    }
 }

@@ -29,7 +29,8 @@ import org.junit.runner.RunWith
 class GroupR35ExtensionPageDeviceTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun item(row: String, i: Int) = OnlineItem("$row $i", "https://ext.test/$row/$i", "Ext", null)
+    // The banner only takes titles with art (heroPicks), like Yumix's; the first r35 draft had none, so it could never pass.
+    private fun item(row: String, i: Int) = OnlineItem("$row $i", "https://ext.test/$row/$i", "Ext", "https://ext.test/p/$row-$i.jpg")
     private val rows = listOf("Trending", "Latest Episodes", "Movies", "Series").map { t ->
         OnlineRow("Ext", t, (1..12).map { item(t, it) })
     }

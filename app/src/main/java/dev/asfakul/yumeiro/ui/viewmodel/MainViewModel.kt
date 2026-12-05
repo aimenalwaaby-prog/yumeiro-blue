@@ -630,6 +630,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** R35b item 1: the song menu passes the whole track, so a song that is neither playing nor in the library keeps its details. */
+    fun onToggleFavorite(track: AudioTrack) {
+        viewModelScope.launch { repository.toggleFavorite(track) }
+    }
+
     /** Liked songs that are not in the phone's library (YouTube Music, Telegram, shared files). */
     val favoriteOutsideTracks: StateFlow<List<AudioTrack>> = repository.favoriteOutsideTracks
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())

@@ -471,7 +471,8 @@ fun TrackingScreen(onBack: () -> Unit) {
     lastfmUrl?.let { url ->
         TsukiDialog(
             tone = dev.asfakul.yumeiro.ui.components.DialogTone.INFO,
-            onDismissRequest = {},
+            // R35b item 3: Back closes it and stops the wait (it was ignored, so the screen looked frozen).
+            onDismissRequest = { lastfmJob?.cancel(); lastfmJob = null; lastfmUrl = null },
             title = { Text(stringResource(R.string.approve_on_last_fm)) },
             text = { Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(tr(R.string.tap_yes_allow_access_on_last, "Tap \"Yes, allow access\" on Last.fm, then come back. This finishes on its own."), color = TextSecondary)
@@ -488,6 +489,14 @@ fun TrackingScreen(onBack: () -> Unit) {
             onOpen = { open(c.verificationUrl) }, onCancel = { traktJob?.cancel(); traktJob = null; traktCode = null })
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { traktJob?.cancel(); simklJob?.cancel(); lastfmJob?.cancel() } }
+    // R35b item 3: AniList and MyAnimeList finish in the browser and come back through a link; the cards
+    // only re-read the saved sign-in on their own taps, so they still said "Sign in" after a good sign-in.
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) refresh++ }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
 }
 
 @Composable
