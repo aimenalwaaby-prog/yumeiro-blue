@@ -1006,6 +1006,7 @@ fun MTPlayerApp(
                             } else
                             MusicScreen(
                                 tracks = filteredTracks,
+                                outsideFavorites = viewModel.favoriteOutsideTracks.collectAsState().value,
                                 albums = albums,
                                 artists = artists,
                                 folders = folders,

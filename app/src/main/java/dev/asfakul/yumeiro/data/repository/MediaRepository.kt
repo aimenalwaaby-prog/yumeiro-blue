@@ -60,6 +60,12 @@ interface MediaRepository {
 
     suspend fun scanDeviceMedia()
     suspend fun toggleFavorite(trackId: String)
+    /** R35: likes [track] even when it is not in the library (YouTube Music, Telegram, shared files). */
+    suspend fun toggleFavorite(track: AudioTrack) = toggleFavorite(track.id)
+    /** Every liked track id, library or not. */
+    val favoriteTrackIds: Flow<Set<String>> get() = kotlinx.coroutines.flow.flowOf(emptySet())
+    /** Liked songs that are not in the library, newest first. */
+    val favoriteOutsideTracks: Flow<List<AudioTrack>> get() = kotlinx.coroutines.flow.flowOf(emptyList())
     suspend fun addFavorites(trackIds: List<String>)
     suspend fun createPlaylist(name: String, trackIds: List<String> = emptyList())
     suspend fun renamePlaylist(playlistId: String, newName: String)
@@ -194,6 +200,28 @@ class OfflineMediaRepository(
     private val favoriteIds: MutableSet<String> = java.util.Collections.synchronizedSet(
         (musicPrefs.getStringSet(KEY_FAVORITES, emptySet()) ?: emptySet()).toMutableSet()
     )
+
+    private val _favoriteIds = MutableStateFlow<Set<String>>(HashSet(favoriteIds))
+    override val favoriteTrackIds: Flow<Set<String>> = _favoriteIds.asStateFlow()
+
+    /** R35: details of liked songs outside the library, so Favorites can list and play them. */
+    private val _outsideSaved = MutableStateFlow(dev.asfakul.yumeiro.data.music.FavoriteLook.fromJson(musicPrefs.getString(KEY_FAVORITE_OUTSIDE, null)))
+    override val favoriteOutsideTracks: Flow<List<AudioTrack>> =
+        kotlinx.coroutines.flow.combine(_outsideSaved, _favoriteIds, _audioTracks) { saved, favs, lib ->
+            dev.asfakul.yumeiro.data.music.FavoriteLook.outside(saved, favs, lib.mapTo(HashSet()) { it.id })
+        }
+
+    override suspend fun toggleFavorite(track: AudioTrack) {
+        val liked = synchronized(favoriteIds) { if (!favoriteIds.remove(track.id)) { favoriteIds.add(track.id); true } else false }
+        if (_audioTracks.value.none { it.id == track.id }) {
+            _outsideSaved.update { cur ->
+                val rest = cur.filter { it.id != track.id }
+                if (liked) listOf(track.copy(isFavorite = true)) + rest else rest
+            }
+            musicPrefs.edit().putString(KEY_FAVORITE_OUTSIDE, dev.asfakul.yumeiro.data.music.FavoriteLook.toJson(_outsideSaved.value)).apply()
+        }
+        updateTrackFavoriteState()
+    }
 
     private val _playlists = MutableStateFlow(loadPlaylists())
     override val playlists = _playlists.asStateFlow()
@@ -634,6 +662,7 @@ class OfflineMediaRepository(
     }
 
     private fun updateTrackFavoriteState() {
+        _favoriteIds.value = synchronized(favoriteIds) { HashSet(favoriteIds) }
         _audioTracks.value = _audioTracks.value.map { track ->
             track.copy(isFavorite = favoriteIds.contains(track.id))
         }
@@ -863,6 +892,7 @@ class OfflineMediaRepository(
 
     private companion object {
         const val KEY_FAVORITES = "favorite_track_ids"
+        const val KEY_FAVORITE_OUTSIDE = "favorite_outside_tracks"
         val SEEDED_DEMO = setOf("workout_mix", "chill_vibes")
         const val KEY_PLAYLISTS = "playlists_json"
         const val KEY_RECENT = dev.asfakul.yumeiro.data.MusicPlayHistory.KEY_RECENT
