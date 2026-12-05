@@ -217,7 +217,11 @@ object OnlineRepository {
     @androidx.annotation.VisibleForTesting @Volatile internal var homeTimeoutMs = HOME_TIMEOUT_MS
     private const val SEARCH_TIMEOUT = 25_000L
     private const val LOAD_TIMEOUT = 35_000L
-    private const val LINKS_TIMEOUT = 75_000L
+    /**
+     * R35 item 7: slow extractor chains (cinefreak's: a play ticket, then the file host) need longer than 75 s; Hikari
+     * gives CloudStream extensions their full 2 min, like the CloudStream app. Links found earlier still stream in at once.
+     */
+    internal const val LINKS_TIMEOUT = 120_000L
     private const val CACHE_MS = 15 * 60 * 1000L
     /** Same query, same Hue: reuse results for a while (typing back and forth, retries). */
     private const val SEARCH_CACHE_MS = 10 * 60 * 1000L
