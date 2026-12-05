@@ -88,8 +88,12 @@ object YouTubeStreams {
             mime to dev.asfakul.yumeiro.player.VideoCodecSupport.level(mime, s.width, s.height, s.fps)
         }
 
-    /** The line a quality such as "720p" refers to (r36 A2). */
-    internal fun qualityLine(s: VideoStream): Int = s.height
+    /**
+     * The line a quality such as "720p" refers to (r36 A2): the short side, so a portrait Short
+     * at 720×1280 counts as 720p (like YouTube labels it) instead of being dropped as "1280".
+     */
+    internal fun qualityLine(s: VideoStream): Int =
+        if (s.width > 0 && s.height > 0) minOf(s.width, s.height) else s.height
 
     /** Streams up to quality [maxHeight] (r36 A2). */
     internal fun <T : VideoStream> withinQuality(streams: List<T>, maxHeight: Int): List<T> =

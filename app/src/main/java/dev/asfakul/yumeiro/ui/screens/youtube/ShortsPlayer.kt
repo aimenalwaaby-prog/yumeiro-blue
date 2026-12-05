@@ -74,7 +74,7 @@ import kotlinx.coroutines.launch
  */
 object ShortsWindow {
     /** Quality limit for Shorts (r36 A2). */
-    fun maxQuality(lowEnd: Boolean, default: Int): Int = if (lowEnd) 480 else 720
+    fun maxQuality(lowEnd: Boolean, default: Int): Int = if (lowEnd) default.coerceAtMost(720) else default
 
     /** Pages to resolve after [index] settles, nearest first: 2 ahead + 1 behind; 1 ahead on low-RAM phones. */
     fun prefetch(index: Int, size: Int, lowEnd: Boolean): List<Int> {

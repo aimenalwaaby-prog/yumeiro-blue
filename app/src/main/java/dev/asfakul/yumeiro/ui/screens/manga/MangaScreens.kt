@@ -612,10 +612,12 @@ private val pageCache = object : android.util.LruCache<String, PageBitmap>(64 * 
     override fun sizeOf(key: String, value: PageBitmap) = value.bytes
 }
 
-private suspend fun loadPage(provider: MangaProvider, page: MangaPageRef, lowRam: Boolean): PageBitmap = withContext(Dispatchers.IO) {
+private suspend fun loadPage(context: android.content.Context, provider: MangaProvider, page: MangaPageRef, lowRam: Boolean): PageBitmap = withContext(Dispatchers.IO) {
     val key = provider.id + "|" + (page.imageUrl ?: page.url) + "|" + page.index
     pageCache.get(key)?.let { return@withContext it }
-    val img = provider.image(page)
+    // r36 A4: online pages come from the disk copy after the first load (saved chapters are already on disk).
+    val img = if (provider.ecosystem == "offline") provider.image(page)
+        else dev.asfakul.yumeiro.sources.manga.MangaImage(dev.asfakul.yumeiro.sources.manga.MangaPageBytes.of(context).get(key) { provider.image(page).bytes }, null)
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(img.bytes, 0, img.bytes.size, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("This page isn't an image")
@@ -789,7 +791,7 @@ private fun MangaReaderChapter(
         snapshotFlow { current }.distinctUntilChanged().collectLatest { c ->
             kotlinx.coroutines.delay(250)
             for (i in MangaReaderControls.preload(c, list.size, lowRamReader)) {
-                runCatching { loadPage(pr, list[i], lowRamReader) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                runCatching { loadPage(context, pr, list[i], lowRamReader) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             }
         }
     }
@@ -1246,7 +1248,7 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
     val context = LocalContext.current
     val lowRam = remember { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }
     val bmp by produceState<Result<PageBitmap>?>(null, page, attempt) {
-        value = try { Result.success(loadPage(provider, page, lowRam)) }
+        value = try { Result.success(loadPage(context, provider, page, lowRam)) }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Throwable) { Result.failure(e) }
     }
