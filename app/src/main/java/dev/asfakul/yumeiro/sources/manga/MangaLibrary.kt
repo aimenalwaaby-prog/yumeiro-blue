@@ -132,8 +132,21 @@ object MangaLibrary {
         )
     }
 
-    /** r36 B1: marks chapters [urls] of [item] read or not read (fail-before stub). */
-    fun markRead(context: Context, item: MangaItem, urls: List<String>, read: Boolean) {}
+    /**
+     * r36 B1 (#62-1): marks chapters [urls] of [item] read or not read from the chapter's long-press sheet. Only
+     * the read list changes: the reading spot stays, so a mark alone doesn't add the title to Continue reading.
+     */
+    fun markRead(context: Context, item: MangaItem, urls: List<String>, read: Boolean) {
+        if (dev.asfakul.yumeiro.security.Privacy.incognito.value || urls.isEmpty()) return
+        load(context)
+        val cur = get(item.providerId, item.url) ?: Entry(item.providerId, item.url, item.title, item.cover)
+        val next = if (read) (cur.readChapters + urls.filterNot { it in cur.readChapters }).takeLast(5000)
+            else cur.readChapters.filterNot { it in urls.toSet() }
+        if (next == cur.readChapters && get(item.providerId, item.url) != null) return
+        val e = cur.copy(readChapters = next)
+        _entries.value = _entries.value.map { if (it.key == e.key) e else it }.let { if (it.any { x -> x.key == e.key }) it else it + e }
+        save(context)
+    }
 
     /** r34 item 1: titles in the reading history (a last chapter is known), newest first. */
     fun history(): List<Entry> = _entries.value.filter { it.lastChapterUrl != null }.sortedByDescending { it.updatedAt }

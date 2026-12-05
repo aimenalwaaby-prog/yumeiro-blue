@@ -73,13 +73,24 @@ internal enum class DetailTab(val id: String) {
 }
 
 /** r31 §9: five episodes first, then "Show more (total)" adds ten at a time. */
-/** r36 B2: episode order on a title page. (Fail-before seam: always oldest first.) */
+/** r36 B2 (#62-2): episode order on a title page, oldest first (watch order) or newest first. */
 internal object EpisodeOrder {
-    fun <T> arrange(episodes: List<IndexedValue<T>>, newestFirst: Boolean): List<IndexedValue<T>> = episodes
+    private const val PREFS = "yumix_episodes"
+    private val _newestFirst = kotlinx.coroutines.flow.MutableStateFlow<Boolean?>(null)
+    /** The saved choice (one for every title, like a browser's sort). */
+    fun newestFirst(context: android.content.Context): kotlinx.coroutines.flow.StateFlow<Boolean?> {
+        if (_newestFirst.value == null) _newestFirst.value = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean("newest_first", false)
+        return _newestFirst
+    }
+    fun setNewestFirst(context: android.content.Context, on: Boolean) {
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("newest_first", on).apply()
+        _newestFirst.value = on
+    }
+    fun <T> arrange(episodes: List<IndexedValue<T>>, newestFirst: Boolean): List<IndexedValue<T>> = if (newestFirst) episodes.asReversed() else episodes
     /** Place of the resume episode (index [resumeIndex] in watch order) in the shown order, or -1. */
     fun <T> placeOf(arranged: List<IndexedValue<T>>, resumeIndex: Int?): Int = arranged.indexOfFirst { it.index == resumeIndex }
     /** Up to here: every episode from the first in watch order to [index] (for "mark up to here"). */
-    fun <T> upTo(episodes: List<IndexedValue<T>>, index: Int): List<IndexedValue<T>> = emptyList()
+    fun <T> upTo(episodes: List<IndexedValue<T>>, index: Int): List<IndexedValue<T>> = episodes.filter { it.index <= index }.sortedBy { it.index }
 }
 
 internal object EpisodeWindow {

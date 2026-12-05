@@ -4957,4 +4957,13 @@
     <string name="app_apk">App (APK)</string>
     <string name="allow_yumeiro_to_install_apps">Allow Yumeiro to install apps, then tap Install again</string>
     <string name="no_app_opens_this_file">No app on this device opens this file. It\'s in Downloads.</string>
+    <!-- r36 B1/B2: mark watched / read, episode order -->
+    <string name="mark_as_read">Mark as read</string>
+    <string name="mark_as_watched">Mark as watched</string>
+    <string name="mark_as_unread">Mark as not read</string>
+    <string name="mark_as_unwatched">Mark as not watched</string>
+    <string name="mark_read_up_to_here">Mark as read up to here</string>
+    <string name="mark_watched_up_to_here">Mark as watched up to here</string>
+    <string name="newest_first">Newest first</string>
+    <string name="oldest_first">Oldest first</string>
 </resources>

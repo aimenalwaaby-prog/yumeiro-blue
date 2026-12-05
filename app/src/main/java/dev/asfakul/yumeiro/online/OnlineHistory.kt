@@ -164,8 +164,29 @@ object OnlineHistory {
         dev.asfakul.yumeiro.widget.ContinueWidget.maybeRefresh(context, "${entry.key}|${entry.episodeData}")
     }
 
-    /** r36 B1: marks episodes [datas] of [api] watched or not watched. (Fail-before seam: does nothing.) */
-    fun markWatched(context: Context, api: String, datas: List<String>, watched: Boolean) { ensureLoaded(context) }
+    /**
+     * r36 B1 (#62-1): marks episodes [datas] of [api] watched (a finished mark, like playing to the end) or not
+     * watched (its mark removed, also one saved under the site's old domain). "Continue watching" is not touched.
+     */
+    fun markWatched(context: Context, api: String, datas: List<String>, watched: Boolean) {
+        ensureLoaded(context)
+        if (datas.isEmpty() || dev.asfakul.yumeiro.security.Privacy.incognito.value) return
+        val now = System.currentTimeMillis()
+        synchronized(this) {
+            for (data in datas) {
+                val key = progressKey(api, data)
+                if (watched) { progress.remove(key); progress[key] = Progress(1L, 1L, now) }
+                else {
+                    val loose = hostFree(key)
+                    progress.keys.filter { it == key || (loose != key && hostFree(it) == loose) }.forEach { progress.remove(it) }
+                }
+            }
+            while (progress.size > MAX_PROGRESS) progress.remove(progress.keys.first())
+            looseIndex = null
+        }
+        _version.value++
+        save()
+    }
 
     /**
      * Group Y (B6): what a delete took away, so Undo can put it back exactly (titles with their resume spot, and

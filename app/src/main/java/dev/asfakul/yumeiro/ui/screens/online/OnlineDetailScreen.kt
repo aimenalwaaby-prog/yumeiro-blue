@@ -17,6 +17,8 @@ import dev.asfakul.yumeiro.online.OnlineSession
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -265,9 +267,22 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     var pickedTab by rememberSaveable(d.url) { mutableStateOf<String?>(null) }
     val tab = DetailTab.pick(pickedTab, tabs)
     // r31 §9: five episodes, then "Show more (total)" adds ten; the episode to continue is always in view.
-    val resumePos = remember(episodes, resumeIndex) { episodes.indexOfFirst { it.index == resumeIndex } }
-    var epLimit by rememberSaveable(d.url, version, seasonIndex) { mutableIntStateOf(maxOf(EpisodeWindow.FIRST, resumePos + 1)) }
-    val shownEpisodes = episodes.take(EpisodeWindow.shown(epLimit, episodes.size))
+    // r36 B2 (#62-2): oldest first (watch order) or newest first; play indexes stay the watch-order ones.
+    val newestFirst by EpisodeOrder.newestFirst(ctx).collectAsState()
+    val arranged = remember(episodes, newestFirst) { EpisodeOrder.arrange(episodes, newestFirst == true) }
+    val resumePos = remember(arranged, resumeIndex) { EpisodeOrder.placeOf(arranged, resumeIndex) }
+    var epLimit by rememberSaveable(d.url, version, seasonIndex, newestFirst) { mutableIntStateOf(maxOf(EpisodeWindow.FIRST, resumePos + 1)) }
+    val shownEpisodes = arranged.take(EpisodeWindow.shown(epLimit, arranged.size))
+    // r36 B1 (#62-1): the episode whose long-press sheet is open.
+    var markFor by remember { mutableStateOf<IndexedValue<OnlineEpisode>?>(null) }
+    val markDone = historyVersion.let { markFor?.let { m -> OnlineHistory.progressOf(d.api, m.value.data)?.finished == true } ?: false }
+    dev.asfakul.yumeiro.ui.components.MarkProgressSheet(
+        title = markFor?.value?.label, done = markDone, reading = false,
+        canMarkEarlier = markFor?.let { m -> episodes.any { it.index < m.index } } == true,
+        onMark = { on -> markFor?.let { m -> OnlineHistory.markWatched(ctx, d.api, listOf(m.value.data), on) } },
+        onMarkUpToHere = { markFor?.let { m -> OnlineHistory.markWatched(ctx, d.api, EpisodeOrder.upTo(episodes, m.index).map { it.value.data }, true) } },
+        onDismiss = { markFor = null },
+    )
     val showAudio = versions.size > 1 || versions.firstOrNull()?.isNotEmpty() == true && versions.size == 1 && d.kind == OnlineKind.ANIME
 
     // r31c Q (item 8): "More like this" opens the new title single-top, so its back-stack entry keeps the old one's id
@@ -390,6 +405,10 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                     item("ep_header") {
                         Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { SectionHeader(if (seasons.size > 1) season?.title ?: tr(R.string.episodes, "Episodes") else tr(R.string.episodes, "Episodes"), episodeCountText(episodes.map { it.value }, episodes.mapNotNull { labelled[it.index].second }.distinct().size)) }
+                            if (episodes.size > 1) IconButton(onClick = { EpisodeOrder.setNewestFirst(ctx, newestFirst != true) }, modifier = Modifier.testTag("online_episode_order")) {
+                                Icon(Icons.Default.SwapVert,
+                                    if (newestFirst == true) tr(R.string.newest_first, "Newest first") else tr(R.string.oldest_first, "Oldest first"), tint = if (newestFirst == true) SpotifyGreen else TextSecondary)
+                            }
                             IconButton(onClick = { gridMode = !gridMode }, modifier = Modifier.testTag("online_episode_layout")) {
                                 Icon(if (gridMode) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView, if (gridMode) tr(R.string.show_as_list, "Show as list") else tr(R.string.show_as_grid, "Show as grid"), tint = TextSecondary)
                             }
@@ -401,7 +420,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 line.forEach { (i, e) ->
                                     val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
-                                    EpisodeTile(e, tag = labelled[i].second, current = i == resumeIndex, progress = p?.fraction ?: 0f, watched = p?.finished == true, downloaded = e.data in savedData, modifier = Modifier.weight(1f), fresh = statusOf(e, p) == dev.asfakul.yumeiro.online.EpisodeStatus.Fresh) { onPlay(version, i) }
+                                    EpisodeTile(e, tag = labelled[i].second, current = i == resumeIndex, progress = p?.fraction ?: 0f, watched = p?.finished == true, downloaded = e.data in savedData, modifier = Modifier.weight(1f), fresh = statusOf(e, p) == dev.asfakul.yumeiro.online.EpisodeStatus.Fresh, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
                                 }
                                 repeat(tileCols - line.size) { Spacer(Modifier.weight(1f)) }
                             }
@@ -409,7 +428,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                     } else {
                         items(shownEpisodes, key = { "ep_" + it.index + it.value.data }) { (i, e) ->
                             val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
-                            EpisodeRow(e, d, stills, progress = p?.fraction ?: 0f, watched = p?.finished == true, status = statusOf(e, p), trailing = { EpisodeDownloadIcon(d, version, i, e) }) { onPlay(version, i) }
+                            EpisodeRow(e, d, stills, progress = p?.fraction ?: 0f, watched = p?.finished == true, status = statusOf(e, p), trailing = { EpisodeDownloadIcon(d, version, i, e) }, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
                         }
                     }
                     if (EpisodeWindow.hasMore(epLimit, episodes.size)) item("ep_more") {
@@ -444,8 +463,8 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
 }
 
 @Composable
-private fun EpisodeRow(e: OnlineEpisode, d: OnlineDetail, stills: Map<String, String>?, progress: Float = 0f, watched: Boolean = false, status: dev.asfakul.yumeiro.online.EpisodeStatus? = null, trailing: @Composable () -> Unit = {}, onClick: () -> Unit) {
-    Surface(shape = yuRound(16), color = GlassFill, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable(onClick = onClick).testTag("online_episode")) {
+private fun EpisodeRow(e: OnlineEpisode, d: OnlineDetail, stills: Map<String, String>?, progress: Float = 0f, watched: Boolean = false, status: dev.asfakul.yumeiro.online.EpisodeStatus? = null, trailing: @Composable () -> Unit = {}, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+    Surface(shape = yuRound(16), color = GlassFill, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(yuRound(16)).combinedClickable(onLongClick = onLongClick, onClick = onClick).testTag("online_episode")) {
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(112.dp).aspectRatio(16f / 9f).clip(yuRound(10))) {
                 EpisodeThumb(d, e, stills, Modifier.fillMaxSize())
@@ -565,9 +584,9 @@ private fun DetailHero(
 }
 
 @Composable
-private fun EpisodeTile(e: OnlineEpisode, tag: String? = null, current: Boolean, progress: Float, watched: Boolean, modifier: Modifier, downloaded: Boolean = false, fresh: Boolean = false, onClick: () -> Unit) {
+private fun EpisodeTile(e: OnlineEpisode, tag: String? = null, current: Boolean, progress: Float, watched: Boolean, modifier: Modifier, downloaded: Boolean = false, fresh: Boolean = false, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val bg = when { current -> SpotifyGreen.copy(alpha = 0.24f); watched -> TextPrimary.copy(alpha = 0.04f); else -> GlassFill }
-    Box(modifier.aspectRatio(1.25f).clip(yuRound(12)).background(bg).clickable(onClick = onClick).testTag("online_episode"), contentAlignment = Alignment.Center) {
+    Box(modifier.aspectRatio(1.25f).clip(yuRound(12)).background(bg).combinedClickable(onLongClick = onLongClick, onClick = onClick).testTag("online_episode"), contentAlignment = Alignment.Center) {
         Text(e.episode?.toString() ?: "•", color = if (watched) TextTertiary else TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         if (tag != null) Text(tag, color = TextSecondary, fontSize = 9.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 5.dp, top = 3.dp, end = 14.dp).testTag("online_episode_tag"))
