@@ -5001,4 +5001,6 @@
     <string name="find_in_page">Знайти на сторінці</string>
     <string name="desktop_site">Версія для ПК</string>
     <string name="br_edit_address">Змінити адресу</string>
+    <string name="yumix_cards">Картки Yumix</string>
+    <string name="yumix_cards_detail">Набір карток угорі Yumix. Вимкніть непотрібні. Якщо ввімкнено менше трьох, набір приховується.</string>
 </resources>

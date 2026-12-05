@@ -5001,4 +5001,6 @@
     <string name="find_in_page">Cari di halaman</string>
     <string name="desktop_site">Situs desktop</string>
     <string name="br_edit_address">Edit alamat</string>
+    <string name="yumix_cards">Kartu Yumix</string>
+    <string name="yumix_cards_detail">Deretan kartu di bagian atas Yumix. Matikan kartu yang tidak Anda inginkan. Jika kurang dari tiga yang aktif, deretan disembunyikan.</string>
 </resources>

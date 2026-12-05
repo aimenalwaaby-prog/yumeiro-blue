@@ -5001,4 +5001,6 @@
     <string name="find_in_page">ページ内検索</string>
     <string name="desktop_site">PC 版サイト</string>
     <string name="br_edit_address">アドレスを編集</string>
+    <string name="yumix_cards">Yumix のカード</string>
+    <string name="yumix_cards_detail">Yumix の上部に並ぶカードです。不要なカードはオフにできます。オンが 3 枚未満のときは表示されません。</string>
 </resources>

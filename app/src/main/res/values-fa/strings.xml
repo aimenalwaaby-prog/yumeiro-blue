@@ -5001,4 +5001,6 @@
     <string name="find_in_page">یافتن در صفحه</string>
     <string name="desktop_site">نسخه رایانه</string>
     <string name="br_edit_address">ویرایش نشانی</string>
+    <string name="yumix_cards">کارت‌های Yumix</string>
+    <string name="yumix_cards_detail">دسته کارت‌ها در بالای Yumix. کارت‌هایی را که نمی‌خواهید خاموش کنید. اگر کمتر از سه روشن باشد، دسته پنهان می‌شود.</string>
 </resources>

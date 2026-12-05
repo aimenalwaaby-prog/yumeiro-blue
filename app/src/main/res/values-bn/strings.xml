@@ -5001,4 +5001,6 @@
     <string name="find_in_page">পেজে খুঁজুন</string>
     <string name="desktop_site">ডেস্কটপ সাইট</string>
     <string name="br_edit_address">ঠিকানা বদলান</string>
+    <string name="yumix_cards">Yumix কার্ড</string>
+    <string name="yumix_cards_detail">Yumix-এর উপরের দিকের কার্ডগুলো। যেগুলো চান না সেগুলো বন্ধ করুন। তিনটির কম চালু থাকলে কার্ডগুলো লুকানো থাকে।</string>
 </resources>

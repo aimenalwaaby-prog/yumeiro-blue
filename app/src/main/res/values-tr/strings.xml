@@ -5001,4 +5001,6 @@
     <string name="find_in_page">Sayfada bul</string>
     <string name="desktop_site">Masaüstü sitesi</string>
     <string name="br_edit_address">Adresi düzenle</string>
+    <string name="yumix_cards">Yumix kartları</string>
+    <string name="yumix_cards_detail">Yumix\'in üstündeki kart destesi. İstemediğiniz kartları kapatın. Üçten az kart açıksa deste gizlenir.</string>
 </resources>

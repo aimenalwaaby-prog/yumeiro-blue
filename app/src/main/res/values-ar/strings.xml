@@ -5001,4 +5001,6 @@
     <string name="find_in_page">البحث في الصفحة</string>
     <string name="desktop_site">موقع سطح المكتب</string>
     <string name="br_edit_address">تعديل العنوان</string>
+    <string name="yumix_cards">بطاقات Yumix</string>
+    <string name="yumix_cards_detail">مجموعة البطاقات أعلى Yumix. أوقف البطاقات التي لا تريدها. إذا بقي أقل من ثلاث، تختفي المجموعة.</string>
 </resources>

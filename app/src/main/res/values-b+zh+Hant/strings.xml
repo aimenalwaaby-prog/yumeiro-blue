@@ -5001,4 +5001,6 @@
     <string name="find_in_page">在網頁中尋找</string>
     <string name="desktop_site">電腦版網站</string>
     <string name="br_edit_address">修改網址</string>
+    <string name="yumix_cards">Yumix 卡片</string>
+    <string name="yumix_cards_detail">Yumix 頂部的一手卡片。關閉你不需要的卡片。開啟的少於三張時，整組卡片會隱藏。</string>
 </resources>

@@ -643,7 +643,7 @@ fun SettingsToggleRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, color = if (enabled) TextPrimary else TextSecondary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp)
             Spacer(modifier = Modifier.height(2.dp))
-            Text(text = subtitle, color = TextTertiary, fontSize = 12.5.sp, lineHeight = 17.sp)
+            if (subtitle.isNotEmpty()) Text(text = subtitle, color = TextTertiary, fontSize = 12.5.sp, lineHeight = 17.sp)
         }
         Spacer(modifier = Modifier.width(14.dp))
         Switch(

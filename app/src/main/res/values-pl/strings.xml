@@ -5001,4 +5001,6 @@
     <string name="find_in_page">Znajdź na stronie</string>
     <string name="desktop_site">Wersja na komputer</string>
     <string name="br_edit_address">Edytuj adres</string>
+    <string name="yumix_cards">Karty Yumix</string>
+    <string name="yumix_cards_detail">Zestaw kart u góry Yumix. Wyłącz te, których nie chcesz. Gdy włączone są mniej niż trzy, zestaw jest ukryty.</string>
 </resources>

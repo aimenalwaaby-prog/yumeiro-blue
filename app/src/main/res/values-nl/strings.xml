@@ -5001,4 +5001,6 @@
     <string name="find_in_page">Zoeken op pagina</string>
     <string name="desktop_site">Desktopsite</string>
     <string name="br_edit_address">Adres bewerken</string>
+    <string name="yumix_cards">Yumix-kaarten</string>
+    <string name="yumix_cards_detail">De hand met kaarten bovenaan Yumix. Zet de kaarten uit die je niet wilt. Staan er minder dan drie aan, dan wordt de hand verborgen.</string>
 </resources>

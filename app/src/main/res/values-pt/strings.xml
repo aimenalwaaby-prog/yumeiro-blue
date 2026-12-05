@@ -5001,4 +5001,6 @@
     <string name="find_in_page">Localizar na página</string>
     <string name="desktop_site">Site para computador</string>
     <string name="br_edit_address">Editar endereço</string>
+    <string name="yumix_cards">Cartões do Yumix</string>
+    <string name="yumix_cards_detail">A mão de cartões no topo do Yumix. Desative os que não quiser. Com menos de três ativos, a mão fica oculta.</string>
 </resources>

@@ -5001,4 +5001,6 @@
     <string name="find_in_page">ค้นหาในหน้า</string>
     <string name="desktop_site">เว็บไซต์เวอร์ชันเดสก์ท็อป</string>
     <string name="br_edit_address">แก้ไขที่อยู่</string>
+    <string name="yumix_cards">การ์ด Yumix</string>
+    <string name="yumix_cards_detail">ชุดการ์ดด้านบนของ Yumix ปิดการ์ดที่ไม่ต้องการได้ ถ้าเปิดไว้น้อยกว่าสามใบ ชุดการ์ดจะถูกซ่อน</string>
 </resources>

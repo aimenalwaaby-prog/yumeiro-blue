@@ -5001,4 +5001,6 @@
     <string name="find_in_page">Auf Seite suchen</string>
     <string name="desktop_site">Desktopversion</string>
     <string name="br_edit_address">Adresse bearbeiten</string>
+    <string name="yumix_cards">Yumix-Karten</string>
+    <string name="yumix_cards_detail">Die Kartenhand oben in Yumix. Schalte die Karten aus, die du nicht willst. Sind weniger als drei an, wird die Hand ausgeblendet.</string>
 </resources>

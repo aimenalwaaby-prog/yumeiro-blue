@@ -5001,4 +5001,6 @@
     <string name="find_in_page">Cari dalam halaman</string>
     <string name="desktop_site">Tapak desktop</string>
     <string name="br_edit_address">Edit alamat</string>
+    <string name="yumix_cards">Kad Yumix</string>
+    <string name="yumix_cards_detail">Set kad di bahagian atas Yumix. Matikan kad yang anda tidak mahu. Jika kurang daripada tiga dihidupkan, set itu disembunyikan.</string>
 </resources>

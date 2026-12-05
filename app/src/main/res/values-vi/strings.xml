@@ -5001,4 +5001,6 @@
     <string name="find_in_page">Tìm trong trang</string>
     <string name="desktop_site">Trang web cho máy tính</string>
     <string name="br_edit_address">Sửa địa chỉ</string>
+    <string name="yumix_cards">Thẻ Yumix</string>
+    <string name="yumix_cards_detail">Bộ thẻ ở phía trên Yumix. Tắt những thẻ bạn không muốn. Khi bật ít hơn ba thẻ, bộ thẻ sẽ ẩn.</string>
 </resources>

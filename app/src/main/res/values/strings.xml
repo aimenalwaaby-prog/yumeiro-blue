@@ -5005,4 +5005,6 @@
     <string name="find_in_page">Find in page</string>
     <string name="desktop_site">Desktop site</string>
     <string name="br_edit_address">Edit address</string>
+    <string name="yumix_cards">Yumix cards</string>
+    <string name="yumix_cards_detail">The hand of cards near the top of Yumix. Turn off the ones you don\'t want. With fewer than three on, the hand is hidden.</string>
 </resources>

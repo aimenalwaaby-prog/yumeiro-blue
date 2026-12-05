@@ -5001,4 +5001,6 @@
     <string name="find_in_page">Buscar en la página</string>
     <string name="desktop_site">Sitio de escritorio</string>
     <string name="br_edit_address">Editar dirección</string>
+    <string name="yumix_cards">Tarjetas de Yumix</string>
+    <string name="yumix_cards_detail">La mano de tarjetas cerca de la parte superior de Yumix. Desactiva las que no quieras. Con menos de tres activas, la mano se oculta.</string>
 </resources>
