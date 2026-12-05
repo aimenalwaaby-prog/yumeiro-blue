@@ -4948,4 +4948,20 @@
     <string name="open_service">%1$s を開く</string>
     <string name="trakt_development_note">Trakt でアプリが開発中と表示される場合、Trakt が Yumeiro を承認するまではテスターのみがサインインできます。キャンセルをタップしてください。</string>
     <string name="data_credits">データの出典</string>
+    <string name="downloading_file_to_downloads">\"%1$s\" をダウンロードに保存しています</string>
+    <string name="couldnt_start_this_download">このダウンロードを開始できませんでした。もう一度お試しいただくか、ブラウザでページを開いてください。</string>
+    <string name="file_download_failed">\"%1$s\" をダウンロードできませんでした</string>
+    <string name="file_downloaded">\"%1$s\" をダウンロードしました</string>
+    <string name="open_file">開く</string>
+    <string name="app_apk">アプリ (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Yumeiro にアプリのインストールを許可してから、もう一度［インストール］をタップしてください</string>
+    <string name="no_app_opens_this_file">このデバイスにはこのファイルを開けるアプリがありません。ファイルはダウンロードにあります。</string>
+    <string name="mark_as_read">既読にする</string>
+    <string name="mark_as_watched">視聴済みにする</string>
+    <string name="mark_as_unread">未読にする</string>
+    <string name="mark_as_unwatched">未視聴にする</string>
+    <string name="mark_read_up_to_here">ここまで既読にする</string>
+    <string name="mark_watched_up_to_here">ここまで視聴済みにする</string>
+    <string name="newest_first">新しい順</string>
+    <string name="oldest_first">古い順</string>
 </resources>

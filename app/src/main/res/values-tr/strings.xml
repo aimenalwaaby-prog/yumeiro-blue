@@ -4948,4 +4948,20 @@
     <string name="open_service">%1$s aç</string>
     <string name="trakt_development_note">Trakt uygulamanın hâlâ geliştirme aşamasında olduğunu söylüyorsa, Trakt Yumeiro\'yu onaylayana kadar yalnızca test kullanıcıları giriş yapabilir. İptal\'e dokunun.</string>
     <string name="data_credits">Veri kaynakları</string>
+    <string name="downloading_file_to_downloads">\"%1$s\" İndirilenler\'e indiriliyor</string>
+    <string name="couldnt_start_this_download">Bu indirme başlatılamadı. Tekrar deneyin veya sayfayı tarayıcınızda açın.</string>
+    <string name="file_download_failed">\"%1$s\" indirilemedi</string>
+    <string name="file_downloaded">\"%1$s\" indirildi</string>
+    <string name="open_file">Aç</string>
+    <string name="app_apk">Uygulama (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Yumeiro\'nun uygulama yüklemesine izin verin, ardından tekrar Yükle\'ye dokunun</string>
+    <string name="no_app_opens_this_file">Bu cihazda bu dosyayı açan bir uygulama yok. Dosya İndirilenler\'de.</string>
+    <string name="mark_as_read">Okundu olarak işaretle</string>
+    <string name="mark_as_watched">İzlendi olarak işaretle</string>
+    <string name="mark_as_unread">Okunmadı olarak işaretle</string>
+    <string name="mark_as_unwatched">İzlenmedi olarak işaretle</string>
+    <string name="mark_read_up_to_here">Buraya kadar okundu olarak işaretle</string>
+    <string name="mark_watched_up_to_here">Buraya kadar izlendi olarak işaretle</string>
+    <string name="newest_first">Önce en yeni</string>
+    <string name="oldest_first">Önce en eski</string>
 </resources>

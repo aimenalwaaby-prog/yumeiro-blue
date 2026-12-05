@@ -4948,4 +4948,20 @@
     <string name="open_service">Apri %1$s</string>
     <string name="trakt_development_note">Se Trakt dice che l\'app è ancora in sviluppo, solo i tester possono accedere finché Trakt non approva Yumeiro. Tocca Annulla.</string>
     <string name="data_credits">Fonti dei dati</string>
+    <string name="downloading_file_to_downloads">Download di \"%1$s\" in Download</string>
+    <string name="couldnt_start_this_download">Impossibile avviare questo download. Riprova o apri la pagina nel browser.</string>
+    <string name="file_download_failed">\"%1$s\" non è stato scaricato</string>
+    <string name="file_downloaded">\"%1$s\" scaricato</string>
+    <string name="open_file">Apri</string>
+    <string name="app_apk">App (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Consenti a Yumeiro di installare app, poi tocca di nuovo Installa</string>
+    <string name="no_app_opens_this_file">Nessuna app su questo dispositivo apre questo file. Si trova in Download.</string>
+    <string name="mark_as_read">Segna come letto</string>
+    <string name="mark_as_watched">Segna come visto</string>
+    <string name="mark_as_unread">Segna come non letto</string>
+    <string name="mark_as_unwatched">Segna come non visto</string>
+    <string name="mark_read_up_to_here">Segna come letto fino a qui</string>
+    <string name="mark_watched_up_to_here">Segna come visto fino a qui</string>
+    <string name="newest_first">Prima i più recenti</string>
+    <string name="oldest_first">Prima i più vecchi</string>
 </resources>

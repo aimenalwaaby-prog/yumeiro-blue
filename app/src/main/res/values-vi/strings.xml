@@ -4948,4 +4948,20 @@
     <string name="open_service">Mở %1$s</string>
     <string name="trakt_development_note">Nếu Trakt báo ứng dụng vẫn đang phát triển, chỉ người thử nghiệm mới đăng nhập được cho đến khi Trakt phê duyệt Yumeiro. Nhấn Hủy.</string>
     <string name="data_credits">Nguồn dữ liệu</string>
+    <string name="downloading_file_to_downloads">Đang tải \"%1$s\" xuống Tệp đã tải xuống</string>
+    <string name="couldnt_start_this_download">Không thể bắt đầu tải xuống này. Hãy thử lại hoặc mở trang trong trình duyệt.</string>
+    <string name="file_download_failed">Không tải được \"%1$s\"</string>
+    <string name="file_downloaded">Đã tải xuống \"%1$s\"</string>
+    <string name="open_file">Mở</string>
+    <string name="app_apk">Ứng dụng (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Cho phép Yumeiro cài đặt ứng dụng, rồi nhấn Cài đặt lần nữa</string>
+    <string name="no_app_opens_this_file">Không có ứng dụng nào trên thiết bị này mở được tệp này. Tệp nằm trong Tệp đã tải xuống.</string>
+    <string name="mark_as_read">Đánh dấu đã đọc</string>
+    <string name="mark_as_watched">Đánh dấu đã xem</string>
+    <string name="mark_as_unread">Đánh dấu chưa đọc</string>
+    <string name="mark_as_unwatched">Đánh dấu chưa xem</string>
+    <string name="mark_read_up_to_here">Đánh dấu đã đọc đến đây</string>
+    <string name="mark_watched_up_to_here">Đánh dấu đã xem đến đây</string>
+    <string name="newest_first">Mới nhất trước</string>
+    <string name="oldest_first">Cũ nhất trước</string>
 </resources>

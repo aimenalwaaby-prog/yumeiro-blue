@@ -4948,4 +4948,20 @@
     <string name="open_service">افتح %1$s</string>
     <string name="trakt_development_note">إذا قال Trakt إن التطبيق ما زال قيد التطوير، فلا يستطيع تسجيل الدخول إلا المختبرون حتى يوافق Trakt على Yumeiro. اضغط إلغاء.</string>
     <string name="data_credits">مصادر البيانات</string>
+    <string name="downloading_file_to_downloads">جارٍ تنزيل \"%1$s\" إلى التنزيلات</string>
+    <string name="couldnt_start_this_download">تعذّر بدء هذا التنزيل. حاول مرة أخرى، أو افتح الصفحة في متصفحك.</string>
+    <string name="file_download_failed">لم يتم تنزيل \"%1$s\"</string>
+    <string name="file_downloaded">تم تنزيل \"%1$s\"</string>
+    <string name="open_file">فتح</string>
+    <string name="app_apk">تطبيق (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">اسمح لـ Yumeiro بتثبيت التطبيقات، ثم اضغط تثبيت مرة أخرى</string>
+    <string name="no_app_opens_this_file">لا يوجد تطبيق على هذا الجهاز يفتح هذا الملف. إنه في التنزيلات.</string>
+    <string name="mark_as_read">وضع علامة كمقروء</string>
+    <string name="mark_as_watched">وضع علامة كمُشاهَد</string>
+    <string name="mark_as_unread">وضع علامة كغير مقروء</string>
+    <string name="mark_as_unwatched">وضع علامة كغير مُشاهَد</string>
+    <string name="mark_read_up_to_here">وضع علامة كمقروء حتى هنا</string>
+    <string name="mark_watched_up_to_here">وضع علامة كمُشاهَد حتى هنا</string>
+    <string name="newest_first">الأحدث أولاً</string>
+    <string name="oldest_first">الأقدم أولاً</string>
 </resources>

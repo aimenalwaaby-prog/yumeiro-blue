@@ -4948,4 +4948,20 @@
     <string name="open_service">打开 %1$s</string>
     <string name="trakt_development_note">如果 Trakt 提示应用仍在开发中，在 Trakt 批准 Yumeiro 之前只有测试人员可以登录。请点按“取消”。</string>
     <string name="data_credits">数据来源</string>
+    <string name="downloading_file_to_downloads">正在将 \"%1$s\" 下载到“下载”</string>
+    <string name="couldnt_start_this_download">无法开始此下载。请重试，或在浏览器中打开该页面。</string>
+    <string name="file_download_failed">\"%1$s\" 未能下载</string>
+    <string name="file_downloaded">\"%1$s\" 已下载</string>
+    <string name="open_file">打开</string>
+    <string name="app_apk">应用 (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">请允许 Yumeiro 安装应用，然后再次点按“安装”</string>
+    <string name="no_app_opens_this_file">此设备上没有应用能打开此文件。它已保存在“下载”中。</string>
+    <string name="mark_as_read">标记为已读</string>
+    <string name="mark_as_watched">标记为已看</string>
+    <string name="mark_as_unread">标记为未读</string>
+    <string name="mark_as_unwatched">标记为未看</string>
+    <string name="mark_read_up_to_here">标记到此处为已读</string>
+    <string name="mark_watched_up_to_here">标记到此处为已看</string>
+    <string name="newest_first">最新优先</string>
+    <string name="oldest_first">最早优先</string>
 </resources>

@@ -4948,4 +4948,20 @@
     <string name="open_service">باز کردن %1$s</string>
     <string name="trakt_development_note">اگر Trakt بگوید برنامه هنوز در حال توسعه است، تا وقتی Trakt برنامه Yumeiro را تأیید نکند فقط آزمایش‌کنندگان می‌توانند وارد شوند. روی لغو بزنید.</string>
     <string name="data_credits">منابع داده</string>
+    <string name="downloading_file_to_downloads">در حال دانلود \"%1$s\" در پوشهٔ دانلودها</string>
+    <string name="couldnt_start_this_download">این دانلود شروع نشد. دوباره امتحان کنید یا صفحه را در مرورگر باز کنید.</string>
+    <string name="file_download_failed">\"%1$s\" دانلود نشد</string>
+    <string name="file_downloaded">\"%1$s\" دانلود شد</string>
+    <string name="open_file">باز کردن</string>
+    <string name="app_apk">برنامه (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">به Yumeiro اجازهٔ نصب برنامه بدهید، سپس دوباره روی نصب بزنید</string>
+    <string name="no_app_opens_this_file">هیچ برنامه‌ای در این دستگاه این فایل را باز نمی‌کند. فایل در دانلودها است.</string>
+    <string name="mark_as_read">علامت‌گذاری به‌عنوان خوانده‌شده</string>
+    <string name="mark_as_watched">علامت‌گذاری به‌عنوان دیده‌شده</string>
+    <string name="mark_as_unread">علامت‌گذاری به‌عنوان خوانده‌نشده</string>
+    <string name="mark_as_unwatched">علامت‌گذاری به‌عنوان دیده‌نشده</string>
+    <string name="mark_read_up_to_here">علامت خوانده‌شده تا اینجا</string>
+    <string name="mark_watched_up_to_here">علامت دیده‌شده تا اینجا</string>
+    <string name="newest_first">جدیدترین‌ها اول</string>
+    <string name="oldest_first">قدیمی‌ترین‌ها اول</string>
 </resources>

@@ -4948,4 +4948,20 @@
     <string name="open_service">Otwórz %1$s</string>
     <string name="trakt_development_note">Jeśli Trakt pisze, że aplikacja jest jeszcze w fazie rozwoju, zalogować mogą się tylko testerzy, dopóki Trakt nie zatwierdzi Yumeiro. Stuknij Anuluj.</string>
     <string name="data_credits">Źródła danych</string>
+    <string name="downloading_file_to_downloads">Pobieranie \"%1$s\" do folderu Pobrane</string>
+    <string name="couldnt_start_this_download">Nie udało się rozpocząć pobierania. Spróbuj ponownie lub otwórz stronę w przeglądarce.</string>
+    <string name="file_download_failed">Nie pobrano \"%1$s\"</string>
+    <string name="file_downloaded">Pobrano \"%1$s\"</string>
+    <string name="open_file">Otwórz</string>
+    <string name="app_apk">Aplikacja (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Zezwól Yumeiro na instalowanie aplikacji, a potem ponownie kliknij Zainstaluj</string>
+    <string name="no_app_opens_this_file">Żadna aplikacja na tym urządzeniu nie otwiera tego pliku. Jest w folderze Pobrane.</string>
+    <string name="mark_as_read">Oznacz jako przeczytane</string>
+    <string name="mark_as_watched">Oznacz jako obejrzane</string>
+    <string name="mark_as_unread">Oznacz jako nieprzeczytane</string>
+    <string name="mark_as_unwatched">Oznacz jako nieobejrzane</string>
+    <string name="mark_read_up_to_here">Oznacz jako przeczytane do tego miejsca</string>
+    <string name="mark_watched_up_to_here">Oznacz jako obejrzane do tego miejsca</string>
+    <string name="newest_first">Najnowsze najpierw</string>
+    <string name="oldest_first">Najstarsze najpierw</string>
 </resources>

@@ -4948,4 +4948,20 @@
     <string name="open_service">%1$s খুলুন</string>
     <string name="trakt_development_note">Trakt যদি বলে অ্যাপটি এখনও ডেভেলপমেন্টে আছে, তাহলে Trakt Yumeiro অনুমোদন না করা পর্যন্ত শুধু টেস্টাররা সাইন ইন করতে পারবেন। বাতিল চাপুন।</string>
     <string name="data_credits">ডেটার উৎস</string>
+    <string name="downloading_file_to_downloads">\"%1$s\" ডাউনলোডসে ডাউনলোড হচ্ছে</string>
+    <string name="couldnt_start_this_download">এই ডাউনলোড শুরু করা যায়নি। আবার চেষ্টা করুন, অথবা পেজটি আপনার ব্রাউজারে খুলুন।</string>
+    <string name="file_download_failed">\"%1$s\" ডাউনলোড হয়নি</string>
+    <string name="file_downloaded">\"%1$s\" ডাউনলোড হয়েছে</string>
+    <string name="open_file">খুলুন</string>
+    <string name="app_apk">অ্যাপ (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Yumeiro-কে অ্যাপ ইনস্টল করার অনুমতি দিন, তারপর আবার ইনস্টল-এ ট্যাপ করুন</string>
+    <string name="no_app_opens_this_file">এই ডিভাইসে কোনো অ্যাপ এই ফাইলটি খোলে না। এটি ডাউনলোডসে আছে।</string>
+    <string name="mark_as_read">পড়া হয়েছে হিসেবে চিহ্নিত করুন</string>
+    <string name="mark_as_watched">দেখা হয়েছে হিসেবে চিহ্নিত করুন</string>
+    <string name="mark_as_unread">পড়া হয়নি হিসেবে চিহ্নিত করুন</string>
+    <string name="mark_as_unwatched">দেখা হয়নি হিসেবে চিহ্নিত করুন</string>
+    <string name="mark_read_up_to_here">এখান পর্যন্ত পড়া হয়েছে চিহ্নিত করুন</string>
+    <string name="mark_watched_up_to_here">এখান পর্যন্ত দেখা হয়েছে চিহ্নিত করুন</string>
+    <string name="newest_first">নতুনগুলো আগে</string>
+    <string name="oldest_first">পুরোনোগুলো আগে</string>
 </resources>

@@ -4948,4 +4948,20 @@
     <string name="open_service">Відкрити %1$s</string>
     <string name="trakt_development_note">Якщо Trakt пише, що застосунок ще в розробці, увійти можуть лише тестувальники, доки Trakt не схвалить Yumeiro. Натисніть «Скасувати».</string>
     <string name="data_credits">Джерела даних</string>
+    <string name="downloading_file_to_downloads">Завантаження \"%1$s\" у «Завантаження»</string>
+    <string name="couldnt_start_this_download">Не вдалося почати завантаження. Спробуйте ще раз або відкрийте сторінку в браузері.</string>
+    <string name="file_download_failed">\"%1$s\" не завантажено</string>
+    <string name="file_downloaded">\"%1$s\" завантажено</string>
+    <string name="open_file">Відкрити</string>
+    <string name="app_apk">Застосунок (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Дозвольте Yumeiro встановлювати застосунки, потім знову натисніть «Встановити»</string>
+    <string name="no_app_opens_this_file">На цьому пристрої немає застосунку, що відкриває цей файл. Він у «Завантаженнях».</string>
+    <string name="mark_as_read">Позначити як прочитане</string>
+    <string name="mark_as_watched">Позначити як переглянуте</string>
+    <string name="mark_as_unread">Позначити як непрочитане</string>
+    <string name="mark_as_unwatched">Позначити як непереглянуте</string>
+    <string name="mark_read_up_to_here">Позначити прочитаним до цього місця</string>
+    <string name="mark_watched_up_to_here">Позначити переглянутим до цього місця</string>
+    <string name="newest_first">Спочатку нові</string>
+    <string name="oldest_first">Спочатку старі</string>
 </resources>

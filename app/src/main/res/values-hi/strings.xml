@@ -4948,4 +4948,20 @@
     <string name="open_service">%1$s खोलें</string>
     <string name="trakt_development_note">अगर Trakt कहे कि ऐप अभी डेवलपमेंट में है, तो जब तक Trakt Yumeiro को मंज़ूरी नहीं देता, सिर्फ़ टेस्टर साइन इन कर सकते हैं। रद्द करें दबाएँ।</string>
     <string name="data_credits">डेटा स्रोत</string>
+    <string name="downloading_file_to_downloads">\"%1$s\" डाउनलोड्स में डाउनलोड हो रहा है</string>
+    <string name="couldnt_start_this_download">यह डाउनलोड शुरू नहीं हो सका। फिर से कोशिश करें, या पेज को अपने ब्राउज़र में खोलें।</string>
+    <string name="file_download_failed">\"%1$s\" डाउनलोड नहीं हुआ</string>
+    <string name="file_downloaded">\"%1$s\" डाउनलोड हो गया</string>
+    <string name="open_file">खोलें</string>
+    <string name="app_apk">ऐप (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Yumeiro को ऐप इंस्टॉल करने की अनुमति दें, फिर इंस्टॉल पर दोबारा टैप करें</string>
+    <string name="no_app_opens_this_file">इस डिवाइस पर कोई ऐप यह फ़ाइल नहीं खोलता। यह डाउनलोड्स में है।</string>
+    <string name="mark_as_read">पढ़ा हुआ मार्क करें</string>
+    <string name="mark_as_watched">देखा हुआ मार्क करें</string>
+    <string name="mark_as_unread">बिना पढ़ा मार्क करें</string>
+    <string name="mark_as_unwatched">बिना देखा मार्क करें</string>
+    <string name="mark_read_up_to_here">यहाँ तक पढ़ा हुआ मार्क करें</string>
+    <string name="mark_watched_up_to_here">यहाँ तक देखा हुआ मार्क करें</string>
+    <string name="newest_first">नए पहले</string>
+    <string name="oldest_first">पुराने पहले</string>
 </resources>

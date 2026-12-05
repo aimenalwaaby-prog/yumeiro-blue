@@ -4948,4 +4948,20 @@
     <string name="open_service">Buka %1$s</string>
     <string name="trakt_development_note">Jika Trakt menyebut aplikasi masih dalam pengembangan, hanya penguji yang bisa masuk sampai Trakt menyetujui Yumeiro. Ketuk Batal.</string>
     <string name="data_credits">Sumber data</string>
+    <string name="downloading_file_to_downloads">Mengunduh \"%1$s\" ke Download</string>
+    <string name="couldnt_start_this_download">Tidak dapat memulai unduhan ini. Coba lagi, atau buka halaman di browser Anda.</string>
+    <string name="file_download_failed">\"%1$s\" gagal diunduh</string>
+    <string name="file_downloaded">\"%1$s\" telah diunduh</string>
+    <string name="open_file">Buka</string>
+    <string name="app_apk">Aplikasi (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Izinkan Yumeiro menginstal aplikasi, lalu ketuk Instal lagi</string>
+    <string name="no_app_opens_this_file">Tidak ada aplikasi di perangkat ini yang dapat membuka file ini. File ada di Download.</string>
+    <string name="mark_as_read">Tandai sudah dibaca</string>
+    <string name="mark_as_watched">Tandai sudah ditonton</string>
+    <string name="mark_as_unread">Tandai belum dibaca</string>
+    <string name="mark_as_unwatched">Tandai belum ditonton</string>
+    <string name="mark_read_up_to_here">Tandai sudah dibaca sampai sini</string>
+    <string name="mark_watched_up_to_here">Tandai sudah ditonton sampai sini</string>
+    <string name="newest_first">Terbaru dulu</string>
+    <string name="oldest_first">Terlama dulu</string>
 </resources>

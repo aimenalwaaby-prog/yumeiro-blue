@@ -4948,4 +4948,20 @@
     <string name="open_service">%1$s openen</string>
     <string name="trakt_development_note">Als Trakt zegt dat de app nog in ontwikkeling is, kunnen alleen testers inloggen totdat Trakt Yumeiro goedkeurt. Tik op Annuleren.</string>
     <string name="data_credits">Gegevensbronnen</string>
+    <string name="downloading_file_to_downloads">\"%1$s\" wordt gedownload naar Downloads</string>
+    <string name="couldnt_start_this_download">Deze download kon niet worden gestart. Probeer het opnieuw of open de pagina in je browser.</string>
+    <string name="file_download_failed">\"%1$s\" is niet gedownload</string>
+    <string name="file_downloaded">\"%1$s\" gedownload</string>
+    <string name="open_file">Openen</string>
+    <string name="app_apk">App (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Sta Yumeiro toe apps te installeren en tik daarna opnieuw op Installeren</string>
+    <string name="no_app_opens_this_file">Geen app op dit apparaat opent dit bestand. Het staat in Downloads.</string>
+    <string name="mark_as_read">Markeren als gelezen</string>
+    <string name="mark_as_watched">Markeren als bekeken</string>
+    <string name="mark_as_unread">Markeren als ongelezen</string>
+    <string name="mark_as_unwatched">Markeren als niet bekeken</string>
+    <string name="mark_read_up_to_here">Tot hier markeren als gelezen</string>
+    <string name="mark_watched_up_to_here">Tot hier markeren als bekeken</string>
+    <string name="newest_first">Nieuwste eerst</string>
+    <string name="oldest_first">Oudste eerst</string>
 </resources>

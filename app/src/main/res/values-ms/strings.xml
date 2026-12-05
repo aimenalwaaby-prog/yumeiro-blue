@@ -4948,4 +4948,20 @@
     <string name="open_service">Buka %1$s</string>
     <string name="trakt_development_note">Jika Trakt mengatakan apl masih dalam pembangunan, hanya penguji boleh log masuk sehingga Trakt meluluskan Yumeiro. Ketik Batal.</string>
     <string name="data_credits">Sumber data</string>
+    <string name="downloading_file_to_downloads">Memuat turun \"%1$s\" ke Muat Turun</string>
+    <string name="couldnt_start_this_download">Tidak dapat memulakan muat turun ini. Cuba lagi, atau buka halaman dalam pelayar anda.</string>
+    <string name="file_download_failed">\"%1$s\" tidak dimuat turun</string>
+    <string name="file_downloaded">\"%1$s\" telah dimuat turun</string>
+    <string name="open_file">Buka</string>
+    <string name="app_apk">Apl (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Benarkan Yumeiro memasang apl, kemudian ketik Pasang sekali lagi</string>
+    <string name="no_app_opens_this_file">Tiada apl pada peranti ini yang membuka fail ini. Fail ada dalam Muat Turun.</string>
+    <string name="mark_as_read">Tandakan sudah dibaca</string>
+    <string name="mark_as_watched">Tandakan sudah ditonton</string>
+    <string name="mark_as_unread">Tandakan belum dibaca</string>
+    <string name="mark_as_unwatched">Tandakan belum ditonton</string>
+    <string name="mark_read_up_to_here">Tandakan sudah dibaca hingga sini</string>
+    <string name="mark_watched_up_to_here">Tandakan sudah ditonton hingga sini</string>
+    <string name="newest_first">Terbaharu dahulu</string>
+    <string name="oldest_first">Terlama dahulu</string>
 </resources>
