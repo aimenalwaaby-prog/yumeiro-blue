@@ -89,7 +89,9 @@ class GroupZR35ShotsDeviceTest {
     }
 
     private fun snap(name: String, shows: Boolean) {
-        rule.waitForIdle(); Thread.sleep(700)
+        // A hint left by an earlier Back (for example "Press back again to exit") must not cover the capture.
+        waitFor(10_000) { dev.asfakul.yumeiro.ui.components.AppMessages.current.value == null }
+        rule.waitForIdle(); Thread.sleep(900)
         if (shows) { FirstRun.shot("promo_${form}_r35_$name"); ok += name } else { FirstRun.shot("r35z_${form}_missing_$name"); missing += name }
         log("R35_SHOT $name ${if (shows) "ok" else "missing"}")
     }
