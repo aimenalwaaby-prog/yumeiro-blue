@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">เก็บไว้ในแถบอย่างน้อยหนึ่งรายการ</string>
     <string name="switch_profile">สลับโปรไฟล์</string>
     <string name="switch_profile_now">สลับโปรไฟล์ ตอนนี้ %1$s</string>
+    <string name="sports_find_on_live">ค้นหา %1$s ในทีวีสด</string>
+    <string name="sports_channels_live">ช่องกีฬา</string>
+    <string name="sports_where_watch_tap">ผู้ถ่ายทอดตามรายชื่อของ ESPN แตะเพื่อค้นหาในช่องทีวีสดของคุณ</string>
 </resources>

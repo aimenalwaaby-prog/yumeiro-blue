@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">바에 항목을 하나 이상 남겨 두세요</string>
     <string name="switch_profile">프로필 전환</string>
     <string name="switch_profile_now">프로필 전환, 현재 %1$s</string>
+    <string name="sports_find_on_live">실시간 TV에서 %1$s 찾기</string>
+    <string name="sports_channels_live">스포츠 채널</string>
+    <string name="sports_where_watch_tap">방송사는 ESPN 기준입니다. 하나를 탭하면 실시간 TV 채널에서 찾습니다.</string>
 </resources>

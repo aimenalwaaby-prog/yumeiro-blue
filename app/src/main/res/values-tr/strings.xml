@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">Çubukta en az bir öğe bırakın</string>
     <string name="switch_profile">Profil değiştir</string>
     <string name="switch_profile_now">Profil değiştir, şu an %1$s</string>
+    <string name="sports_find_on_live">%1$s kanalını Canlı TV\'de bul</string>
+    <string name="sports_channels_live">Spor kanalları</string>
+    <string name="sports_where_watch_tap">Yayıncılar ESPN\'e göre. Canlı TV kanallarınızda bulmak için birine dokunun.</string>
 </resources>

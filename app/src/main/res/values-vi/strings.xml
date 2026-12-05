@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">Giữ ít nhất một mục trên thanh</string>
     <string name="switch_profile">Đổi hồ sơ</string>
     <string name="switch_profile_now">Đổi hồ sơ, hiện là %1$s</string>
+    <string name="sports_find_on_live">Tìm %1$s trên TV trực tiếp</string>
+    <string name="sports_channels_live">Kênh thể thao</string>
+    <string name="sports_where_watch_tap">Đài phát theo ESPN. Chạm vào một đài để tìm trong các kênh TV trực tiếp của bạn.</string>
 </resources>

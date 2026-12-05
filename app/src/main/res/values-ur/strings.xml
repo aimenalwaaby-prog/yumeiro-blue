@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">بار پر کم از کم ایک آئٹم رکھیں</string>
     <string name="switch_profile">پروفائل بدلیں</string>
     <string name="switch_profile_now">پروفائل بدلیں، ابھی %1$s</string>
+    <string name="sports_find_on_live">لائیو ٹی وی میں %1$s تلاش کریں</string>
+    <string name="sports_channels_live">کھیلوں کے چینل</string>
+    <string name="sports_where_watch_tap">نشر کرنے والے جیسا کہ ESPN بتاتا ہے۔ اپنے لائیو ٹی وی چینلز میں تلاش کرنے کے لیے کسی ایک کو تھپتھپائیں۔</string>
 </resources>

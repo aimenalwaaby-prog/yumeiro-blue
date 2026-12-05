@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">বারে অন্তত একটি আইটেম রাখুন</string>
     <string name="switch_profile">প্রোফাইল বদলান</string>
     <string name="switch_profile_now">প্রোফাইল বদলান, এখন %1$s</string>
+    <string name="sports_find_on_live">লাইভ টিভিতে %1$s খুঁজুন</string>
+    <string name="sports_channels_live">খেলার চ্যানেল</string>
+    <string name="sports_where_watch_tap">ESPN যেভাবে তালিকা দেয় সেই সম্প্রচারকারী। আপনার লাইভ টিভি চ্যানেলে খুঁজতে একটিতে ট্যাপ করুন।</string>
 </resources>

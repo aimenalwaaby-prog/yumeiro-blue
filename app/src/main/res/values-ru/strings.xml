@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">Оставьте на панели хотя бы один пункт</string>
     <string name="switch_profile">Сменить профиль</string>
     <string name="switch_profile_now">Сменить профиль, сейчас %1$s</string>
+    <string name="sports_find_on_live">Найти %1$s в прямом эфире</string>
+    <string name="sports_channels_live">Спортивные каналы</string>
+    <string name="sports_where_watch_tap">Вещатели по данным ESPN. Нажмите на один, чтобы найти его среди ваших каналов прямого эфира.</string>
 </resources>

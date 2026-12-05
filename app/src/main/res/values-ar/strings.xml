@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">أبقِ عنصرًا واحدًا على الأقل في الشريط</string>
     <string name="switch_profile">تبديل الملف الشخصي</string>
     <string name="switch_profile_now">تبديل الملف الشخصي، الحالي %1$s</string>
+    <string name="sports_find_on_live">ابحث عن %1$s في البث المباشر</string>
+    <string name="sports_channels_live">القنوات الرياضية</string>
+    <string name="sports_where_watch_tap">الجهات الناقلة كما يذكرها ESPN. انقر على إحداها للعثور عليها في قنوات البث المباشر.</string>
 </resources>

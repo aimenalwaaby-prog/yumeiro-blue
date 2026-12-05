@@ -4983,4 +4983,7 @@
     <string name="library_video_empty_hint">Save a title to My List, download an episode or keep a book, and it shows here.</string>
     <string name="switch_profile">Switch profile</string>
     <string name="switch_profile_now">Switch profile, now %1$s</string>
+    <string name="sports_find_on_live">Find %1$s on Live TV</string>
+    <string name="sports_channels_live">Sports channels</string>
+    <string name="sports_where_watch_tap">Broadcasters as ESPN lists them. Tap one to find it in your Live TV channels.</string>
 </resources>

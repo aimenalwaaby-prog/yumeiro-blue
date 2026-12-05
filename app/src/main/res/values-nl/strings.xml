@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">Houd minstens één item in de balk</string>
     <string name="switch_profile">Ander profiel</string>
     <string name="switch_profile_now">Ander profiel, nu %1$s</string>
+    <string name="sports_find_on_live">%1$s zoeken in Live-tv</string>
+    <string name="sports_channels_live">Sportzenders</string>
+    <string name="sports_where_watch_tap">Zenders volgens ESPN. Tik op een zender om hem in je Live-tv-zenders te vinden.</string>
 </resources>

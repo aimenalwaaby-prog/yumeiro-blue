@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">Sisakan setidaknya satu item di bilah</string>
     <string name="switch_profile">Ganti profil</string>
     <string name="switch_profile_now">Ganti profil, sekarang %1$s</string>
+    <string name="sports_find_on_live">Cari %1$s di TV Langsung</string>
+    <string name="sports_channels_live">Saluran olahraga</string>
+    <string name="sports_where_watch_tap">Penyiar menurut ESPN. Ketuk salah satu untuk mencarinya di saluran TV Langsung Anda.</string>
 </resources>

@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">Deja al menos un elemento en la barra</string>
     <string name="switch_profile">Cambiar de perfil</string>
     <string name="switch_profile_now">Cambiar de perfil, ahora %1$s</string>
+    <string name="sports_find_on_live">Buscar %1$s en TV en directo</string>
+    <string name="sports_channels_live">Canales de deportes</string>
+    <string name="sports_where_watch_tap">Emisoras según ESPN. Toca una para buscarla en tus canales de TV en directo.</string>
 </resources>

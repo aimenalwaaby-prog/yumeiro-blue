@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">دست‌کم یک مورد را در نوار نگه دارید</string>
     <string name="switch_profile">تغییر نمایه</string>
     <string name="switch_profile_now">تغییر نمایه، اکنون %1$s</string>
+    <string name="sports_find_on_live">یافتن %1$s در تلویزیون زنده</string>
+    <string name="sports_channels_live">کانال‌های ورزشی</string>
+    <string name="sports_where_watch_tap">پخش‌کننده‌ها طبق فهرست ESPN. روی یکی بزنید تا آن را در کانال‌های تلویزیون زنده‌تان پیدا کنید.</string>
 </resources>

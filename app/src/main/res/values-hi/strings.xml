@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">बार में कम से कम एक आइटम रखें</string>
     <string name="switch_profile">प्रोफ़ाइल बदलें</string>
     <string name="switch_profile_now">प्रोफ़ाइल बदलें, अभी %1$s</string>
+    <string name="sports_find_on_live">लाइव टीवी में %1$s खोजें</string>
+    <string name="sports_channels_live">खेल चैनल</string>
+    <string name="sports_where_watch_tap">ESPN के अनुसार प्रसारक। अपने लाइव टीवी चैनलों में ढूँढने के लिए किसी एक पर टैप करें।</string>
 </resources>

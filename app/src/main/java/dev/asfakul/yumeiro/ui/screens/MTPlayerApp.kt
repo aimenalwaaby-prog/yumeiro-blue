@@ -1513,6 +1513,10 @@ fun MTPlayerApp(
                             dev.asfakul.yumeiro.ui.screens.stream.SportsScreen(onBack = popSub, onWatch = {
                                 dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch.watchSports()
                                 openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE)
+                            }, onWatchOn = { q ->
+                                // r36 C1: a broadcaster from Where to watch: Live TV searches the person's channels for it.
+                                if (q == null) dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch.watchSports() else dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch.watchOn(q)
+                                openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE)
                             })
                         }
                     }

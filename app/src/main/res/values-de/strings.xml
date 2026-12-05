@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">Mindestens ein Eintrag muss in der Leiste bleiben</string>
     <string name="switch_profile">Profil wechseln</string>
     <string name="switch_profile_now">Profil wechseln, aktuell %1$s</string>
+    <string name="sports_find_on_live">%1$s in Live-TV suchen</string>
+    <string name="sports_channels_live">Sportsender</string>
+    <string name="sports_where_watch_tap">Sender laut ESPN. Tippe auf einen, um ihn in deinen Live-TV-Sendern zu finden.</string>
 </resources>

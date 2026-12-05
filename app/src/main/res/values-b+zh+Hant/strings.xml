@@ -4980,4 +4980,7 @@
     <string name="nav_edit_keep_one">導覽列至少要保留一項</string>
     <string name="switch_profile">切換個人檔案</string>
     <string name="switch_profile_now">切換個人檔案，目前為 %1$s</string>
+    <string name="sports_find_on_live">在電視直播中尋找 %1$s</string>
+    <string name="sports_channels_live">體育頻道</string>
+    <string name="sports_where_watch_tap">轉播方資訊來自 ESPN。輕觸一個即可在你的電視直播頻道中尋找。</string>
 </resources>
