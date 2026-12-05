@@ -28,7 +28,7 @@ class GroupR33SplashTest {
 
     @Test fun b_echoRipplesLeaveAtThePress() {
         assertEquals(0f, SplashSky.at(SplashSky.ECHO_FROM - 0.01f, 0f).echo, 0f)
-        assertTrue(SplashSky.at(SplashSky.ECHO_FROM + 0.1f, 0f).echo in 0.01f..0.99f) // r34 K: the ripples follow the v3 play button
+        assertTrue(SplashSky.at(0.7f, 0f).echo in 0.01f..0.99f)
         assertEquals("the ripples are gone before the name settles", 0f, SplashSky.at(1f, 0f).echo, 0f)
         assertTrue("ripples stay around the mark (the calm-sky rule keeps 200 dp clear)", SplashSky.ECHO_MAX_DP < 200f)
     }
