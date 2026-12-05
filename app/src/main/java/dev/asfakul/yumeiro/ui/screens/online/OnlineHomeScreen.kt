@@ -386,8 +386,8 @@ fun OnlineHomeScreen(
     // FE-2: picking an extension moves its waiting fetch to the front; one that failed or never started loads now.
     LaunchedEffect(selected) {
         val pick = selected ?: return@LaunchedEffect
-        if (!prioritized) return@LaunchedEffect
-        pgate.bump(pick, dev.asfakul.yumeiro.online.PriorityGate.PICKED)
+        // r34 item 33: a row that says "Tap to load" loads when picked, with or without the priority gate.
+        if (prioritized) pgate.bump(pick, dev.asfakul.yumeiro.online.PriorityGate.PICKED)
         val api = providers.firstOrNull { it.name == pick } ?: return@LaunchedEffect
         if ((homes[pick] !is ProviderHome.Ready || waitingLive.containsKey(pick)) && inflight[pick]?.isActive != true) runCatching { loadOne(api, false) }
     }
@@ -441,6 +441,7 @@ fun OnlineHomeScreen(
         // F-21: language chip, source count, ecosystem and repo per row; built once per provider set.
         val labels = remember(providers, showFilter) { if (showFilter && dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.EXTENSION_LABELS)) providers.associate { it.name to dev.asfakul.yumeiro.online.ExtensionLabels.forApi(it) } else emptyMap() }
         val sourceOf = remember(providers, showFilter) { if (showFilter) providers.associate { it.name to dev.asfakul.yumeiro.sources.SourceHub.ecosystemOf(it).label } else emptyMap() }
+        val hasHome = remember(providers, showFilter) { if (showFilter) providers.associate { it.name to runCatching { it.hasMainPage }.getOrDefault(false) } else emptyMap() }
         if (showFilter) SourceFilterSheet(
             names = channelNames, selected = selected,
             pins = pins, details = labels::get,
@@ -450,7 +451,13 @@ fun OnlineHomeScreen(
                 if (!dev.asfakul.yumeiro.online.PinnedExtensions.toggle(context, n))
                     dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.you_can_pin_up_to_extensions, "You can pin up to %1\$s extensions. Unpin one first", dev.asfakul.yumeiro.online.PinnedExtensions.MAX), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.WARNING)
             },
-            status = { n -> when (val h = homes[n]) { is ProviderHome.Ready -> SourceStatus.Ready(h.rows.sumOf { it.items.size }); is ProviderHome.Failed -> SourceStatus.Failed; ProviderHome.NeedsSetup -> SourceStatus.NeedsSetup; else -> SourceStatus.Loading } },
+            // r34 item 33: with hundreds of extensions most are not fetched yet (outside the feed's working set or the
+            // mix); they showed a spinner forever. Only a fetch in progress spins; the rest say "Tap to load".
+            status = { n ->
+                val h = homes[n]
+                yumixRowStatus((h as? ProviderHome.Ready)?.rows?.sumOf { it.items.size }, h is ProviderHome.Failed, h == ProviderHome.NeedsSetup,
+                    h == ProviderHome.Loading, hasHome[n] ?: true)
+            },
             onPick = { selected = it; showFilter = false },
             onDismiss = { showFilter = false },
             defaults = defaultNames,
