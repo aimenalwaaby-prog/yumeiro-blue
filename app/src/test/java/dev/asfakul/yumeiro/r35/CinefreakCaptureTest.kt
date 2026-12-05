@@ -44,4 +44,13 @@ class CinefreakCaptureTest {
     @Test fun extensionLinksGetHikarisFullBudget() {
         assertTrue(dev.asfakul.yumeiro.online.OnlineRepository.LINKS_TIMEOUT >= 120_000L)
     }
+
+    /** R35b: like CloudStream and Hikari, an extension's own declared budget wins (5 s..8 min); none = 2 min. */
+    @Test fun extensionDeclaredBudgetIsHonoured() {
+        val r = dev.asfakul.yumeiro.online.OnlineRepository
+        assertEquals(120_000L, r.budgetMs(null, r.LOAD_TIMEOUT))
+        assertEquals(300_000L, r.budgetMs(300_000L, r.LINKS_TIMEOUT))
+        assertEquals(480_000L, r.budgetMs(3_600_000L, r.LINKS_TIMEOUT))
+        assertEquals(5_000L, r.budgetMs(10L, r.LOAD_TIMEOUT))
+    }
 }

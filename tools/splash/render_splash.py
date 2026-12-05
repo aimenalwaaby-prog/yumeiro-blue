@@ -73,7 +73,10 @@ def grad(stops, x0, y0, x1, y1, a):
 # The drop falls where the play button will be, its ripples paint the crescent like ink spreading on still water,
 # and the last ripple runs back in and becomes the play button. One rim sheen, then the exact still logo.
 DROP_AT = PLAY_C                      # where the drop lands (mark units)
-RING_BIRTHS = [0.20 + 0.034 * k for k in range(7)]
+# r35b item 8: four soft ripples ~8 frames apart (was seven thin rings 2 frames apart: every pixel of the crescent
+# strobed at ~30 Hz while it filled, the owner's "moon filling flickers").
+RING_BIRTHS = [0.20 + 0.07 * k for k in range(4)]
+FEATHER = 9.0                         # mark units: the fill's soft leading edge (was a hard clip)
 RING_SPEED = 150.0                    # mark units per unit of t
 REVEAL_FROM, REVEAL_TO = 0.20, 0.56   # the crescent fills in behind the ripple front
 SOLID_FROM, SOLID_TO = 0.42, 0.66     # the ripple grain melts into the logo's own gradient
@@ -91,6 +94,14 @@ def ring_path(cr, c, r, wob, seed):
         x, y = c[0] + rr * math.cos(a), c[1] + rr * math.sin(a)
         (cr.move_to if k == 0 else cr.line_to)(x, y)
     cr.close_path()
+
+
+def soft_ring(cr, c, r, w, rgb, a):
+    """r35b item 8: a ripple as a soft band (no hard, aliasing edge that shimmers as it moves)."""
+    if a <= 0.004 or r <= 0: return
+    g = cairo.RadialGradient(c[0], c[1], max(0.0, r - w), c[0], c[1], r + w)
+    g.add_color_stop_rgba(0, *rgb, 0); g.add_color_stop_rgba(0.5, *rgb, a); g.add_color_stop_rgba(1, *rgb, 0)
+    cr.set_source(g); cr.arc(c[0], c[1], r + w, 0, 2 * math.pi); cr.fill()
 
 
 def draw(cr, t, leave=0.0):
@@ -125,34 +136,26 @@ def draw(cr, t, leave=0.0):
     front = RING_SPEED * max(0.0, t - RING_BIRTHS[0])
     solid = ease_in_out(phase(t, SOLID_FROM, SOLID_TO))
     if t > REVEAL_FROM:
-        # The crescent filled up to the ripple front, as rings of colour that melt into the solid logo.
+        # The crescent fills up to the ripple front, its leading edge feathered so no pixel switches on in one frame;
+        # every pixel only ever brightens until the logo is solid (r35b item 8).
         cr.save(); moon_path(cr); cr.clip()
-        cr.arc(DROP_AT[0], DROP_AT[1], max(front * 0.92, 0.01), 0, 2 * math.pi); cr.clip()
-        cr.set_source(src); cr.paint_with_alpha((0.28 + 0.72 * solid) * fade)
-        grain = 1 - solid
-        if grain > 0:
-            for k in range(14):
-                r = 3.0 + k * 3.4
-                if r > front: break
-                cr.arc(DROP_AT[0], DROP_AT[1], r, 0, 2 * math.pi)
-                cr.set_source_rgba(*WARM, 0.35 * grain * fade); cr.set_line_width(1.2); cr.stroke()
+        reach = max(front * 0.92, 0.01)
+        m = cairo.RadialGradient(DROP_AT[0], DROP_AT[1], max(0.0, reach - FEATHER), DROP_AT[0], DROP_AT[1], reach + 0.01)
+        m.add_color_stop_rgba(0, 0, 0, 0, (0.28 + 0.72 * solid) * fade); m.add_color_stop_rgba(1, 0, 0, 0, 0)
+        cr.set_source(src); cr.mask(m)
         cr.restore()
     for k, born in enumerate(RING_BIRTHS):
         age = t - born
         if age <= 0: continue
         r = RING_SPEED * age
-        life = clamp(1 - r / 120.0)
+        life = clamp(1 - r / 120.0) * ease_out(phase(age, 0, 0.03))
         if life <= 0: continue
-        wob = 0.035 * life
         a_water = 0.16 * life ** 1.5 * (1 - 0.5 * k / len(RING_BIRTHS)) * fade
-        if a_water > 0.004:
-            ring_path(cr, DROP_AT, r, wob, k * 1.3)
-            cr.set_source_rgba(*GOLD, a_water); cr.set_line_width(0.55); cr.stroke()
-        a_moon = 0.9 * life * (1 - solid) * fade
+        soft_ring(cr, DROP_AT, r, 1.6, GOLD, a_water)
+        a_moon = 0.5 * life * (1 - solid) * fade
         if a_moon > 0.004:
             cr.save(); moon_path(cr); cr.clip()
-            ring_path(cr, DROP_AT, r, wob, k * 1.3)
-            cr.set_source_rgba(*WARM, 0.7 * a_moon); cr.set_line_width(1.8); cr.stroke(); cr.restore()
+            soft_ring(cr, DROP_AT, r, 2.4, WARM, a_moon); cr.restore()
 
     # 3. The echo (0.56-0.70): one ripple runs back in from the rim to the drop's point.
     echo = phase(t, ECHO_FROM, ECHO_TO)
@@ -201,7 +204,7 @@ def main():
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(tmp, "f%03d.png"),
                     "-c:v", "libx264", "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
                     "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                    "-crf", "26", "-preset", "veryslow", "-g", str(FPS), "-movflags", "+faststart", "-an",
+                    "-crf", "22", "-tune", "animation", "-preset", "veryslow", "-g", "600", "-keyint_min", "600", "-sc_threshold", "0", "-movflags", "+faststart", "-an",
                     "-metadata", "title=Yumeiro opening", os.path.abspath(out)], check=True)
     if keep:
         os.makedirs(keep, exist_ok=True)
