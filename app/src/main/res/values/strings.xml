@@ -1667,6 +1667,7 @@
     <string name="sort_by">Sort by</string>
     <string name="repository_link">Repository link</string>
     <string name="community">Community</string>
+    <string name="data_credits">Data credits</string>
     <string name="discovered">Discovered</string>
     <string name="added_by_you">Added by you</string>
     <string name="needs_app_update">Needs app update</string>
