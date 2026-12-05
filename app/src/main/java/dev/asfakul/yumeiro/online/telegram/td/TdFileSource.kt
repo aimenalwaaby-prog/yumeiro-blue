@@ -104,6 +104,16 @@ class TdFileSource(
         }
     }
 
+    /**
+     * R35 item 6 (like TMPlayer's tap-and-play): TDLib starts fetching the file the moment Play publishes its link,
+     * while the player is still being built, instead of on the player's first read. Nothing happens when a read
+     * already asked.
+     */
+    fun warm(position: Long = 0L) {
+        if (askedAt != Long.MIN_VALUE || length <= 0L || client.closed) return
+        runCatching { request(position.coerceIn(0L, length - 1)) }
+    }
+
     /** Bytes TDLib has on disk from [position] on, wherever its cursor is (0 when it can't say). */
     private fun prefixAt(position: Long): Long {
         if (!prefixWorks) return 0L

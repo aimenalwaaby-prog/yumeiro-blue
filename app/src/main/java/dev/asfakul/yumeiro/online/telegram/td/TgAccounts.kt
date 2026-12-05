@@ -192,6 +192,7 @@ object TgAccounts {
         val src = TdFileSource(session.client, video.fileId, video.size, video.mimeType, refresh = refreshOf(session, video), window = TdFileSource.PLAY_WINDOW)
         val url = server.publish(src)
         published.addLast(Published(key, url, src))
+        scope.launch(Dispatchers.IO) { src.warm() }
         // r31 §11: streaming keeps one video. Only the user's Play publishes a link (nothing preloads), so every older
         // link stops and its file is deleted by TgCache (a download of the same file is kept).
         appContext?.let { ctx -> scope.launch { TgCache.claim(ctx, session.client, video.fileId, downloadIds(session.client.id)) } }

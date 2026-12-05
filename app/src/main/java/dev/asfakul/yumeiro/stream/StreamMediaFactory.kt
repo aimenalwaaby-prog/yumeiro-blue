@@ -276,6 +276,14 @@ object StreamMediaFactory {
     }
 }
 
+/** R35 item 6: the app's own loopback streams get their own client ([NetworkClient.loopback]); the rest the shared one. */
+internal fun baseClientFor(url: String?, context: Context?): okhttp3.OkHttpClient =
+    if (url != null && isLoopbackUrl(url)) NetworkClient.loopback() else NetworkClient.get(context)
+
+/** A link to this phone's own loopback server (plain Java parsing; works off the main thread and in tests). */
+fun isLoopbackUrl(url: String): Boolean = runCatching { java.net.URI(url).host?.trim('[', ']')?.lowercase() }.getOrNull()
+    .let { h -> h == "127.0.0.1" || h == "localhost" || h == "::1" }
+
 /**
  * HTTP data source factory backed by the shared OkHttp client (smart DNS fallback, redirects incl.
  * cross-protocol, session cookies). Per-stream User-Agent and headers are read at connection time.
@@ -290,7 +298,7 @@ class RequestAwareHttpFactory(
 
     override fun createDataSource(): HttpDataSource {
         val r = request()
-        val client = StreamInterceptors.clientFor(r?.url, NetworkClient.get(context))
+        val client = StreamInterceptors.clientFor(r?.url, baseClientFor(r?.url, context))
         val delegate = OkHttpDataSource.Factory(client)
             .setUserAgent(r?.userAgent ?: defaultUserAgent)
             .setDefaultRequestProperties(extra.snapshot + (r?.requestHeaders() ?: emptyMap()))
