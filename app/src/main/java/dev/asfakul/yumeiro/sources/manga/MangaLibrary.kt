@@ -132,6 +132,9 @@ object MangaLibrary {
         )
     }
 
+    /** r36 B1: marks chapters [urls] of [item] read or not read (fail-before stub). */
+    fun markRead(context: Context, item: MangaItem, urls: List<String>, read: Boolean) {}
+
     /** r34 item 1: titles in the reading history (a last chapter is known), newest first. */
     fun history(): List<Entry> = _entries.value.filter { it.lastChapterUrl != null }.sortedByDescending { it.updatedAt }
 

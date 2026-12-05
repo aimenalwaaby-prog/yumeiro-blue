@@ -32,6 +32,7 @@ object NovelLibrary {
         val position: Float = 0f,
         val readAt: Long = 0L,
         val addedAt: Long = 0L,
+        val readChapters: List<String> = emptyList(),
     ) {
         val key get() = key(pluginId, path)
     }
@@ -85,6 +86,9 @@ object NovelLibrary {
         // TRACK-2: read to the end goes to the trackers (Tracking V2 only; no-op when off).
         if (position >= 1f) dev.asfakul.yumeiro.tracking.v2.TrackV2.onNovelChapter(c, item.pluginId, item.path, item.name, chapter.name, chapter.number, index)
     }
+
+    /** r36 B1: marks chapters [paths] of [item] read or not read (fail-before stub). */
+    fun markRead(c: Context, item: NovelItem, paths: List<String>, read: Boolean) {}
 
     /** r34 item 1: see MangaLibrary.forgetHistory. [keys] null = the whole novel reading history. */
     fun forgetHistory(c: Context, keys: Set<String>? = null): Map<String, Entry> = synchronized(lock) {
