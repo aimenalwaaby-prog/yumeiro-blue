@@ -58,6 +58,10 @@ object SettingsCatalog {
         APPEARANCE(Group.PROFILE, tr(R.string.look_feel, "Look & feel"), tr(R.string.theme_accent_colour_time_of_day, "Theme, accent colour, time-of-day colours, pure black, backdrop"),
             listOf("theme", "dark", "light", "amoled", "colour", "color", "accent", "ambient", "appearance"),
             settings = listOf(tr(R.string.pure_black_amoled, "Pure black (AMOLED)"), tr(R.string.ambient_colour_from_artwork, "Ambient colour from artwork"), tr(R.string.compact_text_and_corners, "Compact text and corners"), tr(R.string.japanese_accents, "Japanese accents"), tr(R.string.backdrop, "Backdrop"), tr(R.string.your_photo, "Your photo"), tr(R.string.intensity, "Intensity"))),
+        // r34 item 15: Language is its own page (it was a row inside Look & feel, so people couldn't find it).
+        LANGUAGE(Group.PROFILE, tr(R.string.l10n_language, "Language"), tr(R.string.lang_page_summary, "The language Yumeiro speaks, with regional variants, or follow the device"),
+            listOf("language", "lang", "locale", "translation", "bangla", "bengali", "english", "hindi", "urdu", "arabic", "spanish", "french", "japanese", "chinese", "ভাষা", "भाषा", "لغة", "idioma", "langue", "言語", "语言"),
+            settings = listOf(tr(R.string.l10n_device_language, "Device language"))),
         NAVIGATION(Group.PROFILE, tr(R.string.navigation_bar, "Navigation bar"), tr(R.string.choose_the_tabs_and_add_up, "Choose the tabs and add up to two shortcuts"),
             listOf("bottom bar", "tabs", "taskbar", "nav", "shortcut", "menu", "dock"),
             settings = listOf(tr(R.string.reset_to_default, "Reset to default"))),
@@ -114,8 +118,9 @@ object SettingsCatalog {
         AI(Group.ACCOUNT, tr(R.string.yumeiro_ai, "Yumeiro AI"), "Optional: your own free Gemini, OpenRouter, Groq or Cloudflare key for the Assistant and subtitle translation",
             listOf("ai", "assistant", "gemini", "openrouter", "groq", "cloudflare", "ollama", "llm", "chatgpt", "api key", "translate", "recommend"), route = "ai",
             settings = listOf(tr(R.string.assistant, "Assistant"), tr(R.string.subtitle_translation, "Subtitle translation"), tr(R.string.search_the_web, "Search the web"), tr(R.string.chat, "Chat"), tr(R.string.recommendations, "Recommendations"), tr(R.string.keep_honorifics, "Keep honorifics"))),
-        YOUTUBE(Group.ACCOUNT, tr(R.string.youtube_account, "YouTube account"), tr(R.string.optional_sign_in_for_blocked_or, "Optional sign-in for blocked or age-restricted videos"),
-            listOf("google", "login", "sign in", "bot", "age", "cookies", "cookie", "paste", "token", "youtube music"), route = "youtube"),
+        YOUTUBE(Group.ACCOUNT, tr(R.string.yt_set_title, "YouTube"), tr(R.string.yt_set_catalog_line, "Autoplay next, background play, download codec and audio rate, optional sign-in"),
+            listOf("google", "login", "sign in", "bot", "age", "cookies", "cookie", "paste", "token", "youtube music", "autoplay", "next", "background", "codec", "vp9", "av1", "h264", "audio", "khz", "hz", "download"), route = "youtube",
+            settings = listOf(tr(R.string.yt_set_autonext, "Autoplay next"), tr(R.string.yt_set_background, "Keep playing in the background"), tr(R.string.yt_set_codec, "Video codec"), tr(R.string.yt_set_audio_rate, "Audio sample rate"), tr(R.string.youtube_account, "YouTube account"))),
         TOGETHER(Group.ACCOUNT, tr(R.string.watch_together, "Watch together"), tr(R.string.sync_playback_with_people_on_the, "Sync playback with people on the same Wi-Fi"),
             listOf("party", "sync", "friends", "share"), route = "together"),
 

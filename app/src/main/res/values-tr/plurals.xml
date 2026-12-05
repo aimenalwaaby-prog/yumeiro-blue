@@ -37,4 +37,8 @@
         <item quantity="one">Varsayılan %1$d eklentiniz tek akışta birleştirildi</item>
         <item quantity="other">Varsayılan %1$d eklentiniz tek akışta birleştirildi</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d başlık</item>
+        <item quantity="other">%d başlık</item>
+    </plurals>
 </resources>

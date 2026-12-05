@@ -74,6 +74,21 @@ class GroupOYumixPickDeviceTest {
     private fun saved(): String? = ctx.getSharedPreferences(
         dev.asfakul.yumeiro.profiles.Profiles.prefsName(ctx, "yumix_defaults"), Context.MODE_PRIVATE).getString("picked", null)
 
+    companion object {
+        private const val BRIDGE = "yu-groupo-b18"
+        private const val A = "YuB18 Alpha"
+        private const val B = "YuB18 Beta"
+
+        /**
+         * The activity starts before @Before, so a pick another test class left on disk (Group G saves one) would
+         * already be on screen. Cleared once, before this class's first activity; b and c build on a's pick.
+         */
+        @org.junit.BeforeClass @JvmStatic fun clearSavedPick() {
+            val c = InstrumentationRegistry.getInstrumentation().targetContext
+            c.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, "yumix_defaults"), Context.MODE_PRIVATE).edit().remove("picked").commit()
+        }
+    }
+
     @Before fun setUp() {
         val ui = inst.uiAutomation
         runCatching { ui.grantRuntimePermission(ctx.packageName, "android.permission.POST_NOTIFICATIONS") }
@@ -93,21 +108,22 @@ class GroupOYumixPickDeviceTest {
     }
 
     private fun pick(name: String) {
-        FirstRun.tapVisible(rule, if (has("online_filter_active")) "online_filter_active" else "online_filter")
+        FirstRun.tapVisible(rule, "online_filter")
         waitTag("online_filter_sheet")
         rule.onAllNodesWithTag("online_filter_$name", true)[0].performClick(); rule.waitForIdle()
     }
 
     private fun headerShows(name: String, ms: Long = 60_000): Boolean = runCatching {
-        rule.waitUntil(ms) { has("online_channel_header") && rule.onAllNodesWithText(name, substring = false).fetchSemanticsNodes().isNotEmpty() }; true
+        // r34 item 7: the page has no name row any more; the picked page and the pick say which extension shows.
+        rule.waitUntil(ms) { has("hue_page") && dev.asfakul.yumeiro.ui.screens.online.YumixPick.selected.value == name }; true
     }.getOrDefault(false)
 
     @Test fun a_pickIsSaved() {
         inst.runOnMainSync { YumixDefaults.init(ctx); YumixDefaults.setPicked(ctx, null) }
         ctx.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(ctx, "yumix_defaults"), Context.MODE_PRIVATE).edit().remove("picked").commit()
         openYumix()
-        log("GROUPO_B18 a start header=${n("online_channel_header")} saved=${saved()}")
-        assertEquals("starts on All", 0, n("online_channel_header"))
+        log("GROUPO_B18 a start header=${n("hue_page")} saved=${saved()}")
+        assertEquals("starts on All", 0, n("hue_page"))
         pick(A)
         assertTrue("picked $A: its page never opened · ${FirstRun.onScreen(rule)}", headerShows(A))
         runCatching { rule.waitUntil(5_000) { saved() == A } }
@@ -120,10 +136,10 @@ class GroupOYumixPickDeviceTest {
     @Test fun b_newYumixOpensOnTheSavedPick() {
         openYumix()
         val onA = headerShows(A)
-        log("GROUPO_B18 b reopen header=${n("online_channel_header")} onA=$onA saved=${saved()} · ${FirstRun.onScreen(rule).take(300)}")
+        log("GROUPO_B18 b reopen header=${n("hue_page")} onA=$onA saved=${saved()} · ${FirstRun.onScreen(rule).take(300)}")
         FirstRun.shot("groupo_b18_reopened")
         assertTrue("B18: a new Yumix opened on All, not on the saved $A", onA)
-        assertEquals("only one header, the extension's own", 1, n("online_channel_header"))
+        assertEquals("one extension page", 1, n("hue_page"))
         pick(B)
         assertTrue("picked $B: its page never opened", headerShows(B))
         runCatching { rule.waitUntil(5_000) { saved() == B } }
@@ -137,8 +153,10 @@ class GroupOYumixPickDeviceTest {
         val onB = headerShows(B)
         log("GROUPO_B18 c reopen onB=$onB saved=${saved()}")
         assertTrue("B18: reopened on ${saved()} instead of $B", onB)
-        FirstRun.tapVisible(rule, "online_filter_active_clear")
-        val all = runCatching { rule.waitUntil(20_000) { !has("online_channel_header") }; true }.getOrDefault(false)
+        // r34 item 7: no close button on the page; "All extensions" in the sheet shows the mix again.
+        FirstRun.tapVisible(rule, "online_filter"); waitTag("online_filter_sheet")
+        FirstRun.tapVisible(rule, "online_filter_all")
+        val all = runCatching { rule.waitUntil(20_000) { !has("hue_page") }; true }.getOrDefault(false)
         runCatching { rule.waitUntil(5_000) { saved() == null } }
         log("GROUPO_B18 c show all=$all saved=${saved()}")
         assertTrue("show all returns to the mix", all)
@@ -146,9 +164,4 @@ class GroupOYumixPickDeviceTest {
         log("GROUPO_B18_RESULT c PASS")
     }
 
-    private companion object {
-        const val BRIDGE = "yu-groupo-b18"
-        const val A = "YuB18 Alpha"
-        const val B = "YuB18 Beta"
-    }
 }

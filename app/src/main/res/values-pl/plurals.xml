@@ -55,4 +55,10 @@
         <item quantity="many">Twoich %1$d domyślnych rozszerzeń, połączonych w jeden kanał</item>
         <item quantity="other">Twoich %1$d domyślnych rozszerzeń, połączonych w jeden kanał</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d tytuł</item>
+        <item quantity="few">%d tytuły</item>
+        <item quantity="many">%d tytułów</item>
+        <item quantity="other">%d tytułu</item>
+    </plurals>
 </resources>

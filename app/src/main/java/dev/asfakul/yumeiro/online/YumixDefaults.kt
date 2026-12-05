@@ -57,6 +57,9 @@ object YumixDefaults {
         return null
     }
 
+    /** Pure (r34): the saved pick Yumix could not open on (its extension is missing for now); null otherwise. */
+    fun keptAside(saved: String?, openedOn: String?): String? = saved?.takeIf { openedOn == null }
+
     /** Saves [picked] (empty = every extension again). */
     fun set(context: Context, picked: Set<String>) {
         init(context)

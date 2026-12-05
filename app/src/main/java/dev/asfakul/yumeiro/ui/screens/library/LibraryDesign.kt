@@ -11,6 +11,7 @@ import dev.asfakul.yumeiro.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -346,13 +349,17 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
     val entries by MangaLibrary.entries.collectAsState()
     val reading = remember(entries) { entries.filter { it.lastChapterUrl != null }.sortedByDescending { it.updatedAt } }
     val saved = remember(entries) { entries.filter { it.saved }.sortedBy { it.title.lowercase() } }
+    // r34 item 1: long-press a title in Continue reading to remove it; Clear history empties the row (Undo).
+    var asking by remember { mutableStateOf<MangaLibrary.Entry?>(null) }
+    dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(asking?.title, { asking?.let { dev.asfakul.yumeiro.ui.components.ReadingHistory.removeManga(context, it) } }, { asking = null })
     LazyColumn(modifier.fillMaxSize().testTag("reading_library"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_library"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp, 8.dp, 16.dp, 140.dp)), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // r31c item 14: no "Your shelf · Browse" card; the page is the shelf itself.
         if (reading.isNotEmpty()) {
             item("cr_h") { LibrarySectionHeader("Continue reading") }
+            item("cr_clear") { dev.asfakul.yumeiro.ui.components.ClearHistoryBar(reading.size, { dev.asfakul.yumeiro.ui.components.ReadingHistory.clearManga(context) }, "reading_manga_history_clear") }
             item("cr") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(reading.take(20), key = { "cr_" + it.key }) { e -> ShelfCover(e, e.lastChapterName) { val r = onResume; if (r != null && e.lastChapterUrl != null) r(e) else onOpenTitle(MangaItem(e.providerId, e.url, e.title, e.cover)) } }
+                    items(reading.take(20), key = { "cr_" + it.key }) { e -> ShelfCover(e, e.lastChapterName, onLongClick = { asking = e }) { val r = onResume; if (r != null && e.lastChapterUrl != null) r(e) else onOpenTitle(MangaItem(e.providerId, e.url, e.title, e.cover)) } }
                 }
             }
         }
@@ -374,9 +381,10 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun ShelfCover(e: MangaLibrary.Entry, subtitle: String?, fill: Boolean = false, onClick: () -> Unit) {
-    Column((if (fill) Modifier.fillMaxWidth() else Modifier.width(108.dp)).clip(yuRound(14)).clickable(onClick = onClick).padding(bottom = 10.dp)) {
+private fun ShelfCover(e: MangaLibrary.Entry, subtitle: String?, fill: Boolean = false, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+    Column((if (fill) Modifier.fillMaxWidth() else Modifier.width(108.dp)).clip(yuRound(14)).combinedClickable(onLongClick = onLongClick, onClick = onClick).padding(bottom = 10.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(0.7f).clip(yuRound(14)).background(GlassFill)) {
             dev.asfakul.yumeiro.ui.screens.manga.MangaCoverImage(e.providerId, e.cover, Modifier.fillMaxSize())
         }

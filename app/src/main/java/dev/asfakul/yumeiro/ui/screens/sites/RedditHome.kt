@@ -104,20 +104,6 @@ internal fun RedditHome(
     val list = posts
     val loadFailed = failed
     LazyColumn(Modifier.fillMaxSize().testTag("reddit_list"), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item("sort") {
-            Column(Modifier.padding(top = 10.dp)) {
-                PillTabRow(
-                    tabs = RedditWeb.Sort.entries.map { sortLabel(it) }, selectedIndex = sort.ordinal,
-                    onSelect = { i -> onSort(RedditWeb.Sort.entries[i]) }, tagPrefix = "reddit_sort", modifier = Modifier.padding(horizontal = 16.dp),
-                )
-                if (sort == RedditWeb.Sort.TOP) Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    RedditFeed.Time.entries.forEach { t -> SelectChip(timeLabel(t), t == time, "reddit_time_${t.path}") { onTime(t) } }
-                }
-            }
-        }
         item("source") {
             if (searched != null) Row(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp).testTag("reddit_results_head"),
@@ -185,6 +171,25 @@ private fun PostCard(post: RedditFeed.Post, onClick: () -> Unit) {
             Spacer(Modifier.width(10.dp))
             Box(Modifier.size(76.dp).clip(yuRound(12)).background(p.surfaceContainerHigh)) {
                 coil.compose.AsyncImage(model = t, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
+/** r34 item 14: the feed order — shown inside the Search panel (behind the Search icon), not above the posts. */
+@Composable
+internal fun RedditSortBar(sort: RedditWeb.Sort, time: RedditFeed.Time, onSort: (RedditWeb.Sort) -> Unit, onTime: (RedditFeed.Time) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp).testTag("reddit_sort_bar")) {
+        PillTabRow(
+            tabs = RedditWeb.Sort.entries.map { sortLabel(it) }, selectedIndex = sort.ordinal,
+            onSelect = { i -> onSort(RedditWeb.Sort.entries[i]) }, tagPrefix = "reddit_sort", modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        androidx.compose.animation.AnimatedVisibility(sort == RedditWeb.Sort.TOP) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RedditFeed.Time.entries.forEach { t -> SelectChip(timeLabel(t), t == time, "reddit_time_${t.path}") { onTime(t) } }
             }
         }
     }

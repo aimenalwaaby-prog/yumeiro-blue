@@ -96,3 +96,7 @@ object YtWatch {
         s.replace(RX_YTWATCH_HOT_1, "\n").replace(RX_YTWATCH_HOT_2, "")
             .replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").trim()
 }
+
+/** r34 item 26: the video Autoplay next plays when [s]'s video ends: the first related one that isn't live or a Short. Pure. */
+fun ytUpNext(s: YtWatch.State?): YtItem? =
+    s?.related?.firstOrNull { it.id != s.item.id && !it.live && !it.vertical } ?: s?.related?.firstOrNull { it.id != s.item.id }

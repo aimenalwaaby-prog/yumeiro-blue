@@ -128,6 +128,8 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
     private val seen = LinkedHashMap<String, CapturedStream>()
     /** OL-3: when each capture was first seen, so a video switch keeps only what the new video asked for. */
     private val seenAt = HashMap<String, Long>()
+    /** r34 item 35: captures named only by a `<video>` element (address says nothing): a later proof may correct the kind. */
+    private val guessed = HashSet<String>()
     /** OL-3: title of the video playing now; new captures take it. */
     var mediaTitle: String = ""; private set
     var licenseUrl: String? = null; private set
@@ -161,6 +163,8 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
 
     private fun onRequest(url: String, method: String, headers: Map<String, String>, hint: Sniff?): CapturedStream? {
         if (!url.startsWith("http", ignoreCase = true)) return null
+        // r34 item 3: Telegram Web's service-worker addresses only exist inside its page; never offered.
+        if (dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.isWebVirtual(url)) return null
         // A hostile page can call the JS bridge in a loop with endless unique URLs: cap memory.
         if (url.length > MAX_URL || seen.size >= MAX_CAPTURES) return null
         // Ad clips (VAST / pre-roll / ad CDNs) are never offered as the stream.
@@ -177,17 +181,64 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
             if (seen.values.any { it.kind == MediaKind.HLS || it.kind == MediaKind.DASH }) return null
         }
         val key = lower.substringBefore('#')
-        if (key in seen) return null
+        seen[key]?.let { old ->
+            // r34 item 35 (hamyra.xyz): the element named it first as a plain file; the page tap or a probe proved a playlist.
+            if (key !in guessed || sniff.source == "element" || sniff.kind == old.kind && sniff.label == old.label) return null
+            guessed -= key
+            val fixed = old.copy(kind = sniff.kind, label = sniff.label, headers = old.headers + headers)
+            seen[key] = fixed
+            return fixed
+        }
         val c = CapturedStream(url, sniff.kind, sniff.label, headers, mediaTitle)
         seen[key] = c
         seenAt[key] = clock()
+        if (sniff.source == "element") guessed += key
         return c
+    }
+
+    /**
+     * r34 item 6: players inside frames (cinefreak's vidzer, many file hosts) fetch whole files from addresses with no
+     * extension and no playlist, so neither the address nor the page tap names them. A GET that asks for a byte range
+     * or for video/audio is a candidate; its first bytes decide ([probeVerdict]). Bounded per page.
+     */
+    private val probed = HashSet<String>()
+    fun probeCandidate(url: String, method: String, headers: Map<String, String>): Boolean {
+        if (!method.equals("GET", true) || !url.startsWith("http", true) || url.length > MAX_URL) return false
+        if (probed.size >= MAX_PROBES || seen.size >= MAX_CAPTURES) return false
+        val key = url.lowercase().substringBefore('#')
+        if (key in seen && key !in guessed || key in probed) return false
+        if (dev.asfakul.yumeiro.online.web.AdFilter.isAd(url) || dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.isWebVirtual(url)) return false
+        if (StreamSniffer.fromUrl(url) != null) return false // the address already decided
+        val path = key.substringBefore('?')
+        if (NOT_MEDIA_EXT.any { path.endsWith(it) }) return false
+        val h = headers.entries.associate { it.key.lowercase() to it.value.lowercase() }
+        val asks = "range" in h || h["accept"].orEmpty().let { a -> "video/" in a || "audio/" in a || "mpegurl" in a || "dash+xml" in a }
+        if (!asks) return false
+        probed += key
+        return true
+    }
+
+    /**
+     * r34 item 35: a `<video>` source whose address names nothing (hamyra.xyz's `/px/hls?t=…`) is read once, so a
+     * playlist is played as a playlist even when the page's own requests never show it (native HLS in the WebView).
+     */
+    fun elementProbe(url: String): Boolean {
+        val key = url.lowercase().substringBefore('#')
+        if (key !in guessed || key in probed || probed.size >= MAX_PROBES) return false
+        probed += key
+        return true
+    }
+
+    /** What the probe read: offered when it is a whole media file or a manifest. */
+    fun onProbed(url: String, headers: Map<String, String>, contentType: String?, head: ByteArray, totalBytes: Long?): CapturedStream? {
+        val sniff = probeVerdict(contentType, head, totalBytes) ?: return null
+        return onRequest(url, "GET", headers, sniff)
     }
 
     fun all(): List<CapturedStream> = seen.values.sortedBy { rank(it.kind) }
 
     /** OL-2 Rescan: forgets every capture so the page's streams are offered again from scratch. DRM info stays. */
-    fun reset() { seen.clear(); seenAt.clear() }
+    fun reset() { seen.clear(); seenAt.clear(); guessed.clear() }
 
     /**
      * OL-3: the page switched to another video (a new `<video>` source, a new page or an in-page
@@ -198,7 +249,7 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
     fun newMedia(title: String?): Boolean {
         val now = clock()
         val old = seenAt.filterValues { now - it > NEW_MEDIA_GRACE_MS }.keys
-        old.forEach { seen.remove(it); seenAt.remove(it) }
+        old.forEach { seen.remove(it); seenAt.remove(it); guessed.remove(it) }
         val titled = title?.trim()?.takeIf { it.isNotEmpty() }?.let { retitle(it) } ?: false
         return old.isNotEmpty() || titled
     }
@@ -252,6 +303,32 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
         /** More than any real page offers (qualities × audio tracks × mirrors). */
         const val MAX_CAPTURES = 64
         const val MAX_URL = 8_192
+        const val MAX_PROBES = 24
+        /** A whole file, not an init segment: the smallest file a probe offers. */
+        const val MIN_WHOLE_FILE = 2L * 1024 * 1024
+        private val NOT_MEDIA_EXT = listOf(".js", ".css", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".json", ".html", ".htm", ".php", ".vtt", ".srt", ".xml", ".wasm")
+
+        /**
+         * r34 item 6 (pure): the probe's verdict. Manifests by their first line; containers by magic bytes; a bare
+         * video/audio type counts too. Segments (moof/styp, MPEG-TS packets) and small init files are never the
+         * stream: [totalBytes] (from Content-Range) must reach [MIN_WHOLE_FILE] for a container.
+         */
+        fun probeVerdict(contentType: String?, head: ByteArray, totalBytes: Long?): Sniff? {
+            val text = String(head, 0, minOf(head.size, 512), Charsets.ISO_8859_1).trimStart('\uFEFF', ' ', '\n', '\r', '\t')
+            if (text.startsWith("#EXTM3U")) return Sniff(MediaKind.HLS, if ("#EXT-X-STREAM-INF" in text) "master" else null, "probe")
+            if (text.startsWith("<?xml") && "<MPD" in text || text.startsWith("<MPD")) return Sniff(MediaKind.DASH, null, "probe")
+            val box = if (head.size >= 8) String(head, 4, 4, Charsets.ISO_8859_1) else ""
+            if (box == "moof" || box == "styp") return null
+            if (head.isNotEmpty() && (head[0].toInt() and 0xFF) == 0x47) return null
+            val whole = totalBytes == null || totalBytes >= MIN_WHOLE_FILE
+            StreamSniffer.fromContent(head)?.let { s -> return if ((s.kind == MediaKind.VIDEO || s.kind == MediaKind.AUDIO) && whole) s.copy(source = "probe") else null }
+            val mime = StreamSniffer.fromMime(contentType) ?: return null
+            return when (mime.kind) {
+                MediaKind.HLS, MediaKind.DASH -> mime
+                MediaKind.VIDEO, MediaKind.AUDIO -> if (whole && totalBytes != null) mime else null
+                else -> null
+            }
+        }
         const val MAX_TITLE = 200
         /** OL-3: on a video switch, captures newer than this stay (the new video's own manifest). */
         const val NEW_MEDIA_GRACE_MS = 1_500L
@@ -737,16 +814,46 @@ fun PageStreamFinderDialog(
         if (synchronized(capture) { capture.retitle(title) }) refresh()
     }
 
-    fun record(url: String, method: String, headers: Map<String, String>) {
-        synchronized(capture) { capture.onRequest(url, method, headers) }?.let { c ->
-            main.post { if (found.none { it.url == c.url }) { found.clear(); found.addAll(synchronized(capture) { capture.all() }) } }
+    fun shown(c: CapturedStream) {
+        main.post { if (found.none { it == c }) { found.clear(); found.addAll(synchronized(capture) { capture.all() }) } }
+    }
+
+    /** Reads the first 2 KB of [url] with the page's cookie and referer; the bytes decide what it is. */
+    fun probe(url: String, headers: Map<String, String>) {
+        val pageAt = currentUrl
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val got = runCatching {
+                val cookie = runCatching { CookieManager.getInstance().getCookie(url) }.getOrNull()
+                val req = okhttp3.Request.Builder().url(url).get().apply {
+                    headers.forEach { (k, v) -> if (!k.equals("Range", true) && !k.equals("Cookie", true) && !k.equals("Accept-Encoding", true)) header(k, v) }
+                    header("Range", "bytes=0-2047")
+                    if (headers.keys.none { it.equals("Referer", true) }) header("Referer", pageAt)
+                    if (!cookie.isNullOrBlank()) header("Cookie", cookie)
+                }.build()
+                dev.asfakul.yumeiro.network.NetworkClient.get(appContext).newCall(req).execute().use { r ->
+                    if (!r.isSuccessful) return@use null
+                    val head = r.body.source().let { src -> src.request(2048); val n = minOf(2048L, src.buffer.size); src.buffer.readByteArray(n) }
+                    val total = r.header("Content-Range")?.substringAfterLast('/')?.trim()?.toLongOrNull() ?: r.body.contentLength().takeIf { it > 2048 }
+                    Triple(r.header("Content-Type"), head, total)
+                }
+            }.getOrNull() ?: return@launch
+            synchronized(capture) { capture.onProbed(url, headers, got.first, got.second, got.third) }?.let { c ->
+                android.util.Log.i("YuFinder", "probe found ${c.kind} ${c.label} on ${dev.asfakul.yumeiro.online.web.ChainDestination.hostOf(url)}")
+                shown(c)
+            }
         }
     }
 
+    fun record(url: String, method: String, headers: Map<String, String>) {
+        synchronized(capture) { capture.onRequest(url, method, headers) }?.let { c -> shown(c); return }
+        // r34 item 6: an address that names nothing but asks for a byte range / video: read its first bytes.
+        if (!synchronized(capture) { capture.probeCandidate(url, method, headers) }) return
+        probe(url, headers)
+    }
+
     fun pageMedia(url: String, kind: String) {
-        synchronized(capture) { capture.onPageMedia(url, kind) }?.let { c ->
-            main.post { if (found.none { it.url == c.url }) { found.clear(); found.addAll(synchronized(capture) { capture.all() }) } }
-        }
+        synchronized(capture) { capture.onPageMedia(url, kind) }?.let { c -> shown(c) }
+        if ((kind == "element" || kind == "audio") && synchronized(capture) { capture.elementProbe(url) }) probe(url, emptyMap())
     }
 
     /** TB-PREVIEW-1: plays what TeraBox's API or the capture check gave, or keeps the page with the reason. */
@@ -774,7 +881,28 @@ fun PageStreamFinderDialog(
         }
     }
 
+    // r34 item 3: a Telegram post plays the native way (web preview with its refresher, or the signed-in account).
+    var tgTried by remember(pageUrl) { mutableStateOf<String?>(null) }
+    fun playTelegramPost(post: dev.asfakul.yumeiro.online.telegram.TelegramPublic.Post) {
+        val link = dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.link(post)
+        if (played || tgTried == link) return
+        tgTried = link
+        played = true
+        autoActive = false
+        autoStep = tr(R.string.tgb_opening_post, "Opening the Telegram post")
+        scope.launch {
+            val req = StreamRequest(url = link, title = base?.title?.takeIf { it.isNotBlank() } ?: pageTitle, pageUrl = link)
+            val r = runCatching { dev.asfakul.yumeiro.stream.StreamResolver.resolve(appContext, req) }.getOrNull()
+            when (r) {
+                is dev.asfakul.yumeiro.stream.Resolution.Playable -> { webViewRef?.onPause(); onPlay(r.request) }
+                is dev.asfakul.yumeiro.stream.Resolution.Failed -> { played = false; autoNote = "${r.title}. ${r.message}" }
+                else -> played = false
+            }
+        }
+    }
+
     fun play(c: CapturedStream) {
+        dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.post(currentUrl)?.let { playTelegramPost(it); return }
         if (played) return // a second capture or a double tap never opens two players
         played = true
         autoActive = false
@@ -1113,6 +1241,10 @@ fun PageStreamFinderDialog(
                                     }
                                     override fun onPageFinished(view: WebView?, url: String?) {
                                         view?.evaluateJavascript(PageStreamCapture.HOOK_JS, null)
+                                        // r34 item 3: a Telegram post page plays straight away the way the Telegram page does.
+                                        dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.post(url)?.let { playTelegramPost(it) }
+                                        if (dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.isTelegramWeb(url) && autoNote == null)
+                                            autoNote = tr(R.string.tgb_web_note, "Telegram Web plays videos only inside its own page. Open the channel in Websites › Telegram to play them in Yumeiro's player.")
                                         history(view)
                                         applyBlock(view, url)
                                         // WEB-RECENT-1: the site goes to "Recently visited" on the Websites page.

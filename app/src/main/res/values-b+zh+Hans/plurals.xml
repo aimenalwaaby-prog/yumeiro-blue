@@ -28,4 +28,7 @@
     <plurals name="your_default_extensions_mixed_in_one">
         <item quantity="other">你的 %1$d 个默认扩展，已混合显示在单个动态中</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="other">%d 个标题</item>
+    </plurals>
 </resources>

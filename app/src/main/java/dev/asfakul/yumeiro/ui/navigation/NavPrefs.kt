@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.asStateFlow
  * Library, Settings. Yumix, Music and Library are the pager tabs; Reading and Settings are pages
  * opened like pinned links. The person can add custom links after them (the bar scrolls
  * sideways when they do not fit) and reorder those; the fixed five never move or hide.
+ *
+ * r34 item 16 (owner): Yumix (first) and Settings (last) stay fixed. Music, Reading and Library are editable: they
+ * move anywhere between the two (among the custom links too) and can be taken off the bar and put back.
  */
 object NavPrefs {
     const val SHORTCUT_PREFIX = "shortcut:"
@@ -28,6 +31,10 @@ object NavPrefs {
     val FIXED: List<String> = listOf(
         Screen.Videos.route, Screen.Music.route, SHORTCUT_PREFIX + "reading", Screen.Library.route, SHORTCUT_PREFIX + "settings",
     )
+    /** r34 item 16: the two links that never move or hide. */
+    val LOCKED: List<String> = listOf(Screen.Videos.route, SHORTCUT_PREFIX + "settings")
+    /** r34 item 16: built-in links the person may move or take off the bar. */
+    val EDITABLE: List<String> = FIXED.filter { it !in LOCKED }
     const val MIN_ITEMS = 5
     const val MAX_ITEMS = MIN_ITEMS + MAX_SHORTCUTS
 
@@ -83,18 +90,25 @@ object NavPrefs {
     }
 
     data class Config(
-        /** The pager tabs (always all three). Kept for callers that read it. */
+        /** The pager tabs on the bar, in bar order (Yumix first). */
         val tabs: List<String> = DEFAULT_TABS,
         /** Custom links the person added (never one of the fixed five). */
         val shortcuts: List<Shortcut> = emptyList(),
-        /** Order of the custom links. Empty = the order they were added. */
+        /** r34 item 16: order of everything between Yumix and Settings (editable built-ins and custom links). */
         val order: List<String> = emptyList(),
+        /** r34 item 16: editable built-ins taken off the bar. */
+        val hidden: Set<String> = emptySet(),
     ) {
-        val size get() = FIXED.size + shortcuts.size
-        /** Bar routes in bar order: the fixed five, then the custom links. */
+        val size get() = routes.size
+        /** Bar routes in bar order: Yumix, the middle in the person's order, Settings. */
         val routes: List<String> get() {
             val custom = shortcuts.map { SHORTCUT_PREFIX + it.id }
-            return FIXED + (order.filter { it in custom } + custom).distinct()
+            val middle = EDITABLE.filter { it !in hidden } + custom
+            // r34 orders list every built-in on the bar; an older one (custom links only, maybe a stray tab) keeps the
+            // built-ins in their places ahead of the custom links.
+            val shownBuiltIns = EDITABLE.filter { it !in hidden }
+            val ord = if (shownBuiltIns.all { it in order }) order else shownBuiltIns + order.filter { it !in EDITABLE }
+            return listOf(LOCKED[0]) + (ord.filter { it in middle } + middle).distinct() + LOCKED[1]
         }
     }
 
@@ -113,6 +127,7 @@ object NavPrefs {
             Config(
                 shortcuts = p.getString("shortcuts", null)?.split(',')?.mapNotNull { Shortcut.of(it) }.orEmpty(),
                 order = p.getString("order", null)?.split(',')?.filter { it.isNotBlank() }.orEmpty(),
+                hidden = p.getString("hidden", null)?.split(',')?.filter { it.isNotBlank() }.orEmpty().toSet(),
             ),
         )
         loaded = true
@@ -124,33 +139,49 @@ object NavPrefs {
     /** All three tabs, no fixed duplicates, no repeats, at most [MAX_SHORTCUTS] custom links. */
     internal fun sanitize(c: Config): Config {
         val shortcuts = c.shortcuts.filter { isCustom(it) }.distinct().take(MAX_SHORTCUTS)
-        val custom = shortcuts.map { SHORTCUT_PREFIX + it.id }
-        val order = (c.order.filter { it in custom } + custom).distinct()
-        return Config(DEFAULT_TABS, order.mapNotNull { Shortcut.of(it.removePrefix(SHORTCUT_PREFIX)) }, order)
+        val hidden = c.hidden.filter { it in EDITABLE }.toSet()
+        val probe = Config(DEFAULT_TABS, shortcuts, c.order, hidden)
+        val middle = probe.routes.drop(1).dropLast(1)
+        val tabs = probe.routes.filter { r -> DEFAULT_TABS.contains(r) }
+        return Config(tabs, shortcuts, middle, hidden)
     }
 
     /**
-     * Moves custom link [route] to bar position [to]. The fixed five keep positions 0–4, so a
-     * custom link moves only within positions 5 until size. False otherwise.
+     * Moves [route] to bar position [to]. Yumix keeps position 0 and Settings the last one (r34 item 16); everything
+     * between (Music, Reading, Library and custom links) moves freely there. False otherwise.
      */
     fun move(context: Context, route: String, to: Int): Boolean {
         val c = _config.value
         val r = c.routes.toMutableList()
         val from = r.indexOf(route)
-        if (from < FIXED.size || to !in FIXED.size until r.size) return false
+        if (route in LOCKED || from < 0 || to !in 1 until r.lastIndex) return false
         if (from == to) return true
         r.add(to, r.removeAt(from))
-        return commit(context, c.copy(order = r.drop(FIXED.size)))
+        return commit(context, c.copy(order = r.drop(1).dropLast(1)))
     }
 
-    /** The fixed tabs cannot be hidden (r31 §4): always false. */
-    @Suppress("UNUSED_PARAMETER")
-    fun setTab(context: Context, route: String, shown: Boolean): Boolean = false
+    /** r34 item 16: puts Music, Reading or Library on the bar or takes it off. Yumix and Settings: always false. */
+    fun setTab(context: Context, route: String, shown: Boolean): Boolean {
+        if (route !in EDITABLE) return false
+        val c = _config.value
+        if (shown == (route !in c.hidden)) return true
+        if (shown && c.size >= MAX_ITEMS) return false
+        return commit(context, if (shown) c.copy(hidden = c.hidden - route, order = c.order + route) else c.copy(hidden = c.hidden + route))
+    }
+
+    /** r34 item 16: Music, Reading or Library items that are off the bar now. */
+    fun barHidden(c: Config): List<BottomNavItem> = EDITABLE.filter { it in c.hidden }.mapNotNull { r ->
+        bottomNavItems.firstOrNull { it.route == r } ?: Shortcut.of(r.removePrefix(SHORTCUT_PREFIX))?.item
+    }
+
+    /** True for a built-in link that is on the bar now. */
+    fun isShown(c: Config, route: String): Boolean = route in c.routes
 
     fun setShortcut(context: Context, shortcut: Shortcut, shown: Boolean): Boolean {
         if (!isCustom(shortcut)) return false
         val c = _config.value
         if (shown && shortcut in c.shortcuts) return true
+        if (shown && c.size >= MAX_ITEMS) return false
         val next = if (shown) c.copy(shortcuts = c.shortcuts + shortcut, order = c.order + (SHORTCUT_PREFIX + shortcut.id))
             else c.copy(shortcuts = c.shortcuts - shortcut, order = c.order - (SHORTCUT_PREFIX + shortcut.id))
         return commit(context, next)
@@ -160,20 +191,20 @@ object NavPrefs {
 
     /** False when the change would pass the custom-link limit (the caller explains why). */
     private fun commit(context: Context, next: Config): Boolean {
-        if (next.shortcuts.size > MAX_SHORTCUTS) return false
+        if (next.shortcuts.size > MAX_SHORTCUTS || next.size > MAX_ITEMS) return false
         val clean = sanitize(next)
         _config.value = clean
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("shortcuts", clean.shortcuts.joinToString(",") { it.id })
             .putString("order", clean.order.joinToString(","))
+            .putString("hidden", clean.hidden.joinToString(","))
             .remove("tabs")
             .apply()
         return true
     }
 
-    /** The pager tabs, in order: Yumix, Music, Library. */
-    @Suppress("UNUSED_PARAMETER")
-    fun tabItems(c: Config): List<BottomNavItem> = bottomNavItems
+    /** The pager tabs on the bar, in bar order (Yumix first). Hidden ones follow as pages (see MTPlayerApp). */
+    fun tabItems(c: Config): List<BottomNavItem> = c.tabs.mapNotNull { r -> bottomNavItems.firstOrNull { it.route == r } }
 
     /** Everything on the bar: the fixed five, then the custom links. */
     fun barItems(c: Config): List<BottomNavItem> = c.routes.mapNotNull { r ->

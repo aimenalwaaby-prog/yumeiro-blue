@@ -37,4 +37,8 @@
         <item quantity="one">Deze link is een IPTV-afspeellijst met %1$d kanaal, geen losse stream. Het kanaal staat nu in Video\'s → Live-tv onder Geopende lijst — kies het daar.</item>
         <item quantity="other">Deze link is een IPTV-afspeellijst met %1$d kanalen, geen losse stream. De kanalen staan nu in Video\'s → Live-tv onder Geopende lijst — kies er daar een.</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d titel</item>
+        <item quantity="other">%d titels</item>
+    </plurals>
 </resources>

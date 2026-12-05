@@ -306,11 +306,15 @@ object StreamResolver {
         var probe = StreamProbe.probe(request, userAgent, client)
         // Refused (401/403/…): try the header variants a real browser / VLC / the host's own player
         // would send before giving up. Region locks (451) and expired tokens can't be fixed this way.
-        if (probe.failure == null && probe.status in dev.asfakul.yumeiro.online.AccessLadder.ACCESS_CODES && probe.status != 451) {
+        // r34 item 30: also when the host hides the refusal behind another code (404, 400, 5xx…) or answers a media
+        // link with a web page, the cases where only a hand-picked Browser / VLC / Media player profile played.
+        val disguised = headerRetryWorth(probe.failure == null, probe.status, probe.sniff.kind, StreamSniffer.fromUrl(url)?.kind)
+        if (disguised) {
             var unlocked: ProbeResult? = null
+            val wanted = probe.status !in 200..299
             val attempt = dev.asfakul.yumeiro.online.AccessLadder.firstWorking(request, request.pageUrl) { v ->
                 val p = StreamProbe.probe(v, userAgent, client)
-                (p.failure == null && p.status in 200..299).also { if (it) unlocked = p }
+                (p.failure == null && p.status in 200..299 && (wanted || p.sniff.kind != MediaKind.WEB_PAGE)).also { if (it) unlocked = p }
             }
             val ok = unlocked
             if (attempt != null && ok != null) {
@@ -336,6 +340,19 @@ object StreamResolver {
             else Resolution.Playable(req.copy(format = StreamFormat.PROGRESSIVE), probe.sniff)
         }
     }
+
+    /**
+     * r34 item 30 (pure, unit tested): whether a probe answer is worth the header profiles. Refusals (401/403/…,
+     * not 451), the codes hosts use to hide a hot-link block ([dev.asfakul.yumeiro.online.AccessLadder.HINT_CODES]),
+     * and a web page served for a link that names a stream or video file.
+     */
+    internal fun headerRetryWorth(answered: Boolean, status: Int, got: MediaKind, linkNames: MediaKind?): Boolean {
+        if (!answered || status == 451) return false
+        if (status in dev.asfakul.yumeiro.online.AccessLadder.ACCESS_CODES || status in dev.asfakul.yumeiro.online.AccessLadder.HINT_CODES) return true
+        return status in 200..299 && got == MediaKind.WEB_PAGE && linkNames in MEDIA_LINK_KINDS
+    }
+
+    private val MEDIA_LINK_KINDS = setOf(MediaKind.HLS, MediaKind.DASH, MediaKind.SMOOTH, MediaKind.VIDEO, MediaKind.AUDIO)
 
     private fun playlistFrom(probe: ProbeResult, request: StreamRequest, userAgent: String, client: OkHttpClient): Resolution {
         // Large lists (> 4 MB) are fetched completely before parsing.

@@ -46,4 +46,9 @@
         <item quantity="many">Tus %1$d extensiones predeterminadas, combinadas en un feed</item>
         <item quantity="other">Tus %1$d extensiones predeterminadas, combinadas en un feed</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d de títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
 </resources>

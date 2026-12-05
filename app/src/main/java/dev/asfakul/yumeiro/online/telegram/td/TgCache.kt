@@ -96,6 +96,14 @@ object TgCache {
         }
     }
 
+    /** r34 item 4: the player is done with [fileId]: delete TDLib's copy now and stop tracking it. */
+    suspend fun forget(context: Context, client: TdClient, fileId: Int) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            delete(client, fileId)
+            save(context, tracked(context).filter { it != fileId })
+        }
+    }
+
     /** Remembers [fileId] for the next sweep without deleting anything now (a download's TDLib copy). */
     suspend fun track(context: Context, fileId: Int) = withContext(Dispatchers.IO) {
         lock.withLock {

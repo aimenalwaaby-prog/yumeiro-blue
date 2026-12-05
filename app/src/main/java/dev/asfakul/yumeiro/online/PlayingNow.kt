@@ -33,5 +33,14 @@ object PlayingNow {
         return FeedThrottle.limit(normal, playing, dev.asfakul.yumeiro.player.HeatGuard.level.value, FeedThrottle.isMemoryLow())
     }
 
+    /**
+     * r34 item 8/9: true while the full-screen video player covers the app. The pages behind it stay composed (so
+     * Back is instant), but their decorative tickers (Yumix deck, hero carousels, cover flow, kana) stop: crash
+     * report 2.4.0-beta.8 showed Yumix drawing 7 times per 30 s and its image loads running behind a local video.
+     */
+    @Volatile var covered = false
+        private set
+    fun cover(on: Boolean) { covered = on }
+
     private fun publish() { _active.value = video || music }
 }

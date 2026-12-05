@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -86,9 +87,10 @@ internal fun ExtensionLogo(api: String, size: Dp = 26.dp, modifier: Modifier = M
         var loaded by remember(url) { mutableStateOf(false) }
         // The letter until a logo has really loaded (a failed or missing image leaves it).
         if (!loaded) Text(api.take(1).uppercase(), color = p.accent, fontSize = (size.value * 0.46f).sp, lineHeight = (size.value * 0.5f).sp, fontWeight = FontWeight.Black)
-        if (url != null) AsyncImage(
-            model = url, contentDescription = null, contentScale = ContentScale.Fit, onSuccess = { loaded = true },
-            modifier = Modifier.fillMaxSize().padding(size * 0.08f),
+        if (url != null) dev.asfakul.yumeiro.ui.components.AdaptiveLogo(
+            url, null, Modifier.fillMaxSize().padding(size * 0.04f), onSuccess = { loaded = true },
+            shape = yuRound((size.value * 0.26f).toInt().coerceAtLeast(3)), inset = size * 0.06f,
+            surface = p.accent.copy(alpha = 0.16f).compositeOver(p.surface),
         )
     }
 }

@@ -151,10 +151,10 @@ internal fun LiveChannelTile(ch: StreamRequest, onClick: () -> Unit, modifier: M
                 LiveLogo.monogram(ch.displayTitle), color = hue.copy(alpha = 0.9f), fontWeight = FontWeight.Black, fontSize = 20.sp, maxLines = 1,
                 modifier = Modifier.testTag("live_monogram"),
             )
-            if (!ch.logoUrl.isNullOrBlank()) AsyncImage(
+            if (!ch.logoUrl.isNullOrBlank()) dev.asfakul.yumeiro.ui.components.AdaptiveLogo(
                 model = ch.logoUrl, contentDescription = null, contentScale = ContentScale.Fit,
-                onSuccess = { loaded = true }, onError = { loaded = false },
-                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
+                onSuccess = { loaded = true }, inset = 6.dp, shape = yuRound(10),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
             )
             Row(
                 Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(6)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 5.dp, vertical = 1.dp),

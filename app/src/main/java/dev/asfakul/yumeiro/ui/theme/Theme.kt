@@ -162,9 +162,30 @@ val LocalAppPalette = androidx.compose.runtime.staticCompositionLocalOf<MtPalett
  * Palette for controls drawn over video: dark surfaces (video is always on black) but the accent
  * of the user's theme, so Washi Day / Material You / Time of day keep their colour in the player.
  */
-fun playerPaletteFor(app: MtPalette): MtPalette =
-    if (app.isDark) app
-    else Palettes.Dark.copy(accent = app.accentBright, accentBright = app.accentBright, accent2 = app.accent2)
+fun playerPaletteFor(app: MtPalette): MtPalette {
+    if (app.isDark) return app
+    val accent = app.accentBright
+    // r34 item 17: the light theme's accent keeps its colour over video, so the ink on it must be chosen for
+    // that colour (Dark's near-black ink on a deep blue / brown accent was unreadable, e.g. Load from file).
+    val on = InkOn.readable(accent, listOf(Palettes.Dark.onAccent, Color.White, Color.Black))
+    return Palettes.Dark.copy(
+        accent = accent, accentBright = accent, accent2 = app.accent2, onAccent = on,
+        chipSelected = accent, onChipSelected = on,
+    )
+}
+
+/** WCAG 2 contrast helpers for picking the text colour drawn on an accent fill. */
+object InkOn {
+    private fun channel(c: Float): Double = if (c <= 0.03928f) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+    fun luminance(c: Color): Double = 0.2126 * channel(c.red) + 0.7152 * channel(c.green) + 0.0722 * channel(c.blue)
+    fun contrast(a: Color, b: Color): Double {
+        val la = luminance(a); val lb = luminance(b)
+        return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
+    }
+    /** The first ink that reaches WCAG AA on [fill], else the one with the most contrast. */
+    fun readable(fill: Color, inks: List<Color>): Color =
+        inks.firstOrNull { contrast(fill, it) >= 4.5 } ?: inks.maxBy { contrast(fill, it) }
+}
 
 /** Dark palette for layers over video, tinted with the user's accent (see [playerPaletteFor]). */
 @Composable

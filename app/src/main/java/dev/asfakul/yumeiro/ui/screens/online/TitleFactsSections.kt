@@ -175,7 +175,7 @@ private fun StudioPlate(c: TitleFacts.Studio, modifier: Modifier = Modifier) {
                 .background(if (c.logo != null) Color(0xFFF2F2F2) else TextPrimary.copy(alpha = 0.06f)).padding(horizontal = 12.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (c.logo != null) AsyncImage(model = c.logo, contentDescription = c.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            if (c.logo != null) dev.asfakul.yumeiro.ui.components.AdaptiveLogo(c.logo, c.name, Modifier.fillMaxSize(), surface = Color(0xFFF2F2F2), inset = 4.dp)
             else Text(c.name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, lineHeight = 15.sp)
         }
         Text(

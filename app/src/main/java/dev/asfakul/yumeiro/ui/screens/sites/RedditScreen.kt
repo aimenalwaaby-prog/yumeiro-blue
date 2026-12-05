@@ -191,6 +191,8 @@ fun RedditScreen(onBack: () -> Unit) {
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = p.accent, unfocusedBorderColor = p.outline, focusedTextColor = p.textPrimary, unfocusedTextColor = p.textPrimary),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus).testTag("reddit_search"),
             )
+            // r34 item 14: the order (Hot / New / Top with its range / Rising) waits behind the Search icon too.
+            RedditSortBar(sort, time, onSort = { RedditPrefs.update(context, settings.copy(sort = it)) }, onTime = { time = it })
         }
         androidx.compose.animation.AnimatedContent(
             targetState = section, label = "reddit_section",

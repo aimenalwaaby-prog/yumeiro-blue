@@ -68,6 +68,25 @@ object StreamMediaFactory {
 
     fun bufferBudgetBytes(memoryClassMb: Int): Int = (memoryClassMb / 6).coerceIn(16, 64) * 1024 * 1024
 
+    /**
+     * Network streams: a deeper buffer rides out jitter; quick start and rebuffer recovery. Local files read at disk
+     * speed, so 15-30 s is plenty. Both stay under [bufferBudgetBytes] (size wins over time), so 1080p/4K never
+     * grows the buffer until the process is killed.
+     */
+    fun loadControl(memoryClassMb: Int, network: Boolean): DefaultLoadControl = DefaultLoadControl.Builder()
+        .setBufferDurationsMs(
+            /* minBufferMs = */ if (network) 20_000 else LOCAL_MIN_MS,
+            /* maxBufferMs = */ if (network) dev.asfakul.yumeiro.Edition.maxBufferMs else LOCAL_MAX_MS,
+            /* bufferForPlaybackMs = */ if (network) START_AFTER_MS else 500,
+            /* bufferForPlaybackAfterRebufferMs = */ if (network) RESUME_AFTER_REBUFFER_MS else 1_000,
+        )
+        .setTargetBufferBytes(bufferBudgetBytes(memoryClassMb))
+        .setPrioritizeTimeOverSizeThresholds(false)
+        .build()
+
+    const val LOCAL_MIN_MS = 15_000
+    const val LOCAL_MAX_MS = 30_000
+
     /** Players that ever ran GPU effects: never reused for another video (the effect pipeline stays). */
     private val withEffects: MutableSet<ExoPlayer> = Collections.newSetFromMap(Collections.synchronizedMap(WeakHashMap()))
 
@@ -108,7 +127,8 @@ object StreamMediaFactory {
         val extractors = androidx.media3.extractor.DefaultExtractorsFactory()
             .setConstantBitrateSeekingEnabled(true)
             .setConstantBitrateSeekingAlwaysEnabled(true)
-        val msf = DefaultMediaSourceFactory(dataSourceFactory, extractors)
+        // r34 item 8: no single sample of a broken file may claim hundreds of MB (SampleGuard).
+        val msf = DefaultMediaSourceFactory(dataSourceFactory, SampleGuardExtractorsFactory(extractors))
             .setSubtitleParserFactory(SniffingSubtitleParserFactory())
             .setLoadErrorHandlingPolicy(dev.asfakul.yumeiro.player.StreamLoadErrorPolicy())
             .setLiveMinSpeed(0.97f)
@@ -147,24 +167,11 @@ object StreamMediaFactory {
         // Hold a CPU wake lock (+ Wi-Fi lock for network streams) while playing or buffering, so
         // Doze/screen-off never starves the decoder. The screen itself is kept on by the player UI.
         builder.setWakeMode(if (isNetworkUri(uri)) C.WAKE_MODE_NETWORK else C.WAKE_MODE_LOCAL)
-        if (isNetworkUri(uri)) {
-            // Network streams: a deeper buffer rides out jitter; quick start & rebuffer recovery.
-            // The byte budget is capped by the app's heap so 1080p/4K extension streams can't
-            // grow the buffer until the process is killed (the "freeze then force close" bug).
-            val memoryClass = (appContext.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.memoryClass ?: 192
-            builder.setLoadControl(StarvationSafeLoadControl(
-                DefaultLoadControl.Builder()
-                    .setBufferDurationsMs(
-                        /* minBufferMs = */ 20_000,
-                        /* maxBufferMs = */ dev.asfakul.yumeiro.Edition.maxBufferMs,
-                        /* bufferForPlaybackMs = */ START_AFTER_MS,
-                        /* bufferForPlaybackAfterRebufferMs = */ RESUME_AFTER_REBUFFER_MS,
-                    )
-                    .setTargetBufferBytes(bufferBudgetBytes(memoryClass))
-                    .setPrioritizeTimeOverSizeThresholds(false)
-                    .build()
-            ))
-        }
+        // r34 item 8: every player gets a heap-capped buffer. Local files used ExoPlayer's default (up to ~145 MB of
+        // video + audio for a 50 s buffer) on any phone; with a 512 MB heap and a big sample that was the OOM. The
+        // player can be reused for the next video (PlaybackSession), so the cap can't depend on this first uri.
+        val memoryClass = (appContext.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.memoryClass ?: 192
+        builder.setLoadControl(StarvationSafeLoadControl(loadControl(memoryClass, network = isNetworkUri(uri))))
         return builder.build().also { factories[it] = msf; adFilters[it] = adFilter }
     }
 

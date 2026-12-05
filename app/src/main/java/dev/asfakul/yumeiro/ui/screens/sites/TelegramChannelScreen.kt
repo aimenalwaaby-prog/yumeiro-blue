@@ -25,12 +25,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -114,7 +114,8 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
     var appOnlyText by remember(channel) { mutableStateOf(dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.Words.NEEDS_SIGN_IN) }
     var opening by remember(channel) { mutableStateOf<Int?>(null) }
     var searchOpen by androidx.compose.runtime.saveable.rememberSaveable(channel) { mutableStateOf(false) }
-    val list = rememberLazyListState()
+    // r34 item 5: one layout everywhere: the same adaptive video grid as a signed-in chat (TelegramLibraryUi).
+    val list = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
 
     fun load(older: Int?) {
         loading = true
@@ -226,15 +227,17 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("tg_search"),
         )
-        LazyColumn(
-            Modifier.fillMaxSize().testTag("tg_list"),
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+            columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(TG_TILE_MIN),
+            modifier = Modifier.fillMaxSize().testTag("tg_list"),
             state = list,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            header?.takeIf { query.isEmpty() }?.let { h -> item(key = "header") { TelegramChannelHeader(h) } }
+            header?.takeIf { query.isEmpty() }?.let { h -> item(key = "header", span = fullSpan) { TelegramChannelHeader(h) } }
             appOnly?.let { post ->
-                item(key = "app_only") {
+                item(key = "app_only", span = fullSpan) {
                     Column(Modifier.fillMaxWidth().clip(yuRound(12)).background(p.accent.copy(alpha = 0.10f)).padding(12.dp).testTag("tg_app_only")) {
                         Text(appOnlyText, color = p.textPrimary, fontSize = 13.sp, modifier = Modifier.testTag("tg_app_only_text"))
                         Row {
@@ -252,16 +255,16 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
                     }
                 }
             }
-            note?.let { n -> item(key = "note") { Text(n, color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.testTag("tg_note")) } }
-            items(posts, key = { it.id }) { post ->
-                TelegramPostRow(post, isNew = post.id in newIds, signedIn = signedIn, opening = opening == post.id) {
-                    if (!post.playable) { playWithAccount(post); return@TelegramPostRow }
+            note?.let { n -> item(key = "note", span = fullSpan) { Text(n, color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.testTag("tg_note")) } }
+            gridItems(posts, key = { it.id }) { post ->
+                TelegramPostTile(post, isNew = post.id in newIds, signedIn = signedIn, opening = opening == post.id) {
+                    if (!post.playable) { playWithAccount(post); return@TelegramPostTile }
                     // UP-NEXT-1: "Up next" on the watch page is this channel's other videos.
                     dev.asfakul.yumeiro.ui.screens.watch.StreamWatch.setQueue("@$channel", posts.filter { it.playable }.map { tgRequest(it, channel) })
                     onPlay(tgRequest(post, channel))
                 }
             }
-            if (error != null && posts.isEmpty()) item(key = "error") {
+            if (error != null && posts.isEmpty()) item(key = "error", span = fullSpan) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(error!!, color = p.textSecondary, fontSize = 14.sp, modifier = Modifier.testTag("tg_error"))
                     TextButton(onClick = { load(before) }, modifier = Modifier.testTag("tg_retry")) { Text(if (before != null) "Older posts" else "Try again") }
@@ -269,10 +272,10 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
                     if (onSignIn != null && before == null) TextButton(onClick = onSignIn, modifier = Modifier.testTag("tg_error_account")) { Text(stringResource(R.string.open_my_telegram_account)) }
                 }
             }
-            if (loading) item(key = "loading") {
-                // SKELETON-2: post-shaped placeholders (a page of them first, one while older posts load).
-                dev.asfakul.yumeiro.ui.components.SkeletonList(rows = if (posts.isEmpty()) 5 else 1, modifier = Modifier.padding(vertical = 8.dp).testTag("tg_loading"))
-            } else if (before != null && posts.isNotEmpty()) item(key = "older") {
+            if (loading) items(dev.asfakul.yumeiro.ui.components.skeletonCells(posts.isNotEmpty()), key = { "sk_$it" }, contentType = { "skeleton" }) { i ->
+                // SKELETON-2: tile-shaped placeholders (a page of them first, a few while older posts load).
+                Box(if (i == 0) Modifier.testTag("tg_loading") else Modifier) { dev.asfakul.yumeiro.ui.components.CoverSkeleton(aspect = 16f / 9f) }
+            } else if (before != null && posts.isNotEmpty()) item(key = "older", span = fullSpan) {
                 TextButton(onClick = { autoOlder = true; autoPages = 0; load(before) }, modifier = Modifier.fillMaxWidth().testTag("tg_older")) { Text(stringResource(R.string.older_posts)) }
             }
         }
@@ -306,34 +309,41 @@ private fun TelegramChannelHeader(page: TelegramPublic.Page) {
     }
 }
 
+internal val TG_TILE_MIN = 168.dp
+private val fullSpan: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> androidx.compose.foundation.lazy.grid.GridItemSpan =
+    { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }
+
+/** r34 item 5: a public post as a grid tile, the same shape as a signed-in chat's video (TgVideoTile). */
 @Composable
-private fun TelegramPostRow(post: TelegramPublic.VideoPost, isNew: Boolean, signedIn: Boolean, opening: Boolean, onClick: () -> Unit) {
+private fun TelegramPostTile(post: TelegramPublic.VideoPost, isNew: Boolean, signedIn: Boolean, opening: Boolean, onClick: () -> Unit) {
     val p = LocalMtPalette.current
     val label = post.text.lineSequence().firstOrNull()?.ifBlank { null } ?: tr(R.string.video_3, "Video %1\$s", post.id)
-    Row(
-        Modifier.fillMaxWidth().glass(yuRound(16))
+    // The whole tile is the target (touch, D-pad focus and tests alike).
+    Column(
+        Modifier.fillMaxWidth().clip(yuRound(14))
             .clickable(onClickLabel = if (post.playable || signedIn) tr(R.string.play, "Play") else tr(R.string.sign_in_to_play, "Sign in to play"), role = Role.Button, onClick = onClick)
-            .padding(10.dp).testTag("tg_post_${post.id}"),
-        verticalAlignment = Alignment.CenterVertically,
+            .testTag("tg_post_${post.id}"),
     ) {
-        Box(Modifier.width(128.dp).height(72.dp).clip(yuRound(10)).background(p.accent.copy(alpha = 0.14f))) {
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(16f / 9f).glass(yuRound(14)),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Icon(Icons.Default.PlayArrow, null, tint = p.textTertiary, modifier = Modifier.size(34.dp))
             post.thumbUrl?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
-            (post.duration ?: post.size)?.let {
-                Text(it, color = androidx.compose.ui.graphics.Color.White, fontSize = 11.sp,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(yuRound(4))
-                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.7f)).padding(horizontal = 4.dp, vertical = 1.dp))
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            if (isNew) {
-                Text(stringResource(R.string.new_2), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.testTag("tg_new_${post.id}"))
-            }
-            Text(label, color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(
-                listOfNotNull(post.date?.take(10), when { post.playable -> null; opening -> tr(R.string.opening_with_your_account, "Opening with your account…"); else -> dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.rowNote(signedIn) }).joinToString(" · ").ifBlank { "Post ${post.id}" },
-                color = if (post.playable) p.textTertiary else p.textSecondary, fontSize = 12.sp, maxLines = 1,
+            if (isNew) Text(
+                stringResource(R.string.new_2), color = p.onAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp,
+                modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(6)).background(p.accent).padding(horizontal = 6.dp, vertical = 2.dp).testTag("tg_new_${post.id}"),
             )
+            (post.duration ?: post.size)?.let {
+                Text(it, color = androidx.compose.ui.graphics.Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(yuRound(6))
+                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.68f)).padding(horizontal = 6.dp, vertical = 2.dp))
+            }
         }
+        Text(label, color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        Text(
+            listOfNotNull(post.date?.take(10), when { post.playable -> null; opening -> tr(R.string.opening_with_your_account, "Opening with your account…"); else -> dev.asfakul.yumeiro.online.telegram.TelegramAccountPlay.rowNote(signedIn) }).joinToString(" · ").ifBlank { "Post ${post.id}" },
+            color = if (post.playable) p.textTertiary else p.textSecondary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
     }
 }

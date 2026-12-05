@@ -26,12 +26,35 @@ object YtDownloadOptions {
     /** OL-12: best audio-only choice of [choices]: M4A (AAC, plays everywhere) first, then any; highest bitrate. */
     fun bestAudio(choices: List<Choice>): Choice? {
         val audio = choices.filter { it.audioOnly && it.audioItag > 0 }
+        if (audio.isNotEmpty() && audio.first().preferred) return audio.first()
         fun kbps(c: Choice) = c.label.filter(Char::isDigit).toIntOrNull() ?: 0
         return audio.filter { it.container == "m4a" }.maxByOrNull(::kbps) ?: audio.maxByOrNull(::kbps)
     }
 
+    /** r34 item 27: preferred video codec for downloads (Settings → YouTube). AUTO = H.264 first (plays everywhere). */
+    enum class Codec(val label: String) {
+        AUTO("Auto"), H264("H.264"), VP9("VP9"), AV1("AV1");
+        companion object { fun from(s: String?): Codec = entries.firstOrNull { it.name == s } ?: AUTO }
+    }
+
+    /** r34 item 27: what Settings → YouTube asks for. [audioRate] in Hz, 0 = Auto (highest). */
+    data class Pref(val codec: Codec = Codec.AUTO, val audioRate: Int = 0)
+
     data class Video(val itag: Int, val height: Int, val fps: Int, val container: String, val codec: String, val size: Long, val videoOnly: Boolean)
-    data class Audio(val itag: Int, val bitrate: Int, val container: String, val codec: String, val size: Long, val original: Boolean = true)
+    data class Audio(val itag: Int, val bitrate: Int, val container: String, val codec: String, val size: Long, val original: Boolean = true, val sampleRate: Int = 0)
+
+    private fun khz(hz: Int): String = when {
+        hz <= 0 -> ""
+        hz % 1000 == 0 -> "${hz / 1000} kHz"
+        hz % 100 == 0 -> String.format(java.util.Locale.US, "%.1f kHz", hz / 1000.0)
+        else -> String.format(java.util.Locale.US, "%.2f kHz", hz / 1000.0)
+    }
+
+    /** Best audio of [list] for [pref]: the asked sample rate when offered, else the highest; then bitrate. */
+    internal fun pickAudio(list: List<Audio>, pref: Pref): Audio? {
+        val asked = if (pref.audioRate > 0) list.filter { it.sampleRate == pref.audioRate } else emptyList()
+        return asked.ifEmpty { list }.sortedWith(compareByDescending<Audio> { if (pref.audioRate > 0) 0 else it.sampleRate }.thenByDescending { it.bitrate }).firstOrNull()
+    }
 
     data class Choice(
         val label: String,
@@ -43,6 +66,10 @@ object YtDownloadOptions {
         val sizeBytes: Long,
         val audioOnly: Boolean,
         val height: Int = 0,
+        /** r34 item 27: audio sample rate in Hz (0 = unknown). */
+        val sampleRate: Int = 0,
+        /** r34 item 27: matches the codec / sample rate picked in Settings → YouTube (listed first). */
+        val preferred: Boolean = false,
     )
 
     private fun codecName(c: String): String = c.lowercase().let {
@@ -70,25 +97,26 @@ object YtDownloadOptions {
         else -> String.format(java.util.Locale.US, "%.0f MB", bytes / 1e6)
     }
 
-    fun build(videos: List<Video>, audios: List<Audio>, sdk: Int): List<Choice> {
+    fun build(videos: List<Video>, audios: List<Audio>, sdk: Int, pref: Pref = Pref()): List<Choice> {
         val main = audios.filter { it.original }.ifEmpty { audios }
-        val bestM4a = main.filter { it.container == "m4a" }.maxByOrNull { it.bitrate }
-        val bestWebmA = main.filter { it.container == "webm" }.maxByOrNull { it.bitrate }
+        val bestM4a = pickAudio(main.filter { it.container == "m4a" }, pref)
+        val bestWebmA = pickAudio(main.filter { it.container == "webm" }, pref)
         val out = ArrayList<Choice>()
         // One choice per resolution + frame rate: MP4 H.264 first (plays everywhere), then VP9, AV1.
         val split = videos.filter { it.videoOnly && it.height > 0 && muxable(it, sdk) }
         split.groupBy { it.height to (if (it.fps > 30) 60 else 30) }
             .toSortedMap(compareByDescending<Pair<Int, Int>> { it.first }.thenByDescending { it.second })
             .forEach { (key, list) ->
-                val pick = list.sortedWith(compareBy<Video>({ codecRank(it.codec) }, { -it.size })).firstOrNull { v ->
+                val pick = list.sortedWith(compareBy<Video>({ codecRank(it.codec, pref.codec) }, { -it.size })).firstOrNull { v ->
                     if (v.container == "mp4") bestM4a != null else bestWebmA != null
                 } ?: return@forEach
                 val a = if (pick.container == "mp4") bestM4a!! else bestWebmA!!
                 val total = if (pick.size > 0 && a.size > 0) pick.size + a.size else 0
                 out += Choice(
                     label = "${key.first}p" + if (key.second == 60) "60" else "",
-                    detail = listOf(pick.container.uppercase(), codecName(pick.codec), mb(total)).filter { it.isNotBlank() }.joinToString(" · "),
+                    detail = listOf(pick.container.uppercase(), codecName(pick.codec), "${codecName(a.codec)} ${khz(a.sampleRate)}".trim(), mb(total)).filter { it.isNotBlank() }.joinToString(" · "),
                     videoItag = pick.itag, audioItag = a.itag, container = pick.container, sizeBytes = total, audioOnly = false, height = key.first,
+                    sampleRate = a.sampleRate, preferred = pref.codec == Codec.AUTO || codecRank(pick.codec, pref.codec) < 0,
                 )
             }
         // Ready-made (muxed) files cover qualities the split list lacks (usually 360p).
@@ -100,15 +128,26 @@ object YtDownloadOptions {
         }
         out.sortByDescending { it.height }
         // Audio only (music): every bitrate, original language track.
-        main.filter { it.container == "m4a" || it.container == "webm" }.sortedByDescending { it.bitrate }.forEach { a ->
+        // r34 item 27: the audio that matches Settings → YouTube (rate, Auto = highest) comes first.
+        val audioPool = main.filter { it.container == "m4a" || it.container == "webm" }
+        val bestAudio = pickAudio(audioPool, pref)
+        audioPool.sortedWith(compareByDescending<Audio> { it == bestAudio }.thenByDescending { it.bitrate }).forEach { a ->
             out += Choice(
                 label = "Audio ${(a.bitrate / 1000).coerceAtLeast(1)} kbps",
-                detail = listOf(if (a.container == "m4a") "M4A" else "WebM", codecName(a.codec), mb(a.size)).filter { it.isNotBlank() }.joinToString(" · "),
+                detail = listOf(if (a.container == "m4a") "M4A" else "WebM", codecName(a.codec), khz(a.sampleRate), mb(a.size)).filter { it.isNotBlank() }.joinToString(" · "),
                 videoItag = -1, audioItag = a.itag, container = a.container, sizeBytes = a.size, audioOnly = true,
+                sampleRate = a.sampleRate, preferred = a == bestAudio && pref.audioRate > 0,
             )
         }
         return out.distinctBy { Triple(it.videoItag, it.audioItag, it.audioOnly) }
     }
 
-    private fun codecRank(c: String): Int = c.lowercase().let { when { it.startsWith("avc") -> 0; it.startsWith("vp9") || it.startsWith("vp09") -> 1; it.startsWith("av01") -> 2; else -> 3 } }
+    private fun codecOf(c: String): Codec? = c.lowercase().let { when { it.startsWith("avc") -> Codec.H264; it.startsWith("vp9") || it.startsWith("vp09") -> Codec.VP9; it.startsWith("av01") -> Codec.AV1; else -> null } }
+
+    /** Lower first. The codec asked for in Settings ranks -1; the rest keep H.264, VP9, AV1 (plays everywhere first). */
+    private fun codecRank(c: String, preferred: Codec = Codec.AUTO): Int {
+        val k = codecOf(c)
+        if (preferred != Codec.AUTO && k == preferred) return -1
+        return when (k) { Codec.H264 -> 0; Codec.VP9 -> 1; Codec.AV1 -> 2; else -> 3 }
+    }
 }

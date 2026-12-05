@@ -106,6 +106,39 @@ internal fun EpisodeDownloadIcon(d: OnlineDetail, version: String, index: Int, e
     }
 }
 
+/**
+ * r34 item 18: the player's (and the watch page's) Download. A series opens the same episode sheet as the title page
+ * (this episode, this season, all, a range, next 5) instead of queueing without asking; movies keep the one-tap prompt.
+ */
+internal object PlayerDownload {
+    val open = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    data class Plan(val season: List<IndexedValue<OnlineEpisode>>, val seasonNo: Int?)
+
+    /** Pure: the season of the episode at [index] (indices into [episodes]) and its title when there are several. */
+    fun plan(episodes: List<OnlineEpisode>, index: Int): Plan {
+        val cur = episodes.getOrNull(index)
+        val seasons = episodes.mapNotNull { it.season }.distinct()
+        if (cur?.season == null || seasons.size < 2) return Plan(episodes.withIndex().toList(), null)
+        return Plan(episodes.withIndex().filter { it.value.season == cur.season }, cur.season)
+    }
+
+    /** True when the episode sheet is the right ask (a series with more than one episode). */
+    fun wantsSheet(episodes: List<OnlineEpisode>): Boolean = episodes.size > 1
+}
+
+/** r34 item 18: shows [EpisodeDownloadSheet] for what plays when [PlayerDownload.open] is set. One per player. */
+@Composable
+internal fun PlayerDownloadSheetHost(state: dev.asfakul.yumeiro.online.OnlineSession.State) {
+    val open by PlayerDownload.open.collectAsState()
+    if (!open) return
+    val plan = remember(state.episodes, state.index) { PlayerDownload.plan(state.episodes, state.index) }
+    val folder = remember(state.detail, state.version) { DownloadNaming.seriesFolder(state.detail.name, state.api, state.version) }
+    EpisodeDownloadSheet(state.detail, state.version, state.episodes, plan.season, plan.seasonNo?.let { tr(R.string.season, "Season %1\$s", it) }, folder, state.index.takeIf { it >= 0 }, null) {
+        PlayerDownload.open.value = false
+    }
+}
+
 /** "Download" button on a title page: opens the episode download sheet. */
 @Composable
 internal fun TitleDownloadButton(d: OnlineDetail, version: String, ordered: List<OnlineEpisode>, season: List<IndexedValue<OnlineEpisode>>, seasonTitle: String?, modifier: Modifier = Modifier, current: Int? = null, onVersion: ((String) -> Unit)? = null, compact: Boolean = false) {
@@ -135,7 +168,7 @@ internal fun TitleDownloadButton(d: OnlineDetail, version: String, ordered: List
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EpisodeDownloadSheet(
+internal fun EpisodeDownloadSheet(
     d: OnlineDetail, version: String, ordered: List<OnlineEpisode>, season: List<IndexedValue<OnlineEpisode>>,
     seasonTitle: String?, folder: String, current: Int?, onVersion: ((String) -> Unit)?, onDismiss: () -> Unit,
 ) {
@@ -370,7 +403,8 @@ internal fun askYouTubeInSharedPopup(context: android.content.Context, item: YtI
         // OWN-18: the size follows the picked quality.
         sizeFor = { h -> one.choose(choices, item.music, dev.asfakul.yumeiro.online.download.DownloadTracks.Pick(maxHeight = h))?.sizeBytes?.takeIf { it > 0 }
             ?.let { dev.asfakul.yumeiro.online.download.DownloadSize.Size(it, exact = true) } },
-        facts = listOf("YouTube", if (best.audioOnly) tr(R.string.audio_only, "Audio only") else tr(R.string.video_audio, "Video + audio")),
+        // r34 item 27: the codec / audio rate from Settings → YouTube is shown while choosing.
+        facts = listOfNotNull("YouTube", if (best.audioOnly) tr(R.string.audio_only, "Audio only") else tr(R.string.video_audio, "Video + audio"), dev.asfakul.yumeiro.youtube.YtPrefs.downloadSummary()),
         startWith = { keep, pick ->
             val c = one.choose(choices, item.music, pick)
             if (c == null) tr(R.string.no_downloadable_formats_for_this_video, "No downloadable formats for this video")

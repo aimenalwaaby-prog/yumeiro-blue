@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AspectRatio
@@ -123,6 +124,8 @@ fun VideoPlayerTopBar(
     /** R17: time left on the video sleep timer ("12:30", "End of this video"), or null when off. */
     sleepLabel: String? = null,
     onSleepTimerClick: () -> Unit = {},
+    /** r34 item 2: "Open in" (VLC, mpv, MX, a browser, another app, copy link); null hides it. */
+    onOpenInClick: (() -> Unit)? = null,
     /** A4K-2: the active Anime4K profile ("Off", "Balanced · Sharpen", ...) and the sheet that switches it. */
     enhanceLabel: String? = null,
     onEnhanceClick: () -> Unit = {},
@@ -431,6 +434,7 @@ fun VideoPlayerTopBar(
                     onInfoClick = onInfoClick,
                     onLockClick = onLockClick,
                     onSleepTimerClick = onSleepTimerClick,
+                    onOpenInClick = onOpenInClick,
                     enhanceLabel = enhanceLabel,
                     onEnhanceClick = onEnhanceClick,
                     rotationDegrees = rotationDegrees,
@@ -461,6 +465,7 @@ private fun VideoPlayerMoreMenu(
     onInfoClick: () -> Unit,
     onLockClick: () -> Unit,
     onSleepTimerClick: () -> Unit,
+    onOpenInClick: (() -> Unit)? = null,
     enhanceLabel: String? = null,
     onEnhanceClick: () -> Unit = {},
     rotationDegrees: Int = 0,
@@ -529,6 +534,7 @@ private fun VideoPlayerMoreMenu(
             if (overflow.isNotEmpty() || rotationDegrees != 0) HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
             item(tr(R.string.sleep_timer, "Sleep timer"), "video_sleep_timer_menu", Icons.Default.Bedtime, sleepLabel, onSleepTimerClick)
             if (enhanceLabel != null) item(tr(R.string.anime4k, "Anime4K"), "video_anime4k_menu", androidx.compose.material.icons.Icons.Default.AutoFixHigh, enhanceLabel, onEnhanceClick)
+            if (onOpenInClick != null) item(tr(R.string.oi_open_in, "Open in…"), "video_open_in_menu", Icons.AutoMirrored.Filled.OpenInNew, onClick = onOpenInClick)
         }
     }
 }

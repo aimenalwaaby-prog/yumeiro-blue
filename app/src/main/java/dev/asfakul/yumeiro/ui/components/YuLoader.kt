@@ -54,6 +54,9 @@ object YuLoaderSpec {
     const val BREATH_MS = 1400
     const val SWEEP = 100f
     fun animates(reduced: Boolean): Boolean = !reduced
+    /** r34 item 21: the gold mark fades into light surfaces, so on a light theme it sits on the app icon's dark medallion. */
+    fun medallion(darkTheme: Boolean): Boolean = !darkTheme
+    val MEDALLION = Color(0xFF141418)
 }
 
 @Composable
@@ -88,6 +91,7 @@ fun YuLoader(
             val inset = w / 2f
             val arcSize = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
             val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
+            if (YuLoaderSpec.medallion(p.isDark)) drawCircle(YuLoaderSpec.MEDALLION.copy(alpha = 0.92f), radius = this.size.minDimension / 2f - w * 1.6f)
             drawArc(tint.copy(alpha = 0.14f), 0f, 360f, false, topLeft, arcSize, style = Stroke(w))
             rotate(turn.value) {
                 drawArc(tint, 0f, YuLoaderSpec.SWEEP, false, topLeft, arcSize, style = Stroke(w, cap = StrokeCap.Round))

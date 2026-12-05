@@ -37,4 +37,8 @@
         <item quantity="one">Your %1$d default extension, mixed in one feed</item>
         <item quantity="other">Your %1$d default extensions, mixed in one feed</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
 </resources>

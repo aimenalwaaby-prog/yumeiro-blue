@@ -24,7 +24,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import dev.asfakul.yumeiro.ui.screens.settings.AppearanceSettingsCard
 import dev.asfakul.yumeiro.ui.theme.MTPlayerTheme
 import dev.asfakul.yumeiro.ui.tv.LocalTvMode
 import org.junit.Assert.assertEquals
@@ -70,14 +69,14 @@ class GroupSLanguageDeviceTest {
     private fun pick(optionTag: String, wantSaved: String, search: String? = if (optionTag == "language_device") null else wantSaved) {
         rule.setContent {
             CompositionLocalProvider(LocalTvMode provides Edition.isTv) {
-                MTPlayerTheme { FirstRun.AppBackground { Column(Modifier.verticalScroll(rememberScrollState())) { AppearanceSettingsCard() } } }
+                MTPlayerTheme { FirstRun.AppBackground { Column(Modifier.verticalScroll(rememberScrollState())) { dev.asfakul.yumeiro.ui.screens.settings.LanguageRow() } } }
             }
         }
         val found = runCatching {
             rule.waitUntil(10_000) { rule.onAllNodesWithTag("settings_language", true).fetchSemanticsNodes().isNotEmpty() }
         }.isSuccess
         log("GROUPS pick $optionTag row=$found")
-        assertTrue("F2: Settings › Appearance has no Language row", found)
+        assertTrue("F2 / r34 item 15: Settings › Language has no Language row", found)
         rule.onNodeWithTag("settings_language", true).performScrollTo().performClick()
         if (search != null) {
             rule.waitUntil(5_000) { rule.onAllNodesWithTag("language_search", true).fetchSemanticsNodes().isNotEmpty() }
@@ -172,7 +171,7 @@ class GroupSLanguageDeviceTest {
     @Test fun b4_searchNarrowsTheList() {
         rule.setContent {
             CompositionLocalProvider(LocalTvMode provides Edition.isTv) {
-                MTPlayerTheme { FirstRun.AppBackground { Column(Modifier.verticalScroll(rememberScrollState())) { AppearanceSettingsCard() } } }
+                MTPlayerTheme { FirstRun.AppBackground { Column(Modifier.verticalScroll(rememberScrollState())) { dev.asfakul.yumeiro.ui.screens.settings.LanguageRow() } } }
             }
         }
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("settings_language", true).fetchSemanticsNodes().isNotEmpty() }

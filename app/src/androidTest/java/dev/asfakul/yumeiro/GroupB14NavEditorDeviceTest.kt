@@ -57,7 +57,7 @@ class GroupB14NavEditorDeviceTest {
     private fun routes() = NavPrefs.config.value.routes
 
     @Test fun a_pinMoveDragReset() {
-        // r31 §4: the five fixed links are locked; only your own links are added, ordered and removed.
+        // r34 item 16: Yumix and Settings are locked; Music, Reading, Library and your own links move and switch off.
         val tg = NavPrefs.SHORTCUT_PREFIX + NavPrefs.Shortcut.TELEGRAM.id
         NavPrefs.reset(ctx)
         FirstRun.toTabs(rule)
@@ -65,15 +65,18 @@ class GroupB14NavEditorDeviceTest {
         FirstRun.clickTag(rule, "nav_tab_settings") // TV: the rail's Settings entry (FirstRun.navTag)
         waitFor("the editor") { has("nav_order_row_nav_tab_yumix") }
         FirstRun.shot("gb14_a_editor")
-        assertTrue("fixed links have no arrows", !has("nav_order_up_nav_tab_music") && !has("nav_order_down_nav_tab_library"))
+        assertTrue("Yumix and Settings have no arrows", !has("nav_order_up_nav_tab_yumix") && !has("nav_order_down_nav_tab_settings"))
+        assertTrue("Music can move", has("nav_order_down_nav_tab_music"))
 
         tap("nav_settings_shortcut_live")
         waitFor("Live on the bar") { live in routes() && has("nav_order_row_nav_shortcut_live") }
         tap("nav_settings_shortcut_telegram")
         waitFor("Telegram on the bar") { tg in routes() && has("nav_order_row_nav_shortcut_telegram") }
-        assertEquals("custom links come after the fixed five", listOf(live, tg), routes().drop(5))
+        fun mine() = routes().drop(4).dropLast(1)
+        assertEquals("custom links sit before Settings", listOf(live, tg), mine())
+        assertEquals("Settings stays last", NavPrefs.LOCKED.last(), routes().last())
         tap("nav_order_up_nav_shortcut_telegram")
-        waitFor("Telegram first of yours") { routes().drop(5) == listOf(tg, live) }
+        waitFor("Telegram first of yours") { mine() == listOf(tg, live) }
         log("GB14 after arrows: ${routes()}")
         FirstRun.shot("gb14_a_moved")
         if (!Edition.isTv) {
@@ -85,11 +88,17 @@ class GroupB14NavEditorDeviceTest {
                 repeat(20) { moveBy(androidx.compose.ui.geometry.Offset(0f, -row / 20f)) ; advanceEventTime(16) }
                 up()
             }
-            waitFor("Live dragged up") { routes().drop(5) == listOf(live, tg) }
+            waitFor("Live dragged up") { mine() == listOf(live, tg) }
             log("GB14 after drag: ${routes()}")
             FirstRun.shot("gb14_a_dragged")
         }
-        assertEquals("the fixed five never move", 5, routes().take(5).toSet().intersect(NavPrefs.FIXED.toSet()).size)
+        assertEquals("Yumix first", NavPrefs.LOCKED.first(), routes().first())
+        // Music off the bar, then back on from "More you can add".
+        tap("nav_settings_tab_music")
+        waitFor("Music off the bar") { dev.asfakul.yumeiro.ui.navigation.Screen.Music.route !in routes() && has("nav_more_row_nav_tab_music") }
+        FirstRun.shot("gb14_a_music_off")
+        tap("nav_settings_tab_music")
+        waitFor("Music back") { dev.asfakul.yumeiro.ui.navigation.Screen.Music.route in routes() }
 
         tap("nav_settings_reset")
         waitFor("confirm") { has("nav_settings_reset_confirm") }

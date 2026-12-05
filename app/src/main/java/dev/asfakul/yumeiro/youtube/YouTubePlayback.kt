@@ -34,6 +34,7 @@ object YouTubePlayback {
         if (registered) return
         registered = true
         val app = context.applicationContext
+        YtPrefs.init(app)
         StreamRefreshers.register(object : StreamRefreshers.Refresher {
             override fun handles(request: StreamRequest) = request.group == GROUP && request.pageUrl?.let { YouTube.idFrom(it) } != null
             override suspend fun refresh(context: Context, request: StreamRequest): StreamRequest? {

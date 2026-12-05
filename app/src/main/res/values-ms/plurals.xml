@@ -28,4 +28,7 @@
     <plurals name="your_default_extensions_mixed_in_one">
         <item quantity="other">%1$d sambungan lalai anda, dicampur dalam satu suapan</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="other">%d tajuk</item>
+    </plurals>
 </resources>

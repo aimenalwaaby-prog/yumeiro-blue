@@ -2,13 +2,14 @@
 # Yumeiro — Copyright (C) 2026 siamform
 # Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
 """
-r31c S (item 10, minimal, AnymeX-like): renders Yumeiro's opening (app/src/main/res/raw/yumeiro_splash.mp4) as one calm
-logo animation, nothing else on screen (v2's story lights, trails and sparks are gone).
+r34 K (v3, "Yume no shizuku", a dream's drop): renders Yumeiro's opening (app/src/main/res/raw/yumeiro_splash.mp4).
 
-  Moonrise: a point of light wakes on the rim and traces the crescent once; the moon fills in behind its soft front.
-  Play: the triangle glides in along its play axis and lands with a small overshoot.
-  Press: it presses once like a button and one soft ring of light goes out. It settles on the exact still logo, then
-         leaves (drifts forward and dissolves).
+  The drop: one bead of warm light falls into the still night and touches it where the play button will be.
+  Ripples: thin rings spread like ink on still water. On the dark they are a whisper; where they cross the crescent
+           they are gold, and the moon is painted in behind them. The ring grain then melts into the logo's gradient.
+  The echo: one ripple runs back in to the drop's point, and the play button condenses there from a bright bead.
+  Sheen: one sweep of moonlight runs along the rim. It ends on the exact still logo, then leaves (drifts forward and
+         dissolves), as before. Design notes: yumeiro-docs, session r34 round 4, SPLASH_K.md.
 
 Drawn with cairo from the logo's own path data (ic_launch_moon), one frame per 1/60 s, on pure black: the app draws the
 full-screen sky (SplashScreen.kt drawSky) and lighten-blends the clip onto it, so black shows the sky and no square shows.
@@ -68,67 +69,122 @@ def grad(stops, x0, y0, x1, y1, a):
     return g
 
 
+# ---- r34 K (v3, "Yume no shizuku", a dream's drop) ----
+# The drop falls where the play button will be, its ripples paint the crescent like ink spreading on still water,
+# and the last ripple runs back in and becomes the play button. One rim sheen, then the exact still logo.
+DROP_AT = PLAY_C                      # where the drop lands (mark units)
+RING_BIRTHS = [0.20 + 0.034 * k for k in range(7)]
+RING_SPEED = 150.0                    # mark units per unit of t
+REVEAL_FROM, REVEAL_TO = 0.20, 0.56   # the crescent fills in behind the ripple front
+SOLID_FROM, SOLID_TO = 0.42, 0.66     # the ripple grain melts into the logo's own gradient
+ECHO_FROM, ECHO_TO = 0.56, 0.70       # one ripple runs back in to the drop's point
+PLAY_FROM, PLAY_TO = 0.66, 0.82       # the play button condenses where it met
+SHEEN_FROM, SHEEN_TO = 0.80, 0.97     # one sweep of moonlight along the rim
+
+
+def ring_path(cr, c, r, wob, seed):
+    """A ripple: a circle with a soft marbled wobble that calms as it grows."""
+    n = 96
+    for k in range(n + 1):
+        a = 2 * math.pi * k / n
+        rr = r * (1 + wob * (0.6 * math.sin(3 * a + seed) + 0.4 * math.sin(5 * a - 1.7 * seed)))
+        x, y = c[0] + rr * math.cos(a), c[1] + rr * math.sin(a)
+        (cr.move_to if k == 0 else cr.line_to)(x, y)
+    cr.close_path()
+
+
 def draw(cr, t, leave=0.0):
     cr.set_source_rgb(0, 0, 0); cr.paint()
     lv = ease_out(leave); fade = 1 - ease_out(phase(leave, 0, 0.7))
     cr.save(); cr.translate(360, 360); cr.scale(1 + 0.3 * lv, 1 + 0.3 * lv); cr.translate(-360, -360)
-    mc = px(MOON_C)
+    mc = px(MOON_C); dp = px(DROP_AT)
 
-    # 1. Moonrise (0.08-0.52): a point of light wakes on the rim and traces the crescent once; the moon fills in behind
-    #    its feathered front, the trace line fading as the fill reaches it.
-    trace = ease_in_out(phase(t, 0.08, 0.46))
-    fillm = ease_in_out(phase(t, 0.16, 0.54))
-    settle = phase(t, 0.5, 0.72)
-    halo(cr, mc[0], mc[1], MOON_R * K * 1.9, (0.10 * fillm + 0.18 * bell(phase(t, 0.5, 1.0)) + 0.06 * settle) * fade)
-    span = A_OUT1 - A_OUT0
-    if trace > 0:
-        cr.save(); cr.translate(OX, OX); cr.scale(K, K)
-        if fillm > 0:
-            src = grad(list(zip((0, .55, 1), MOON_COLORS)), 24, 84, 84, 24, 1.0)
-            a_end = A_OUT0 - 30 + (span + 60) * fillm
-            def wedge(a0, a1, alpha):
-                if a1 <= a0 or alpha <= 0: return   # cairo would wrap a reversed arc into a full circle
-                cr.save(); cr.move_to(*MOON_C)
-                cr.arc(MOON_C[0], MOON_C[1], MOON_R * 1.6, math.radians(a0), math.radians(a1)); cr.close_path(); cr.clip()
-                moon_path(cr); cr.set_source(src); cr.clip(); cr.paint_with_alpha(alpha); cr.restore()
-            al = (0.6 + 0.4 * settle) * fade
-            if fillm >= 1: wedge(A_OUT0 - 60, A_OUT1 + 60, al)
-            else:
-                FEATHER, STEPS = 46.0, 20
-                wedge(A_OUT0 - 60, a_end - FEATHER, al)
-                for k in range(STEPS):
-                    b0 = a_end - FEATHER + FEATHER * k / STEPS
-                    wedge(b0, b0 + FEATHER / STEPS + 0.3, al * (1 - (k + 0.5) / STEPS) ** 1.4)
-        # The thin line of light: the outer rim drawn so far, fading once the fill has caught up.
-        line_a = (1 - ease_out(phase(t, 0.44, 0.6))) * fade
-        if line_a > 0:
-            cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_line_width(0.9)
-            cr.set_source_rgba(*WARM, 0.85 * line_a)
-            cr.arc(MOON_C[0], MOON_C[1], MOON_R, math.radians(A_OUT0), math.radians(A_OUT0 + span * trace)); cr.stroke()
+    # 1. The drop (0.02-0.20): a bead of warm light falls into the dark, quickening, with a short tail.
+    fall = phase(t, 0.02, 0.20)
+    if 0 < fall < 1:
+        y = dp[1] - 300 * (1 - fall ** 2)
+        tail = 46 * fall
+        g = cairo.LinearGradient(dp[0], y - tail, dp[0], y)
+        g.add_color_stop_rgba(0, *WARM, 0); g.add_color_stop_rgba(1, *WARM, 0.55)
+        cr.set_source(g); cr.set_line_width(3.2); cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.move_to(dp[0], y - tail); cr.line_to(dp[0], y); cr.stroke()
+        halo(cr, dp[0], y, 22, 0.45); halo(cr, dp[0], y, 7, 0.95, WARM)
+    # The touch: a short flash where it lands.
+    touch = phase(t, 0.19, 0.30)
+    if 0 < touch < 1: halo(cr, dp[0], dp[1], 40 + 30 * touch, 0.7 * (1 - touch) ** 1.5, WARM)
+
+    # Moonlight behind the mark grows with the fill.
+    fill_r = ease_out(phase(t, REVEAL_FROM, REVEAL_TO))
+    settle = phase(t, 0.6, 0.8)
+    halo(cr, mc[0], mc[1], MOON_R * K * 1.9, (0.10 * fill_r + 0.16 * bell(phase(t, 0.55, 1.0)) + 0.06 * settle) * fade)
+
+    cr.save(); cr.translate(OX, OX); cr.scale(K, K)
+    src = grad(list(zip((0, .55, 1), MOON_COLORS)), 24, 84, 84, 24, 1.0)
+    # 2. Ripples (0.20-0.62): thin rings leave the drop. On the "water" they are a whisper; inside the crescent they
+    #    are gold and leave the moon painted behind them.
+    front = RING_SPEED * max(0.0, t - RING_BIRTHS[0])
+    solid = ease_in_out(phase(t, SOLID_FROM, SOLID_TO))
+    if t > REVEAL_FROM:
+        # The crescent filled up to the ripple front, as rings of colour that melt into the solid logo.
+        cr.save(); moon_path(cr); cr.clip()
+        cr.arc(DROP_AT[0], DROP_AT[1], max(front * 0.92, 0.01), 0, 2 * math.pi); cr.clip()
+        cr.set_source(src); cr.paint_with_alpha((0.28 + 0.72 * solid) * fade)
+        grain = 1 - solid
+        if grain > 0:
+            for k in range(14):
+                r = 3.0 + k * 3.4
+                if r > front: break
+                cr.arc(DROP_AT[0], DROP_AT[1], r, 0, 2 * math.pi)
+                cr.set_source_rgba(*WARM, 0.35 * grain * fade); cr.set_line_width(1.2); cr.stroke()
         cr.restore()
-        if 0 < trace < 1:   # the bright tip that draws it
-            ang = math.radians(A_OUT0 + span * trace); r = MOON_R * K
-            x, y = mc[0] + r * math.cos(ang), mc[1] + r * math.sin(ang)
-            halo(cr, x, y, 26, 0.35 * fade); halo(cr, x, y, 9, 0.9 * fade, WARM)
+    for k, born in enumerate(RING_BIRTHS):
+        age = t - born
+        if age <= 0: continue
+        r = RING_SPEED * age
+        life = clamp(1 - r / 120.0)
+        if life <= 0: continue
+        wob = 0.035 * life
+        a_water = 0.16 * life ** 1.5 * (1 - 0.5 * k / len(RING_BIRTHS)) * fade
+        if a_water > 0.004:
+            ring_path(cr, DROP_AT, r, wob, k * 1.3)
+            cr.set_source_rgba(*GOLD, a_water); cr.set_line_width(0.55); cr.stroke()
+        a_moon = 0.9 * life * (1 - solid) * fade
+        if a_moon > 0.004:
+            cr.save(); moon_path(cr); cr.clip()
+            ring_path(cr, DROP_AT, r, wob, k * 1.3)
+            cr.set_source_rgba(*WARM, 0.7 * a_moon); cr.set_line_width(1.8); cr.stroke(); cr.restore()
 
-    # 2. Play (0.5-0.78): the triangle glides in along its play axis inside the crescent and lands with a small overshoot.
-    glide = phase(t, 0.5, 0.74)
-    if glide > 0:
-        dx = -9.0 * (1 - ease_out(glide))
-        s = 0.82 + 0.18 * back_out(glide, 1.4)
-        # 3. Press (0.8-0.92): it presses once like a button; one soft ring goes out.
-        s *= 1 - 0.09 * bell(phase(t, 0.8, 0.92))
-        cr.save(); cr.translate(OX, OX); cr.scale(K, K)
-        cr.translate(PLAY_C[0] + dx, PLAY_C[1]); cr.scale(s, s); cr.translate(-PLAY_C[0], -PLAY_C[1])
+    # 3. The echo (0.56-0.70): one ripple runs back in from the rim to the drop's point.
+    echo = phase(t, ECHO_FROM, ECHO_TO)
+    if 0 < echo < 1:
+        r = 34 * (1 - ease_in_out(echo)) + 1.5
+        ring_path(cr, DROP_AT, r, 0.02 * (1 - echo), 2.1)
+        cr.set_source_rgba(*WARM, 0.5 * bell(echo) * fade); cr.set_line_width(1.0 + 0.8 * echo); cr.stroke()
+
+    # 4. Play (0.66-0.82): the button condenses where the echo met, from a bright bead to the triangle, and settles.
+    form = phase(t, PLAY_FROM, PLAY_TO)
+    if form > 0:
+        s = 0.25 + 0.75 * back_out(form, 1.5)
+        cr.save(); cr.translate(PLAY_C[0], PLAY_C[1]); cr.scale(s, s); cr.translate(-PLAY_C[0], -PLAY_C[1])
         cr.move_to(*PLAY[0]); cr.line_to(*PLAY[1]); cr.line_to(*PLAY[2]); cr.close_path()
-        cr.set_source(grad([(0, PLAY_COLORS[0]), (1, PLAY_COLORS[1])], 60, 34, 80, 58, ease_out(phase(glide, 0, 0.6)) * fade))
+        cr.set_source(grad([(0, PLAY_COLORS[0]), (1, PLAY_COLORS[1])], 60, 34, 80, 58, ease_out(phase(form, 0, 0.5)) * fade))
         cr.fill_preserve(); cr.set_line_width(5); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke()
         cr.restore()
-    ring = phase(t, 0.84, 1.0)
-    if 0 < ring < 1:
-        pc = px(PLAY_C); r = 60 + 200 * ease_out(ring)
-        cr.set_line_width(1.5 + 3 * (1 - ring)); cr.set_source_rgba(*WARM, 0.32 * (1 - ring) ** 1.6 * fade)
-        cr.arc(pc[0], pc[1], r, 0, 2 * math.pi); cr.stroke()
+        bead = 1 - phase(form, 0, 0.45)
+        if bead > 0: cr.restore(); halo(cr, dp[0], dp[1], 18, 0.9 * bead * fade, WARM); cr.save(); cr.translate(OX, OX); cr.scale(K, K)
+
+    # 5. Sheen (0.80-0.97): one sweep of moonlight runs along the outer rim and fades; the logo is then exactly still.
+    sh = phase(t, SHEEN_FROM, SHEEN_TO)
+    if 0 < sh < 1:
+        span = A_OUT1 - A_OUT0
+        head = A_OUT0 + span * ease_in_out(sh)
+        cr.save(); moon_path(cr); cr.clip()
+        for k in range(10):
+            a0 = head - 4.0 * (k + 1)
+            cr.arc(MOON_C[0], MOON_C[1], MOON_R - 1.2, math.radians(a0), math.radians(a0 + 4.2))
+            cr.set_source_rgba(*WARM, 0.5 * bell(sh) * (1 - k / 10) * fade); cr.set_line_width(2.4); cr.stroke()
+        cr.restore()
+    cr.restore()
     cr.restore()
 
 
@@ -145,7 +201,7 @@ def main():
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(tmp, "f%03d.png"),
                     "-c:v", "libx264", "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
                     "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                    "-crf", "23", "-preset", "veryslow", "-g", str(FPS), "-movflags", "+faststart", "-an",
+                    "-crf", "26", "-preset", "veryslow", "-g", str(FPS), "-movflags", "+faststart", "-an",
                     "-metadata", "title=Yumeiro opening", os.path.abspath(out)], check=True)
     if keep:
         os.makedirs(keep, exist_ok=True)

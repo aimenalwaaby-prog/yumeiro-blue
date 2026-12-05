@@ -46,4 +46,9 @@
         <item quantity="many">Caricamento di altre %1$d estensioni…</item>
         <item quantity="other">Caricamento di altre %1$d estensioni…</item>
     </plurals>
+    <plurals name="rh_titles">
+        <item quantity="one">%d titolo</item>
+        <item quantity="many">%d titoli</item>
+        <item quantity="other">%d titoli</item>
+    </plurals>
 </resources>
