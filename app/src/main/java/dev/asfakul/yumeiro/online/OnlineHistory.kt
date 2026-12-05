@@ -164,6 +164,9 @@ object OnlineHistory {
         dev.asfakul.yumeiro.widget.ContinueWidget.maybeRefresh(context, "${entry.key}|${entry.episodeData}")
     }
 
+    /** r36 B1: marks episodes [datas] of [api] watched or not watched. (Fail-before seam: does nothing.) */
+    fun markWatched(context: Context, api: String, datas: List<String>, watched: Boolean) { ensureLoaded(context) }
+
     /**
      * Group Y (B6): what a delete took away, so Undo can put it back exactly (titles with their resume spot, and
      * the per-episode progress marks that went with them).

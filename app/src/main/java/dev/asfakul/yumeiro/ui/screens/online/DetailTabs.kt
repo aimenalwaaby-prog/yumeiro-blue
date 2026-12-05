@@ -73,6 +73,15 @@ internal enum class DetailTab(val id: String) {
 }
 
 /** r31 §9: five episodes first, then "Show more (total)" adds ten at a time. */
+/** r36 B2: episode order on a title page. (Fail-before seam: always oldest first.) */
+internal object EpisodeOrder {
+    fun <T> arrange(episodes: List<IndexedValue<T>>, newestFirst: Boolean): List<IndexedValue<T>> = episodes
+    /** Place of the resume episode (index [resumeIndex] in watch order) in the shown order, or -1. */
+    fun <T> placeOf(arranged: List<IndexedValue<T>>, resumeIndex: Int?): Int = arranged.indexOfFirst { it.index == resumeIndex }
+    /** Up to here: every episode from the first in watch order to [index] (for "mark up to here"). */
+    fun <T> upTo(episodes: List<IndexedValue<T>>, index: Int): List<IndexedValue<T>> = emptyList()
+}
+
 internal object EpisodeWindow {
     const val FIRST = 5
     const val STEP = 10
