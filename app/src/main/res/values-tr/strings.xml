@@ -5003,4 +5003,12 @@
     <string name="br_edit_address">Adresi düzenle</string>
     <string name="yumix_cards">Yumix kartları</string>
     <string name="yumix_cards_detail">Yumix\'in üstündeki kart destesi. İstemediğiniz kartları kapatın. Üçten az kart açıksa deste gizlenir.</string>
+    <string name="lib_sort_added">Eklenme tarihi</string>
+    <string name="lib_sort_title">Başlık</string>
+    <string name="lib_sort_watched">Son izlenen</string>
+    <string name="lib_sort_new_eps">Yeni bölümler</string>
+    <string name="lib_sort_descending">Azalan</string>
+    <string name="lib_sort_ascending">Artan</string>
+    <string name="lib_search_my_list">Listemde ara</string>
+    <string name="lib_no_match">Listemde eşleşen bir şey yok</string>
 </resources>

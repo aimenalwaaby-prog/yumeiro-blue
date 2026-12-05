@@ -5003,4 +5003,12 @@
     <string name="br_edit_address">Змінити адресу</string>
     <string name="yumix_cards">Картки Yumix</string>
     <string name="yumix_cards_detail">Набір карток угорі Yumix. Вимкніть непотрібні. Якщо ввімкнено менше трьох, набір приховується.</string>
+    <string name="lib_sort_added">Дата додавання</string>
+    <string name="lib_sort_title">Назва</string>
+    <string name="lib_sort_watched">Нещодавно переглянуті</string>
+    <string name="lib_sort_new_eps">Нові серії</string>
+    <string name="lib_sort_descending">За спаданням</string>
+    <string name="lib_sort_ascending">За зростанням</string>
+    <string name="lib_search_my_list">Пошук у Моєму списку</string>
+    <string name="lib_no_match">У Моєму списку нічого не знайдено</string>
 </resources>

@@ -5003,4 +5003,12 @@
     <string name="br_edit_address">پتہ بدلیں</string>
     <string name="yumix_cards">Yumix کارڈز</string>
     <string name="yumix_cards_detail">Yumix کے اوپر کارڈز کا سیٹ۔ جو نہیں چاہیے انہیں بند کریں۔ تین سے کم آن ہوں تو سیٹ چھپ جاتا ہے۔</string>
+    <string name="lib_sort_added">شامل کرنے کی تاریخ</string>
+    <string name="lib_sort_title">عنوان</string>
+    <string name="lib_sort_watched">آخری بار دیکھا</string>
+    <string name="lib_sort_new_eps">نئی اقساط</string>
+    <string name="lib_sort_descending">نزولی</string>
+    <string name="lib_sort_ascending">صعودی</string>
+    <string name="lib_search_my_list">میری فہرست میں تلاش کریں</string>
+    <string name="lib_no_match">میری فہرست میں کچھ مماثل نہیں</string>
 </resources>

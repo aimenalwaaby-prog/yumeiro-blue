@@ -5003,4 +5003,12 @@
     <string name="br_edit_address">ঠিকানা বদলান</string>
     <string name="yumix_cards">Yumix কার্ড</string>
     <string name="yumix_cards_detail">Yumix-এর উপরের দিকের কার্ডগুলো। যেগুলো চান না সেগুলো বন্ধ করুন। তিনটির কম চালু থাকলে কার্ডগুলো লুকানো থাকে।</string>
+    <string name="lib_sort_added">যোগ করার তারিখ</string>
+    <string name="lib_sort_title">শিরোনাম</string>
+    <string name="lib_sort_watched">শেষ দেখা</string>
+    <string name="lib_sort_new_eps">নতুন পর্ব</string>
+    <string name="lib_sort_descending">বড় থেকে ছোট</string>
+    <string name="lib_sort_ascending">ছোট থেকে বড়</string>
+    <string name="lib_search_my_list">আমার তালিকায় খুঁজুন</string>
+    <string name="lib_no_match">আমার তালিকায় মিলে এমন কিছু নেই</string>
 </resources>

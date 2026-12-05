@@ -379,6 +379,8 @@ object Profiles {
         "yt_library",
         // r36 Form 1 (#74 comment): the Yumix cards the profile switched off.
         "yumix_deck",
+        // r36 N1 (#74): the My List sort.
+        "library_order",
         "yt_history", "online_settings", "private_vault", "pinned_extensions", "pinned_playlists", "upcoming",
         // B19 (GH-47): searches, saved and visited websites, site sign-in marks, Play Link / Live TV recents and
         // episode marks are the profile's own too (they were shared by every profile).

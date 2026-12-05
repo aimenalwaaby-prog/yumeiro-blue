@@ -121,13 +121,47 @@ fun VideoLibraryContent(
     val history = androidx.compose.runtime.remember(historyAll, adultOn, adultPrivate) { OnlineHistory.forFeed(historyAll, adultOn, adultPrivate) }
     var status by rememberSaveable { mutableStateOf<String?>(null) }
     var statusSheet by remember { mutableStateOf(false) }
+    // r36 N1: search, sort and a Downloaded filter (AnymeX / Aniyomi library); the sort is kept per profile.
+    var query by rememberSaveable { mutableStateOf("") }
+    var downloadedOnly by rememberSaveable { mutableStateOf(false) }
+    val profileId by dev.asfakul.yumeiro.profiles.Profiles.currentFlow.collectAsState()
+    remember(profileId) { MyListOrderPrefs.init(context); true }
+    val order by MyListOrderPrefs.choice.collectAsState()
+    val downloadedBy = remember(downloads) { LibraryShelves.downloadedAll(downloads).associate { it.key to it.episodes } }
+    val watchedAt = remember(historyAll) { historyAll.groupBy { it.key }.mapValues { (_, e) -> e.maxOf { it.updatedAt } } }
     // F-09: "FAV" = Favorites chip; "All" = everything saved (Favorite-only titles included).
-    val shown = remember(bookmarks, status) { bookmarks.filter { status == null || (status == "FAV" && it.favorite) || it.status.name == status } }
+    val shown = remember(bookmarks, status, query, downloadedOnly, order, downloadedBy, watchedAt) {
+        MyListOrder.apply(bookmarks, query, status, downloadedOnly, order.sort, order.descending, watchedAt, downloadedBy)
+    }
+    val filtersOn = (if (status != null) 1 else 0) + (if (downloadedOnly) 1 else 0) + (if (order != MyListOrderPrefs.Choice()) 1 else 0)
     val openFolders = remember { androidx.compose.runtime.mutableStateListOf<String>() }
 
     if (statusSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(
-        onDismiss = { statusSheet = false }, onReset = if (status != null) ({ status = null }) else null, resultCount = shown.size, tag = "library_mylist_sheet",
+        onDismiss = { statusSheet = false },
+        onReset = if (filtersOn > 0) ({ status = null; downloadedOnly = false; MyListOrderPrefs.set(context, MyListOrderPrefs.Choice()) }) else null,
+        resultCount = shown.size, tag = "library_mylist_sheet",
     ) {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.sort_by, "Sort by"), "library_mylist_sort") {
+            MyListOrder.Sort.entries.forEach { s ->
+                val label = when (s) {
+                    MyListOrder.Sort.ADDED -> tr(R.string.lib_sort_added, "Date added")
+                    MyListOrder.Sort.TITLE -> tr(R.string.lib_sort_title, "Title")
+                    MyListOrder.Sort.WATCHED -> tr(R.string.lib_sort_watched, "Last watched")
+                    MyListOrder.Sort.NEW_EPISODES -> tr(R.string.lib_sort_new_eps, "New episodes")
+                }
+                dev.asfakul.yumeiro.ui.components.FilterPill(label, order.sort == s, {
+                    MyListOrderPrefs.set(context, if (order.sort == s) order.copy(descending = !order.descending) else MyListOrderPrefs.Choice(s, MyListOrder.defaultDescending(s)))
+                }, testTag = "library_mylist_sort_" + s.tag)
+            }
+            dev.asfakul.yumeiro.ui.components.FilterPill(
+                if (order.descending) "↓ " + tr(R.string.lib_sort_descending, "Descending") else "↑ " + tr(R.string.lib_sort_ascending, "Ascending"), true,
+                { MyListOrderPrefs.set(context, order.copy(descending = !order.descending)) }, testTag = "library_mylist_sort_dir",
+            )
+        }
+        if (downloadedBy.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.downloads, "Downloads"), "library_mylist_dl_group") {
+            dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.lib_shelf_downloaded, "Downloaded"), downloadedOnly, { downloadedOnly = !downloadedOnly },
+                testTag = "library_mylist_downloaded")
+        }
         dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.bs9_status, "Status"), "library_mylist_status") {
             dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.all, "All"), status == null, { status = null })
             if (bookmarks.any { it.favorite }) dev.asfakul.yumeiro.ui.components.FilterPill("Favorites", status == "FAV", { status = if (status == "FAV") null else "FAV" })
@@ -183,18 +217,29 @@ fun VideoLibraryContent(
                     val label = when (status) { null -> null; "FAV" -> tr(R.string.favorites, "Favorites"); else -> OnlineBookmarks.Status.picks.firstOrNull { it.name == status }?.label }
                     LibHeader(tr(R.string.my_list, "My List"), subtitle = if (bookmarks.isEmpty()) null else "${bookmarks.size} saved" + (label?.let { " · showing $it" } ?: ""))
                 }
-                if (bookmarks.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterIconButton(if (status != null) 1 else 0, { statusSheet = true }, "library_mylist_filter", tr(R.string.filter_my_list, "Filter My List"))
+                if (bookmarks.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterIconButton(filtersOn, { statusSheet = true }, "library_mylist_filter", tr(R.string.filter_my_list, "Filter My List"))
             }
         }
         if (bookmarks.isEmpty()) item("mlempty", span = { GridItemSpan(maxLineSpan) }) {
             EmptyCard(Icons.Outlined.BookmarkBorder, tr(R.string.nothing_saved_yet, "Nothing saved yet"), tr(R.string.tap_my_list_on_any_movie, "Tap My List on any movie or show to keep it here — new episodes of saved shows are announced."), tr(R.string.browse_online, "Browse online"), onBrowseOnline)
         }
-        items(shown, key = { "bm_" + it.key }) { b -> BookmarkCard(b) { onOpenTitle(b.toItem()) } }
+        if (bookmarks.size >= SEARCH_FROM) item("mlsearch", span = { GridItemSpan(maxLineSpan) }) {
+            dev.asfakul.yumeiro.ui.components.YuSearchField(query, { query = it }, tr(R.string.lib_search_my_list, "Search My List"), "library_mylist_search",
+                Modifier.padding(bottom = 4.dp))
+        }
+        if (bookmarks.isNotEmpty() && shown.isEmpty()) item("mlnone", span = { GridItemSpan(maxLineSpan) }) {
+            Text(tr(R.string.lib_no_match, "Nothing in My List matches"), color = TextTertiary, fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).testTag("library_mylist_none"), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+        items(shown, key = { "bm_" + it.key }) { b -> BookmarkCard(b, downloadedBy[b.key] ?: 0) { onOpenTitle(b.toItem()) } }
         if (bookmarks.isEmpty() && downloads.isEmpty() && history.isEmpty() && deviceContinue.isEmpty()) item("allempty", span = { GridItemSpan(maxLineSpan) }) {
             EmptyCard(Icons.Outlined.VideoLibrary, tr(R.string.your_videos_show_up_here, "Your videos show up here"), tr(R.string.watch_something_on_this_device_or, "Watch something on this device or online and it will be ready to continue."), null, null)
         }
     }
 }
+
+/** r36 N1: the My List search field shows from this many saved titles. */
+private const val SEARCH_FROM = 6
 
 @Composable
 private fun DeviceCard(v: VideoItem, onClick: () -> Unit) {
@@ -211,7 +256,7 @@ private fun DeviceCard(v: VideoItem, onClick: () -> Unit) {
 }
 
 @Composable
-private fun BookmarkCard(b: OnlineBookmarks.Bookmark, onClick: () -> Unit) {
+private fun BookmarkCard(b: OnlineBookmarks.Bookmark, downloaded: Int, onClick: () -> Unit) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.clip(yuRound(12)).clickable(onClick = onClick).testTag("library_bookmark").padding(bottom = 10.dp)) {
@@ -220,6 +265,12 @@ private fun BookmarkCard(b: OnlineBookmarks.Bookmark, onClick: () -> Unit) {
             if (b.newEpisodes > 0) Text(
                 if (b.newEpisodes == 1) tr(R.string.new_ep, "NEW EP") else "+${b.newEpisodes} EPS", color = dev.asfakul.yumeiro.ui.theme.OnAccent, fontSize = 9.sp, fontWeight = FontWeight.Black,
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(6)).background(SpotifyGreen).padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+            // r36 N1: Aniyomi-style downloaded badge.
+            if (downloaded > 0) Text(
+                "↓ $downloaded", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Black,
+                modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).clip(yuRound(6)).background(Color.Black.copy(alpha = 0.65f))
+                    .padding(horizontal = 6.dp, vertical = 2.dp).testTag("library_bookmark_dl"),
             )
             Box(Modifier.align(Alignment.TopEnd)) {
                 IconButton(onClick = { menu = true }, modifier = Modifier.size(32.dp)) {

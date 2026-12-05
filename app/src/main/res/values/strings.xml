@@ -5007,4 +5007,12 @@
     <string name="br_edit_address">Edit address</string>
     <string name="yumix_cards">Yumix cards</string>
     <string name="yumix_cards_detail">The hand of cards near the top of Yumix. Turn off the ones you don\'t want. With fewer than three on, the hand is hidden.</string>
+    <string name="lib_sort_added">Date added</string>
+    <string name="lib_sort_title">Title</string>
+    <string name="lib_sort_watched">Last watched</string>
+    <string name="lib_sort_new_eps">New episodes</string>
+    <string name="lib_sort_descending">Descending</string>
+    <string name="lib_sort_ascending">Ascending</string>
+    <string name="lib_search_my_list">Search My List</string>
+    <string name="lib_no_match">Nothing in My List matches</string>
 </resources>

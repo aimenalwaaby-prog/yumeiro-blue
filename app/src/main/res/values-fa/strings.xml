@@ -5003,4 +5003,12 @@
     <string name="br_edit_address">ویرایش نشانی</string>
     <string name="yumix_cards">کارت‌های Yumix</string>
     <string name="yumix_cards_detail">دسته کارت‌ها در بالای Yumix. کارت‌هایی را که نمی‌خواهید خاموش کنید. اگر کمتر از سه روشن باشد، دسته پنهان می‌شود.</string>
+    <string name="lib_sort_added">تاریخ افزودن</string>
+    <string name="lib_sort_title">عنوان</string>
+    <string name="lib_sort_watched">آخرین تماشا</string>
+    <string name="lib_sort_new_eps">قسمت‌های جدید</string>
+    <string name="lib_sort_descending">نزولی</string>
+    <string name="lib_sort_ascending">صعودی</string>
+    <string name="lib_search_my_list">جستجو در فهرست من</string>
+    <string name="lib_no_match">چیزی در فهرست من مطابقت ندارد</string>
 </resources>

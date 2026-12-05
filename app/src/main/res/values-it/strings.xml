@@ -5003,4 +5003,12 @@
     <string name="br_edit_address">Modifica indirizzo</string>
     <string name="yumix_cards">Carte di Yumix</string>
     <string name="yumix_cards_detail">La mano di carte in alto in Yumix. Disattiva quelle che non vuoi. Con meno di tre attive, la mano viene nascosta.</string>
+    <string name="lib_sort_added">Data di aggiunta</string>
+    <string name="lib_sort_title">Titolo</string>
+    <string name="lib_sort_watched">Visto di recente</string>
+    <string name="lib_sort_new_eps">Nuovi episodi</string>
+    <string name="lib_sort_descending">Decrescente</string>
+    <string name="lib_sort_ascending">Crescente</string>
+    <string name="lib_search_my_list">Cerca nella mia lista</string>
+    <string name="lib_no_match">Niente nella mia lista corrisponde</string>
 </resources>

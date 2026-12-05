@@ -5003,4 +5003,12 @@
     <string name="br_edit_address">Edit alamat</string>
     <string name="yumix_cards">Kartu Yumix</string>
     <string name="yumix_cards_detail">Deretan kartu di bagian atas Yumix. Matikan kartu yang tidak Anda inginkan. Jika kurang dari tiga yang aktif, deretan disembunyikan.</string>
+    <string name="lib_sort_added">Tanggal ditambahkan</string>
+    <string name="lib_sort_title">Judul</string>
+    <string name="lib_sort_watched">Terakhir ditonton</string>
+    <string name="lib_sort_new_eps">Episode baru</string>
+    <string name="lib_sort_descending">Menurun</string>
+    <string name="lib_sort_ascending">Menaik</string>
+    <string name="lib_search_my_list">Cari di Daftarku</string>
+    <string name="lib_no_match">Tidak ada yang cocok di Daftarku</string>
 </resources>

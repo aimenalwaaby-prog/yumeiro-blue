@@ -5003,4 +5003,12 @@
     <string name="br_edit_address">Edytuj adres</string>
     <string name="yumix_cards">Karty Yumix</string>
     <string name="yumix_cards_detail">Zestaw kart u góry Yumix. Wyłącz te, których nie chcesz. Gdy włączone są mniej niż trzy, zestaw jest ukryty.</string>
+    <string name="lib_sort_added">Data dodania</string>
+    <string name="lib_sort_title">Tytuł</string>
+    <string name="lib_sort_watched">Ostatnio oglądane</string>
+    <string name="lib_sort_new_eps">Nowe odcinki</string>
+    <string name="lib_sort_descending">Malejąco</string>
+    <string name="lib_sort_ascending">Rosnąco</string>
+    <string name="lib_search_my_list">Szukaj w Mojej liście</string>
+    <string name="lib_no_match">Nic na Mojej liście nie pasuje</string>
 </resources>

@@ -5003,4 +5003,12 @@
     <string name="br_edit_address">修改網址</string>
     <string name="yumix_cards">Yumix 卡片</string>
     <string name="yumix_cards_detail">Yumix 頂部的一手卡片。關閉你不需要的卡片。開啟的少於三張時，整組卡片會隱藏。</string>
+    <string name="lib_sort_added">加入日期</string>
+    <string name="lib_sort_title">標題</string>
+    <string name="lib_sort_watched">最近觀看</string>
+    <string name="lib_sort_new_eps">新集數</string>
+    <string name="lib_sort_descending">降冪</string>
+    <string name="lib_sort_ascending">升冪</string>
+    <string name="lib_search_my_list">搜尋我的片單</string>
+    <string name="lib_no_match">我的片單中沒有相符項目</string>
 </resources>

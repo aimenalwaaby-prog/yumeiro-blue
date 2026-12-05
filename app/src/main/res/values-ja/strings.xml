@@ -5003,4 +5003,12 @@
     <string name="br_edit_address">アドレスを編集</string>
     <string name="yumix_cards">Yumix のカード</string>
     <string name="yumix_cards_detail">Yumix の上部に並ぶカードです。不要なカードはオフにできます。オンが 3 枚未満のときは表示されません。</string>
+    <string name="lib_sort_added">追加日</string>
+    <string name="lib_sort_title">タイトル</string>
+    <string name="lib_sort_watched">最近視聴</string>
+    <string name="lib_sort_new_eps">新しいエピソード</string>
+    <string name="lib_sort_descending">降順</string>
+    <string name="lib_sort_ascending">昇順</string>
+    <string name="lib_search_my_list">マイリストを検索</string>
+    <string name="lib_no_match">マイリストに一致するものはありません</string>
 </resources>
