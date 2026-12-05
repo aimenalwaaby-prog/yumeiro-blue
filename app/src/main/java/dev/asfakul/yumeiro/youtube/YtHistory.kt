@@ -71,6 +71,10 @@ object YtHistory {
         context.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS), Context.MODE_PRIVATE).edit().putString(KEY, encode(next)).apply()
     }
 
+    /** r36 B5: fail-before stub. */
+    fun removeWhere(context: Context, pred: (YtItem) -> Boolean): List<YtItem> = emptyList()
+    fun restore(context: Context, snapshot: List<YtItem>) {}
+
     fun clear(context: Context) {
         // R28 item 40: YouTube plays leave Home's Most played with the history.
         runCatching { dev.asfakul.yumeiro.data.PlayCounts.forget(context) { it.kind == dev.asfakul.yumeiro.data.PlayCounts.Kind.YOUTUBE } }

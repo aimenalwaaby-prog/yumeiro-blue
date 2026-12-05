@@ -89,6 +89,10 @@ interface MediaRepository {
     suspend fun clearWatchHistory() {}
     /** Forgets recently played tracks and play counts (Continue listening / Most played). */
     suspend fun clearListeningHistory() {}
+    /** r36 B5: the ids of "Played recently", newest first. */
+    fun recentlyPlayedIds(): List<String> = emptyList()
+    /** r36 B5: replaces "Played recently" (remove one song, Clear, or Undo); play counts stay. */
+    suspend fun setRecentlyPlayedIds(ids: List<String>) {}
 }
 
 class OfflineMediaRepository(
