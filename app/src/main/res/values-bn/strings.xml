@@ -5011,4 +5011,6 @@
     <string name="lib_sort_ascending">ছোট থেকে বড়</string>
     <string name="lib_search_my_list">আমার তালিকায় খুঁজুন</string>
     <string name="lib_no_match">আমার তালিকায় মিলে এমন কিছু নেই</string>
+    <string name="ep_run_source">সোর্স</string>
+    <string name="ep_run_copy">সোর্স %1$s</string>
 </resources>

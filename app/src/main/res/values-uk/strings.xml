@@ -5011,4 +5011,6 @@
     <string name="lib_sort_ascending">За зростанням</string>
     <string name="lib_search_my_list">Пошук у Моєму списку</string>
     <string name="lib_no_match">У Моєму списку нічого не знайдено</string>
+    <string name="ep_run_source">Джерело</string>
+    <string name="ep_run_copy">Джерело %1$s</string>
 </resources>

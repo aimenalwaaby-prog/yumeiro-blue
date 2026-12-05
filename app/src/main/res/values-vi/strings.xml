@@ -5011,4 +5011,6 @@
     <string name="lib_sort_ascending">Tăng dần</string>
     <string name="lib_search_my_list">Tìm trong Danh sách của tôi</string>
     <string name="lib_no_match">Không có mục nào khớp trong Danh sách của tôi</string>
+    <string name="ep_run_source">Nguồn</string>
+    <string name="ep_run_copy">Nguồn %1$s</string>
 </resources>

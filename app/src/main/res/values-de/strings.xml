@@ -5011,4 +5011,6 @@
     <string name="lib_sort_ascending">Aufsteigend</string>
     <string name="lib_search_my_list">Meine Liste durchsuchen</string>
     <string name="lib_no_match">Nichts in Meiner Liste passt</string>
+    <string name="ep_run_source">Quelle</string>
+    <string name="ep_run_copy">Quelle %1$s</string>
 </resources>

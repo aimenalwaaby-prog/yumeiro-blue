@@ -5011,4 +5011,6 @@
     <string name="lib_sort_ascending">Artan</string>
     <string name="lib_search_my_list">Listemde ara</string>
     <string name="lib_no_match">Listemde eşleşen bir şey yok</string>
+    <string name="ep_run_source">Kaynak</string>
+    <string name="ep_run_copy">Kaynak %1$s</string>
 </resources>

@@ -5011,4 +5011,6 @@
     <string name="lib_sort_ascending">升序</string>
     <string name="lib_search_my_list">搜索我的片单</string>
     <string name="lib_no_match">我的片单中没有匹配项</string>
+    <string name="ep_run_source">来源</string>
+    <string name="ep_run_copy">来源 %1$s</string>
 </resources>

@@ -209,7 +209,14 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     // NBUG-5: a list that mixes language runs keeps each run together and labels its tiles.
     val labelled = remember(d, version) { OnlineSession.labelledEpisodes(d, version) }
     val ordered = remember(labelled) { labelled.map { it.first } }
-    val episodes = remember(ordered, season) { ordered.withIndex().filter { season == null || it.value.season == season.number } }
+    // r36 R1 (#33 "one card per episode, change the source inside"): when one list holds several language / source
+    // runs, the page shows one run (one card per episode) and a picker switches runs. Play indexes stay the full ones.
+    val runs = remember(labelled) { labelled.mapNotNull { it.second }.distinct() }
+    var pickedRun by rememberSaveable(d.url, version) { mutableStateOf<String?>(null) }
+    val run = OnlineSession.runToShow(runs, pickedRun, resumeRunOf(labelled, d, version))
+    val episodes = remember(ordered, season, run) {
+        ordered.withIndex().filter { (season == null || it.value.season == season.number) && (run == null || labelled[it.index].second == run) }
+    }
     val historyVersion by OnlineHistory.version.collectAsState()
     // NF-1: what was the newest episode last time? Read once per title + version off the main thread, then remember
     // what this visit shows (the stored value only grows). Episodes newer than the old value are "Fresh".
@@ -398,7 +405,11 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                             stringResource(R.string.audio), version.ifBlank { "Default" }, versions.map { it.ifBlank { "Default" } }, versions.indexOf(version), "online_audio",
                             Modifier.weight(1f), optionTag = { "online_version_" + versions[it] }, icon = Icons.Default.Mic,
                         ) { version = versions[it] }
-                        if (seasons.size <= 1 && !showAudio) Spacer(Modifier.weight(1f))
+                        if (runs.size > 1) DetailDropdown(
+                            tr(R.string.ep_run_source, "Source"), OnlineSession.runLabel(run.orEmpty()), runs.map { OnlineSession.runLabel(it) }, runs.indexOf(run).coerceAtLeast(0), "online_episode_run",
+                            Modifier.weight(1f), optionTag = { "online_episode_run_$it" }, icon = Icons.Default.Mic,
+                        ) { pickedRun = runs[it] }
+                        if (seasons.size <= 1 && !showAudio && runs.size <= 1) Spacer(Modifier.weight(1f))
                     }
                 }
                 if (episodes.isNotEmpty()) {
@@ -420,7 +431,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 line.forEach { (i, e) ->
                                     val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
-                                    EpisodeTile(e, tag = labelled[i].second, current = i == resumeIndex, progress = p?.fraction ?: 0f, watched = p?.finished == true, downloaded = e.data in savedData, modifier = Modifier.weight(1f), fresh = statusOf(e, p) == dev.asfakul.yumeiro.online.EpisodeStatus.Fresh, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
+                                    EpisodeTile(e, tag = if (runs.size > 1) null else labelled[i].second, current = i == resumeIndex, progress = p?.fraction ?: 0f, watched = p?.finished == true, downloaded = e.data in savedData, modifier = Modifier.weight(1f), fresh = statusOf(e, p) == dev.asfakul.yumeiro.online.EpisodeStatus.Fresh, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
                                 }
                                 repeat(tileCols - line.size) { Spacer(Modifier.weight(1f)) }
                             }
@@ -605,6 +616,12 @@ private fun EpisodeTile(e: OnlineEpisode, tag: String? = null, current: Boolean,
  * Header count. NBUG-5: when one list holds several language runs ([runs] > 1) the count is of different
  * episodes, not of entries — Blue Lock's Dub list said "59 episodes" for 24.
  */
+/** r36 R1: the run that holds the episode the user is watching (so the page opens on it). */
+private fun resumeRunOf(labelled: List<Pair<OnlineEpisode, String?>>, d: OnlineDetail, version: String): String? {
+    val e = OnlineHistory.entry(d.api, d.url)?.takeIf { it.version == version }?.episodeData ?: return null
+    return labelled.firstOrNull { it.first.data == e }?.second
+}
+
 internal fun episodeCountText(list: List<OnlineEpisode>, runs: Int): String {
     val n = if (runs > 1) OnlineSession.distinctEpisodeCount(list) else list.size
     return "$n episode${if (n == 1) "" else "s"}" + if (runs > 1) " · $runs versions" else ""
