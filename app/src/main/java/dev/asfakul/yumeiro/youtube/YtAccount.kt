@@ -208,8 +208,17 @@ object YtAccount {
         return if (extra.isEmpty()) existing else "$existing; $extra"
     }
 
+    /**
+     * r36 A1: YouTube writes the refusal in the phone's language and the extractor only knows the English
+     * wording, so a translated sign-in wall arrives as `Got error LOGIN_REQUIRED: "…"`. Any LOGIN_REQUIRED
+     * (a private video has its own exception) is a wall the account can get past.
+     */
     internal fun accountCanHelp(t: Throwable): Boolean =
-        generateSequence(t) { it.cause }.take(8).any { it is SignInConfirmNotBotException || it is AgeRestrictedContentException }
+        generateSequence(t) { it.cause }.take(8).any {
+            it is SignInConfirmNotBotException || it is AgeRestrictedContentException ||
+                (it is ContentNotAvailableException && it !is org.schabi.newpipe.extractor.exceptions.PrivateContentException &&
+                    it.message.orEmpty().contains("LOGIN_REQUIRED", ignoreCase = true))
+        }
 
     /**
      * ANIME-3b: a sentence for a YouTube refusal of one video, or null when it isn't one. YouTube answers
