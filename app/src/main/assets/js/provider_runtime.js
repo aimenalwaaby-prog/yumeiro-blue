@@ -681,9 +681,16 @@
       "Accept-Language": "en-US,en;q=0.9",
     },
     kvStore: G.__kvStore,
-    // Never opens a page on its own: the host refuses, so the provider reports "needs a browser".
-    openWebView: function () { return Promise.reject(new Error("This source needs a browser page; open it from the source's site")); },
-    getCookies: function () { return Promise.resolve({}); },
+    // r36 A5: answered by Yumeiro's site check (silent pass, then the Verify card); never a page on its own.
+    // Resolves { url, cookies, cookie, userAgent } once passed; the provider retries with them.
+    openWebView: function (url) {
+      return Promise.resolve().then(function () {
+        var r = host("web_check", [str(url)]);
+        if (!r) throw new Error("This site wants a check. Tap Verify on its card, then try again");
+        return JSON.parse(r);
+      });
+    },
+    getCookies: function (url) { return Promise.resolve().then(function () { return JSON.parse(host("web_cookies", [str(url)]) || "{}"); }); },
   };
   G.providerGlobal = G;
   G.global = G;
