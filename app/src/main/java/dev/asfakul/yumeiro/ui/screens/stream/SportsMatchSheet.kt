@@ -108,7 +108,7 @@ internal fun SportsMatchSheet(
             // r34 item 25: where it is on (as the source lists it) and one tap to share all of it.
             if (m.watch.isNotEmpty()) item(key = "watch") { WhereToWatch(m.watch) }
             item(key = "share") {
-                val shareLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+                val shareLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.ROOT
                 val labels = dev.asfakul.yumeiro.sports.SportsShare.Labels(
                     stringResource(R.string.sports_where_watch), stringResource(R.string.sports_watch_tv), stringResource(R.string.sports_watch_stream),
                 )
