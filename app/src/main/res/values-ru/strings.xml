@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Частота дискретизации аудио</string>
     <string name="yt_set_audio_rate_line">Для видео и аудиозагрузок. Авто: максимальная из доступных в видео</string>
     <string name="yt_set_auto">Авто</string>
+    <string name="approve_on_service">Подтвердите в %1$s</string>
+    <string name="code_expires_in">Код истечёт через %1$s</string>
+    <string name="copy_code">Скопировать код</string>
+    <string name="open_service">Открыть %1$s</string>
+    <string name="trakt_development_note">Если Trakt пишет, что приложение ещё в разработке, войти могут только тестировщики, пока Trakt не одобрит Yumeiro. Нажмите «Отмена».</string>
+    <string name="data_credits">Источники данных</string>
 </resources>

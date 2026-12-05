@@ -46,7 +46,7 @@ jobs:
       contents: write # version bump, release tag and GitHub Release
     runs-on: ubuntu-latest
     # 2.1.0: phone + TV release with ABI splits and 1944 unit tests, no build cache, passed 45 min (45071581793).
-    timeout-minutes: 90
+    timeout-minutes: 130
     # Group I: beta-main carries this file too; a manual run there must never publish a Stable release.
     if: ${{ github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]') }}
 
@@ -128,8 +128,17 @@ jobs:
         # E3 / ADR-054: repository variable YUMEIRO_ABI_SPLITS=true adds per-processor APKs (off by default).
         # 2.1.0 (run 45075918561): one Gradle call compiled mobile debug + release and TV at once and the Kotlin
         # daemon ran out of memory (GC overhead). Same tasks, two calls: release APKs first, then the unit tests.
+        # 2.4.1 (runs 47478363889 x2): one call ran R8 + split packaging for phone and TV side by side in a 4 GB
+        # daemon; both attempts stalled with no output (TV R8 / packageTvRelease) until the 90-minute cancel.
+        # Beta (no ABI splits) passed on the same commit. Now: one variant per call, a larger heap, a memory
+        # line every 2 minutes, and a 45-minute cap per call so a stall fails with a clear error.
+        timeout-minutes: 110
         run: |
-          ./gradlew --no-configuration-cache --no-build-cache assembleMobileRelease assembleTvRelease ${{ vars.YUMEIRO_ABI_SPLITS == 'true' && '-Pyumeiro.abiSplits=true' || '' }}
+          ( while sleep 120; do free -m | awk '/Mem:/{print "[mem] used "$3" of "$2" MB, avail "$7}'; done ) &
+          SPLITS="${{ vars.YUMEIRO_ABI_SPLITS == 'true' && '-Pyumeiro.abiSplits=true' || '' }}"
+          HEAP="-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          timeout 45m ./gradlew --no-configuration-cache --no-build-cache "$HEAP" assembleMobileRelease $SPLITS
+          timeout 45m ./gradlew --no-configuration-cache --no-build-cache "$HEAP" assembleTvRelease $SPLITS
           # One retry, and only when the Robolectric jar download failed (no test ran); a real test failure stops the release.
           tests() { ./gradlew --no-configuration-cache --no-build-cache testMobileDebugUnitTest ${{ vars.YUMEIRO_ABI_SPLITS == 'true' && '-Pyumeiro.abiSplits=true' || '' }} 2>&1 | tee "$RUNNER_TEMP/unit-tests.log"; return "${PIPESTATUS[0]}"; }
           if ! tests; then

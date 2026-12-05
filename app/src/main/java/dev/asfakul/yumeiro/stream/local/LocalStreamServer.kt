@@ -134,6 +134,7 @@ class LocalStreamServer(private val maxConnections: Int = 6) {
                 val n = src.read(pos, buf, 0, want)
                 if (n < 0) break
                 out.write(buf, 0, n)
+                served.addAndGet(n.toLong())
                 // Bytes the source had to wait for reach the player now, not when 64 KB have piled up.
                 if (n < want) out.flush()
                 pos += n
@@ -156,6 +157,8 @@ class LocalStreamServer(private val maxConnections: Int = 6) {
     internal class Req(val method: String, val path: String, val range: String?)
 
     companion object {
+        /** R35 item 6: bytes every loopback source has handed out; the start watch sees a slow Telegram start move. */
+        val served = java.util.concurrent.atomic.AtomicLong(0)
         /** B-31 owner add: one loopback server for the app's life, shared by Telegram and torrents. */
         val shared: LocalStreamServer by lazy { LocalStreamServer(maxConnections = 8) }
         internal val INVALID = -1L to -1L

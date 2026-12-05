@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Częstotliwość próbkowania dźwięku</string>
     <string name="yt_set_audio_rate_line">Dla wideo i pobieranych pliki samych audio. Auto: najwyższa oferowana przez wideo</string>
     <string name="yt_set_auto">Automatycznie</string>
+    <string name="approve_on_service">Zatwierdź w %1$s</string>
+    <string name="code_expires_in">Kod wygaśnie za %1$s</string>
+    <string name="copy_code">Kopiuj kod</string>
+    <string name="open_service">Otwórz %1$s</string>
+    <string name="trakt_development_note">Jeśli Trakt pisze, że aplikacja jest jeszcze w fazie rozwoju, zalogować mogą się tylko testerzy, dopóki Trakt nie zatwierdzi Yumeiro. Stuknij Anuluj.</string>
+    <string name="data_credits">Źródła danych</string>
 </resources>

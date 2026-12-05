@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Laju sampel audio</string>
     <string name="yt_set_audio_rate_line">Untuk video dan unduhan audio saja. Otomatis: kualitas tertinggi yang tersedia</string>
     <string name="yt_set_auto">Otomatis</string>
+    <string name="approve_on_service">Setujui di %1$s</string>
+    <string name="code_expires_in">Kode kedaluwarsa dalam %1$s</string>
+    <string name="copy_code">Salin kode</string>
+    <string name="open_service">Buka %1$s</string>
+    <string name="trakt_development_note">Jika Trakt menyebut aplikasi masih dalam pengembangan, hanya penguji yang bisa masuk sampai Trakt menyetujui Yumeiro. Ketuk Batal.</string>
+    <string name="data_credits">Sumber data</string>
 </resources>

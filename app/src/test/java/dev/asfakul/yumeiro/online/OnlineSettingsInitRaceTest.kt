@@ -33,6 +33,9 @@ class OnlineSettingsInitRaceTest {
     }
 
     @Test fun aTokenWrittenWhileStartUpInitRunsIsKept() {
+        // R35b: the app's start-up warm-up thread now opens the stored tokens (OnlineSettings.warmSecrets), so it
+        // also runs init. Let it finish first, or it can finish init between the reset and this test's own init.
+        Thread.getAllStackTraces().keys.filter { it.name == "yu-prefs" }.forEach { it.join(10_000) }
         OnlineSettings.resetForTests()
         val inside = CountDownLatch(1)
         val release = CountDownLatch(1)

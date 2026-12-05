@@ -554,7 +554,8 @@ fun OnlineHomeScreen(
                 androidx.activity.compose.BackHandler(enabled = selected != openedOn && (openedOn == null || openedOn in providerNames)) { selected = openedOn }
                 dev.asfakul.yumeiro.ui.components.TabSwap(selected, { n -> if (n == null) -1 else channelNames.indexOf(n) }, Modifier.fillMaxSize(), label = "yumix_channel") { sel ->
                 val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("online_home:" + (sel ?: ""))
-                if (topInset > 0.dp && sel == null) YumixHeaderFollows(listState)
+                // R35 item 5: an extension's own page hides the header on scroll too, like "All".
+                if (topInset > 0.dp) YumixHeaderFollows(listState)
                 YumixScrollTop(listState)
                 if (sel == null) {
                     // DEDUP-1 (owner list 14): one card per title across extensions on "All"; an extension's own page is unfiltered.
@@ -841,9 +842,9 @@ fun OnlineHomeScreen(
                                 ?.let { dev.asfakul.yumeiro.online.OtherCopy.pick(mine, engine.installed, it) }
                         }
                     }
-                    androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) {
+                    androidx.compose.foundation.layout.Box(Modifier.padding(bottom = bottomInset)) {
                     HuePage(
-                        name = name, api = api,
+                        name = name, api = api, topPad = topInset,
                         rows = (h as? ProviderHome.Ready)?.rows,
                         loading = h == null || h is ProviderHome.Loading,
                         error = (h as? ProviderHome.Failed)?.message,
@@ -1015,7 +1016,7 @@ private fun YumixScrollTop(listState: androidx.compose.foundation.lazy.LazyListS
  * page itself never recomposes for it.
  */
 @Composable
-private fun YumixHeaderFollows(listState: androidx.compose.foundation.lazy.LazyListState) {
+internal fun YumixHeaderFollows(listState: androidx.compose.foundation.lazy.LazyListState) {
     LaunchedEffect(listState) {
         var last = listState.firstVisibleItemIndex.toLong() shl 32 or listState.firstVisibleItemScrollOffset.toLong()
         androidx.compose.runtime.snapshotFlow {

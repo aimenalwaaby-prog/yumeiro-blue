@@ -94,6 +94,18 @@ internal fun hueGridRows(feed: List<Pair<OnlineItem, Boolean>>): List<List<Pair<
 /** EXT-SEC-1: posters per section shelf on an extension's home (the rest are behind "See all"). */
 internal const val SHELF_ITEMS = 20
 
+/**
+ * R35 item 4: the cover-flow banner an extension's own page opens with, built like the one on "All": the
+ * first titles of the extension's sections (with art), mixed with up to three of its latest episodes.
+ */
+internal fun hueBanner(rows: List<OnlineRow>?, max: Int = COVER_FLOW_CARDS): Pair<List<OnlineItem>, Set<String>> {
+    val withItems = rows.orEmpty().filter { it.items.isNotEmpty() }
+    if (withItems.isEmpty()) return emptyList<OnlineItem>() to emptySet()
+    val spotlight = heroPicks(withItems.filter { !YumixFeed.isLatestRow(it.title) }.map { it.items }.ifEmpty { withItems.map { it.items } }, max)
+    val latest = YumixFeed.latest(listOf("" to withItems), 12)
+    return YumixFeed.bannerSlides(spotlight, latest, max = max)
+}
+
 internal fun hueFeed(rows: List<HueRowFeed>, only: Int?): List<Pair<OnlineItem, Boolean>> {
     val src = if (only != null) listOfNotNull(rows.getOrNull(only)) else rows
     val out = ArrayList<Pair<OnlineItem, Boolean>>()
@@ -134,6 +146,8 @@ internal fun HuePage(
     /** GROUP G: change / clear the "Show videos from" pick from the page's own header. */
     onChangeFilter: (() -> Unit)? = null,
     onClearFilter: (() -> Unit)? = null,
+    /** R35 item 5: the floating header's height; the list starts under it and runs behind it when it hides. */
+    topPad: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     val scope = rememberCoroutineScope()
     // R15: keyed by the channel only. A refreshed copy of [rows] (background refresh of a saved
@@ -221,7 +235,13 @@ internal fun HuePage(
 
     // r34 item 7: marks the single-extension page (its header row is gone).
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().testTag("hue_page")) {
-    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
+    val banner = remember(name, rows) { hueBanner(rows) }
+    val bannerOn = banner.first.isNotEmpty() && home && only == null && query.isBlank() && !searchAsked && error == null
+    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState,
+        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(top = if (bannerOn) 0.dp else topPad, bottom = 160.dp))) {
+        if (bannerOn) item("hue_hero") {
+            Box(Modifier.testTag("hue_banner")) { YumixCoverFlow(banner.first, onDetails = openInfo, topPad = topPad, newKeys = banner.second) }
+        }
         item("channels") { strip() }
         // r34 item 7: no name / filter / close row: the top bar's lit "Show videos from" icon says a filter is on and
         // changes it, Back or "All extensions" clears it. The search box opens from the top bar's magnifier.

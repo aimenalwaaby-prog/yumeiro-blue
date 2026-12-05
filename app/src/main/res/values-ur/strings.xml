@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">آڈیو سیمپل ریٹ</string>
     <string name="yt_set_audio_rate_line">ویڈیوز اور صرف آڈیو ڈاؤن لوڈز کے لیے۔ آٹو: جو سب سے زیادہ ویڈیو پیش کرے</string>
     <string name="yt_set_auto">آٹو</string>
+    <string name="approve_on_service">%1$s پر منظوری دیں</string>
+    <string name="code_expires_in">کوڈ %1$s میں ختم ہو جائے گا</string>
+    <string name="copy_code">کوڈ کاپی کریں</string>
+    <string name="open_service">%1$s کھولیں</string>
+    <string name="trakt_development_note">اگر Trakt کہے کہ ایپ ابھی ڈیولپمنٹ میں ہے، تو جب تک Trakt Yumeiro کو منظور نہیں کرتا صرف ٹیسٹرز سائن ان کر سکتے ہیں۔ منسوخ کریں دبائیں۔</string>
+    <string name="data_credits">ڈیٹا کے ذرائع</string>
 </resources>

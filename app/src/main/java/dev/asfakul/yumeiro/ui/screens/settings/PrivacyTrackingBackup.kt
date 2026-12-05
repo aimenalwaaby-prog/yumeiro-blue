@@ -233,13 +233,18 @@ fun TrackingScreen(onBack: () -> Unit) {
     var traktCode by remember { mutableStateOf<Trakt.DeviceCode?>(null) }
     var simklKeys by remember { mutableStateOf(false) }
     var simklCode by remember { mutableStateOf<Simkl.DeviceCode?>(null) }
+    // R35 item 3: the running code sign-ins, so Cancel / Back / leaving the screen stop the wait.
+    var traktJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var simklJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var lastfmUrl by remember { mutableStateOf<String?>(null) }
     var lastfmJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var editId by remember { mutableStateOf<String?>(null) }
     var subdlForm by remember { mutableStateOf(false) }
     // A key saved before B19 (Settings → Subtitles) has no account name yet: ask SubDL once.
     LaunchedEffect(Unit) {
-        if (dev.asfakul.yumeiro.online.subtitles.SubDL.available() && dev.asfakul.yumeiro.online.subtitles.SubDL.account() == null) {
+        // R35b item 3: these read stored tokens (Keystore), so the check runs off the main thread.
+        val ask = withContext(Dispatchers.IO) { dev.asfakul.yumeiro.online.subtitles.SubDL.available() && dev.asfakul.yumeiro.online.subtitles.SubDL.account() == null }
+        if (ask) {
             val r = withContext(Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.online.subtitles.SubDL.checkKey(NetworkClient.get(context), dev.asfakul.yumeiro.online.OnlineSettings.subdlKey.value) }.getOrNull() }
             if (r is dev.asfakul.yumeiro.online.subtitles.SubDL.KeyCheck.Valid) { OnlineSettings.setSecret(context, "subdl_user", r.account ?: tr(R.string.subdl_account, "SubDL account")); refresh++ }
         }
@@ -249,7 +254,14 @@ fun TrackingScreen(onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().testTag("tracking_screen")) {
         SubPageHeader(title = tr(R.string.tracking, "Tracking"), onBack = onBack, subtitle = tr(R.string.watched_episodes_update_your_lists_automatically, "Watched episodes update your lists automatically"))
-        androidx.compose.runtime.key(refresh) {
+        // R35b item 3: the trackers' tokens are opened off the main thread before the cards read them.
+        var secretsReady by remember { mutableStateOf(OnlineSettings.secretsWarm) }
+        LaunchedEffect(Unit) {
+            if (!secretsReady) { withContext(Dispatchers.IO) { OnlineSettings.warmSecrets(context) }; secretsReady = true }
+        }
+        if (!secretsReady) {
+            Box(Modifier.fillMaxSize().testTag("tracking_loading"), contentAlignment = Alignment.Center) { dev.asfakul.yumeiro.ui.components.YuLoader() }
+        } else androidx.compose.runtime.key(refresh) {
             Column(Modifier.verticalScroll(dev.asfakul.yumeiro.ui.components.ScrollMemory.scroll("tracking")).padding(horizontal = 16.dp).padding(bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.every_tracker_is_free_kitsu_simkl),
                     color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
@@ -280,12 +292,13 @@ fun TrackingScreen(onBack: () -> Unit) {
                     name = "Trakt", guide = SetupGuides.trakt, tint = TraktRed, user = Trakt.user(), configured = Trakt.configured, tag = "trakt",
                     onSetUp = { traktKeys = true },
                     onSignIn = {
-                        scope.launch {
+                        traktJob?.cancel()
+                        traktJob = scope.launch {
                             runCancellable { withContext(Dispatchers.IO) { Trakt.deviceCode(NetworkClient.get(context)) } }
                                 .onSuccess { c -> traktCode = c; open(c.verificationUrl)
                                     runCancellable { Trakt.awaitToken(context, NetworkClient.get(context), c) }
                                         .onSuccess { AppMessages.success(context, tr(R.string.signed_in_to_trakt_as, "Signed in to Trakt as %1\$s", it)) }
-                                        .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
+                                        .onFailure { if (it !is kotlinx.coroutines.CancellationException) AppMessages.error(context, OnlineErrors.friendly(it)) }
                                     traktCode = null; refresh++ }
                                 .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
                         }
@@ -297,12 +310,13 @@ fun TrackingScreen(onBack: () -> Unit) {
                     name = "Simkl", guide = SetupGuides.simkl, tint = SimklBlue, user = Simkl.user(), configured = Simkl.configured, tag = "simkl",
                     onSetUp = { simklKeys = true },
                     onSignIn = {
-                        scope.launch {
+                        simklJob?.cancel()
+                        simklJob = scope.launch {
                             runCancellable { withContext(Dispatchers.IO) { Simkl.deviceCode(NetworkClient.get(context)) } }
                                 .onSuccess { c -> simklCode = c; open(c.verificationUrl)
                                     runCancellable { Simkl.awaitToken(context, NetworkClient.get(context), c) }
                                         .onSuccess { AppMessages.success(context, tr(R.string.signed_in_to_simkl_as, "Signed in to Simkl as %1\$s", it)) }
-                                        .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
+                                        .onFailure { if (it !is kotlinx.coroutines.CancellationException) AppMessages.error(context, OnlineErrors.friendly(it)) }
                                     simklCode = null; refresh++ }
                                 .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
                         }
@@ -460,22 +474,14 @@ fun TrackingScreen(onBack: () -> Unit) {
         )
     }
     simklCode?.let { c ->
-        TsukiDialog(
-            tone = dev.asfakul.yumeiro.ui.components.DialogTone.INFO,
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.approve_on_simkl)) },
-            text = { Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.open_on_any_device_and_enter, c.verificationUrl), color = TextSecondary)
-                Text(c.userCode, color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(12.dp))
-                LinearProgressIndicator(color = SpotifyGreen, trackColor = GlassFill, modifier = Modifier.fillMaxWidth())
-            } },
-            confirmButton = { TextButton(onClick = { open(c.verificationUrl) }) { Text(stringResource(R.string.open_simkl)) } },
-        )
+        DeviceCodeDialog(service = "Simkl", userCode = c.userCode, url = c.verificationUrl, expiresSec = c.expiresSec, tag = "simkl",
+            onOpen = { open(c.verificationUrl) }, onCancel = { simklJob?.cancel(); simklJob = null; simklCode = null })
     }
     lastfmUrl?.let { url ->
         TsukiDialog(
             tone = dev.asfakul.yumeiro.ui.components.DialogTone.INFO,
-            onDismissRequest = {},
+            // R35b item 3: Back closes it and stops the wait (it was ignored, so the screen looked frozen).
+            onDismissRequest = { lastfmJob?.cancel(); lastfmJob = null; lastfmUrl = null },
             title = { Text(stringResource(R.string.approve_on_last_fm)) },
             text = { Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(tr(R.string.tap_yes_allow_access_on_last, "Tap \"Yes, allow access\" on Last.fm, then come back. This finishes on its own."), color = TextSecondary)
@@ -487,17 +493,18 @@ fun TrackingScreen(onBack: () -> Unit) {
         )
     }
     traktCode?.let { c ->
-        TsukiDialog(
-            tone = dev.asfakul.yumeiro.ui.components.DialogTone.INFO,
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.approve_on_trakt)) },
-            text = { Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.open_on_any_device_and_enter, c.verificationUrl), color = TextSecondary)
-                Text(c.userCode, color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(12.dp))
-                LinearProgressIndicator(color = SpotifyGreen, trackColor = GlassFill, modifier = Modifier.fillMaxWidth())
-            } },
-            confirmButton = { TextButton(onClick = { open(c.verificationUrl) }) { Text(stringResource(R.string.open_trakt)) } },
-        )
+        DeviceCodeDialog(service = "Trakt", userCode = c.userCode, url = c.verificationUrl, expiresSec = c.expiresSec, tag = "trakt",
+            note = tr(R.string.trakt_development_note, "If Trakt says the app is still in development, only testers can sign in until Trakt approves Yumeiro. Tap Cancel."),
+            onOpen = { open(c.verificationUrl) }, onCancel = { traktJob?.cancel(); traktJob = null; traktCode = null })
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { traktJob?.cancel(); simklJob?.cancel(); lastfmJob?.cancel() } }
+    // R35b item 3: AniList and MyAnimeList finish in the browser and come back through a link; the cards
+    // only re-read the saved sign-in on their own taps, so they still said "Sign in" after a good sign-in.
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) refresh++ }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
     }
 }
 

@@ -54,6 +54,28 @@ object NetworkClient {
         }
     }
 
+    @Volatile private var loop: OkHttpClient? = null
+
+    /**
+     * R35 item 6: the app's own loopback server (Telegram with an account, torrents). It never goes through the user's
+     * proxy, smart DNS or the shared dispatcher (32 slots that poster loads fill), and it waits as long as the
+     * Telegram source does for TDLib's first bytes: the shared client's 20 s read timeout cut a slow start short and
+     * the player opened it again from nothing ("Still loading — reopening the video").
+     */
+    fun loopback(): OkHttpClient = loop ?: synchronized(this) {
+        loop ?: OkHttpClient.Builder()
+            .dispatcher(okhttp3.Dispatcher().apply { maxRequests = 32; maxRequestsPerHost = 16 })
+            .proxy(java.net.Proxy.NO_PROXY)
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .readTimeout(LOOPBACK_READ_TIMEOUT_S, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .build()
+            .also { loop = it }
+    }
+
+    /** Longer than [dev.asfakul.yumeiro.online.telegram.td.TdFileSource]'s own wait, so the source decides, not the socket. */
+    const val LOOPBACK_READ_TIMEOUT_S = 60L
+
     /** Client that reports redirects instead of following them (link analysis shows the chain). */
     fun noRedirects(context: Context? = null): OkHttpClient =
         get(context).newBuilder().followRedirects(false).followSslRedirects(false).build()

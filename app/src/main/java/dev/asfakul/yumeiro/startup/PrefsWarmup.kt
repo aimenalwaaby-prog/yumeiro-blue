@@ -90,6 +90,8 @@ object PrefsWarmup {
             runCatching { dev.asfakul.yumeiro.notify.Inbox.ensureLoaded(app) }
             // r34 item 11: the Library's activity card decoded this list on main during the move to Library.
             runCatching { dev.asfakul.yumeiro.stats.ActivityLog.ensureLoaded(app) }
+            // R35b item 3: tracker tokens are opened through the Keystore (~150 ms each) here, not while Tracking draws.
+            runCatching { dev.asfakul.yumeiro.online.OnlineSettings.warmSecrets(app) }
             // FINAL-47: after an update, one Inbox note on where the new features are.
             runCatching { dev.asfakul.yumeiro.notify.WhatsNew.postOnce(app) }
             // R16 (stress 43687396407 StrictMode): the page backdrop checks its photo file, Home

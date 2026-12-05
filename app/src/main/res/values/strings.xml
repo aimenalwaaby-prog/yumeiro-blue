@@ -706,6 +706,11 @@
     <string name="approve_on_last_fm">Approve on Last.fm</string>
     <string name="open_last_fm">Open Last.fm</string>
     <string name="approve_on_trakt">Approve on Trakt</string>
+    <string name="approve_on_service">Approve on %1$s</string>
+    <string name="code_expires_in">Code expires in %1$s</string>
+    <string name="copy_code">Copy code</string>
+    <string name="open_service">Open %1$s</string>
+    <string name="trakt_development_note">If Trakt says the app is still in development, only testers can sign in until Trakt approves Yumeiro. Tap Cancel.</string>
     <string name="open_trakt">Open Trakt</string>
     <string name="change_key">Change key</string>
     <string name="how_yumeiro_works">How Yumeiro works</string>
@@ -1667,6 +1672,7 @@
     <string name="sort_by">Sort by</string>
     <string name="repository_link">Repository link</string>
     <string name="community">Community</string>
+    <string name="data_credits">Data credits</string>
     <string name="discovered">Discovered</string>
     <string name="added_by_you">Added by you</string>
     <string name="needs_app_update">Needs app update</string>

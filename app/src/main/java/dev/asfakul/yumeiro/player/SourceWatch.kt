@@ -39,6 +39,19 @@ class StartWatch(
         if (waitedMs >= maxWaitMs || (waitedMs >= minWaitMs && stalledMs >= stallMs)) { done = true; return Verdict.GIVE_UP }
         return Verdict.WAIT
     }
+
+    companion object {
+        /**
+         * R35 item 6 (pure): what counts as "still coming" before the first frame. The app's own loopback stream
+         * (Telegram with an account) also counts bytes it handed out ([servedBytes]): a moov-at-end file has no
+         * buffered time until its index arrived, and the watch reopened it while TDLib was still sending.
+         */
+        fun progress(bufferedMs: Long, servedBytes: Long, loopback: Boolean): Long =
+            if (loopback) bufferedMs + servedBytes / 16_384 else bufferedMs
+
+        /** A loopback start may take longer while bytes arrive; it is only reopened when nothing comes at all. */
+        fun forStream(loopback: Boolean) = if (loopback) StartWatch(maxWaitMs = 120_000L) else StartWatch()
+    }
 }
 
 class StallWatch(

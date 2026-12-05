@@ -4942,4 +4942,10 @@
     <string name="yt_set_audio_rate">Ses örnekleme hızı</string>
     <string name="yt_set_audio_rate_line">Videolar ve yalnızca ses indirmeleri için. Otomatik: Videonun sunduğu en yüksek oran</string>
     <string name="yt_set_auto">Otomatik</string>
+    <string name="approve_on_service">%1$s üzerinde onayla</string>
+    <string name="code_expires_in">Kodun süresi %1$s içinde dolar</string>
+    <string name="copy_code">Kodu kopyala</string>
+    <string name="open_service">%1$s aç</string>
+    <string name="trakt_development_note">Trakt uygulamanın hâlâ geliştirme aşamasında olduğunu söylüyorsa, Trakt Yumeiro\'yu onaylayana kadar yalnızca test kullanıcıları giriş yapabilir. İptal\'e dokunun.</string>
+    <string name="data_credits">Veri kaynakları</string>
 </resources>
