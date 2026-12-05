@@ -57,6 +57,9 @@ object StreamDownloadAsk {
     /** Asks, then queues [req]. [onRefused] gets the reason a stream can't be saved or queued. */
     fun ask(context: Context, req: StreamRequest, sourceUrl: String = req.url, onRefused: (String) -> Unit = { AppMessages.show(context, it) }) {
         StreamDownload.refusal(req)?.let { onRefused(it); return }
+        // r36 B8: an app, pack or document from a page is saved to Downloads as itself, not by the video downloader.
+        val fileTitle = StreamDownload.titleFor(req, sourceUrl)
+        if (dev.asfakul.yumeiro.online.web.WebFiles.handles(req, fileTitle)) { askFile(context, req, fileTitle, onRefused); return }
         if (!FeatureFlags.on(context, FeatureFlags.Flag.STREAM_DOWNLOAD_PROMPT)) {
             // Old path: start at once.
             when (val o = StreamDownload.enqueue(context, req, sourceUrl)) {
@@ -75,6 +78,27 @@ object StreamDownloadAsk {
                 show(context, req, sourceUrl, offerFor(master, named), named)
             }
         } else show(context, req, sourceUrl, if (tracksOn) offerFor(null, named) else null, named)
+    }
+
+    /** r36 B8: the same popup (name, size), then the system download manager saves the file to Downloads. */
+    private fun askFile(context: Context, req: StreamRequest, title: String, onRefused: (String) -> Unit) {
+        val start = { _: Boolean -> dev.asfakul.yumeiro.online.web.WebFiles.save(context, req, title) }
+        if (!FeatureFlags.on(context, FeatureFlags.Flag.STREAM_DOWNLOAD_PROMPT)) { start(false)?.let(onRefused); return }
+        val apk = dev.asfakul.yumeiro.online.web.WebFiles.mimeFor(null, title) == dev.asfakul.yumeiro.online.web.WebFiles.APK_MIME
+        DownloadPrompt.ask(context, DownloadPrompt.Request(
+            type = DownloadPrompt.Type.LINK,
+            title = title,
+            what = "this file", count = 1,
+            folder = DownloadGroups.LOOSE,
+            quality = "",
+            defaultKeep = true,
+            facts = listOf(if (apk) tr(R.string.app_apk, "App (APK)") else tr(R.string.file, "File")),
+            sizeFor = { _ ->
+                dev.asfakul.yumeiro.online.download.DownloadSize.probe(dev.asfakul.yumeiro.network.NetworkClient.get(context), req.url,
+                    req.requestHeaders() + listOfNotNull(req.userAgent?.let { "User-Agent" to it }), false, false, -1)
+            },
+            start = start,
+        ))
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

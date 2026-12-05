@@ -4948,4 +4948,13 @@
     <string name="yt_set_audio_rate">Audio sample rate</string>
     <string name="yt_set_audio_rate_line">For videos and audio-only downloads. Auto: the highest the video offers</string>
     <string name="yt_set_auto">Auto</string>
+    <!-- r36 B8: files from web pages -->
+    <string name="downloading_file_to_downloads">Downloading \"%1$s\" to Downloads</string>
+    <string name="couldnt_start_this_download">Couldn\'t start this download. Try again, or open the page in your browser.</string>
+    <string name="file_download_failed">\"%1$s\" didn\'t download</string>
+    <string name="file_downloaded">\"%1$s\" downloaded</string>
+    <string name="open_file">Open</string>
+    <string name="app_apk">App (APK)</string>
+    <string name="allow_yumeiro_to_install_apps">Allow Yumeiro to install apps, then tap Install again</string>
+    <string name="no_app_opens_this_file">No app on this device opens this file. It\'s in Downloads.</string>
 </resources>

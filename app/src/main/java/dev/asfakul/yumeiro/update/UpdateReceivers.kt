@@ -26,6 +26,8 @@ class DownloadCompleteReceiver : BroadcastReceiver() {
         if (intent.action != DownloadManager.ACTION_DOWNLOAD_COMPLETE) return
         val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
         if (id < 0) return
+        // r36 B8: a file saved from a web page (an APK offers Install).
+        runCatching { dev.asfakul.yumeiro.online.web.WebFiles.onComplete(context.applicationContext, id) }
         val pending = goAsync()
         UpdateManager.get(context).onSystemDownloadComplete(id) { pending.finish() }
     }
