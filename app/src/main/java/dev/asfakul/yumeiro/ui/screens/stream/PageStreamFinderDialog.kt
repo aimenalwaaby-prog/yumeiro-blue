@@ -128,6 +128,8 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
     private val seen = LinkedHashMap<String, CapturedStream>()
     /** OL-3: when each capture was first seen, so a video switch keeps only what the new video asked for. */
     private val seenAt = HashMap<String, Long>()
+    /** r34 item 35: captures named only by a `<video>` element (address says nothing): a later proof may correct the kind. */
+    private val guessed = HashSet<String>()
     /** OL-3: title of the video playing now; new captures take it. */
     var mediaTitle: String = ""; private set
     var licenseUrl: String? = null; private set
@@ -179,10 +181,18 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
             if (seen.values.any { it.kind == MediaKind.HLS || it.kind == MediaKind.DASH }) return null
         }
         val key = lower.substringBefore('#')
-        if (key in seen) return null
+        seen[key]?.let { old ->
+            // r34 item 35 (hamyra.xyz): the element named it first as a plain file; the page tap or a probe proved a playlist.
+            if (key !in guessed || sniff.source == "element" || sniff.kind == old.kind && sniff.label == old.label) return null
+            guessed -= key
+            val fixed = old.copy(kind = sniff.kind, label = sniff.label, headers = old.headers + headers)
+            seen[key] = fixed
+            return fixed
+        }
         val c = CapturedStream(url, sniff.kind, sniff.label, headers, mediaTitle)
         seen[key] = c
         seenAt[key] = clock()
+        if (sniff.source == "element") guessed += key
         return c
     }
 
@@ -196,7 +206,7 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
         if (!method.equals("GET", true) || !url.startsWith("http", true) || url.length > MAX_URL) return false
         if (probed.size >= MAX_PROBES || seen.size >= MAX_CAPTURES) return false
         val key = url.lowercase().substringBefore('#')
-        if (key in seen || key in probed) return false
+        if (key in seen && key !in guessed || key in probed) return false
         if (dev.asfakul.yumeiro.online.web.AdFilter.isAd(url) || dev.asfakul.yumeiro.online.telegram.TelegramInBrowser.isWebVirtual(url)) return false
         if (StreamSniffer.fromUrl(url) != null) return false // the address already decided
         val path = key.substringBefore('?')
@@ -204,6 +214,17 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
         val h = headers.entries.associate { it.key.lowercase() to it.value.lowercase() }
         val asks = "range" in h || h["accept"].orEmpty().let { a -> "video/" in a || "audio/" in a || "mpegurl" in a || "dash+xml" in a }
         if (!asks) return false
+        probed += key
+        return true
+    }
+
+    /**
+     * r34 item 35: a `<video>` source whose address names nothing (hamyra.xyz's `/px/hls?t=…`) is read once, so a
+     * playlist is played as a playlist even when the page's own requests never show it (native HLS in the WebView).
+     */
+    fun elementProbe(url: String): Boolean {
+        val key = url.lowercase().substringBefore('#')
+        if (key !in guessed || key in probed || probed.size >= MAX_PROBES) return false
         probed += key
         return true
     }
@@ -217,7 +238,7 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
     fun all(): List<CapturedStream> = seen.values.sortedBy { rank(it.kind) }
 
     /** OL-2 Rescan: forgets every capture so the page's streams are offered again from scratch. DRM info stays. */
-    fun reset() { seen.clear(); seenAt.clear() }
+    fun reset() { seen.clear(); seenAt.clear(); guessed.clear() }
 
     /**
      * OL-3: the page switched to another video (a new `<video>` source, a new page or an in-page
@@ -228,7 +249,7 @@ class PageStreamCapture(private val clock: () -> Long = { System.nanoTime() / 1_
     fun newMedia(title: String?): Boolean {
         val now = clock()
         val old = seenAt.filterValues { now - it > NEW_MEDIA_GRACE_MS }.keys
-        old.forEach { seen.remove(it); seenAt.remove(it) }
+        old.forEach { seen.remove(it); seenAt.remove(it); guessed.remove(it) }
         val titled = title?.trim()?.takeIf { it.isNotEmpty() }?.let { retitle(it) } ?: false
         return old.isNotEmpty() || titled
     }
@@ -793,13 +814,12 @@ fun PageStreamFinderDialog(
         if (synchronized(capture) { capture.retitle(title) }) refresh()
     }
 
-    fun record(url: String, method: String, headers: Map<String, String>) {
-        synchronized(capture) { capture.onRequest(url, method, headers) }?.let { c ->
-            main.post { if (found.none { it.url == c.url }) { found.clear(); found.addAll(synchronized(capture) { capture.all() }) } }
-            return
-        }
-        // r34 item 6: an address that names nothing but asks for a byte range / video: read its first bytes.
-        if (!synchronized(capture) { capture.probeCandidate(url, method, headers) }) return
+    fun shown(c: CapturedStream) {
+        main.post { if (found.none { it == c }) { found.clear(); found.addAll(synchronized(capture) { capture.all() }) } }
+    }
+
+    /** Reads the first 2 KB of [url] with the page's cookie and referer; the bytes decide what it is. */
+    fun probe(url: String, headers: Map<String, String>) {
         val pageAt = currentUrl
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val got = runCatching {
@@ -819,15 +839,21 @@ fun PageStreamFinderDialog(
             }.getOrNull() ?: return@launch
             synchronized(capture) { capture.onProbed(url, headers, got.first, got.second, got.third) }?.let { c ->
                 android.util.Log.i("YuFinder", "probe found ${c.kind} ${c.label} on ${dev.asfakul.yumeiro.online.web.ChainDestination.hostOf(url)}")
-                main.post { if (found.none { it.url == c.url }) { found.clear(); found.addAll(synchronized(capture) { capture.all() }) } }
+                shown(c)
             }
         }
     }
 
+    fun record(url: String, method: String, headers: Map<String, String>) {
+        synchronized(capture) { capture.onRequest(url, method, headers) }?.let { c -> shown(c); return }
+        // r34 item 6: an address that names nothing but asks for a byte range / video: read its first bytes.
+        if (!synchronized(capture) { capture.probeCandidate(url, method, headers) }) return
+        probe(url, headers)
+    }
+
     fun pageMedia(url: String, kind: String) {
-        synchronized(capture) { capture.onPageMedia(url, kind) }?.let { c ->
-            main.post { if (found.none { it.url == c.url }) { found.clear(); found.addAll(synchronized(capture) { capture.all() }) } }
-        }
+        synchronized(capture) { capture.onPageMedia(url, kind) }?.let { c -> shown(c) }
+        if ((kind == "element" || kind == "audio") && synchronized(capture) { capture.elementProbe(url) }) probe(url, emptyMap())
     }
 
     /** TB-PREVIEW-1: plays what TeraBox's API or the capture check gave, or keeps the page with the reason. */
