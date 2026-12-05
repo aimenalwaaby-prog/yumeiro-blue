@@ -171,7 +171,6 @@ object OnlineSettings {
         return names.mapNotNull { n -> readSecret(n)?.takeIf { it.isNotBlank() }?.let { n to it } }.toMap()
     }
 
-    @androidx.annotation.VisibleForTesting
     /** R35b: forgets the opened copies, as after a cold start (secrets on disk stay). */
     @androidx.annotation.VisibleForTesting
     fun forgetOpenedForTests() { opened.clear(); secretsWarm = false; keystoreOpensOnMain = 0 }
