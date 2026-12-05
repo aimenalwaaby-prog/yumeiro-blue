@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">%1$s kanalını Canlı TV\'de bul</string>
     <string name="sports_channels_live">Spor kanalları</string>
     <string name="sports_where_watch_tap">Yayıncılar ESPN\'e göre. Canlı TV kanallarınızda bulmak için birine dokunun.</string>
+    <string name="yt_subscribe">Abone ol</string>
+    <string name="yt_subscribed">Abone olundu</string>
+    <string name="yt_subscriptions">Abonelikler</string>
+    <string name="yt_subscribed_to">%1$s kanalına abone olundu</string>
+    <string name="yt_unsubscribed_from">%1$s aboneliği bırakıldı</string>
+    <string name="yt_subs_empty">Bir kanala sayfasından veya bir videonun altından abone olun. Yeni videoları burada görünür.</string>
+    <string name="yt_subs_feed_none">Şu anda kanallarınızdan video yok.</string>
+    <string name="yt_save_to_playlist">Oynatma listesine kaydet</string>
+    <string name="yt_playlist_name">Oynatma listesi adı</string>
+    <string name="yt_added_to">%1$s listesine eklendi</string>
+    <string name="yt_removed_from">%1$s listesinden kaldırıldı</string>
+    <string name="yt_videos_count">%1$d video</string>
+    <string name="yt_playlist_deleted">Oynatma listesi silindi</string>
+    <string name="yt_playlist_empty">Henüz bir şey yok. Eklemek için videonun altında Kaydet\'e dokunun.</string>
+    <string name="yt_playlists_empty">Burada bir liste oluşturun veya videonun altında Kaydet\'e dokunun.</string>
 </resources>

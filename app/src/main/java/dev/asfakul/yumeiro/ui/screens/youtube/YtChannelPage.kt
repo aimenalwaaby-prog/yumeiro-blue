@@ -141,6 +141,9 @@ internal fun YtChannelPage(url: String, fallbackName: String, onBack: () -> Unit
                         val subs = c?.let { formatYtSubscribers(it.subscribers) }.orEmpty()
                         if (subs.isNotBlank()) Text(subs, color = TextSecondary, fontSize = 13.sp)
                     }
+                    // r36 B7 (#74-7): follow the channel in Yumeiro (its new videos show under Subscriptions).
+                    Spacer(Modifier.width(10.dp))
+                    YtSubscribeButton(url, c?.name?.ifBlank { null } ?: fallbackName, c?.avatar, Modifier.testTag("youtube_channel_subscribe"))
                 }
                 val desc = c?.description.orEmpty().trim()
                 if (desc.isNotEmpty()) Text(desc, color = TextTertiary, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 18.dp).padding(bottom = 8.dp))

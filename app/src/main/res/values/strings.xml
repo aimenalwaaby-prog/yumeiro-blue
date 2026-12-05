@@ -4986,4 +4986,20 @@
     <string name="sports_find_on_live">Find %1$s on Live TV</string>
     <string name="sports_channels_live">Sports channels</string>
     <string name="sports_where_watch_tap">Broadcasters as ESPN lists them. Tap one to find it in your Live TV channels.</string>
+    <!-- r36 B7 (#74-7) -->
+    <string name="yt_subscribe">Subscribe</string>
+    <string name="yt_subscribed">Subscribed</string>
+    <string name="yt_subscriptions">Subscriptions</string>
+    <string name="yt_subscribed_to">Subscribed to %1$s</string>
+    <string name="yt_unsubscribed_from">Unsubscribed from %1$s</string>
+    <string name="yt_subs_empty">Subscribe to a channel on its page or under a video. Its new videos show here.</string>
+    <string name="yt_subs_feed_none">No videos from your channels right now.</string>
+    <string name="yt_save_to_playlist">Save to playlist</string>
+    <string name="yt_playlist_name">Playlist name</string>
+    <string name="yt_added_to">Added to %1$s</string>
+    <string name="yt_removed_from">Removed from %1$s</string>
+    <string name="yt_videos_count">%1$d videos</string>
+    <string name="yt_playlist_deleted">Playlist deleted</string>
+    <string name="yt_playlist_empty">Nothing here yet. Tap Save under a video to add it.</string>
+    <string name="yt_playlists_empty">Make a playlist here or tap Save under a video.</string>
 </resources>

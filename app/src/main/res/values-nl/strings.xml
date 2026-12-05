@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">%1$s zoeken in Live-tv</string>
     <string name="sports_channels_live">Sportzenders</string>
     <string name="sports_where_watch_tap">Zenders volgens ESPN. Tik op een zender om hem in je Live-tv-zenders te vinden.</string>
+    <string name="yt_subscribe">Abonneren</string>
+    <string name="yt_subscribed">Geabonneerd</string>
+    <string name="yt_subscriptions">Abonnementen</string>
+    <string name="yt_subscribed_to">Geabonneerd op %1$s</string>
+    <string name="yt_unsubscribed_from">Abonnement op %1$s opgezegd</string>
+    <string name="yt_subs_empty">Abonneer op een kanaal via de kanaalpagina of onder een video. Nieuwe video\'s verschijnen hier.</string>
+    <string name="yt_subs_feed_none">Nu geen video\'s van je kanalen.</string>
+    <string name="yt_save_to_playlist">Opslaan in playlist</string>
+    <string name="yt_playlist_name">Naam van playlist</string>
+    <string name="yt_added_to">Toegevoegd aan %1$s</string>
+    <string name="yt_removed_from">Verwijderd uit %1$s</string>
+    <string name="yt_videos_count">%1$d video\'s</string>
+    <string name="yt_playlist_deleted">Playlist verwijderd</string>
+    <string name="yt_playlist_empty">Nog niets hier. Tik onder een video op Opslaan om die toe te voegen.</string>
+    <string name="yt_playlists_empty">Maak hier een playlist of tik onder een video op Opslaan.</string>
 </resources>

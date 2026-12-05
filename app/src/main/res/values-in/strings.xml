@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">Cari %1$s di TV Langsung</string>
     <string name="sports_channels_live">Saluran olahraga</string>
     <string name="sports_where_watch_tap">Penyiar menurut ESPN. Ketuk salah satu untuk mencarinya di saluran TV Langsung Anda.</string>
+    <string name="yt_subscribe">Subscribe</string>
+    <string name="yt_subscribed">Disubscribe</string>
+    <string name="yt_subscriptions">Langganan</string>
+    <string name="yt_subscribed_to">Berlangganan %1$s</string>
+    <string name="yt_unsubscribed_from">Berhenti berlangganan %1$s</string>
+    <string name="yt_subs_empty">Subscribe channel dari halamannya atau di bawah video. Video barunya muncul di sini.</string>
+    <string name="yt_subs_feed_none">Belum ada video dari channel Anda.</string>
+    <string name="yt_save_to_playlist">Simpan ke playlist</string>
+    <string name="yt_playlist_name">Nama playlist</string>
+    <string name="yt_added_to">Ditambahkan ke %1$s</string>
+    <string name="yt_removed_from">Dihapus dari %1$s</string>
+    <string name="yt_videos_count">%1$d video</string>
+    <string name="yt_playlist_deleted">Playlist dihapus</string>
+    <string name="yt_playlist_empty">Belum ada apa-apa. Ketuk Simpan di bawah video untuk menambahkannya.</string>
+    <string name="yt_playlists_empty">Buat playlist di sini atau ketuk Simpan di bawah video.</string>
 </resources>

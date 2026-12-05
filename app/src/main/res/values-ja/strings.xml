@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">ライブTVで%1$sを探す</string>
     <string name="sports_channels_live">スポーツチャンネル</string>
     <string name="sports_where_watch_tap">放送局はESPNの情報です。タップするとライブTVのチャンネルから探せます。</string>
+    <string name="yt_subscribe">登録</string>
+    <string name="yt_subscribed">登録済み</string>
+    <string name="yt_subscriptions">登録チャンネル</string>
+    <string name="yt_subscribed_to">%1$s を登録しました</string>
+    <string name="yt_unsubscribed_from">%1$s の登録を解除しました</string>
+    <string name="yt_subs_empty">チャンネルのページか動画の下で登録すると、新しい動画がここに表示されます。</string>
+    <string name="yt_subs_feed_none">登録チャンネルの動画は今ありません。</string>
+    <string name="yt_save_to_playlist">プレイリストに保存</string>
+    <string name="yt_playlist_name">プレイリスト名</string>
+    <string name="yt_added_to">%1$s に追加しました</string>
+    <string name="yt_removed_from">%1$s から削除しました</string>
+    <string name="yt_videos_count">%1$d 本の動画</string>
+    <string name="yt_playlist_deleted">プレイリストを削除しました</string>
+    <string name="yt_playlist_empty">まだ何もありません。動画の下の「保存」で追加できます。</string>
+    <string name="yt_playlists_empty">ここでプレイリストを作るか、動画の下の「保存」をタップします。</string>
 </resources>

@@ -375,6 +375,8 @@ object Profiles {
     val SCOPED_PREFS = listOf(
         // r36 N2 (#74): the bottom bar too.
         "yu_nav",
+        // r36 B7 (#74-7): followed channels and own video playlists.
+        "yt_library",
         "yt_history", "online_settings", "private_vault", "pinned_extensions", "pinned_playlists", "upcoming",
         // B19 (GH-47): searches, saved and visited websites, site sign-in marks, Play Link / Live TV recents and
         // episode marks are the profile's own too (they were shared by every profile).

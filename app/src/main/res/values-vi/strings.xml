@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">Tìm %1$s trên TV trực tiếp</string>
     <string name="sports_channels_live">Kênh thể thao</string>
     <string name="sports_where_watch_tap">Đài phát theo ESPN. Chạm vào một đài để tìm trong các kênh TV trực tiếp của bạn.</string>
+    <string name="yt_subscribe">Đăng ký</string>
+    <string name="yt_subscribed">Đã đăng ký</string>
+    <string name="yt_subscriptions">Kênh đăng ký</string>
+    <string name="yt_subscribed_to">Đã đăng ký %1$s</string>
+    <string name="yt_unsubscribed_from">Đã hủy đăng ký %1$s</string>
+    <string name="yt_subs_empty">Đăng ký kênh trên trang kênh hoặc dưới video. Video mới của kênh sẽ hiện ở đây.</string>
+    <string name="yt_subs_feed_none">Hiện chưa có video từ các kênh của bạn.</string>
+    <string name="yt_save_to_playlist">Lưu vào danh sách phát</string>
+    <string name="yt_playlist_name">Tên danh sách phát</string>
+    <string name="yt_added_to">Đã thêm vào %1$s</string>
+    <string name="yt_removed_from">Đã xóa khỏi %1$s</string>
+    <string name="yt_videos_count">%1$d video</string>
+    <string name="yt_playlist_deleted">Đã xóa danh sách phát</string>
+    <string name="yt_playlist_empty">Chưa có gì. Nhấn Lưu dưới video để thêm.</string>
+    <string name="yt_playlists_empty">Tạo danh sách phát ở đây hoặc nhấn Lưu dưới video.</string>
 </resources>

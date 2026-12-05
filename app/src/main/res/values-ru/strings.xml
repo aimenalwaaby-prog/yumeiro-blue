@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">Найти %1$s в прямом эфире</string>
     <string name="sports_channels_live">Спортивные каналы</string>
     <string name="sports_where_watch_tap">Вещатели по данным ESPN. Нажмите на один, чтобы найти его среди ваших каналов прямого эфира.</string>
+    <string name="yt_subscribe">Подписаться</string>
+    <string name="yt_subscribed">Вы подписаны</string>
+    <string name="yt_subscriptions">Подписки</string>
+    <string name="yt_subscribed_to">Вы подписались на %1$s</string>
+    <string name="yt_unsubscribed_from">Вы отписались от %1$s</string>
+    <string name="yt_subs_empty">Подпишитесь на канал на его странице или под видео. Новые видео появятся здесь.</string>
+    <string name="yt_subs_feed_none">Сейчас нет видео с ваших каналов.</string>
+    <string name="yt_save_to_playlist">Сохранить в плейлист</string>
+    <string name="yt_playlist_name">Название плейлиста</string>
+    <string name="yt_added_to">Добавлено в %1$s</string>
+    <string name="yt_removed_from">Удалено из %1$s</string>
+    <string name="yt_videos_count">Видео: %1$d</string>
+    <string name="yt_playlist_deleted">Плейлист удалён</string>
+    <string name="yt_playlist_empty">Пока пусто. Нажмите «Сохранить» под видео, чтобы добавить его.</string>
+    <string name="yt_playlists_empty">Создайте плейлист здесь или нажмите «Сохранить» под видео.</string>
 </resources>

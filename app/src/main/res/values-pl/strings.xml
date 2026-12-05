@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">Znajdź %1$s w TV na żywo</string>
     <string name="sports_channels_live">Kanały sportowe</string>
     <string name="sports_where_watch_tap">Nadawcy według ESPN. Dotknij jednego, aby znaleźć go w swoich kanałach TV na żywo.</string>
+    <string name="yt_subscribe">Subskrybuj</string>
+    <string name="yt_subscribed">Subskrybujesz</string>
+    <string name="yt_subscriptions">Subskrypcje</string>
+    <string name="yt_subscribed_to">Subskrybujesz %1$s</string>
+    <string name="yt_unsubscribed_from">Anulowano subskrypcję %1$s</string>
+    <string name="yt_subs_empty">Subskrybuj kanał na jego stronie lub pod filmem. Jego nowe filmy pojawią się tutaj.</string>
+    <string name="yt_subs_feed_none">Teraz brak filmów z Twoich kanałów.</string>
+    <string name="yt_save_to_playlist">Zapisz na playliście</string>
+    <string name="yt_playlist_name">Nazwa playlisty</string>
+    <string name="yt_added_to">Dodano do %1$s</string>
+    <string name="yt_removed_from">Usunięto z %1$s</string>
+    <string name="yt_videos_count">Filmy: %1$d</string>
+    <string name="yt_playlist_deleted">Usunięto playlistę</string>
+    <string name="yt_playlist_empty">Na razie pusto. Stuknij Zapisz pod filmem, aby go dodać.</string>
+    <string name="yt_playlists_empty">Utwórz tu playlistę lub stuknij Zapisz pod filmem.</string>
 </resources>

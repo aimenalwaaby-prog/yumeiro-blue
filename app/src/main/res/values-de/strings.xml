@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">%1$s in Live-TV suchen</string>
     <string name="sports_channels_live">Sportsender</string>
     <string name="sports_where_watch_tap">Sender laut ESPN. Tippe auf einen, um ihn in deinen Live-TV-Sendern zu finden.</string>
+    <string name="yt_subscribe">Abonnieren</string>
+    <string name="yt_subscribed">Abonniert</string>
+    <string name="yt_subscriptions">Abos</string>
+    <string name="yt_subscribed_to">%1$s abonniert</string>
+    <string name="yt_unsubscribed_from">%1$s nicht mehr abonniert</string>
+    <string name="yt_subs_empty">Abonniere einen Kanal auf seiner Seite oder unter einem Video. Seine neuen Videos erscheinen hier.</string>
+    <string name="yt_subs_feed_none">Gerade keine Videos von deinen Kanälen.</string>
+    <string name="yt_save_to_playlist">In Playlist speichern</string>
+    <string name="yt_playlist_name">Name der Playlist</string>
+    <string name="yt_added_to">Zu %1$s hinzugefügt</string>
+    <string name="yt_removed_from">Aus %1$s entfernt</string>
+    <string name="yt_videos_count">%1$d Videos</string>
+    <string name="yt_playlist_deleted">Playlist gelöscht</string>
+    <string name="yt_playlist_empty">Noch nichts hier. Tippe unter einem Video auf Speichern.</string>
+    <string name="yt_playlists_empty">Erstelle hier eine Playlist oder tippe unter einem Video auf Speichern.</string>
 </resources>

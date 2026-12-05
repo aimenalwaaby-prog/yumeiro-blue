@@ -175,6 +175,9 @@ fun YouTubeMusicScreen(onPlay: (YtItem, List<YtItem>) -> Unit, modifier: Modifie
 
 
 private const val FOR_YOU = "for_you"
+/** r36 B7 (#74-7): followed channels and own playlists, beside For you. */
+private const val SUBS_CHIP = "yt_subs"
+private const val LISTS_CHIP = "yt_lists"
 
 /**
  * R15 Phase 3 (ADR-008): the discovery state of YouTube / YouTube Music lives for the process, not
@@ -263,6 +266,9 @@ private fun YtBrowse(
         }
     }
     val history by YtHistory.items.collectAsState()
+    val ytSubs by dev.asfakul.yumeiro.youtube.YtSubs.items.collectAsState()
+    val ytLists by dev.asfakul.yumeiro.youtube.YtPlaylists.items.collectAsState()
+    LaunchedEffect(Unit) { if (!music) { dev.asfakul.yumeiro.youtube.YtSubs.load(app); dev.asfakul.yumeiro.youtube.YtPlaylists.load(app) } }
     // Offline, the page banner already explains what still works; empty skeleton shelves would only look broken.
     val netOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
     val mine = remember(history) { history.filter { it.music == music } }
@@ -439,6 +445,12 @@ private fun YtBrowse(
             modifier = Modifier.testTag("youtube_chips"),
         ) {
             item("c_for_you") { YtChip(tr(R.string.for_you_2, "For you"), chip == FOR_YOU, modifier = Modifier.testTag("youtube_chip_for_you")) { chip = FOR_YOU } }
+            if (!music && (ytSubs.isNotEmpty() || chip == SUBS_CHIP)) item("c_subs") {
+                YtChip(tr(R.string.yt_subscriptions, "Subscriptions"), chip == SUBS_CHIP, modifier = Modifier.testTag("youtube_chip_subs")) { chip = SUBS_CHIP }
+            }
+            if (!music) item("c_lists") {
+                YtChip(stringResource(R.string.playlists), chip == LISTS_CHIP, modifier = Modifier.testTag("youtube_chip_playlists")) { chip = LISTS_CHIP }
+            }
             itemsIndexed(feeds, key = { _, f -> "c_${f.id}" }) { _, f ->
                 val topic = f.overline == tr(R.string.your_topic, "Your topic")
                 YtChip(
@@ -452,6 +464,8 @@ private fun YtBrowse(
         }
         }) {
 
+        if (!music && chip == SUBS_CHIP) { YtSubsPane(onOpenChannel = { u, n -> channelName = n; channelUrl = u }, onPlay = onPlay); return@HideOnScrollColumn }
+        if (!music && chip == LISTS_CHIP) { YtPlaylistsPane(onPlay = onPlay); return@HideOnScrollColumn }
         val selected = feeds.firstOrNull { it.id == chip }
         if (chip != FOR_YOU && selected != null) {
             LaunchedEffect(selected.id) { openFeed(selected) }

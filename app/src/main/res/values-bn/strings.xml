@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">লাইভ টিভিতে %1$s খুঁজুন</string>
     <string name="sports_channels_live">খেলার চ্যানেল</string>
     <string name="sports_where_watch_tap">ESPN যেভাবে তালিকা দেয় সেই সম্প্রচারকারী। আপনার লাইভ টিভি চ্যানেলে খুঁজতে একটিতে ট্যাপ করুন।</string>
+    <string name="yt_subscribe">সাবস্ক্রাইব</string>
+    <string name="yt_subscribed">সাবস্ক্রাইব করা হয়েছে</string>
+    <string name="yt_subscriptions">সাবস্ক্রিপশন</string>
+    <string name="yt_subscribed_to">%1$s-এ সাবস্ক্রাইব করা হয়েছে</string>
+    <string name="yt_unsubscribed_from">%1$s থেকে আনসাবস্ক্রাইব করা হয়েছে</string>
+    <string name="yt_subs_empty">চ্যানেলের পেজে বা ভিডিওর নিচে সাবস্ক্রাইব করুন। নতুন ভিডিও এখানে দেখাবে।</string>
+    <string name="yt_subs_feed_none">এখন আপনার চ্যানেলগুলোর কোনো ভিডিও নেই।</string>
+    <string name="yt_save_to_playlist">প্লেলিস্টে সেভ করুন</string>
+    <string name="yt_playlist_name">প্লেলিস্টের নাম</string>
+    <string name="yt_added_to">%1$s-এ যোগ হয়েছে</string>
+    <string name="yt_removed_from">%1$s থেকে সরানো হয়েছে</string>
+    <string name="yt_videos_count">%1$dটি ভিডিও</string>
+    <string name="yt_playlist_deleted">প্লেলিস্ট মুছে ফেলা হয়েছে</string>
+    <string name="yt_playlist_empty">এখানে এখনো কিছু নেই। যোগ করতে ভিডিওর নিচে সেভ চাপুন।</string>
+    <string name="yt_playlists_empty">এখানে প্লেলিস্ট বানান বা ভিডিওর নিচে সেভ চাপুন।</string>
 </resources>

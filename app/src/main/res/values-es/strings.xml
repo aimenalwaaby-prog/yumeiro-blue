@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">Buscar %1$s en TV en directo</string>
     <string name="sports_channels_live">Canales de deportes</string>
     <string name="sports_where_watch_tap">Emisoras según ESPN. Toca una para buscarla en tus canales de TV en directo.</string>
+    <string name="yt_subscribe">Suscribirse</string>
+    <string name="yt_subscribed">Suscrito</string>
+    <string name="yt_subscriptions">Suscripciones</string>
+    <string name="yt_subscribed_to">Te suscribiste a %1$s</string>
+    <string name="yt_unsubscribed_from">Cancelaste la suscripción a %1$s</string>
+    <string name="yt_subs_empty">Suscríbete a un canal desde su página o debajo de un video. Sus videos nuevos aparecen aquí.</string>
+    <string name="yt_subs_feed_none">Ahora no hay videos de tus canales.</string>
+    <string name="yt_save_to_playlist">Guardar en lista</string>
+    <string name="yt_playlist_name">Nombre de la lista</string>
+    <string name="yt_added_to">Añadido a %1$s</string>
+    <string name="yt_removed_from">Quitado de %1$s</string>
+    <string name="yt_videos_count">%1$d videos</string>
+    <string name="yt_playlist_deleted">Lista eliminada</string>
+    <string name="yt_playlist_empty">Aún no hay nada. Toca Guardar debajo de un video para añadirlo.</string>
+    <string name="yt_playlists_empty">Crea una lista aquí o toca Guardar debajo de un video.</string>
 </resources>

@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">ابحث عن %1$s في البث المباشر</string>
     <string name="sports_channels_live">القنوات الرياضية</string>
     <string name="sports_where_watch_tap">الجهات الناقلة كما يذكرها ESPN. انقر على إحداها للعثور عليها في قنوات البث المباشر.</string>
+    <string name="yt_subscribe">اشتراك</string>
+    <string name="yt_subscribed">مشترك</string>
+    <string name="yt_subscriptions">الاشتراكات</string>
+    <string name="yt_subscribed_to">تم الاشتراك في %1$s</string>
+    <string name="yt_unsubscribed_from">تم إلغاء الاشتراك في %1$s</string>
+    <string name="yt_subs_empty">اشترك في قناة من صفحتها أو أسفل فيديو. تظهر فيديوهاتها الجديدة هنا.</string>
+    <string name="yt_subs_feed_none">لا توجد فيديوهات من قنواتك الآن.</string>
+    <string name="yt_save_to_playlist">حفظ في قائمة تشغيل</string>
+    <string name="yt_playlist_name">اسم قائمة التشغيل</string>
+    <string name="yt_added_to">تمت الإضافة إلى %1$s</string>
+    <string name="yt_removed_from">تمت الإزالة من %1$s</string>
+    <string name="yt_videos_count">%1$d فيديو</string>
+    <string name="yt_playlist_deleted">تم حذف قائمة التشغيل</string>
+    <string name="yt_playlist_empty">لا شيء هنا بعد. اضغط حفظ أسفل فيديو لإضافته.</string>
+    <string name="yt_playlists_empty">أنشئ قائمة تشغيل هنا أو اضغط حفظ أسفل فيديو.</string>
 </resources>

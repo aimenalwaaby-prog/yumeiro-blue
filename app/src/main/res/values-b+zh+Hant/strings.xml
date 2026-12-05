@@ -4983,4 +4983,19 @@
     <string name="sports_find_on_live">在電視直播中尋找 %1$s</string>
     <string name="sports_channels_live">體育頻道</string>
     <string name="sports_where_watch_tap">轉播方資訊來自 ESPN。輕觸一個即可在你的電視直播頻道中尋找。</string>
+    <string name="yt_subscribe">訂閱</string>
+    <string name="yt_subscribed">已訂閱</string>
+    <string name="yt_subscriptions">訂閱內容</string>
+    <string name="yt_subscribed_to">已訂閱 %1$s</string>
+    <string name="yt_unsubscribed_from">已取消訂閱 %1$s</string>
+    <string name="yt_subs_empty">在頻道頁面或影片下方訂閱頻道，它的新影片會顯示在這裡。</string>
+    <string name="yt_subs_feed_none">你的頻道暫時沒有影片。</string>
+    <string name="yt_save_to_playlist">儲存到播放清單</string>
+    <string name="yt_playlist_name">播放清單名稱</string>
+    <string name="yt_added_to">已加入 %1$s</string>
+    <string name="yt_removed_from">已從 %1$s 移除</string>
+    <string name="yt_videos_count">%1$d 部影片</string>
+    <string name="yt_playlist_deleted">播放清單已刪除</string>
+    <string name="yt_playlist_empty">這裡還沒有內容。點按影片下方的儲存即可加入。</string>
+    <string name="yt_playlists_empty">在這裡建立播放清單，或點按影片下方的儲存。</string>
 </resources>
