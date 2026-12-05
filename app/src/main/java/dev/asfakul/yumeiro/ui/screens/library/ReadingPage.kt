@@ -132,7 +132,7 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
             item("cr_h") { LibrarySectionHeader("Continue reading") }
             item("cr_clear") { dev.asfakul.yumeiro.ui.components.ClearHistoryBar(reading.size, { dev.asfakul.yumeiro.ui.components.ReadingHistory.clearNovels(context) }, "reading_novel_history_clear") }
             item("cr") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LazyRow(Modifier.testTag("reading_continue_row"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(reading.take(20), key = { "ncr_" + it.key }) { e ->
                         NovelShelfCover(e, e.chapterName, onLongClick = { asking = e }) { val r = onResume; if (r != null) r(e) else onOpenNovel(item(e)) }
                     }

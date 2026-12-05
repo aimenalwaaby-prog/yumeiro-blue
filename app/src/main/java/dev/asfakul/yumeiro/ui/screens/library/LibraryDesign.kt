@@ -358,7 +358,7 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
             item("cr_h") { LibrarySectionHeader("Continue reading") }
             item("cr_clear") { dev.asfakul.yumeiro.ui.components.ClearHistoryBar(reading.size, { dev.asfakul.yumeiro.ui.components.ReadingHistory.clearManga(context) }, "reading_manga_history_clear") }
             item("cr") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LazyRow(Modifier.testTag("reading_continue_row"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(reading.take(20), key = { "cr_" + it.key }) { e -> ShelfCover(e, e.lastChapterName, onLongClick = { asking = e }) { val r = onResume; if (r != null && e.lastChapterUrl != null) r(e) else onOpenTitle(MangaItem(e.providerId, e.url, e.title, e.cover)) } }
                 }
             }
