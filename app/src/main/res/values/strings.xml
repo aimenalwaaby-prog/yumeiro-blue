@@ -4969,4 +4969,15 @@
     <!-- r36 B5: Music history -->
     <string name="music_history_clear_ask">Clear this list? Your songs and playlists stay.</string>
     <string name="music_history_cleared">Listening history cleared</string>
+    <string name="shelf_poster_size">Poster size</string>
+    <string name="shelf_per_row">%1$s per row</string>
+    <string name="shelf_card_style">Card style</string>
+    <string name="shelf_card_standard">Standard</string>
+    <string name="shelf_card_compact">Compact</string>
+    <string name="shelf_card_poster">Poster only</string>
+    <string name="shelf_scroll">Scroll</string>
+    <string name="shelf_scroll_vertical">Vertical grid</string>
+    <string name="shelf_scroll_horizontal">Horizontal shelves</string>
+    <string name="shelf_not_started">Not started</string>
+    <string name="library_video_empty_hint">Save a title to My List, download an episode or keep a book, and it shows here.</string>
 </resources>
