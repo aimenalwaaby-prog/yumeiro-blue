@@ -4978,4 +4978,6 @@
     <string name="shelf_not_started">شروع نشده</string>
     <string name="library_video_empty_hint">عنوانی را در فهرست من ذخیره کنید، قسمتی را دانلود کنید یا کتابی نگه دارید تا اینجا نمایش داده شود.</string>
     <string name="nav_edit_keep_one">دست‌کم یک مورد را در نوار نگه دارید</string>
+    <string name="switch_profile">تغییر نمایه</string>
+    <string name="switch_profile_now">تغییر نمایه، اکنون %1$s</string>
 </resources>

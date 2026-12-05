@@ -4978,4 +4978,6 @@
     <string name="shelf_not_started">Belum dimulai</string>
     <string name="library_video_empty_hint">Simpan judul ke Daftar Saya, unduh episode, atau simpan buku, dan itu akan muncul di sini.</string>
     <string name="nav_edit_keep_one">Sisakan setidaknya satu item di bilah</string>
+    <string name="switch_profile">Ganti profil</string>
+    <string name="switch_profile_now">Ganti profil, sekarang %1$s</string>
 </resources>

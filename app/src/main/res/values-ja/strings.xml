@@ -4978,4 +4978,6 @@
     <string name="shelf_not_started">未読</string>
     <string name="library_video_empty_hint">マイリストに作品を保存するか、エピソードをダウンロードするか、本を保存するとここに表示されます。</string>
     <string name="nav_edit_keep_one">バーには少なくとも1つの項目が必要です</string>
+    <string name="switch_profile">プロフィールを切り替え</string>
+    <string name="switch_profile_now">プロフィールを切り替え（現在: %1$s）</string>
 </resources>

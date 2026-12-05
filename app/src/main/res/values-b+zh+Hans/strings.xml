@@ -4978,4 +4978,6 @@
     <string name="shelf_not_started">未开始</string>
     <string name="library_video_empty_hint">将作品加入我的片单、下载一集或收藏一本书，它就会显示在这里。</string>
     <string name="nav_edit_keep_one">导航栏至少要保留一项</string>
+    <string name="switch_profile">切换个人资料</string>
+    <string name="switch_profile_now">切换个人资料，当前为 %1$s</string>
 </resources>

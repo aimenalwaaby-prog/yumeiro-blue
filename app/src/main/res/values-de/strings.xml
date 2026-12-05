@@ -4978,4 +4978,6 @@
     <string name="shelf_not_started">Nicht begonnen</string>
     <string name="library_video_empty_hint">Speichere einen Titel in Meine Liste, lade eine Folge herunter oder behalte ein Buch – dann erscheint es hier.</string>
     <string name="nav_edit_keep_one">Mindestens ein Eintrag muss in der Leiste bleiben</string>
+    <string name="switch_profile">Profil wechseln</string>
+    <string name="switch_profile_now">Profil wechseln, aktuell %1$s</string>
 </resources>

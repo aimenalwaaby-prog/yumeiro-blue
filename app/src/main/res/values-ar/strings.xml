@@ -4978,4 +4978,6 @@
     <string name="shelf_not_started">لم يبدأ</string>
     <string name="library_video_empty_hint">احفظ عنوانًا في قائمتي أو نزّل حلقة أو احتفظ بكتاب، وسيظهر هنا.</string>
     <string name="nav_edit_keep_one">أبقِ عنصرًا واحدًا على الأقل في الشريط</string>
+    <string name="switch_profile">تبديل الملف الشخصي</string>
+    <string name="switch_profile_now">تبديل الملف الشخصي، الحالي %1$s</string>
 </resources>

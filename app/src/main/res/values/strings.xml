@@ -4981,4 +4981,6 @@
     <string name="shelf_scroll_horizontal">Horizontal shelves</string>
     <string name="shelf_not_started">Not started</string>
     <string name="library_video_empty_hint">Save a title to My List, download an episode or keep a book, and it shows here.</string>
+    <string name="switch_profile">Switch profile</string>
+    <string name="switch_profile_now">Switch profile, now %1$s</string>
 </resources>

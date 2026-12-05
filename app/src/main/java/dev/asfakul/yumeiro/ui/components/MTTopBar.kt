@@ -158,6 +158,8 @@ fun MTTopBar(
     onTopPageClick: ((dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut) -> Unit)? = null,
     /** r36 B10: Settings is off the bottom bar, so the top bar keeps a gear to it; null = no gear. */
     onSettingsClick: (() -> Unit)? = null,
+    /** r36 B11: the current profile's avatar (quick switch), last in the row; null = none. */
+    profileButton: (@Composable () -> Unit)? = null,
 ) {
     var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
     // The text last committed; suggestions hide until the user types something new.
@@ -373,6 +375,7 @@ fun MTTopBar(
                         onClick = pageAction.onClick,
                         modifier = Modifier.testTag(pageAction.tag)
                     )
+                    if (profileButton != null && !showBackButton) profileButton()
                 }
             }
         }

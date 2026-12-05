@@ -4978,4 +4978,6 @@
     <string name="shelf_not_started">शुरू नहीं हुआ</string>
     <string name="library_video_empty_hint">मेरी सूची में कोई टाइटल सहेजें, कोई एपिसोड डाउनलोड करें या कोई किताब रखें, वह यहाँ दिखेगा।</string>
     <string name="nav_edit_keep_one">बार में कम से कम एक आइटम रखें</string>
+    <string name="switch_profile">प्रोफ़ाइल बदलें</string>
+    <string name="switch_profile_now">प्रोफ़ाइल बदलें, अभी %1$s</string>
 </resources>

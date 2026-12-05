@@ -4978,4 +4978,6 @@
     <string name="shelf_not_started">Non iniziato</string>
     <string name="library_video_empty_hint">Salva un titolo nella Mia lista, scarica un episodio o tieni un libro e comparirà qui.</string>
     <string name="nav_edit_keep_one">Lascia almeno un elemento nella barra</string>
+    <string name="switch_profile">Cambia profilo</string>
+    <string name="switch_profile_now">Cambia profilo, ora %1$s</string>
 </resources>

@@ -4978,4 +4978,6 @@
     <string name="shelf_not_started">시작 안 함</string>
     <string name="library_video_empty_hint">내 목록에 작품을 저장하거나 에피소드를 다운로드하거나 책을 보관하면 여기에 표시됩니다.</string>
     <string name="nav_edit_keep_one">바에 항목을 하나 이상 남겨 두세요</string>
+    <string name="switch_profile">프로필 전환</string>
+    <string name="switch_profile_now">프로필 전환, 현재 %1$s</string>
 </resources>

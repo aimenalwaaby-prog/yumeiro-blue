@@ -4978,4 +4978,6 @@
     <string name="shelf_not_started">ยังไม่เริ่ม</string>
     <string name="library_video_empty_hint">บันทึกเรื่องลงในรายการของฉัน ดาวน์โหลดตอน หรือเก็บหนังสือไว้ แล้วจะแสดงที่นี่</string>
     <string name="nav_edit_keep_one">เก็บไว้ในแถบอย่างน้อยหนึ่งรายการ</string>
+    <string name="switch_profile">สลับโปรไฟล์</string>
+    <string name="switch_profile_now">สลับโปรไฟล์ ตอนนี้ %1$s</string>
 </resources>

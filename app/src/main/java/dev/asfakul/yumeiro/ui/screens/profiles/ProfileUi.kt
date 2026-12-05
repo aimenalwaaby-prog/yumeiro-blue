@@ -36,6 +36,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -387,4 +389,60 @@ private fun digitOf(k: Key): String? = when (k) {
     Key.Three, Key.NumPad3 -> "3"; Key.Four, Key.NumPad4 -> "4"; Key.Five, Key.NumPad5 -> "5"
     Key.Six, Key.NumPad6 -> "6"; Key.Seven, Key.NumPad7 -> "7"; Key.Eight, Key.NumPad8 -> "8"
     Key.Nine, Key.NumPad9 -> "9"; else -> null
+}
+
+/**
+ * r36 B11 (#62-11): quick profile switch from the main pages, the way CloudStream's home avatar works (behaviour only):
+ * the current profile's avatar sits in the top bar; tapping it lists the profiles, a locked one asks for its PIN first,
+ * and Manage profiles opens Settings › Profiles. Offered when the person has more than one profile.
+ */
+object QuickProfiles {
+    fun offered(context: android.content.Context, count: Int): Boolean =
+        count > 1 && runCatching { FeatureFlags.on(context, FeatureFlags.Flag.PROFILES) }.getOrDefault(false)
+}
+
+/** The top-bar avatar (44 dp target like the other header actions). */
+@Composable
+fun ProfileTopButton(profile: Profiles.Profile, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val label = tr(R.string.switch_profile_now, "Switch profile, now %1\$s", profile.name)
+    Box(
+        modifier.size(44.dp).clip(CircleShape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label }
+            .testTag("topbar_profile_action"),
+        contentAlignment = Alignment.Center,
+    ) { ProfileAvatar(profile, 34.dp) }
+}
+
+/** The quick switch list. Picking the open profile just closes it; another one restarts into it ([ProfileSession.open]). */
+@Composable
+fun QuickProfileSheet(activity: Activity, open: Boolean, onDismiss: () -> Unit, onManage: () -> Unit) {
+    val list by Profiles.profiles.collectAsState()
+    val current by Profiles.currentFlow.collectAsState()
+    var unlocking by remember { mutableStateOf<Profiles.Profile?>(null) }
+    dev.asfakul.yumeiro.ui.components.YuMenu(expanded = open, onDismissRequest = onDismiss, title = tr(R.string.switch_profile, "Switch profile")) {
+        list.forEach { p ->
+            dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                text = { Text(p.name, maxLines = 1) },
+                leadingIcon = { ProfileAvatar(p, 32.dp, selected = p.id == current) },
+                trailingIcon = if (p.id == current) ({ Icon(Icons.Default.Check, null, tint = SpotifyGreen) }) else null,
+                onClick = {
+                    onDismiss()
+                    when {
+                        p.id == current -> Unit
+                        p.locked -> unlocking = p
+                        else -> ProfileSession.open(activity, p.id)
+                    }
+                },
+                modifier = Modifier.testTag("quick_profile_${p.id}"),
+            )
+        }
+        dev.asfakul.yumeiro.ui.components.YuMenuItem(
+            text = { Text(stringResource(R.string.manage_profiles)) },
+            leadingIcon = { Icon(Icons.Default.Edit, null) },
+            onClick = { onDismiss(); onManage() },
+            modifier = Modifier.testTag("quick_profile_manage"),
+        )
+    }
+    unlocking?.let { p -> UnlockProfileDialog(activity, p, onDismiss = { unlocking = null }, onUnlocked = { unlocking = null; ProfileSession.open(activity, p.id) }) }
 }
