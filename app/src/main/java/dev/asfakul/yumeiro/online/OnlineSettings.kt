@@ -114,10 +114,22 @@ object OnlineSettings {
     /** Session-only copies, used when the Keystore can't encrypt. Secrets are never written in plaintext. */
     private val volatileSecrets = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    /**
+     * R35 item 3: opened secrets, keyed by name and checked against the sealed text on disk. Every read used
+     * to go to the Android Keystore (several binder calls each); the Tracking screen reads about 20 per draw,
+     * on the main thread, and froze on slower phones and TVs. A changed or removed value on disk misses.
+     */
+    private val opened = java.util.concurrent.ConcurrentHashMap<String, Pair<String, String>>()
+    @Volatile var keystoreOpens = 0; private set
+
     private fun readSecret(name: String): String? {
         volatileSecrets[name]?.let { return it }
         val stored = secrets?.getString(name, null) ?: return null
-        if (dev.asfakul.yumeiro.security.SecretBox.isSealed(stored)) return dev.asfakul.yumeiro.security.SecretBox.open(stored)
+        opened[name]?.let { (sealed, plain) -> if (sealed == stored) return plain }
+        if (dev.asfakul.yumeiro.security.SecretBox.isSealed(stored)) {
+            keystoreOpens++
+            return dev.asfakul.yumeiro.security.SecretBox.open(stored)?.also { opened[name] = stored to it }
+        }
         // Legacy plaintext from older versions: encrypt it in place (or drop it from disk if the Keystore fails).
         writeSecret(name, stored)
         return stored
@@ -125,6 +137,7 @@ object OnlineSettings {
 
     private fun writeSecret(name: String, value: String?) {
         val p = secrets ?: return
+        opened.remove(name)
         if (value.isNullOrBlank()) { volatileSecrets.remove(name); p.edit().remove(name).apply(); return }
         val sealed = dev.asfakul.yumeiro.security.SecretBox.seal(value)
         if (sealed != null) { volatileSecrets.remove(name); p.edit().putString(name, sealed).apply() }

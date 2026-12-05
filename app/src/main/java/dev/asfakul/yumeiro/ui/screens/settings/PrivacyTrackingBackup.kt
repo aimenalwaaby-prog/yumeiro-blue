@@ -233,6 +233,9 @@ fun TrackingScreen(onBack: () -> Unit) {
     var traktCode by remember { mutableStateOf<Trakt.DeviceCode?>(null) }
     var simklKeys by remember { mutableStateOf(false) }
     var simklCode by remember { mutableStateOf<Simkl.DeviceCode?>(null) }
+    // R35 item 3: the running code sign-ins, so Cancel / Back / leaving the screen stop the wait.
+    var traktJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var simklJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var lastfmUrl by remember { mutableStateOf<String?>(null) }
     var lastfmJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var editId by remember { mutableStateOf<String?>(null) }
@@ -280,12 +283,13 @@ fun TrackingScreen(onBack: () -> Unit) {
                     name = "Trakt", guide = SetupGuides.trakt, tint = TraktRed, user = Trakt.user(), configured = Trakt.configured, tag = "trakt",
                     onSetUp = { traktKeys = true },
                     onSignIn = {
-                        scope.launch {
+                        traktJob?.cancel()
+                        traktJob = scope.launch {
                             runCancellable { withContext(Dispatchers.IO) { Trakt.deviceCode(NetworkClient.get(context)) } }
                                 .onSuccess { c -> traktCode = c; open(c.verificationUrl)
                                     runCancellable { Trakt.awaitToken(context, NetworkClient.get(context), c) }
                                         .onSuccess { AppMessages.success(context, tr(R.string.signed_in_to_trakt_as, "Signed in to Trakt as %1\$s", it)) }
-                                        .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
+                                        .onFailure { if (it !is kotlinx.coroutines.CancellationException) AppMessages.error(context, OnlineErrors.friendly(it)) }
                                     traktCode = null; refresh++ }
                                 .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
                         }
@@ -297,12 +301,13 @@ fun TrackingScreen(onBack: () -> Unit) {
                     name = "Simkl", guide = SetupGuides.simkl, tint = SimklBlue, user = Simkl.user(), configured = Simkl.configured, tag = "simkl",
                     onSetUp = { simklKeys = true },
                     onSignIn = {
-                        scope.launch {
+                        simklJob?.cancel()
+                        simklJob = scope.launch {
                             runCancellable { withContext(Dispatchers.IO) { Simkl.deviceCode(NetworkClient.get(context)) } }
                                 .onSuccess { c -> simklCode = c; open(c.verificationUrl)
                                     runCancellable { Simkl.awaitToken(context, NetworkClient.get(context), c) }
                                         .onSuccess { AppMessages.success(context, tr(R.string.signed_in_to_simkl_as, "Signed in to Simkl as %1\$s", it)) }
-                                        .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
+                                        .onFailure { if (it !is kotlinx.coroutines.CancellationException) AppMessages.error(context, OnlineErrors.friendly(it)) }
                                     simklCode = null; refresh++ }
                                 .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
                         }
@@ -460,17 +465,8 @@ fun TrackingScreen(onBack: () -> Unit) {
         )
     }
     simklCode?.let { c ->
-        TsukiDialog(
-            tone = dev.asfakul.yumeiro.ui.components.DialogTone.INFO,
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.approve_on_simkl)) },
-            text = { Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.open_on_any_device_and_enter, c.verificationUrl), color = TextSecondary)
-                Text(c.userCode, color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(12.dp))
-                LinearProgressIndicator(color = SpotifyGreen, trackColor = GlassFill, modifier = Modifier.fillMaxWidth())
-            } },
-            confirmButton = { TextButton(onClick = { open(c.verificationUrl) }) { Text(stringResource(R.string.open_simkl)) } },
-        )
+        DeviceCodeDialog(service = "Simkl", userCode = c.userCode, url = c.verificationUrl, expiresSec = c.expiresSec, tag = "simkl",
+            onOpen = { open(c.verificationUrl) }, onCancel = { simklJob?.cancel(); simklJob = null; simklCode = null })
     }
     lastfmUrl?.let { url ->
         TsukiDialog(
@@ -487,18 +483,11 @@ fun TrackingScreen(onBack: () -> Unit) {
         )
     }
     traktCode?.let { c ->
-        TsukiDialog(
-            tone = dev.asfakul.yumeiro.ui.components.DialogTone.INFO,
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.approve_on_trakt)) },
-            text = { Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.open_on_any_device_and_enter, c.verificationUrl), color = TextSecondary)
-                Text(c.userCode, color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(12.dp))
-                LinearProgressIndicator(color = SpotifyGreen, trackColor = GlassFill, modifier = Modifier.fillMaxWidth())
-            } },
-            confirmButton = { TextButton(onClick = { open(c.verificationUrl) }) { Text(stringResource(R.string.open_trakt)) } },
-        )
+        DeviceCodeDialog(service = "Trakt", userCode = c.userCode, url = c.verificationUrl, expiresSec = c.expiresSec, tag = "trakt",
+            note = tr(R.string.trakt_development_note, "If Trakt says the app is still in development, only testers can sign in until Trakt approves Yumeiro. Tap Cancel."),
+            onOpen = { open(c.verificationUrl) }, onCancel = { traktJob?.cancel(); traktJob = null; traktCode = null })
     }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { traktJob?.cancel(); simklJob?.cancel(); lastfmJob?.cancel() } }
 }
 
 @Composable

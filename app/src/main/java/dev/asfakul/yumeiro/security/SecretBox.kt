@@ -33,14 +33,18 @@ object SecretBox {
     fun isSealed(stored: String): Boolean = stored.startsWith(PREFIX)
 
     /** Returns the sealed form, or null if the Keystore is unavailable (callers must not fall back to plaintext). */
-    fun seal(plain: String): String? = runCatching {
+    fun seal(plain: String): String? = sealWith(plain) ?: run { cachedKey = null; sealWith(plain) }
+
+    private fun sealWith(plain: String): String? = runCatching {
         val c = Cipher.getInstance(TRANSFORM).apply { init(Cipher.ENCRYPT_MODE, key()) }
         val out = c.iv + c.doFinal(plain.toByteArray(Charsets.UTF_8))
         PREFIX + Base64.encodeToString(out, Base64.NO_WRAP)
     }.getOrNull()
 
     /** Returns the plaintext, or null if the value can't be decrypted (wrong key, tampered or corrupt). */
-    fun open(stored: String): String? = runCatching {
+    fun open(stored: String): String? = openWith(stored) ?: run { cachedKey = null; openWith(stored) }
+
+    private fun openWith(stored: String): String? = runCatching {
         require(isSealed(stored))
         val raw = Base64.decode(stored.substring(PREFIX.length), Base64.NO_WRAP)
         require(raw.size > 12 + TAG_BITS / 8)
@@ -49,8 +53,12 @@ object SecretBox {
         String(c.doFinal(raw, 12, raw.size - 12), Charsets.UTF_8)
     }.getOrNull()
 
-    @Synchronized
-    private fun key(): SecretKey {
+    /** R35: the key handle, kept after the first lookup (loading the Keystore each time cost several binder calls). */
+    @Volatile private var cachedKey: SecretKey? = null
+
+    private fun key(): SecretKey = cachedKey ?: synchronized(this) { cachedKey ?: lookUpKey().also { cachedKey = it } }
+
+    private fun lookUpKey(): SecretKey {
         val ks = KeyStore.getInstance(KEYSTORE).apply { load(null) }
         (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }
         return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE).apply {
