@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">Giriş atlandı</string>
     <string name="sk_skipped_outro">Kapanış atlandı</string>
     <string name="sk_skipped_recap">Özet atlandı</string>
+    <string name="sv_no_sound">Bu kaynakta ses yok. Sonraki oynatılıyor.</string>
+    <string name="sv_no_sound_last">Bu kaynakta ses yok ve başka kaynak kalmadı.</string>
 </resources>

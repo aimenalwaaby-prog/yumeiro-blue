@@ -158,6 +158,23 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
     }
     SkipButton(player)
 
+    // r37 item 17: a link that plays without sound moves to the next source by itself (once per link).
+    LaunchedEffect(state.videoId, state.linkIndex) {
+        dev.asfakul.yumeiro.player.SilenceWatch.reset()
+        if (state.detail.kind == dev.asfakul.yumeiro.online.OnlineKind.LIVE) return@LaunchedEffect
+        val sw = dev.asfakul.yumeiro.player.SilenceWatch
+        while (true) {
+            kotlinx.coroutines.delay(1_000)
+            if (sw.heardSound) break
+            val d = dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value
+            if (d.state != "READY" || d.live) continue
+            val v = sw.decide(d.firstFrame, d.audioTracks, player.positionMs(), sw.heardMs, sw.heardSound) ?: continue
+            android.util.Log.w("SilenceWatch", "$v on ${state.link?.name}")
+            OnlineSession.silentSource(context, player.positionMs(), state.videoId)
+            break
+        }
+    }
+
     // Docked on the watch page: the page below the player already has these actions.
     val docked = dev.asfakul.yumeiro.ui.screens.video.LocalPlayerDocked.current
     AnimatedVisibility(visible = controlsVisible && panel == null && !docked, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {

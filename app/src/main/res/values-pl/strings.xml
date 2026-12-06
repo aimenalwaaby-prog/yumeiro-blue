@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">Pominięto czołówkę</string>
     <string name="sk_skipped_outro">Pominięto napisy końcowe</string>
     <string name="sk_skipped_recap">Pominięto streszczenie</string>
+    <string name="sv_no_sound">To źródło nie ma dźwięku. Odtwarzam następne.</string>
+    <string name="sv_no_sound_last">To źródło nie ma dźwięku i nie zostało żadne inne.</string>
 </resources>

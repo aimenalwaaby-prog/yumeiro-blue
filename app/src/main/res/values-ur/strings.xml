@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">انٹرو چھوڑ دیا گیا</string>
     <string name="sk_skipped_outro">آؤٹرو چھوڑ دیا گیا</string>
     <string name="sk_skipped_recap">خلاصہ چھوڑ دیا گیا</string>
+    <string name="sv_no_sound">اس سورس میں آواز نہیں ہے۔ اگلا چلایا جا رہا ہے۔</string>
+    <string name="sv_no_sound_last">اس سورس میں آواز نہیں ہے، اور کوئی دوسرا سورس باقی نہیں۔</string>
 </resources>

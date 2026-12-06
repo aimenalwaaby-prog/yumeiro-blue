@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">Abertura pulada</string>
     <string name="sk_skipped_outro">Encerramento pulado</string>
     <string name="sk_skipped_recap">Resumo pulado</string>
+    <string name="sv_no_sound">Esta fonte não tem som. A reproduzir a seguinte.</string>
+    <string name="sv_no_sound_last">Esta fonte não tem som e não resta nenhuma outra.</string>
 </resources>

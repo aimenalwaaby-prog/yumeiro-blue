@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">تم تخطي المقدمة</string>
     <string name="sk_skipped_outro">تم تخطي الخاتمة</string>
     <string name="sk_skipped_recap">تم تخطي الملخص</string>
+    <string name="sv_no_sound">لا يوجد صوت من هذا المصدر. جارٍ تشغيل المصدر التالي.</string>
+    <string name="sv_no_sound_last">هذا المصدر بلا صوت، ولا يوجد مصدر آخر.</string>
 </resources>

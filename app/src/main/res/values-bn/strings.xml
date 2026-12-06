@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">ইন্ট্রো বাদ দেওয়া হয়েছে</string>
     <string name="sk_skipped_outro">আউট্রো বাদ দেওয়া হয়েছে</string>
     <string name="sk_skipped_recap">রিক্যাপ বাদ দেওয়া হয়েছে</string>
+    <string name="sv_no_sound">এই সোর্সে কোনো শব্দ নেই। পরেরটি চালানো হচ্ছে।</string>
+    <string name="sv_no_sound_last">এই সোর্সে কোনো শব্দ নেই, আর কোনো সোর্সও বাকি নেই।</string>
 </resources>

@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">इंट्रो छोड़ा गया</string>
     <string name="sk_skipped_outro">आउट्रो छोड़ा गया</string>
     <string name="sk_skipped_recap">रीकैप छोड़ा गया</string>
+    <string name="sv_no_sound">इस स्रोत में आवाज़ नहीं है। अगला चलाया जा रहा है।</string>
+    <string name="sv_no_sound_last">इस स्रोत में आवाज़ नहीं है, और कोई दूसरा स्रोत नहीं बचा।</string>
 </resources>

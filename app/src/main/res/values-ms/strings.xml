@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">Intro dilangkau</string>
     <string name="sk_skipped_outro">Outro dilangkau</string>
     <string name="sk_skipped_recap">Imbasan dilangkau</string>
+    <string name="sv_no_sound">Sumber ini tiada bunyi. Memainkan sumber seterusnya.</string>
+    <string name="sv_no_sound_last">Sumber ini tiada bunyi, dan tiada sumber lain lagi.</string>
 </resources>

@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">Intro omitida</string>
     <string name="sk_skipped_outro">Cierre omitido</string>
     <string name="sk_skipped_recap">Resumen omitido</string>
+    <string name="sv_no_sound">Esta fuente no tiene sonido. Reproduciendo la siguiente.</string>
+    <string name="sv_no_sound_last">Esta fuente no tiene sonido y no queda ninguna otra.</string>
 </resources>

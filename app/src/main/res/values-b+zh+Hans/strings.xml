@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">已跳过片头</string>
     <string name="sk_skipped_outro">已跳过片尾</string>
     <string name="sk_skipped_recap">已跳过回顾</string>
+    <string name="sv_no_sound">此来源没有声音，正在播放下一个。</string>
+    <string name="sv_no_sound_last">此来源没有声音，且没有其他来源了。</string>
 </resources>

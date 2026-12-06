@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">Intro saltata</string>
     <string name="sk_skipped_outro">Sigla finale saltata</string>
     <string name="sk_skipped_recap">Riassunto saltato</string>
+    <string name="sv_no_sound">Questa fonte non ha audio. Riproduco la successiva.</string>
+    <string name="sv_no_sound_last">Questa fonte non ha audio e non ne restano altre.</string>
 </resources>

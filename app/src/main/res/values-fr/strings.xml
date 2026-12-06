@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">Intro passée</string>
     <string name="sk_skipped_outro">Générique de fin passé</string>
     <string name="sk_skipped_recap">Récap passé</string>
+    <string name="sv_no_sound">Cette source n’a pas de son. Lecture de la suivante.</string>
+    <string name="sv_no_sound_last">Cette source n’a pas de son et il ne reste aucune autre source.</string>
 </resources>

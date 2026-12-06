@@ -626,6 +626,36 @@ object OnlineSession {
         if (l.via == null && s.phase == Phase.PLAYING) runCatching { ServerMemory.played(context.applicationContext, s.api, l) }
     }
 
+    /**
+     * r37 item 17: the playing link has no sound (no audio track, or only silence from the start). The next
+     * untried link plays from the same spot; the silent one is not tried again for this episode. Unlike
+     * [failover] nothing is refreshed or captured: the video itself plays. Returns false when no other link is
+     * left (the video keeps playing, with a note).
+     */
+    fun silentSource(context: Context, positionMs: Long, fromVideoId: String?): Boolean {
+        val s = _state.value ?: return false
+        if (fromVideoId != null && s.videoId != null && fromVideoId != s.videoId) return false
+        if (s.phase != Phase.PLAYING) return false
+        val app = context.applicationContext
+        val url = s.link?.url ?: return false
+        val failed = s.failed + url
+        val next = silentNext(s.links, s.linkIndex, failed)
+        if (next == null) {
+            _state.update { cur -> (cur ?: s).copy(failed = failed) }
+            dev.asfakul.yumeiro.ui.components.AppMessages.show(app, tr(R.string.sv_no_sound_last, "This source has no sound, and no other source is left."), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.WARNING)
+            return false
+        }
+        Log.w(TAG, "silent source ${s.link?.name} → ${s.links[next].name}")
+        _state.update { cur -> (cur ?: s).copy(failed = failed) }
+        dev.asfakul.yumeiro.ui.components.AppMessages.show(app, tr(R.string.sv_no_sound, "No sound from this source. Playing the next one."))
+        playCurrent(app, next, positionMs)
+        return true
+    }
+
+    /** r37 item 17: the next link to try after a silent one (video links only, not tried yet). Pure. */
+    internal fun silentNext(links: List<OnlineLink>, current: Int, failed: Set<String>): Int? =
+        links.indices.firstOrNull { it != current && links[it].url !in failed && !links[it].audioOnly }
+
     fun failover(context: Context, positionMs: Long, fromVideoId: String? = null): Boolean {
         val s = _state.value ?: return false
         // Single owner: only the player that is playing the current link may fail it over. A late

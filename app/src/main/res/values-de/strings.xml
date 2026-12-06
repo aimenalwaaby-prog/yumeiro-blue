@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">Intro übersprungen</string>
     <string name="sk_skipped_outro">Abspann übersprungen</string>
     <string name="sk_skipped_recap">Rückblick übersprungen</string>
+    <string name="sv_no_sound">Diese Quelle hat keinen Ton. Die nächste wird abgespielt.</string>
+    <string name="sv_no_sound_last">Diese Quelle hat keinen Ton, und es ist keine andere Quelle übrig.</string>
 </resources>

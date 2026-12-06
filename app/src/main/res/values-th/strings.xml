@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">ข้ามช่วงเปิดแล้ว</string>
     <string name="sk_skipped_outro">ข้ามช่วงปิดแล้ว</string>
     <string name="sk_skipped_recap">ข้ามสรุปแล้ว</string>
+    <string name="sv_no_sound">แหล่งนี้ไม่มีเสียง กำลังเล่นแหล่งถัดไป</string>
+    <string name="sv_no_sound_last">แหล่งนี้ไม่มีเสียง และไม่มีแหล่งอื่นเหลืออยู่</string>
 </resources>

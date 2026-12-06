@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">Intro overgeslagen</string>
     <string name="sk_skipped_outro">Aftiteling overgeslagen</string>
     <string name="sk_skipped_recap">Samenvatting overgeslagen</string>
+    <string name="sv_no_sound">Deze bron heeft geen geluid. De volgende wordt afgespeeld.</string>
+    <string name="sv_no_sound_last">Deze bron heeft geen geluid en er is geen andere bron meer.</string>
 </resources>

@@ -5043,4 +5043,6 @@
     <string name="sk_skipped_intro">Заставка пропущена</string>
     <string name="sk_skipped_outro">Титры пропущены</string>
     <string name="sk_skipped_recap">Пересказ пропущен</string>
+    <string name="sv_no_sound">У этого источника нет звука. Воспроизводится следующий.</string>
+    <string name="sv_no_sound_last">У этого источника нет звука, и других источников не осталось.</string>
 </resources>
