@@ -58,6 +58,7 @@ object PrefsWarmup {
         // page move.
         "yu_top_nav",             // TopNavPrefs.init
         "yumix_defaults",         // YumixDefaults.init
+        "yumix_deck",             // r36 YumixDeckPrefs.init (Yumix home's card switches; was read on main, TV run 47597134914)
         "yumeiro_catalog",        // YumeiroHub.seedDefault
         "activity_log",           // ActivityLog (Library's activity card, first Library visit)
         "_profile_pass",          // Profiles.consumePass (ProfileSession.decide, MainActivity.onCreate)
