@@ -43,14 +43,19 @@ class StarvationSafeLoadControl(private val delegate: LoadControl) : LoadControl
         delegate.shouldContinuePreloading(playerId, timeline, mediaPeriodId, bufferedDurationUs)
     override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean = delegate.shouldStartPlayback(parameters)
 
-    override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean =
-        delegate.shouldContinueLoading(parameters) ||
-            (starving(parameters.bufferedDurationUs, parameters.playbackSpeed) && heapHeadroomMb() >= MIN_HEADROOM_MB)
+    override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
+        val starving = starving(parameters.bufferedDurationUs, parameters.playbackSpeed)
+        if (!delegate.shouldContinueLoading(parameters)) return starving && heapHeadroomMb() >= MIN_HEADROOM_MB
+        // r37 item 23: streams load ahead continuously; past a few seconds of media the heap must keep room too.
+        return starving || heapHeadroomMb() >= AHEAD_HEADROOM_MB
+    }
 
     companion object {
         const val STARVING_US = 2_000_000L
         /** A starving track still never loads when the heap is nearly full (the OOM the budget prevents). */
         const val MIN_HEADROOM_MB = 16L
+        /** r37 item 23: loading ahead (not starving) pauses while the heap has less than this free. */
+        const val AHEAD_HEADROOM_MB = 24L
 
         private fun heapHeadroomMb(): Long {
             val rt = Runtime.getRuntime()

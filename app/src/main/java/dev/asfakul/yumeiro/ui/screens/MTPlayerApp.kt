@@ -121,6 +121,7 @@ import dev.asfakul.yumeiro.ui.screens.online.OnlineDetailScreen
 import dev.asfakul.yumeiro.ui.screens.online.OnlineHomeScreen
 import dev.asfakul.yumeiro.ui.screens.online.OnlineSearchScreen
 import dev.asfakul.yumeiro.ui.screens.online.OnlinePlayerOverlay
+import dev.asfakul.yumeiro.ui.screens.online.OfflineSkipOverlay
 import dev.asfakul.yumeiro.online.ExtensionManager
 import dev.asfakul.yumeiro.ui.theme.DarkBackground
 import dev.asfakul.yumeiro.ui.viewmodel.MainViewModel
@@ -1984,7 +1985,7 @@ fun MTPlayerApp(
                     overlay = when {
                         online != null -> { visible, player -> OnlinePlayerOverlay(visible, player, closePlayer) }
                         // r37 item 22: a downloaded episode / movie skips its intro and outro offline.
-                        video.id.startsWith("download:") -> { _, player -> dev.asfakul.yumeiro.ui.screens.online.OfflineSkipOverlay(player, video.id) }
+                        video.id.startsWith("download:") -> { _, player -> OfflineSkipOverlay(player, video.id) }
                         // G8-TV7A: Download for links / website videos when no watch page is docked (TV, landscape).
                         isStream -> { visible, _ -> StreamPlayerOverlay(visible, video.uri) }
                         else -> null
