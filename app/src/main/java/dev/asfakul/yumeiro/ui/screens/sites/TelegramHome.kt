@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.mutableStateListOf
 import dev.asfakul.yumeiro.online.telegram.td.TgShelf
+import dev.asfakul.yumeiro.online.telegram.td.TgHomeFeed
 import dev.asfakul.yumeiro.online.telegram.td.TgSession
 import dev.asfakul.yumeiro.online.telegram.td.TgAuthState
 import dev.asfakul.yumeiro.online.telegram.td.TgAuth
@@ -200,12 +201,16 @@ fun TelegramHome(onBack: () -> Unit) {
     }
     val starred by TgShelf.Favorites.ids.collectAsState()
     val watched by TgShelf.Watched.entries.collectAsState()
-    val newest by produceState<List<TgVideo>?>(null, ready, library, starred) {
+    // r36 N4: one read of each starred chat's newest videos feeds the banner, Recently added and the chat rows.
+    val starredPages by produceState<Map<Long, List<TgVideo>>?>(null, ready, library, starred) {
         val lib = library
         value = if (!ready || lib == null || starred.isEmpty()) null else coroutineScope {
-            starred.takeLast(8).map { id -> async { runCatching { lib.videos(id, "", 0, 8).videos }.getOrDefault(emptyList()) } }.awaitAll()
-        }.let { TgShelf.newest(it) }
+            starred.takeLast(8).map { id -> async { id to runCatching { lib.videos(id, "", 0, TgHomeFeed.READ_PER_CHAT).videos }.getOrDefault(emptyList()) } }.awaitAll()
+        }.toMap()
     }
+    val newest = remember(starredPages) { starredPages?.let { TgShelf.newest(it.values.toList()) } }
+    val featured = remember(starredPages) { starredPages?.let { TgHomeFeed.featured(it.values.toList()) }.orEmpty() }
+    val chatRows = remember(starredPages, starred) { starredPages?.let { TgHomeFeed.chatRows(starred.takeLast(8), it) }.orEmpty() }
 
     if (account && accountEnabled) {
         TelegramAccountScreen(
@@ -374,6 +379,7 @@ fun TelegramHome(onBack: () -> Unit) {
                             telegramHomeSignedIn(
                                 context, s, library, watched, newest, starred.size,
                                 chatTitle = { id -> chats.firstOrNull { it.id == id }?.title.orEmpty() }, onChats = { tab = 1 },
+                                featured = featured, chatRows = chatRows, onOpenChat = { openChatId = it },
                             )
                         }
                         signedIn == true && auth.let { it is TgAuthState.Starting || it is TgAuthState.Ready } -> item("connecting") {

@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -57,10 +58,8 @@ class GroupR31YumixHeaderDeviceTest {
         assertFalse("the 拡張 strip is gone", has("online_extension_bar"))
         assertFalse("Market moved to Settings", has("online_market"))
         assertFalse("Extensions moved to Settings", has("online_extensions"))
-        val greeting = listOf("Good morning", "Good afternoon", "Good evening", "Good night").any {
-            rule.onAllNodesWithText(it, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-        }
-        assertTrue("greeting next to the name · ${FirstRun.onScreen(rule)}", greeting)
+        // r31c group L (owner): the Yumeiro logo and name replaced the greeting on Yumix.
+        assertTrue("Yumeiro logo in the header · ${FirstRun.onScreen(rule)}", has("yumix_logo"))
         if (!Edition.isTv) {
             wait("floating header on phones") { has("yumix_header") }
             assertEquals("header floats at the top edge", 0f, bounds("yumix_header").top, 1f)
@@ -69,6 +68,7 @@ class GroupR31YumixHeaderDeviceTest {
         log("R31HEADER_RESULT_A PASS")
     }
 
+    /** r31c group L (owner): "header hidden until top": it stays away after the scroll stops and returns at the top. */
     @Test fun b_hidesWhileScrollingDownAndReturnsWhenItStops() {
         assumeTrue("phones (the TV header stays put for the remote)", !Edition.isTv)
         openYumix()
@@ -84,7 +84,11 @@ class GroupR31YumixHeaderDeviceTest {
         assertTrue("header slides up while the feed scrolls down ($during)", during.bottom <= 1f)
         list.performTouchInput { up() }
         settle(1_500)
-        wait("header back once scrolling stops", 5_000) { bounds("yumix_header").top >= -1f && bounds("yumix_header").bottom > shown.bottom - 2f }
+        assertTrue("header stays hidden away from the top (${bounds("yumix_header")})", bounds("yumix_header").bottom <= 1f)
+        list.performTouchInput { swipeDown(startY = top + 10f, endY = bottom - 10f, durationMillis = 300) }
+        settle(800)
+        list.performTouchInput { swipeDown(startY = top + 10f, endY = bottom - 10f, durationMillis = 300) }
+        wait("header back at the top", 5_000) { bounds("yumix_header").top >= -1f && bounds("yumix_header").bottom > shown.bottom - 2f }
         settle(600)
         log("R31HEADER b back=${bounds("yumix_header")}")
         FirstRun.shot("r31_header_b_back")

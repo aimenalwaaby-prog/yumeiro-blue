@@ -419,6 +419,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearWatchHistory() { viewModelScope.launch { repository.clearWatchHistory() } }
     fun clearListeningHistory() { viewModelScope.launch { repository.clearListeningHistory() } }
+    /** r36 B5: drops [ids] from "Played recently" (null = all of it) and returns the list before, for Undo. */
+    fun removeRecentlyPlayed(ids: Set<String>?): List<String> {
+        val before = repository.recentlyPlayedIds()
+        viewModelScope.launch { repository.setRecentlyPlayedIds(if (ids == null) emptyList() else before.filterNot { it in ids }) }
+        return before
+    }
+    fun restoreRecentlyPlayed(ids: List<String>) { viewModelScope.launch { repository.setRecentlyPlayedIds(ids) } }
 
     fun clearVideoPlaybackProgress(videoId: String) {
         viewModelScope.launch {

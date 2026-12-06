@@ -12,6 +12,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -89,11 +90,14 @@ class GroupR34HistoryDeviceTest {
 
     @Test fun a_removeOneMangaFromHistory() {
         openReading()
-        wait("manga in Continue reading") { hasText("Yu Hist Read Manga") }
-        rule.onAllNodesWithText("Yu Hist Read Manga", useUnmergedTree = true).onFirst().performTouchInput { longClick() }
-        wait("Remove from history sheet") { has("history_remove") }
+        // r36 B3: the history is behind the top-right icon; each row has its own remove button.
+        FirstRun.tapVisible(rule, "reading_history_open"); settle()
+        wait("manga in History") { hasText("Yu Hist Read Manga") }
         FirstRun.shot("r34_hist_a_sheet")
-        FirstRun.tapVisible(rule, "history_remove"); settle()
+        val row = rule.onAllNodesWithTag("reading_history_row", true).fetchSemanticsNodes()
+            .indexOfFirst { n -> n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnClick) { null }?.label == "Yu Hist Read Manga" }
+        assertTrue("row of the read-only manga", row >= 0)
+        rule.onAllNodesWithTag("reading_history_remove", true)[row].performClick(); settle()
         wait("title left the row") { !hasText("Yu Hist Read Manga") }
         assertNull("unsaved title left the library", MangaLibrary.get(readOnly.providerId, readOnly.url))
         val kept = MangaLibrary.get(savedRead.providerId, savedRead.url)
@@ -105,6 +109,7 @@ class GroupR34HistoryDeviceTest {
         openReading()
         FirstRun.tapVisible(rule, "reading_tab_novels"); settle()
         wait("Novels tab") { has("reading_novels") }
+        FirstRun.tapVisible(rule, "reading_history_open"); settle()
         wait("clear history button") { has("reading_novel_history_clear") }
         FirstRun.tapVisible(rule, "reading_novel_history_clear")
         wait("asks first") { has("reading_novel_history_clear_confirm") }
@@ -115,6 +120,7 @@ class GroupR34HistoryDeviceTest {
         val s = NovelLibrary.get(novelSaved.pluginId, novelSaved.path)
         assertTrue("saved novel stays saved", s?.saved == true)
         assertEquals(0L, s?.readAt)
+        FirstRun.tapVisible(rule, "reading_history_open"); settle()
         wait("saved novel still on the shelf") { hasText("Yu Hist Saved Novel") }
         log("R34HIST_RESULT_B PASS")
     }

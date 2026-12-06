@@ -209,7 +209,23 @@ internal fun YumixCoverFlow(
         val cardHpx = with(density) { cardH.toPx() }
         val stepPx = cardWpx * CoverFlow.STEP
         // The backdrop: the middle title, blurred and washed into the page colour, under the status bar and header.
-        Box(Modifier.matchParentSize().clipToBounds()) {
+        // A3: with a photo backdrop the wash used to end in the solid page colour, a black band
+        // across the photo, and its top edge cut a hard line under the header. With a photo the
+        // whole backdrop now fades out at both edges so the photo shows through seamlessly.
+        val photoOn = dev.asfakul.yumeiro.ui.theme.rememberBackdropPhoto().value != null
+        Box(
+            Modifier.matchParentSize().clipToBounds().then(
+                if (!photoOn) Modifier else Modifier
+                    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            Brush.verticalGradient(0f to Color.Transparent, 0.14f to Color.Black, 0.62f to Color.Black, 1f to Color.Transparent),
+                            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                        )
+                    },
+            ),
+        ) {
             if (!lowEnd) Crossfade(cards[cur], animationSpec = tween(if (reduced) 0 else 480), label = "yumix_cover_backdrop") { item ->
                 PosterImage(
                     item.posterUrl, item.posterHeaders,

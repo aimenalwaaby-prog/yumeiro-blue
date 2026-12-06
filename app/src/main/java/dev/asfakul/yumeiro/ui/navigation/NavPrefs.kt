@@ -22,6 +22,10 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * r34 item 16 (owner): Yumix (first) and Settings (last) stay fixed. Music, Reading and Library are editable: they
  * move anywhere between the two (among the custom links too) and can be taken off the bar and put back.
+ *
+ * r36 B10 (#62-10, owner: "do not force fixed pins"): nothing is locked any more. Every link, Yumix and Settings
+ * included, moves anywhere and can be taken off the bar; at least [MIN_BAR] stays. Settings off the bar is still one
+ * tap away (a gear in the top bar on phones, the rail's own Settings on TV). r36 N2 (#74): each profile keeps its own bar.
  */
 object NavPrefs {
     const val SHORTCUT_PREFIX = "shortcut:"
@@ -31,10 +35,13 @@ object NavPrefs {
     val FIXED: List<String> = listOf(
         Screen.Videos.route, Screen.Music.route, SHORTCUT_PREFIX + "reading", Screen.Library.route, SHORTCUT_PREFIX + "settings",
     )
-    /** r34 item 16: the two links that never move or hide. */
-    val LOCKED: List<String> = listOf(Screen.Videos.route, SHORTCUT_PREFIX + "settings")
-    /** r34 item 16: built-in links the person may move or take off the bar. */
-    val EDITABLE: List<String> = FIXED.filter { it !in LOCKED }
+    /** r36 B10: no link is locked (kept for callers; always empty). */
+    val LOCKED: List<String> = emptyList()
+    /** r36 B10: every built-in link may move or come off the bar. */
+    val EDITABLE: List<String> = FIXED
+    /** r36 B10: the bar never goes empty. */
+    const val MIN_BAR = 1
+    private val SETTINGS = SHORTCUT_PREFIX + "settings"
     const val MIN_ITEMS = 5
     const val MAX_ITEMS = MIN_ITEMS + MAX_SHORTCUTS
 
@@ -107,8 +114,13 @@ object NavPrefs {
             // r34 orders list every built-in on the bar; an older one (custom links only, maybe a stray tab) keeps the
             // built-ins in their places ahead of the custom links.
             val shownBuiltIns = EDITABLE.filter { it !in hidden }
-            val ord = if (shownBuiltIns.all { it in order }) order else shownBuiltIns + order.filter { it !in EDITABLE }
-            return listOf(LOCKED[0]) + (ord.filter { it in middle } + middle).distinct() + LOCKED[1]
+            // r36 B10: an order saved before r36 never held Yumix (r36 saves it unless Yumix is off the bar); such a
+            // bar keeps the old places, Yumix first and Settings last.
+            val yumix = Screen.Videos.route
+            val o = if (order.isNotEmpty() && yumix !in order && yumix !in hidden) listOf(yumix) + (order - SETTINGS) + SETTINGS else order
+            val ord = if (shownBuiltIns.all { it in o }) o
+                else (shownBuiltIns - SETTINGS) + o.filter { it !in EDITABLE } + shownBuiltIns.filter { it == SETTINGS }
+            return (ord.filter { it in middle } + middle).distinct()
         }
     }
 
@@ -116,13 +128,22 @@ object NavPrefs {
     /** Shortcuts that duplicate a fixed link or the Yumix slot itself: never a custom link. */
     private val NOT_CUSTOM = setOf("reading", "settings", "yumix")
     private const val PREFS = "yu_nav"
+    /** r36 N2: the open profile's bar (the default profile keeps "yu_nav"; a new profile starts from it). */
+    private fun prefs(context: Context): android.content.SharedPreferences {
+        val name = runCatching { dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS) }.getOrDefault(PREFS)
+        val own = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+        if (name == PREFS || own.contains("order") || own.contains("hidden") || own.contains("shortcuts")) return own
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    }
+    private fun ownPrefs(context: Context) = context.getSharedPreferences(
+        runCatching { dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS) }.getOrDefault(PREFS), Context.MODE_PRIVATE)
     private val _config = MutableStateFlow(Config())
     val config: StateFlow<Config> = _config.asStateFlow()
     @Volatile private var loaded = false
 
     fun init(context: Context) {
         if (loaded) return
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val p = prefs(context)
         _config.value = sanitize(
             Config(
                 shortcuts = p.getString("shortcuts", null)?.split(',')?.mapNotNull { Shortcut.of(it) }.orEmpty(),
@@ -133,6 +154,9 @@ object NavPrefs {
         loaded = true
     }
 
+    /** Tests: forget the loaded bar so the next [init] reads the open profile's. */
+    fun unloadForTests() { loaded = false; _config.value = Config() }
+
     /** True for a link the person can add, move and remove (not one of the fixed five). */
     fun isCustom(s: Shortcut): Boolean = s.id !in NOT_CUSTOM
 
@@ -140,34 +164,45 @@ object NavPrefs {
     internal fun sanitize(c: Config): Config {
         val shortcuts = c.shortcuts.filter { isCustom(it) }.distinct().take(MAX_SHORTCUTS)
         val hidden = c.hidden.filter { it in EDITABLE }.toSet()
-        val probe = Config(DEFAULT_TABS, shortcuts, c.order, hidden)
-        val middle = probe.routes.drop(1).dropLast(1)
+        var probe = Config(DEFAULT_TABS, shortcuts, c.order, hidden)
+        // r36 B10: never an empty bar; Yumix comes back if everything was taken off.
+        if (probe.routes.size < MIN_BAR) probe = probe.copy(hidden = hidden - Screen.Videos.route)
         val tabs = probe.routes.filter { r -> DEFAULT_TABS.contains(r) }
-        return Config(tabs, shortcuts, middle, hidden)
+        return Config(tabs, shortcuts, probe.routes, probe.hidden)
     }
 
     /**
-     * Moves [route] to bar position [to]. Yumix keeps position 0 and Settings the last one (r34 item 16); everything
-     * between (Music, Reading, Library and custom links) moves freely there. False otherwise.
+     * Moves [route] to bar position [to]; r36 B10: any link, to any position. False for a link off the bar or a
+     * position outside it.
      */
     fun move(context: Context, route: String, to: Int): Boolean {
         val c = _config.value
         val r = c.routes.toMutableList()
         val from = r.indexOf(route)
-        if (route in LOCKED || from < 0 || to !in 1 until r.lastIndex) return false
+        if (from < 0 || to !in r.indices) return false
         if (from == to) return true
         r.add(to, r.removeAt(from))
-        return commit(context, c.copy(order = r.drop(1).dropLast(1)))
+        return commit(context, c.copy(order = r))
     }
 
-    /** r34 item 16: puts Music, Reading or Library on the bar or takes it off. Yumix and Settings: always false. */
+    /** Where a link put back on the bar goes: before Settings when Settings is last (the familiar place), else at the end. */
+    private fun withAdded(c: Config, route: String): List<String> {
+        val r = c.routes
+        return if (r.lastOrNull() == SETTINGS && route != SETTINGS) r.dropLast(1) + route + SETTINGS else r + route
+    }
+
+    /** Puts a built-in link (r36 B10: Yumix and Settings too) on the bar or takes it off; the last one stays. */
     fun setTab(context: Context, route: String, shown: Boolean): Boolean {
         if (route !in EDITABLE) return false
         val c = _config.value
         if (shown == (route !in c.hidden)) return true
         if (shown && c.size >= MAX_ITEMS) return false
-        return commit(context, if (shown) c.copy(hidden = c.hidden - route, order = c.order + route) else c.copy(hidden = c.hidden + route))
+        if (!shown && c.size <= MIN_BAR) return false
+        return commit(context, if (shown) c.copy(hidden = c.hidden - route, order = withAdded(c, route)) else c.copy(hidden = c.hidden + route, order = c.routes - route))
     }
+
+    /** True when [route] is the only link left, so it cannot come off. */
+    fun isLast(c: Config, route: String): Boolean = c.routes.size <= MIN_BAR && route in c.routes
 
     /** r34 item 16: Music, Reading or Library items that are off the bar now. */
     fun barHidden(c: Config): List<BottomNavItem> = EDITABLE.filter { it in c.hidden }.mapNotNull { r ->
@@ -182,8 +217,9 @@ object NavPrefs {
         val c = _config.value
         if (shown && shortcut in c.shortcuts) return true
         if (shown && c.size >= MAX_ITEMS) return false
-        val next = if (shown) c.copy(shortcuts = c.shortcuts + shortcut, order = c.order + (SHORTCUT_PREFIX + shortcut.id))
-            else c.copy(shortcuts = c.shortcuts - shortcut, order = c.order - (SHORTCUT_PREFIX + shortcut.id))
+        if (!shown && shortcut in c.shortcuts && c.size <= MIN_BAR) return false
+        val next = if (shown) c.copy(shortcuts = c.shortcuts + shortcut, order = withAdded(c, SHORTCUT_PREFIX + shortcut.id))
+            else c.copy(shortcuts = c.shortcuts - shortcut, order = c.routes - (SHORTCUT_PREFIX + shortcut.id))
         return commit(context, next)
     }
 
@@ -194,7 +230,7 @@ object NavPrefs {
         if (next.shortcuts.size > MAX_SHORTCUTS || next.size > MAX_ITEMS) return false
         val clean = sanitize(next)
         _config.value = clean
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        ownPrefs(context).edit()
             .putString("shortcuts", clean.shortcuts.joinToString(",") { it.id })
             .putString("order", clean.order.joinToString(","))
             .putString("hidden", clean.hidden.joinToString(","))

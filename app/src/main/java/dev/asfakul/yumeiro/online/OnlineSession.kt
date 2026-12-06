@@ -219,7 +219,16 @@ object OnlineSession {
         val keys = raw.map { it.season to it.episode }
         val repeats = keys.size != keys.toSet().size
         val tags = if (repeats) raw.map(::languageTag) else emptyList()
-        if (!repeats || tags.filterNotNull().distinct().size < 2) return inWatchOrder(raw).map { it to null }
+        if (!repeats) return inWatchOrder(raw).map { it to null }
+        // r36 R1 (#33): repeats with no (or one) language tag are copies from other sources (1, 1, 2, 2 …):
+        // each copy becomes its own run "#2", "#3" … so the page shows one card per episode and a Source picker.
+        if (tags.filterNotNull().distinct().size < 2) {
+            val seenN = HashMap<Pair<Int?, Int?>, Int>()
+            val copies = LinkedHashMap<Int, MutableList<OnlineEpisode>>()
+            raw.forEach { e -> copies.getOrPut(seenN.merge(e.season to e.episode, 1) { a, b -> a + b }!!) { ArrayList() }.add(e) }
+            if (copies.size < 2 || raw.any { it.episode == null }) return inWatchOrder(raw).map { it to null }
+            return copies.entries.flatMap { (n, list) -> inWatchOrder(list).map { it to "#$n" } }
+        }
         val seen = HashMap<Triple<String?, Int?, Int?>, Int>()
         val runs = LinkedHashMap<Pair<String?, Int>, MutableList<OnlineEpisode>>()
         raw.forEachIndexed { i, e ->
@@ -232,6 +241,13 @@ object OnlineSession {
             inWatchOrder(runs.getValue(key)).map { it to label }
         }
     }
+
+    /** r36 R1: the run the page shows: the picked one, else the one being watched, else the first (null = no runs). */
+    fun runToShow(runs: List<String>, picked: String?, watching: String?): String? =
+        picked?.takeIf { it in runs } ?: watching?.takeIf { it in runs } ?: runs.firstOrNull()
+
+    /** r36 R1: a run label for the picker ("#2" = the second copy from another source). */
+    fun runLabel(run: String): String = if (run.startsWith("#")) tr(R.string.ep_run_copy, "Source %1\$s", run.drop(1)) else run
 
     /** Number of different episodes (season + number) in [list]; the header count when runs repeat numbers. */
     fun distinctEpisodeCount(list: List<OnlineEpisode>): Int =

@@ -51,6 +51,9 @@ object YtWatch {
         /** The stream itself is still being resolved (player not open yet). */
         val resolving: Boolean = true,
         val error: String? = null,
+        /** r36 B7 (#74-7): the user's playlist this video was started from (plays in that order); empty otherwise. */
+        val queue: List<YtItem> = emptyList(),
+        val queueName: String = "",
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -58,10 +61,22 @@ object YtWatch {
     val state: StateFlow<State?> = _state.asStateFlow()
     private var job: Job? = null
 
+    @Volatile private var armed: Pair<String, List<YtItem>>? = null
+
+    /** r36 B7: the next [open] of a video in [items] plays through them in order (a playlist's Play / Play all). */
+    fun playFrom(name: String, items: List<YtItem>) { armed = name to items }
+
+    /** r36 B7: the queue [item] plays in: the armed playlist, or the current one while the video is still in it. Pure. */
+    internal fun queueFor(item: YtItem, armed: Pair<String, List<YtItem>>?, cur: State?): Pair<String, List<YtItem>>? =
+        armed?.takeIf { a -> a.second.any { it.id == item.id } }
+            ?: cur?.takeIf { c -> c.queue.any { it.id == item.id } }?.let { it.queueName to it.queue }
+
     fun open(context: Context, item: YtItem) {
         val app = context.applicationContext
         job?.cancel()
-        _state.value = State(item)
+        val q = queueFor(item, armed, _state.value)
+        armed = null
+        _state.value = State(item, queue = q?.second.orEmpty(), queueName = q?.first.orEmpty())
         job = scope.launch {
             val info = runCatching { YouTube.info(app, item.id) }.onFailure { Log.w(TAG, "info ${item.id}", it) }.getOrNull()
             if (_state.value?.item?.id != item.id) return@launch
@@ -99,4 +114,5 @@ object YtWatch {
 
 /** r34 item 26: the video Autoplay next plays when [s]'s video ends: the first related one that isn't live or a Short. Pure. */
 fun ytUpNext(s: YtWatch.State?): YtItem? =
-    s?.related?.firstOrNull { it.id != s.item.id && !it.live && !it.vertical } ?: s?.related?.firstOrNull { it.id != s.item.id }
+    // r36 B7: inside a playlist the next video is the playlist's next one; after its last, related as before.
+    s?.queue?.let { q -> q.getOrNull(q.indexOfFirst { it.id == s.item.id } + 1)?.takeIf { q.any { it.id == s.item.id } } } ?: s?.related?.firstOrNull { it.id != s.item.id && !it.live && !it.vertical } ?: s?.related?.firstOrNull { it.id != s.item.id }

@@ -175,6 +175,9 @@ fun YouTubeMusicScreen(onPlay: (YtItem, List<YtItem>) -> Unit, modifier: Modifie
 
 
 private const val FOR_YOU = "for_you"
+/** r36 B7 (#74-7): followed channels and own playlists, beside For you. */
+private const val SUBS_CHIP = "yt_subs"
+private const val LISTS_CHIP = "yt_lists"
 
 /**
  * R15 Phase 3 (ADR-008): the discovery state of YouTube / YouTube Music lives for the process, not
@@ -263,6 +266,9 @@ private fun YtBrowse(
         }
     }
     val history by YtHistory.items.collectAsState()
+    val ytSubs by dev.asfakul.yumeiro.youtube.YtSubs.items.collectAsState()
+    val ytLists by dev.asfakul.yumeiro.youtube.YtPlaylists.items.collectAsState()
+    LaunchedEffect(Unit) { if (!music) { dev.asfakul.yumeiro.youtube.YtSubs.load(app); dev.asfakul.yumeiro.youtube.YtPlaylists.load(app) } }
     // Offline, the page banner already explains what still works; empty skeleton shelves would only look broken.
     val netOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
     val mine = remember(history) { history.filter { it.music == music } }
@@ -439,6 +445,12 @@ private fun YtBrowse(
             modifier = Modifier.testTag("youtube_chips"),
         ) {
             item("c_for_you") { YtChip(tr(R.string.for_you_2, "For you"), chip == FOR_YOU, modifier = Modifier.testTag("youtube_chip_for_you")) { chip = FOR_YOU } }
+            if (!music && (ytSubs.isNotEmpty() || chip == SUBS_CHIP)) item("c_subs") {
+                YtChip(tr(R.string.yt_subscriptions, "Subscriptions"), chip == SUBS_CHIP, modifier = Modifier.testTag("youtube_chip_subs")) { chip = SUBS_CHIP }
+            }
+            if (!music) item("c_lists") {
+                YtChip(stringResource(R.string.playlists), chip == LISTS_CHIP, modifier = Modifier.testTag("youtube_chip_playlists")) { chip = LISTS_CHIP }
+            }
             itemsIndexed(feeds, key = { _, f -> "c_${f.id}" }) { _, f ->
                 val topic = f.overline == tr(R.string.your_topic, "Your topic")
                 YtChip(
@@ -452,6 +464,8 @@ private fun YtBrowse(
         }
         }) {
 
+        if (!music && chip == SUBS_CHIP) { YtSubsPane(onOpenChannel = { u, n -> channelName = n; channelUrl = u }, onPlay = onPlay); return@HideOnScrollColumn }
+        if (!music && chip == LISTS_CHIP) { YtPlaylistsPane(onPlay = onPlay); return@HideOnScrollColumn }
         val selected = feeds.firstOrNull { it.id == chip }
         if (chip != FOR_YOU && selected != null) {
             LaunchedEffect(selected.id) { openFeed(selected) }
@@ -824,10 +838,17 @@ private fun YtVideoRow(row: List<YtItem>, cols: Int, onChannel: ((YtItem) -> Uni
  * YouTube-style video card: 16:9 thumbnail with duration / LIVE badge, then avatar, title and
  * "channel · views · age". Tapping the avatar or channel name opens the channel when [onChannel] is set.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun YtVideoCard(item: YtItem, wide: Boolean, showChannel: Boolean = true, onChannel: ((YtItem) -> Unit)? = null, onClick: () -> Unit) {
     val radius = if (wide) 18.dp else 14.dp
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).then(if (wide) Modifier.padding(horizontal = 12.dp, vertical = 8.dp) else Modifier).testTag("youtube_card").feedCard("youtube", item.id)) {
+    // r36 R4 (#25 Firestick): TV has no watch page (the player is full screen), so Save to playlist (B7) is a long
+    // press on the card too: hold OK on a remote, or press and hold on a phone.
+    var save by remember(item.id) { mutableStateOf(false) }
+    // Composed only once asked for (a feed has many cards), then kept so its "New playlist" name dialog outlives the menu.
+    var saveUsed by remember(item.id) { mutableStateOf(false) }
+    if (saveUsed && !item.music) YtSaveToPlaylistSheet(item, save) { save = false }
+    Column(Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = if (item.music) null else ({ saveUsed = true; save = true })).then(if (wide) Modifier.padding(horizontal = 12.dp, vertical = 8.dp) else Modifier).testTag("youtube_card").feedCard("youtube", item.id)) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(radius)).background(GlassFill)) {
             PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.SmartDisplay)
             val badge = when { item.live -> "LIVE"; item.durationSec > 0 -> formatYtDuration(item.durationSec); else -> null }

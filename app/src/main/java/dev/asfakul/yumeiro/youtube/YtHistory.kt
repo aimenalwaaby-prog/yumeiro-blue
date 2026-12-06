@@ -71,6 +71,25 @@ object YtHistory {
         context.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS), Context.MODE_PRIVATE).edit().putString(KEY, encode(next)).apply()
     }
 
+    /**
+     * r36 B5 (#62-5): drops the entries matching [pred] (one song, or every song for Clear) and returns the list
+     * before, for Undo through [restore]. Video entries stay unless [pred] picks them.
+     */
+    @Synchronized fun removeWhere(context: Context, pred: (YtItem) -> Boolean): List<YtItem> {
+        load(context)
+        val before = _items.value
+        val next = before.filterNot(pred)
+        if (next.size != before.size) save(context, next)
+        return before
+    }
+
+    @Synchronized fun restore(context: Context, snapshot: List<YtItem>) { load(context); save(context, snapshot.take(MAX)) }
+
+    private fun save(context: Context, list: List<YtItem>) {
+        _items.value = list
+        context.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS), Context.MODE_PRIVATE).edit().putString(KEY, encode(list)).apply()
+    }
+
     fun clear(context: Context) {
         // R28 item 40: YouTube plays leave Home's Most played with the history.
         runCatching { dev.asfakul.yumeiro.data.PlayCounts.forget(context) { it.kind == dev.asfakul.yumeiro.data.PlayCounts.Kind.YOUTUBE } }

@@ -127,7 +127,7 @@ private val LiveRed: Color @androidx.compose.runtime.Composable @androidx.compos
  * Today's board updates itself every 30 s while a game is live and the page is on screen; nothing polls otherwise.
  */
 @Composable
-fun SportsScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onWatch: (() -> Unit)? = null) {
+fun SportsScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onWatch: (() -> Unit)? = null, onWatchOn: ((String?) -> Unit)? = null) {
     val context = LocalContext.current
     val tv = LocalTvMode.current
     val zone = remember { ZoneId.systemDefault() }
@@ -286,7 +286,7 @@ fun SportsScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onWatch: (()
         onToggle = { daysSaved = SportsPicks.encode(SportsPicks.toggle(days, it)) }, onDismiss = { dayMenu = false })
     open?.let { (m, league) ->
         val sp = boards.firstOrNull { b -> b.leagues.any { l -> l.matches.any { it.id == m.id } } }?.sport ?: pickedSports.first()
-        SportsMatchSheet(m, sportNames.getValue(sp), ::clock, league = league, onDismiss = { open = null }, onOpenLink = { url ->
+        SportsMatchSheet(m, sportNames.getValue(sp), ::clock, league = league, onWatchOn = onWatchOn, onDismiss = { open = null }, onOpenLink = { url ->
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         })
     }

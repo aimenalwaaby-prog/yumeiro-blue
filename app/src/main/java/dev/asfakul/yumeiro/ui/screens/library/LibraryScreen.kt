@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.library
 
 import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.TsukiDialog
@@ -548,39 +549,77 @@ fun LibraryScreen(
             }
         }
     } else {
-        // Main Library Overview
-        LazyColumn(
-            state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("library"),
-            modifier = modifier
-                .fillMaxSize()
-                .testTag("library_screen_root"),
-            contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp)),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            musicOverview(
-                stats = stats, playlists = playlists, allTracks = allTracks, trackMap = trackMap,
-                recentlyPlayed = recentlyPlayed, mostPlayed = mostPlayed, currentPlayingTrack = currentPlayingTrack,
-                onPlay = onTrackClick, onOpenMusic = onNavigateToMusic, onOpenEqualizer = onNavigateToEqualizer,
-                onRescan = onRescanClick, onCreatePlaylist = { showCreateDialog = true }, onOpenPlaylist = { selectedPlaylistId = it },
-                listenedMs = listenedMs,
-                statsEntry = onOpenStats?.let { open -> { dev.asfakul.yumeiro.ui.screens.stats.StatsEntryCard(open) } },
-                shelves = {
-                    libraryShelves(
-                        shelfMyList, shelfBooks, shelfBooksCount, shelfSaved,
-                        onOpenTitle = { onOpenOnlineTitle(it.toItem()) },
-                        onOpenBook = { b ->
-                            if (b.kind == LibraryShelves.Kind.MANGA) onOpenManga(dev.asfakul.yumeiro.sources.manga.MangaItem(b.owner, b.url, b.title, b.cover))
-                            else onOpenNovel(dev.asfakul.yumeiro.sources.novel.NovelItem(b.owner, b.title, b.url, b.cover))
-                        },
-                        onSeeMyList = onOpenVideos, onSeeReading = onOpenReading,
-                        downloaded = shelfDownloadedAll.take(LibraryShelves.MAX), downloadedCount = shelfDownloadedAll.size,
-                        onOpenDownloaded = { onOpenDownloadedTitle(it.api, it.titleUrl, it.title) }, onSeeDownloads = onOpenDownloads,
+        // r36 B4 (#62): the Library splits into Video and Music, the same sliding tabs as Reading's Manga / Novels.
+        var libTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(LibraryTab.VIDEO) }
+        val layoutSpec = rememberShelfLayout(ShelfLayout.Page.LIBRARY)
+        Column(modifier.fillMaxSize().testTag("library_screen_root")) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    dev.asfakul.yumeiro.ui.components.SegmentedTabs(
+                        labels = LibraryTab.entries.map { if (it == LibraryTab.VIDEO) tr(R.string.video, "Video") else tr(R.string.music, "Music") },
+                        selected = libTab.ordinal, onSelect = { libTab = LibraryTab.entries[it] }, tagFor = { "library_tab_${LibraryTab.entries[it].tag}" },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp), containerTag = "library_tabs",
                     )
-                },
-            )
+                }
+                // The layout sheet is for the poster shelves (Video tab), the same sheet as Reading's.
+                androidx.compose.animation.AnimatedVisibility(libTab == LibraryTab.VIDEO) {
+                    ShelfLayoutButton(ShelfLayout.Page.LIBRARY, Modifier.padding(end = 8.dp))
+                }
+            }
+            dev.asfakul.yumeiro.ui.components.TabSwap(
+                libTab, { it.ordinal },
+                Modifier.fillMaxSize().tabSwipe(libTab.ordinal, LibraryTab.entries.size, { libTab = LibraryTab.entries[it] }),
+                label = "library_tab_swap",
+            ) { t ->
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val available = maxWidth - 32.dp
+                    if (t == LibraryTab.VIDEO) LazyColumn(
+                        state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("library_video"),
+                        modifier = Modifier.fillMaxSize().testTag("library_video"),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp)),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        onOpenStats?.let { open -> item(key = "stats_entry") { dev.asfakul.yumeiro.ui.screens.stats.StatsEntryCard(open) } }
+                        libraryShelves(
+                            shelfMyList, shelfBooks, shelfBooksCount, shelfSaved,
+                            onOpenTitle = { onOpenOnlineTitle(it.toItem()) },
+                            onOpenBook = { b ->
+                                if (b.kind == LibraryShelves.Kind.MANGA) onOpenManga(dev.asfakul.yumeiro.sources.manga.MangaItem(b.owner, b.url, b.title, b.cover))
+                                else onOpenNovel(dev.asfakul.yumeiro.sources.novel.NovelItem(b.owner, b.title, b.url, b.cover))
+                            },
+                            onSeeMyList = onOpenVideos, onSeeReading = onOpenReading,
+                            downloaded = shelfDownloadedAll.take(LibraryShelves.MAX), downloadedCount = shelfDownloadedAll.size,
+                            onOpenDownloaded = { onOpenDownloadedTitle(it.api, it.titleUrl, it.title) }, onSeeDownloads = onOpenDownloads,
+                            spec = layoutSpec, available = available,
+                        )
+                        if (shelfMyList.isEmpty() && shelfBooks.isEmpty() && shelfDownloadedAll.isEmpty()) item(key = "video_empty") {
+                            Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp).testTag("library_video_empty")) {
+                                Text(tr(R.string.nothing_on_your_shelf_yet, "Nothing on your shelf yet"), color = TextPrimary, fontWeight = FontWeight.Bold)
+                                Text(tr(R.string.library_video_empty_hint, "Save a title to My List, download an episode or keep a book, and it shows here."), color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                            }
+                        }
+                    } else LazyColumn(
+                        state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("library"),
+                        modifier = Modifier.fillMaxSize().testTag("library_music"),
+                        contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp)),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        musicOverview(
+                            stats = stats, playlists = playlists, allTracks = allTracks, trackMap = trackMap,
+                            recentlyPlayed = recentlyPlayed, mostPlayed = mostPlayed, currentPlayingTrack = currentPlayingTrack,
+                            onPlay = onTrackClick, onOpenMusic = onNavigateToMusic, onOpenEqualizer = onNavigateToEqualizer,
+                            onRescan = onRescanClick, onCreatePlaylist = { showCreateDialog = true }, onOpenPlaylist = { selectedPlaylistId = it },
+                            listenedMs = listenedMs,
+                        )
+                    }
+                }
+            }
         }
     }
 }
+
+/** r36 B4: the Library's two tabs; [tag] is used in test tags. */
+enum class LibraryTab(val tag: String) { VIDEO("video"), MUSIC("music") }
 
 @Composable
 fun LibraryCategoryCard(

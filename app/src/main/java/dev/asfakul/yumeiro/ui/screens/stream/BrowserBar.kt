@@ -22,6 +22,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DesktopWindows
+import androidx.compose.material.icons.filled.FindInPage
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tab
@@ -76,6 +80,9 @@ internal fun BrowserBar(
     strictOn: Boolean = false, onStrict: (() -> Unit)? = null,
     /** F1: keep this title and its sources in the Vault. */
     onSaveVault: (() -> Unit)? = null,
+    /** B9 (Chrome's menu): Share, Copy link, Find in page, Desktop site. Null = not offered. */
+    onShare: (() -> Unit)? = null, onCopyLink: (() -> Unit)? = null, onFind: (() -> Unit)? = null,
+    desktopOn: Boolean = false, onDesktop: (() -> Unit)? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
     Row(
@@ -114,6 +121,15 @@ internal fun BrowserBar(
                     text = { Text(if (tabCount == 1) tr(R.string.tabs_1_open, "Tabs (1 open)") else tr(R.string.tabs_open, "Tabs (%1\$s open)", tabCount)) },
                     leadingIcon = { Icon(Icons.Default.Tab, null) },
                     onClick = { menu = false; onTabs() }, modifier = Modifier.testTag("browser_menu_tabs"),
+                )
+                if (onShare != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.share)) }, leadingIcon = { Icon(Icons.Default.Share, null) }, onClick = { menu = false; onShare() }, modifier = Modifier.testTag("browser_menu_share"))
+                if (onCopyLink != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.copy_link)) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyLink() }, modifier = Modifier.testTag("browser_menu_copy"))
+                if (onFind != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.find_in_page)) }, leadingIcon = { Icon(Icons.Default.FindInPage, null) }, onClick = { menu = false; onFind() }, modifier = Modifier.testTag("browser_menu_find"))
+                if (onDesktop != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                    text = { Text(stringResource(R.string.desktop_site)) },
+                    leadingIcon = { Icon(Icons.Default.DesktopWindows, null, tint = if (desktopOn) accent else TextPrimary) },
+                    trailingIcon = { Switch(desktopOn, null) },
+                    onClick = { menu = false; onDesktop() }, modifier = Modifier.testTag("browser_menu_desktop").semantics { stateDescription = if (desktopOn) "On" else "Off" },
                 )
                 if (onFilter != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(if (filterOn) tr(R.string.ad_filter_on_for_this_page, "Ad filter on for this page") else tr(R.string.ad_filter_off_for_this_page, "Ad filter off for this page")) },

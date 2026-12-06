@@ -156,6 +156,10 @@ fun MTTopBar(
     /** r34 item 34: pages the person put on the top bar (after the actions); [onTopPageClick] opens one. */
     topPages: List<dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut> = emptyList(),
     onTopPageClick: ((dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut) -> Unit)? = null,
+    /** r36 B10: Settings is off the bottom bar, so the top bar keeps a gear to it; null = no gear. */
+    onSettingsClick: (() -> Unit)? = null,
+    /** r36 B11: the current profile's avatar (quick switch), last in the row; null = none. */
+    profileButton: (@Composable () -> Unit)? = null,
 ) {
     var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
     // The text last committed; suggestions hide until the user types something new.
@@ -359,12 +363,19 @@ fun MTTopBar(
                             modifier = Modifier.testTag("topbar_page_${page.id}")
                         )
                     }
+                    if (onSettingsClick != null && topPages.none { it.id == "settings" }) TopAction(
+                        icon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Settings01,
+                        contentDescription = tr(R.string.settings, "Settings"),
+                        onClick = onSettingsClick,
+                        modifier = Modifier.testTag("topbar_settings_action")
+                    )
                     if (pageAction != null && !showBackButton) TopAction(
                         icon = pageAction.icon,
                         contentDescription = pageAction.contentDescription,
                         onClick = pageAction.onClick,
                         modifier = Modifier.testTag(pageAction.tag)
                     )
+                    if (profileButton != null && !showBackButton) profileButton()
                 }
             }
         }

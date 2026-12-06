@@ -92,6 +92,7 @@ fun NavigationBarSettingsCard() {
 
         NavBarEditor(cfg)
         TopNavSettingsSection()
+        YumixCardsSettingsSection()
         if (!dev.asfakul.yumeiro.Edition.isTv) GroupLabel(tr(R.string.layout, "Layout"))
         if (!dev.asfakul.yumeiro.Edition.isTv) SettingsCard {
             remember(context) { dev.asfakul.yumeiro.ui.tv.TvMode.init(context); 0 }
@@ -182,6 +183,26 @@ internal fun TopNavSettingsSection() {
                     leading = { Icon(page.item.unselectedIcon, null, tint = if (page in pages) LocalMtPalette.current.onAccent else TextSecondary, modifier = Modifier.size(16.dp)) },
                 ) { if (!dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.togglePage(context, page)) AppMessages.show(context, full) }
             }
+        }
+    }
+}
+
+/** r36 Form 1 (#74 comment): switch each card of the Yumix card hand on or off (kept per profile). */
+@Composable
+internal fun YumixCardsSettingsSection() {
+    val context = LocalContext.current
+    remember(context) { dev.asfakul.yumeiro.ui.screens.online.YumixDeckPrefs.init(context); 0 }
+    val hidden by dev.asfakul.yumeiro.ui.screens.online.YumixDeckPrefs.hidden.collectAsState()
+    GroupLabel(stringResource(R.string.yumix_cards), Modifier.testTag("yumix_cards_settings"))
+    SettingsCard {
+        Text(stringResource(R.string.yumix_cards_detail), color = TextSecondary, fontSize = 13.sp)
+        Spacer(Modifier.height(6.dp))
+        dev.asfakul.yumeiro.ui.screens.online.YumixDeck.Card.entries.forEach { c ->
+            SettingsToggleRow(
+                title = dev.asfakul.yumeiro.ui.screens.online.YumixDeck.label(c), subtitle = "", checked = c !in hidden,
+                onCheckedChange = { dev.asfakul.yumeiro.ui.screens.online.YumixDeckPrefs.setOn(context, c, it) },
+                testTag = "yumix_card_switch_${c.tag}",
+            )
         }
     }
 }

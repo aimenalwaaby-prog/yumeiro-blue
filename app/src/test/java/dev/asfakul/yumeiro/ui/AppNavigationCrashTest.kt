@@ -158,6 +158,7 @@ class AppNavigationCrashTest {
             tap("nav_tab_music"); tabsIfPresent("music_tab", 5)
             tap("nav_tab_yumix"); tabsIfPresent("video_tab", 5)
             tap("nav_tab_library")
+            rule.onAllNodesWithTag("library_tab_music", true).fetchSemanticsNodes().firstOrNull()?.let { tap("library_tab_music") }
             rule.onAllNodesWithTag("playlist_item_workout_mix", true).fetchSemanticsNodes().firstOrNull()?.let {
                 tap("playlist_item_workout_mix"); back()
             }

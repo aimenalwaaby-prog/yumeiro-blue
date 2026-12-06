@@ -38,6 +38,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import dev.asfakul.yumeiro.ui.components.MarkProgressSheet
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -452,6 +453,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     var chapters by remember { mutableStateOf<List<MangaChapter>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var newestFirst by rememberSaveable { mutableStateOf(true) }
+    var markFor by remember { mutableStateOf<MangaChapter?>(null) }
     var attempt by remember { mutableStateOf(0) }
     val library by MangaLibrary.entries.collectAsState()
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaLibrary.load(context) } }
@@ -499,6 +501,18 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
         if (details != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.intel.TasteSignals.opened(context, tasteRef) } }
     }
     val sorted = chapters?.let { if (newestFirst) it else it.reversed() }
+    // r36 B1 (#62-1): hold a chapter to mark it (and every older one) read or not read.
+    run {
+        val m = markFor
+        val all = chapters.orEmpty()
+        MarkProgressSheet(
+            title = m?.name, done = m != null && entry?.readChapters?.contains(m.url) == true, reading = true,
+            canMarkEarlier = m != null && all.indexOf(m) in 0 until all.size - 1,
+            onMark = { on -> m?.let { MangaLibrary.markRead(context, item, listOf(it.url), on) } },
+            onMarkUpToHere = { m?.let { c -> val i = all.indexOf(c); if (i >= 0) MangaLibrary.markRead(context, item, all.drop(i).map { it.url }, true) } },
+            onDismiss = { markFor = null },
+        )
+    }
 
     Column(Modifier.fillMaxSize().testTag("manga_detail")) {
         SubPageHeader(title = item.title, onBack = onBack, subtitle = provider?.name) {
@@ -555,7 +569,8 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                 }
                 items(list, key = { it.url }) { ch ->
                     val read = entry?.readChapters?.contains(ch.url) == true
-                    Surface(shape = yuRound(12), color = GlassFill, modifier = Modifier.fillMaxWidth().clickable { onRead(item, ch) }) {
+                    Surface(shape = yuRound(12), color = GlassFill, modifier = Modifier.fillMaxWidth().clip(yuRound(12))
+                        .combinedClickable(onLongClick = { markFor = ch }) { onRead(item, ch) }.testTag("manga_chapter")) {
                       Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 10.dp)) {
                             Text(ch.name, color = if (read) TextTertiary else TextPrimary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -612,10 +627,12 @@ private val pageCache = object : android.util.LruCache<String, PageBitmap>(64 * 
     override fun sizeOf(key: String, value: PageBitmap) = value.bytes
 }
 
-private suspend fun loadPage(provider: MangaProvider, page: MangaPageRef, lowRam: Boolean): PageBitmap = withContext(Dispatchers.IO) {
+private suspend fun loadPage(context: android.content.Context, provider: MangaProvider, page: MangaPageRef, lowRam: Boolean): PageBitmap = withContext(Dispatchers.IO) {
     val key = provider.id + "|" + (page.imageUrl ?: page.url) + "|" + page.index
     pageCache.get(key)?.let { return@withContext it }
-    val img = provider.image(page)
+    // r36 A4: online pages come from the disk copy after the first load (saved chapters are already on disk).
+    val img = if (provider.ecosystem == "offline") provider.image(page)
+        else dev.asfakul.yumeiro.sources.manga.MangaImage(dev.asfakul.yumeiro.sources.manga.MangaPageBytes.of(context).get(key) { provider.image(page).bytes }, null)
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(img.bytes, 0, img.bytes.size, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("This page isn't an image")
@@ -789,7 +806,7 @@ private fun MangaReaderChapter(
         snapshotFlow { current }.distinctUntilChanged().collectLatest { c ->
             kotlinx.coroutines.delay(250)
             for (i in MangaReaderControls.preload(c, list.size, lowRamReader)) {
-                runCatching { loadPage(pr, list[i], lowRamReader) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                runCatching { loadPage(context, pr, list[i], lowRamReader) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             }
         }
     }
@@ -1246,7 +1263,7 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
     val context = LocalContext.current
     val lowRam = remember { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }
     val bmp by produceState<Result<PageBitmap>?>(null, page, attempt) {
-        value = try { Result.success(loadPage(provider, page, lowRam)) }
+        value = try { Result.success(loadPage(context, provider, page, lowRam)) }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Throwable) { Result.failure(e) }
     }

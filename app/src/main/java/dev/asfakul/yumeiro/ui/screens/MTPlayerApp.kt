@@ -660,6 +660,18 @@ fun MTPlayerApp(
     LaunchedEffect(blurTestOff) { glassHaze.blurEnabled = blurAllowedHere && !blurTestOff }
     // r31 corrections item 4: a bar page that is a sub-page (Reading) wears the same top nav as the tabs, titled
     // [barTitle] (no back arrow, no tab-only actions), so changing pages from the bar does not swap the header style.
+    // r36 B11: quick profile switch (the avatar in the top bar of the main pages).
+    val quickProfileList by dev.asfakul.yumeiro.profiles.Profiles.profiles.collectAsStateWithLifecycle()
+    val quickProfileId by dev.asfakul.yumeiro.profiles.Profiles.currentFlow.collectAsStateWithLifecycle()
+    var quickProfileOpen by rememberSaveable { mutableStateOf(false) }
+    val quickProfile = if (dev.asfakul.yumeiro.ui.screens.profiles.QuickProfiles.offered(context, quickProfileList.size))
+        quickProfileList.firstOrNull { it.id == quickProfileId } else null
+    context.findActivityOrNull()?.let { act ->
+        dev.asfakul.yumeiro.ui.screens.profiles.QuickProfileSheet(act, quickProfileOpen, onDismiss = { quickProfileOpen = false }, onManage = {
+            dev.asfakul.yumeiro.ui.screens.settings.SettingsLaunch.request(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.PROFILES)
+            topPageNav[0]?.invoke(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + "settings")
+        })
+    }
     val pageTopBar: @Composable (String?) -> Unit = { barTitle ->
                 val kanaOn = dev.asfakul.yumeiro.ui.components.kanaEnabled()
                 run {
@@ -719,6 +731,11 @@ fun MTPlayerApp(
                         onExtensionsPageClick = { navigateSub(Screen.Extensions.route) },
                         topPages = topNavPages,
                         onTopPageClick = { page -> topPageNav[0]?.invoke(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + page.id) },
+                        // r36 B10: Settings taken off the bar stays one tap away (TV keeps the rail's own Settings).
+                        onSettingsClick = if (!dev.asfakul.yumeiro.ui.tv.LocalTvMode.current && barItems.none { it.route == dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + "settings" })
+                            ({ topPageNav[0]?.invoke(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + "settings") }) else null,
+                        profileButton = if (barTitle == null && quickProfile != null)
+                            ({ dev.asfakul.yumeiro.ui.screens.profiles.ProfileTopButton(quickProfile, onClick = { quickProfileOpen = true }) }) else null,
                         onInboxClick = { dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX) },
                         unreadCount = inboxUnread,
                         // Videos (Hues / YouTube / device) and Stream have their own search box, so does online Music.
@@ -993,6 +1010,8 @@ fun MTPlayerApp(
                                     },
                                     onOpenDevice = { pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.DEVICE) },
                                     onOpenOnline = { pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE) },
+                                    onRemoveRecent = { ids -> viewModel.removeRecentlyPlayed(ids) },
+                                    onRestoreRecent = { before -> viewModel.restoreRecentlyPlayed(before) },
                                 )
                             } else if (mm == dev.asfakul.yumeiro.ui.screens.music.MusicMode.ONLINE) {
                                 Column(Modifier.fillMaxSize()) {
@@ -1494,6 +1513,10 @@ fun MTPlayerApp(
                             dev.asfakul.yumeiro.ui.screens.stream.SportsScreen(onBack = popSub, onWatch = {
                                 dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch.watchSports()
                                 openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE)
+                            }, onWatchOn = { q ->
+                                // r36 C1: a broadcaster from Where to watch: Live TV searches the person's channels for it.
+                                if (q == null) dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch.watchSports() else dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch.watchOn(q)
+                                openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE)
                             })
                         }
                     }
@@ -1914,7 +1937,7 @@ fun MTPlayerApp(
                 val closeYt: () -> Unit = { viewModel.closeVideoPlayer(); dev.asfakul.yumeiro.youtube.YtWatch.end() }
                 // r34 item 26: YouTube's next video is the first "Up next" one (the player's auto-next countdown plays it).
                 val ytWatch by dev.asfakul.yumeiro.youtube.YtWatch.state.collectAsStateWithLifecycle()
-                val ytNext = remember(isYt, ytWatch?.item?.id, ytWatch?.related) { if (isYt) dev.asfakul.yumeiro.youtube.ytUpNext(ytWatch) else null }
+                val ytNext = remember(isYt, ytWatch?.item?.id, ytWatch?.related, ytWatch?.queue) { if (isYt) dev.asfakul.yumeiro.youtube.ytUpNext(ytWatch) else null }
                 val ytNextItem = remember(ytNext) { ytNext?.let { n -> dev.asfakul.yumeiro.data.model.VideoItem(id = "yt:${n.id}", title = n.title, durationMs = n.durationSec.coerceAtLeast(0) * 1000L, uri = n.url, thumbnailUri = n.thumbnail, folderName = "YouTube") } }
                 val watchPage: (@Composable androidx.compose.foundation.layout.ColumnScope.(dev.asfakul.yumeiro.ui.screens.video.PlayerHandle) -> Unit)? = when {
                     online != null -> { handle ->
