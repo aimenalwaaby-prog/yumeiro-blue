@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">오프라인 재생</string>
     <string name="tg_chats_with_videos">동영상이 있는 채널 및 그룹</string>
     <string name="tg_no_videos_in_chats">아직 채팅에 동영상이 없습니다.</string>
+    <string name="yk_set_title">유메카게 테마</string>
+    <string name="yk_yumekage">꿈의 그림자: 보랏빛 먹 위의 라벤더 빛</string>
+    <string name="yk_kurotsuki">검은 달: 짙은 밤의 은빛</string>
+    <string name="yk_getsuga">초승달 송곳니: 검정 위의 얼음 강철 파랑</string>
+    <string name="yk_yamigetsu">어둠의 달: 어스름 속 짙은 보라</string>
+    <string name="yk_reikage">영혼의 그림자: 짙은 청록 위의 유령 민트</string>
+    <string name="yk_yumejin">꿈꾸는 이: 어스름 자두빛 위의 부드러운 장미</string>
+    <string name="yk_kurogami">검은 신: 흑요석 위의 진홍</string>
+    <string name="yk_shingetsu">초승달: 짙은 남색 위의 옅은 파랑</string>
+    <string name="yk_tenebane">하늘의 깃털: 슬레이트 위의 진주빛 금</string>
+    <string name="yk_yumetsura">꿈의 가면: 검은 옻칠 위의 산호</string>
+    <string name="yk_raigetsu">천둥의 달: 폭풍 회색 위의 전기 노랑</string>
+    <string name="yk_akatsuki">새벽: 밤을 가르는 붉은 주황 첫 빛</string>
+    <string name="yk_tsukiyomi">달의 신: 쪽빛 위의 은빛 라벤더</string>
+    <string name="yk_yorutsuki">밤의 달: 푸른 밤의 따스한 호박빛</string>
+    <string name="yk_kuroyume">검은 꿈: 짙은 검정 위의 마젠타</string>
+    <string name="yk_getsumei">달빛: 차가운 회색 위의 밝은 달빛 흰색</string>
+    <string name="yk_yamikage">어둠의 그림자: 숲빛 검정 위의 라임 반짝임</string>
+    <string name="yk_tsukikage">달그림자: 부드러운 청회색 안개</string>
+    <string name="yk_yumeakuma">꿈의 악마: 짙은 자주 위의 핏빛 빨강</string>
 </resources>

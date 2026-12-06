@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">Çevrimdışı çalar</string>
     <string name="tg_chats_with_videos">Videolu kanallar ve gruplar</string>
     <string name="tg_no_videos_in_chats">Sohbetlerinizde henüz video yok.</string>
+    <string name="yk_set_title">Yumekage temaları</string>
+    <string name="yk_yumekage">Rüya gölgesi: mor mürekkep üstünde lavanta ışıltısı</string>
+    <string name="yk_kurotsuki">Kara ay: zifiri gecede gümüş ışık</string>
+    <string name="yk_getsuga">Hilal dişi: siyah üstünde buz çelik mavisi</string>
+    <string name="yk_yamigetsu">Karanlık ay: kasvette derin mor</string>
+    <string name="yk_reikage">Ruh gölgesi: koyu camgöbeği üstünde hayalet nane</string>
+    <string name="yk_yumejin">Hayalperest: alacakaranlık eriği üstünde yumuşak gül</string>
+    <string name="yk_kurogami">Kara tanrı: obsidyen üstünde koyu kırmızı</string>
+    <string name="yk_shingetsu">Yeni ay: lacivert siyah üstünde soluk mavi</string>
+    <string name="yk_tenebane">Göksel tüy: arduvaz üstünde inci altını</string>
+    <string name="yk_yumetsura">Rüya maskesi: koyu lake üstünde mercan</string>
+    <string name="yk_raigetsu">Gök gürültüsü ayı: fırtına grisi üstünde elektrik sarısı</string>
+    <string name="yk_akatsuki">Şafak: gecenin üstünde kırmızı turuncu ilk ışık</string>
+    <string name="yk_tsukiyomi">Ay tanrısı: çivit üstünde gümüş lavanta</string>
+    <string name="yk_yorutsuki">Gece ayı: mavi gecede sıcak kehribar</string>
+    <string name="yk_kuroyume">Kara rüya: derin siyah üstünde macenta</string>
+    <string name="yk_getsumei">Ay ışığı: soğuk gri üstünde parlak ay beyazı</string>
+    <string name="yk_yamikage">Karanlık gölge: orman siyahı üstünde misket parıltısı</string>
+    <string name="yk_tsukikage">Ay gölgesi: yumuşak mavi gri sis</string>
+    <string name="yk_yumeakuma">Rüya iblisi: derin mor üstünde kan kırmızısı</string>
 </resources>

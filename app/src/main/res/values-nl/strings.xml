@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">Speelt offline</string>
     <string name="tg_chats_with_videos">Kanalen en groepen met video\'s</string>
     <string name="tg_no_videos_in_chats">Nog geen video\'s in je chats.</string>
+    <string name="yk_set_title">Yumekage-thema\'s</string>
+    <string name="yk_yumekage">Droomschaduw: lavendelgloed op violette inkt</string>
+    <string name="yk_kurotsuki">Zwarte maan: zilverlicht in pure nacht</string>
+    <string name="yk_getsuga">Sikkeltand: ijzig staalblauw op zwart</string>
+    <string name="yk_yamigetsu">Donkere maan: diep violet in het duister</string>
+    <string name="yk_reikage">Geestschaduw: spookachtig mint op diep petrol</string>
+    <string name="yk_yumejin">Dromer: zacht roze op schemerig pruim</string>
+    <string name="yk_kurogami">Zwarte god: karmozijn op obsidiaan</string>
+    <string name="yk_shingetsu">Nieuwe maan: lichtblauw op marinezwart</string>
+    <string name="yk_tenebane">Hemelveer: parelgoud op leisteen</string>
+    <string name="yk_yumetsura">Droommasker: koraal op donkere lak</string>
+    <string name="yk_raigetsu">Dondermaan: elektrisch geel op stormleisteen</string>
+    <string name="yk_akatsuki">Dageraad: roodoranje eerste licht op de nacht</string>
+    <string name="yk_tsukiyomi">Maangod: zilverlavendel op indigo</string>
+    <string name="yk_yorutsuki">Nachtmaan: warm amber op blauwe nacht</string>
+    <string name="yk_kuroyume">Zwarte droom: magenta op diep zwart</string>
+    <string name="yk_getsumei">Maanlicht: helder maanwit op koel grijs</string>
+    <string name="yk_yamikage">Donkere schaduw: limoengloed op woudzwart</string>
+    <string name="yk_tsukikage">Maanschaduw: zachte blauwgrijze nevel</string>
+    <string name="yk_yumeakuma">Droomdemon: bloedrood op diep paars</string>
 </resources>

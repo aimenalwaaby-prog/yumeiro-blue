@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">เล่นออฟไลน์ได้</string>
     <string name="tg_chats_with_videos">ช่องและกลุ่มที่มีวิดีโอ</string>
     <string name="tg_no_videos_in_chats">ยังไม่มีวิดีโอในแชทของคุณ</string>
+    <string name="yk_set_title">ธีม Yumekage</string>
+    <string name="yk_yumekage">เงาแห่งฝัน: แสงลาเวนเดอร์บนหมึกม่วง</string>
+    <string name="yk_kurotsuki">จันทร์ดำ: แสงเงินในราตรีมืดสนิท</string>
+    <string name="yk_getsuga">เขี้ยวจันทร์เสี้ยว: ฟ้าเหล็กเย็นเฉียบบนสีดำ</string>
+    <string name="yk_yamigetsu">จันทร์มืด: ม่วงเข้มในความมืด</string>
+    <string name="yk_reikage">เงาวิญญาณ: มิ้นต์เลือนรางบนเขียวอมฟ้าเข้ม</string>
+    <string name="yk_yumejin">นักฝัน: ชมพูอ่อนบนม่วงพลัมยามสนธยา</string>
+    <string name="yk_kurogami">เทพสีดำ: แดงเข้มบนหินออบซิเดียน</string>
+    <string name="yk_shingetsu">จันทร์ดับ: ฟ้าซีดบนกรมท่าเข้ม</string>
+    <string name="yk_tenebane">ขนนกสวรรค์: ทองมุกบนสีหินชนวน</string>
+    <string name="yk_yumetsura">หน้ากากแห่งฝัน: สีปะการังบนเครื่องเขินเข้ม</string>
+    <string name="yk_raigetsu">จันทร์อัสนี: เหลืองไฟฟ้าบนเทาพายุ</string>
+    <string name="yk_akatsuki">รุ่งอรุณ: แสงแรกสีแดงส้มบนราตรี</string>
+    <string name="yk_tsukiyomi">เทพจันทรา: ลาเวนเดอร์เงินบนคราม</string>
+    <string name="yk_yorutsuki">จันทร์ราตรี: อำพันอบอุ่นบนราตรีสีน้ำเงิน</string>
+    <string name="yk_kuroyume">ฝันดำ: บานเย็นบนดำสนิท</string>
+    <string name="yk_getsumei">แสงจันทร์: ขาวนวลสว่างบนเทาเย็น</string>
+    <string name="yk_yamikage">เงามืด: ประกายเขียวมะนาวบนดำป่า</string>
+    <string name="yk_tsukikage">เงาจันทร์: หมอกฟ้าเทานุ่มนวล</string>
+    <string name="yk_yumeakuma">ปีศาจแห่งฝัน: แดงเลือดบนม่วงเข้ม</string>
 </resources>

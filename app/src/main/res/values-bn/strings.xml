@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">অফলাইনে চলে</string>
     <string name="tg_chats_with_videos">ভিডিও আছে এমন চ্যানেল ও গ্রুপ</string>
     <string name="tg_no_videos_in_chats">আপনার চ্যাটে এখনও কোনো ভিডিও নেই।</string>
+    <string name="yk_set_title">ইউমেকাগে থিম</string>
+    <string name="yk_yumekage">স্বপ্নছায়া: বেগুনি কালিতে ল্যাভেন্ডার আভা</string>
+    <string name="yk_kurotsuki">কালো চাঁদ: গাঢ় রাতে রুপালি আলো</string>
+    <string name="yk_getsuga">অর্ধচন্দ্রের দাঁত: কালোয় বরফ-নীল ইস্পাত</string>
+    <string name="yk_yamigetsu">অন্ধকার চাঁদ: আঁধারে গাঢ় বেগুনি</string>
+    <string name="yk_reikage">আত্মার ছায়া: গাঢ় নীলচে সবুজে ভৌতিক পুদিনা</string>
+    <string name="yk_yumejin">স্বপ্নচারী: ধূসর বেগুনিতে কোমল গোলাপি</string>
+    <string name="yk_kurogami">কালো দেবতা: অবসিডিয়ানে লাল</string>
+    <string name="yk_shingetsu">নতুন চাঁদ: গাঢ় নীলে হালকা নীল</string>
+    <string name="yk_tenebane">স্বর্গীয় পালক: স্লেটে মুক্তা-সোনালি</string>
+    <string name="yk_yumetsura">স্বপ্নের মুখোশ: গাঢ় বার্নিশে প্রবাল</string>
+    <string name="yk_raigetsu">বজ্রচাঁদ: ঝড়ো স্লেটে বৈদ্যুতিক হলুদ</string>
+    <string name="yk_akatsuki">ভোর: রাতের বুকে লাল-কমলা প্রথম আলো</string>
+    <string name="yk_tsukiyomi">চাঁদের দেবতা: নীলে রুপালি ল্যাভেন্ডার</string>
+    <string name="yk_yorutsuki">রাতের চাঁদ: নীল রাতে উষ্ণ অ্যাম্বার</string>
+    <string name="yk_kuroyume">কালো স্বপ্ন: গাঢ় কালোয় ম্যাজেন্টা</string>
+    <string name="yk_getsumei">জ্যোৎস্না: শীতল ধূসরে উজ্জ্বল চাঁদ-সাদা</string>
+    <string name="yk_yamikage">অন্ধকার ছায়া: বনের কালোয় লেবু-সবুজ ঝলক</string>
+    <string name="yk_tsukikage">চাঁদের ছায়া: কোমল নীল-ধূসর কুয়াশা</string>
+    <string name="yk_yumeakuma">স্বপ্নদানব: গাঢ় বেগুনিতে রক্তলাল</string>
 </resources>

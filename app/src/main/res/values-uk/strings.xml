@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">Грає офлайн</string>
     <string name="tg_chats_with_videos">Канали й групи з відео</string>
     <string name="tg_no_videos_in_chats">У ваших чатах ще немає відео.</string>
+    <string name="yk_set_title">Теми Yumekage</string>
+    <string name="yk_yumekage">Тінь сну: лавандове сяйво на фіолетовому чорнилі</string>
+    <string name="yk_kurotsuki">Чорний місяць: срібне світло в глибокій ночі</string>
+    <string name="yk_getsuga">Ікло півмісяця: крижана сталь на чорному</string>
+    <string name="yk_yamigetsu">Темний місяць: глибокий фіолет у мороці</string>
+    <string name="yk_reikage">Тінь духу: примарна м\'ята на глибокому бірюзовому</string>
+    <string name="yk_yumejin">Мрійник: ніжна троянда на сутінковій сливі</string>
+    <string name="yk_kurogami">Чорний бог: багрянець на обсидіані</string>
+    <string name="yk_shingetsu">Молодик: блідо-блакитний на темно-синьому</string>
+    <string name="yk_tenebane">Небесне перо: перлове золото на сланці</string>
+    <string name="yk_yumetsura">Маска сну: корал на темному лаку</string>
+    <string name="yk_raigetsu">Грозовий місяць: електричний жовтий на штормовому сланці</string>
+    <string name="yk_akatsuki">Світанок: перше червоно-помаранчеве світло в ночі</string>
+    <string name="yk_tsukiyomi">Бог місяця: срібляста лаванда на індиго</string>
+    <string name="yk_yorutsuki">Нічний місяць: теплий бурштин у синій ночі</string>
+    <string name="yk_kuroyume">Чорний сон: маджента на глибокому чорному</string>
+    <string name="yk_getsumei">Місячне світло: яскравий місячно-білий на холодному сірому</string>
+    <string name="yk_yamikage">Темна тінь: лаймовий відблиск на лісовому чорному</string>
+    <string name="yk_tsukikage">Місячна тінь: м\'який сіро-блакитний серпанок</string>
+    <string name="yk_yumeakuma">Демон сну: криваво-червоний на глибокому пурпурі</string>
 </resources>

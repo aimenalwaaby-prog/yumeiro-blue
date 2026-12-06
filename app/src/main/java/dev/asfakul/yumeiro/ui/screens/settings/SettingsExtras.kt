@@ -115,6 +115,12 @@ fun AppearanceSettingsCard() {
     val ambient by ThemeSettings.ambient.collectAsState()
     SettingsCard {
         ThemeMode.entries.forEach { m ->
+            // r37 item 1: the Yumekage set gets its own heading, in the owner's order, after the core themes.
+            if (m == ThemeMode.entries.first { it.yumekage }) {
+                SettingsDivider()
+                Text(tr(R.string.yk_set_title, "Yumekage themes"), color = TextPrimary, style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 2.dp).testTag("theme_yumekage_head"))
+            }
             Row(
                 Modifier.fillMaxWidth().clip(yuRound(10))
                     .clickable { ThemeSettings.setMode(context, m) }

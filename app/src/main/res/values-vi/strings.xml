@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">Phát ngoại tuyến</string>
     <string name="tg_chats_with_videos">Kênh và nhóm có video</string>
     <string name="tg_no_videos_in_chats">Chưa có video nào trong các cuộc trò chuyện của bạn.</string>
+    <string name="yk_set_title">Chủ đề Yumekage</string>
+    <string name="yk_yumekage">Bóng mơ: ánh oải hương trên mực tím</string>
+    <string name="yk_kurotsuki">Trăng đen: ánh bạc giữa đêm thẳm</string>
+    <string name="yk_getsuga">Nanh trăng khuyết: xanh thép băng trên nền đen</string>
+    <string name="yk_yamigetsu">Trăng u tối: tím thẫm trong bóng tối</string>
+    <string name="yk_reikage">Bóng linh hồn: bạc hà ma mị trên xanh két thẫm</string>
+    <string name="yk_yumejin">Kẻ mộng mơ: hồng dịu trên tím mận chạng vạng</string>
+    <string name="yk_kurogami">Hắc thần: đỏ thẫm trên đá vỏ chai</string>
+    <string name="yk_shingetsu">Trăng non: xanh nhạt trên nền xanh hải quân đen</string>
+    <string name="yk_tenebane">Lông vũ thiên giới: vàng ngọc trai trên nền đá phiến</string>
+    <string name="yk_yumetsura">Mặt nạ mơ: san hô trên sơn mài tối</string>
+    <string name="yk_raigetsu">Trăng sấm: vàng điện trên nền xám bão</string>
+    <string name="yk_akatsuki">Bình minh: tia sáng đỏ cam đầu tiên trên đêm</string>
+    <string name="yk_tsukiyomi">Nguyệt thần: oải hương bạc trên chàm</string>
+    <string name="yk_yorutsuki">Trăng đêm: hổ phách ấm trên đêm xanh</string>
+    <string name="yk_kuroyume">Mộng đen: hồng tím trên đen thẳm</string>
+    <string name="yk_getsumei">Ánh trăng: trắng trăng sáng trên xám lạnh</string>
+    <string name="yk_yamikage">Bóng tối: ánh chanh xanh trên đen rừng</string>
+    <string name="yk_tsukikage">Bóng trăng: sương xám xanh dịu</string>
+    <string name="yk_yumeakuma">Ác quỷ giấc mơ: đỏ máu trên tím thẫm</string>
 </resources>

@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">Spielt offline</string>
     <string name="tg_chats_with_videos">Kanäle und Gruppen mit Videos</string>
     <string name="tg_no_videos_in_chats">Noch keine Videos in deinen Chats.</string>
+    <string name="yk_set_title">Yumekage-Designs</string>
+    <string name="yk_yumekage">Traumschatten: Lavendelglanz auf violetter Tinte</string>
+    <string name="yk_kurotsuki">Schwarzer Mond: Silberlicht in tiefer Nacht</string>
+    <string name="yk_getsuga">Mondsichel-Fang: eisiges Stahlblau auf Schwarz</string>
+    <string name="yk_yamigetsu">Dunkler Mond: tiefes Violett im Düster</string>
+    <string name="yk_reikage">Geisterschatten: geisterhaftes Mint auf tiefem Petrol</string>
+    <string name="yk_yumejin">Träumer: sanftes Rosé auf dämmrigem Pflaume</string>
+    <string name="yk_kurogami">Schwarzer Gott: Karmesin auf Obsidian</string>
+    <string name="yk_shingetsu">Neumond: zartes Blau auf Marineschwarz</string>
+    <string name="yk_tenebane">Himmelsfeder: Perlgold auf Schiefer</string>
+    <string name="yk_yumetsura">Traummaske: Koralle auf dunklem Lack</string>
+    <string name="yk_raigetsu">Donnermond: Elektrogelb auf Sturmschiefer</string>
+    <string name="yk_akatsuki">Morgenröte: rotoranges erstes Licht in der Nacht</string>
+    <string name="yk_tsukiyomi">Mondgott: silbernes Lavendel auf Indigo</string>
+    <string name="yk_yorutsuki">Nachtmond: warmes Bernstein in blauer Nacht</string>
+    <string name="yk_kuroyume">Schwarzer Traum: Magenta auf tiefem Schwarz</string>
+    <string name="yk_getsumei">Mondlicht: helles Mondweiß auf kühlem Grau</string>
+    <string name="yk_yamikage">Dunkler Schatten: Limettenschimmer auf Waldschwarz</string>
+    <string name="yk_tsukikage">Mondschatten: sanfter blaugrauer Nebel</string>
+    <string name="yk_yumeakuma">Traumdämon: Blutrot auf tiefem Purpur</string>
 </resources>

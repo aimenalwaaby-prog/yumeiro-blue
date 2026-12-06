@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">Diputar offline</string>
     <string name="tg_chats_with_videos">Kanal dan grup dengan video</string>
     <string name="tg_no_videos_in_chats">Belum ada video di obrolan Anda.</string>
+    <string name="yk_set_title">Tema Yumekage</string>
+    <string name="yk_yumekage">Bayang mimpi: kilau lavender di atas tinta ungu</string>
+    <string name="yk_kurotsuki">Bulan hitam: cahaya perak di malam pekat</string>
+    <string name="yk_getsuga">Taring sabit: biru baja es di atas hitam</string>
+    <string name="yk_yamigetsu">Bulan gelap: ungu pekat dalam kelam</string>
+    <string name="yk_reikage">Bayang roh: mint hantu di atas toska gelap</string>
+    <string name="yk_yumejin">Pemimpi: merah muda lembut di atas plum senja</string>
+    <string name="yk_kurogami">Dewa hitam: merah tua di atas obsidian</string>
+    <string name="yk_shingetsu">Bulan baru: biru pucat di atas hitam navy</string>
+    <string name="yk_tenebane">Bulu surgawi: emas mutiara di atas batu tulis</string>
+    <string name="yk_yumetsura">Topeng mimpi: koral di atas pernis gelap</string>
+    <string name="yk_raigetsu">Bulan petir: kuning listrik di atas kelabu badai</string>
+    <string name="yk_akatsuki">Fajar: cahaya pertama merah jingga di malam</string>
+    <string name="yk_tsukiyomi">Dewa bulan: lavender perak di atas nila</string>
+    <string name="yk_yorutsuki">Bulan malam: amber hangat di malam biru</string>
+    <string name="yk_kuroyume">Mimpi hitam: magenta di atas hitam pekat</string>
+    <string name="yk_getsumei">Cahaya bulan: putih bulan terang di atas abu dingin</string>
+    <string name="yk_yamikage">Bayang gelap: kilau limau di atas hitam hutan</string>
+    <string name="yk_tsukikage">Bayang bulan: kabut biru kelabu lembut</string>
+    <string name="yk_yumeakuma">Iblis mimpi: merah darah di atas ungu pekat</string>
 </resources>

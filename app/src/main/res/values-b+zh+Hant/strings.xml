@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">可離線播放</string>
     <string name="tg_chats_with_videos">有影片的頻道和群組</string>
     <string name="tg_no_videos_in_chats">你的聊天中還沒有影片。</string>
+    <string name="yk_set_title">Yumekage 主題</string>
+    <string name="yk_yumekage">夢影：紫墨上的薰衣草光</string>
+    <string name="yk_kurotsuki">黑月：純黑夜色中的銀光</string>
+    <string name="yk_getsuga">月牙：黑底上的冰鋼藍</string>
+    <string name="yk_yamigetsu">暗月：幽暗中的深紫</string>
+    <string name="yk_reikage">靈影：深青上的幽靈薄荷</string>
+    <string name="yk_yumejin">夢人：暮紫上的柔玫瑰</string>
+    <string name="yk_kurogami">黑神：黑曜石上的緋紅</string>
+    <string name="yk_shingetsu">新月：深海軍藍上的淡藍</string>
+    <string name="yk_tenebane">天羽：石板灰上的珍珠金</string>
+    <string name="yk_yumetsura">夢面：暗漆上的珊瑚色</string>
+    <string name="yk_raigetsu">雷月：風暴灰上的電光黃</string>
+    <string name="yk_akatsuki">曉：夜色中的第一縷紅橙</string>
+    <string name="yk_tsukiyomi">月讀：靛藍上的銀薰衣草</string>
+    <string name="yk_yorutsuki">夜月：藍夜中的暖琥珀</string>
+    <string name="yk_kuroyume">黑夢：深黑上的洋紅</string>
+    <string name="yk_getsumei">月明：冷灰上的明亮月白</string>
+    <string name="yk_yamikage">暗影：林黑上的青檸微光</string>
+    <string name="yk_tsukikage">月影：柔和的藍灰薄霧</string>
+    <string name="yk_yumeakuma">夢魔：深紫上的血紅</string>
 </resources>

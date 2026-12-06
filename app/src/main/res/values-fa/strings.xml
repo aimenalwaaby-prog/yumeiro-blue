@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">پخش آفلاین</string>
     <string name="tg_chats_with_videos">کانال‌ها و گروه‌های دارای ویدیو</string>
     <string name="tg_no_videos_in_chats">هنوز ویدیویی در گفتگوهای شما نیست.</string>
+    <string name="yk_set_title">پوسته‌های یومه‌کاگه</string>
+    <string name="yk_yumekage">سایه رؤیا: درخشش اسطوخودوسی روی جوهر بنفش</string>
+    <string name="yk_kurotsuki">ماه سیاه: نور نقره‌ای در شب خالص</string>
+    <string name="yk_getsuga">نیش هلال: آبی فولادی یخی روی سیاه</string>
+    <string name="yk_yamigetsu">ماه تاریک: بنفش عمیق در تاریکی</string>
+    <string name="yk_reikage">سایه روح: نعنایی شبح‌وار روی سبزآبی تیره</string>
+    <string name="yk_yumejin">رؤیاپرداز: صورتی ملایم روی آلویی تیره</string>
+    <string name="yk_kurogami">خدای سیاه: سرخ لاکی روی ابسیدین</string>
+    <string name="yk_shingetsu">ماه نو: آبی کم‌رنگ روی سرمه‌ای سیاه</string>
+    <string name="yk_tenebane">پر آسمانی: طلایی مرواریدی روی سنگ لوح</string>
+    <string name="yk_yumetsura">نقاب رؤیا: مرجانی روی لاک تیره</string>
+    <string name="yk_raigetsu">ماه تندر: زرد برقی روی خاکستری طوفانی</string>
+    <string name="yk_akatsuki">سپیده‌دم: نخستین نور سرخ‌نارنجی بر شب</string>
+    <string name="yk_tsukiyomi">خدای ماه: اسطوخودوسی نقره‌ای روی نیلی</string>
+    <string name="yk_yorutsuki">ماه شب: کهربایی گرم روی شب آبی</string>
+    <string name="yk_kuroyume">رؤیای سیاه: سرخابی روی سیاه عمیق</string>
+    <string name="yk_getsumei">مهتاب: سفید ماه درخشان روی خاکستری سرد</string>
+    <string name="yk_yamikage">سایه تاریک: درخشش لیمویی روی سیاه جنگلی</string>
+    <string name="yk_tsukikage">سایه ماه: مه آبی‌خاکستری ملایم</string>
+    <string name="yk_yumeakuma">دیو رؤیا: سرخ خونی روی ارغوانی عمیق</string>
 </resources>

@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">オフラインで再生</string>
     <string name="tg_chats_with_videos">動画のあるチャンネルとグループ</string>
     <string name="tg_no_videos_in_chats">チャットにまだ動画がありません。</string>
+    <string name="yk_set_title">夢影テーマ</string>
+    <string name="yk_yumekage">夢の影：紫の墨にラベンダーの光</string>
+    <string name="yk_kurotsuki">黒い月：漆黒の夜に銀の光</string>
+    <string name="yk_getsuga">月牙：黒に氷の鋼青</string>
+    <string name="yk_yamigetsu">闇の月：薄闇に深い紫</string>
+    <string name="yk_reikage">霊の影：深い青緑に幽かなミント</string>
+    <string name="yk_yumejin">夢見る人：たそがれの梅色にやさしいローズ</string>
+    <string name="yk_kurogami">黒き神：黒曜石に深紅</string>
+    <string name="yk_shingetsu">新月：濃紺に淡い青</string>
+    <string name="yk_tenebane">天の羽：スレートに真珠の金</string>
+    <string name="yk_yumetsura">夢の面：黒漆に珊瑚色</string>
+    <string name="yk_raigetsu">雷の月：嵐の灰に電光の黄</string>
+    <string name="yk_akatsuki">暁：夜に差す赤橙の初光</string>
+    <string name="yk_tsukiyomi">月読：藍に銀のラベンダー</string>
+    <string name="yk_yorutsuki">夜の月：青い夜に温かな琥珀</string>
+    <string name="yk_kuroyume">黒い夢：深い黒にマゼンタ</string>
+    <string name="yk_getsumei">月明かり：冷たい灰に明るい月白</string>
+    <string name="yk_yamikage">闇の影：森の黒にライムのきらめき</string>
+    <string name="yk_tsukikage">月の影：やわらかな青灰の霧</string>
+    <string name="yk_yumeakuma">夢の悪魔：深い紫に血の赤</string>
 </resources>

@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">ऑफ़लाइन चलता है</string>
     <string name="tg_chats_with_videos">वीडियो वाले चैनल और ग्रुप</string>
     <string name="tg_no_videos_in_chats">आपकी चैट में अभी कोई वीडियो नहीं है।</string>
+    <string name="yk_set_title">युमेकागे थीम</string>
+    <string name="yk_yumekage">स्वप्न छाया: बैंगनी स्याही पर लैवेंडर चमक</string>
+    <string name="yk_kurotsuki">काला चाँद: गहरी रात में चाँदी की रोशनी</string>
+    <string name="yk_getsuga">अर्धचंद्र दंश: काले पर बर्फीला स्टील नीला</string>
+    <string name="yk_yamigetsu">अंधेरा चाँद: अंधकार में गहरा बैंगनी</string>
+    <string name="yk_reikage">आत्मा छाया: गहरे टील पर भूतिया पुदीना</string>
+    <string name="yk_yumejin">स्वप्नदर्शी: धुंधले बैंगनी पर कोमल गुलाबी</string>
+    <string name="yk_kurogami">काला देव: ऑब्सीडियन पर लाल</string>
+    <string name="yk_shingetsu">अमावस: गहरे नेवी पर हल्का नीला</string>
+    <string name="yk_tenebane">स्वर्गीय पंख: स्लेट पर मोती सुनहरा</string>
+    <string name="yk_yumetsura">स्वप्न मुखौटा: गहरे लाख पर मूँगा</string>
+    <string name="yk_raigetsu">गर्जन चाँद: तूफानी स्लेट पर बिजली पीला</string>
+    <string name="yk_akatsuki">भोर: रात पर लाल-नारंगी पहली रोशनी</string>
+    <string name="yk_tsukiyomi">चंद्र देव: नील पर चाँदी लैवेंडर</string>
+    <string name="yk_yorutsuki">रात का चाँद: नीली रात पर गर्म एम्बर</string>
+    <string name="yk_kuroyume">काला स्वप्न: गहरे काले पर मैजेंटा</string>
+    <string name="yk_getsumei">चाँदनी: ठंडे धूसर पर चमकीला चाँद-सफ़ेद</string>
+    <string name="yk_yamikage">अंधेरी छाया: जंगली काले पर नींबू हरी चमक</string>
+    <string name="yk_tsukikage">चंद्र छाया: कोमल नीला-धूसर कोहरा</string>
+    <string name="yk_yumeakuma">स्वप्न दानव: गहरे बैंगनी पर रक्त लाल</string>
 </resources>

@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">Odtwarzanie offline</string>
     <string name="tg_chats_with_videos">Kanały i grupy z filmami</string>
     <string name="tg_no_videos_in_chats">W twoich czatach nie ma jeszcze filmów.</string>
+    <string name="yk_set_title">Motywy Yumekage</string>
+    <string name="yk_yumekage">Cień snu: lawendowy blask na fioletowym tuszu</string>
+    <string name="yk_kurotsuki">Czarny księżyc: srebrne światło w czystej nocy</string>
+    <string name="yk_getsuga">Kieł półksiężyca: lodowy stalowy błękit na czerni</string>
+    <string name="yk_yamigetsu">Mroczny księżyc: głęboki fiolet w mroku</string>
+    <string name="yk_reikage">Cień ducha: widmowa mięta na głębokim morskim</string>
+    <string name="yk_yumejin">Marzyciel: delikatny róż na zmierzchowej śliwce</string>
+    <string name="yk_kurogami">Czarny bóg: karmazyn na obsydianie</string>
+    <string name="yk_shingetsu">Nów: blady błękit na granatowej czerni</string>
+    <string name="yk_tenebane">Niebiańskie pióro: perłowe złoto na łupku</string>
+    <string name="yk_yumetsura">Maska snu: koral na ciemnej lace</string>
+    <string name="yk_raigetsu">Księżyc burzy: elektryczna żółć na burzowym łupku</string>
+    <string name="yk_akatsuki">Świt: pierwsze czerwono-pomarańczowe światło nocy</string>
+    <string name="yk_tsukiyomi">Bóg księżyca: srebrna lawenda na indygo</string>
+    <string name="yk_yorutsuki">Nocny księżyc: ciepły bursztyn na niebieskiej nocy</string>
+    <string name="yk_kuroyume">Czarny sen: magenta na głębokiej czerni</string>
+    <string name="yk_getsumei">Światło księżyca: jasna księżycowa biel na chłodnej szarości</string>
+    <string name="yk_yamikage">Mroczny cień: limonkowy błysk na leśnej czerni</string>
+    <string name="yk_tsukikage">Cień księżyca: miękka niebieskoszara mgła</string>
+    <string name="yk_yumeakuma">Demon snu: krwista czerwień na głębokiej purpurze</string>
 </resources>

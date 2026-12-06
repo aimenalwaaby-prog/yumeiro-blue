@@ -96,6 +96,7 @@ fun rememberMtPalette(): MtPalette {
         ThemeMode.DYNAMIC -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (if (systemDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).toPalette(systemDark)
         } else if (systemDark) Palettes.Dark else Palettes.Light
+        else -> Yumekage.of(mode) ?: Palettes.Dark
     }
     // TH-1: the chosen accent over every Yumeiro theme; Material You keeps the system's own colours.
     val toned = if (mode == ThemeMode.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) palette else palette.withAccent(accent)
@@ -121,6 +122,7 @@ fun previewPaletteFor(mode: ThemeMode, systemDark: Boolean, current: MtPalette):
     ThemeMode.TIME -> currentDayPart().palette()
     ThemeMode.AFTERGLOW -> Palettes.Afterglow
     ThemeMode.DYNAMIC -> if (current.scene == DreamScene.YOU) current else (if (systemDark) Palettes.Dark else Palettes.Light).copy(scene = DreamScene.YOU)
+    else -> Yumekage.of(mode) ?: Palettes.Dark
 }
 
 @Composable

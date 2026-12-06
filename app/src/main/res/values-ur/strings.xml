@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">آف لائن چلتا ہے</string>
     <string name="tg_chats_with_videos">ویڈیوز والے چینلز اور گروپس</string>
     <string name="tg_no_videos_in_chats">آپ کی چیٹس میں ابھی کوئی ویڈیو نہیں۔</string>
+    <string name="yk_set_title">یومےکاگے تھیمز</string>
+    <string name="yk_yumekage">خواب کا سایہ: بنفشی سیاہی پر لیونڈر چمک</string>
+    <string name="yk_kurotsuki">کالا چاند: گہری رات میں چاندی کی روشنی</string>
+    <string name="yk_getsuga">ہلال کا دانت: سیاہ پر برفیلا فولادی نیلا</string>
+    <string name="yk_yamigetsu">تاریک چاند: اندھیرے میں گہرا بنفشی</string>
+    <string name="yk_reikage">روح کا سایہ: گہرے فیروزی پر بھوتیا پودینہ</string>
+    <string name="yk_yumejin">خواب دیکھنے والا: دھندلے آلوبخارے پر نرم گلابی</string>
+    <string name="yk_kurogami">سیاہ دیوتا: آبسیڈین پر قرمزی</string>
+    <string name="yk_shingetsu">نیا چاند: گہرے نیوی پر ہلکا نیلا</string>
+    <string name="yk_tenebane">آسمانی پر: سلیٹ پر موتی جیسا سنہرا</string>
+    <string name="yk_yumetsura">خواب کا نقاب: گہری لاکھ پر مرجانی</string>
+    <string name="yk_raigetsu">گرج کا چاند: طوفانی سلیٹ پر برقی پیلا</string>
+    <string name="yk_akatsuki">فجر: رات پر سرخ نارنجی پہلی روشنی</string>
+    <string name="yk_tsukiyomi">چاند کا دیوتا: نیل پر چاندی جیسا لیونڈر</string>
+    <string name="yk_yorutsuki">رات کا چاند: نیلی رات پر گرم کہربائی</string>
+    <string name="yk_kuroyume">سیاہ خواب: گہرے سیاہ پر میجنٹا</string>
+    <string name="yk_getsumei">چاندنی: ٹھنڈے سرمئی پر روشن چاند سفید</string>
+    <string name="yk_yamikage">تاریک سایہ: جنگلی سیاہ پر لیموں جیسی چمک</string>
+    <string name="yk_tsukikage">چاند کا سایہ: نرم نیلی سرمئی دھند</string>
+    <string name="yk_yumeakuma">خواب کا شیطان: گہرے ارغوانی پر خونی سرخ</string>
 </resources>

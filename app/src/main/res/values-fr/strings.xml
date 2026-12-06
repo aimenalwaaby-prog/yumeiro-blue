@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">Lecture hors ligne</string>
     <string name="tg_chats_with_videos">Chaînes et groupes avec des vidéos</string>
     <string name="tg_no_videos_in_chats">Aucune vidéo dans vos discussions pour l’instant.</string>
+    <string name="yk_set_title">Thèmes Yumekage</string>
+    <string name="yk_yumekage">Ombre de rêve : lueur lavande sur encre violette</string>
+    <string name="yk_kurotsuki">Lune noire : lumière argentée sur nuit pure</string>
+    <string name="yk_getsuga">Croc de croissant : bleu acier glacé sur noir</string>
+    <string name="yk_yamigetsu">Lune sombre : violet profond dans la pénombre</string>
+    <string name="yk_reikage">Ombre spectrale : menthe fantôme sur sarcelle profond</string>
+    <string name="yk_yumejin">Rêveur : rose doux sur prune crépusculaire</string>
+    <string name="yk_kurogami">Dieu noir : cramoisi sur obsidienne</string>
+    <string name="yk_shingetsu">Nouvelle lune : bleu pâle sur noir marine</string>
+    <string name="yk_tenebane">Plume céleste : or nacré sur ardoise</string>
+    <string name="yk_yumetsura">Masque de rêve : corail sur laque sombre</string>
+    <string name="yk_raigetsu">Lune d\'orage : jaune électrique sur ardoise</string>
+    <string name="yk_akatsuki">Aube : première lueur rouge orangé sur la nuit</string>
+    <string name="yk_tsukiyomi">Dieu de la lune : lavande argentée sur indigo</string>
+    <string name="yk_yorutsuki">Lune de nuit : ambre chaud sur nuit bleue</string>
+    <string name="yk_kuroyume">Rêve noir : magenta sur noir profond</string>
+    <string name="yk_getsumei">Clair de lune : blanc lunaire sur gris froid</string>
+    <string name="yk_yamikage">Ombre obscure : éclat citron vert sur noir forêt</string>
+    <string name="yk_tsukikage">Ombre de lune : douce brume gris-bleu</string>
+    <string name="yk_yumeakuma">Démon du rêve : rouge sang sur pourpre profond</string>
 </resources>

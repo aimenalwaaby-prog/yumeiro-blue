@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">Se reproducen sin conexión</string>
     <string name="tg_chats_with_videos">Canales y grupos con vídeos</string>
     <string name="tg_no_videos_in_chats">Aún no hay vídeos en tus chats.</string>
+    <string name="yk_set_title">Temas Yumekage</string>
+    <string name="yk_yumekage">Sombra de sueño: brillo lavanda sobre tinta violeta</string>
+    <string name="yk_kurotsuki">Luna negra: luz plateada en la noche pura</string>
+    <string name="yk_getsuga">Colmillo creciente: azul acero helado sobre negro</string>
+    <string name="yk_yamigetsu">Luna oscura: violeta profundo en la penumbra</string>
+    <string name="yk_reikage">Sombra espiritual: menta fantasmal sobre verde azulado</string>
+    <string name="yk_yumejin">Soñador: rosa suave sobre ciruela crepuscular</string>
+    <string name="yk_kurogami">Dios negro: carmesí sobre obsidiana</string>
+    <string name="yk_shingetsu">Luna nueva: azul pálido sobre negro marino</string>
+    <string name="yk_tenebane">Pluma celestial: oro perlado sobre pizarra</string>
+    <string name="yk_yumetsura">Máscara de sueño: coral sobre laca oscura</string>
+    <string name="yk_raigetsu">Luna del trueno: amarillo eléctrico sobre pizarra de tormenta</string>
+    <string name="yk_akatsuki">Alba: primera luz rojo anaranjada sobre la noche</string>
+    <string name="yk_tsukiyomi">Dios de la luna: lavanda plateada sobre índigo</string>
+    <string name="yk_yorutsuki">Luna nocturna: ámbar cálido sobre noche azul</string>
+    <string name="yk_kuroyume">Sueño negro: magenta sobre negro profundo</string>
+    <string name="yk_getsumei">Luz de luna: blanco lunar brillante sobre gris frío</string>
+    <string name="yk_yamikage">Sombra oscura: destello lima sobre negro de bosque</string>
+    <string name="yk_tsukikage">Sombra lunar: suave bruma gris azulada</string>
+    <string name="yk_yumeakuma">Demonio del sueño: rojo sangre sobre púrpura profundo</string>
 </resources>

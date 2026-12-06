@@ -5049,4 +5049,24 @@
     <string name="ym_plays_offline">يعمل دون اتصال</string>
     <string name="tg_chats_with_videos">قنوات ومجموعات فيها فيديوهات</string>
     <string name="tg_no_videos_in_chats">لا توجد فيديوهات في محادثاتك بعد.</string>
+    <string name="yk_set_title">سمات يوميكاغي</string>
+    <string name="yk_yumekage">ظل الحلم: توهج خزامي على حبر بنفسجي</string>
+    <string name="yk_kurotsuki">القمر الأسود: ضوء فضي على ليل حالك</string>
+    <string name="yk_getsuga">ناب الهلال: أزرق فولاذي جليدي على الأسود</string>
+    <string name="yk_yamigetsu">القمر المظلم: بنفسجي عميق في العتمة</string>
+    <string name="yk_reikage">ظل الروح: نعناعي شبحي على أزرق مخضر داكن</string>
+    <string name="yk_yumejin">الحالم: وردي ناعم على برقوقي معتم</string>
+    <string name="yk_kurogami">الإله الأسود: قرمزي على السبج</string>
+    <string name="yk_shingetsu">المحاق: أزرق باهت على كحلي داكن</string>
+    <string name="yk_tenebane">ريشة السماء: ذهبي لؤلؤي على أردوازي</string>
+    <string name="yk_yumetsura">قناع الحلم: مرجاني على ورنيش داكن</string>
+    <string name="yk_raigetsu">قمر الرعد: أصفر كهربائي على رمادي العاصفة</string>
+    <string name="yk_akatsuki">الفجر: أول ضوء أحمر برتقالي على الليل</string>
+    <string name="yk_tsukiyomi">إله القمر: خزامي فضي على نيلي</string>
+    <string name="yk_yorutsuki">قمر الليل: كهرماني دافئ على ليل أزرق</string>
+    <string name="yk_kuroyume">الحلم الأسود: أرجواني على أسود عميق</string>
+    <string name="yk_getsumei">ضوء القمر: أبيض قمري ساطع على رمادي بارد</string>
+    <string name="yk_yamikage">الظل المظلم: لمعة ليمونية على أسود الغابة</string>
+    <string name="yk_tsukikage">ظل القمر: ضباب أزرق رمادي ناعم</string>
+    <string name="yk_yumeakuma">شيطان الحلم: أحمر دموي على أرجواني عميق</string>
 </resources>
