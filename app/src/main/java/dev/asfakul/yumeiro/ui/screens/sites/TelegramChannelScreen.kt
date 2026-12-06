@@ -228,7 +228,7 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("tg_search"),
         )
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-            columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(TG_TILE_MIN),
+            columns = dev.asfakul.yumeiro.ui.components.AtLeastColumns(TG_TILE_MIN),
             modifier = Modifier.fillMaxSize().testTag("tg_list"),
             state = list,
             contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp),

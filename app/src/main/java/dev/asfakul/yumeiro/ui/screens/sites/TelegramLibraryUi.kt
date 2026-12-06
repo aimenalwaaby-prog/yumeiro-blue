@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -129,7 +128,7 @@ internal object TgPlay {
         val title = title(v, chatTitle)
         TgShelf.Watched.record(
             context,
-            TgShelf.Entry(v.chatId, v.messageId, title, chatTitle, v.thumbFileId, v.durationSec, v.height, v.audio, System.currentTimeMillis()),
+            TgShelf.Entry(v.chatId, v.messageId, title, chatTitle, v.thumbFileId, v.durationSec, qualityHeight(v.width, v.height), v.audio, System.currentTimeMillis()),
         )
         val req = StreamRequest(url = TgAccounts.streamUrl(s, v), title = title, format = StreamFormat.PROGRESSIVE)
         val id = TgShelf.playId(v.chatId, v.messageId)
@@ -148,8 +147,25 @@ internal object TgPlay {
 /** Length and quality shown on the picture: "12:04 · 720p"; audio shows only its length. */
 internal fun tileBadges(v: TgVideo): String = buildList {
     if (v.durationSec > 0) add(durationText(v.durationSec))
-    if (!v.audio && v.height > 0) add("${v.height}p")
+    val q = qualityHeight(v.width, v.height)
+    if (!v.audio && q > 0) add("${q}p")
 }.joinToString(" · ")
+
+private val QUALITY_LADDER = intArrayOf(144, 240, 360, 480, 540, 720, 1080, 1440, 2160, 4320)
+
+/**
+ * r37 item 27: the quality name of a [width] x [height] video. The raw height named a 1920x764 widescreen film
+ * "764p" while its title said 1080p. Like video sites, the frame counts as the 16:9 picture it fills: the short
+ * side, or the long side x 9/16 when the frame is wider (or taller) than 16:9, then the nearest common step.
+ * Pure → unit tested.
+ */
+internal fun qualityHeight(width: Int, height: Int): Int {
+    if (height <= 0 && width <= 0) return 0
+    val short = minOf(width, height).takeIf { it > 0 } ?: maxOf(width, height)
+    val long = maxOf(width, height)
+    val p = maxOf(short, long * 9 / 16)
+    return QUALITY_LADDER.minByOrNull { kotlin.math.abs(it - p) } ?: p
+}
 
 internal fun durationText(sec: Int): String =
     if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%d:%02d".format(sec / 60, sec % 60)
@@ -370,7 +386,7 @@ internal fun TelegramChatVideos(s: TgSession, library: TgLibrary, chat: TgChat, 
             }
         }
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(168.dp), state = list, modifier = Modifier.fillMaxSize().testTag("tg_video_grid"),
+            columns = dev.asfakul.yumeiro.ui.components.AtLeastColumns(TG_TILE_MIN), state = list, modifier = Modifier.fillMaxSize().testTag("tg_video_grid"),
             contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
