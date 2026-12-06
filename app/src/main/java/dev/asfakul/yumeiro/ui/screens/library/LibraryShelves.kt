@@ -212,9 +212,9 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoCategorySection
     val sel = selected?.takeIf { id -> data.categories.any { it.id == id } }
     val list = cats.videoIn(data, saved, sel)
     item(key = "lib_cat_tabs") {
-        CategoryTabsRow(cats.Domain.VIDEO, data, counts, saved.size, sel, onSelect, onEdit)
+        CategoryTabsRow(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, data, counts, saved.size, sel, onSelect, onEdit)
     }
-    val title = sel?.let { id -> data.categories.first { it.id == id } }?.let { categoryLabel(cats.Domain.VIDEO, it) } ?: tr(R.string.all, "All")
+    val title = sel?.let { id -> data.categories.first { it.id == id } }?.let { categoryLabel(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, it) } ?: tr(R.string.all, "All")
     if (list.isEmpty()) item(key = "lib_cat_empty") { CategoryEmpty() }
     else shelfSection(title, list.size, "lib_shelf_cat", onSeeAll, list, spec, available, { it.key }) { b, w ->
         ShelfCard(
