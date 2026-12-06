@@ -8,7 +8,6 @@ package dev.asfakul.yumeiro.testutil
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.isRoot
 
 /** Prints every test tag and text on screen (a failed wait then says what the screen showed). */
