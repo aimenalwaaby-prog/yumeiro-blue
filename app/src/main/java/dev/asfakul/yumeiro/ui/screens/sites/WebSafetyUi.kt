@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sites
 
+import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -176,8 +177,8 @@ internal fun AdBlockingSheet(onDismiss: () -> Unit) {
                     scope.launch {
                         val (ok, bad) = AdFilterLists.refreshAll(context)
                         busy = false; listsVersion++
-                        if (bad.isEmpty()) AppMessages.success(context, context.getString(R.string.ws_updated, ok))
-                        else AppMessages.error(context, context.getString(R.string.ws_update_failed, bad.joinToString(", ")))
+                        if (bad.isEmpty()) AppMessages.success(context, tr(R.string.ws_updated, "%1\$d lists updated", ok))
+                        else AppMessages.error(context, tr(R.string.ws_update_failed, "Couldn't update: %1\$s", bad.joinToString(", ")))
                     }
                 }, enabled = !busy, modifier = Modifier.testTag("adblock_update_now")) {
                     if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) else Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
@@ -213,8 +214,8 @@ internal fun AdBlockingSheet(onDismiss: () -> Unit) {
             AddField(stringResource(R.string.ws_add_list_hint), "adblock_custom") { url ->
                 if (AdFilterLists.listUrl(url) == null) return@AddField false
                 scope.launch {
-                    AdFilterLists.addCustom(context, url).onSuccess { n -> AppMessages.success(context, context.getString(R.string.ws_list_added, n)) }
-                        .onFailure { e -> AppMessages.error(context, context.getString(R.string.ws_list_add_failed, e.message.orEmpty())) }
+                    AdFilterLists.addCustom(context, url).onSuccess { n -> AppMessages.success(context, tr(R.string.ws_list_added, "List added: %1\$d rules", n)) }
+                        .onFailure { e -> AppMessages.error(context, tr(R.string.ws_list_add_failed, "Couldn't add the list: %1\$s", e.message.orEmpty())) }
                     listsVersion++
                 }
                 true
@@ -295,8 +296,8 @@ private fun DiscoverListsDialog(onDismiss: () -> Unit, onAdded: () -> Unit) {
                                 else e.rawUrl?.let { url ->
                                     scope.launch {
                                         AdFilterLists.addCustom(context, url, "${r.fullName.substringAfter('/')}/${e.name}", r.licence)
-                                            .onSuccess { n -> AppMessages.success(context, context.getString(R.string.ws_list_added, n)); onAdded() }
-                                            .onFailure { x -> AppMessages.error(context, context.getString(R.string.ws_list_add_failed, x.message.orEmpty())) }
+                                            .onSuccess { n -> AppMessages.success(context, tr(R.string.ws_list_added, "List added: %1\$d rules", n)); onAdded() }
+                                            .onFailure { x -> AppMessages.error(context, tr(R.string.ws_list_add_failed, "Couldn't add the list: %1\$s", x.message.orEmpty())) }
                                     }
                                 }
                             }.padding(horizontal = 6.dp, vertical = 10.dp).testTag("adblock_discover_entry"), verticalAlignment = Alignment.CenterVertically) {
