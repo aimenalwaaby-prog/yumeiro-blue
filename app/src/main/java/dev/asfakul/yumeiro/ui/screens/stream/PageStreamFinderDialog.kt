@@ -663,6 +663,8 @@ fun PageStreamFinderDialog(
     var pull by remember { mutableFloatStateOf(0f) }
     // Notes of the browser bar, shown inside the page (an app message would sit behind this full-screen window).
     var barNote by remember { mutableStateOf<BarNote?>(null) }
+    // r37 item 30: a pop-up to another site waits for Allow once / Always allow / Block always.
+    var popupAsk by remember { mutableStateOf<String?>(null) }
     androidx.compose.runtime.LaunchedEffect(barNote) { if (barNote != null) { kotlinx.coroutines.delay(5_000); barNote = null } }
     fun history(view: WebView?) { view?.let { canBack = it.canGoBack(); canForward = it.canGoForward() } }
 
@@ -795,20 +797,35 @@ fun PageStreamFinderDialog(
         }
     }
 
-    /** ADCHAIN-2: a pop-up the filter held back; the person can still open it. */
-    fun popupHeld(target: String?) = main.post {
-        barNote = BarNote(tr(R.string.pop_up_blocked, "Pop-up blocked"), if (target != null) tr(R.string.widget_open, "Open") else null, target?.let { t -> { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, t, emptyMap()) }; Unit } })
-    }
-
     /** R28 item 45: where the page's tap shield sends new tabs and held windows, and the long-press menu. Main thread. */
     /** B12: Stop redirects held the page's own jump to another site; the person can still go there. */
     fun redirectHeld(target: String) = main.post {
         barNote = BarNote(tr(R.string.redirect_stopped, "Redirect stopped"), tr(R.string.widget_open, "Open"), { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, target, emptyMap()) }; Unit })
     }
 
-    /** R28 item 45: an ad address by the built-in filter, a pop-under loader or a filter list. */
-    fun isAdNow(u: String): Boolean = dev.asfakul.yumeiro.online.web.AdFilter.isAd(u) || dev.asfakul.yumeiro.online.web.BrowseShield.popunderLoader(u) ||
-        (dev.asfakul.yumeiro.online.web.AdShield.hostOf(u)?.let { h -> dev.asfakul.yumeiro.addons.AdFilterLists.isBlocked(appContext, h) } ?: false)
+    /** r37 item 30: a pop-up the person allowed opens in a new tab (or this page when tabs aren't offered). */
+    fun openWindow(url: String) = main.post {
+        val nt = newTabNow.value
+        if (nt != null) nt(url) else webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, url, emptyMap()) }
+    }
+
+    /** R28 item 45: an ad address by the built-in filter, a pop-under loader or a filter list (never a whitelisted host). */
+    fun isAdNow(u: String): Boolean = !(browser && dev.asfakul.yumeiro.online.web.WebSafety.whitelisted(dev.asfakul.yumeiro.online.web.AdShield.hostOf(u))) && (dev.asfakul.yumeiro.online.web.AdFilter.isAd(u) || dev.asfakul.yumeiro.online.web.BrowseShield.popunderLoader(u) ||
+        (dev.asfakul.yumeiro.online.web.AdShield.hostOf(u)?.let { h -> dev.asfakul.yumeiro.addons.AdFilterLists.isBlocked(appContext, h) } ?: false))
+    /** ADCHAIN-2: a pop-up the filter held back; the person can still open it. */
+    fun popupHeld(target: String?) = main.post {
+        // r37 item 30: with the pop-up blocker on, a window to another (non-ad) site asks once; the person's
+        // Always allow / Block always choice answers from then on. Ad windows stay a short note.
+        if (browser && target != null && dev.asfakul.yumeiro.online.web.WebSafety.blockPopups.value && !isAdNow(target)) {
+            when (dev.asfakul.yumeiro.online.web.WebSafety.popupRule(target)) {
+                dev.asfakul.yumeiro.online.web.WebSafety.Popup.BLOCK -> return@post
+                dev.asfakul.yumeiro.online.web.WebSafety.Popup.ALLOW -> { openWindow(target); return@post }
+                null -> { popupAsk = target; return@post }
+            }
+        }
+        barNote = BarNote(tr(R.string.pop_up_blocked, "Pop-up blocked"), if (target != null) tr(R.string.widget_open, "Open") else null, target?.let { t -> { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, t, emptyMap()) }; Unit } })
+    }
+
     fun bindShield(v: WebView) {
         if (!browser) return
         dev.asfakul.yumeiro.online.web.BrowseShield.bind(v, object : dev.asfakul.yumeiro.online.web.BrowseShield.Host {
@@ -824,7 +841,11 @@ fun PageStreamFinderDialog(
                 }
             }
             override fun held(url: String) { popupHeld(url) }
-            override fun hijackHeld(url: String) { if (isAdNow(url)) popupHeld(null) else redirectHeld(url) }
+            override fun hijackHeld(url: String) {
+                // r37 item 30: with the redirect blocker off, or to an allowed redirect link, the page goes on.
+                if (!isAdNow(url) && (!dev.asfakul.yumeiro.online.web.BrowserFilters.stopRedirects.value || dev.asfakul.yumeiro.online.web.WebSafety.redirectAllowed(url))) main.post { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, url, emptyMap()) } }
+                else if (isAdNow(url)) popupHeld(null) else redirectHeld(url)
+            }
         })
         BrowserTools.attachPull(v, enabled = { !picking && !autoActive }, onPull = { pull = it }, onReload = { v.reload() })
         v.setOnLongClickListener { view ->
@@ -1186,7 +1207,8 @@ fun PageStreamFinderDialog(
                                 // File hosts serve their web player to desktop browsers; on mobile UAs they push their app.
                                 if (auto && base?.userAgent == null) settings.userAgentString = DESKTOP_UA
                                 // r37 item 29: otherwise the stock Chrome of this phone, without the WebView markers.
-                                if (base?.userAgent == null && !auto) settings.userAgentString = dev.asfakul.yumeiro.online.web.BrowserUa.plain(settings.userAgentString)
+                                // r37 item 30: Website settings → User agent (Automatic = Chrome without the WebView markers).
+                                if (base?.userAgent == null && !auto) { dev.asfakul.yumeiro.online.web.WebSafety.start(appContext); settings.userAgentString = dev.asfakul.yumeiro.online.web.WebSafety.userAgent(settings.userAgentString) }
                                 CookieManager.getInstance().setAcceptCookie(true)
                                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                                 addJavascriptInterface(object {
@@ -1228,9 +1250,14 @@ fun PageStreamFinderDialog(
                                         val hit = runCatching { v.hitTestResult }.getOrNull()
                                         val link = hit?.type == WebView.HitTestResult.SRC_ANCHOR_TYPE || hit?.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
                                         val target = hit?.extra?.takeIf { link }
-                                        val filter = dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(v)
+                                        val pageOn = dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(v)
+                                        // r37 item 30: the pop-up blocker is its own switch; ad windows stay blocked by ad blocking.
+                                        val popupsOff = browser && !dev.asfakul.yumeiro.online.web.WebSafety.blockPopups.value
+                                        val filter = pageOn && !popupsOff
                                         val newTab = newTabNow.value
-                                        return when (dev.asfakul.yumeiro.online.web.PopupPolicy.window(v.url, target, isUserGesture, link, filter, chainActiveNow.value, tabs = newTab != null)) {
+                                        val decision = if (popupsOff && pageOn && target != null && isAdNow(target)) dev.asfakul.yumeiro.online.web.PopupPolicy.Decision.BLOCK
+                                            else dev.asfakul.yumeiro.online.web.PopupPolicy.window(v.url, target, isUserGesture, link, filter, chainActiveNow.value, tabs = newTab != null)
+                                        return when (decision) {
                                             dev.asfakul.yumeiro.online.web.PopupPolicy.Decision.OPEN_HERE -> { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(v, target!!, emptyMap()); false }
                                             dev.asfakul.yumeiro.online.web.PopupPolicy.Decision.NEW_TAB -> { main.post { newTab?.invoke(target!!) }; false }
                                             dev.asfakul.yumeiro.online.web.PopupPolicy.Decision.CAPTURE -> {
@@ -1276,7 +1303,7 @@ fun PageStreamFinderDialog(
                                         // DW-BOT-1: a hop to another bot's mini app (the DiskWala bot sends its links on) opens it here.
                                         if (request?.isForMainFrame == true) dev.asfakul.yumeiro.online.telegram.td.TgMiniApp.parse(request.url.toString())?.let { openMini(it); return true }
                                         // ADCHAIN-2: the page jumping to an ad host (pop-under, "you won" redirect) is stopped; the person can still open it.
-                                        if (request?.isForMainFrame == true && dev.asfakul.yumeiro.online.web.PopupPolicy.blockJump(view?.url, request.url.toString(), dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(view))) {
+                                        if (request?.isForMainFrame == true && !(browser && dev.asfakul.yumeiro.online.web.WebSafety.whitelisted(request.url.host)) && dev.asfakul.yumeiro.online.web.PopupPolicy.blockJump(view?.url, request.url.toString(), dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(view))) {
                                             android.util.Log.w("YuAdFilter", "held an ad redirect to ${dev.asfakul.yumeiro.online.web.ChainDestination.hostOf(request.url.toString())}")
                                             // During a walk whose real link the site already revealed, the hijack is answered with that link.
                                             val real = chainRevealedNow.value?.takeIf { chainActiveNow.value }
@@ -1287,6 +1314,7 @@ fun PageStreamFinderDialog(
                                         // R28 item 45: a tap that wasn't on a link to that site, followed by the page moving to another
                                         // site, is an ad script's tap hijack (cinefreak.net's redirect loop): held, the person can still open it.
                                         if (browser && request?.isForMainFrame == true && dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(view) && !chainActiveNow.value &&
+                                            (dev.asfakul.yumeiro.online.web.BrowserFilters.stopRedirects.value || adTarget(request.url.toString())) && !dev.asfakul.yumeiro.online.web.WebSafety.redirectAllowed(request.url.toString()) &&
                                             dev.asfakul.yumeiro.online.web.BrowseShield.hijack(view?.url, request.url.toString(), dev.asfakul.yumeiro.online.web.BrowseShield.lastTap(view), System.currentTimeMillis(), request.isRedirect)) {
                                             android.util.Log.w("YuShield", "held a tap hijack to ${dev.asfakul.yumeiro.online.web.ChainDestination.hostOf(request.url.toString())}")
                                             if (adTarget(request.url.toString())) popupHeld(null) else redirectHeld(request.url.toString())
@@ -1300,7 +1328,7 @@ fun PageStreamFinderDialog(
                                         // Yumeiro's player, and with Stop redirects a page can't move to another site by itself.
                                         val target = request.url.toString()
                                         return when (val nav = dev.asfakul.yumeiro.online.web.PopupPolicy.navigation(view?.url, target, request.hasGesture(),
-                                            request.isRedirect, dev.asfakul.yumeiro.online.web.BrowserFilters.stopRedirects.value, chainActiveNow.value)) {
+                                            request.isRedirect, dev.asfakul.yumeiro.online.web.BrowserFilters.stopRedirects.value, chainActiveNow.value, allowed = { u -> dev.asfakul.yumeiro.online.web.WebSafety.redirectAllowed(u) })) {
                                             dev.asfakul.yumeiro.online.web.PopupPolicy.Nav.Allow -> false
                                             dev.asfakul.yumeiro.online.web.PopupPolicy.Nav.Block -> { android.util.Log.w("YuRedirect", "blocked app link ${target.substringBefore(':')}:"); true }
                                             is dev.asfakul.yumeiro.online.web.PopupPolicy.Nav.InApp -> { view?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, nav.url, emptyMap()) }; true }
@@ -1322,14 +1350,22 @@ fun PageStreamFinderDialog(
                                         }
                                     }
                                     override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                                        // r37 item 30: the person's whitelist lets a host through every filter; the manual
+                                        // blocklist blocks a host on every site (Websites browser only; the player is never filtered).
+                                        val white = browser && request != null && dev.asfakul.yumeiro.online.web.WebSafety.whitelisted(request.url.host)
+                                        if (browser && request != null && !white && !request.isForMainFrame && dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(view) &&
+                                            dev.asfakul.yumeiro.online.web.WebSafety.manuallyBlocked(request.url.host)) {
+                                            dev.asfakul.yumeiro.online.web.AdFilter.note(request.url.toString(), blocked = true)
+                                            return dev.asfakul.yumeiro.online.web.AdFilter.blocked()
+                                        }
                                         // Built-in ad blocking: pre-rolls and pop-unders never load or get offered as "the stream".
-                                        if (request != null && dev.asfakul.yumeiro.online.web.AdFilter.isAd(request.url.toString())) {
+                                        if (request != null && !white && dev.asfakul.yumeiro.online.web.AdFilter.isAd(request.url.toString())) {
                                             val on = dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(view)
                                             dev.asfakul.yumeiro.online.web.AdFilter.note(request.url.toString(), blocked = on)
                                             if (on) return dev.asfakul.yumeiro.online.web.AdFilter.blocked()
                                         }
                                         // R28 item 45: filter lists (EasyList, EasyPrivacy, uBlock) for other sites' hosts, and pop-under loaders.
-                                        if (request != null && browser && !request.isForMainFrame && dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(view) &&
+                                        if (request != null && browser && !white && !request.isForMainFrame && dev.asfakul.yumeiro.online.web.BrowserFilters.pageOn(view) &&
                                             dev.asfakul.yumeiro.online.web.BrowseShield.blockRequest(currentUrl, request.url.toString()) { h -> dev.asfakul.yumeiro.addons.AdFilterLists.isBlocked(appContext, h) }) {
                                             dev.asfakul.yumeiro.online.web.AdFilter.note(request.url.toString(), blocked = true)
                                             return dev.asfakul.yumeiro.online.web.AdFilter.blocked()
@@ -1424,6 +1460,15 @@ fun PageStreamFinderDialog(
                     onPlay = { play(it) },
                 )
                 barNote?.let { n -> BrowserNote(n) { barNote = null } }
+                popupAsk?.let { t ->
+                    dev.asfakul.yumeiro.ui.screens.sites.PopupAskDialog(
+                        host = dev.asfakul.yumeiro.online.web.ChainDestination.hostOf(t) ?: t,
+                        onOnce = { popupAsk = null; openWindow(t) },
+                        onAlways = { popupAsk = null; dev.asfakul.yumeiro.online.web.WebSafety.setPopup(appContext, t, dev.asfakul.yumeiro.online.web.WebSafety.Popup.ALLOW); openWindow(t) },
+                        onBlock = { popupAsk = null; dev.asfakul.yumeiro.online.web.WebSafety.setPopup(appContext, t, dev.asfakul.yumeiro.online.web.WebSafety.Popup.BLOCK) },
+                        onDismiss = { popupAsk = null },
+                    )
+                }
                 if (browser) BrowserBar(
                     canBack = canBack, canForward = canForward, picking = picking,
                     onBack = { webViewRef?.let { if (it.canGoBack()) it.goBack() } },
@@ -1457,7 +1502,7 @@ fun PageStreamFinderDialog(
                         webViewRef?.let { wv ->
                             val on = !desktop
                             wv.settings.userAgentString = BrowserTools.userAgentFor(on)
-                                ?: dev.asfakul.yumeiro.online.web.BrowserUa.plain(runCatching { android.webkit.WebSettings.getDefaultUserAgent(wv.context) }.getOrNull())
+                                ?: dev.asfakul.yumeiro.online.web.WebSafety.userAgent(runCatching { android.webkit.WebSettings.getDefaultUserAgent(wv.context) }.getOrNull())
                             wv.settings.useWideViewPort = true
                             wv.settings.loadWithOverviewMode = on
                             desktop = on

@@ -33,6 +33,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -82,16 +85,35 @@ internal fun WebsiteSettingsSheet(onDismiss: () -> Unit, onImport: () -> Unit, o
     val ads by BrowserFilters.filterAds.collectAsState()
     val links by BrowserFilters.resolveLinks.collectAsState()
     val redirects by BrowserFilters.stopRedirects.collectAsState()
+    val popups by dev.asfakul.yumeiro.online.web.WebSafety.blockPopups.collectAsState()
     var manage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     if (manage) ManageAdsDialog(onDismiss = { manage = false })
+    // r37 item 30: 1 = Ad blocking, 2 = WebView safety, 3 = User agent.
+    var sub by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    val agentVersion by dev.asfakul.yumeiro.online.web.WebSafety.version.collectAsState()
+    val agentMode = remember(agentVersion) { dev.asfakul.yumeiro.online.web.WebSafety.agentMode() }
+    when (sub) {
+        1 -> AdBlockingSheet(onDismiss = { sub = 0 })
+        2 -> WebSafetySheet(onDismiss = { sub = 0 })
+        3 -> UserAgentDialog(onDismiss = { sub = 0 })
+    }
     dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("site_settings_sheet")) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.website_settings), style = dev.asfakul.yumeiro.ui.theme.SectionTitleStyle, color = p.textPrimary, modifier = Modifier.padding(bottom = 6.dp))
             SettingSwitch(tr(R.string.remember_sites_i_visit, "Remember sites I visit"), tr(R.string.shown_under_recently_visited_on_this, "Shown under Recently visited, on this phone only"), remember, "recent_switch") { SiteHistory.setOn(context, it) }
-            SettingSwitch(tr(R.string.block_ads_and_pop_ups, "Block ads and pop-ups"), tr(R.string.ad_sites_never_load_pop_ups, "Ad sites never load, pop-ups and pop-unders stay closed. The shield in a page's menu turns it off there only"), ads, "filter_ads_switch") { BrowserFilters.setFilterAds(context, it) }
+            // r37 item 30: ad blocking, the pop-up blocker and the redirect blocker are separate switches (all on by default).
+            SettingSwitch(stringResource(R.string.ws_block_ads_title), stringResource(R.string.ws_block_ads_line), ads, "filter_ads_switch") { BrowserFilters.setFilterAds(context, it) }
+            SettingSwitch(stringResource(R.string.ws_block_popups_title), stringResource(R.string.ws_block_popups_line), popups, "block_popups_switch") { dev.asfakul.yumeiro.online.web.WebSafety.setBlockPopups(context, it) }
             SettingSwitch(tr(R.string.open_the_real_link_behind_short, "Open the real link behind short links"), tr(R.string.waits_out_the_timers_and_taps, "Waits out the timers and taps Continue on link-shortener pages; a check that needs you is left to you"), links, "resolve_links_switch") { BrowserFilters.setResolveLinks(context, it) }
-            SettingSwitch(tr(R.string.stop_redirects, "Stop redirects"), tr(R.string.a_page_cant_send_you_to, "A page can't send you to another site by itself; a bar lets you open it. App links never leave Yumeiro"), redirects, "stop_redirects_switch") { BrowserFilters.setStopRedirects(context, it) }
+            SettingSwitch(stringResource(R.string.ws_block_redirects_title), stringResource(R.string.ws_block_redirects_line), redirects, "stop_redirects_switch") { BrowserFilters.setStopRedirects(context, it) }
+            SettingLink(Icons.Default.Shield, stringResource(R.string.ws_adblock_link), stringResource(R.string.ws_adblock_link_line), "site_adblock") { sub = 1 }
+            SettingLink(Icons.Default.Security, stringResource(R.string.ws_safety_link), stringResource(R.string.ws_safety_link_line), "site_websafety") { sub = 2 }
+            SettingLink(Icons.Default.Language, stringResource(R.string.ws_agent_link), stringResource(when (agentMode) {
+                dev.asfakul.yumeiro.online.web.WebSafety.Agent.AUTO -> R.string.ws_agent_auto
+                dev.asfakul.yumeiro.online.web.WebSafety.Agent.ANDROID -> R.string.ws_agent_android
+                dev.asfakul.yumeiro.online.web.WebSafety.Agent.CUSTOM -> R.string.ws_agent_custom
+            }), "site_user_agent") { sub = 3 }
             SettingLink(Icons.Default.VisibilityOff, tr(R.string.manage_ads, "Manage ads"), tr(R.string.parts_of_pages_you_hid_with, "Parts of pages you hid with Hide an element"), "site_manage_ads") { manage = true }
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = p.textPrimary.copy(alpha = 0.08f))
             SettingLink(Icons.AutoMirrored.Filled.PlaylistAdd, tr(R.string.add_websites_from_a_list, "Add websites from a list"), tr(R.string.paste_links_one_per_line, "Paste links, one per line"), "site_import") { onDismiss(); onImport() }

@@ -107,12 +107,15 @@ object BrowseShield {
      * inside another site's tap listener ([foreign]) and never to an ad ([ad]). Strict: only the site's own pages
      * or the tapped link. Pure.
      */
-    fun allowWindow(current: String?, target: String, tap: Tap?, now: Long, foreign: Boolean, ad: Boolean, level: Level): Boolean {
+    fun allowWindow(current: String?, target: String, tap: Tap?, now: Long, foreign: Boolean, ad: Boolean, level: Level, popups: Boolean = false, rule: WebSafety.Popup? = null): Boolean {
         val t = target.trim()
         if (!t.startsWith("http://", true) && !t.startsWith("https://", true)) return false
         if (tap == null || now - tap.at !in 0..TAP_MS || foreign || ad) return false
         if (ChainDestination.sameSite(current, t)) return true
         if (tap.href != null && ChainDestination.sameSite(tap.href, t)) return true
+        // r37 item 30: with the pop-up blocker on, another site's window opens only when the person always allows it.
+        if (rule != null) return rule == WebSafety.Popup.ALLOW
+        if (popups) return false
         return level == Level.STANDARD
     }
 
@@ -155,8 +158,9 @@ object BrowseShield {
                     "open" -> if (href != null) {
                         val page = pageUrl()
                         val lvl = level(context, page)
-                        if (allowWindow(page, href, taps[v], now, o.optBoolean("f"), isAd(href), lvl)) hosts[v]?.openTab(href, false)
-                        else if (!o.optBoolean("f") && !isAd(href) && lastTap(v)?.let { now - it.at <= TAP_MS } == true) hosts[v]?.held(href)
+                        val rule = WebSafety.popupRule(href)
+                        if (allowWindow(page, href, taps[v], now, o.optBoolean("f"), isAd(href), lvl, WebSafety.blockPopups.value, rule)) hosts[v]?.openTab(href, false)
+                        else if (rule != WebSafety.Popup.BLOCK && !o.optBoolean("f") && !isAd(href) && lastTap(v)?.let { now - it.at <= TAP_MS } == true) hosts[v]?.held(href)
                         else android.util.Log.w("YuShield", "refused a window to ${AdShield.hostOf(href)}")
                     }
                 }
