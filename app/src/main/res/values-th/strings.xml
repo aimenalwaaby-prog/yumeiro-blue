@@ -5084,4 +5084,5 @@
     <string name="pa_row_hint">ในโหมดเต็มจอปุ่มจะเรียงเป็นแถวใต้แถบเวลา จัดลำดับใหม่หรือซ่อนปุ่มที่ไม่ใช้</string>
     <string name="pa_shown">ใต้แถบเวลา</string>
     <string name="no_subtitle">ไม่มีคำบรรยาย</string>
+    <string name="never_show_again">ไม่ต้องแสดงอีก</string>
 </resources>

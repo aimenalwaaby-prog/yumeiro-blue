@@ -5084,4 +5084,5 @@
     <string name="pa_row_hint">В полноэкранном режиме они в ряд под полосой перемотки. Меняйте порядок или скройте ненужные.</string>
     <string name="pa_shown">Под полосой перемотки</string>
     <string name="no_subtitle">Нет субтитров</string>
+    <string name="never_show_again">Больше не показывать</string>
 </resources>

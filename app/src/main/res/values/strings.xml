@@ -5088,4 +5088,5 @@
     <string name="pa_row_hint">Full screen shows them in a row under the seek bar. Reorder them or hide the ones you never use.</string>
     <string name="pa_shown">Shown under the seek bar</string>
     <string name="no_subtitle">No subtitle</string>
+    <string name="never_show_again">Never show again</string>
 </resources>

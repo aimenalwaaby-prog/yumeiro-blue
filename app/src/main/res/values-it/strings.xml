@@ -5084,4 +5084,5 @@
     <string name="pa_row_hint">A schermo intero sono in una riga sotto la barra di avanzamento. Riordinali o nascondi quelli che non usi.</string>
     <string name="pa_shown">Sotto la barra</string>
     <string name="no_subtitle">Nessun sottotitolo</string>
+    <string name="never_show_again">Non mostrare più</string>
 </resources>

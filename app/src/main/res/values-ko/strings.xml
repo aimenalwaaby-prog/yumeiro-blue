@@ -5084,4 +5084,5 @@
     <string name="pa_row_hint">전체 화면에서는 탐색 바 아래 한 줄에 표시됩니다. 순서를 바꾸거나 쓰지 않는 버튼을 숨기세요.</string>
     <string name="pa_shown">탐색 바 아래 표시</string>
     <string name="no_subtitle">자막 없음</string>
+    <string name="never_show_again">다시 보지 않기</string>
 </resources>

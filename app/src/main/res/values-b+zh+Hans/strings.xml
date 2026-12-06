@@ -5084,4 +5084,5 @@
     <string name="pa_row_hint">全屏时显示在进度条下方的一行中。可调整顺序或隐藏不用的按钮。</string>
     <string name="pa_shown">显示在进度条下方</string>
     <string name="no_subtitle">无字幕</string>
+    <string name="never_show_again">不再显示</string>
 </resources>

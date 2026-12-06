@@ -140,6 +140,15 @@ fun ExtensionReviewHost() {
                 Text(if (r.isUpdate) tr(R.string.update, "Update") else tr(R.string.install, "Install"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = { ExtensionReview.answer(false) }, modifier = Modifier.testTag("extension_review_cancel")) { Text(if (danger) "Don't install" else "Cancel") } },
+        dismissButton = {
+            // r37 item 25: an update popup can be silenced for this one extension ("Not now" only closes it).
+            if (r.isUpdate && r.key != null) Row {
+                TextButton(onClick = { ExtensionReview.answerNever() }, modifier = Modifier.testTag("extension_review_never")) {
+                    Text(tr(R.string.never_show_again, "Never show again"), color = TextSecondary)
+                }
+                TextButton(onClick = { ExtensionReview.answer(false) }, modifier = Modifier.testTag("extension_review_cancel")) { Text(tr(R.string.not_now, "Not now")) }
+            }
+            else TextButton(onClick = { ExtensionReview.answer(false) }, modifier = Modifier.testTag("extension_review_cancel")) { Text(if (danger) "Don't install" else "Cancel") }
+        },
     )
 }

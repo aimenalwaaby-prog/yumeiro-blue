@@ -5084,4 +5084,5 @@
     <string name="pa_row_hint">En pantalla completa aparecen en una fila bajo la barra de progreso. Reordénalos u oculta los que no uses.</string>
     <string name="pa_shown">Bajo la barra de progreso</string>
     <string name="no_subtitle">Sin subtítulos</string>
+    <string name="never_show_again">No volver a mostrar</string>
 </resources>

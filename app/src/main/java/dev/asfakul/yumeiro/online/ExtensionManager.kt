@@ -218,6 +218,7 @@ object ExtensionManager {
 
     /** Waits until saved extensions are loaded. Safe to call many times. */
     suspend fun ensureLoaded(context: Context) = withContext(Dispatchers.IO) {
+        ExtensionReview.attach(context)
         if (_state.value.ready) return@withContext
         mutex.withLock {
             if (_state.value.ready) return@withLock
@@ -379,6 +380,8 @@ object ExtensionManager {
     ): InstalledExtension = withContext(Dispatchers.IO) {
         ensureLoaded(context)
         if (remote.apiVersion > OnlineRuntime.API_VERSION) throw ExtensionException("${remote.name} needs a newer app version")
+        // r37 item 25: a silenced update is skipped before anything downloads.
+        if (ExtensionReview.silenced(review, _state.value.installed.any { it.key == remote.key }, remote.key)) throw ExtensionReview.Declined(remote.name)
         markBusy(remote.key, true)
         try {
             val bytes = downloadFirst(listOfNotNull(remote.url, remote.sourceUrl).distinct())
@@ -394,7 +397,7 @@ object ExtensionManager {
             // Never below the listing: a file older than its listing would otherwise be flagged (and
             // downloaded again) on every sync.
             val version = maxOf(readManifest(bytes)?.version ?: remote.version, remote.version)
-            gate(review, remote.name, version, remote.repoName, isUpdate, bytes, context, _state.value.installed.firstOrNull { it.key == remote.key })
+            gate(review, remote.name, version, remote.repoName, isUpdate, bytes, context, _state.value.installed.firstOrNull { it.key == remote.key }, remote.key)
             mutex.withLock {
                 val previous = _state.value.installed.firstOrNull { it.key == remote.key }
                 val ext = InstalledExtension(
@@ -458,14 +461,16 @@ object ExtensionManager {
     /** Runs the safety check and asks the user (see [ExtensionReview]); throws when not approved. */
     private suspend fun gate(
         mode: ExtensionReview.Mode, name: String, version: Int?, source: String, isUpdate: Boolean, bytes: ByteArray,
-        context: Context? = null, previous: InstalledExtension? = null,
+        context: Context? = null, previous: InstalledExtension? = null, key: String? = null,
     ) {
+        // r37 item 25: "Never show again" — this extension's update is skipped without a popup or a note.
+        if (ExtensionReview.silenced(mode, isUpdate, key)) throw ExtensionReview.Declined(name)
         val report = ExtensionScanner.scan(bytes)
         lastReports[name] = report
         // R28 item 43: a background update that adds no new danger to what the user already installed goes ahead.
         if (mode == ExtensionReview.Mode.AUTO && isUpdate && context != null && previous != null &&
             ExtensionReview.sameRisk(report, runCatching { reportFor(context, previous) }.getOrNull())) return
-        if (!ExtensionReview.decide(mode, name, version, source, isUpdate, report)) {
+        if (!ExtensionReview.decide(mode, name, version, source, isUpdate, report, key)) {
             if (mode == ExtensionReview.Mode.AUTO || !ExtensionReview.hostAttached) {
                 throw HeldBack(name, report.findings.firstOrNull()?.title ?: report.summary)
             }
@@ -707,11 +712,14 @@ object ExtensionManager {
         for ((ext, remote) in updatesFrom(available.items)) {
             // R28 item 43: Settings → Add-ons & libraries → "Update add-ons automatically" covers CloudStream too.
             if (!ext.autoUpdate || !dev.asfakul.yumeiro.addons.AddonManager.autoAll(context)) continue
+            // r37 item 25: the user chose "Never show again" for this extension's update popup.
+            if (ExtensionReview.updateMuted(ext.key)) continue
             runCatching { install(context, remote, ExtensionReview.Mode.AUTO) }.onSuccess { updated += it.name }.onFailure {
                 // NBUG-16 NB16-6: a refused update used to vanish into `failed`, which nothing showed.
                 // Reported once per extension version per app run; the Update button stays.
                 // B11: told once per extension version, also across app restarts (it was once per run).
-                if (it is HeldBack) { if (heldBackFirstTime(context, remote.key + "@" + remote.version)) heldBack += ext.name } else failed += ext.name
+                if (it is HeldBack) { if (heldBackFirstTime(context, remote.key + "@" + remote.version)) heldBack += ext.name }
+                else if (it !is ExtensionReview.Declined) failed += ext.name
             }
         }
         mutex.withLock { _state.update { it.copy(lastSync = now) }; writeState(context) }

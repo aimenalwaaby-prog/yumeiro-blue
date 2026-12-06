@@ -5084,4 +5084,5 @@
     <string name="pa_row_hint">Tam ekranda arama çubuğunun altında bir sırada görünürler. Sıralarını değiştirin veya kullanmadıklarınızı gizleyin.</string>
     <string name="pa_shown">Arama çubuğunun altında</string>
     <string name="no_subtitle">Altyazı yok</string>
+    <string name="never_show_again">Bir daha gösterme</string>
 </resources>

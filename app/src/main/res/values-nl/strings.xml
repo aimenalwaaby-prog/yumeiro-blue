@@ -5084,4 +5084,5 @@
     <string name="pa_row_hint">Op volledig scherm staan ze in een rij onder de tijdbalk. Wijzig de volgorde of verberg wat je niet gebruikt.</string>
     <string name="pa_shown">Onder de tijdbalk</string>
     <string name="no_subtitle">Geen ondertitel</string>
+    <string name="never_show_again">Nooit meer tonen</string>
 </resources>
