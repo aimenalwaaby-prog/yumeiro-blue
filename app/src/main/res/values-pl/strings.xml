@@ -1196,7 +1196,6 @@
     <string name="needs_a_quick_check">%1$s wymaga szybkiej weryfikacji</string>
     <string name="has_a_message">%1$s ma wiadomość</string>
     <string name="added_manually">Dodano ręcznie</string>
-    <string name="is_already_installed_times_from_remove">%1$s jest już zainstalowane %2$s razy (z %3$s). Najpierw usuń jedną kopię</string>
     <string name="added_from_a_file_install_a">Dodano z pliku — zainstaluj nowszy plik, aby zaktualizować</string>
     <string name="the_link_no_longer_points_to">Link nie prowadzi już do rozszerzenia</string>
     <string name="its_repository_didnt_answer_or_no">Repozytorium nie odpowiedziało lub już go nie zawiera</string>

@@ -1196,7 +1196,6 @@
     <string name="needs_a_quick_check">%1$s نیاز به یک بررسی سریع دارد</string>
     <string name="has_a_message">%1$s پیامی دارد</string>
     <string name="added_manually">به‌صورت دستی اضافه شد</string>
-    <string name="is_already_installed_times_from_remove">%1$s قبلاً %2$s بار نصب شده است (از %3$s). ابتدا یکی را حذف کنید</string>
     <string name="added_from_a_file_install_a">از یک فایل اضافه شده است — برای به‌روزرسانی، فایل جدیدتری نصب کنید</string>
     <string name="the_link_no_longer_points_to">این لینک دیگر به هیچ افزونه‌ای اشاره نمی‌کند</string>
     <string name="its_repository_didnt_answer_or_no">مخزن آن پاسخ نداد یا دیگر آن را فهرست نمی‌کند</string>

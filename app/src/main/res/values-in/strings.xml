@@ -1196,7 +1196,6 @@
     <string name="needs_a_quick_check">%1$s memerlukan pemeriksaan cepat</string>
     <string name="has_a_message">%1$s memiliki pesan</string>
     <string name="added_manually">Ditambahkan secara manual</string>
-    <string name="is_already_installed_times_from_remove">%1$s sudah terpasang %2$s kali (dari %3$s). Hapus salah satu terlebih dahulu</string>
     <string name="added_from_a_file_install_a">Ditambahkan dari file — pasang file baru untuk memperbaruinya</string>
     <string name="the_link_no_longer_points_to">Tautan tidak lagi mengarah ke ekstensi</string>
     <string name="its_repository_didnt_answer_or_no">Repositorinya tidak merespons atau tidak lagi mencantumkannya</string>

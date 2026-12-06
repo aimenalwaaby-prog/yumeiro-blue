@@ -1196,7 +1196,6 @@
     <string name="needs_a_quick_check">يحتاج %1$s إلى فحص سريع</string>
     <string name="has_a_message">لدى %1$s رسالة</string>
     <string name="added_manually">أُضيف يدويًا</string>
-    <string name="is_already_installed_times_from_remove">%1$s مثبّت بالفعل %2$s مرات (من %3$s). أزل واحدة أولًا</string>
     <string name="added_from_a_file_install_a">أُضيف من ملف — ثبّت ملفًا أحدث لتحديثه</string>
     <string name="the_link_no_longer_points_to">لم يعد الرابط يشير إلى إضافة</string>
     <string name="its_repository_didnt_answer_or_no">لم يستجب مستودعها أو لم يعد يدرجها</string>

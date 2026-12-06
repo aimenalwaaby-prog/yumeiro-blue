@@ -1092,7 +1092,6 @@ fresh	جديد
 needs_a_quick_check	يحتاج %1$s إلى فحص سريع
 has_a_message	لدى %1$s رسالة
 added_manually	أُضيف يدويًا
-is_already_installed_times_from_remove	%1$s مثبّت بالفعل %2$s مرات (من %3$s). أزل واحدة أولًا
 added_from_a_file_install_a	أُضيف من ملف — ثبّت ملفًا أحدث لتحديثه
 the_link_no_longer_points_to	لم يعد الرابط يشير إلى إضافة
 its_repository_didnt_answer_or_no	لم يستجب مستودعها أو لم يعد يدرجها

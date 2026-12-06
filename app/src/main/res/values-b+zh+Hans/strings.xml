@@ -1196,7 +1196,6 @@
     <string name="needs_a_quick_check">%1$s 需要快速验证</string>
     <string name="has_a_message">%1$s 有一条消息</string>
     <string name="added_manually">手动添加</string>
-    <string name="is_already_installed_times_from_remove">%1$s 已安装 %2$s 次（来自 %3$s）。请先移除一个</string>
     <string name="added_from_a_file_install_a">从文件添加 — 安装新文件以更新</string>
     <string name="the_link_no_longer_points_to">该链接不再指向扩展</string>
     <string name="its_repository_didnt_answer_or_no">存储库未响应或不再列出此扩展</string>

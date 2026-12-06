@@ -1196,7 +1196,6 @@
     <string name="needs_a_quick_check">%1$s потребує швидкої перевірки</string>
     <string name="has_a_message">%1$s має повідомлення</string>
     <string name="added_manually">Додано вручну</string>
-    <string name="is_already_installed_times_from_remove">%1$s вже встановлено %2$s разів (з %3$s). Спочатку видаліть один</string>
     <string name="added_from_a_file_install_a">Додано з файлу — встановіть новіший файл для оновлення</string>
     <string name="the_link_no_longer_points_to">Посилання більше не веде на розширення</string>
     <string name="its_repository_didnt_answer_or_no">Репозиторій не відповів або більше не містить його</string>

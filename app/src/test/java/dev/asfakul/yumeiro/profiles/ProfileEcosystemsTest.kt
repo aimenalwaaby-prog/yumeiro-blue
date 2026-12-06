@@ -31,13 +31,10 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * F-19-EXT-2: F-19-EXT made CloudStream extensions and repositories per profile, but Stremio add-ons,
- * JavaScript sources, script (Vega) plugins and Tachiyomi / Aniyomi extensions and repos were still
- * shared: every profile saw, loaded and could delete the others'. Same rules now (ProfileScope): what
- * was there at the update stays for every profile that existed then, a profile made later starts
- * empty, removing in one profile keeps the files for the others, and a removed profile's are deleted.
- * A profile switch restarts the app, modelled by each store's resetForTests() and a fresh load.
- * Old code: the stores share everything (ProfileScope.STREMIO and friends do not exist: compile failure).
+ * r37 item 9: Stremio add-ons, JavaScript sources, script (Vega) plugins and Tachiyomi / Aniyomi extensions and
+ * repos are shared by every profile again (F-19-EXT-2 had made a later profile start empty). Removing in one
+ * profile removes for all. A profile switch restarts the app, modelled by each store's resetForTests().
+ * Old code: a profile made later starts empty.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -86,28 +83,20 @@ class ProfileEcosystemsTest {
         return StremioAddons.addons.value.map { it.manifestUrl }.sorted()
     }
 
-    @Test fun stremioAddonsBelongToTheirProfile() {
-        val kid = Profiles.add(ctx, "Kid", AccentTone.SAKURA)
+    @Test fun stremioAddonsAreShared() {
         val a = server.url("/a/manifest.json").toString(); val b = server.url("/b/manifest.json").toString()
         addonsFile.writeText(JSONArray(listOf(a, b)).toString())
-        restartAs(kid.id)
-        assertEquals("profiles that existed at the update keep their add-ons", listOf(a, b), startStremio(2))
-        StremioAddons.remove(ctx, b)
-        assertEquals(listOf(a), StremioAddons.addons.value.map { it.manifestUrl })
-        assertEquals("the parent still has b", listOf(a, b), savedAddons())
         restartAs(Profiles.DEFAULT)
         assertEquals(listOf(a, b), startStremio(2))
         val guest = Profiles.add(ctx, "Guest", AccentTone.MATCHA)
         restartAs(guest.id)
-        assertEquals("a profile made later starts empty", emptyList<String>(), startStremio(0))
+        assertEquals("a profile made later sees every add-on", listOf(a, b), startStremio(2))
         val c = server.url("/c/manifest.json").toString()
         runBlocking { StremioAddons.add(ctx, c).getOrThrow() }
         restartAs(Profiles.DEFAULT)
-        assertFalse("the parent does not get the guest's add-on", c in startStremio(2))
-        assertTrue(Profiles.remove(ctx, guest.id))
-        restartAs(Profiles.DEFAULT)
-        startStremio(2)
-        assertEquals("the removed profile's add-on is gone from disk", listOf(a, b), savedAddons())
+        assertTrue("the parent gets the guest's add-on", c in startStremio(3))
+        StremioAddons.remove(ctx, b)
+        assertEquals(listOf(a, c).sorted(), savedAddons())
     }
     // endregion
 
@@ -117,27 +106,20 @@ class ProfileEcosystemsTest {
     private fun loadJs() { JsSources.start(ctx); runBlocking { JsSources.repairMissing(ctx) } }
     private fun jsIds() = JsSources.state.value.installed.map { it.id }.sorted()
 
-    @Test fun javascriptSourcesAndReposBelongToTheirProfile() {
-        val kid = Profiles.add(ctx, "Kid", AccentTone.SAKURA)
+    @Test fun javascriptSourcesAndReposAreShared() {
         File(jsDir, "repos.json").writeText("""["https://r.example/index.json"]""")
         File(jsDir, "sources.json").writeText("[${jsEntry("1")},${jsEntry("2")}]")
         listOf("1", "2").forEach { File(jsDir, "$it.js").writeText("class DefaultExtension {}") }
-        restartAs(kid.id); loadJs()
-        assertEquals(listOf("1", "2"), jsIds())
-        assertEquals(listOf("https://r.example/index.json"), JsSources.state.value.repos)
-        JsSources.uninstall(ctx, "2")
-        JsSources.removeRepo(ctx, "https://r.example/index.json")
-        assertEquals(listOf("1"), jsIds())
-        assertTrue("the code stays for the parent", File(jsDir, "2.js").isFile)
-        assertTrue("the entry stays on disk for the parent", File(jsDir, "sources.json").readText().contains("\"2\""))
         restartAs(Profiles.DEFAULT); loadJs()
         assertEquals(listOf("1", "2"), jsIds())
-        assertEquals(listOf("https://r.example/index.json"), JsSources.state.value.repos)
-        JsSources.uninstall(ctx, "2")
-        assertFalse("nobody has 2: code deleted", File(jsDir, "2.js").isFile)
         val guest = Profiles.add(ctx, "Guest", AccentTone.MATCHA)
         restartAs(guest.id); loadJs()
-        assertTrue("a profile made later starts empty", jsIds().isEmpty() && JsSources.state.value.repos.isEmpty())
+        assertEquals("a profile made later sees every source", listOf("1", "2"), jsIds())
+        assertEquals(listOf("https://r.example/index.json"), JsSources.state.value.repos)
+        JsSources.uninstall(ctx, "2")
+        assertFalse("one shared list: code deleted", File(jsDir, "2.js").isFile)
+        restartAs(Profiles.DEFAULT); loadJs()
+        assertEquals(listOf("1"), jsIds())
     }
     // endregion
 
@@ -145,25 +127,18 @@ class ProfileEcosystemsTest {
     private fun plugin(id: String) = EcosystemRegistry.Installed("http://127.0.0.1:1/r.json", SourceHub.Ecosystem.VEGA, id, "P$id", "1", null, emptyMap())
     private fun loadScripts(): List<String> = runBlocking { EcosystemRegistry.available(ctx); EcosystemRegistry.state.value.installed.map { it.id }.sorted() }
 
-    @Test fun scriptPluginsBelongToTheirProfile() {
-        val kid = Profiles.add(ctx, "Kid", AccentTone.SAKURA)
+    @Test fun scriptPluginsAreShared() {
         val p1 = plugin("one"); val p2 = plugin("two")
         File(ctx.filesDir, "scripts").mkdirs()
         File(File(ctx.filesDir, "scripts"), "registry.json").writeText(EcosystemRegistry.encode(EcosystemRegistry.State(emptyList(), listOf(p1, p2))).toString())
         listOf(p1, p2).forEach { File(EcosystemRegistry.dirOf(ctx, it).apply { mkdirs() }, "index.js").writeText("x") }
-        restartAs(kid.id)
-        assertEquals(listOf("one", "two"), loadScripts())
-        EcosystemRegistry.uninstall(ctx, p2.key)
-        assertEquals(listOf("one"), EcosystemRegistry.state.value.installed.map { it.id })
-        assertTrue("the code stays for the parent", EcosystemRegistry.dirOf(ctx, p2).isDirectory)
         restartAs(Profiles.DEFAULT)
         assertEquals(listOf("one", "two"), loadScripts())
         val guest = Profiles.add(ctx, "Guest", AccentTone.MATCHA)
         restartAs(guest.id)
-        assertEquals("a profile made later starts empty", emptyList<String>(), loadScripts())
-        restartAs(Profiles.DEFAULT); loadScripts()
+        assertEquals("a profile made later sees every plugin", listOf("one", "two"), loadScripts())
         EcosystemRegistry.uninstall(ctx, p2.key)
-        assertFalse("nobody has two: code deleted", EcosystemRegistry.dirOf(ctx, p2).isDirectory)
+        assertFalse("one shared list: code deleted", EcosystemRegistry.dirOf(ctx, p2).isDirectory)
     }
     // endregion
 
@@ -174,25 +149,17 @@ class ProfileEcosystemsTest {
         TachiyomiExtensions.state.value.let { s -> s.installed.map { it.pkg }.sorted() to s.repos.map { it.url }.sorted() }
     }
 
-    @Test fun tachiyomiExtensionsAndReposBelongToTheirProfile() {
-        val kid = Profiles.add(ctx, "Kid", AccentTone.SAKURA)
+    @Test fun tachiyomiExtensionsAndReposAreShared() {
         File(tachiDir, "repos.json").writeText("""[{"url":"https://repo.example","kind":"ANIME","name":"R"}]""")
         val anime = File(tachiDir, "anime").apply { mkdirs() }
         listOf("pkg.one", "pkg.two").forEach { File(anime, "$it.ext").writeText("not an apk") }
-        restartAs(kid.id)
-        assertEquals(listOf("pkg.one", "pkg.two") to listOf("https://repo.example"), tachi())
-        runBlocking { TachiyomiExtensions.uninstall(ctx, "pkg.two"); TachiyomiExtensions.removeRepo(ctx, "https://repo.example") }
-        assertEquals(listOf("pkg.one") to emptyList<String>(), tachi())
-        assertTrue("the file stays for the parent", File(anime, "pkg.two.ext").isFile)
-        assertTrue("the repo stays on disk for the parent", File(tachiDir, "repos.json").readText().contains("https://repo.example"))
         restartAs(Profiles.DEFAULT)
         assertEquals(listOf("pkg.one", "pkg.two") to listOf("https://repo.example"), tachi())
         val guest = Profiles.add(ctx, "Guest", AccentTone.MATCHA)
         restartAs(guest.id)
-        assertEquals("a profile made later starts empty", emptyList<String>() to emptyList<String>(), tachi())
-        restartAs(Profiles.DEFAULT)
+        assertEquals("a profile made later sees every extension", listOf("pkg.one", "pkg.two") to listOf("https://repo.example"), tachi())
         runBlocking { TachiyomiExtensions.uninstall(ctx, "pkg.two") }
-        assertFalse("nobody has pkg.two: file deleted", File(anime, "pkg.two.ext").isFile)
+        assertFalse("one shared list: file deleted", File(anime, "pkg.two.ext").isFile)
     }
     // endregion
 }

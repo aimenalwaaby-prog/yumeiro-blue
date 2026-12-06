@@ -65,10 +65,6 @@ object FeatureFlags {
         PLAYER_TOPBAR_EDGE("ol7_player_topbar_edge", true),
         /** OL-13: About shows every official Yumeiro account (Discord, Facebook, Instagram, X, TikTok, Reddit) and the developer's Facebook / Instagram / Telegram. */
         SOCIAL_LINKS("ol13_social_links", true),
-        /** PIN-1-DUP: at most 2 installed copies of one extension name (from different repositories); a third install is refused with the names of the two copies. */
-        DUPLICATE_CAP("pin1_duplicate_cap", true),
-        /** F-19-EXT: CloudStream extensions and repositories belong to the profile that added them (files stay shared); others neither see nor load them. */
-        PROFILE_EXTENSIONS("f19_profile_extensions", true),
         /** GATE-1-VIDEOS-LOWRAM: a tab page opened after start composes its content one frame after the page (the jump frame stays short; phones only). */
         TAB_NEXT_FRAME("gate1_tab_next_frame", true),
         /** GATE-1-RENDER: a short while after start, a tiny canvas under the app draws the first screens' primitives one group per frame, so their GPU programs compile before the first tap. */

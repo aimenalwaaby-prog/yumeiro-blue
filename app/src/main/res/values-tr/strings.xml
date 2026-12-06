@@ -1196,7 +1196,6 @@
     <string name="needs_a_quick_check">%1$s hızlı bir kontrol gerektiriyor</string>
     <string name="has_a_message">%1$s bir mesaja sahip</string>
     <string name="added_manually">Manuel eklendi</string>
-    <string name="is_already_installed_times_from_remove">%1$s zaten %2$s kez yüklü (%3$s üzerinden). Önce birini kaldırın</string>
     <string name="added_from_a_file_install_a">Bir dosyadan eklendi — güncellemek için daha yeni bir dosya yükleyin</string>
     <string name="the_link_no_longer_points_to">Bağlantı artık bir eklentiye yönlendirmiyor</string>
     <string name="its_repository_didnt_answer_or_no">Depo yanıt vermedi veya artık bu eklentiyi listelemiyor</string>

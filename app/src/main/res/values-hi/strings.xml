@@ -1196,7 +1196,6 @@
     <string name="needs_a_quick_check">%1$s को एक त्वरित जाँच की आवश्यकता है</string>
     <string name="has_a_message">%1$s का एक संदेश है</string>
     <string name="added_manually">मैन्युअल रूप से जोड़ा गया</string>
-    <string name="is_already_installed_times_from_remove">%1$s पहले से %2$s बार इंस्टॉल है (%3$s से)। पहले एक हटाएं</string>
     <string name="added_from_a_file_install_a">फ़ाइल से जोड़ा गया — अपडेट करने के लिए नई फ़ाइल इंस्टॉल करें</string>
     <string name="the_link_no_longer_points_to">यह लिंक अब किसी एक्सटेंशन पर पॉइंट नहीं करता</string>
     <string name="its_repository_didnt_answer_or_no">इसकी रिपॉजिटरी ने जवाब नहीं दिया या अब इसे सूचीबद्ध नहीं करती</string>
