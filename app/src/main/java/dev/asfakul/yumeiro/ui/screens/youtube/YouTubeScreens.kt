@@ -845,9 +845,10 @@ internal fun YtVideoCard(item: YtItem, wide: Boolean, showChannel: Boolean = tru
     // r36 R4 (#25 Firestick): TV has no watch page (the player is full screen), so Save to playlist (B7) is a long
     // press on the card too: hold OK on a remote, or press and hold on a phone.
     var save by remember(item.id) { mutableStateOf(false) }
-    // Composed only while asked for: a feed has many cards.
-    if (save && !item.music) YtSaveToPlaylistSheet(item, true) { save = false }
-    Column(Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = if (item.music) null else ({ save = true })).then(if (wide) Modifier.padding(horizontal = 12.dp, vertical = 8.dp) else Modifier).testTag("youtube_card").feedCard("youtube", item.id)) {
+    // Composed only once asked for (a feed has many cards), then kept so its "New playlist" name dialog outlives the menu.
+    var saveUsed by remember(item.id) { mutableStateOf(false) }
+    if (saveUsed && !item.music) YtSaveToPlaylistSheet(item, save) { save = false }
+    Column(Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = if (item.music) null else ({ saveUsed = true; save = true })).then(if (wide) Modifier.padding(horizontal = 12.dp, vertical = 8.dp) else Modifier).testTag("youtube_card").feedCard("youtube", item.id)) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(radius)).background(GlassFill)) {
             PosterImage(item.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.SmartDisplay)
             val badge = when { item.live -> "LIVE"; item.durationSec > 0 -> formatYtDuration(item.durationSec); else -> null }
