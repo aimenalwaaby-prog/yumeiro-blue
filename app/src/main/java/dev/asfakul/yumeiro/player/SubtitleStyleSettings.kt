@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.player
 
+import androidx.core.view.doOnLayout
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -134,6 +135,12 @@ object SubtitleStyleSettings {
      */
     fun applyTo(view: PlayerView, s: SubtitleStyle, obstructionTopPx: Int? = null) {
         val sv = view.subtitleView ?: return
+        // Not laid out yet (player just opened with the controls up): its size is 0 and the lift would be lost
+        // until the controls change, leaving captions over the buttons. Apply once it has its real size.
+        if (obstructionTopPx != null && (!sv.isLaidOut || sv.height <= 0)) {
+            sv.doOnLayout { if (it.height > 0) applyTo(view, s, obstructionTopPx) }
+            return
+        }
         val loc = IntArray(2).also { sv.getLocationInWindow(it) }
         val padding = bottomPaddingFraction(s, loc[1], sv.height, obstructionTopPx)
         val key = s to padding

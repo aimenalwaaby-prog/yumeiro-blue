@@ -134,6 +134,24 @@ class GroupZR37ShotsDeviceTest {
     }
 
     /** Opens the real details page, plays the first episode full screen and captures it with the controls showing. */
+    private val liftOk = mutableMapOf<String, Boolean>()
+
+    /** Bottom padding the player gave its captions (stored with its subtitle style), or null if no player view. */
+    private fun captionLift(): Float? {
+        var out: Float? = null
+        rule.runOnUiThread {
+            fun walk(v: android.view.View) {
+                if (v is androidx.media3.ui.PlayerView) {
+                    (v.getTag(R.id.subtitle_style_tag) as? Pair<*, *>)?.second?.let { out = it as? Float }
+                    return
+                }
+                if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            }
+            walk(rule.activity.window.decorView)
+        }
+        return out
+    }
+
     private fun playTitle(name: String, item: OnlineItem, seekMs: Long) {
         rule.runOnUiThread { com.lagradost.cloudstream3.utils.AppContextUtils.loadResult(item.url, item.api, item.name) }
         runCatching { rule.waitUntil(90_000) { has("online_detail_play") || has("online_episode") || has("online_detail_error") } }
@@ -169,6 +187,10 @@ class GroupZR37ShotsDeviceTest {
         snap("${name}_playing", playing && has("video_player_root"))
         showControls()
         runCatching { rule.waitUntil(8_000) { has("video_action_row") } }
+        // Captions sit above the controls while they show (r37 Z: on TV they were drawn over the action row).
+        val lift = captionLift()
+        log("$name caption lift=$lift")
+        if (lift != null) liftOk[name] = lift > androidx.media3.ui.SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION + 0.05f
         snap("${name}_controls", playing && has("video_player_root") && has("video_action_row"))
         log("$name marks=${has("video_seek_marks")} actions=${count("video_action_row")}")
         pause(20_000) // counts toward Continue watching
@@ -250,9 +272,10 @@ class GroupZR37ShotsDeviceTest {
             runCatching { rule.waitUntil(30_000) { vm().playbackState.value.isPlaying } }
             pause(2_000)
             // Seek once it really plays (a start position given before the file is prepared can land at the end on TV).
-            rule.runOnUiThread { vm().seekTo(62_000) }
-            runCatching { rule.waitUntil(15_000) { vm().playbackState.value.isPlaying } }
-            pause(6_000)
+            // The waits above can outlast the song on a slow emulator: seek and resume right before the capture.
+            rule.runOnUiThread { vm().seekTo(62_000); if (!vm().playbackState.value.isPlaying) vm().togglePlayPause() }
+            pause(3_500)
+            log("song playing=${vm().playbackState.value.isPlaying} pos=${vm().playbackState.value.currentPositionMs}")
             snap("music_playing", has("now_playing_screen_root") && vm().playbackState.value.isPlaying)
             rule.runOnUiThread { vm().closeNowPlaying() }; pause(1_500)
             runCatching { rule.runOnUiThread { vm().stopPlayback() } }
@@ -333,6 +356,7 @@ class GroupZR37ShotsDeviceTest {
         log("R37Z_RESULT ok=${ok.size} missing=${missing.size} $missing")
         val must = listOf("solo_controls", "demon_controls")
         assertTrue("captures missing: ${must.filter { it !in ok }}", must.all { it in ok })
+        assertTrue("captions not lifted above the controls: $liftOk", liftOk.isNotEmpty() && liftOk.values.all { it })
     }
 
     companion object {
