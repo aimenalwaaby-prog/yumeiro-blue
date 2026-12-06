@@ -130,6 +130,20 @@ object SubtitleStyleSettings {
     }
 
     /**
+     * How far (px) the whole caption layer moves up while the controls show, so that no caption, wherever its cue
+     * places it, is drawn over the seek bar or the action row: everything of the subtitle view below the controls'
+     * top, plus the gap. Many streams' WebVTT cues carry their own line positions, which ignore the bottom padding,
+     * so moving the layer is the only lift that holds for every cue. 0 while the controls are hidden. Pure.
+     */
+    fun controlsShiftPx(subtitleTopPx: Int, subtitleHeightPx: Int, obstructionTopPx: Int?): Int {
+        if (obstructionTopPx == null || subtitleHeightPx <= 0) return 0
+        val overlapPx = subtitleTopPx + subtitleHeightPx - obstructionTopPx
+        if (overlapPx <= 0) return 0
+        val gapPx = (subtitleHeightPx * CONTROLS_GAP).toInt()
+        return minOf(overlapPx + gapPx, (subtitleHeightPx * MAX_BOTTOM_PADDING).toInt())
+    }
+
+    /**
      * Applies [s] to the player's subtitle view. Cheap; safe to call on every recomposition.
      * [obstructionTopPx]: window y of the top of the visible controls, null while they are hidden.
      */
@@ -142,7 +156,13 @@ object SubtitleStyleSettings {
             return
         }
         val loc = IntArray(2).also { sv.getLocationInWindow(it) }
-        val padding = bottomPaddingFraction(s, loc[1], sv.height, obstructionTopPx)
+        val padding = bottomPaddingFraction(s, loc[1], sv.height, null)
+        // loc[1] includes the current translation; measure from the layer's resting place.
+        val shift = controlsShiftPx(loc[1] - sv.translationY.toInt(), sv.height, obstructionTopPx)
+        if (sv.getTag(dev.asfakul.yumeiro.R.id.subtitle_style_tag) != shift) {
+            sv.setTag(dev.asfakul.yumeiro.R.id.subtitle_style_tag, shift)
+            sv.animate().translationY(-shift.toFloat()).setDuration(160).start()
+        }
         val key = s to padding
         if (view.getTag(dev.asfakul.yumeiro.R.id.subtitle_style_tag) == key) return
         view.setTag(dev.asfakul.yumeiro.R.id.subtitle_style_tag, key)

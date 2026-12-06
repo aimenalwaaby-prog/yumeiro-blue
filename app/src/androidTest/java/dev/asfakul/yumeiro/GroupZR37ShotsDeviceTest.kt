@@ -136,13 +136,17 @@ class GroupZR37ShotsDeviceTest {
     /** Opens the real details page, plays the first episode full screen and captures it with the controls showing. */
     private val liftOk = mutableMapOf<String, Boolean>()
 
-    /** Bottom padding the player gave its captions (stored with its subtitle style), or null if no player view. */
+    /** Window y of the bottom of the player's caption layer (after its lift), or null if no player view. */
     private fun captionLift(): Float? {
+        pause(600) // the layer slides up in 160 ms
         var out: Float? = null
         rule.runOnUiThread {
             fun walk(v: android.view.View) {
                 if (v is androidx.media3.ui.PlayerView) {
-                    (v.getTag(R.id.subtitle_style_tag) as? Pair<*, *>)?.second?.let { out = it as? Float }
+                    v.subtitleView?.let { sv ->
+                        val loc = IntArray(2).also { sv.getLocationInWindow(it) }
+                        out = loc[1] + sv.height.toFloat()
+                    }
                     return
                 }
                 if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
@@ -189,8 +193,9 @@ class GroupZR37ShotsDeviceTest {
         runCatching { rule.waitUntil(8_000) { has("video_action_row") } }
         // Captions sit above the controls while they show (r37 Z: on TV they were drawn over the action row).
         val lift = captionLift()
-        log("$name caption lift=$lift")
-        if (lift != null) liftOk[name] = lift > androidx.media3.ui.SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION + 0.05f
+                val rowTop = runCatching { rule.onAllNodesWithTag("video_action_row", true)[0].fetchSemanticsNode().boundsInWindow.top }.getOrNull()
+        log("$name caption layer bottom=$lift action row top=$rowTop")
+        if (lift != null && rowTop != null) liftOk[name] = lift <= rowTop + 2f
         snap("${name}_controls", playing && has("video_player_root") && has("video_action_row"))
         log("$name marks=${has("video_seek_marks")} actions=${count("video_action_row")}")
         pause(20_000) // counts toward Continue watching
