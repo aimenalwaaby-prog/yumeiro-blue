@@ -12,10 +12,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.player.PlaybackSession
 import dev.asfakul.yumeiro.stream.StreamMediaFactory
-import okhttp3.mockwebserver.Dispatcher
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
-import okhttp3.mockwebserver.RecordedRequest
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -45,19 +45,19 @@ class StreamBufferDeviceTest {
         clip = inst.context.assets.open("yumeiro_skip_2950.mp4").use { it.readBytes() }
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                val range = request.getHeader("Range")?.removePrefix("bytes=")?.substringBefore('-')?.toIntOrNull() ?: 0
+                val range = request.headers["Range"]?.removePrefix("bytes=")?.substringBefore('-')?.toIntOrNull() ?: 0
                 val body = clip.copyOfRange(range.coerceIn(0, clip.size), clip.size)
                 served.addAndGet(body.size.toLong())
-                val r = MockResponse().setHeader("Content-Type", "video/mp4").setHeader("Accept-Ranges", "bytes")
-                    .setBody(Buffer().write(body)).throttleBody(64 * 1024, 100, java.util.concurrent.TimeUnit.MILLISECONDS)
-                return if (range > 0) r.setResponseCode(206).setHeader("Content-Range", "bytes $range-${clip.size - 1}/${clip.size}") else r
+                val r = MockResponse.Builder().addHeader("Content-Type", "video/mp4").addHeader("Accept-Ranges", "bytes")
+                    .body(Buffer().write(body)).throttleBody(64L * 1024, 100L, java.util.concurrent.TimeUnit.MILLISECONDS)
+                return (if (range > 0) r.code(206).addHeader("Content-Range", "bytes $range-${clip.size - 1}/${clip.size}") else r.code(200)).build()
             }
         }
         server.start()
         inst.runOnMainSync { PlaybackSession.releaseNow() }
     }
 
-    @After fun stop() { inst.runOnMainSync { PlaybackSession.releaseNow() }; server.shutdown() }
+    @After fun stop() { inst.runOnMainSync { PlaybackSession.releaseNow() }; runCatching { server.close() } }
 
     private fun <T> main(block: () -> T): T { var v: T? = null; inst.runOnMainSync { v = block() }; @Suppress("UNCHECKED_CAST") return v as T }
 
