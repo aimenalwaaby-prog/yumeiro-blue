@@ -175,6 +175,7 @@ class OfflineDownloadTracksTest {
                 return MockResponse.Builder().body(body).build()
             }
         }
+        s.start()
         val dir = Files.createTempDirectory("hls").toFile()
         val out = File(dir, "Ep 1.mp4.part")
         var joined: List<MediaMux.Audio> = emptyList()
@@ -247,6 +248,7 @@ class OfflineDownloadTracksTest {
                        {"interval":{"startTime":1300,"endTime":1390},"skipType":"ed","episodeLength":1440}]}""").build()
                 else MockResponse.Builder().code(404).build()
         }
+        s.start()
         // AniSkip's address points at the test server.
         val client = OkHttpClient.Builder().addInterceptor { c ->
             val u = c.request().url

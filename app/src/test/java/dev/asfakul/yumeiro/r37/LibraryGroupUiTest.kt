@@ -105,6 +105,8 @@ class LibraryGroupUiTest {
         NavPrefs.unloadForTests(); ctx.getSharedPreferences("yu_nav", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
+    // The category tabs scroll sideways; a wide window shows all six defaults without scrolling.
+    @Config(qualifiers = "w1000dp-h900dp")
     @Test fun item7_libraryCategoriesTabsPickAndEdit() {
         library(); rule.waitForIdle()
         if (!has("lib_cat_video")) dev.asfakul.yumeiro.testutil.TreeDump.print(rule, "item7 library")
@@ -132,6 +134,8 @@ class LibraryGroupUiTest {
         assertFalse("defaults have no delete", has("lib_cat_delete_fav"))
     }
 
+    // The category tabs scroll sideways; a wide window shows all six defaults without scrolling.
+    @Config(qualifiers = "w1000dp-h900dp")
     @Test fun item7_readingHasItsOwnCategories() {
         rule.setContent { MTPlayerTheme { ReadingPage(onOpenManga = {}, onOpenMangaSources = {}, onResumeManga = null, onOpenNovel = {}, onOpenNovelSources = {}, onResumeNovel = null) } }
         rule.waitForIdle()

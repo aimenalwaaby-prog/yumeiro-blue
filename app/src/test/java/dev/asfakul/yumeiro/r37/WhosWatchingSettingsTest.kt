@@ -36,6 +36,8 @@ class WhosWatchingSettingsTest {
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
     private fun click(tag: String) { rule.onAllNodesWithTag(tag, true).onFirst().performClick(); rule.waitForIdle() }
 
+    // Profiles are kept in memory across test classes: leave no PIN-locked or extra profile for the app-start tests.
+    @org.junit.After fun unloadProfiles() { Profiles.resetForTests(ctx) }
     @Before fun reset() { Profiles.resetForTests(ctx) }
 
     @Test fun pickerAndProfilesFollowTheSettings() {

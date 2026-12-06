@@ -37,6 +37,8 @@ class LibraryCategoriesTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
     private val label: (LibraryCategories.Category) -> String = { it.name ?: it.id }
 
+    // Profiles are kept in memory across test classes: leave no PIN-locked or extra profile for the app-start tests.
+    @org.junit.After fun unloadProfiles() { Profiles.resetForTests(ctx) }
     @Before fun reset() {
         Privacy.setIncognito(ctx, false); Profiles.resetForTests(ctx)
         Domain.entries.forEach { java.io.File(ctx.filesDir, it.file).delete() }

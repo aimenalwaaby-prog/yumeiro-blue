@@ -75,10 +75,8 @@ class PlayerControlsCardTest {
         assertEquals(0, count("video_fullscreen_btn"))
         assertEquals("play / pause always stays", 1, count("video_play_pause_btn"))
 
-        rule.onNodeWithTag("qa_control_place_speed").performScrollTo().assertTextEquals("Under More")
-        rule.onNodeWithTag("qa_bar_more").performScrollTo().performClick()
-        rule.waitForIdle()
-        assertEquals(4, VideoPrefs.barCount.value)
-        rule.onNodeWithTag("qa_control_place_speed").assertTextEquals("On the bar")
+        // r37 item 21: full screen shows every button in one row under the seek bar, so there is no "on the bar / under More" count.
+        rule.onNodeWithTag("qa_control_place_speed").performScrollTo().assertTextEquals("Shown under the seek bar")
+        assertEquals(0, count("qa_bar_count"))
     }
 }
