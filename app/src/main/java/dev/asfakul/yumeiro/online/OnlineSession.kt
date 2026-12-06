@@ -639,7 +639,7 @@ object OnlineSession {
         val app = context.applicationContext
         val url = s.link?.url ?: return false
         val failed = s.failed + url
-        val next = silentNext(s.links, s.linkIndex, failed)
+        val next = dev.asfakul.yumeiro.player.SilenceWatch.nextLink(s.links, s.linkIndex, failed)
         if (next == null) {
             _state.update { cur -> (cur ?: s).copy(failed = failed) }
             dev.asfakul.yumeiro.ui.components.AppMessages.show(app, tr(R.string.sv_no_sound_last, "This source has no sound, and no other source is left."), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.WARNING)
@@ -652,9 +652,6 @@ object OnlineSession {
         return true
     }
 
-    /** r37 item 17: the next link to try after a silent one (video links only, not tried yet). Pure. */
-    internal fun silentNext(links: List<OnlineLink>, current: Int, failed: Set<String>): Int? =
-        links.indices.firstOrNull { it != current && links[it].url !in failed && !links[it].audioOnly }
 
     fun failover(context: Context, positionMs: Long, fromVideoId: String? = null): Boolean {
         val s = _state.value ?: return false

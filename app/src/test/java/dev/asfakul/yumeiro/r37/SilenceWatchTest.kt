@@ -8,7 +8,6 @@ package dev.asfakul.yumeiro.r37
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
 import dev.asfakul.yumeiro.online.OnlineLink
-import dev.asfakul.yumeiro.online.OnlineSession
 import dev.asfakul.yumeiro.player.SilenceWatch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -106,9 +105,9 @@ class SilenceWatchTest {
 
     @Test fun nextLinkSkipsTriedAndAudioOnlyLinks() {
         val links = listOf(link(0), link(1, "https://cdn.example/track.mp3"), link(2), link(3))
-        assertEquals(2, OnlineSession.silentNext(links, 0, setOf(links[0].url)))
-        assertEquals(3, OnlineSession.silentNext(links, 0, setOf(links[0].url, links[2].url)))
-        assertEquals(0, OnlineSession.silentNext(links, 2, setOf(links[2].url)))
-        assertNull(OnlineSession.silentNext(links, 3, links.map { it.url }.toSet()))
+        assertEquals(2, SilenceWatch.nextLink(links, 0, setOf(links[0].url)))
+        assertEquals(3, SilenceWatch.nextLink(links, 0, setOf(links[0].url, links[2].url)))
+        assertEquals(0, SilenceWatch.nextLink(links, 2, setOf(links[2].url)))
+        assertNull(SilenceWatch.nextLink(links, 3, links.map { it.url }.toSet()))
     }
 }

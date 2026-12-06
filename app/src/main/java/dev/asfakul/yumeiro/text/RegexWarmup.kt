@@ -43,6 +43,7 @@ object RegexWarmup {
 
     /** JVM names of the classes whose static initialiser compiles patterns. */
     val CLASSES: List<String> = listOf(
+        "dev.asfakul.yumeiro.ui.image.YtThumbs", // r37 item 11 full-resolution YouTube thumbnails
         "dev.asfakul.yumeiro.online.telegram.td.TgShelf\$Episode", // r31 Telegram shelf episode names
         "dev.asfakul.yumeiro.online.telegram.td.TgShelf\$Match", // r31 Telegram shelf matching
         "dev.asfakul.yumeiro.online.telegram.td.TgHomeFeed", // r36 N4 Telegram home banner titles

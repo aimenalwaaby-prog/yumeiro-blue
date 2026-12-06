@@ -180,7 +180,7 @@ object OnlineDownloads {
     /** r37 item 18: finished songs (YouTube Music offline shelf), newest first. Pure. */
     internal fun savedSongs(items: List<Item>): List<Item> =
         items.filter { it.kind == Kind.YT_AUDIO && it.status == Status.DONE && !it.hidden && it.ytId != null }
-            .distinctBy { it.ytId }.sortedByDescending { it.finishedAt }
+            .sortedByDescending { it.finishedAt }.distinctBy { it.ytId }
 
     fun episodeId(api: String, titleUrl: String, version: String?, data: String) =
         own(("ep|" + api + "|" + titleUrl + "|" + (version ?: "") + "|" + data).hashCode().toUInt().toString(16))

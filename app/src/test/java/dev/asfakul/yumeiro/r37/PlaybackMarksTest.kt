@@ -69,6 +69,8 @@ class PlaybackMarksTest {
     }
 
     @Before fun clean() {
+        // A file path kept from an earlier test's app would point at a removed folder: start from this app's.
+        OnlineHistory.unloadForTests()
         Privacy.setIncognito(ctx, false); OnlineHistory.clear(ctx); SeekMarks.clear()
         OnlineSettings.setSkipIntro(ctx, true)
     }

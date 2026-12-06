@@ -48,6 +48,10 @@ object SilenceWatch {
         else -> null
     }
 
+    /** The next link to try after a silent one (video links only, not tried yet). Pure. */
+    fun nextLink(links: List<dev.asfakul.yumeiro.online.OnlineLink>, current: Int, failed: Set<String>): Int? =
+        links.indices.firstOrNull { it != current && links[it].url !in failed && !links[it].audioOnly }
+
     /** Pure: the loudest sample of [n] samples (16-bit or float PCM) is sound. */
     internal fun anyLoud(buf: ByteBuffer, float: Boolean): Boolean {
         val b = buf.duplicate().order(ByteOrder.nativeOrder())
@@ -56,6 +60,7 @@ object SilenceWatch {
         return false
     }
 
+    @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
     class Meter : BaseAudioProcessor() {
         private var float = false
         override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {

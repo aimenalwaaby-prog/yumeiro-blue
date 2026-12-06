@@ -26,6 +26,8 @@ class SettingsSearchCoverageTest {
         put(Category.APPEARANCE, "Pure black (AMOLED)", "Ambient colour from artwork", "Japanese accents", "Compact text and corners")
         // FINAL-47: one subject per page (Profiles, Video player, Video quality, Subtitles, Music, Downloads).
         put(Category.PROFILES, "Add profile", "Show 18+ content", "Keep 18+ activity private")
+        // r37 item 8: the Who's watching? page.
+        put(Category.WHOS_WATCHING, "Ask who's watching at start", "Locked profiles ask to unlock")
         put(Category.PLAYER, "Background play", "Picture-in-picture", "Volume boost up to 200 %", "Player info overlay", "Back button while a video plays",
             // PC-1: player controls moved here from Video quality.
             "Previous and next video", "Rewind and forward 10 s", "Fullscreen button")

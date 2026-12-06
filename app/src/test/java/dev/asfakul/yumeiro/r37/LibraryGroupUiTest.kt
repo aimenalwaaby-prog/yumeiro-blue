@@ -107,6 +107,7 @@ class LibraryGroupUiTest {
 
     @Test fun item7_libraryCategoriesTabsPickAndEdit() {
         library(); rule.waitForIdle()
+        if (!has("lib_cat_video")) dev.asfakul.yumeiro.testutil.TreeDump.print(rule, "item7 library")
         assertTrue(has("lib_cat_video") && has("lib_cat_video_all") && has("lib_cat_video_planning") && has("lib_cat_video_fav"))
         // Long-press: move the title from Planning to Watch to Completed and Favorites.
         longPress("lib_shelf_title")
@@ -134,6 +135,7 @@ class LibraryGroupUiTest {
     @Test fun item7_readingHasItsOwnCategories() {
         rule.setContent { MTPlayerTheme { ReadingPage(onOpenManga = {}, onOpenMangaSources = {}, onResumeManga = null, onOpenNovel = {}, onOpenNovelSources = {}, onResumeNovel = null) } }
         rule.waitForIdle()
+        if (!has("lib_cat_reading")) dev.asfakul.yumeiro.testutil.TreeDump.print(rule, "item7 reading")
         assertTrue(has("lib_cat_reading") && has("lib_cat_reading_planning"))
         assertTrue("Reading labels", hasText("Plan to Read · 0"))
         longPress("reading_manga_cover"); click("lib_cat_pick_watching"); click("lib_cat_pick_save")

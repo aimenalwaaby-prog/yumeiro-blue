@@ -214,7 +214,7 @@ class AppNavigationCrashTest {
 
     private fun awaitHome() {
         rule.mainClock.advanceTimeBy(3_000)
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("nav_tab_music", true).fetchSemanticsNodes().isNotEmpty() }
+        dev.asfakul.yumeiro.testutil.TreeDump.onFail(rule, "awaitHome") { rule.waitUntil(10_000) { rule.onAllNodesWithTag("nav_tab_music", true).fetchSemanticsNodes().isNotEmpty() } }
         // Wait for the background MediaStore scan to publish the fake library.
         rule.waitUntil(10_000) {
             rule.mainClock.advanceTimeBy(200)
