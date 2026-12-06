@@ -2525,8 +2525,8 @@ private fun VideoPlayerModalContent(
                         if (seekPos != null) seekPlayer(seekPos)
                         isUserSeeking = false
                     },
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                        .trackWindowTop { seekBarTopPx = it },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    onSeekTrackTop = { seekBarTopPx = it },
                     compact = docked,
                     actionRow = if (!PlayerActionRowPlan.active(docked)) null else ({
                         VideoPlayerActionRow(
@@ -3012,11 +3012,6 @@ internal fun codecName(mime: String?): String? {
         else -> m.substringAfter('/').uppercase().take(10)
     }
 }
-
-/** Reports the window y of this element's top edge (rounded), only when it changes. */
-private fun Modifier.trackWindowTop(onTop: (Int) -> Unit): Modifier =
-    this.then(Modifier.onGloballyPositioned { onTop(it.positionInWindow().y.toInt()) })
-
 
 /**
  * Round 2: renders an engine quality level from the playing stream. Lower levels are scaled down

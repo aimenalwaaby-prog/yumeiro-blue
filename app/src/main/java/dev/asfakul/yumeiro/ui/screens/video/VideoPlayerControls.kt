@@ -78,6 +78,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
@@ -712,6 +714,9 @@ fun VideoPlayerBottomBar(
     showFullscreenButton: Boolean = true,
     /** r37 item 21: the full-screen action row, drawn under the seek bar. */
     actionRow: (@Composable () -> Unit)? = null,
+    /** Window y of the seek track's top: captions rise just above it while the controls show (the time labels sit
+     *  at the sides, so centred captions don't need to clear them). */
+    onSeekTrackTop: (Int) -> Unit = {},
 ) {
     // PC-1 (owner list 11): the full-screen player's button can be switched off; the docked player keeps it,
     // it is the only way up to full screen there.
@@ -733,6 +738,7 @@ fun VideoPlayerBottomBar(
                 enabled = known != null,
                 durationMs = known ?: 0L,
                 modifier = Modifier.weight(1f).height(28.dp).padding(horizontal = 8.dp).testTag("video_seekbar")
+                    .onGloballyPositioned { onSeekTrackTop(it.positionInWindow().y.toInt()) }
             )
             if (known != null) Text(formatDuration(durationMs), color = TextSecondary, fontSize = 11.sp)
             else DurationPending(isLive = isLive, isLoading = isLoading)
@@ -797,6 +803,7 @@ fun VideoPlayerBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("video_seekbar")
+                .onGloballyPositioned { onSeekTrackTop(it.positionInWindow().y.toInt()) }
         )
         if (actionRow != null) {
             Spacer(Modifier.height(2.dp))

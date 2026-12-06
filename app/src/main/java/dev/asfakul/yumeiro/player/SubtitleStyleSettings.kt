@@ -5,10 +5,10 @@
  */
 package dev.asfakul.yumeiro.player
 
-import androidx.core.view.doOnLayout
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import androidx.core.view.doOnLayout
 import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView

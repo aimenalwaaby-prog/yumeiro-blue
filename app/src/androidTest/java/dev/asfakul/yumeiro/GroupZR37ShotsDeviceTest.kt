@@ -109,10 +109,14 @@ class GroupZR37ShotsDeviceTest {
     /** Shows the controls with one tap only when they are hidden (a tap on shown controls pauses on phones). Then
      *  makes sure the episode is still playing, so the capture shows the pause button of a running stream. */
     private fun showControls() {
-        if (!has("video_action_row")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
-        pause(1_200)
         rule.runOnUiThread { PlaybackSession.playerForTest?.let { if (!it.isPlaying) it.play() } }
-        pause(600)
+        // The controls hide by themselves after a few seconds: (re)show them right before each capture.
+        for (i in 0 until 3) {
+            if (has("video_action_row")) break
+            runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
+            runCatching { rule.waitUntil(2_500) { has("video_action_row") } }
+        }
+        pause(700) // the caption layer slides up in 160 ms; the controls fade in
     }
     private fun videosOnline() {
         tab("nav_tab_yumix")
@@ -135,10 +139,10 @@ class GroupZR37ShotsDeviceTest {
 
     /** Opens the real details page, plays the first episode full screen and captures it with the controls showing. */
     private val liftOk = mutableMapOf<String, Boolean>()
+    private var barOk: Boolean? = null
 
     /** Window y of the bottom of the player's caption layer (after its lift), or null if no player view. */
     private fun captionLift(): Float? {
-        pause(600) // the layer slides up in 160 ms
         var out: Float? = null
         rule.runOnUiThread {
             fun walk(v: android.view.View) {
@@ -191,12 +195,12 @@ class GroupZR37ShotsDeviceTest {
         snap("${name}_playing", playing && has("video_player_root"))
         showControls()
         runCatching { rule.waitUntil(8_000) { has("video_action_row") } }
-        // Captions sit above the controls while they show (r37 Z: on TV they were drawn over the action row).
-        val lift = captionLift()
-                val rowTop = runCatching { rule.onAllNodesWithTag("video_action_row", true)[0].fetchSemanticsNode().boundsInWindow.top }.getOrNull()
-        log("$name caption layer bottom=$lift action row top=$rowTop")
-        if (lift != null && rowTop != null) liftOk[name] = lift <= rowTop + 2f
         snap("${name}_controls", playing && has("video_player_root") && has("video_action_row"))
+        // Captions sit above the seek track while the controls show (r37 Z: they were drawn over the action row).
+        val lift = captionLift()
+        val barTop = runCatching { rule.onAllNodesWithTag("video_seekbar", true)[0].fetchSemanticsNode().boundsInWindow.top }.getOrNull()
+        log("$name caption layer bottom=$lift seek track top=$barTop row=${has("video_action_row")}")
+        if (lift != null && barTop != null && has("video_action_row")) liftOk[name] = lift <= barTop + 2f
         log("$name marks=${has("video_seek_marks")} actions=${count("video_action_row")}")
         pause(20_000) // counts toward Continue watching
         rule.runOnUiThread { vm().closeVideoPlayer() }
@@ -281,13 +285,21 @@ class GroupZR37ShotsDeviceTest {
             rule.runOnUiThread { vm().seekTo(62_000); if (!vm().playbackState.value.isPlaying) vm().togglePlayPause() }
             pause(3_500)
             log("song playing=${vm().playbackState.value.isPlaying} pos=${vm().playbackState.value.currentPositionMs}")
-            snap("music_playing", has("now_playing_screen_root") && vm().playbackState.value.isPlaying)
+            // The bar and the time label must tell the same position (r37 Z capture showed a full bar at 02:39).
+            val st = vm().playbackState.value
+            val bar = runCatching { rule.onAllNodesWithTag("now_playing_seek_slider", true)[0].fetchSemanticsNode()
+                .config[androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo].current }.getOrNull()
+            log("song bar=$bar pos=${st.currentPositionMs} dur=${st.durationMs} playing=${st.isPlaying}")
+            if (bar != null && st.durationMs > 0) barOk = kotlin.math.abs(bar * st.durationMs - st.currentPositionMs) < 3_000
+            snap("music_playing", (has("now_playing_screen_root") || hasText("Night Owl")) &&
+                st.currentTrack?.title == "Night Owl" && st.isPlaying)
             rule.runOnUiThread { vm().closeNowPlaying() }; pause(1_500)
             runCatching { rule.runOnUiThread { vm().stopPlayback() } }
         }
         log("R37Z_RESULT_A ok=${ok.size} missing=${missing.size} $missing")
         val must = listOf("themes", "music_playing")
         assertTrue("captures missing: ${must.filter { it !in ok }}", must.all { it in ok })
+        assertTrue("Now Playing bar and time disagree", barOk != false)
     }
 
     private fun putSong(): android.net.Uri? {
