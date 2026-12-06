@@ -1,5 +1,6 @@
 package dev.asfakul.yumeiro.profiles
 
+import kotlinx.coroutines.launch
 import android.content.Context
 import android.util.Base64
 import dev.asfakul.yumeiro.ui.theme.AccentTone
@@ -254,6 +255,9 @@ object Profiles {
         runCatching { dev.asfakul.yumeiro.youtube.YtAccount.forgetProfile(context, id) } // R28-33: its YouTube account
         runCatching { ProfileWebView.forget(context, id) } // R28-33: its web sign-ins
         runCatching { ProfileScope.dropProfile(context, id) } // F-19-EXT: its own extensions / repositories go with it
+        // r36 R3 (#52 / #47): its Telegram account (database, cache, hints) goes with it too.
+        // Off the caller's thread: closing TDLib can take a moment and remove() may run on the main thread.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { runCatching { dev.asfakul.yumeiro.online.telegram.td.TgAccounts.forgetProfile(context.applicationContext, id) } }
         _all.value = _all.value.filterNot { it.id == id }
         if (_current.value == id) _current.value = DEFAULT
         save(context) { putString("current", _current.value) }
@@ -373,6 +377,9 @@ object Profiles {
 
     /** Preference files that are kept per profile (removed with the profile). */
     val SCOPED_PREFS = listOf(
+        // r36 R3 (#52 / #47): Telegram's starred chats, Continue watching, cache tracking and sealed key, and the
+        // Yumix default sources were kept per profile but stayed on the phone after the profile was deleted.
+        "telegram_shelf", "telegram_cache", "telegram_account", "yumix_defaults",
         // r36 N2 (#74): the bottom bar too.
         "yu_nav",
         // r36 B7 (#74-7): followed channels and own video playlists.
