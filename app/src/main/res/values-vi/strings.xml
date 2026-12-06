@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Bóng trăng: sương xám xanh dịu</string>
     <string name="yk_yumeakuma">Ác quỷ giấc mơ: đỏ máu trên tím thẫm</string>
     <string name="script_sources_label">Script</string>
+    <string name="pa_audio">Âm thanh</string>
+    <string name="pa_captions_on">Phụ đề bật</string>
+    <string name="pa_captions_off">Phụ đề tắt</string>
+    <string name="pa_fit">Khung</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Chi tiết</string>
+    <string name="pa_rotate">Xoay</string>
+    <string name="pa_upright">Thẳng</string>
+    <string name="pa_lock">Khóa</string>
+    <string name="pa_sleep">Hẹn giờ</string>
+    <string name="pa_row_title">Nút trình phát</string>
+    <string name="pa_row_hint">Ở toàn màn hình, các nút nằm thành một hàng dưới thanh tua. Sắp xếp lại hoặc ẩn những nút không dùng.</string>
+    <string name="pa_shown">Dưới thanh tua</string>
 </resources>

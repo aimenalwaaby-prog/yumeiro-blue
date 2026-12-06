@@ -119,6 +119,8 @@ class GroupR28LooksDeviceTest {
     private fun openSheet() {
         repeat(3) {
             if (has("a4k_sheet")) return
+            if (!has("video_anime4k_btn") && !has("video_anime4k_menu") && !has("video_more_btn")) { runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }; waitFor(3_000) { has("video_anime4k_btn") || has("video_more_btn") } }
+            if (has("video_anime4k_btn")) { runCatching { FirstRun.tapVisible(rule, "video_anime4k_btn") }; waitFor(6_000) { has("a4k_sheet") }; return@repeat }
             if (!has("video_anime4k_menu")) {
                 if (!has("video_more_btn")) { runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }; waitFor(3_000) { has("video_more_btn") } }
                 runCatching { FirstRun.tapVisible(rule, "video_more_btn") }

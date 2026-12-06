@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">เงาจันทร์: หมอกฟ้าเทานุ่มนวล</string>
     <string name="yk_yumeakuma">ปีศาจแห่งฝัน: แดงเลือดบนม่วงเข้ม</string>
     <string name="script_sources_label">สคริปต์</string>
+    <string name="pa_audio">เสียง</string>
+    <string name="pa_captions_on">คำบรรยายเปิด</string>
+    <string name="pa_captions_off">คำบรรยายปิด</string>
+    <string name="pa_fit">พอดี</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">รายละเอียด</string>
+    <string name="pa_rotate">หมุน</string>
+    <string name="pa_upright">ตั้งตรง</string>
+    <string name="pa_lock">ล็อก</string>
+    <string name="pa_sleep">ตั้งเวลา</string>
+    <string name="pa_row_title">ปุ่มเครื่องเล่น</string>
+    <string name="pa_row_hint">ในโหมดเต็มจอปุ่มจะเรียงเป็นแถวใต้แถบเวลา จัดลำดับใหม่หรือซ่อนปุ่มที่ไม่ใช้</string>
+    <string name="pa_shown">ใต้แถบเวลา</string>
 </resources>

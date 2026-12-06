@@ -134,6 +134,8 @@ fun VideoPlayerTopBar(
     rotationDegrees: Int = 0,
     onRotateClick: () -> Unit = {},
     onRotateReset: () -> Unit = {},
+    /** r37 item 21: the actions sit in [VideoPlayerActionRow] under the seek bar; the top bar keeps Back and the title. */
+    actionsBelow: Boolean = false,
 ) {
     // OL-7: the buttons get exactly the room they use, at the trailing edge; the title takes the rest.
     val aligned = dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_TOPBAR_ALIGN)
@@ -200,6 +202,13 @@ fun VideoPlayerTopBar(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+
+        if (actionsBelow && PlayerActionRowPlan.active(compact)) {
+            // A running sleep timer stays visible at the top while its button is down in the row.
+            if (sleepLabel != null) Text(sleepLabel, color = SpotifyGreen, style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp).testTag("video_sleep_dot"))
+            return@Row
         }
 
         Spacer(modifier = Modifier.width(6.dp))
@@ -752,6 +761,8 @@ fun VideoPlayerBottomBar(
     isLoading: Boolean = false,
     /** BUG-5 TV-5: TV layout is always full screen, so it has no full-screen toggle. */
     showFullscreenButton: Boolean = true,
+    /** r37 item 21: the full-screen action row, drawn under the seek bar. */
+    actionRow: (@Composable () -> Unit)? = null,
 ) {
     // PC-1 (owner list 11): the full-screen player's button can be switched off; the docked player keeps it,
     // it is the only way up to full screen there.
@@ -838,6 +849,10 @@ fun VideoPlayerBottomBar(
                 .fillMaxWidth()
                 .testTag("video_seekbar")
         )
+        if (actionRow != null) {
+            Spacer(Modifier.height(2.dp))
+            actionRow()
+        }
     }
 }
 

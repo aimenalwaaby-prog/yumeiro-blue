@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Sombra lunar: suave bruma gris azulada</string>
     <string name="yk_yumeakuma">Demonio del sueño: rojo sangre sobre púrpura profundo</string>
     <string name="script_sources_label">Script</string>
+    <string name="pa_audio">Audio</string>
+    <string name="pa_captions_on">CC sí</string>
+    <string name="pa_captions_off">CC no</string>
+    <string name="pa_fit">Ajuste</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Detalles</string>
+    <string name="pa_rotate">Girar</string>
+    <string name="pa_upright">Enderezar</string>
+    <string name="pa_lock">Bloquear</string>
+    <string name="pa_sleep">Dormir</string>
+    <string name="pa_row_title">Botones del reproductor</string>
+    <string name="pa_row_hint">En pantalla completa aparecen en una fila bajo la barra de progreso. Reordénalos u oculta los que no uses.</string>
+    <string name="pa_shown">Bajo la barra de progreso</string>
 </resources>

@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Maanschaduw: zachte blauwgrijze nevel</string>
     <string name="yk_yumeakuma">Droomdemon: bloedrood op diep paars</string>
     <string name="script_sources_label">Script</string>
+    <string name="pa_audio">Audio</string>
+    <string name="pa_captions_on">CC aan</string>
+    <string name="pa_captions_off">CC uit</string>
+    <string name="pa_fit">Passen</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Details</string>
+    <string name="pa_rotate">Draaien</string>
+    <string name="pa_upright">Rechtop</string>
+    <string name="pa_lock">Vergrendel</string>
+    <string name="pa_sleep">Slaap</string>
+    <string name="pa_row_title">Spelerknoppen</string>
+    <string name="pa_row_hint">Op volledig scherm staan ze in een rij onder de tijdbalk. Wijzig de volgorde of verberg wat je niet gebruikt.</string>
+    <string name="pa_shown">Onder de tijdbalk</string>
 </resources>

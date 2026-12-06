@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">달그림자: 부드러운 청회색 안개</string>
     <string name="yk_yumeakuma">꿈의 악마: 짙은 자주 위의 핏빛 빨강</string>
     <string name="script_sources_label">스크립트</string>
+    <string name="pa_audio">오디오</string>
+    <string name="pa_captions_on">자막 켬</string>
+    <string name="pa_captions_off">자막 끔</string>
+    <string name="pa_fit">화면 맞춤</string>
+    <string name="pa_pip">PIP</string>
+    <string name="pa_details">세부정보</string>
+    <string name="pa_rotate">회전</string>
+    <string name="pa_upright">바로 세우기</string>
+    <string name="pa_lock">잠금</string>
+    <string name="pa_sleep">취침</string>
+    <string name="pa_row_title">플레이어 버튼</string>
+    <string name="pa_row_hint">전체 화면에서는 탐색 바 아래 한 줄에 표시됩니다. 순서를 바꾸거나 쓰지 않는 버튼을 숨기세요.</string>
+    <string name="pa_shown">탐색 바 아래 표시</string>
 </resources>

@@ -182,9 +182,12 @@ class GroupZR28ShotsDeviceTest {
             pause(1_200)
             snap("solo_controls", playing && has("video_player_root"))
             step("solo_picture") {
-                if (!has("video_more_btn")) { runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performSemanticsActionClick() }; pause(800) }
-                FirstRun.tapVisible(rule, "video_more_btn"); pause(800)
-                FirstRun.tapVisible(rule, "video_anime4k_menu"); pause(2_000)
+                if (!has("video_more_btn") && !has("video_anime4k_btn")) { runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performSemanticsActionClick() }; pause(800) }
+                if (has("video_anime4k_btn")) FirstRun.tapVisible(rule, "video_anime4k_btn") else {
+                    FirstRun.tapVisible(rule, "video_more_btn"); pause(800)
+                    FirstRun.tapVisible(rule, "video_anime4k_menu")
+                }
+                pause(2_000)
                 snap("solo_picture", hasText("Anime4K") || has("pic_reset_all"))
                 back()
             }

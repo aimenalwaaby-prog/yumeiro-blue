@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">月の影：やわらかな青灰の霧</string>
     <string name="yk_yumeakuma">夢の悪魔：深い紫に血の赤</string>
     <string name="script_sources_label">スクリプト</string>
+    <string name="pa_audio">音声</string>
+    <string name="pa_captions_on">字幕オン</string>
+    <string name="pa_captions_off">字幕オフ</string>
+    <string name="pa_fit">表示</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">詳細</string>
+    <string name="pa_rotate">回転</string>
+    <string name="pa_upright">元に戻す</string>
+    <string name="pa_lock">ロック</string>
+    <string name="pa_sleep">スリープ</string>
+    <string name="pa_row_title">プレーヤーのボタン</string>
+    <string name="pa_row_hint">全画面ではシークバーの下に一列で表示されます。並べ替えたり、使わないものを非表示にできます。</string>
+    <string name="pa_shown">シークバーの下に表示</string>
 </resources>

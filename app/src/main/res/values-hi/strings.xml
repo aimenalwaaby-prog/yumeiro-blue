@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">चंद्र छाया: कोमल नीला-धूसर कोहरा</string>
     <string name="yk_yumeakuma">स्वप्न दानव: गहरे बैंगनी पर रक्त लाल</string>
     <string name="script_sources_label">स्क्रिप्ट</string>
+    <string name="pa_audio">ऑडियो</string>
+    <string name="pa_captions_on">CC चालू</string>
+    <string name="pa_captions_off">CC बंद</string>
+    <string name="pa_fit">फ़िट</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">विवरण</string>
+    <string name="pa_rotate">घुमाएं</string>
+    <string name="pa_upright">सीधा</string>
+    <string name="pa_lock">लॉक</string>
+    <string name="pa_sleep">स्लीप</string>
+    <string name="pa_row_title">प्लेयर बटन</string>
+    <string name="pa_row_hint">फ़ुल स्क्रीन में ये सीक बार के नीचे एक पंक्ति में दिखते हैं। क्रम बदलें या जिनका उपयोग नहीं करते उन्हें छिपाएं।</string>
+    <string name="pa_shown">सीक बार के नीचे</string>
 </resources>

@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Bayang bulan: kabus biru kelabu lembut</string>
     <string name="yk_yumeakuma">Syaitan mimpi: merah darah atas ungu pekat</string>
     <string name="script_sources_label">Skrip</string>
+    <string name="pa_audio">Audio</string>
+    <string name="pa_captions_on">CC hidup</string>
+    <string name="pa_captions_off">CC mati</string>
+    <string name="pa_fit">Muat</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Butiran</string>
+    <string name="pa_rotate">Putar</string>
+    <string name="pa_upright">Tegak</string>
+    <string name="pa_lock">Kunci</string>
+    <string name="pa_sleep">Tidur</string>
+    <string name="pa_row_title">Butang pemain</string>
+    <string name="pa_row_hint">Dalam skrin penuh butang dipaparkan dalam satu baris di bawah bar cari. Susun semula atau sembunyikan yang tidak digunakan.</string>
+    <string name="pa_shown">Di bawah bar cari</string>
 </resources>

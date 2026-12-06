@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">চাঁদের ছায়া: কোমল নীল-ধূসর কুয়াশা</string>
     <string name="yk_yumeakuma">স্বপ্নদানব: গাঢ় বেগুনিতে রক্তলাল</string>
     <string name="script_sources_label">স্ক্রিপ্ট</string>
+    <string name="pa_audio">অডিও</string>
+    <string name="pa_captions_on">CC চালু</string>
+    <string name="pa_captions_off">CC বন্ধ</string>
+    <string name="pa_fit">ফিট</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">বিস্তারিত</string>
+    <string name="pa_rotate">ঘোরান</string>
+    <string name="pa_upright">সোজা</string>
+    <string name="pa_lock">লক</string>
+    <string name="pa_sleep">স্লিপ</string>
+    <string name="pa_row_title">প্লেয়ার বোতাম</string>
+    <string name="pa_row_hint">ফুল স্ক্রিনে এগুলো সিক বারের নিচে এক সারিতে দেখায়। ক্রম বদলান বা যেগুলো ব্যবহার করেন না লুকান।</string>
+    <string name="pa_shown">সিক বারের নিচে দেখায়</string>
 </resources>

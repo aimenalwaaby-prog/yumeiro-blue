@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">سایه ماه: مه آبی‌خاکستری ملایم</string>
     <string name="yk_yumeakuma">دیو رؤیا: سرخ خونی روی ارغوانی عمیق</string>
     <string name="script_sources_label">اسکریپت</string>
+    <string name="pa_audio">صدا</string>
+    <string name="pa_captions_on">زیرنویس روشن</string>
+    <string name="pa_captions_off">زیرنویس خاموش</string>
+    <string name="pa_fit">اندازه</string>
+    <string name="pa_pip">تصویر در تصویر</string>
+    <string name="pa_details">جزئیات</string>
+    <string name="pa_rotate">چرخش</string>
+    <string name="pa_upright">صاف</string>
+    <string name="pa_lock">قفل</string>
+    <string name="pa_sleep">خواب</string>
+    <string name="pa_row_title">دکمه‌های پخش‌کننده</string>
+    <string name="pa_row_hint">در تمام‌صفحه در یک ردیف زیر نوار پیشرفت نشان داده می‌شوند. ترتیبشان را عوض کنید یا آن‌هایی را که استفاده نمی‌کنید پنهان کنید.</string>
+    <string name="pa_shown">زیر نوار پیشرفت</string>
 </resources>

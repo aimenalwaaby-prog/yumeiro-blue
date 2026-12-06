@@ -142,6 +142,8 @@ object FeatureFlags {
         FIND_V2("find_v2", true),
         /** OWN-19: full-screen player shows only the main buttons (3 in the user's order + More); the rest are in More. */
         PLAYER_ESSENTIALS("own19_player_essentials", true),
+        /** r37 item 21: full-screen player puts every action in one icon row under the seek bar (no More menu). */
+        PLAYER_ACTION_ROW("r37_player_action_row", true),
         /** F-21: language chip + "N sources • ecosystem • repo" on market, installed and "Show videos from" rows. */
         EXTENSION_LABELS("f21_extension_labels", true),
         /** F-22: Upcoming date headers ("Today • Sat, Nov 21"), air times, date-only days kept, category kept per profile. */

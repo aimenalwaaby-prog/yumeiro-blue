@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Cień księżyca: miękka niebieskoszara mgła</string>
     <string name="yk_yumeakuma">Demon snu: krwista czerwień na głębokiej purpurze</string>
     <string name="script_sources_label">Skryptowe</string>
+    <string name="pa_audio">Dźwięk</string>
+    <string name="pa_captions_on">Napisy wł.</string>
+    <string name="pa_captions_off">Napisy wył.</string>
+    <string name="pa_fit">Dopasuj</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Szczegóły</string>
+    <string name="pa_rotate">Obróć</string>
+    <string name="pa_upright">Prosto</string>
+    <string name="pa_lock">Zablokuj</string>
+    <string name="pa_sleep">Uśpij</string>
+    <string name="pa_row_title">Przyciski odtwarzacza</string>
+    <string name="pa_row_hint">Na pełnym ekranie są w rzędzie pod paskiem postępu. Zmień kolejność lub ukryj nieużywane.</string>
+    <string name="pa_shown">Pod paskiem postępu</string>
 </resources>

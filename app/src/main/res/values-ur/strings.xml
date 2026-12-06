@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">چاند کا سایہ: نرم نیلی سرمئی دھند</string>
     <string name="yk_yumeakuma">خواب کا شیطان: گہرے ارغوانی پر خونی سرخ</string>
     <string name="script_sources_label">اسکرپٹ</string>
+    <string name="pa_audio">آڈیو</string>
+    <string name="pa_captions_on">CC آن</string>
+    <string name="pa_captions_off">CC آف</string>
+    <string name="pa_fit">فٹ</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">تفصیلات</string>
+    <string name="pa_rotate">گھمائیں</string>
+    <string name="pa_upright">سیدھا</string>
+    <string name="pa_lock">لاک</string>
+    <string name="pa_sleep">سلیپ</string>
+    <string name="pa_row_title">پلیئر بٹن</string>
+    <string name="pa_row_hint">فل اسکرین میں یہ سیک بار کے نیچے ایک قطار میں دکھتے ہیں۔ ترتیب بدلیں یا جو استعمال نہیں کرتے انہیں چھپائیں۔</string>
+    <string name="pa_shown">سیک بار کے نیچے</string>
 </resources>

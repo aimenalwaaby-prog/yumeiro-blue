@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Ombra di luna: tenue foschia grigio-azzurra</string>
     <string name="yk_yumeakuma">Demone del sogno: rosso sangue su porpora profonda</string>
     <string name="script_sources_label">Script</string>
+    <string name="pa_audio">Audio</string>
+    <string name="pa_captions_on">CC sì</string>
+    <string name="pa_captions_off">CC no</string>
+    <string name="pa_fit">Adatta</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Dettagli</string>
+    <string name="pa_rotate">Ruota</string>
+    <string name="pa_upright">Dritto</string>
+    <string name="pa_lock">Blocca</string>
+    <string name="pa_sleep">Timer</string>
+    <string name="pa_row_title">Pulsanti del player</string>
+    <string name="pa_row_hint">A schermo intero sono in una riga sotto la barra di avanzamento. Riordinali o nascondi quelli che non usi.</string>
+    <string name="pa_shown">Sotto la barra</string>
 </resources>

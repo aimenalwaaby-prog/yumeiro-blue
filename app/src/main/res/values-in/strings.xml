@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Bayang bulan: kabut biru kelabu lembut</string>
     <string name="yk_yumeakuma">Iblis mimpi: merah darah di atas ungu pekat</string>
     <string name="script_sources_label">Skrip</string>
+    <string name="pa_audio">Audio</string>
+    <string name="pa_captions_on">CC aktif</string>
+    <string name="pa_captions_off">CC mati</string>
+    <string name="pa_fit">Pas</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Detail</string>
+    <string name="pa_rotate">Putar</string>
+    <string name="pa_upright">Tegak</string>
+    <string name="pa_lock">Kunci</string>
+    <string name="pa_sleep">Tidur</string>
+    <string name="pa_row_title">Tombol pemutar</string>
+    <string name="pa_row_hint">Di layar penuh tombol tampil dalam satu baris di bawah bilah putar. Ubah urutan atau sembunyikan yang tidak dipakai.</string>
+    <string name="pa_shown">Di bawah bilah putar</string>
 </resources>

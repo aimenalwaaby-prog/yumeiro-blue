@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">ظل القمر: ضباب أزرق رمادي ناعم</string>
     <string name="yk_yumeakuma">شيطان الحلم: أحمر دموي على أرجواني عميق</string>
     <string name="script_sources_label">نصية</string>
+    <string name="pa_audio">الصوت</string>
+    <string name="pa_captions_on">الترجمة مفعّلة</string>
+    <string name="pa_captions_off">الترجمة متوقفة</string>
+    <string name="pa_fit">الملاءمة</string>
+    <string name="pa_pip">صورة داخل صورة</string>
+    <string name="pa_details">التفاصيل</string>
+    <string name="pa_rotate">تدوير</string>
+    <string name="pa_upright">معتدل</string>
+    <string name="pa_lock">قفل</string>
+    <string name="pa_sleep">النوم</string>
+    <string name="pa_row_title">أزرار المشغل</string>
+    <string name="pa_row_hint">في ملء الشاشة تظهر في صف أسفل شريط التقديم. أعد ترتيبها أو أخفِ ما لا تستخدمه.</string>
+    <string name="pa_shown">يظهر أسفل شريط التقديم</string>
 </resources>

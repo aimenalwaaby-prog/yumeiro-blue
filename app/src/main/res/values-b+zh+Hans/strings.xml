@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">月影：柔和的蓝灰薄雾</string>
     <string name="yk_yumeakuma">梦魔：深紫上的血红</string>
     <string name="script_sources_label">脚本</string>
+    <string name="pa_audio">音频</string>
+    <string name="pa_captions_on">字幕开</string>
+    <string name="pa_captions_off">字幕关</string>
+    <string name="pa_fit">画面</string>
+    <string name="pa_pip">画中画</string>
+    <string name="pa_details">详情</string>
+    <string name="pa_rotate">旋转</string>
+    <string name="pa_upright">摆正</string>
+    <string name="pa_lock">锁定</string>
+    <string name="pa_sleep">定时</string>
+    <string name="pa_row_title">播放器按钮</string>
+    <string name="pa_row_hint">全屏时显示在进度条下方的一行中。可调整顺序或隐藏不用的按钮。</string>
+    <string name="pa_shown">显示在进度条下方</string>
 </resources>

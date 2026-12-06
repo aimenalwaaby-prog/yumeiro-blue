@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Лунная тень: мягкая серо-голубая дымка</string>
     <string name="yk_yumeakuma">Демон сна: кроваво-красный на глубоком пурпуре</string>
     <string name="script_sources_label">Скриптовых</string>
+    <string name="pa_audio">Аудио</string>
+    <string name="pa_captions_on">Субт. вкл</string>
+    <string name="pa_captions_off">Субт. выкл</string>
+    <string name="pa_fit">Размер</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Подробно</string>
+    <string name="pa_rotate">Повернуть</string>
+    <string name="pa_upright">Ровно</string>
+    <string name="pa_lock">Блок.</string>
+    <string name="pa_sleep">Сон</string>
+    <string name="pa_row_title">Кнопки плеера</string>
+    <string name="pa_row_hint">В полноэкранном режиме они в ряд под полосой перемотки. Меняйте порядок или скройте ненужные.</string>
+    <string name="pa_shown">Под полосой перемотки</string>
 </resources>

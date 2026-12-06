@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Місячна тінь: м\'який сіро-блакитний серпанок</string>
     <string name="yk_yumeakuma">Демон сну: криваво-червоний на глибокому пурпурі</string>
     <string name="script_sources_label">Скриптових</string>
+    <string name="pa_audio">Аудіо</string>
+    <string name="pa_captions_on">Субт. увімк.</string>
+    <string name="pa_captions_off">Субт. вимк.</string>
+    <string name="pa_fit">Розмір</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Деталі</string>
+    <string name="pa_rotate">Повернути</string>
+    <string name="pa_upright">Рівно</string>
+    <string name="pa_lock">Блок.</string>
+    <string name="pa_sleep">Сон</string>
+    <string name="pa_row_title">Кнопки плеєра</string>
+    <string name="pa_row_hint">У повноекранному режимі вони в ряд під смугою перемотування. Змінюйте порядок або приховайте непотрібні.</string>
+    <string name="pa_shown">Під смугою перемотування</string>
 </resources>

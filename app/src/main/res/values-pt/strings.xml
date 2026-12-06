@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Sombra da lua: suave névoa cinza-azulada</string>
     <string name="yk_yumeakuma">Demônio do sonho: vermelho-sangue sobre roxo profundo</string>
     <string name="script_sources_label">Script</string>
+    <string name="pa_audio">Áudio</string>
+    <string name="pa_captions_on">CC ligado</string>
+    <string name="pa_captions_off">CC desligado</string>
+    <string name="pa_fit">Ajuste</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Detalhes</string>
+    <string name="pa_rotate">Girar</string>
+    <string name="pa_upright">Endireitar</string>
+    <string name="pa_lock">Bloquear</string>
+    <string name="pa_sleep">Dormir</string>
+    <string name="pa_row_title">Botões do player</string>
+    <string name="pa_row_hint">Em tela cheia ficam numa linha abaixo da barra de progresso. Reordene ou oculte os que não usa.</string>
+    <string name="pa_shown">Abaixo da barra de progresso</string>
 </resources>

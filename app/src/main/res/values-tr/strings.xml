@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Ay gölgesi: yumuşak mavi gri sis</string>
     <string name="yk_yumeakuma">Rüya iblisi: derin mor üstünde kan kırmızısı</string>
     <string name="script_sources_label">Betik</string>
+    <string name="pa_audio">Ses</string>
+    <string name="pa_captions_on">Altyazı açık</string>
+    <string name="pa_captions_off">Altyazı kapalı</string>
+    <string name="pa_fit">Sığdır</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Ayrıntılar</string>
+    <string name="pa_rotate">Döndür</string>
+    <string name="pa_upright">Düz</string>
+    <string name="pa_lock">Kilitle</string>
+    <string name="pa_sleep">Uyku</string>
+    <string name="pa_row_title">Oynatıcı düğmeleri</string>
+    <string name="pa_row_hint">Tam ekranda arama çubuğunun altında bir sırada görünürler. Sıralarını değiştirin veya kullanmadıklarınızı gizleyin.</string>
+    <string name="pa_shown">Arama çubuğunun altında</string>
 </resources>

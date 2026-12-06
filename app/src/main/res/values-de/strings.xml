@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Mondschatten: sanfter blaugrauer Nebel</string>
     <string name="yk_yumeakuma">Traumdämon: Blutrot auf tiefem Purpur</string>
     <string name="script_sources_label">Skript</string>
+    <string name="pa_audio">Audio</string>
+    <string name="pa_captions_on">UT an</string>
+    <string name="pa_captions_off">UT aus</string>
+    <string name="pa_fit">Format</string>
+    <string name="pa_pip">Bild-in-Bild</string>
+    <string name="pa_details">Details</string>
+    <string name="pa_rotate">Drehen</string>
+    <string name="pa_upright">Gerade</string>
+    <string name="pa_lock">Sperren</string>
+    <string name="pa_sleep">Schlaf</string>
+    <string name="pa_row_title">Player-Tasten</string>
+    <string name="pa_row_hint">Im Vollbild stehen sie in einer Reihe unter der Zeitleiste. Ordne sie neu oder blende ungenutzte aus.</string>
+    <string name="pa_shown">Unter der Zeitleiste</string>
 </resources>

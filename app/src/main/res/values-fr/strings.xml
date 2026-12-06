@@ -5070,4 +5070,17 @@
     <string name="yk_tsukikage">Ombre de lune : douce brume gris-bleu</string>
     <string name="yk_yumeakuma">Démon du rêve : rouge sang sur pourpre profond</string>
     <string name="script_sources_label">Script</string>
+    <string name="pa_audio">Audio</string>
+    <string name="pa_captions_on">ST oui</string>
+    <string name="pa_captions_off">ST non</string>
+    <string name="pa_fit">Format</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Détails</string>
+    <string name="pa_rotate">Pivoter</string>
+    <string name="pa_upright">Redresser</string>
+    <string name="pa_lock">Verrouiller</string>
+    <string name="pa_sleep">Veille</string>
+    <string name="pa_row_title">Boutons du lecteur</string>
+    <string name="pa_row_hint">En plein écran, ils s\'affichent sur une ligne sous la barre de progression. Réorganisez-les ou masquez ceux que vous n\'utilisez pas.</string>
+    <string name="pa_shown">Sous la barre de progression</string>
 </resources>

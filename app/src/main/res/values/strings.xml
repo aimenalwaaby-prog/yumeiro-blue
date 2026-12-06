@@ -5074,4 +5074,17 @@
     <string name="yk_tsukikage">Moon shadow: soft blue-grey mist</string>
     <string name="yk_yumeakuma">Dream demon: blood red on deep purple</string>
     <string name="script_sources_label">Script</string>
+    <string name="pa_audio">Audio</string>
+    <string name="pa_captions_on">CC on</string>
+    <string name="pa_captions_off">CC off</string>
+    <string name="pa_fit">Fit</string>
+    <string name="pa_pip">PiP</string>
+    <string name="pa_details">Details</string>
+    <string name="pa_rotate">Rotate</string>
+    <string name="pa_upright">Upright</string>
+    <string name="pa_lock">Lock</string>
+    <string name="pa_sleep">Sleep</string>
+    <string name="pa_row_title">Player buttons</string>
+    <string name="pa_row_hint">Full screen shows them in a row under the seek bar. Reorder them or hide the ones you never use.</string>
+    <string name="pa_shown">Shown under the seek bar</string>
 </resources>
