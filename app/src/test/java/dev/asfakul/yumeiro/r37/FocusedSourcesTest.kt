@@ -36,7 +36,7 @@ class FocusedSourcesTest {
 
     private val detail = OnlineDetail(
         "Aniketo", "https://example.invalid/t/1", "Title", OnlineKind.ANIME, "Anime", null, null, emptyMap(),
-        null, null, emptyList(), null, null, null,
+        null, null, emptyList(), null, null, null, null, emptyMap(), emptyMap(), emptyList(),
     )
     private fun link(name: String, via: String? = null) = OnlineLink(name, name, "https://example.invalid/$name.m3u8", null, 1080, true, false, emptyMap(), via = via)
     private fun state() = OnlineSession.State("Aniketo", detail, "sub", emptyList(), -1)
