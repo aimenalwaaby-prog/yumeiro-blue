@@ -77,7 +77,7 @@ class GroupR37WebSafetyDeviceTest {
                 return when (path) {
                     // The site: an image from another host, a target=_blank link to another site, and a timed redirect.
                     "/img" -> page(html("Yu Img", "", "<img src=\"$other/m" + request.url.queryParameter("n") + ".png\"><div id=\"plain\" style=\"$big\">Image page</div>"))
-                    "/pop" -> page(html("Yu Pop", "", "<a id=\"pop\" href=\"$other/popup\" target=\"_blank\" style=\"$big\">Open the other site</a>"))
+                    "/pop" -> page(html("Yu Pop", "", "<button id=\"pop\" onclick=\"window.open('$other/popup')\" style=\"$big\">Open the other site</button>"))
                     "/redir" -> page(html("Yu Redir", "<script>setTimeout(function(){location.href='$other/allowed';},800);</script>", "<h1>Redirecting</h1>"))
                     "/popup" -> page(html("Yu Popup", "", "<h1>Popup</h1>"))
                     "/allowed" -> page(html("Yu Allowed", "", "<h1>Allowed</h1>"))

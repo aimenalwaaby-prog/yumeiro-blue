@@ -16,11 +16,16 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
 import com.lagradost.cloudstream3.APIHolder
 import dev.asfakul.yumeiro.online.ExtensionManager
 import dev.asfakul.yumeiro.online.ExtensionReview
@@ -72,7 +77,14 @@ class GroupZR37ShotsDeviceTest {
     private val saved = ArrayList<OnlineItem>()
     private var modeBefore: ThemeMode? = null
 
+    /** A person closes an extension's own "support us" pop-up (phisher98 repo) and Android's one-time full-screen
+     *  notice before looking at the screen; the captures must show the app, not those. */
+    private fun clearOverlays() {
+        val d = UiDevice.getInstance(inst)
+        for (t in listOf("Maybe Later", "Maybe later", "Got it")) runCatching { d.findObject(By.text(t))?.let { it.click(); pause(900); log("closed overlay '$t'") } }
+    }
     private fun snap(name: String, shows: Boolean) {
+        clearOverlays()
         rule.waitForIdle()
         FirstRun.shot("r37z_${form}_$name")
         if (shows) ok += name else missing += name
@@ -107,7 +119,7 @@ class GroupZR37ShotsDeviceTest {
     private fun playTitle(name: String, item: OnlineItem, seekMs: Long) {
         rule.runOnUiThread { com.lagradost.cloudstream3.utils.AppContextUtils.loadResult(item.url, item.api, item.name) }
         runCatching { rule.waitUntil(90_000) { has("online_detail_play") || has("online_episode") || has("online_detail_error") } }
-        pause(8_000)
+        pause(8_000); clearOverlays(); pause(1_500)
         snap("${name}_details", has("online_detail_screen") && (has("online_episode") || has("online_detail_play")))
         PlaybackDiagnostics.reset("")
         if (has("online_detail_play")) FirstRun.clickTag(rule, "online_detail_play") else FirstRun.clickTag(rule, "online_episode")
@@ -140,6 +152,7 @@ class GroupZR37ShotsDeviceTest {
     }
 
     @Test fun r37PromoShots() {
+        FirstRun.shell("settings put secure immersive_mode_confirmations confirmed")
         ThemeSettings.init(ctx); modeBefore = ThemeSettings.mode.value
         rule.runOnUiThread { ThemeSettings.setMode(ctx, ThemeMode.YUMEKAGE) }
         FirstRun.toTabs(rule, 120_000)
@@ -181,6 +194,7 @@ class GroupZR37ShotsDeviceTest {
         step("library") {
             tab("nav_tab_library"); waitTag("library_screen_root")
             runCatching { rule.onAllNodesWithTag("library_video", true)[0].let { n -> n.performTouchInput { swipeUp(startY = bottom * 0.7f, endY = bottom * 0.45f) } } }
+            runCatching { rule.onNodeWithTag("library_video", true).performScrollToNode(hasTestTag("lib_cat_video")) }
             pause(8_000)
             snap("library", has("lib_cat_video") && hasText(SL))
             if (!tv) {
@@ -190,7 +204,8 @@ class GroupZR37ShotsDeviceTest {
         }
         // 7 Website settings › Ad blocking (lists, rule count) and 8 WebView safety.
         step("adblock") {
-            NavRequests.open("websites"); waitTag("site_settings", 20_000); pause(1_500)
+            NavRequests.open("websites"); waitTag("site_tools", 20_000); pause(1_500)
+            FirstRun.clickTag(rule, "site_tools"); waitTag("site_tools_sheet"); pause(800)
             FirstRun.clickTag(rule, "site_settings"); waitTag("site_settings_sheet"); pause(1_200)
             snap("site_settings", has("site_settings_sheet"))
             FirstRun.clickTag(rule, "site_adblock")
@@ -205,19 +220,21 @@ class GroupZR37ShotsDeviceTest {
         }
         // 9 The Yumekage theme set in Look & feel; 10 Who's watching?.
         step("themes") {
-            FirstRun.openSettingsCategory(rule, "appearance"); pause(2_000)
+            dev.asfakul.yumeiro.ui.screens.settings.SettingsLaunch.request(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.APPEARANCE)
+            tab("nav_tab_settings"); pause(2_000)
             FirstRun.scrollTo(rule, "theme_yumekage_head"); pause(1_500)
             snap("themes", has("theme_yumekage_head"))
             back()
         }
         step("whos_watching") {
-            FirstRun.openSettingsCategory(rule, "whos_watching"); waitTag("whos_watching_settings"); pause(1_500)
+            dev.asfakul.yumeiro.ui.screens.settings.SettingsLaunch.request(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.WHOS_WATCHING)
+            tab("nav_tab_settings"); waitTag("whos_watching_settings"); pause(1_500)
             snap("whos_watching", has("whos_watching_settings"))
             back()
         }
         // 11 A real song with its artwork playing in Now Playing (YouTube Music search for the NCS track).
         step("music") {
-            tab("nav_tab_music"); FirstRun.clickTag(rule, "music_mix_online"); pause(6_000)
+            tab("nav_tab_music"); waitTag("youtube_music_home", 30_000); pause(6_000)
             FirstRun.clickTag(rule, "topbar_search_action")
             waitTag("youtube_search")
             rule.onAllNodesWithTag("youtube_search", true).onFirst().performTextReplacement(SONG)
