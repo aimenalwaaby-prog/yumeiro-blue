@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">अभी खुली, हमेशा दिखेगी</string>
     <string name="ww_shown">दिख रही</string>
     <string name="ww_hidden">छिपी, डेटा बना रहेगा</string>
+    <string name="sk_skipped_intro">इंट्रो छोड़ा गया</string>
+    <string name="sk_skipped_outro">आउट्रो छोड़ा गया</string>
+    <string name="sk_skipped_recap">रीकैप छोड़ा गया</string>
 </resources>

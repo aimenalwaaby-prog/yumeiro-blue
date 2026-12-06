@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">Открыт сейчас, виден всегда</string>
     <string name="ww_shown">Виден</string>
     <string name="ww_hidden">Скрыт, данные сохранены</string>
+    <string name="sk_skipped_intro">Заставка пропущена</string>
+    <string name="sk_skipped_outro">Титры пропущены</string>
+    <string name="sk_skipped_recap">Пересказ пропущен</string>
 </resources>

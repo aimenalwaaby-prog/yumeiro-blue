@@ -768,7 +768,10 @@ object OnlineSession {
     fun onProgress(context: Context, videoId: String, positionMs: Long, durationMs: Long) {
         // BUG-1 (D4): Close runs end() before the player's last save; that save still belongs here.
         val s = _state.value?.takeIf { it.videoId == videoId } ?: ended?.takeIf { it.videoId == videoId } ?: return
-        OnlineHistory.record(context.applicationContext, s.detail, s.version, s.episode, positionMs, durationMs)
+        // r37 item 15: played up to the end credits = watched (the intro and outro are not needed).
+        val watchedAt = dev.asfakul.yumeiro.online.anime.AnimeSync.watchedAt(
+            dev.asfakul.yumeiro.online.anime.AnimeSync.segmentsFor(s.detail, s.episode, s.index, durationMs), durationMs)
+        OnlineHistory.record(context.applicationContext, s.detail, s.version, s.episode, positionMs, durationMs, watchedAt)
         // B20 S6: an episode watched to the end loses its translation files when the player closes.
         if (durationMs > 0 && positionMs >= durationMs * 0.92) dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.keyOf(s)?.let { dev.asfakul.yumeiro.subtitles.translate.SubtitleTemp.markFinished(it) }
         // B20: the same progress feeds this profile's taste (start / substantial / complete / rewatch marks).

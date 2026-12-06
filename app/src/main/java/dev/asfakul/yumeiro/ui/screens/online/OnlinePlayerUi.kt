@@ -848,13 +848,28 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
     }
 }
 
+/** r37 item 14: how long the "Skipped intro · Undo" note stays. */
+internal const val UNDO_SKIP_MS = 6_000L
+
+/** r37 item 13: AniSkip / IntroDB times as seek bar marks. Pure. */
+internal fun seekMarksOf(segments: List<dev.asfakul.yumeiro.online.anime.AniSkip.Segment>): List<dev.asfakul.yumeiro.player.SeekMarks.Mark> = segments.map { seg ->
+    val k = when (seg.kind) {
+        dev.asfakul.yumeiro.online.anime.AniSkip.Kind.RECAP -> dev.asfakul.yumeiro.player.SeekMarks.Kind.RECAP
+        dev.asfakul.yumeiro.online.anime.AniSkip.Kind.OUTRO, dev.asfakul.yumeiro.online.anime.AniSkip.Kind.MIXED_OUTRO -> dev.asfakul.yumeiro.player.SeekMarks.Kind.OUTRO
+        else -> dev.asfakul.yumeiro.player.SeekMarks.Kind.INTRO
+    }
+    dev.asfakul.yumeiro.player.SeekMarks.Mark(k, seg.startMs, seg.endMs)
+}
+
 @Composable
 /** `internal` for OnlineSwitchesEffectDeviceTest (G9 auto_skip effect). */
 internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle) {
     val skips by dev.asfakul.yumeiro.online.anime.AnimeSync.skips.collectAsState()
     val auto by dev.asfakul.yumeiro.online.OnlineSettings.autoSkip.collectAsState()
     val all = skips?.segments.orEmpty()
-    if (all.isEmpty()) return
+    // r37 item 13: the seek bar shows these times; they go when this player (or its times) go.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.player.SeekMarks.clear() } }
+    if (all.isEmpty()) { LaunchedEffect(skips?.key) { dev.asfakul.yumeiro.player.SeekMarks.clear() }; return }
     var pos by remember { mutableStateOf(0L) }
     var duration by remember(skips?.key) { mutableStateOf(0L) }
     val autoDone = remember(skips?.key) { HashSet<Long>() }
@@ -867,16 +882,40 @@ internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.Pl
     }
     // SKIP-1: the submission that fits this video's length, once the player knows it.
     val segments = remember(all, duration) { dev.asfakul.yumeiro.online.anime.AniSkip.pick(all, duration) }
+    LaunchedEffect(segments) { dev.asfakul.yumeiro.player.SeekMarks.set(seekMarksOf(segments)) }
     val current = segments.firstOrNull { it.contains(pos) }
+    // r37 item 14: one switch for every title. With it on, every known intro / recap / outro is skipped by
+    // itself; times submitted for another cut of the episode (may be a little off) leave a short Undo note.
+    var undo by remember(skips?.key) { mutableStateOf<dev.asfakul.yumeiro.online.anime.AniSkip.Segment?>(null) }
     LaunchedEffect(current, auto) {
-        // SKIP-1: only times submitted for a video of this length are skipped without asking.
-        if (auto && current != null && current.fits && autoDone.add(current.startMs)) player.seekTo(current.endMs)
+        if (auto && current != null && autoDone.add(current.startMs)) {
+            player.seekTo(current.endMs)
+            if (!current.fits) undo = current
+        }
     }
-    val ask = current != null && (!auto || !current.fits)
+    LaunchedEffect(undo) { if (undo != null) { kotlinx.coroutines.delay(UNDO_SKIP_MS); undo = null } }
+    val ask = current != null && !auto
     // SKIP-1: on TV the button takes D-pad focus when it shows, so OK skips (the remote can't tap it).
     val tv = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
     val skipFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(current?.startMs, ask, tv) { if (tv && ask) { kotlinx.coroutines.delay(150); runCatching { skipFocus.requestFocus() } } }
+    val undoFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(undo, tv) { if (tv && undo != null) { kotlinx.coroutines.delay(150); runCatching { undoFocus.requestFocus() } } }
+    AnimatedVisibility(visible = undo != null, enter = dev.asfakul.yumeiro.ui.components.AppMessageEnter, exit = dev.asfakul.yumeiro.ui.components.AppMessageExit,
+        modifier = Modifier.align(Alignment.BottomCenter)) {
+        val seg = undo ?: return@AnimatedVisibility
+        val text = when (seg.kind) {
+            dev.asfakul.yumeiro.online.anime.AniSkip.Kind.RECAP -> tr(R.string.sk_skipped_recap, "Skipped recap")
+            dev.asfakul.yumeiro.online.anime.AniSkip.Kind.OUTRO, dev.asfakul.yumeiro.online.anime.AniSkip.Kind.MIXED_OUTRO -> tr(R.string.sk_skipped_outro, "Skipped outro")
+            else -> tr(R.string.sk_skipped_intro, "Skipped intro")
+        }
+        val msg = dev.asfakul.yumeiro.ui.components.AppMessages.Message(0L, text, dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO,
+            tr(R.string.hx_undo, "Undo"), { player.seekTo(seg.startMs); undo = null }, UNDO_SKIP_MS)
+        // TV: the remote's OK lands on the note itself, so there the whole note is Undo.
+        dev.asfakul.yumeiro.ui.components.AppMessagePill(msg, onDismiss = { if (tv) player.seekTo(seg.startMs); undo = null },
+            modifier = Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 120.dp).focusRequester(undoFocus),
+            tag = "online_skip_undo")
+    }
     AnimatedVisibility(visible = ask, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomEnd)) {
         val seg = current ?: return@AnimatedVisibility
         Surface(

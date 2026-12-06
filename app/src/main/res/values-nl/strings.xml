@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">Nu open, altijd zichtbaar</string>
     <string name="ww_shown">Zichtbaar</string>
     <string name="ww_hidden">Verborgen, gegevens blijven</string>
+    <string name="sk_skipped_intro">Intro overgeslagen</string>
+    <string name="sk_skipped_outro">Aftiteling overgeslagen</string>
+    <string name="sk_skipped_recap">Samenvatting overgeslagen</string>
 </resources>

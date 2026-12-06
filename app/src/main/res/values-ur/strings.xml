@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">ابھی کھلی، ہمیشہ دکھے گی</string>
     <string name="ww_shown">دکھائی دیتی ہے</string>
     <string name="ww_hidden">چھپی ہوئی، ڈیٹا محفوظ ہے</string>
+    <string name="sk_skipped_intro">انٹرو چھوڑ دیا گیا</string>
+    <string name="sk_skipped_outro">آؤٹرو چھوڑ دیا گیا</string>
+    <string name="sk_skipped_recap">خلاصہ چھوڑ دیا گیا</string>
 </resources>

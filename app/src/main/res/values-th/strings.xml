@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">เปิดอยู่ แสดงเสมอ</string>
     <string name="ww_shown">แสดง</string>
     <string name="ww_hidden">ซ่อนไว้ ข้อมูลยังอยู่</string>
+    <string name="sk_skipped_intro">ข้ามช่วงเปิดแล้ว</string>
+    <string name="sk_skipped_outro">ข้ามช่วงปิดแล้ว</string>
+    <string name="sk_skipped_recap">ข้ามสรุปแล้ว</string>
 </resources>

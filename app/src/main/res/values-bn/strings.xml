@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">এখন খোলা, সবসময় দেখাবে</string>
     <string name="ww_shown">দেখানো হচ্ছে</string>
     <string name="ww_hidden">লুকানো, ডেটা থাকবে</string>
+    <string name="sk_skipped_intro">ইন্ট্রো বাদ দেওয়া হয়েছে</string>
+    <string name="sk_skipped_outro">আউট্রো বাদ দেওয়া হয়েছে</string>
+    <string name="sk_skipped_recap">রিক্যাপ বাদ দেওয়া হয়েছে</string>
 </resources>

@@ -678,6 +678,60 @@ fun UpNextCard(
     }
 }
 
+/**
+ * r37 item 13: the video seek bar with the playing episode's intro / recap / outro stretches drawn on its track
+ * ([dev.asfakul.yumeiro.player.SeekMarks], set by the online player). Without marks it is the plain bar.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun MarkedSeekSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+    enabled: Boolean,
+    durationMs: Long,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = SpotifyGreen, inactiveTrackColor = Color.White.copy(alpha = 0.25f))
+    val marks by dev.asfakul.yumeiro.player.SeekMarks.marks.collectAsState()
+    val spans = remember(marks, durationMs) { marks.mapNotNull { m -> dev.asfakul.yumeiro.player.SeekMarks.span(m, durationMs)?.let { m.kind to it } } }
+    Slider(
+        value = value,
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished,
+        enabled = enabled,
+        colors = colors,
+        track = { state ->
+            Box(contentAlignment = Alignment.Center) {
+                SliderDefaults.Track(sliderState = state, enabled = enabled, colors = colors)
+                if (spans.isNotEmpty()) {
+                    val label = spans.joinToString(", ") { it.first.name.lowercase() }
+                    // The player sits on black: the palette's on-image gold reads on every theme.
+                    val tone = dev.asfakul.yumeiro.ui.theme.StarOnImage
+                    androidx.compose.foundation.Canvas(
+                        Modifier.matchParentSize().testTag("video_seek_marks")
+                            .semantics { androidx.compose.ui.semantics.stateDescription = label },
+                    ) {
+                        val h = minOf(size.height, 4.dp.toPx())
+                        val top = (size.height - h) / 2f
+                        for ((_, span) in spans) {
+                            val x0 = span.first * size.width
+                            val x1 = span.second * size.width
+                            drawRoundRect(
+                                color = tone,
+                                topLeft = androidx.compose.ui.geometry.Offset(x0, top),
+                                size = androidx.compose.ui.geometry.Size((x1 - x0).coerceAtLeast(2.dp.toPx()), h),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2f),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        modifier = modifier,
+    )
+}
+
 @Composable
 fun VideoPlayerBottomBar(
     currentPositionMs: Long,
@@ -711,12 +765,12 @@ fun VideoPlayerBottomBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(formatDuration(pos), color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            Slider(
+            MarkedSeekSlider(
                 value = if (isUserSeeking) sliderProgress else dev.asfakul.yumeiro.player.SeekMath.fraction(currentPositionMs, known),
                 onValueChange = onSeekProgressChange,
                 onValueChangeFinished = onSeekProgressFinish,
                 enabled = known != null,
-                colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = SpotifyGreen, inactiveTrackColor = Color.White.copy(alpha = 0.25f)),
+                durationMs = known ?: 0L,
                 modifier = Modifier.weight(1f).height(28.dp).padding(horizontal = 8.dp).testTag("video_seekbar")
             )
             if (known != null) Text(formatDuration(durationMs), color = TextSecondary, fontSize = 11.sp)
@@ -773,16 +827,12 @@ fun VideoPlayerBottomBar(
         }
 
         val currentRatio = dev.asfakul.yumeiro.player.SeekMath.fraction(currentPositionMs, known)
-        Slider(
+        MarkedSeekSlider(
             value = if (isUserSeeking) sliderProgress else currentRatio,
             onValueChange = onSeekProgressChange,
             onValueChangeFinished = onSeekProgressFinish,
             enabled = known != null,
-            colors = SliderDefaults.colors(
-                thumbColor = Color.White,
-                activeTrackColor = SpotifyGreen,
-                inactiveTrackColor = Color.White.copy(alpha = 0.25f)
-            ),
+            durationMs = known ?: 0L,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("video_seekbar")

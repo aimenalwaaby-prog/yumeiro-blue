@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">Aperto ora, sempre mostrato</string>
     <string name="ww_shown">Mostrato</string>
     <string name="ww_hidden">Nascosto, i dati restano</string>
+    <string name="sk_skipped_intro">Intro saltata</string>
+    <string name="sk_skipped_outro">Sigla finale saltata</string>
+    <string name="sk_skipped_recap">Riassunto saltato</string>
 </resources>

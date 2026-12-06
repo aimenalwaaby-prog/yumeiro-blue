@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">Đang mở, luôn hiện</string>
     <string name="ww_shown">Đang hiện</string>
     <string name="ww_hidden">Đã ẩn, dữ liệu vẫn giữ</string>
+    <string name="sk_skipped_intro">Đã bỏ qua đoạn mở đầu</string>
+    <string name="sk_skipped_outro">Đã bỏ qua đoạn kết</string>
+    <string name="sk_skipped_recap">Đã bỏ qua phần tóm tắt</string>
 </resources>

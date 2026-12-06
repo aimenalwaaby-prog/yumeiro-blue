@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">Ouvert, toujours affiché</string>
     <string name="ww_shown">Affiché</string>
     <string name="ww_hidden">Masqué, ses données sont conservées</string>
+    <string name="sk_skipped_intro">Intro passée</string>
+    <string name="sk_skipped_outro">Générique de fin passé</string>
+    <string name="sk_skipped_recap">Récap passé</string>
 </resources>

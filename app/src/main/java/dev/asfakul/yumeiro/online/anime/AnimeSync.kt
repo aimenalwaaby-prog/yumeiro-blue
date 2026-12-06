@@ -52,7 +52,7 @@ object AnimeSync {
         // A series episode is IMDb id + season (1 when the source gives none) + episode; a movie the IMDb id alone.
         val tvEpisode = imdb != null && episode != null && detail.kind != OnlineKind.MOVIE
         if (num == null && imdb == null) { _skips.value = null; return }
-        val key = "${detail.api}|${detail.url}|${num ?: 0}|${episode?.season ?: 0}"
+        val key = keyOf(detail, episode, num)
         if (_skips.value?.key == key) return
         _skips.value = Skips(key, emptyList())
         if (!OnlineSettings.skipIntro.value) return
@@ -74,6 +74,26 @@ object AnimeSync {
             }
             if (_skips.value?.key == key) _skips.value = Skips(key, segs.orEmpty())
         }
+    }
+
+    private fun keyOf(detail: OnlineDetail, episode: OnlineEpisode?, num: Int?) = "${detail.api}|${detail.url}|${num ?: 0}|${episode?.season ?: 0}"
+
+    /** r37 item 13: the picked intro / recap / outro times of what is playing (empty when none are known). */
+    fun segmentsFor(detail: OnlineDetail, episode: OnlineEpisode?, index: Int, durationMs: Long): List<AniSkip.Segment> {
+        val s = _skips.value ?: return emptyList()
+        if (s.key != keyOf(detail, episode, episodeNumber(episode, index))) return emptyList()
+        return AniSkip.pick(s.segments, durationMs)
+    }
+
+    /**
+     * r37 item 15: where the episode counts as fully watched. With known end credits that is where they start
+     * (the intro and the outro are not needed), else [OnlineHistory]'s usual near-the-end mark (null).
+     * Credits that start before the last quarter (a mid-episode song) do not count.
+     */
+    fun watchedAt(segments: List<AniSkip.Segment>, durationMs: Long): Long? {
+        if (durationMs <= 0) return null
+        val outro = segments.lastOrNull { it.kind == AniSkip.Kind.OUTRO || it.kind == AniSkip.Kind.MIXED_OUTRO } ?: return null
+        return outro.startMs.takeIf { it >= durationMs * 3 / 4 && it < durationMs }
     }
 
     private val attempts = java.util.concurrent.ConcurrentHashMap<String, Int>()

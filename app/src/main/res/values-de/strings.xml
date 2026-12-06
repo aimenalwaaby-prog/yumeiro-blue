@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">Jetzt offen, immer angezeigt</string>
     <string name="ww_shown">Angezeigt</string>
     <string name="ww_hidden">Ausgeblendet, Daten bleiben</string>
+    <string name="sk_skipped_intro">Intro übersprungen</string>
+    <string name="sk_skipped_outro">Abspann übersprungen</string>
+    <string name="sk_skipped_recap">Rückblick übersprungen</string>
 </resources>

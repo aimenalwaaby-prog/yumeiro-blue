@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">지금 사용 중, 항상 표시</string>
     <string name="ww_shown">표시됨</string>
     <string name="ww_hidden">숨김, 데이터는 유지</string>
+    <string name="sk_skipped_intro">인트로를 건너뛰었습니다</string>
+    <string name="sk_skipped_outro">아웃트로를 건너뛰었습니다</string>
+    <string name="sk_skipped_recap">요약을 건너뛰었습니다</string>
 </resources>

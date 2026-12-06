@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">Dibuka sekarang, sentiasa ditunjukkan</string>
     <string name="ww_shown">Ditunjukkan</string>
     <string name="ww_hidden">Disembunyikan, datanya kekal</string>
+    <string name="sk_skipped_intro">Intro dilangkau</string>
+    <string name="sk_skipped_outro">Outro dilangkau</string>
+    <string name="sk_skipped_recap">Imbasan dilangkau</string>
 </resources>

@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">مفتوح الآن، يظهر دائمًا</string>
     <string name="ww_shown">ظاهر</string>
     <string name="ww_hidden">مخفي، وبياناته محفوظة</string>
+    <string name="sk_skipped_intro">تم تخطي المقدمة</string>
+    <string name="sk_skipped_outro">تم تخطي الخاتمة</string>
+    <string name="sk_skipped_recap">تم تخطي الملخص</string>
 </resources>

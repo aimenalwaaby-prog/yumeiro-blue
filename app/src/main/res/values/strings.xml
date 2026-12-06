@@ -5044,4 +5044,7 @@
     <string name="ww_open_now">Open now, always shown</string>
     <string name="ww_shown">Shown</string>
     <string name="ww_hidden">Hidden, its data is kept</string>
+    <string name="sk_skipped_intro">Skipped intro</string>
+    <string name="sk_skipped_outro">Skipped outro</string>
+    <string name="sk_skipped_recap">Skipped recap</string>
 </resources>

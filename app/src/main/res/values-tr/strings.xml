@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">Şu an açık, her zaman görünür</string>
     <string name="ww_shown">Görünür</string>
     <string name="ww_hidden">Gizli, verileri korunur</string>
+    <string name="sk_skipped_intro">Giriş atlandı</string>
+    <string name="sk_skipped_outro">Kapanış atlandı</string>
+    <string name="sk_skipped_recap">Özet atlandı</string>
 </resources>

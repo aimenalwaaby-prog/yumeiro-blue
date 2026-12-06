@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">اکنون باز است، همیشه نمایش داده می‌شود</string>
     <string name="ww_shown">نمایش داده می‌شود</string>
     <string name="ww_hidden">پنهان، داده‌هایش حفظ می‌شود</string>
+    <string name="sk_skipped_intro">تیتراژ آغازین رد شد</string>
+    <string name="sk_skipped_outro">تیتراژ پایانی رد شد</string>
+    <string name="sk_skipped_recap">خلاصه رد شد</string>
 </resources>

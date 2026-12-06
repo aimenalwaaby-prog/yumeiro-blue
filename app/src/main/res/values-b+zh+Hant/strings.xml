@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">目前開啟，一律顯示</string>
     <string name="ww_shown">顯示</string>
     <string name="ww_hidden">已隱藏，資料保留</string>
+    <string name="sk_skipped_intro">已跳過片頭</string>
+    <string name="sk_skipped_outro">已跳過片尾</string>
+    <string name="sk_skipped_recap">已跳過回顧</string>
 </resources>

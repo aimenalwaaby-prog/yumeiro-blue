@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">Otwarty, zawsze widoczny</string>
     <string name="ww_shown">Widoczny</string>
     <string name="ww_hidden">Ukryty, dane zostają</string>
+    <string name="sk_skipped_intro">Pominięto czołówkę</string>
+    <string name="sk_skipped_outro">Pominięto napisy końcowe</string>
+    <string name="sk_skipped_recap">Pominięto streszczenie</string>
 </resources>

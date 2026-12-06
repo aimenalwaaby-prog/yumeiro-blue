@@ -5040,4 +5040,7 @@
     <string name="ww_open_now">使用中・常に表示</string>
     <string name="ww_shown">表示</string>
     <string name="ww_hidden">非表示・データは保持</string>
+    <string name="sk_skipped_intro">オープニングをスキップしました</string>
+    <string name="sk_skipped_outro">エンディングをスキップしました</string>
+    <string name="sk_skipped_recap">振り返りをスキップしました</string>
 </resources>
