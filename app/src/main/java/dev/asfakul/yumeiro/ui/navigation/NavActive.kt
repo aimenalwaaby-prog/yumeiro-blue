@@ -50,7 +50,6 @@ object NavActive {
             NavPrefs.Shortcut.TELEGRAM -> r == Screen.Telegram.route
             NavPrefs.Shortcut.REDDIT -> r == Screen.Reddit.route
             NavPrefs.Shortcut.SPORTS -> r == Screen.Sports.route
-            NavPrefs.Shortcut.MY_LIST -> r == Screen.OnlineLibrary.route
             NavPrefs.Shortcut.HISTORY -> r == Screen.OnlineHistory.route
             NavPrefs.Shortcut.MARKET -> r == Screen.ExtensionMarket.route
             NavPrefs.Shortcut.HEALTH -> r == Screen.SourceHealth.route

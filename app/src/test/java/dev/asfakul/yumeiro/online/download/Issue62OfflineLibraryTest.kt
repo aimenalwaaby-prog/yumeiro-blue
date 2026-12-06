@@ -131,7 +131,6 @@ class Issue62OfflineLibraryTest {
             MTPlayerTheme {
                 LazyColumn {
                     libraryShelves(
-                        emptyList(), emptyList(), 0, 0, onOpenTitle = {}, onOpenBook = {}, onSeeMyList = {}, onSeeReading = {},
                         downloaded = shelf, downloadedCount = shelf.size, onOpenDownloaded = { opened = it }, onSeeDownloads = { seeAll = true },
                     )
                 }

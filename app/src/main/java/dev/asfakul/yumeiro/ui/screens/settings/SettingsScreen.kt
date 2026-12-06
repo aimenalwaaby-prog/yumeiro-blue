@@ -205,6 +205,7 @@ internal fun Category.look(): CategoryLook = when (this) {
     Category.LANGUAGE -> CategoryLook(Icons.Default.Translate, Sky)
     Category.NAVIGATION -> CategoryLook(Icons.Default.ViewWeek, Sky)
     Category.PROFILES -> CategoryLook(Icons.Default.Groups, Violet)
+    Category.WHOS_WATCHING -> CategoryLook(Icons.Default.AccountCircle, Violet)
     Category.STATS -> CategoryLook(Icons.Default.Insights, Teal)
     Category.PLAYER -> CategoryLook(Icons.Default.PlayCircle, BrandGold)
     Category.VIDEO_QUALITY -> CategoryLook(Icons.Default.Videocam, BrandCoral)
@@ -237,7 +238,7 @@ internal fun Category.look(): CategoryLook = when (this) {
 
 /** The page's Japanese name, shown as a watermark on its banner. */
 internal fun Category.kana(): String = when (this) {
-    Category.APPEARANCE -> "彩"; Category.LANGUAGE -> "言葉"; Category.NAVIGATION -> "道"; Category.PROFILES -> "人"; Category.STATS -> "数"; Category.TELEGRAM -> "電報"; Category.WEBSITES -> "網"; Category.PLAYER -> "映"; Category.VIDEO_QUALITY -> "画"; Category.SUBTITLES -> "字幕"; Category.MUSIC -> "音"
+    Category.APPEARANCE -> "彩"; Category.LANGUAGE -> "言葉"; Category.NAVIGATION -> "道"; Category.PROFILES -> "人"; Category.WHOS_WATCHING -> "誰"; Category.STATS -> "数"; Category.TELEGRAM -> "電報"; Category.WEBSITES -> "網"; Category.PLAYER -> "映"; Category.VIDEO_QUALITY -> "画"; Category.SUBTITLES -> "字幕"; Category.MUSIC -> "音"
     Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.SOURCES -> "源"; Category.ADDONS -> "拡張"; Category.EXTENSIONS -> "拡張機能"; Category.EXTENSION_MARKET -> "市場"
     Category.SOURCE_STATUS -> "診"; Category.TRACKING -> "記録"; Category.AI -> "知"; Category.YOUTUBE -> "動画"; Category.TOGETHER -> "共"
     Category.NOTIFICATIONS -> "通知"; Category.BACKGROUND -> "電池"; Category.NETWORK -> "接続"; Category.PRIVACY -> "鍵"
@@ -524,6 +525,7 @@ private fun CategoryPage(
                     }
                     item("adult") { GroupLabel(tr(R.string.t_18_content_this_profile, "18+ content (this profile)")); OnlineSettingsCard(OnlinePart.ADULT) }
                 }
+                Category.WHOS_WATCHING -> item("ww") { SettingsCard { dev.asfakul.yumeiro.ui.screens.profiles.WhosWatchingSettings(context as? android.app.Activity) } }
                 Category.VIDEO_QUALITY -> {
                     item("q") { QualityAndAudioCard() }
                     item("torrent") { GroupLabel(tr(R.string.torrent_streaming, "Torrent streaming")); TorrServerCard() }

@@ -347,13 +347,32 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
     val context = LocalContext.current
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaLibrary.load(context) } }
     val entries by MangaLibrary.entries.collectAsState()
-    val saved = remember(entries) { entries.filter { it.saved }.sortedBy { it.title.lowercase() } }
+    val savedAll = remember(entries) { entries.filter { it.saved }.sortedBy { it.title.lowercase() } }
+    // r37 item 7: Reading categories over the saved manga; a long-press sets a title's categories.
+    val cats = readingCategories()
+    var catPick by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    val catSel = validCategory(cats, catPick)
+    var catEditing by remember { mutableStateOf(false) }
+    var catFor by remember { mutableStateOf<MangaLibrary.Entry?>(null) }
+    val saved = remember(savedAll, cats, catSel) { dev.asfakul.yumeiro.library.LibraryCategories.readingIn(cats, savedAll, ::mangaCategoryKey, catSel) }
+    if (catEditing) CategoryEditSheet(dev.asfakul.yumeiro.library.LibraryCategories.Domain.READING) { catEditing = false }
+    catFor?.let { e ->
+        CategoryPickSheet(
+            dev.asfakul.yumeiro.library.LibraryCategories.Domain.READING, e.title, cats.of(mangaCategoryKey(e)), onDismiss = { catFor = null },
+            onRemove = {
+                MangaLibrary.toggleSaved(context, MangaItem(e.providerId, e.url, e.title, e.cover))
+                dev.asfakul.yumeiro.library.LibraryCategories.Store.update(context, dev.asfakul.yumeiro.library.LibraryCategories.Domain.READING) { it.assign(mangaCategoryKey(e), emptySet()) }
+            },
+        ) { picked -> dev.asfakul.yumeiro.library.LibraryCategories.Store.update(context, dev.asfakul.yumeiro.library.LibraryCategories.Domain.READING) { it.assign(mangaCategoryKey(e), picked.toSet()) } }
+    }
     // r36 B3: Continue reading (with remove / clear) moved to the History list behind the top-right icon.
     val spec = rememberShelfLayout(ShelfLayout.Page.READING)
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
     val available = maxWidth - 32.dp
     LazyColumn(Modifier.fillMaxSize().testTag("reading_library"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_library"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp, 8.dp, 16.dp, 140.dp)), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        if (saved.isEmpty()) {
+        if (savedAll.isNotEmpty()) readingCategoryTabs(cats, savedAll, ::mangaCategoryKey, catSel, { catPick = it }, { catEditing = true })
+        if (savedAll.isNotEmpty() && saved.isEmpty()) item("lib_cat_empty") { CategoryEmpty() }
+        else if (saved.isEmpty()) {
             item("sv_h") { LibrarySectionHeader("Saved", null) }
             item("sv_empty") {
                 Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp)) {
@@ -365,7 +384,7 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
                 }
             }
         } else readingSections(saved, spec, available, "sv", { it.key }, { it.lastChapterName != null }) { e, w ->
-            ShelfCard(e.title, e.lastChapterName, spec.card, "reading_manga_cover", width = w, onClick = { onOpenTitle(MangaItem(e.providerId, e.url, e.title, e.cover)) }) {
+            ShelfCard(e.title, e.lastChapterName, spec.card, "reading_manga_cover", width = w, onLongClick = { catFor = e }, onClick = { onOpenTitle(MangaItem(e.providerId, e.url, e.title, e.cover)) }) {
                 dev.asfakul.yumeiro.ui.screens.manga.MangaCoverImage(e.providerId, e.cover, Modifier.fillMaxSize())
             }
         }

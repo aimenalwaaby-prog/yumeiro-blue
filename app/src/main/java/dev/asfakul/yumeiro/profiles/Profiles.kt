@@ -58,6 +58,8 @@ object Profiles {
         internal val recoverySalt: String? = null,
         /** PROFILE-PIC-1: version (save time) of the profile's own picture; 0 = the default moon avatar. */
         val photo: Long = 0L,
+        /** r37 item 8: shown on "Who's watching?" and the quick switch (off = kept, just not offered). */
+        val enabled: Boolean = true,
     ) {
         val hasPin: Boolean get() = pinHash != null
         val hasRecovery: Boolean get() = recoveryHash != null && recoveryQuestions.size == RECOVERY_QUESTIONS
@@ -93,8 +95,36 @@ object Profiles {
     fun currentId(context: Context): String { init(context); return _current.value }
     fun current(context: Context): Profile = find(context, currentId(context)) ?: all(context).first()
 
-    /** True when the app should ask "Who's watching?" at start. */
-    fun askAtStart(context: Context): Boolean = all(context).size > 1 || current(context).locked
+    /**
+     * True when the app should ask "Who's watching?" at start. r37 item 8: with the picker on (default) it asks when
+     * several profiles are offered; a locked profile asks for its unlock whenever [lockPrompt] is on (the default).
+     */
+    fun askAtStart(context: Context): Boolean =
+        (askPicker(context) && offered(context).size > 1) || (lockPrompt(context) && current(context).locked)
+
+    /** r37 item 8: the profiles "Who's watching?" and the quick switch offer (the open one always). */
+    fun offered(context: Context): List<Profile> = offered(all(context), currentId(context))
+    fun offered(list: List<Profile>, current: String): List<Profile> = list.filter { it.enabled || it.id == current }
+
+    /** r37 item 8: ask "Who's watching?" at start (Settings → Who's watching?). */
+    fun askPicker(context: Context): Boolean = prefs(context).getBoolean("ask_picker", true)
+    fun setAskPicker(context: Context, on: Boolean) { prefs(context).edit().putBoolean("ask_picker", on).commit(); _settings.value = _settings.value + 1 }
+
+    /** r37 item 8: a locked profile asks for its PIN / screen lock at start (on by default). */
+    fun lockPrompt(context: Context): Boolean = prefs(context).getBoolean("lock_prompt", true)
+    fun setLockPrompt(context: Context, on: Boolean) { prefs(context).edit().putBoolean("lock_prompt", on).commit(); _settings.value = _settings.value + 1 }
+
+    /** Bumps when a Who's-watching option changes, so the settings page redraws. */
+    private val _settings = MutableStateFlow(0)
+    val settingsChanged: StateFlow<Int> = _settings.asStateFlow()
+
+    /** r37 item 8: offers [id] on "Who's watching?" or not. The open profile can't be turned off. */
+    @Synchronized
+    fun setEnabled(context: Context, id: String, on: Boolean): Boolean {
+        if (find(context, id) == null || (!on && id == currentId(context))) return false
+        replace(context, id) { it.copy(enabled = on) }
+        return true
+    }
 
     @Synchronized
     fun add(context: Context, name: String, tone: AccentTone): Profile {
@@ -415,7 +445,7 @@ object Profiles {
     }
 
     private fun json(p: Profile) = JSONObject().put("id", p.id).put("name", p.name).put("tone", p.tone.name)
-        .put("bio", p.biometric).apply { if (p.photo > 0L) put("ph", p.photo) }.apply { if (p.pinHash != null) { put("hash", p.pinHash); put("salt", p.salt) } }
+        .put("bio", p.biometric).apply { if (p.photo > 0L) put("ph", p.photo) }.apply { if (!p.enabled) put("off", true) }.apply { if (p.pinHash != null) { put("hash", p.pinHash); put("salt", p.salt) } }
         .apply { if (p.recoveryHash != null) { put("rq", JSONArray(p.recoveryQuestions)); put("rh", p.recoveryHash); put("rs", p.recoverySalt) } }
 
     private fun from(o: JSONObject): Profile? {
@@ -426,6 +456,7 @@ object Profiles {
             recoveryQuestions = o.optJSONArray("rq")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty(),
             recoveryHash = o.optString("rh").ifBlank { null }, recoverySalt = o.optString("rs").ifBlank { null },
             photo = o.optLong("ph", 0L).coerceAtLeast(0L),
+            enabled = !o.optBoolean("off", false),
         )
     }
 

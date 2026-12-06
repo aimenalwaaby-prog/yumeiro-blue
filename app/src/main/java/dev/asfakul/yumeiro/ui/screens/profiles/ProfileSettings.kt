@@ -267,3 +267,67 @@ private fun NameAndColourDialog(title: String, initial: String, tone: AccentTone
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
+
+/**
+ * r37 item 8: Settings → Who's Watching?. Ask at start (on by default), which profiles the picker and the quick
+ * switch offer (the open one can't be turned off), and whether a locked profile asks for its unlock at start (on by
+ * default; turning it off, or changing a locked profile, needs that profile's unlock first).
+ */
+@Composable
+fun WhosWatchingSettings(activity: Activity?) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { Profiles.init(context) }
+    val list by Profiles.profiles.collectAsState()
+    val current by Profiles.currentFlow.collectAsState()
+    val tick by Profiles.settingsChanged.collectAsState()
+    val ask = remember(tick) { Profiles.askPicker(context) }
+    val lock = remember(tick) { Profiles.lockPrompt(context) }
+    // Waiting on an unlock: the action to run once the profile is unlocked.
+    var unlockFor by remember { mutableStateOf<Pair<Profiles.Profile, () -> Unit>?>(null) }
+    fun guarded(p: Profiles.Profile, action: () -> Unit) { if (p.locked && activity != null) unlockFor = p to action else action() }
+    Column(Modifier.testTag("whos_watching_settings")) {
+        dev.asfakul.yumeiro.ui.screens.settings.SettingsToggleRow(
+            tr(R.string.ww_ask, "Ask who's watching at start"),
+            tr(R.string.ww_ask_hint, "Off: Yumeiro opens the last profile straight away."),
+            ask, { Profiles.setAskPicker(context, it) }, "ww_ask",
+        )
+        dev.asfakul.yumeiro.ui.screens.settings.SettingsDivider()
+        dev.asfakul.yumeiro.ui.screens.settings.SettingsToggleRow(
+            tr(R.string.ww_lock, "Locked profiles ask to unlock"),
+            tr(R.string.ww_lock_hint, "A profile with a PIN or screen lock asks for it each time Yumeiro starts."),
+            lock, { on ->
+                val me = list.firstOrNull { it.id == current }
+                if (!on && me != null) guarded(me) { Profiles.setLockPrompt(context, false) } else Profiles.setLockPrompt(context, on)
+            }, "ww_lock",
+        )
+        dev.asfakul.yumeiro.ui.screens.settings.SettingsDivider()
+        Text(tr(R.string.ww_profiles, "Profiles on Who's watching?"), color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
+        list.forEach { p ->
+            val isCurrent = p.id == current
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("ww_row_${p.id}"), verticalAlignment = Alignment.CenterVertically) {
+                ProfileAvatar(p, 36.dp, selected = isCurrent)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(p.name, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        when {
+                            isCurrent -> tr(R.string.ww_open_now, "Open now, always shown")
+                            p.enabled -> tr(R.string.ww_shown, "Shown")
+                            else -> tr(R.string.ww_hidden, "Hidden, its data is kept")
+                        },
+                        color = TextTertiary, fontSize = 12.sp,
+                    )
+                }
+                Switch(
+                    checked = p.enabled || isCurrent, enabled = !isCurrent,
+                    onCheckedChange = { on -> guarded(p) { Profiles.setEnabled(context, p.id, on) } },
+                    colors = dev.asfakul.yumeiro.ui.theme.yumeSwitchColors(),
+                    modifier = Modifier.testTag("ww_show_${p.id}"),
+                )
+            }
+        }
+    }
+    unlockFor?.let { (p, action) ->
+        if (activity != null) UnlockProfileDialog(activity, p, title = tr(R.string.edit_2, "Edit %1\$s", p.name), onDismiss = { unlockFor = null }, onUnlocked = { unlockFor = null; action() })
+    }
+}

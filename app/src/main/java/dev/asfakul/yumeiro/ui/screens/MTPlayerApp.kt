@@ -664,7 +664,7 @@ fun MTPlayerApp(
     val quickProfileList by dev.asfakul.yumeiro.profiles.Profiles.profiles.collectAsStateWithLifecycle()
     val quickProfileId by dev.asfakul.yumeiro.profiles.Profiles.currentFlow.collectAsStateWithLifecycle()
     var quickProfileOpen by rememberSaveable { mutableStateOf(false) }
-    val quickProfile = if (dev.asfakul.yumeiro.ui.screens.profiles.QuickProfiles.offered(context, quickProfileList.size))
+    val quickProfile = if (dev.asfakul.yumeiro.ui.screens.profiles.QuickProfiles.offered(context, dev.asfakul.yumeiro.profiles.Profiles.offered(quickProfileList, quickProfileId).size))
         quickProfileList.firstOrNull { it.id == quickProfileId } else null
     context.findActivityOrNull()?.let { act ->
         dev.asfakul.yumeiro.ui.screens.profiles.QuickProfileSheet(act, quickProfileOpen, onDismiss = { quickProfileOpen = false }, onManage = {
@@ -857,7 +857,6 @@ fun MTPlayerApp(
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.MIX -> openMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.AUDIO -> openMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.DEVICE)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.DEVICE_VIDEOS -> openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.DEVICE)
-            dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.MY_LIST -> navigateSub(Screen.OnlineLibrary.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.HISTORY -> navigateSub(Screen.OnlineHistory.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.MARKET -> navigateSub(Screen.ExtensionMarket.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.HEALTH -> navigateSub(Screen.SourceHealth.route)

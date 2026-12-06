@@ -53,6 +53,10 @@ object SettingsCatalog {
         PROFILES(Group.PROFILE, tr(R.string.profiles, "Profiles"), tr(R.string.whos_watching_own_history_and_lists, "Who's watching? Own history and lists per person, a PIN or fingerprint, 18+ per profile"),
             listOf("profile", "kids", "family", "child", "pin", "user", "switch", "people", "adult", "nsfw", "18"),
             settings = listOf(tr(R.string.add_profile, "Add profile"), tr(R.string.show_18_content_2, "Show 18+ content"), tr(R.string.keep_18_activity_private, "Keep 18+ activity private"))),
+        // r37 item 8: the "Who's watching?" picker: ask at start or not, which profiles it offers, locked profiles' unlock.
+        WHOS_WATCHING(Group.PROFILE, tr(R.string.ww_title, "Who's Watching?"), tr(R.string.ww_summary, "The profile picker at start: on or off, which profiles it shows, locked profiles' unlock"),
+            listOf("who is watching", "whos watching", "profile picker", "start", "lock", "unlock", "pin", "hide profile", "disable profile"),
+            settings = listOf(tr(R.string.ww_ask, "Ask who's watching at start"), tr(R.string.ww_lock, "Locked profiles ask to unlock"))),
         STATS(Group.PROFILE, tr(R.string.your_statistics, "Your statistics"), tr(R.string.watch_and_listen_totals_streaks_and, "Watch and listen totals, streaks and the activity map"),
             listOf("stats", "streak", "activity", "totals", "milestones", "insights", "wrapped", "top artists"), route = "stats"),
         APPEARANCE(Group.PROFILE, tr(R.string.look_feel, "Look & feel"), tr(R.string.theme_accent_colour_time_of_day, "Theme, accent colour, time-of-day colours, pure black, backdrop"),
