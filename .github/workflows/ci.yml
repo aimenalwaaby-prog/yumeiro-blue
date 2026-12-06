@@ -137,6 +137,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 .github/scripts/tests/test_build_market_logos.py
 
+      - name: Source market formats (r37 Python test)
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/tests/test_source_market_formats.py
+
       - name: Upload debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

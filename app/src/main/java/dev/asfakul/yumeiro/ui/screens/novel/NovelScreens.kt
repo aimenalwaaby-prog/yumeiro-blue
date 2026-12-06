@@ -543,6 +543,14 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
                     TextButton(onClick = { scope.launch(Dispatchers.IO) { NovelSources.removeRepo(context, r) } }) { Text(stringResource(R.string.remove_2), color = TextTertiary) }
                 }
             }
+            // r37 item 3: Discover lists the LNReader plugin lists and Legado book sources found on GitHub.
+            item("market") {
+                val have = state.repos.map { it.trimEnd('/') }.toSet()
+                dev.asfakul.yumeiro.ui.screens.sources.RepoMarket(
+                    kind = dev.asfakul.yumeiro.sources.SourceMarket.Kind.NOVELS, label = tr(R.string.novel, "Novel"),
+                    isAdded = { it.trimEnd('/') in have }, startExpanded = state.repos.isEmpty(), onAdd = { addRepo(it) },
+                )
+            }
             if (state.installed.isNotEmpty()) {
                 item("inst_h") { Text(stringResource(R.string.installed), color = TextPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp)) }
                 items(state.installed, key = { "i_${it.id}" }) { p ->

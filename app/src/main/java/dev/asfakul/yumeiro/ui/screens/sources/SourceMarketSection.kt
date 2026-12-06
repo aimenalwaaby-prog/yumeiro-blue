@@ -43,6 +43,8 @@ import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import kotlinx.coroutines.launch
 
 private const val PAGE = 8
+/** r37: file names that only say "this is the list"; other names (e.g. vf-no-anime) are shown next to the repository. */
+private val LIST_FILES = setOf("manifest", "repo", "mega_repo", "plugins", "plugins.min", "index", "index.min", "modules", "sources")
 
 /** Shared "Discover" block: loads the market, offers search and sort, and keeps the market's own errors quiet. */
 @Composable
@@ -100,6 +102,9 @@ internal fun RepoMarket(
     val adult by OnlineSettings.adult.collectAsState()
     var sort by rememberSaveable(kind.key + "_sort") { mutableStateOf(SourceMarket.Sort.TOP) }
     var limit by remember(kind) { mutableIntStateOf(PAGE) }
+    var format by rememberSaveable(kind.key + "_format") { mutableStateOf("") }
+    val market by SourceMarket.state.collectAsState()
+    val formats = remember(market, kind) { (market as? SourceMarket.State.Ready)?.catalog?.repos?.get(kind)?.let(SourceMarket::formatsOf).orEmpty() }
     MarketFrame(
         title = tr(R.string.discover, "Discover"),
         hint = tr(R.string.repositories_found_on_github_ranked_by, "%1\$s repositories found on GitHub, ranked by stars, updates and size", label),
@@ -111,10 +116,15 @@ internal fun RepoMarket(
                     FilterChip(selected = s == sort, onClick = { sort = s; limit = PAGE }, label = { Text(s.label) },
                         modifier = Modifier.testTag("market_sort_${s.name.lowercase()}"))
                 }
+                // r37: script / novel markets mix formats; one chip per format narrows the list.
+                if (formats.size > 1) formats.forEach { f ->
+                    FilterChip(selected = format == f, onClick = { format = if (format == f) "" else f; limit = PAGE },
+                        label = { Text(SourceMarket.formatLabel(f)) }, modifier = Modifier.testTag("market_format_$f"))
+                }
             }
         },
         content = { catalog, query, _ ->
-            val list = SourceMarket.filterRepos(catalog.repos[kind].orEmpty(), query, sort, adult)
+            val list = SourceMarket.filterRepos(catalog.repos[kind].orEmpty(), query, sort, adult).filter { format.isEmpty() || it.format == format }
             if (list.isEmpty()) Text(stringResource(R.string.nothing_matches), color = TextTertiary, fontSize = 12.sp)
             list.take(limit).forEach { r ->
                 val added = isAdded(r.url)
@@ -126,7 +136,11 @@ internal fun RepoMarket(
                     if (r.sample.isNotEmpty()) append("\n").append(r.sample.take(4).joinToString(", "))
                 }
                 // Mangayomi repos publish separate manga and anime indexes; tell them apart.
-                val title = if (kind == SourceMarket.Kind.MANGAYOMI) r.name + if (r.url.endsWith("anime_index.json")) tr(R.string.anime, " · Anime") else tr(R.string.manga_2, " · Manga") else r.name
+                val title = when {
+                    kind == SourceMarket.Kind.MANGAYOMI -> r.name + if (r.url.endsWith("anime_index.json")) tr(R.string.anime, " · Anime") else tr(R.string.manga_2, " · Manga")
+                    r.format.isNotBlank() -> r.name + " · " + SourceMarket.formatLabel(r.format) + r.url.substringAfterLast('/').removeSuffix(".json").takeIf { it !in LIST_FILES }?.let { " ($it)" }.orEmpty()
+                    else -> r.name
+                }
                 HubCard(title, meta, badge = r.owner.takeIf { it.isNotBlank() }) {
                     TextButton(onClick = { onAdd(r.url) }, enabled = !added) { Text(if (added) tr(R.string.added, "Added") else tr(R.string.add, "Add"), color = if (added) TextTertiary else SpotifyGreen) }
                 }

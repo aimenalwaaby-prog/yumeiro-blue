@@ -5073,4 +5073,5 @@
     <string name="yk_yamikage">Dark shadow: lime glint on forest black</string>
     <string name="yk_tsukikage">Moon shadow: soft blue-grey mist</string>
     <string name="yk_yumeakuma">Dream demon: blood red on deep purple</string>
+    <string name="script_sources_label">Script</string>
 </resources>
