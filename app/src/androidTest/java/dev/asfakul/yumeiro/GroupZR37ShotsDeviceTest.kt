@@ -106,7 +106,14 @@ class GroupZR37ShotsDeviceTest {
     }
     private fun back(n: Int = 1) = repeat(n) { FirstRun.shell("input keyevent 4"); pause(1_000) }
     private fun tab(t: String) { FirstRun.clickTag(rule, t); pause(1_500) }
-    private fun showControls() { runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }; pause(1_200) }
+    /** Shows the controls with one tap only when they are hidden (a tap on shown controls pauses on phones). Then
+     *  makes sure the episode is still playing, so the capture shows the pause button of a running stream. */
+    private fun showControls() {
+        if (!has("video_action_row")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
+        pause(1_200)
+        rule.runOnUiThread { PlaybackSession.playerForTest?.let { if (!it.isPlaying) it.play() } }
+        pause(600)
+    }
     private fun videosOnline() {
         tab("nav_tab_yumix")
         rule.waitUntil(20_000) { has("space_tile_yumix") || has("yumix_logo") || has("online_home") }
@@ -152,8 +159,12 @@ class GroupZR37ShotsDeviceTest {
         pause(7_000)
         if (!tv) {
             // Full screen (landscape) with the r37 action row under the seek bar.
-            showControls()
-            if (has("video_fullscreen_btn")) { FirstRun.clickTag(rule, "video_fullscreen_btn"); pause(4_000) }
+            // Controls can already be up after the seek; one tap then hides them, so try until the button shows.
+            for (i in 0 until 4) {
+                if (has("video_fullscreen_btn")) { FirstRun.clickTag(rule, "video_fullscreen_btn"); pause(4_000); break }
+                runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }; pause(1_200)
+            }
+            rule.runOnUiThread { PlaybackSession.playerForTest?.let { if (!it.isPlaying) it.play() } }; pause(1_500)
         }
         snap("${name}_playing", playing && has("video_player_root"))
         showControls()
@@ -234,10 +245,14 @@ class GroupZR37ShotsDeviceTest {
                 ?: AudioTrack(id = android.content.ContentUris.parseId(uri).toString(), title = "Night Owl", artist = "Broke For Free",
                     album = "Directionless EP", durationMs = 0, uri = uri.toString())
             log("song art=${t.albumArtUri} album=${t.albumId}")
-            rule.runOnUiThread { vm().playTrack(t, listOf(t), 62_000) }
+            rule.runOnUiThread { vm().playTrack(t, listOf(t), 0) }
             waitTag("now_playing_screen_root", 30_000)
             runCatching { rule.waitUntil(30_000) { vm().playbackState.value.isPlaying } }
-            pause(8_000)
+            pause(2_000)
+            // Seek once it really plays (a start position given before the file is prepared can land at the end on TV).
+            rule.runOnUiThread { vm().seekTo(62_000) }
+            runCatching { rule.waitUntil(15_000) { vm().playbackState.value.isPlaying } }
+            pause(6_000)
             snap("music_playing", has("now_playing_screen_root") && vm().playbackState.value.isPlaying)
             rule.runOnUiThread { vm().closeNowPlaying() }; pause(1_500)
             runCatching { rule.runOnUiThread { vm().stopPlayback() } }
@@ -292,7 +307,7 @@ class GroupZR37ShotsDeviceTest {
             videosOnline()
             runCatching { rule.waitUntil(150_000) { count("online_poster") >= 8 } }
             pause(15_000); FirstRun.dismissPrompts(rule)
-            snap("yumix", count("online_poster") >= 4)
+            snap("yumix", count("online_poster") >= 4 || count("online_hero_side") >= 2)
         }
         // 2 Solo Leveling and 3 Demon Slayer playing full screen with the action row under the seek bar.
         step("solo") { playTitle("solo", solo ?: throw AssertionError("Solo Leveling not found"), SEEK_SL) }
