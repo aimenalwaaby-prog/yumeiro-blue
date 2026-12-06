@@ -30,6 +30,7 @@ object TgHomeFeed {
 
     private val QUALITY = Regex("""(?i)\b(2160p|1080p|720p|480p|360p|4k|uhd|hdr|x26[45]|h\.?26[45]|hevc|web-?dl|webrip|bluray|brrip|hdrip|dual audio|esub|aac|10bit)\b""")
     private val BRACKETS = Regex("""[\[(][^\])]*[\])]""")
+    private val NON_WORD = Regex("""[^\p{L}\p{N}]+""")
     private val EPISODE = Regex("""(?i)\b(s\d{1,2}\s*[ ._-]?\s*e\d{1,4}|\d{1,2}x\d{1,3}|season\s*\d+|episode\s*\d+|ep\s*[._-]?\s*\d+|e\d{1,4})\b.*$""")
 
     /** Pure: the title a video stands for, so copies (720p / 1080p) and the episodes of one show share it. */
@@ -37,7 +38,7 @@ object TgHomeFeed {
         val raw = v.name.substringBeforeLast('.', v.name).ifBlank { v.caption.lineSequence().firstOrNull().orEmpty() }
         val t = raw.replace('_', ' ').replace('.', ' ')
             .replace(BRACKETS, " ").replace(EPISODE, " ").replace(QUALITY, " ")
-            .lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim()
+            .lowercase().replace(NON_WORD, " ").trim()
         return t.ifBlank { "${v.chatId}_${v.messageId}" }
     }
 
