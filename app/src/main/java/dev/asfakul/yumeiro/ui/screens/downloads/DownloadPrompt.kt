@@ -177,7 +177,7 @@ fun DownloadPromptHost() {
     val offer = req.offer?.takeIf { it.hasChoices }
     var audio by remember(req) { mutableStateOf<String?>(null) }
     var codec by remember(req) { mutableStateOf<String?>(null) }
-    var subs by remember(req) { mutableStateOf(dev.asfakul.yumeiro.online.download.DownloadTracks.SUBS_NONE) }
+    var subs by remember(req) { mutableStateOf(dev.asfakul.yumeiro.online.download.DownloadTracks.SUBS_ALL) }
     val start = {
         if (dontAsk) DownloadSettings.setAskFirst(context, false)
         DownloadPrompt.run(context, req, keep, if (req.startAt != null || req.startWith != null) height else -1,
@@ -247,9 +247,14 @@ internal fun TrackPicker(
         listOf<Pair<String?, String>>(null to tr(R.string.auto, "Auto")) + offer.codecs.map { it to it }, codec, onCodec)
     T.audioRow(offer)?.let { (title, chips) -> TrackChips(title, "download_track_audio", chips, audio, onAudio) }
     if (offer.subtitles.isNotEmpty()) TrackChips(tr(R.string.subtitles, "Subtitles"), "download_track_subs",
-        listOf(T.SUBS_NONE to tr(R.string.none, "None")) + offer.subtitles.map { it to it } + if (offer.subtitles.size > 1) listOf(T.SUBS_ALL to "All") else emptyList(), subs, onSubs)
+        listOf(T.SUBS_NONE to tr(R.string.none, "None")) + offer.subtitles.map { it to it } + listOf(T.SUBS_ALL to tr(R.string.all, "All")), subs, onSubs)
     else if (offer.subtitlesLater) TrackChips(tr(R.string.subtitles, "Subtitles"), "download_track_subs",
         listOf(T.SUBS_NONE to tr(R.string.none, "None")) + offer.subtitleLanguages.map { it to it } + listOf(T.SUBS_ALL to tr(R.string.save_all_the_source_has, "Save all the source has")), subs, onSubs)
+    // r37 item 22: the source has no subtitles: say so instead of hiding the row.
+    else Column(Modifier.padding(bottom = 8.dp).testTag("download_track_no_subs")) {
+        Text(tr(R.string.subtitles, "Subtitles"), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(tr(R.string.no_subtitle, "No subtitle"), color = TextSecondary, fontSize = 13.sp)
+    }
 }
 
 /** NF-2b: quality for this download only (Settings → Downloads → Quality stays the default). */

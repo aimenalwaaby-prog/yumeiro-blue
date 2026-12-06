@@ -5083,4 +5083,5 @@
     <string name="pa_row_title">Кнопки плеєра</string>
     <string name="pa_row_hint">У повноекранному режимі вони в ряд під смугою перемотування. Змінюйте порядок або приховайте непотрібні.</string>
     <string name="pa_shown">Під смугою перемотування</string>
+    <string name="no_subtitle">Немає субтитрів</string>
 </resources>

@@ -5083,4 +5083,5 @@
     <string name="pa_row_title">Nút trình phát</string>
     <string name="pa_row_hint">Ở toàn màn hình, các nút nằm thành một hàng dưới thanh tua. Sắp xếp lại hoặc ẩn những nút không dùng.</string>
     <string name="pa_shown">Dưới thanh tua</string>
+    <string name="no_subtitle">Không có phụ đề</string>
 </resources>

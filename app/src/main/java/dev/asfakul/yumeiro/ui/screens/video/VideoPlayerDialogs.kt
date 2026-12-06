@@ -632,6 +632,16 @@ fun SubtitleOptionsDialog(
                     }
                 }
 
+                // r37 item 22: a video without subtitles says so (downloads included) instead of an empty list.
+                if (subtitleTracks.isEmpty()) item {
+                    Text(
+                        text = tr(R.string.no_subtitle, "No subtitle"),
+                        color = TextSecondary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp).testTag("no_subtitle_item"),
+                    )
+                }
+
                 trackGroupItems("subtitle_track", subtitleTracks.map { it.language }, if (isSubtitlesDisabled) -1 else subtitleTracks.indexOfFirst { it.isSelected }, subToggled, subPages) { index ->
                     val track = subtitleTracks[index]
                     val isSelected = !isSubtitlesDisabled && track.isSelected

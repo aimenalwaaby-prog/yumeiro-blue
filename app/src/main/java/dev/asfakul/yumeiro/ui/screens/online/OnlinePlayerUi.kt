@@ -882,6 +882,19 @@ internal fun seekMarksOf(segments: List<dev.asfakul.yumeiro.online.anime.AniSkip
     dev.asfakul.yumeiro.player.SeekMarks.Mark(k, seg.startMs, seg.endMs)
 }
 
+/**
+ * r37 item 22: Skip intro / outro for a downloaded file: the times saved with the download (see
+ * dev.asfakul.yumeiro.online.download.OfflineSkips) drive the same button, auto-skip and seek-bar marks as online.
+ */
+@Composable
+fun BoxScope.OfflineSkipOverlay(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle, videoId: String) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    remember { dev.asfakul.yumeiro.online.OnlineSettings.init(context) }
+    val key = dev.asfakul.yumeiro.online.download.OfflineSkips.keyOf(videoId)
+    androidx.compose.runtime.DisposableEffect(key) { onDispose { dev.asfakul.yumeiro.online.anime.AnimeSync.clearOffline(key) } }
+    SkipButton(player)
+}
+
 @Composable
 /** `internal` for OnlineSwitchesEffectDeviceTest (G9 auto_skip effect). */
 internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle) {

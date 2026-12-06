@@ -374,12 +374,15 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
 /** G8 D8 (R17): finding the file (mkdirs + exists) ran on the main thread on every tap. */
 private suspend fun play(context: android.content.Context, d: OnlineDownloads.Item, onPlayVideo: (VideoItem) -> Unit) {
     var sidecars = emptyList<dev.asfakul.yumeiro.stream.StreamSubtitle>()
+    var skips = emptyList<dev.asfakul.yumeiro.online.anime.AniSkip.Segment>()
     val uri = withContext(Dispatchers.IO) {
         val f = if (d.fileName.isNotBlank()) OnlineDownloads.fileOf(context, d) else null
         when {
             f != null && f.exists() -> android.net.Uri.fromFile(f).toString().also {
                 // OL-5: subtitles saved with the download play with it, offline.
-                if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.DOWNLOAD_TRACKS)) sidecars = subtitleSidecars(f)
+                // r37 item 22: always (every download keeps its subtitles), and its intro / outro times.
+                sidecars = subtitleSidecars(f)
+                skips = dev.asfakul.yumeiro.online.download.OfflineSkips.read(f).orEmpty()
             }
             d.publicUri != null -> d.publicUri
             else -> null
@@ -387,6 +390,7 @@ private suspend fun play(context: android.content.Context, d: OnlineDownloads.It
     }
     if (uri != null && sidecars.isNotEmpty()) dev.asfakul.yumeiro.stream.StreamRepository.register(
         dev.asfakul.yumeiro.stream.StreamRequest(url = uri, title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), subtitles = sidecars))
+    if (uri != null) dev.asfakul.yumeiro.online.anime.AnimeSync.useOffline(dev.asfakul.yumeiro.online.download.OfflineSkips.keyOf("download:${d.id}"), skips)
     if (uri != null) onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
     else AppMessages.error(context, "The file was removed")
 }
@@ -397,7 +401,8 @@ internal fun subtitleSidecars(video: java.io.File): List<dev.asfakul.yumeiro.str
     val names = video.parentFile?.list()?.toList().orEmpty()
     return T.sidecarsOf(video.name, names).map { (name, label) ->
         val f = java.io.File(video.parentFile, name)
-        dev.asfakul.yumeiro.stream.StreamSubtitle(url = android.net.Uri.fromFile(f).toString(), label = label, mimeType = T.subtitleMime(name))
+        // r37 item 22: the label's language, so the player names it and picks English first.
+        dev.asfakul.yumeiro.stream.StreamSubtitle(url = android.net.Uri.fromFile(f).toString(), label = label, language = T.languageOf(label), mimeType = T.subtitleMime(name))
     }
 }
 

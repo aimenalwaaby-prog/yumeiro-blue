@@ -5083,4 +5083,5 @@
     <string name="pa_row_title">Botões do player</string>
     <string name="pa_row_hint">Em tela cheia ficam numa linha abaixo da barra de progresso. Reordene ou oculte os que não usa.</string>
     <string name="pa_shown">Abaixo da barra de progresso</string>
+    <string name="no_subtitle">Sem legenda</string>
 </resources>

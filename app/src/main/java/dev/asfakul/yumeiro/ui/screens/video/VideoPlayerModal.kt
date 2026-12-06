@@ -351,7 +351,9 @@ private fun VideoPlayerModalContent(
     var subtitleTracksList by remember(video.id) { mutableStateOf<List<SubtitleTrackInfo>>(emptyList()) }
     // Must match the player: captions start off when the setting says so (the CC button used to
     // think they were on, so its first tap "turned them off" and nothing ever showed).
-    var isSubtitlesDisabled by remember(video.id) { mutableStateOf(!PlayerSettings.captionsDefault.value) }
+    // r37 item 22: a download saved with subtitles starts with them on (English first).
+    val offlineSubs = remember(video.id) { video.id.startsWith("download:") && StreamRepository.requestFor(video.uri)?.subtitles?.isNotEmpty() == true }
+    var isSubtitlesDisabled by remember(video.id) { mutableStateOf(!PlayerSettings.captionsDefault.value && !offlineSubs) }
     var autoPickedText by remember(video.id) { mutableStateOf(false) }
     var audioSwitchJob by remember(video.id) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var audioSwitchRevert by remember(video.id) { mutableStateOf<(() -> Unit)?>(null) }
@@ -492,7 +494,7 @@ private fun VideoPlayerModalContent(
             dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height.takeIf { it > 0 }?.let { h ->
                 trackSelectionParameters = trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, h).build()
             }
-            if (!PlayerSettings.captionsDefault.value) {
+            if (!PlayerSettings.captionsDefault.value && !offlineSubs) {
                 trackSelectionParameters = trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
             }
@@ -1040,6 +1042,7 @@ private fun VideoPlayerModalContent(
             }
         }
         val prefs = listOfNotNull(
+            "en".takeIf { video.id.startsWith("download:") },
             androidx.core.os.LocaleListCompat.getAdjustedDefault().takeIf { it.size() > 0 }?.get(0)?.toLanguageTag(),
             java.util.Locale.getDefault().toLanguageTag(),
         )
@@ -1586,7 +1589,7 @@ private fun VideoPlayerModalContent(
                 // Captions on by default: make sure one is actually shown.
                 if (!isSubtitlesDisabled && !autoPickedText && tracks.groups.any { it.type == C.TRACK_TYPE_TEXT }) {
                     autoPickedText = true
-                    if (tracks.groups.none { it.type == C.TRACK_TYPE_TEXT && it.isSelected }) pickBestTextTrack(tracks)
+                    if (offlineSubs || tracks.groups.none { it.type == C.TRACK_TYPE_TEXT && it.isSelected }) pickBestTextTrack(tracks)
                 }
                 // The new audio track is playing: no need to switch back.
                 if (audioSwitchRevert != null && exoPlayer.playbackState == Player.STATE_READY) { audioSwitchRevert = null; audioSwitchJob?.cancel() }

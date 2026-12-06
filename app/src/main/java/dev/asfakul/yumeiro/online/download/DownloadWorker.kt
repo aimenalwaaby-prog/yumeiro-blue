@@ -118,6 +118,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             // OL-5: subtitles picked in the popup, saved next to the file (never fails the download).
             if (dev.asfakul.yumeiro.FeatureFlags.on(applicationContext, dev.asfakul.yumeiro.FeatureFlags.Flag.DOWNLOAD_TRACKS))
                 runCatching { SubtitleSaver.save(client, OnlineDownloads.get(id) ?: item, out) }
+            // r37 item 22: intro / outro times kept next to the file, so Skip works offline (never fails the download).
+            runCatching { OfflineSkips.save(client, OnlineDownloads.get(id) ?: item, out) }
             YtDownloads.afterDownload(applicationContext, item, out)
             OnlineDownloads.finished(id, bytes)
             done(id, notifId, label, if (OnlineDownloads.get(id)?.keep == true) tr(R.string.saved_permanent_tap_to_open_downloads, "Saved · Permanent · tap to open Downloads") else tr(R.string.saved_offline_tap_to_open_downloads, "Saved · Offline · tap to open Downloads"))
@@ -198,7 +200,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val name = if (item.fileName.isNotBlank() && DownloadNaming.sameFile(item.fileName, ext, link.isHls)) item.fileName else "$base.$ext"
         OnlineDownloads.resolved(item.id) {
             it.copy(url = link.url, isHls = link.isHls, headers = OnlineDownloads.headersFor(link), fileName = name, quality = link.qualityLabel.ifBlank { null },
-                isDash = link.isDash, audioUrl = link.audioTracks.firstOrNull()?.first,
+                isDash = link.isDash, audioUrl = link.audioTracks.firstOrNull()?.first, moreAudio = link.audioTracks.drop(1).map { a -> a.first },
                 subs = subs.distinctBy { s -> s.second }.take(40).ifEmpty { it.subs })
         }
         return OnlineDownloads.get(item.id) ?: throw NoLink("Removed")
@@ -242,6 +244,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             item.isDash -> DashGrab(client, item.headers).download(item.url, part, item.heightWanted(), lowEnd, progress).also { if (it.webm) onContainer("webm") }.bytes
             item.audioUrl != null -> {
                 val v = File(part.parentFile, part.name + ".v"); val a = File(part.parentFile, part.name + ".a")
+                // r37 item 22: the other audio tracks (dub / original) are saved too and joined in after the first.
+                val extra = item.moreAudio.take(MediaMux.MAX_AUDIO - 1).mapIndexed { i, u -> u to File(part.parentFile, part.name + ".a${i + 1}") }
                 var vb = 0L; var ab = 0L
                 // G8-7: each track checked only its own size, so two tracks that fit one by one were both
                 // downloaded and the join (about their size again) then hit a full disk. The latest need of
@@ -258,15 +262,20 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     val aj = this.async { direct(item.audioUrl, item.headers, a, trackSpace(1)) { d, _ -> ab = d; progress(vb + ab, -1) }() }
                     vj.await(); aj.await()
                 }
-                MediaMux.merge(v, a, part, webm = item.fileName.endsWith(".webm", true))
-                v.delete(); a.delete()
+                // An extra track that fails is left out; the video keeps the first audio.
+                val kept = extra.filter { (u, f) ->
+                    runCatching { direct(u, item.headers, f, trackSpace(1)) { d, _ -> progress(vb + ab + d, -1) }() }
+                        .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; f.delete() }.isSuccess
+                }.map { MediaMux.Audio(it.second) }
+                MediaMux.mergeAll(v, listOf(MediaMux.Audio(a)) + kept, part, webm = item.fileName.endsWith(".webm", true))
+                v.delete(); a.delete(); extra.forEach { it.second.delete() }
                 part.length()
             }
             // G8-2: a variant with a separate audio rendition is saved as two tracks and joined here.
             item.isHls -> {
                 var container: String? = null
                 val n = HlsDownloader(client, item.headers, item.heightWanted(), item.audioWantOf())
-                    .download(item.url, part, join = { v, a, o -> MediaMux.merge(v, a, o, webm = false) }, onContainer = { container = it }, progress = progress)
+                    .download(item.url, part, join = { v, a, o -> MediaMux.mergeAll(v, a, o, webm = false) }, onContainer = { container = it }, progress = progress)
                 // NF-2b-4: fMP4 and joined streams are MP4 already; a TS stream is remuxed to MP4 here, or kept as TS.
                 val c = container ?: run {
                     OnlineDownloads.stage(item.id, "convert")

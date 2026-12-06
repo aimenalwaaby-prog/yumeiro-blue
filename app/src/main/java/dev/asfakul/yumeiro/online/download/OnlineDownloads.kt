@@ -102,11 +102,15 @@ object OnlineDownloads {
         /** OL-5: audio track picked in the popup (label or language); null = the stream's default. */
         val audioPref: String? = null,
         /** OL-5: subtitles to save next to the file: [DownloadTracks.SUBS_NONE], [DownloadTracks.SUBS_ALL] or a label / language. */
-        val subsPref: String = DownloadTracks.SUBS_NONE,
+        val subsPref: String = DownloadTracks.SUBS_ALL,
         /** OL-5: subtitle files the source offered (label to URL), saved after the video when [subsPref] asks. */
         val subs: List<Pair<String, String>> = emptyList(),
         /** r37 item 18: a playlist song: also saved to the phone's Music folder (device music), whatever the setting. */
         val toMusic: Boolean = false,
+        /** r37 item 22: the source's other separate audio tracks (dub / original…), joined in after [audioUrl]. */
+        val moreAudio: List<String> = emptyList(),
+        /** r37 item 22: what to look up intro / outro times with (an [OfflineSkips.Query] as JSON), saved next to the file. */
+        val skipQuery: String? = null,
     ) {
         val fraction: Float get() = if (total > 0) (bytes.toFloat() / total).coerceIn(0f, 1f) else 0f
         val active: Boolean get() = status == Status.QUEUED || status == Status.RUNNING
@@ -215,7 +219,8 @@ object OnlineDownloads {
         val link = s.link ?: return tr(R.string.no_source_yet, "No source yet")
         val folder = if (s.episode != null) DownloadNaming.seriesFolder(s.detail.name, s.api, s.version) else ""
         offMain { OfflineMeta.save(context, s.detail) }   // #62
-        return enqueue(context, s.title, s.api, s.detail.url, s.episode?.label, s.detail.posterUrl, s.detail.posterHeaders, link, folder, s.version, keep)
+        return enqueue(context, s.title, s.api, s.detail.url, s.episode?.label, s.detail.posterUrl, s.detail.posterHeaders, link, folder, s.version, keep,
+            skipQuery = OfflineSkips.queryOf(s.detail, s.episode, s.index)?.json())
     }
 
     /**
@@ -238,6 +243,7 @@ object OnlineDownloads {
         posterUrl: String?, posterHeaders: Map<String, String>, link: OnlineLink,
         folder: String = "", version: String? = null, keep: Boolean? = null,
         pick: DownloadTracks.Pick? = null, subs: List<Pair<String, String>> = emptyList(),
+        skipQuery: String? = null,
     ): String? {
         ensureLoaded(context)
         // R15 forced download: DASH and split video/audio sources are saved too (ForceGrab).
@@ -247,8 +253,9 @@ object OnlineDownloads {
         val name = safeName(listOfNotNull(title.takeIf { it.isNotBlank() }, link.qualityLabel.takeIf { it.isNotBlank() }).joinToString(" ")) + "-" + id + "." + ext
         val item = Item(id, title, api, titleUrl, episodeLabel, posterUrl, posterHeaders, link.url, link.isHls, headersFor(link), name,
             folder = folder, version = version, keep = keep ?: DownloadSettings.keepByDefault.value, quality = link.qualityLabel.ifBlank { null },
-            isDash = link.isDash, audioUrl = link.audioTracks.firstOrNull()?.first,
-            maxHeight = pick?.maxHeight ?: -1, audioPref = pick?.audio, subsPref = pick?.subtitles ?: DownloadTracks.SUBS_NONE, subs = subs, profile = owner)
+            isDash = link.isDash, audioUrl = link.audioTracks.firstOrNull()?.first, moreAudio = link.audioTracks.drop(1).map { it.first },
+            maxHeight = pick?.maxHeight ?: -1, audioPref = pick?.audio, subsPref = pick?.subtitles ?: DownloadTracks.SUBS_ALL, subs = subs, profile = owner,
+            skipQuery = skipQuery)
         update { list -> listOf(item) + list.filterNot { it.id == id } }
         start(context, id)
         return null
@@ -264,7 +271,7 @@ object OnlineDownloads {
      * Queues whole episodes of [detail] ([episodes]: index in watch order → episode). Links are
      * found when each download starts. Returns how many were added (already saved/queued skipped).
      */
-    fun enqueueEpisodes(context: Context, detail: OnlineDetail, version: String, episodes: List<Pair<Int, OnlineEpisode>>, keep: Boolean? = null, maxHeight: Int = -1, subsPref: String = DownloadTracks.SUBS_NONE): Int {
+    fun enqueueEpisodes(context: Context, detail: OnlineDetail, version: String, episodes: List<Pair<Int, OnlineEpisode>>, keep: Boolean? = null, maxHeight: Int = -1, subsPref: String = DownloadTracks.SUBS_ALL): Int {
         ensureLoaded(context); DownloadSettings.init(context)
         // #62: the title page's details and images, for the offline page.
         offMain { OfflineMeta.save(context, detail) }
@@ -283,6 +290,7 @@ object OnlineDownloads {
                 data = ep.data, order = index, keep = keep ?: DownloadSettings.keepByDefault.value,
                 baseName = DownloadNaming.episodeBase(ep.season, ep.episode, ep.name, index),
                 maxHeight = maxHeight, subsPref = subsPref, profile = owner,
+                skipQuery = OfflineSkips.queryOf(detail, ep, index)?.json(),
             )
         }
         if (added.isEmpty()) return 0
@@ -527,7 +535,8 @@ object OnlineDownloads {
         .put("keep", i.keep).put("finishedAt", i.finishedAt).put("quality", i.quality).put("publicUri", i.publicUri)
         .put("base", i.baseName).put("dash", i.isDash).put("audio", i.audioUrl)
         .put("hidden", i.hidden).put("profile", i.profile).put("maxH", i.maxHeight)
-        .put("aPref", i.audioPref).put("sPref", i.subsPref).put("tm", i.toMusic)
+        .put("aPref", i.audioPref).put("sPref", i.subsPref).put("tm", i.toMusic).put("skq", i.skipQuery)
+        .put("aus", JSONArray().apply { i.moreAudio.forEach { put(it) } })
         .put("subs", JSONArray().apply { i.subs.forEach { (l, u) -> put(JSONArray().put(l).put(u)) } })
 
     internal fun from(o: JSONObject): Item? {
@@ -548,7 +557,8 @@ object OnlineDownloads {
             isDash = o.optBoolean("dash"), audioUrl = str("audio"),
             hidden = o.optBoolean("hidden"), profile = o.optString("profile").ifBlank { "0" },
             maxHeight = o.optInt("maxH", -1),
-            audioPref = str("aPref"), subsPref = o.optString("sPref"), toMusic = o.optBoolean("tm"),
+            audioPref = str("aPref"), subsPref = o.optString("sPref", DownloadTracks.SUBS_ALL), toMusic = o.optBoolean("tm"),
+            skipQuery = str("skq"), moreAudio = o.optJSONArray("aus")?.let { a -> (0 until a.length()).mapNotNull { k -> a.optString(k).ifBlank { null } } }.orEmpty(),
             subs = o.optJSONArray("subs")?.let { a -> (0 until a.length()).mapNotNull { k -> a.optJSONArray(k)?.let { p -> p.optString(0) to p.optString(1) }?.takeIf { it.second.isNotBlank() } } }.orEmpty(),
         )
     }

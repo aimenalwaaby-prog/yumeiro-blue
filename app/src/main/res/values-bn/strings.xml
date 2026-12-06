@@ -5083,4 +5083,5 @@
     <string name="pa_row_title">প্লেয়ার বোতাম</string>
     <string name="pa_row_hint">ফুল স্ক্রিনে এগুলো সিক বারের নিচে এক সারিতে দেখায়। ক্রম বদলান বা যেগুলো ব্যবহার করেন না লুকান।</string>
     <string name="pa_shown">সিক বারের নিচে দেখায়</string>
+    <string name="no_subtitle">কোনো সাবটাইটেল নেই</string>
 </resources>

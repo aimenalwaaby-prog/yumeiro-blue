@@ -76,6 +76,14 @@ object AnimeSync {
         }
     }
 
+    /** r37 item 22: a downloaded file plays: its saved intro / outro times (from the download) drive Skip as online. */
+    fun useOffline(key: String, segments: List<AniSkip.Segment>) {
+        _skips.value = if (OnlineSettings.skipIntro.value) Skips(key, segments) else Skips(key, emptyList())
+    }
+
+    /** r37 item 22: the download stopped playing; its times go (online playback loads its own). */
+    fun clearOffline(key: String) { if (_skips.value?.key == key) _skips.value = null }
+
     private fun keyOf(detail: OnlineDetail, episode: OnlineEpisode?, num: Int?) = "${detail.api}|${detail.url}|${num ?: 0}|${episode?.season ?: 0}"
 
     /** r37 item 13: the picked intro / recap / outro times of what is playing (empty when none are known). */

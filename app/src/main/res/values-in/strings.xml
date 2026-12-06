@@ -5083,4 +5083,5 @@
     <string name="pa_row_title">Tombol pemutar</string>
     <string name="pa_row_hint">Di layar penuh tombol tampil dalam satu baris di bawah bilah putar. Ubah urutan atau sembunyikan yang tidak dipakai.</string>
     <string name="pa_shown">Di bawah bilah putar</string>
+    <string name="no_subtitle">Tidak ada subtitle</string>
 </resources>

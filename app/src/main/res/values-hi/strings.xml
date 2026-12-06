@@ -5083,4 +5083,5 @@
     <string name="pa_row_title">प्लेयर बटन</string>
     <string name="pa_row_hint">फ़ुल स्क्रीन में ये सीक बार के नीचे एक पंक्ति में दिखते हैं। क्रम बदलें या जिनका उपयोग नहीं करते उन्हें छिपाएं।</string>
     <string name="pa_shown">सीक बार के नीचे</string>
+    <string name="no_subtitle">कोई सबटाइटल नहीं</string>
 </resources>

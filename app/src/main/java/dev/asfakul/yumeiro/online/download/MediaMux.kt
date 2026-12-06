@@ -102,17 +102,36 @@ object MediaMux {
         override fun release() = m.release()
     }
 
-    fun merge(video: File, audio: File, out: File, webm: Boolean, onProgress: (Float) -> Unit = {}) {
+    fun merge(video: File, audio: File, out: File, webm: Boolean, onProgress: (Float) -> Unit = {}) =
+        mergeAll(video, listOf(Audio(audio)), out, webm, onProgress)
+
+    /** r37 item 22: one audio track to join, with its language (BCP 47 / ISO 639, null = unknown). */
+    data class Audio(val file: File, val language: String? = null)
+
+    /** Most audio tracks one download keeps (dub + sub + a few more; each is small next to the video). */
+    const val MAX_AUDIO = 4
+
+    /**
+     * r37 item 22: joins a video-only file and every audio file in [audios] into one file with one track each, so
+     * the person can switch dub / original offline. The first audio is the default. A track's language goes into
+     * the file (the player names it). Samples of all tracks are interleaved by timestamp.
+     */
+    fun mergeAll(video: File, audios: List<Audio>, out: File, webm: Boolean, onProgress: (Float) -> Unit = {}) {
+        require(audios.isNotEmpty()) { "No audio to join" }
         out.delete()
         val media3 = useMedia3(webm = webm)
-        val sources = ArrayList<Pair<Reader, MediaFormat>>(2)
+        val inputs = listOf(Audio(video) to "video/") + audios.take(MAX_AUDIO).map { it to "audio/" }
+        val sources = ArrayList<Pair<Reader, MediaFormat>>(inputs.size)
         try {
-            for ((f, prefix) in listOf(video to "video/", audio to "audio/")) {
+            for ((input, prefix) in inputs) {
+                val f = input.file
                 val ex: Reader = if (media3) Media3Reader(f.absolutePath) else PlatformReader(f.absolutePath)
                 val track = (0 until ex.trackCount).firstOrNull { ex.format(it).getString(MediaFormat.KEY_MIME)?.startsWith(prefix) == true }
                     ?: run { ex.release(); throw IOException("No ${prefix.trimEnd('/')} track in ${f.name}") }
                 ex.select(track)
-                sources += ex to ex.format(track)
+                val format = ex.format(track)
+                input.language?.let { lang -> iso3(lang)?.let { format.setString(MediaFormat.KEY_LANGUAGE, it) } }
+                sources += ex to format
             }
         } catch (t: Throwable) {
             sources.forEach { runCatching { it.first.release() } }
@@ -129,11 +148,13 @@ object MediaMux {
                 .coerceAtLeast(4 * 1024 * 1024)
             val buffer = ByteBuffer.allocateDirect(size)
             val info = MediaCodec.BufferInfo()
-            val done = BooleanArray(2)
+            val done = BooleanArray(sources.size)
             var lastReport = 0L
-            while (!done[0] || !done[1]) {
+            while (true) {
                 // Next sample: the source whose timestamp is behind (keeps audio and video interleaved).
-                val i = (0..1).filter { !done[it] }.minByOrNull { sources[it].first.time } ?: break
+                var i = -1
+                for (k in sources.indices) if (!done[k] && (i < 0 || sources[k].first.time < sources[i].first.time)) i = k
+                if (i < 0) break
                 val ex = sources[i].first
                 buffer.clear()
                 val n = ex.read(buffer)
@@ -157,6 +178,14 @@ object MediaMux {
             muxer?.let { m -> runCatching { m.release() } }
             sources.forEach { runCatching { it.first.release() } }
         }
+    }
+
+    /** The three-letter code an MP4 track keeps (\"en\" / \"en-US\" / \"eng\" → \"eng\"); null when unknown. Pure. */
+    fun iso3(language: String): String? {
+        val tag = language.trim().replace('_', '-').substringBefore('-')
+        if (tag.isEmpty() || tag.equals("und", true)) return null
+        return runCatching { java.util.Locale.forLanguageTag(tag).isO3Language }.getOrNull()?.takeIf { it.length == 3 }
+            ?: tag.lowercase().takeIf { it.length == 3 && it.all { c -> c in 'a'..'z' } }
     }
 
     /**
