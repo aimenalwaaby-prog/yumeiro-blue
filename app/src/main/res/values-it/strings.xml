@@ -5088,4 +5088,5 @@
     <string name="yt_refresh_failed">Impossibile aggiornare. Controlla la connessione</string>
     <string name="yt_set_audio_format">Formato audio</string>
     <string name="yt_set_audio_format_line">Per download solo audio e playlist. M4A (AAC) si riproduce ovunque; WebM (Opus) è più leggero a parità di qualità. Auto: M4A se disponibile</string>
+    <string name="same_name_installed">%1$d installate · da repository diversi</string>
 </resources>

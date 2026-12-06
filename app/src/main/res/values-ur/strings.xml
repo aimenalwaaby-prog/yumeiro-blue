@@ -5088,4 +5088,5 @@
     <string name="yt_refresh_failed">ریفریش نہیں ہو سکا۔ اپنا کنکشن چیک کریں</string>
     <string name="yt_set_audio_format">آڈیو فارمیٹ</string>
     <string name="yt_set_audio_format_line">صرف آڈیو ڈاؤن لوڈز اور پلے لسٹس کے لیے۔ M4A (AAC) ہر جگہ چلتا ہے؛ WebM (Opus) اسی معیار پر چھوٹا ہے۔ آٹو: دستیاب ہو تو M4A</string>
+    <string name="same_name_installed">%1$d انسٹال · مختلف ریپوزٹریز سے</string>
 </resources>

@@ -5088,4 +5088,5 @@
     <string name="yt_refresh_failed">无法刷新，请检查网络连接</string>
     <string name="yt_set_audio_format">音频格式</string>
     <string name="yt_set_audio_format_line">用于纯音频下载和播放列表。M4A（AAC）到处都能播放；WebM（Opus）同等音质下更小。自动：有 M4A 时用 M4A</string>
+    <string name="same_name_installed">已安装 %1$d 个 · 来自不同仓库</string>
 </resources>

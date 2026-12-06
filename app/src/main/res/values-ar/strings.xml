@@ -5088,4 +5088,5 @@
     <string name="yt_refresh_failed">تعذّر التحديث. تحقّق من اتصالك</string>
     <string name="yt_set_audio_format">تنسيق الصوت</string>
     <string name="yt_set_audio_format_line">لتنزيلات الصوت فقط وقوائم التشغيل. ‏M4A (AAC) يعمل في كل مكان، وWebM (Opus) أصغر بالجودة نفسها. تلقائي: M4A عند توفره</string>
+    <string name="same_name_installed">%1$d مثبّتة · من مستودعات مختلفة</string>
 </resources>

@@ -5092,4 +5092,5 @@
     <string name="yt_refresh_failed">Couldn\'t refresh. Check your connection</string>
     <string name="yt_set_audio_format">Audio format</string>
     <string name="yt_set_audio_format_line">For audio-only downloads and playlists. M4A (AAC) plays everywhere; WebM (Opus) is smaller at the same quality. Auto: M4A when offered</string>
+    <string name="same_name_installed">%1$d installed · from different repositories</string>
 </resources>

@@ -5088,4 +5088,5 @@
     <string name="yt_refresh_failed">Tidak dapat muat semula. Semak sambungan anda</string>
     <string name="yt_set_audio_format">Format audio</string>
     <string name="yt_set_audio_format_line">Untuk muat turun audio sahaja dan senarai main. M4A (AAC) dimainkan di mana-mana; WebM (Opus) lebih kecil pada kualiti sama. Auto: M4A jika ada</string>
+    <string name="same_name_installed">%1$d dipasang · dari repositori berbeza</string>
 </resources>

@@ -5088,4 +5088,5 @@
     <string name="yt_refresh_failed">새로고침할 수 없습니다. 연결을 확인하세요</string>
     <string name="yt_set_audio_format">오디오 형식</string>
     <string name="yt_set_audio_format_line">오디오 전용 다운로드와 재생목록용. M4A(AAC)는 어디서나 재생되고 WebM(Opus)은 같은 음질에서 더 작습니다. 자동: 제공되면 M4A</string>
+    <string name="same_name_installed">%1$d개 설치됨 · 서로 다른 저장소</string>
 </resources>

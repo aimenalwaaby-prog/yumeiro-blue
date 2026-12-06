@@ -5088,4 +5088,5 @@
     <string name="yt_refresh_failed">รีเฟรชไม่ได้ ตรวจสอบการเชื่อมต่อของคุณ</string>
     <string name="yt_set_audio_format">รูปแบบเสียง</string>
     <string name="yt_set_audio_format_line">สำหรับดาวน์โหลดเฉพาะเสียงและเพลย์ลิสต์ M4A (AAC) เล่นได้ทุกที่ WebM (Opus) เล็กกว่าในคุณภาพเท่ากัน อัตโนมัติ: M4A ถ้ามี</string>
+    <string name="same_name_installed">ติดตั้ง %1$d รายการ · จากคลังต่างกัน</string>
 </resources>

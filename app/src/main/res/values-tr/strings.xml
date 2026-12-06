@@ -5088,4 +5088,5 @@
     <string name="yt_refresh_failed">Yenilenemedi. Bağlantınızı kontrol edin</string>
     <string name="yt_set_audio_format">Ses biçimi</string>
     <string name="yt_set_audio_format_line">Yalnızca ses indirmeleri ve oynatma listeleri için. M4A (AAC) her yerde çalar; WebM (Opus) aynı kalitede daha küçüktür. Otomatik: varsa M4A</string>
+    <string name="same_name_installed">%1$d yüklü · farklı depolardan</string>
 </resources>

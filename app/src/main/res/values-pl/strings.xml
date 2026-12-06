@@ -5088,4 +5088,5 @@
     <string name="yt_refresh_failed">Nie udało się odświeżyć. Sprawdź połączenie</string>
     <string name="yt_set_audio_format">Format dźwięku</string>
     <string name="yt_set_audio_format_line">Dla pobrań samego dźwięku i playlist. M4A (AAC) odtwarza się wszędzie; WebM (Opus) jest mniejszy przy tej samej jakości. Auto: M4A, jeśli dostępny</string>
+    <string name="same_name_installed">Zainstalowane: %1$d · z różnych repozytoriów</string>
 </resources>

@@ -5088,4 +5088,5 @@
     <string name="yt_refresh_failed">Aktualisieren fehlgeschlagen. Prüfe deine Verbindung</string>
     <string name="yt_set_audio_format">Audioformat</string>
     <string name="yt_set_audio_format_line">Für reine Audio-Downloads und Playlists. M4A (AAC) läuft überall; WebM (Opus) ist bei gleicher Qualität kleiner. Auto: M4A, wenn angeboten</string>
+    <string name="same_name_installed">%1$d installiert · aus verschiedenen Repositorys</string>
 </resources>

@@ -38,6 +38,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
@@ -62,6 +64,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -118,9 +122,15 @@ internal fun SourceFilterSheet(
     /** H-5 (owner item 5): the extensions "All" uses when Yumeiro opens; null = the option isn't offered here. */
     defaults: Set<String>? = null,
     onSaveDefaults: ((Set<String>) -> Unit)? = null,
+    /**
+     * r37 item 26: where each extension was installed from ("GitHub · owner/repo"). Non-null = extensions with the
+     * same name ("Aniketo", "Aniketo · Repo") fold into one entry that opens to every installed copy.
+     */
+    origin: ((String) -> String?)? = null,
 ) {
     val p = LocalMtPalette.current
     val t = texts
+    var openGroups by remember { mutableStateOf(setOfNotNull(selected?.let { sameNameBase(it, names) })) }
     var editingDefaults by rememberSaveable { mutableStateOf(false) }
     fun nameOf(id: String) = label?.invoke(id) ?: id
     // G9-8 (YF-TV-1): on TV the half-height sheet left every row below the second one off-screen,
@@ -223,13 +233,117 @@ internal fun SourceFilterSheet(
                         pinned = n in pins, onTogglePin = onTogglePin?.let { tp -> { tp(n) } }, tagPrefix = t.tag,
                     ) { onPick(n) }
                 }
+                // r37 item 26: one entry per name; a name installed from several repositories opens to all of them,
+                // each with its own provider name and where it came from.
+                fun androidx.compose.foundation.lazy.LazyListScope.rows(list: List<String>, section: String) {
+                    if (origin == null) { items(list, key = { it }) { n -> row(n) }; return }
+                    sameNameGroups(list, names).forEach { e ->
+                        if (e.members.size == 1) item(e.members[0]) { row(e.members[0]) }
+                        else {
+                            val open = e.base in openGroups || query.isNotBlank()
+                            item("g_${section}_${e.base}") {
+                                SameNameHeader(e.base, e.members.size, open, e.members.any { it == selected }, t.tag) {
+                                    openGroups = if (e.base in openGroups) openGroups - e.base else openGroups + e.base
+                                }
+                            }
+                            if (open) items(e.members, key = { it }) { n ->
+                                Column(Modifier.padding(start = 20.dp).testTag("${t.tag}_member_$n")) {
+                                    val st = status(n)
+                                    val sub = when (st) {
+                                        SourceStatus.Loading -> tr(R.string.loading_2, "Loading…")
+                                        SourceStatus.Failed -> t.failed
+                                        SourceStatus.NeedsSetup -> tr(R.string.needs_setup, "Needs setup")
+                                        is SourceStatus.Ready -> t.ready(st.titles)
+                                        SourceStatus.Idle -> tr(R.string.tap_to_load, "Tap to load")
+                                    }
+                                    val from = remember(n) { origin?.invoke(n) }
+                                    val base = remember(n, details) { details?.invoke(n) } ?: dev.asfakul.yumeiro.online.ExtensionLabels.Label(n, null, "")
+                                    val info = if (from == null) base else base.copy(line = listOf(base.line, from).filter { it.isNotBlank() }.joinToString(" • "))
+                                    FilterRow(
+                                        n, nameOf(n), sub, selected == n, details = info, loading = st == SourceStatus.Loading, failed = st == SourceStatus.Failed,
+                                        pinned = n in pins, onTogglePin = onTogglePin?.let { tp -> { tp(n) } }, tagPrefix = t.tag,
+                                    ) { onPick(n) }
+                                }
+                            }
+                        }
+                    }
+                }
                 if (sectioned) {
-                    items(shown.take(pinnedShown), key = { it }) { n -> row(n) }
+                    rows(shown.take(pinnedShown), "p")
                     if (pinnedShown < shown.size) item("h_others") { SectionHead(tr(R.string.others, "Others"), null, "${t.tag}-head-others") }
-                    items(shown.drop(pinnedShown), key = { it }) { n -> row(n) }
-                } else items(shown, key = { it }) { n -> row(n) }
+                    rows(shown.drop(pinnedShown), "o")
+                } else rows(shown, "a")
             }
         }
+    }
+}
+
+/** r37 item 26: the folded entry for extensions sharing [base]; tap opens or closes the installed copies. */
+@Composable
+private fun SameNameHeader(base: String, count: Int, open: Boolean, holdsSelected: Boolean, tag: String, onToggle: () -> Unit) {
+    val p = LocalMtPalette.current
+    val bg by animateColorAsState(if (holdsSelected && !open) p.accent.copy(alpha = 0.14f) else Color.Transparent, label = "group_bg")
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp).background(bg, yuRound(16))
+            .clickable(onClickLabel = if (open) tr(R.string.collapse, "Collapse") else tr(R.string.expand, "Expand"), onClick = onToggle)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .semantics { stateDescription = if (open) "Expanded" else "Collapsed" }
+            .testTag("${tag}_group_$base"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ChannelAvatar(base, selected = holdsSelected, size = 40.dp, mix = false)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(base, color = p.textPrimary, fontSize = 15.sp, fontWeight = if (holdsSelected) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tr(R.string.same_name_installed, "%1\$d installed · from different repositories", count), color = p.textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(
+            if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null,
+            tint = p.textSecondary, modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
+/** r37 item 26: one entry of the folded list: a single extension, or every installed copy of one name. */
+internal data class SameName(val base: String, val members: List<String>)
+
+/**
+ * r37 item 26, pure: the name [n] was installed under before PIN-2 made it unique ("Aniketo · Repo", "Aniketo · 2"
+ * → "Aniketo"), when that name is really shared in [all]; otherwise [n] itself.
+ */
+internal fun sameNameBase(n: String, all: List<String>): String {
+    val cut = n.lastIndexOf(" · ")
+    if (cut <= 0) return n
+    val base = n.substring(0, cut)
+    return if (all.any { it == base } || all.count { it != n && it.startsWith("$base · ") } > 0) base else n
+}
+
+/** r37 item 26, pure: [list] folded by [sameNameBase] (first appearance keeps the order; members in list order). */
+internal fun sameNameGroups(list: List<String>, all: List<String>): List<SameName> {
+    val out = LinkedHashMap<String, MutableList<String>>()
+    list.forEach { n -> out.getOrPut(sameNameBase(n, all)) { ArrayList() }.add(n) }
+    return out.map { (b, m) -> SameName(b, m) }
+}
+
+/**
+ * r37 item 26, pure: where a repository lives, from its URL: "GitHub · owner/repo" (github.com, raw and jsDelivr
+ * links), "GitLab · …", "Codeberg · …", else the host. Null for a blank or unreadable URL.
+ */
+internal fun repoOrigin(url: String?): String? {
+    val u = url?.trim().orEmpty()
+    if (u.isEmpty()) return null
+    val noScheme = u.substringAfter("://", u)
+    val host = noScheme.substringBefore('/').substringBefore(':').lowercase().removePrefix("www.")
+    if (host.isEmpty()) return null
+    val path = noScheme.substringAfter('/', "").split('/').filter { it.isNotBlank() }
+    fun ownerRepo(skip: Int = 0) = path.drop(skip).take(2).takeIf { it.size == 2 }?.joinToString("/")
+    return when {
+        host == "github.com" || host == "raw.githubusercontent.com" -> ownerRepo()?.let { "GitHub · $it" } ?: "GitHub"
+        host == "cdn.jsdelivr.net" && path.firstOrNull() == "gh" -> ownerRepo(1)?.let { "GitHub · ${it.substringBefore('@')}" } ?: "GitHub"
+        host.endsWith("github.io") -> "GitHub · ${host.removeSuffix(".github.io")}"
+        host == "gitlab.com" -> ownerRepo()?.let { "GitLab · $it" } ?: "GitLab"
+        host == "codeberg.org" -> ownerRepo()?.let { "Codeberg · $it" } ?: "Codeberg"
+        else -> host
     }
 }
 
