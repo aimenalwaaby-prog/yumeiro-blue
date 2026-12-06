@@ -5085,4 +5085,7 @@
     <string name="pa_shown">Unter der Zeitleiste</string>
     <string name="no_subtitle">Kein Untertitel</string>
     <string name="never_show_again">Nie wieder anzeigen</string>
+    <string name="yt_refresh_failed">Aktualisieren fehlgeschlagen. Prüfe deine Verbindung</string>
+    <string name="yt_set_audio_format">Audioformat</string>
+    <string name="yt_set_audio_format_line">Für reine Audio-Downloads und Playlists. M4A (AAC) läuft überall; WebM (Opus) ist bei gleicher Qualität kleiner. Auto: M4A, wenn angeboten</string>
 </resources>

@@ -5085,4 +5085,7 @@
     <string name="pa_shown">Onder de tijdbalk</string>
     <string name="no_subtitle">Geen ondertitel</string>
     <string name="never_show_again">Nooit meer tonen</string>
+    <string name="yt_refresh_failed">Vernieuwen mislukt. Controleer je verbinding</string>
+    <string name="yt_set_audio_format">Audioformaat</string>
+    <string name="yt_set_audio_format_line">Voor alleen-audio-downloads en playlists. M4A (AAC) speelt overal af; WebM (Opus) is kleiner bij dezelfde kwaliteit. Auto: M4A als beschikbaar</string>
 </resources>

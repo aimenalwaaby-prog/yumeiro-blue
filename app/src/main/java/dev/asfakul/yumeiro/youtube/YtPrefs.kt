@@ -28,6 +28,9 @@ object YtPrefs {
     private val _audioRate = MutableStateFlow(0)
     /** Hz; 0 = Auto (highest). */
     val audioRate: StateFlow<Int> = _audioRate.asStateFlow()
+    private val _audioFormat = MutableStateFlow(YtDownloadOptions.AudioFormat.AUTO)
+    /** r37 item 28: M4A (AAC) or WebM (Opus) for downloads; Auto = M4A when offered. */
+    val audioFormat: StateFlow<YtDownloadOptions.AudioFormat> = _audioFormat.asStateFlow()
     @Volatile private var loaded = false
 
     /** Sample rates offered in Settings (0 = Auto). YouTube serves 48 kHz (Opus, some AAC), 44.1 kHz and 22.05 kHz. */
@@ -41,20 +44,23 @@ object YtPrefs {
         _background.value = p.getBoolean("background", false)
         _codec.value = YtDownloadOptions.Codec.from(p.getString("codec", null))
         _audioRate.value = p.getInt("audio_rate", 0).takeIf { it in RATES } ?: 0
+        _audioFormat.value = YtDownloadOptions.AudioFormat.from(p.getString("audio_format", null))
     }
 
     fun setAutoNext(c: Context, v: Boolean) { _autoNext.value = v; edit(c) { putBoolean("auto_next", v) } }
     fun setBackground(c: Context, v: Boolean) { _background.value = v; edit(c) { putBoolean("background", v) } }
     fun setCodec(c: Context, v: YtDownloadOptions.Codec) { _codec.value = v; edit(c) { putString("codec", v.name) } }
     fun setAudioRate(c: Context, v: Int) { _audioRate.value = v; edit(c) { putInt("audio_rate", v) } }
+    fun setAudioFormat(c: Context, v: YtDownloadOptions.AudioFormat) { _audioFormat.value = v; edit(c) { putString("audio_format", v.name) } }
 
     /** What the downloader uses now. */
-    fun downloadPref(): YtDownloadOptions.Pref = YtDownloadOptions.Pref(_codec.value, _audioRate.value)
+    fun downloadPref(): YtDownloadOptions.Pref = YtDownloadOptions.Pref(_codec.value, _audioRate.value, _audioFormat.value)
 
     /** What the download popup shows as a fact ("VP9 · 48 kHz"); null when both are Auto. */
     fun downloadSummary(): String? = listOfNotNull(
         _codec.value.takeIf { it != YtDownloadOptions.Codec.AUTO }?.label,
         rateLabel(_audioRate.value),
+        _audioFormat.value.takeIf { it != YtDownloadOptions.AudioFormat.AUTO }?.label,
     ).joinToString(" · ").ifBlank { null }
 
     private inline fun edit(c: Context, f: android.content.SharedPreferences.Editor.() -> Unit) =

@@ -5085,4 +5085,7 @@
     <string name="pa_shown">Sous la barre de progression</string>
     <string name="no_subtitle">Aucun sous-titre</string>
     <string name="never_show_again">Ne plus afficher</string>
+    <string name="yt_refresh_failed">Actualisation impossible. Vérifiez votre connexion</string>
+    <string name="yt_set_audio_format">Format audio</string>
+    <string name="yt_set_audio_format_line">Pour les téléchargements audio seul et les playlists. M4A (AAC) se lit partout ; WebM (Opus) est plus léger à qualité égale. Auto : M4A si proposé</string>
 </resources>

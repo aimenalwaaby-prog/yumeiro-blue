@@ -5085,4 +5085,7 @@
     <string name="pa_shown">Dưới thanh tua</string>
     <string name="no_subtitle">Không có phụ đề</string>
     <string name="never_show_again">Không hiển thị lại</string>
+    <string name="yt_refresh_failed">Không thể làm mới. Hãy kiểm tra kết nối</string>
+    <string name="yt_set_audio_format">Định dạng âm thanh</string>
+    <string name="yt_set_audio_format_line">Cho tải chỉ âm thanh và danh sách phát. M4A (AAC) phát ở mọi nơi; WebM (Opus) nhỏ hơn với cùng chất lượng. Tự động: M4A khi có</string>
 </resources>

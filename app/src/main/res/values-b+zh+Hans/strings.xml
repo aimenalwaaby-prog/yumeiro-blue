@@ -5085,4 +5085,7 @@
     <string name="pa_shown">显示在进度条下方</string>
     <string name="no_subtitle">无字幕</string>
     <string name="never_show_again">不再显示</string>
+    <string name="yt_refresh_failed">无法刷新，请检查网络连接</string>
+    <string name="yt_set_audio_format">音频格式</string>
+    <string name="yt_set_audio_format_line">用于纯音频下载和播放列表。M4A（AAC）到处都能播放；WebM（Opus）同等音质下更小。自动：有 M4A 时用 M4A</string>
 </resources>

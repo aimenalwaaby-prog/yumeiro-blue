@@ -5085,4 +5085,7 @@
     <string name="pa_shown">Под полосой перемотки</string>
     <string name="no_subtitle">Нет субтитров</string>
     <string name="never_show_again">Больше не показывать</string>
+    <string name="yt_refresh_failed">Не удалось обновить. Проверьте подключение</string>
+    <string name="yt_set_audio_format">Формат аудио</string>
+    <string name="yt_set_audio_format_line">Для загрузок только аудио и плейлистов. M4A (AAC) играет везде; WebM (Opus) меньше при том же качестве. Авто: M4A, если есть</string>
 </resources>

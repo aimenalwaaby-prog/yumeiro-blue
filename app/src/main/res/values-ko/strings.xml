@@ -5085,4 +5085,7 @@
     <string name="pa_shown">탐색 바 아래 표시</string>
     <string name="no_subtitle">자막 없음</string>
     <string name="never_show_again">다시 보지 않기</string>
+    <string name="yt_refresh_failed">새로고침할 수 없습니다. 연결을 확인하세요</string>
+    <string name="yt_set_audio_format">오디오 형식</string>
+    <string name="yt_set_audio_format_line">오디오 전용 다운로드와 재생목록용. M4A(AAC)는 어디서나 재생되고 WebM(Opus)은 같은 음질에서 더 작습니다. 자동: 제공되면 M4A</string>
 </resources>

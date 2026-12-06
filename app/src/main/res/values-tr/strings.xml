@@ -5085,4 +5085,7 @@
     <string name="pa_shown">Arama çubuğunun altında</string>
     <string name="no_subtitle">Altyazı yok</string>
     <string name="never_show_again">Bir daha gösterme</string>
+    <string name="yt_refresh_failed">Yenilenemedi. Bağlantınızı kontrol edin</string>
+    <string name="yt_set_audio_format">Ses biçimi</string>
+    <string name="yt_set_audio_format_line">Yalnızca ses indirmeleri ve oynatma listeleri için. M4A (AAC) her yerde çalar; WebM (Opus) aynı kalitede daha küçüktür. Otomatik: varsa M4A</string>
 </resources>

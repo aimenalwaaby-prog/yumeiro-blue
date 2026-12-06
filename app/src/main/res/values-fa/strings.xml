@@ -5085,4 +5085,7 @@
     <string name="pa_shown">زیر نوار پیشرفت</string>
     <string name="no_subtitle">بدون زیرنویس</string>
     <string name="never_show_again">دیگر نشان نده</string>
+    <string name="yt_refresh_failed">به‌روزرسانی نشد. اتصال خود را بررسی کنید</string>
+    <string name="yt_set_audio_format">قالب صدا</string>
+    <string name="yt_set_audio_format_line">برای دانلودهای فقط صوتی و فهرست‌های پخش. M4A (AAC) همه‌جا پخش می‌شود؛ WebM (Opus) با همان کیفیت کم‌حجم‌تر است. خودکار: M4A در صورت وجود</string>
 </resources>

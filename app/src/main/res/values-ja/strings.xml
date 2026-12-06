@@ -5085,4 +5085,7 @@
     <string name="pa_shown">シークバーの下に表示</string>
     <string name="no_subtitle">字幕なし</string>
     <string name="never_show_again">今後表示しない</string>
+    <string name="yt_refresh_failed">更新できませんでした。接続を確認してください</string>
+    <string name="yt_set_audio_format">音声フォーマット</string>
+    <string name="yt_set_audio_format_line">音声のみのダウンロードとプレイリスト用。M4A（AAC）はどこでも再生でき、WebM（Opus）は同じ音質でより小さいです。自動：あれば M4A</string>
 </resources>

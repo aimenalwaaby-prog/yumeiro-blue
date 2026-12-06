@@ -23,12 +23,26 @@ object YtDownloadOptions {
     /** OL-12: the choice a playlist batch queues for every song (resolved by [bestAudio] at start). */
     val AUTO_AUDIO_CHOICE = Choice(label = tr(R.string.best_audio, "Best audio"), detail = tr(R.string.m4a_when_offered, "M4A when offered"), videoItag = -1, audioItag = AUTO_AUDIO, container = "m4a", sizeBytes = -1, audioOnly = true)
 
-    /** OL-12: best audio-only choice of [choices]: M4A (AAC, plays everywhere) first, then any; highest bitrate. */
-    fun bestAudio(choices: List<Choice>): Choice? {
+    /** r37 item 28: the playlist-batch choice for [format] (WebM when Opus is asked for, else M4A). */
+    fun autoAudioChoice(format: AudioFormat): Choice =
+        if (format == AudioFormat.OPUS) AUTO_AUDIO_CHOICE.copy(detail = "WebM · Opus", container = "webm") else AUTO_AUDIO_CHOICE
+
+    /**
+     * OL-12: best audio-only choice of [choices]: M4A (AAC, plays everywhere) first, then any; highest bitrate.
+     * r37 item 28: [format] from Settings → YouTube picks the container first (M4A or WebM Opus) when offered.
+     */
+    fun bestAudio(choices: List<Choice>, format: AudioFormat = AudioFormat.AUTO): Choice? {
         val audio = choices.filter { it.audioOnly && it.audioItag > 0 }
         if (audio.isNotEmpty() && audio.first().preferred) return audio.first()
         fun kbps(c: Choice) = c.label.filter(Char::isDigit).toIntOrNull() ?: 0
-        return audio.filter { it.container == "m4a" }.maxByOrNull(::kbps) ?: audio.maxByOrNull(::kbps)
+        val first = if (format == AudioFormat.OPUS) "webm" else "m4a"
+        return audio.filter { it.container == first }.maxByOrNull(::kbps) ?: audio.maxByOrNull(::kbps)
+    }
+
+    /** r37 item 28: audio format for downloads (Settings → YouTube). AUTO = M4A (AAC) when offered, it plays everywhere. */
+    enum class AudioFormat(val label: String, val container: String?) {
+        AUTO("Auto", null), M4A("M4A · AAC", "m4a"), OPUS("WebM · Opus", "webm");
+        companion object { fun from(s: String?): AudioFormat = entries.firstOrNull { it.name == s } ?: AUTO }
     }
 
     /** r34 item 27: preferred video codec for downloads (Settings → YouTube). AUTO = H.264 first (plays everywhere). */
@@ -38,7 +52,7 @@ object YtDownloadOptions {
     }
 
     /** r34 item 27: what Settings → YouTube asks for. [audioRate] in Hz, 0 = Auto (highest). */
-    data class Pref(val codec: Codec = Codec.AUTO, val audioRate: Int = 0)
+    data class Pref(val codec: Codec = Codec.AUTO, val audioRate: Int = 0, val audioFormat: AudioFormat = AudioFormat.AUTO)
 
     data class Video(val itag: Int, val height: Int, val fps: Int, val container: String, val codec: String, val size: Long, val videoOnly: Boolean)
     data class Audio(val itag: Int, val bitrate: Int, val container: String, val codec: String, val size: Long, val original: Boolean = true, val sampleRate: Int = 0)
@@ -137,13 +151,15 @@ object YtDownloadOptions {
         // Audio only (music): every bitrate, original language track.
         // r34 item 27: the audio that matches Settings → YouTube (rate, Auto = highest) comes first.
         val audioPool = main.filter { it.container == "m4a" || it.container == "webm" }
-        val bestAudio = pickAudio(audioPool, pref)
+        // r37 item 28: the audio format asked for in Settings (M4A or WebM Opus) comes first when the video offers it.
+        val formatPool = pref.audioFormat.container?.let { c -> audioPool.filter { it.container == c } }.orEmpty().ifEmpty { audioPool }
+        val bestAudio = pickAudio(formatPool, pref)
         audioPool.sortedWith(compareByDescending<Audio> { it == bestAudio }.thenByDescending { it.bitrate }).forEach { a ->
             out += Choice(
                 label = "Audio ${(a.bitrate / 1000).coerceAtLeast(1)} kbps",
                 detail = listOf(if (a.container == "m4a") "M4A" else "WebM", codecName(a.codec), khz(a.sampleRate), mb(a.size)).filter { it.isNotBlank() }.joinToString(" · "),
                 videoItag = -1, audioItag = a.itag, container = a.container, sizeBytes = a.size, audioOnly = true,
-                sampleRate = a.sampleRate, preferred = a == bestAudio && pref.audioRate > 0,
+                sampleRate = a.sampleRate, preferred = a == bestAudio && (pref.audioRate > 0 || pref.audioFormat != AudioFormat.AUTO),
             )
         }
         return out.distinctBy { Triple(it.videoItag, it.audioItag, it.audioOnly) }

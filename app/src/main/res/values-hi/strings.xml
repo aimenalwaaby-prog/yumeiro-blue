@@ -5085,4 +5085,7 @@
     <string name="pa_shown">सीक बार के नीचे</string>
     <string name="no_subtitle">कोई सबटाइटल नहीं</string>
     <string name="never_show_again">फिर कभी न दिखाएँ</string>
+    <string name="yt_refresh_failed">रीफ़्रेश नहीं हो सका। अपना कनेक्शन जाँचें</string>
+    <string name="yt_set_audio_format">ऑडियो फ़ॉर्मैट</string>
+    <string name="yt_set_audio_format_line">केवल-ऑडियो डाउनलोड और प्लेलिस्ट के लिए। M4A (AAC) हर जगह चलता है; WebM (Opus) उसी गुणवत्ता में छोटा है। ऑटो: उपलब्ध हो तो M4A</string>
 </resources>

@@ -203,7 +203,9 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
 
     var endlessUsed by YmStore.endlessUsed
     var endlessMisses by YmStore.endlessMisses
-    fun loadHome(force: Boolean = false) {
+    // r37 item 28: pull down on Home or a chip page loads it fresh (there was no way to refresh).
+    var pulling by remember { mutableStateOf(false) }
+    fun loadHome(force: Boolean = false, onDone: () -> Unit = {}) {
         val g = ++YmStore.homeGen
         val forChip = chip
         YmStore.homeFor = forChip
@@ -225,7 +227,9 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
                 }
             }
             val r = runCatching { YtMusicApi.browse(app, target, force) }
-            if (g != YmStore.homeGen) return@launch
+            if (g != YmStore.homeGen) { onDone(); return@launch }
+            if (force && r.isFailure && home.page != null) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.yt_refresh_failed, "Couldn't refresh. Check your connection"))
+            onDone()
             home = r.fold(
                 { p ->
                     if (target.browseId == YtMusicApi.HOME && p.chips.isNotEmpty() && forChip == CHIP_HOME) chips = p.chips
@@ -389,6 +393,7 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
             }) {
             val state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("ytm_home:" + chip)
             YtEndlessTrigger(state, home.canLoadMore || endlessOpen) { moreHome() }
+            YtPullRefresh(pulling, { pulling = true; loadHome(true) { pulling = false } }, "ytmusic_refresh") {
             LazyColumn(Modifier.fillMaxSize().testTag("youtube_music_list"), state = state, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 if (chip == CHIP_EXPLORE) item("explore_tiles") { ExploreTiles(open) }
                 // r37 item 18: downloaded songs (playlist downloads too) are YouTube Music's offline shelf.
@@ -416,6 +421,7 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
                         Text(stringResource(R.string.use_simple_discovery_instead), color = SpotifyGreen)
                     }
                 }
+            }
             }
             }
                     }

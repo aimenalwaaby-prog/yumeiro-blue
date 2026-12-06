@@ -5085,4 +5085,7 @@
     <string name="pa_shown">Di bawah bilah putar</string>
     <string name="no_subtitle">Tidak ada subtitle</string>
     <string name="never_show_again">Jangan tampilkan lagi</string>
+    <string name="yt_refresh_failed">Tidak dapat memuat ulang. Periksa koneksi Anda</string>
+    <string name="yt_set_audio_format">Format audio</string>
+    <string name="yt_set_audio_format_line">Untuk unduhan audio saja dan playlist. M4A (AAC) diputar di mana saja; WebM (Opus) lebih kecil dengan kualitas sama. Otomatis: M4A jika tersedia</string>
 </resources>

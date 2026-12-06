@@ -124,7 +124,7 @@ object SettingsCatalog {
             settings = listOf(tr(R.string.assistant, "Assistant"), tr(R.string.subtitle_translation, "Subtitle translation"), tr(R.string.search_the_web, "Search the web"), tr(R.string.chat, "Chat"), tr(R.string.recommendations, "Recommendations"), tr(R.string.keep_honorifics, "Keep honorifics"))),
         YOUTUBE(Group.ACCOUNT, tr(R.string.yt_set_title, "YouTube"), tr(R.string.yt_set_catalog_line, "Autoplay next, background play, download codec and audio rate, optional sign-in"),
             listOf("google", "login", "sign in", "bot", "age", "cookies", "cookie", "paste", "token", "youtube music", "autoplay", "next", "background", "codec", "vp9", "av1", "h264", "audio", "khz", "hz", "download"), route = "youtube",
-            settings = listOf(tr(R.string.yt_set_autonext, "Autoplay next"), tr(R.string.yt_set_background, "Keep playing in the background"), tr(R.string.yt_set_codec, "Video codec"), tr(R.string.yt_set_audio_rate, "Audio sample rate"), tr(R.string.youtube_account, "YouTube account"))),
+            settings = listOf(tr(R.string.yt_set_autonext, "Autoplay next"), tr(R.string.yt_set_background, "Keep playing in the background"), tr(R.string.yt_set_codec, "Video codec"), tr(R.string.yt_set_audio_rate, "Audio sample rate"), tr(R.string.yt_set_audio_format, "Audio format"), tr(R.string.youtube_account, "YouTube account"))),
         TOGETHER(Group.ACCOUNT, tr(R.string.watch_together, "Watch together"), tr(R.string.sync_playback_with_people_on_the, "Sync playback with people on the same Wi-Fi"),
             listOf("party", "sync", "friends", "share"), route = "together"),
 

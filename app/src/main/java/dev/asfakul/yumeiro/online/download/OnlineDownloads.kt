@@ -319,7 +319,7 @@ object OnlineDownloads {
         ensureLoaded(context); DownloadSettings.init(context)
         val now = System.currentTimeMillis()
         val added = PlaylistDownload.toQueue(tracks, _items.value).mapIndexed { i, t ->
-            ytItem(t.id, t.title, t.channel, t.thumbnail, true, YtDownloadOptions.AUTO_AUDIO_CHOICE, keep).copy(createdAt = now + i, toMusic = true)
+            ytItem(t.id, t.title, t.channel, t.thumbnail, true, YtDownloadOptions.autoAudioChoice(dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref().audioFormat), keep).copy(createdAt = now + i, toMusic = true)
         }
         if (added.isEmpty()) return 0
         val ids = added.map { it.id }.toSet()

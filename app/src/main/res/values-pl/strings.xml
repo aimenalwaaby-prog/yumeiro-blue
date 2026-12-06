@@ -5085,4 +5085,7 @@
     <string name="pa_shown">Pod paskiem postępu</string>
     <string name="no_subtitle">Brak napisów</string>
     <string name="never_show_again">Nie pokazuj ponownie</string>
+    <string name="yt_refresh_failed">Nie udało się odświeżyć. Sprawdź połączenie</string>
+    <string name="yt_set_audio_format">Format dźwięku</string>
+    <string name="yt_set_audio_format_line">Dla pobrań samego dźwięku i playlist. M4A (AAC) odtwarza się wszędzie; WebM (Opus) jest mniejszy przy tej samej jakości. Auto: M4A, jeśli dostępny</string>
 </resources>

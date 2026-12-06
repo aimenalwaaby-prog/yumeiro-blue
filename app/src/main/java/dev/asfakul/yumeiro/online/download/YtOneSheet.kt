@@ -31,11 +31,11 @@ object YtOneSheet {
     /** The choice the popup's [pick] means; null when there is nothing to save. */
     fun choose(choices: List<YtDownloadOptions.Choice>, music: Boolean, pick: DownloadTracks.Pick): YtDownloadOptions.Choice? {
         pick.audio?.let { a -> choices.firstOrNull { it.audioOnly && audioLabel(it) == a }?.let { return it } }
-        if (music) return YtDownloadOptions.bestAudio(choices) ?: choices.firstOrNull { it.audioOnly }
+        if (music) return YtDownloadOptions.bestAudio(choices, dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref().audioFormat) ?: choices.firstOrNull { it.audioOnly }
         val all = choices.filter { !it.audioOnly }
         // r37 item 12: the picked codec (falls back to every codec when this video has none of it).
         val video = pick.codec?.let { c -> all.filter { it.codec == c }.ifEmpty { null } } ?: all
-        if (video.isEmpty()) return YtDownloadOptions.bestAudio(choices)
+        if (video.isEmpty()) return YtDownloadOptions.bestAudio(choices, dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref().audioFormat)
         val max = pick.maxHeight
         if (max <= 0) return video.maxByOrNull { it.height }
         return video.filter { it.height in 1..max }.maxByOrNull { it.height } ?: video.minByOrNull { it.height }

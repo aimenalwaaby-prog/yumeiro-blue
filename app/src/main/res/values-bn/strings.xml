@@ -5085,4 +5085,7 @@
     <string name="pa_shown">সিক বারের নিচে দেখায়</string>
     <string name="no_subtitle">কোনো সাবটাইটেল নেই</string>
     <string name="never_show_again">আর কখনো দেখাবে না</string>
+    <string name="yt_refresh_failed">রিফ্রেশ করা যায়নি। আপনার সংযোগ দেখুন</string>
+    <string name="yt_set_audio_format">অডিও ফরম্যাট</string>
+    <string name="yt_set_audio_format_line">শুধু-অডিও ডাউনলোড ও প্লেলিস্টের জন্য। M4A (AAC) সব জায়গায় চলে; WebM (Opus) একই মানে ছোট। অটো: থাকলে M4A</string>
 </resources>

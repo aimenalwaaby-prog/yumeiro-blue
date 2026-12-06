@@ -5085,4 +5085,7 @@
     <string name="pa_shown">Di bawah bar cari</string>
     <string name="no_subtitle">Tiada sari kata</string>
     <string name="never_show_again">Jangan tunjukkan lagi</string>
+    <string name="yt_refresh_failed">Tidak dapat muat semula. Semak sambungan anda</string>
+    <string name="yt_set_audio_format">Format audio</string>
+    <string name="yt_set_audio_format_line">Untuk muat turun audio sahaja dan senarai main. M4A (AAC) dimainkan di mana-mana; WebM (Opus) lebih kecil pada kualiti sama. Auto: M4A jika ada</string>
 </resources>
