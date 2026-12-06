@@ -11,6 +11,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -69,10 +70,17 @@ class GroupR36YtLibraryDeviceTest {
         log("subscribed ${YtSubs.load(ctx)}")
 
         assertTrue("channel videos", waitVisible("youtube_card", 60_000))
-        FirstRun.tapVisible(rule, "youtube_card")
-        assertTrue("watch page", waitVisible("yt_watch_save", 30_000))
-        assertTrue("subscribed shows under the video too", waitVisible("yt_watch_subscribe", 10_000))
-        tap("yt_watch_save")
+        val tv = ctx.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+        if (tv) {
+            // r36 R4: TV has no watch page (full-screen player); Save is a long OK press on the card.
+            rule.onAllNodesWithTag("youtube_card", true)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnLongClick)
+            rule.waitForIdle()
+        } else {
+            FirstRun.tapVisible(rule, "youtube_card")
+            assertTrue("watch page", waitVisible("yt_watch_save", 30_000))
+            assertTrue("subscribed shows under the video too", waitVisible("yt_watch_subscribe", 10_000))
+            tap("yt_watch_save")
+        }
         // The low-RAM phone (api33, 2 GB) can take a while to lay out the sheet while it collects memory.
         val sheet = waitVisible("yt_save_new_playlist", 25_000)
         if (!sheet) { FirstRun.shot("r36_ytlib_fail_save_sheet"); log("no save sheet · ${FirstRun.onScreen(rule)}") }
