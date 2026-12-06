@@ -60,8 +60,6 @@ import dev.asfakul.yumeiro.ui.components.StateMessage
 import dev.asfakul.yumeiro.ui.screens.settings.SelectChip
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.yuRound
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * r33 item 33: Reddit's Home is posts, at once — every saved subreddit together by default, or Popular, or one
@@ -94,8 +92,8 @@ internal fun RedditHome(
         failed = false
         posts = if (reload == 0) RedditFeed.cached(url) else null
         if (posts != null) return@LaunchedEffect
-        withContext(Dispatchers.IO) { runCatching { RedditFeed.load(NetworkClient.get(context), url) } }
-            .onSuccess { posts = it }.onFailure { failed = true }
+        runCatching { RedditFeed.loadAny(context, NetworkClient.get(context), url) }
+            .onSuccess { posts = it }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; failed = true }
     }
 
     // r33 (device runs 47289359732, 47292402290, 47292407047): when the skeleton showed first, posts that arrived

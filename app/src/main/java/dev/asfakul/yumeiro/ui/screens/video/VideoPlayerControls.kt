@@ -81,6 +81,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -710,7 +711,7 @@ internal fun MarkedSeekSlider(
                     val tone = dev.asfakul.yumeiro.ui.theme.StarOnImage
                     androidx.compose.foundation.Canvas(
                         Modifier.matchParentSize().testTag("video_seek_marks")
-                            .semantics { androidx.compose.ui.semantics.stateDescription = label },
+                            .semantics { stateDescription = label },
                     ) {
                         val h = minOf(size.height, 4.dp.toPx())
                         val top = (size.height - h) / 2f
