@@ -2,6 +2,7 @@
 
 package dev.asfakul.yumeiro.ui.screens.profiles
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import dev.asfakul.yumeiro.ui.theme.pageBackground
 import androidx.compose.foundation.layout.navigationBarsPadding
 import dev.asfakul.yumeiro.l10n.tr
@@ -406,7 +407,7 @@ object QuickProfiles {
 fun ProfileTopButton(profile: Profiles.Profile, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val label = tr(R.string.switch_profile_now, "Switch profile, now %1\$s", profile.name)
     Box(
-        modifier.size(44.dp).clip(CircleShape)
+        modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label }
             .testTag("topbar_profile_action"),

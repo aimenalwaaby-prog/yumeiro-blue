@@ -115,7 +115,7 @@ object ShelfLayout {
 @Composable
 internal fun rememberShelfLayout(page: ShelfLayout.Page): ShelfLayout.Spec {
     val ctx = LocalContext.current
-    remember(ctx) { ShelfLayout.init(ctx) }
+    remember(ctx) { ShelfLayout.init(ctx); ctx }
     val spec by ShelfLayout.state(page).collectAsState()
     return spec
 }
