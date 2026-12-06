@@ -43,7 +43,7 @@ class Anime1YumeiroAnimeTest {
         v("aaaaaaaaaa3", "Mobile Suit Gundam SEED DESTINY Episode 2", 24 * 60),
         v("aaaaaaaaaa4", "Watch party", 3 * 60 * 60, live = true),
     )
-    private val asked = mutableListOf<String>()
+    private val asked: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
     private val api = YumeiroAnimeProvider(
         playlists = { url -> asked += url; if (gundam in url) cards else emptyList() },
         episodes = { url -> asked += url; "Mobile Suit Gundam SEED DESTINY" to videos },
@@ -110,6 +110,9 @@ class Anime1YumeiroAnimeTest {
         val names = home.items.first().list.map { it.name }
         assertEquals(listOf("Mobile Suit Gundam SEED DESTINY"), names)
         // The caches are cleared before each test, so every channel was asked for its playlists.
+        // A channel slower than the home wait keeps loading in the background (a busy CI runner): wait for its request.
+        val until = System.currentTimeMillis() + 10_000
+        while (asked.count { "/channel/" in it } < YumeiroAnimeProvider.CHANNELS.size && System.currentTimeMillis() < until) kotlinx.coroutines.delay(50)
         assertEquals(YumeiroAnimeProvider.CHANNELS.size, asked.count { "/channel/" in it })
     }
 

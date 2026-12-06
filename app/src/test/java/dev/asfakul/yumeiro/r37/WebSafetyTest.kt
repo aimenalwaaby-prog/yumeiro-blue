@@ -171,7 +171,8 @@ class WebSafetyTest {
         MockWebServer().use { server ->
             server.enqueue(MockResponse.Builder().body("0.0.0.0 bad.adhost.example\n0.0.0.0 video-site.example.com\n").build())
             server.start()
-            val url = server.url("/hosts.txt").toString()
+            // A list address needs a dotted host: the server as 127.0.0.1, not "localhost".
+            val url = server.url("/hosts.txt").toString().replace("://localhost", "://127.0.0.1")
             val n = AdFilterLists.addCustom(ctx, url, "Test hosts").getOrThrow()
             assertEquals(2, n)
             val id = AdFilterLists.customId(url)

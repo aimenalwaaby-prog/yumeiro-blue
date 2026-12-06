@@ -22,6 +22,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import dev.asfakul.yumeiro.ui.screens.settings.GroupLabel
@@ -52,7 +53,8 @@ class PasteCookieAndPushScreenshotTest {
 
     @Test fun pasteCookiePage() {
         rule.setContent { MTPlayerTheme { Column(Modifier.fillMaxSize().background(DarkBackground)) { YouTubeAccountScreen(onBack = {}) } } }
-        rule.onNodeWithTag("yt_paste_cookie").assertIsDisplayed()
+        // r37 item 28 added the audio format above the account card: scroll to it.
+        rule.onNodeWithTag("yt_paste_cookie").performScrollTo().assertIsDisplayed()
         save("settings_youtube_account")
         rule.onNodeWithTag("yt_paste_cookie").performClick()
         rule.onNodeWithTag("yt_paste_page").assertIsDisplayed()
