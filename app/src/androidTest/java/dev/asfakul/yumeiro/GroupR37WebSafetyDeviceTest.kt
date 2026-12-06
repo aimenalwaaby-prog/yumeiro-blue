@@ -173,7 +173,10 @@ class GroupR37WebSafetyDeviceTest {
         }
         // popup_block_always: Block always is saved and never asks again.
         WebsiteTab.tabs.value.firstOrNull { it.keep.address.endsWith("/pop") || it.keep.pageUrl.endsWith("/pop") }?.let { t -> inst.runOnMainSync { WebsiteTab.switchTo(t.id) } }
-        compose.waitForIdle(); waitFor(20_000) { title() == "Yu Pop" }; Thread.sleep(800)
+        compose.waitForIdle(); waitFor(10_000) { title() == "Yu Pop" }
+        // The allowed window may have opened in the same tab (the page's address is then the pop-up's): go back to the page.
+        if (title() != "Yu Pop") load("$local/pop", "Yu Pop")
+        Thread.sleep(800)
         paths.clear()
         tapElement(web(), "pop")
         if (waitFor(8_000) { has("popup_ask") }) compose.onAllNodesWithTag("popup_ask_block", true).onFirst().performClick()

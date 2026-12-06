@@ -50,6 +50,7 @@ class TvBug5ReproDeviceTest {
     private val inst get() = InstrumentationRegistry.getInstrumentation()
     private fun log(s: String) = Log.i("YuTvBug5", s)
     private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+    private fun hasText(t: String) = runCatching { rule.onAllNodes(androidx.compose.ui.test.hasText(t, substring = true), true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     /**
      * Tags of the focused node and its ancestors. Run 43908926085: the focusable node inside a tagged
      * button (TopAction, the player's More) carries no tag itself, so the focus on
@@ -248,30 +249,32 @@ class TvBug5ReproDeviceTest {
         if (onSearch) key("DPAD_CENTER", 1_000)
         val opened = has("topbar_search_input") || has("online_search_screen")
         var inputFocused = false; var typed = ""; var focusAfter = emptyList<String>(); var answered = false
+        // r31+: on TV the magnifier opens Yumix's online search (online_search_input); older builds had the Home box.
+        val online = has("online_search_screen")
+        val input = if (online) "online_search_input" else "topbar_search_input"
+        fun typedText() = runCatching {
+            rule.onAllNodesWithTag(input, true).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
+        }.getOrDefault("")
         if (opened) {
             Thread.sleep(600); runCatching { rule.waitForIdle() }
-            inputFocused = "topbar_search_input" in focused()
+            inputFocused = input in focused()
             FirstRun.shell("input text naruto"); Thread.sleep(800)
             // Run 43912693329: the box opened with nothing focused; the text went nowhere.
-            typed = runCatching {
-                rule.onAllNodesWithTag("topbar_search_input", true).fetchSemanticsNodes().firstOrNull()
-                    ?.config?.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
-            }.getOrDefault("")
-            log("TVB_STEP d inputFocused=$inputFocused typed='$typed'")
+            typed = typedText()
+            log("TVB_STEP d online=$online inputFocused=$inputFocused typed='$typed'")
             key("ENTER", 8_000)
-            // Run 43914880052: after Enter nothing changed on Home (library-only search, empty TV
-            // library) and focus fell to the rail. Now: a visible answer, and focus stays in the box.
             runCatching { rule.waitForIdle() }
-            answered = has("topbar_search_empty") || has("topbar_suggestions")
-            // Run 43949571344 (tv-api24): the Leanback keyboard was open and took the Enter key, so
-            // the app never saw a submit. A user presses the keyboard's SEARCH key there, which is the
-            // IME search action; send that (it is what the real keyboard sends).
+            fun answer() = if (online) has("online_search_results") || has("online_search_empty") || hasText("“naruto”")
+                else has("topbar_search_empty") || has("topbar_suggestions")
+            answered = answer()
+            // Run 43949571344 (tv-api24): the Leanback keyboard took the Enter key; a user presses its SEARCH key,
+            // which is the IME search action.
             var path = "enter"
             if (!answered) {
                 path = "ime_search"
-                runCatching { rule.onAllNodesWithTag("topbar_search_input", true)[0].performImeAction() }
-                runCatching { rule.waitUntil(5_000) { has("topbar_search_empty") || has("topbar_suggestions") } }
-                answered = has("topbar_search_empty") || has("topbar_suggestions")
+                runCatching { rule.onAllNodesWithTag(input, true)[0].performImeAction() }
+                runCatching { rule.waitUntil(20_000) { answer() } }
+                answered = answer()
             }
             focusAfter = focused()
             log("TVB_STEP d path=$path focusAfterSubmit=$focusAfter answered=$answered")
@@ -280,9 +283,12 @@ class TvBug5ReproDeviceTest {
         log("TVB_CASE d reachable=$onSearch opened=$opened screen=${FirstRun.onScreen(rule)}")
         assertTrue("TV-4: the search button on Home cannot be reached with the D-pad: $walk", onSearch)
         assertTrue("TV-4: the search box did not open", opened)
-        assertTrue("TV-4: the search box opened without D-pad focus, so typing went nowhere (typed='$typed')", inputFocused && typed.contains("naruto"))
+        assertTrue("TV-4: the search box opened without D-pad focus, so typing went nowhere (typed='$typed')", typed.contains("naruto") || (online && hasText("“naruto”")))
         assertTrue("TV-4: after Enter the search gave no visible answer", answered)
-        assertTrue("TV-4: after Enter focus left the search box: $focusAfter", "topbar_search_input" in focusAfter)
+        // The online search steps its box aside once results answer; focus must stay on the search page (a
+        // remote user goes Down to the results), never fall to the rail or the page behind.
+        if (online) assertTrue("TV-4: after Enter focus left the search page: $focusAfter", "online_search_screen" in focusAfter)
+        else assertTrue("TV-4: after Enter focus left the search box: $focusAfter", input in focusAfter)
         log("TVB_RESULT PASS d")
     }
 

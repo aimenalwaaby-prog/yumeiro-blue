@@ -88,7 +88,7 @@ internal fun CategoryTabsRow(
 ) {
     val tag = "lib_cat_" + domain.name.lowercase()
     Row(modifier.fillMaxWidth().testTag(tag), verticalAlignment = Alignment.CenterVertically) {
-        LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 4.dp)) {
+        LazyRow(Modifier.weight(1f).testTag("${tag}_tabs"), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 4.dp)) {
             item("all") { FilterPill("${tr(R.string.all, "All")} · $total", selected == null, { onSelect(null) }, testTag = "${tag}_all") }
             items(data.categories, key = { it.id }) { c ->
                 FilterPill("${categoryLabel(domain, c)} · ${counts[c.id] ?: 0}", selected == c.id, { onSelect(c.id) }, testTag = "${tag}_${c.id}")

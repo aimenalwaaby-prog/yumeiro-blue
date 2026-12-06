@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.video
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -888,6 +891,18 @@ internal fun MarkedSeekSlider(
     val colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = SpotifyGreen, inactiveTrackColor = Color.White.copy(alpha = 0.25f))
     val marks by dev.asfakul.yumeiro.player.SeekMarks.marks.collectAsState()
     val spans = remember(marks, durationMs) { marks.mapNotNull { m -> dev.asfakul.yumeiro.player.SeekMarks.span(m, durationMs)?.let { m.kind to it } } }
+    // r37 item 21: the Material slider takes D-pad Up/Down as value steps, which kept the remote on the bar.
+    // Up and Down move focus (to the action row under it, the controls above); Left/Right still seek.
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val keys = Modifier.onPreviewKeyEvent { e: androidx.compose.ui.input.key.KeyEvent ->
+        val dir = when (e.key) {
+            androidx.compose.ui.input.key.Key.DirectionDown -> androidx.compose.ui.focus.FocusDirection.Down
+            androidx.compose.ui.input.key.Key.DirectionUp -> androidx.compose.ui.focus.FocusDirection.Up
+            else -> null
+        } ?: return@onPreviewKeyEvent false
+        if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) focusManager.moveFocus(dir)
+        true
+    }
     Slider(
         value = value,
         onValueChange = onValueChange,
@@ -921,6 +936,6 @@ internal fun MarkedSeekSlider(
                 }
             }
         },
-        modifier = modifier,
+        modifier = modifier.then(keys),
     )
 }

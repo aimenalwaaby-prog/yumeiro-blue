@@ -229,7 +229,9 @@ class SkipIntroOutroPlayerDeviceTest {
     @Test fun d_seekMarksAndWatchedAtCredits() {
         val segs = play(Anime(base), "frieren_marks")
         val outro = segs.first { it.kind == AniSkip.Kind.OUTRO || it.kind == AniSkip.Kind.MIXED_OUTRO }
-        rule.waitUntil(10_000) { dev.asfakul.yumeiro.player.SeekMarks.marks.value.size == segs.size }
+        // The bar first shows the marks picked before the player knows the length, then the ones that fit it.
+        val want = segs.map { it.startMs to it.endMs }
+        runCatching { rule.waitUntil(15_000) { dev.asfakul.yumeiro.player.SeekMarks.marks.value.map { it.startMs to it.endMs } == want } }
         val marks = dev.asfakul.yumeiro.player.SeekMarks.marks.value
         log("CASE marks $marks")
         assertEquals(segs.map { it.startMs to it.endMs }, marks.map { it.startMs to it.endMs })

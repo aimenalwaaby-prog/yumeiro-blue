@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -75,7 +76,7 @@ class LocalPlayerDeviceTest {
             // so tapping it while the controls are up pauses the video (43747147539 a and c).
             if (!has(tag) && !has("${tag}_menu") && !has("video_more_btn")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
             if (runCatching { rule.waitUntil(3_000) { has(tag) || has("video_more_btn") }; true }.getOrDefault(false)) {
-                if (has(tag)) { rule.onAllNodesWithTag(tag, true)[0].performClick(); return }
+                if (has(tag)) { rule.onAllNodesWithTag(tag, true)[0].also { n -> runCatching { n.performScrollTo() } }.performClick(); return }
                 if (!has("${tag}_menu")) runCatching { rule.onAllNodesWithTag("video_more_btn", true)[0].performClick() }
                 if (runCatching { rule.waitUntil(3_000) { has("${tag}_menu") }; true }.getOrDefault(false)) {
                     log("control $tag is in the More menu")
@@ -332,7 +333,7 @@ class LocalPlayerDeviceTest {
         // r37 item 21: full screen has Sleep in the row under the seek bar; the docked player keeps it in More.
         if (!has("video_sleep_timer_btn") && !has("video_more_btn")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
         wait("Sleep button or More", 8_000) { has("video_sleep_timer_btn") || has("video_more_btn") }
-        if (has("video_sleep_timer_btn")) tap("video_sleep_timer_btn") else {
+        if (has("video_sleep_timer_btn")) rule.onAllNodesWithTag("video_sleep_timer_btn", true)[0].also { n -> runCatching { n.performScrollTo() } }.performClick() else {
             control("video_more_btn")
             wait("More menu", 5_000) { has("video_more_menu") && has("video_sleep_timer_menu") }
             FirstRun.shot("pl16_more_menu_open")

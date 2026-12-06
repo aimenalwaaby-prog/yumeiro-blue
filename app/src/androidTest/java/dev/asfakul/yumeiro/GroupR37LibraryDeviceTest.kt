@@ -58,6 +58,8 @@ class GroupR37LibraryDeviceTest {
         assertTrue("$what (after ${ms}ms) · ${FirstRun.onScreen(rule)}", done)
     }
 
+    private fun pill(t: String) { runCatching { rule.onNodeWithTag("lib_cat_video_tabs", true).performScrollToNode(hasTestTag(t)) }; settle(400) }
+
     @Before fun seed() {
         OnlineBookmarks.save(ctx, show, OnlineBookmarks.Status.PLAN)
     }
@@ -78,7 +80,10 @@ class GroupR37LibraryDeviceTest {
         FirstRun.shot("r37_lib_a_tools")
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK); settle()
         runCatching { rule.onNodeWithTag("library_video", true).performScrollToNode(hasTestTag("lib_cat_video")) }; settle(400)
-        wait("category tabs") { has("lib_cat_video") && has("lib_cat_video_planning") }
+        // The category pills are a sideways list: later ones are composed once scrolled to, as a person swipes.
+        wait("category tabs") { has("lib_cat_video") && has("lib_cat_video_watching") }
+        pill("lib_cat_video_planning")
+        wait("Planning pill") { has("lib_cat_video_planning") }
         runCatching { rule.onNodeWithTag("library_video", true).performScrollToNode(hasTestTag("lib_shelf_title")) }; settle(400)
         wait("saved show") { hasText("Yu Cat Show") }
         rule.onAllNodesWithTag("lib_shelf_title", true).onFirst().performTouchInput { longClick() }; settle()
@@ -88,9 +93,9 @@ class GroupR37LibraryDeviceTest {
         FirstRun.tapVisible(rule, "lib_cat_pick_save"); settle()
         wait("moved to Completed") { OnlineBookmarks.get(show.api, show.url)?.status == OnlineBookmarks.Status.COMPLETED }
         runCatching { rule.onNodeWithTag("library_video", true).performScrollToNode(hasTestTag("lib_cat_video")) }; settle(400)
-        FirstRun.tapVisible(rule, "lib_cat_video_completed"); settle()
+        pill("lib_cat_video_completed"); FirstRun.tapVisible(rule, "lib_cat_video_completed"); settle()
         wait("Completed tab shows it") { hasText("Yu Cat Show") }
-        FirstRun.tapVisible(rule, "lib_cat_video_dropped"); settle()
+        pill("lib_cat_video_dropped"); FirstRun.tapVisible(rule, "lib_cat_video_dropped"); settle()
         wait("Dropped tab is empty") { has("lib_cat_empty") && !hasText("Yu Cat Show") }
         FirstRun.shot("r37_lib_a_tabs")
         assertTrue(LibraryCategories.Store.state(LibraryCategories.Domain.VIDEO).value.categories.size >= 6)
