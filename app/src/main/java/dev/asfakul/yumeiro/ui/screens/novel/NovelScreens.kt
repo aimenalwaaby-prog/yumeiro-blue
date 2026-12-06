@@ -626,6 +626,7 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
     var morePage by remember { mutableIntStateOf(1) }
     var loadingMore by remember { mutableStateOf(false) }
     var newestFirst by rememberSaveable { mutableStateOf(false) }
+    var markFor by remember { mutableStateOf<NovelChapter?>(null) }
     val library by NovelLibrary.entries.collectAsState()
     val entry = library[NovelLibrary.key(pluginId, path)]
     LaunchedEffect(pluginId, path, attempt) {
@@ -656,6 +657,16 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
             return@Column
         }
         val chapters = if (newestFirst) d.chapters.asReversed() else d.chapters
+        // r36 B1 (#62-1): hold a chapter to mark it (and every earlier one) read or not read.
+        markFor.let { m ->
+            dev.asfakul.yumeiro.ui.components.MarkProgressSheet(
+                title = m?.name, done = m != null && entry?.readChapters?.contains(m.path) == true, reading = true,
+                canMarkEarlier = m != null && d.chapters.indexOf(m) > 0,
+                onMark = { on -> m?.let { c -> scope.launch(Dispatchers.IO) { NovelLibrary.markRead(context, item, listOf(c.path), on) } } },
+                onMarkUpToHere = { m?.let { c -> val i = d.chapters.indexOf(c); if (i >= 0) { val up = d.chapters.take(i + 1).map { it.path }; scope.launch(Dispatchers.IO) { NovelLibrary.markRead(context, item, up, true) } } } },
+                onDismiss = { markFor = null },
+            )
+        }
         LazyColumn(Modifier.fillMaxSize().testTag("novel_chapters"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp)) {
             item("head") {
                 Row {
@@ -692,8 +703,9 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
             if (d.chapters.isEmpty()) item("none") { Text(stringResource(R.string.this_source_listed_no_chapters), color = TextTertiary, modifier = Modifier.padding(vertical = 12.dp)) }
             items(chapters, key = { it.path }) { ch ->
                 val current = entry?.chapterPath == ch.path
-                Row(Modifier.fillMaxWidth().clickable { onRead(item, ch) }.padding(vertical = 12.dp).testTag("novel_chapter"), verticalAlignment = Alignment.CenterVertically) {
-                    Text(ch.name, color = if (current) SpotifyGreen else TextPrimary, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                val read = entry?.readChapters?.contains(ch.path) == true
+                Row(Modifier.fillMaxWidth().combinedClickable(onLongClick = { markFor = ch }) { onRead(item, ch) }.padding(vertical = 12.dp).testTag("novel_chapter"), verticalAlignment = Alignment.CenterVertically) {
+                    Text(ch.name, color = if (current) SpotifyGreen else if (read) TextTertiary else TextPrimary, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     ch.released?.let { Text(it.take(16), color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 8.dp)) }
                 }
             }

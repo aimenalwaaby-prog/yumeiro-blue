@@ -58,6 +58,8 @@ object PrefsWarmup {
         // page move.
         "yu_top_nav",             // TopNavPrefs.init
         "yumix_defaults",         // YumixDefaults.init
+        "yt_library",             // r36 B7 YtSubs/YtPlaylists (YouTube page; was read on main, TV run 47600102470)
+        "yumix_deck",             // r36 YumixDeckPrefs.init (Yumix home's card switches; was read on main, TV run 47597134914)
         "yumeiro_catalog",        // YumeiroHub.seedDefault
         "activity_log",           // ActivityLog (Library's activity card, first Library visit)
         "_profile_pass",          // Profiles.consumePass (ProfileSession.decide, MainActivity.onCreate)

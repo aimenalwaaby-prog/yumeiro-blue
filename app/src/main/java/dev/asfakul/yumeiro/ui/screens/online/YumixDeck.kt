@@ -66,6 +66,31 @@ import kotlinx.coroutines.delay
  * time, standing still with reduced motion). No picture yet: the theme's own gradient, never invented artwork.
  * The hand is dealt in once when Home first shows it; a pressed card lifts.
  */
+/** r36 Form 1 (#74 comment, "switch off Yumix Genres / Services / Discover cards"): the cards the profile turned off. */
+internal object YumixDeckPrefs {
+    const val PREFS = "yumix_deck"
+    private const val KEY = "hidden"
+    private val _hidden = kotlinx.coroutines.flow.MutableStateFlow<Set<YumixDeck.Card>>(emptySet())
+    val hidden: kotlinx.coroutines.flow.StateFlow<Set<YumixDeck.Card>> = _hidden
+
+    private fun prefs(context: android.content.Context) = context.applicationContext.getSharedPreferences(
+        runCatching { dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS) }.getOrDefault(PREFS), android.content.Context.MODE_PRIVATE)
+
+    /** Reads the open profile's choice (call again after a profile switch). */
+    fun init(context: android.content.Context) {
+        val tags = prefs(context).getStringSet(KEY, emptySet()).orEmpty()
+        _hidden.value = YumixDeck.Card.entries.filter { it.tag in tags }.toSet()
+    }
+
+    fun isOn(card: YumixDeck.Card) = card !in _hidden.value
+
+    fun setOn(context: android.content.Context, card: YumixDeck.Card, on: Boolean) {
+        val next = if (on) _hidden.value - card else _hidden.value + card
+        _hidden.value = next
+        prefs(context).edit().putStringSet(KEY, next.map { it.tag }.toSet()).apply()
+    }
+}
+
 internal object YumixDeck {
     enum class Card(val tag: String, val pip: String) {
         GENRES("genres", "類"), COMING_UP("coming_up", "予"), LAST_WATCHED("last_watched", "続"), SERVICES("services", "配"),
@@ -79,9 +104,10 @@ internal object YumixDeck {
     const val MAX_IMAGES = 3
 
     /** Pure: the cards that have somewhere to go, in the owner's order. Fewer than three: no hand at all. */
-    fun cards(discover: Boolean, upcoming: Boolean, lastWatched: Boolean, forYou: Boolean): List<Card> {
+    fun cards(discover: Boolean, upcoming: Boolean, lastWatched: Boolean, forYou: Boolean, hidden: Set<Card> = emptySet()): List<Card> {
         val out = Card.entries.filter {
-            when (it) {
+            // r36 Form 1 (#74 comment): the user switches cards off in Settings › Layout › Yumix cards.
+            it !in hidden && when (it) {
                 Card.GENRES, Card.SERVICES, Card.IF_YOU_LIKE, Card.DISCOVER -> discover
                 Card.COMING_UP -> upcoming
                 Card.LAST_WATCHED -> lastWatched
@@ -196,10 +222,17 @@ internal fun YumixDeckRow(faces: List<YumixDeck.Face>, onPick: (YumixDeck.Card) 
 }
 
 @Composable
-private fun DeckCard(face: YumixDeck.Face, image: String?, index: Int, reduced: Boolean, onClick: () -> Unit) {
+private fun DeckCard(face: YumixDeck.Face, image: String?, index: Int, reduced: Boolean, onClick: () -> Unit) =
+    PlayingCard(YumixDeck.label(face.card), face.card.pip, image, index, reduced, "yumix_deck_${face.card.tag}", onClick)
+
+/**
+ * The Yumix playing card: a tall card dealt in once, a pressed card lifts, a picture crossfades in, the mark in two
+ * corners like a playing card's pips. r36 N4: shared with the Telegram home's banner so both look the same.
+ */
+@Composable
+internal fun PlayingCard(label: String, pip: String, image: String?, index: Int, reduced: Boolean, tag: String, onClick: () -> Unit) {
     val p = LocalMtPalette.current
     val shape = yuRound(18)
-    val label = YumixDeck.label(face.card)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     // Dealt in once: each card slides up from a slight turn, a beat after the one before (no motion when reduced).
@@ -223,15 +256,15 @@ private fun DeckCard(face: YumixDeck.Face, image: String?, index: Int, reduced: 
             .border(1.dp, p.accent.copy(alpha = 0.32f), shape)
             .clickable(source, indication = androidx.compose.foundation.LocalIndication.current, role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label }
-            .testTag("yumix_deck_${face.card.tag}"),
+            .testTag(tag),
     ) {
         Crossfade(image, animationSpec = tween(if (reduced) 0 else 700), label = "deck_face") { url ->
             if (url != null) PosterImage(url, emptyMap(), Modifier.fillMaxSize().testTag("yumix_deck_img"))
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.82f))))
         // Card corners: the card's mark top-left and, turned over, bottom-right, like a playing card's pips.
-        Pip(face.card.pip, Modifier.align(Alignment.TopStart).padding(8.dp))
-        Pip(face.card.pip, Modifier.align(Alignment.BottomEnd).padding(8.dp).graphicsLayer { rotationZ = 180f })
+        Pip(pip, Modifier.align(Alignment.TopStart).padding(8.dp))
+        Pip(pip, Modifier.align(Alignment.BottomEnd).padding(8.dp).graphicsLayer { rotationZ = 180f })
         Text(
             label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
             lineHeight = 17.sp, modifier = Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = 34.dp, bottom = 10.dp),

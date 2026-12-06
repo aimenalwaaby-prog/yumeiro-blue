@@ -40,7 +40,8 @@ object WebDownloads {
         }
         return StreamRequest(
             url = url,
-            title = fileName(url, contentDisposition),
+            // r36 B8: "app" sent as an APK is saved as "app.apk", so Android knows how to open it.
+            title = WebFiles.nameFor(fileName(url, contentDisposition), mimeType),
             format = format,
             userAgent = userAgent?.takeIf { it.isNotBlank() },
             referer = pageUrl?.takeIf { it.startsWith("http") },

@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** r34 item 16: Music, Reading and Library can be moved and taken off the bar; Yumix and Settings stay put. */
+/** r34 item 16: Music, Reading and Library can be moved and taken off the bar (r36 B10: Yumix and Settings too, see r36/NavUnpinTest). */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class NavEditableTest {
@@ -55,13 +55,11 @@ class NavEditableTest {
         assertEquals(listOf(yumix, p + "live", library, music, reading, settings), routes())
     }
 
-    @Test fun yumixAndSettingsNeverMoveOrHide() {
-        assertFalse(NavPrefs.setTab(ctx, yumix, false))
-        assertFalse(NavPrefs.setTab(ctx, settings, false))
-        assertFalse(NavPrefs.move(ctx, yumix, 2))
-        assertFalse(NavPrefs.move(ctx, settings, 1))
-        assertFalse("nothing goes before Yumix", NavPrefs.move(ctx, music, 0))
-        assertFalse("nothing goes after Settings", NavPrefs.move(ctx, music, 4))
-        assertEquals(listOf(yumix, music, reading, library, settings), routes())
+    @Test fun yumixAndSettingsMoveAndHideToo() {
+        // r36 B10 (#62-10): the r34 lock is gone.
+        assertTrue(NavPrefs.move(ctx, music, 0))
+        assertEquals(listOf(music, yumix, reading, library, settings), routes())
+        assertTrue(NavPrefs.setTab(ctx, settings, false))
+        assertEquals(listOf(music, yumix, reading, library), routes())
     }
 }

@@ -47,13 +47,11 @@ class GroupR31NavTest {
     }
 
     @Test fun fixedLinksCannotBeHiddenMovedOrAddedTwice() {
-        // r34 item 16: only Yumix and Settings are locked now (Music, Reading, Library: see r34/NavEditableTest).
-        listOf(fixed.first(), fixed.last()).forEach { assertFalse("hide $it", NavPrefs.setTab(ctx, it, false)) }
+        // r36 B10: nothing is locked (hiding and moving: r36/NavUnpinTest); the fixed links still cannot be added twice.
         assertFalse(NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.READING, true))
         assertFalse(NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.SETTINGS, false))
         assertFalse("Yumix is the slot itself", NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.YUMIX, true))
         assertTrue(NavPrefs.Shortcut.offered().none { it.id in setOf("reading", "settings", "yumix") })
-        assertFalse(NavPrefs.move(ctx, fixed.first(), 2)); assertFalse(NavPrefs.move(ctx, fixed.last(), 1))
         assertEquals(fixed, routes())
     }
 
@@ -63,12 +61,12 @@ class GroupR31NavTest {
         assertTrue(NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.TELEGRAM, true))
         assertTrue("adding twice keeps one", NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.LIVE, true))
         assertEquals(head + listOf(p + "live", p + "telegram") + tail, routes())
-        assertFalse("nothing after Settings", NavPrefs.move(ctx, p + "telegram", 6))
+        assertFalse("outside the bar", NavPrefs.move(ctx, p + "telegram", 7))
         assertTrue(NavPrefs.move(ctx, p + "telegram", 4))
         assertEquals(head + listOf(p + "telegram", p + "live") + tail, routes())
         val prefs = ctx.getSharedPreferences("yu_nav", Context.MODE_PRIVATE)
         assertEquals("telegram,live".split(',').toSet(), prefs.getString("shortcuts", "")!!.split(',').toSet())
-        assertEquals(head.drop(1) + listOf(p + "telegram", p + "live"), prefs.getString("order", null)!!.split(','))
+        assertEquals("r36 B10: the whole bar is saved", head + listOf(p + "telegram", p + "live") + tail, prefs.getString("order", null)!!.split(','))
         assertTrue(NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.LIVE, false))
         assertEquals(head + (p + "telegram") + tail, routes())
     }

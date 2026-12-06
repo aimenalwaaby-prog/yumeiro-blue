@@ -36,6 +36,11 @@ import org.robolectric.annotation.Config
 @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w411dp-h1600dp")
 class GroupCIconsTest {
+    private companion object {
+        /** The first Compose test in a fresh JVM warms Robolectric up (~8 s here, longer on a busy CI runner). */
+        const val COLD_START_MS = 45_000L
+    }
+
     @get:Rule val rule = createComposeRule()
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
     private fun hasText(t: String) = rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
@@ -71,21 +76,21 @@ class GroupCIconsTest {
 
     @Test fun javascriptRepositoriesUseIcons() {
         rule.setContent { MTPlayerTheme { SourcesHubScreen(onBack = {}, initialTab = 3) } }
-        rule.waitUntil(10_000) { has("hub_js") }
+        rule.waitUntil(COLD_START_MS) { has("hub_js") }
         helpFlow("hub_js_help", "sandboxed QuickJS")
         addFlow("hub_js_add")
     }
 
     @Test fun aniyomiRepositoriesUseIcons() {
         rule.setContent { MTPlayerTheme { SourcesHubScreen(onBack = {}, initialTab = 0) } }
-        rule.waitUntil(10_000) { has("hub_tachiyomi_anime") }
+        rule.waitUntil(COLD_START_MS) { has("hub_tachiyomi_anime") }
         helpFlow("hub_tachiyomi_anime_help", "run inside Yumeiro")
         addFlow("hub_tachiyomi_anime_add")
     }
 
     @Test fun stremioAddUsesIcons() {
         rule.setContent { MTPlayerTheme { SourcesHubScreen(onBack = {}, initialTab = 2) } }
-        rule.waitUntil(10_000) { has("hub_stremio") }
+        rule.waitUntil(COLD_START_MS) { has("hub_stremio") }
         helpFlow("hub_stremio_help", "torrent-only streams")
         addFlow("hub_stremio_add")
     }
@@ -93,7 +98,7 @@ class GroupCIconsTest {
     @Test fun novelSourcesUseIcons() {
         NovelSources.setForTest(NovelSources.State(repos = listOf("https://r.example/plugins.min.json")), plugins)
         rule.setContent { MTPlayerTheme { NovelSourcesScreen(onBack = {}) } }
-        rule.waitUntil(10_000) { has("novel_plugin_p.en") }
+        rule.waitUntil(COLD_START_MS) { has("novel_plugin_p.en") }
         helpFlow("novel_sources_help", "LNReader plugin list")
         // Search: icon first, field after.
         assertFalse(has("novel_plugin_filter"))
@@ -116,7 +121,7 @@ class GroupCIconsTest {
     @Test fun novelHomeSearchAndSourceAreIcons() {
         NovelSources.setForTest(NovelSources.State(installed = plugins), emptyList())
         rule.setContent { MTPlayerTheme { NovelHomeScreen(onBack = {}, onOpenNovel = {}, onOpenSources = {}) } }
-        rule.waitUntil(10_000) { has("novel_search_open") }
+        rule.waitUntil(COLD_START_MS) { has("novel_search_open") }
         assertFalse("no search box until the icon", has("novel_search"))
         assertFalse("no source chip row", has("novel_source_bar"))
         click("novel_search_open")
@@ -131,7 +136,7 @@ class GroupCIconsTest {
 
     @Test fun iconsAreFullTouchTargets() {
         rule.setContent { MTPlayerTheme { SourcesHubScreen(onBack = {}, initialTab = 3) } }
-        rule.waitUntil(10_000) { has("hub_js_add_plus") }
+        rule.waitUntil(COLD_START_MS) { has("hub_js_add_plus") }
         for (t in listOf("hub_js_add_plus", "hub_js_help")) {
             val n = rule.onNodeWithTag(t, true).fetchSemanticsNode()
             val minPx = with(n.layoutInfo.density) { 48.0f * density }

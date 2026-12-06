@@ -89,6 +89,10 @@ interface MediaRepository {
     suspend fun clearWatchHistory() {}
     /** Forgets recently played tracks and play counts (Continue listening / Most played). */
     suspend fun clearListeningHistory() {}
+    /** r36 B5: the ids of "Played recently", newest first. */
+    fun recentlyPlayedIds(): List<String> = emptyList()
+    /** r36 B5: replaces "Played recently" (remove one song, Clear, or Undo); play counts stay. */
+    suspend fun setRecentlyPlayedIds(ids: List<String>) {}
 }
 
 class OfflineMediaRepository(
@@ -842,6 +846,13 @@ class OfflineMediaRepository(
         _videoLastWatched.value = emptyMap()
         // R28 item 40: device video plays leave Home's Most played with the history.
         runCatching { dev.asfakul.yumeiro.data.PlayCounts.forget(context) { it.kind == dev.asfakul.yumeiro.data.PlayCounts.Kind.DEVICE } }
+    }
+
+    override fun recentlyPlayedIds(): List<String> = _recentlyPlayedIds.value
+
+    override suspend fun setRecentlyPlayedIds(ids: List<String>) {
+        _recentlyPlayedIds.value = ids.distinct().take(dev.asfakul.yumeiro.data.MusicPlayHistory.MAX_RECENT)
+        persistHistory()
     }
 
     override suspend fun clearListeningHistory() {

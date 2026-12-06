@@ -90,7 +90,40 @@ internal class ScriptHost(
         // F-05-S (ADR-058): SkyStream's getAndUnpack and loadExtractor.
         "sky_unpack" -> dev.asfakul.yumeiro.sources.js.JsUnpacker.unpack(a.s(0))
         "sky_extract" -> extract(a.s(0), a.s(1))
+        // r36 A5 (#74-7): Vega providers behind a site check (1cinevood, katmovies, hubcloud / gdflix links) ask for
+        // openWebView and retry with its cookies. Answered by Yumeiro's own check: the silent pass, then the quiet
+        // Verify card if the site wants a tap (never a page popping up by itself). "" = not passed.
+        "web_check" -> webCheck(a.s(0))
+        "web_cookies" -> JsonObject(webCookies(a.s(0)).mapValues { JsonPrimitive(it.value) }).toString()
         else -> { Log.w(TAG, "$tag: unsupported channel $ch"); "" }
+    }
+
+    private fun webUrl(url: String): String? {
+        if (!url.startsWith("https://") && !url.startsWith("http://")) return null
+        val hostName = runCatching { java.net.URI(url).host }.getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+        val public = runCatching { java.net.InetAddress.getAllByName(hostName).none(dev.asfakul.yumeiro.network.PublicOnly::isPrivate) }.getOrDefault(false)
+        return if (public) hostName else null
+    }
+
+    private fun webCheck(url: String): String {
+        requests++
+        if (requests > MAX_REQUESTS) error("This source made too many requests in one call")
+        webUrl(url) ?: error(dev.asfakul.yumeiro.network.PublicOnly.MESSAGE)
+        val left = deadline - System.currentTimeMillis() - 1_000
+        if (left <= 0) error("This call ran out of time")
+        val c = checker(url, minOf(left, CHECK_MS)) ?: return ""
+        val cookie = c.cookies.entries.joinToString("; ") { "${it.key}=${it.value}" }
+        return buildJsonObject {
+            put("url", url); put("cookies", cookie); put("cookie", cookie); put("userAgent", c.userAgent)
+        }.toString()
+    }
+
+    private fun webCookies(url: String): Map<String, String> {
+        webUrl(url) ?: return emptyMap()
+        return cookieReader(url).split(';').mapNotNull { part ->
+            val k = part.substringBefore('=').trim(); val v = part.substringAfter('=', "").trim()
+            if (k.isEmpty() || v.isEmpty()) null else k to v
+        }.toMap()
     }
 
     /**
@@ -173,5 +206,17 @@ internal class ScriptHost(
         const val MAX_KV_BYTES = 64 * 1024
         /** F-05-S: one `loadExtractor` call, within what is left of the call budget. */
         const val EXTRACT_MS = 15_000L
+        /** r36 A5: the longest one site check may take inside a call (the silent pass gives up sooner). */
+        const val CHECK_MS = 25_000L
+
+        /** r36 A5: Yumeiro's site check (tests swap it). */
+        @Volatile internal var checker: (url: String, timeoutMs: Long) -> dev.asfakul.yumeiro.online.web.BrowserCheck.Clearance? = { url, ms ->
+            kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(ms) { dev.asfakul.yumeiro.online.web.BrowserCheck.solve(url, interactive = true) } }
+        }
+
+        /** r36 A5: the WebView's cookies for a link (tests swap it). */
+        @Volatile internal var cookieReader: (url: String) -> String = { url ->
+            runCatching { android.webkit.CookieManager.getInstance().getCookie(url) }.getOrNull().orEmpty()
+        }
     }
 }

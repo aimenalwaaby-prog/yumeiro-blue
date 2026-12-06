@@ -1357,23 +1357,26 @@ private fun VideoPlayerModalContent(
         val selectedLang = exoPlayer.currentTracks.groups.firstOrNull { it.type == androidx.media3.common.C.TRACK_TYPE_TEXT && it.isSelected }?.mediaTrackGroup?.getFormat(0)?.label
         val selected = subs.indexOfFirst { it.name == selectedLang }.takeIf { it >= 0 }
         val pkg = dev.asfakul.yumeiro.player.VideoPrefs.externalApp.value
+        // r36 N3: the default external player may be any installed video app, not only the table ones.
+        val savedPlayer = if (pick == null) dev.asfakul.yumeiro.player.ExternalPlayers.saved(context, pkg) else null
         val app = when (pick) {
             is dev.asfakul.yumeiro.player.OpenIn.Pick.App -> pick.app
             dev.asfakul.yumeiro.player.OpenIn.Pick.Chooser -> null
-            null -> dev.asfakul.yumeiro.player.ExternalPlayers.App.entries.firstOrNull { it.pkg == pkg }
-                ?.takeIf { a -> dev.asfakul.yumeiro.player.ExternalPlayers.installed(context).contains(a) }
+            null -> savedPlayer?.app
         }
+        val otherPkg = savedPlayer?.takeIf { it.app == null }?.pkg
         val extras = dev.asfakul.yumeiro.player.ExternalPlayers.extras(app, video.title, pos, headers, subs, selected)
         // r34 item 2: a downloaded file goes out as a content:// link (file:// is refused by other apps since Android 7).
-        val i = dev.asfakul.yumeiro.player.ExternalPlayers.toIntent(app, dev.asfakul.yumeiro.player.OpenIn.shareable(context, cfg.uri), mime, extras)
+        val i = dev.asfakul.yumeiro.player.ExternalPlayers.toIntent(app, dev.asfakul.yumeiro.player.OpenIn.shareable(context, cfg.uri), mime, extras, otherPkg)
         val id = video.id
         val report = currentOnProgressUpdateForHandOff
         val onBack: (dev.asfakul.yumeiro.player.ExternalPlayers.Watched) -> Unit = { w -> if (w.durationMs > 0) report(id, w.positionMs, w.durationMs) }
-        var ok = dev.asfakul.yumeiro.player.ExternalPlayerHost.launch(context, i, if (app == null) tr(R.string.play_with, "Play with") else null, onBack)
+        var ok = dev.asfakul.yumeiro.player.ExternalPlayerHost.launch(context, i, if (app == null && otherPkg == null) tr(R.string.play_with, "Play with") else null, onBack)
+        if (!ok && otherPkg != null) ok = dev.asfakul.yumeiro.player.ExternalPlayerHost.launch(context, i.setPackage(null), tr(R.string.play_with, "Play with"), onBack)
         // VLC renamed its player activity once; fall back to the package without a component.
         if (!ok && app != null) ok = dev.asfakul.yumeiro.player.ExternalPlayerHost.launch(context, i.setComponent(null), null, onBack)
         if (!ok) { showToast(tr(R.string.no_other_video_player_is_installed, "No other video player is installed")); return }
-        if (headers.isNotEmpty() && !dev.asfakul.yumeiro.player.ExternalPlayers.passesHeaders(app)) showToast(tr(R.string.cant_receive_this_links_headers_it, "%1\$s can't receive this link's headers; it may not play there", app?.label ?: "That app"))
+        if (headers.isNotEmpty() && (otherPkg != null || !dev.asfakul.yumeiro.player.ExternalPlayers.passesHeaders(app))) showToast(tr(R.string.cant_receive_this_links_headers_it, "%1\$s can't receive this link's headers; it may not play there", app?.label ?: savedPlayer?.label ?: "That app"))
         exoPlayer.pause()
         closeNow()
     }

@@ -55,6 +55,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material.icons.filled.ThumbUp
@@ -471,6 +472,8 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
     val item = state.item
     val info = state.info
     var ytDownload by remember(item.id) { mutableStateOf(false) }
+    var ytSave by remember(item.id) { mutableStateOf(false) }
+    if (!item.music) dev.asfakul.yumeiro.ui.screens.youtube.YtSaveToPlaylistSheet(item, ytSave) { ytSave = false }
     if (ytDownload) dev.asfakul.yumeiro.ui.screens.online.YouTubeDownloadSheet(item) { ytDownload = false }
     LazyColumn(modifier.fillMaxSize().testTag("yt_watch_panel"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "title") {
@@ -503,12 +506,15 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
                     if (subs != null) Text("${formatYtViews(subs).removeSuffix(" views")} subscribers", color = TextTertiary, fontSize = 12.sp, maxLines = 1)
                     else if (state.loading) SkeletonBlock(width = 90.dp, height = 10.dp)
                 }
+                // r36 B7 (#74-7): follow the channel without leaving the video.
+                if (!item.music) dev.asfakul.yumeiro.ui.screens.youtube.YtSubscribeButton(chUrl, chName, avatar, Modifier.padding(start = 8.dp).testTag("yt_watch_subscribe"))
             }
         }
         item(key = "actions") {
             WatchActionsRow {
                 val likes = info?.likes?.takeIf { it >= 0 }
                 if (likes != null) WatchAction(Icons.Default.ThumbUp, formatYtViews(likes).removeSuffix(" views"), "yt_watch_likes") {}
+                if (!item.music) WatchAction(Icons.AutoMirrored.Filled.PlaylistAdd, tr(R.string.save, "Save"), "yt_watch_save") { ytSave = true }
                 if (!item.live) WatchAction(Icons.Default.Download, tr(R.string.download, "Download"), "yt_watch_download") { ytDownload = true }
                 WatchAction(Icons.Default.Share, tr(R.string.share, "Share"), "yt_watch_share") {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${item.title}\n${item.url}")
@@ -550,6 +556,12 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
                     androidx.compose.material3.Switch(checked = autoNext, onCheckedChange = null, colors = dev.asfakul.yumeiro.ui.theme.yumeSwitchColors(), modifier = Modifier.scale(0.8f))
                 }
             }
+        }
+        // r36 B7: started from one of your playlists: its videos first, in order (Autoplay follows them).
+        if (state.queue.isNotEmpty()) {
+            val at = state.queue.indexOfFirst { it.id == item.id }
+            item(key = "queue_head") { WatchSectionLabel(state.queueName, "${at + 1} / ${state.queue.size}") }
+            items(state.queue.drop(at + 1), key = { "q_" + it.id }) { r -> RelatedRow(r) { onPlay(r) } }
         }
         if (state.loading) {
             items(6, key = { "yt_sk_$it" }) { Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { WatchRowSkeleton() } }

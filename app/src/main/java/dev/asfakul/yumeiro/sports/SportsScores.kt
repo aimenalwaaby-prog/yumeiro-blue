@@ -139,19 +139,45 @@ object SportsScores {
         }
     }.getOrNull()
 
-    /** r34 item 25: ESPN's `broadcasts` (names, TV or streaming), else its "A/B" `broadcast` line; never guessed. */
+    /**
+     * r34 item 25: ESPN's `broadcasts` (names, TV or streaming), else its "A/B" `broadcast` line; never guessed.
+     * r36 C1: also `geoBroadcasts` and the match page's broadcasts (each country's TV and streaming, shape
+     * `{type:{shortName}, media:{shortName}}`), so the list is not only the US one.
+     */
     internal fun broadcasts(e: JSONObject): List<Broadcast> {
         val out = LinkedHashMap<String, Broadcast>()
-        val arr = e.optJSONArray("broadcasts")
-        if (arr != null) for (i in 0 until arr.length()) {
-            val b = arr.optJSONObject(i) ?: continue
-            val n = clean(b.optString("name")).ifEmpty { clean(b.optString("shortName")) }
-            if (n.isNotEmpty()) out.putIfAbsent(n.lowercase(), Broadcast(n, clean(b.optString("type")).equals("STREAMING", true)))
+        for (key in listOf("broadcasts", "geoBroadcasts")) {
+            val arr = e.optJSONArray(key) ?: continue
+            for (i in 0 until arr.length()) {
+                val b = arr.optJSONObject(i) ?: continue
+                val media = b.optJSONObject("media")
+                val n = clean(b.optString("name")).ifEmpty { clean(b.optString("shortName")) }
+                    .ifEmpty { clean(media?.optString("shortName")) }.ifEmpty { clean(media?.optString("name")) }
+                val type = b.optJSONObject("type")?.let { clean(it.optString("shortName")).ifEmpty { clean(it.optString("abbreviation")) } }
+                    ?: clean(b.optString("type"))
+                // "names": ["ESPN", "ESPN+"] (competition-level broadcasts).
+                val names = b.optJSONArray("names")?.let { a -> (0 until a.length()).map { clean(a.optString(it)) }.filter { it.isNotEmpty() } }.orEmpty()
+                (if (n.isNotEmpty()) listOf(n) else names).forEach { name ->
+                    out.putIfAbsent(name.lowercase(), Broadcast(name, type.equals("STREAMING", true) || name.endsWith("+")))
+                }
+            }
         }
         if (out.isEmpty()) clean(e.optString("broadcast")).split('/').map { it.trim() }.filter { it.isNotEmpty() }
             .forEach { out.putIfAbsent(it.lowercase(), Broadcast(it, it.endsWith("+"))) }
         return out.values.take(MAX_BROADCASTS)
     }
+
+    /** r36 C1: two broadcaster lists as one, first list first, each name once. */
+    fun merge(a: List<Broadcast>, b: List<Broadcast>): List<Broadcast> =
+        (a + b).distinctBy { it.name.lowercase() }.take(MAX_BROADCASTS * 2)
+
+    /**
+     * r36 C1: the Live TV channel search for a broadcaster: "ESPN+" → "ESPN", "Sky Sports (UK)" → "Sky Sports",
+     * "Peacock App" → "Peacock", so it finds the channels the person's playlists carry under that name.
+     */
+    fun channelQuery(name: String): String =
+        name.replace(Regex("\\(.*?\\)"), " ").replace("+", " ").replace(Regex("(?i)\\b(app|tv app)\\b"), " ")
+            .replace(Regex("\\s+"), " ").trim().ifEmpty { name.trim() }
 
     fun parseEspn(json: String, sport: Sport, day: LocalDate, now: Long): Board {
         val root = JSONObject(json)
@@ -310,6 +336,8 @@ object SportsScores {
         val attendance: Int?,
         val notes: List<String>,
         val fetchedAt: Long,
+        /** r36 C1: the match page's broadcasters (national and each country's), merged with the scoreboard's. */
+        val watch: List<Broadcast> = emptyList(),
     ) {
         /** Nothing beyond the names and score: the page says so instead of showing empty sections. */
         val thin: Boolean get() = stats.isEmpty() && moments.isEmpty() && form.isEmpty() && sides.all { it.periods.isEmpty() }
@@ -448,6 +476,7 @@ object SportsScores {
             id, state, clean(type?.optString("shortDetail")).ifEmpty { clean(type?.optString("description")) },
             clean(comp?.optJSONObject("status")?.optString("summary")),
             ordered.map { it.side }.take(2), stats, moments, form2, venue, att, notes, now,
+            watch = merge(broadcasts(root), comp?.let { broadcasts(it) }.orEmpty()),
         )
     }
 

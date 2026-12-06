@@ -83,10 +83,21 @@ object YouTubeStreams {
      * preferred at every height, then AVC > VP9 > HEVC > AV1, then frame rate.
      */
     fun pickVideo(info: StreamInfo, maxHeight: Int): VideoStream? =
-        pickVideo(info.videoOnlyStreams.filter { it.isUrl && it.height in 1..maxHeight }) { s ->
+        pickVideo(withinQuality(info.videoOnlyStreams.filter { it.isUrl }, maxHeight)) { s ->
             val mime = dev.asfakul.yumeiro.player.VideoCodecSupport.mimeFor(s.codec)
             mime to dev.asfakul.yumeiro.player.VideoCodecSupport.level(mime, s.width, s.height, s.fps)
         }
+
+    /**
+     * The line a quality such as "720p" refers to (r36 A2): the short side, so a portrait Short
+     * at 720×1280 counts as 720p (like YouTube labels it) instead of being dropped as "1280".
+     */
+    internal fun qualityLine(s: VideoStream): Int =
+        if (s.width > 0 && s.height > 0) minOf(s.width, s.height) else s.height
+
+    /** Streams up to quality [maxHeight] (r36 A2). */
+    internal fun <T : VideoStream> withinQuality(streams: List<T>, maxHeight: Int): List<T> =
+        streams.filter { qualityLine(it) in 1..maxHeight }
 
     /** Pure core of [pickVideo] ([probe] = MIME + decoder level of a stream) → unit-tested. */
     internal fun <T : VideoStream> pickVideo(candidates: List<T>, probe: (T) -> Pair<String?, dev.asfakul.yumeiro.player.VideoCodecSupport.Level>): T? {
@@ -139,7 +150,7 @@ object YouTubeStreams {
 
         if (safe) {
             if (hls != null) return hlsRequest(hls)
-            info.videoStreams.filter { it.isUrl && it.height <= maxHeight }.maxByOrNull { it.height }?.let { muxed ->
+            withinQuality(info.videoStreams.filter { it.isUrl }, maxHeight).maxByOrNull { qualityLine(it) }?.let { muxed ->
                 return StreamRequest(
                     url = muxed.content, title = title, format = StreamFormat.PROGRESSIVE, formatFromSource = true,
                     headers = headersFor(muxed.content), logoUrl = poster, pageUrl = page, group = "YouTube",
@@ -162,7 +173,7 @@ object YouTubeStreams {
             }
         }
         if (hls != null) return hlsRequest(hls)
-        val muxed = info.videoStreams.filter { it.isUrl && it.height <= maxHeight }.maxByOrNull { it.height }
+        val muxed = withinQuality(info.videoStreams.filter { it.isUrl }, maxHeight).maxByOrNull { qualityLine(it) }
             ?: throw IllegalStateException("YouTube returned no playable stream for this video")
         return StreamRequest(
             url = muxed.content, title = title, format = StreamFormat.PROGRESSIVE, formatFromSource = true,

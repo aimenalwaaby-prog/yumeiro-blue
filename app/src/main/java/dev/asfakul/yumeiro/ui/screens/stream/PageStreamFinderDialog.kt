@@ -50,6 +50,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import dev.asfakul.yumeiro.ui.theme.yuRound
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -649,6 +653,14 @@ fun PageStreamFinderDialog(
     var canBack by remember { mutableStateOf(false) }
     var canForward by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
+    // B9 (Chrome-like browser): typing in the address bar, Find in page, Desktop site and the pull-to-refresh sign.
+    var editing by remember { mutableStateOf(false) }
+    var finding by remember { mutableStateOf(false) }
+    var findQuery by remember { mutableStateOf("") }
+    var findActive by remember { mutableIntStateOf(0) }
+    var findCount by remember { mutableIntStateOf(0) }
+    var desktop by remember { mutableStateOf(false) }
+    var pull by remember { mutableFloatStateOf(0f) }
     // Notes of the browser bar, shown inside the page (an app message would sit behind this full-screen window).
     var barNote by remember { mutableStateOf<BarNote?>(null) }
     androidx.compose.runtime.LaunchedEffect(barNote) { if (barNote != null) { kotlinx.coroutines.delay(5_000); barNote = null } }
@@ -814,6 +826,7 @@ fun PageStreamFinderDialog(
             override fun held(url: String) { popupHeld(url) }
             override fun hijackHeld(url: String) { if (isAdNow(url)) popupHeld(null) else redirectHeld(url) }
         })
+        BrowserTools.attachPull(v, enabled = { !picking && !autoActive }, onPull = { pull = it }, onReload = { v.reload() })
         v.setOnLongClickListener { view ->
             val w = view as? WebView ?: return@setOnLongClickListener false
             val hit = runCatching { w.hitTestResult }.getOrNull() ?: return@setOnLongClickListener false
@@ -1078,14 +1091,44 @@ fun PageStreamFinderDialog(
         }
     }
 
+    // B9: Find in page follows the words as they are typed; the WebView reports the match count.
+    androidx.compose.runtime.LaunchedEffect(finding, findQuery, webViewRef) {
+        val wv = webViewRef ?: return@LaunchedEffect
+        if (!finding) return@LaunchedEffect
+        wv.setFindListener { active, count, _ -> findActive = active; findCount = count }
+        if (findQuery.isEmpty()) { wv.clearMatches(); findCount = 0; findActive = 0 } else wv.findAllAsync(findQuery)
+    }
+    androidx.compose.runtime.LaunchedEffect(webViewRef) { desktop = BrowserTools.isDesktop(webViewRef?.settings?.userAgentString) }
     // Back walks the page history first (browsing a saved website), then minimizes (kept tab) or closes.
-    Dialog(onDismissRequest = { val wv = webViewRef; if (wv != null && wv.canGoBack()) wv.goBack() else (onMinimize ?: onDismiss)() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = {
+        val wv = webViewRef
+        when {
+            finding -> { finding = false; findQuery = ""; findCount = 0; wv?.clearMatches() }
+            editing -> editing = false
+            wv != null && wv.canGoBack() -> wv.goBack()
+            else -> (onMinimize ?: onDismiss)()
+        }
+    }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         dev.asfakul.yumeiro.ui.screens.online.FullScreenDialogBars()
         Surface(color = DarkSurface, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (browser && finding) BrowserFindBar(
+                    query = findQuery, onQuery = { findQuery = it }, active = findActive, count = findCount,
+                    onPrev = { webViewRef?.findNext(false) }, onNext = { webViewRef?.findNext(true) },
+                    onClose = { finding = false; findQuery = ""; findCount = 0; findActive = 0; webViewRef?.clearMatches() },
+                ) else if (browser && editing) BrowserAddressField(
+                    url = currentUrl,
+                    onGo = { url -> editing = false; webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, url, emptyMap()) } },
+                    onCancel = { editing = false },
+                ) else Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDismiss, modifier = Modifier.testTag("page_finder_close")) { Icon(Icons.Default.Close, stringResource(R.string.close), tint = TextPrimary) }
-                    Column(Modifier.weight(1f)) {
+                    // B9: in the browser the title and address are Chrome's address bar: a tap lets you type a link or a search.
+                    Column(
+                        Modifier.weight(1f).then(
+                            if (browser) Modifier.clip(yuRound(14)).clickable(onClickLabel = stringResource(R.string.br_edit_address)) { editing = true }.padding(horizontal = 6.dp, vertical = 2.dp).testTag("browser_address")
+                            else Modifier,
+                        ),
+                    ) {
                         Text(pageTitle.ifBlank { tr(R.string.find_stream, "Find stream") }, color = TextPrimary, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(PlatformRules.hostOf(currentUrl) ?: currentUrl, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -1344,6 +1387,7 @@ fun PageStreamFinderDialog(
                         // R28 item 45: the tap shield and the long-press menu talk to this composition (kept pages come back in a new one).
                         update = { v -> bindShield(v) },
                     )
+                    if (browser) BrowserPullSign(pull, SpotifyGreen)
                     miniAsk?.let { link ->
                         MiniAppConsentCard(
                             bot = link.bot,
@@ -1391,6 +1435,28 @@ fun PageStreamFinderDialog(
                     filterOn = filterOn, onFilter = { togglePageFilter() }, onManageAds = { manageAds = true },
                     tabCount = tabCount, onTabs = onTabs, onCloseTab = onCloseTab,
                     strictOn = strictOn, onStrict = if (filterOn) ({ toggleStrict() }) else null,
+                    onShare = {
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, currentUrl)
+                            .putExtra(android.content.Intent.EXTRA_SUBJECT, pageTitle)
+                        runCatching { appContext.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    },
+                    onCopyLink = {
+                        val cm = appContext.getSystemService(android.content.ClipboardManager::class.java)
+                        cm?.setPrimaryClip(android.content.ClipData.newPlainText(pageTitle.ifBlank { currentUrl }, currentUrl))
+                        barNote = BarNote(tr(R.string.link_copied, "Link copied"), null, null)
+                    },
+                    onFind = { editing = false; finding = true },
+                    desktopOn = desktop,
+                    onDesktop = {
+                        webViewRef?.let { wv ->
+                            val on = !desktop
+                            wv.settings.userAgentString = BrowserTools.userAgentFor(on)
+                            wv.settings.useWideViewPort = true
+                            wv.settings.loadWithOverviewMode = on
+                            desktop = on
+                            wv.reload()
+                        }
+                    },
                     onSaveVault = {
                         // F1: what the page's player loaded plus what the page links to (players, files, server buttons).
                         val wv = webViewRef

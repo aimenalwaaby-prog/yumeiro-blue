@@ -87,8 +87,31 @@ fun MusicMixScreen(
     onOpenDevice: () -> Unit,
     onOpenOnline: () -> Unit,
     modifier: Modifier = Modifier,
+    onRemoveRecent: ((Set<String>?) -> List<String>)? = null,
+    onRestoreRecent: (List<String>) -> Unit = {},
 ) {
     val context = LocalContext.current
+    // r36 B5 (#62-5): hold a song in Played recently / Played online to remove it; the shelf header clears it.
+    var removeDevice by remember { mutableStateOf<AudioTrack?>(null) }
+    var removeOnline by remember { mutableStateOf<YtItem?>(null) }
+    var clearAsk by remember { mutableStateOf<String?>(null) } // "device" or "online"
+    fun undo(text: String, action: () -> Unit) = dev.asfakul.yumeiro.ui.components.AppMessages.show(context, text, actionLabel = tr(R.string.hx_undo, "Undo"), action = action)
+    dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(removeDevice?.title ?: removeOnline?.title, {
+        removeDevice?.let { t -> onRemoveRecent?.invoke(setOf(t.id))?.let { before -> undo(tr(R.string.rh_removed, "Removed %1\$s from history", t.title)) { onRestoreRecent(before) } } }
+        removeOnline?.let { y -> val before = YtHistory.removeWhere(context) { it.id == y.id && it.music }; undo(tr(R.string.rh_removed, "Removed %1\$s from history", y.title)) { YtHistory.restore(context, before) } }
+    }, { removeDevice = null; removeOnline = null })
+    dev.asfakul.yumeiro.ui.components.YuMenu(expanded = clearAsk != null, onDismissRequest = { clearAsk = null }, title = tr(R.string.music_history_clear_ask, "Clear this list? Your songs and playlists stay.")) {
+        dev.asfakul.yumeiro.ui.components.YuMenuItem(
+            text = { Text(tr(R.string.rh_clear, "Clear history"), color = LocalMtPalette.current.danger) },
+            onClick = {
+                val which = clearAsk; clearAsk = null
+                if (which == "device") onRemoveRecent?.invoke(null)?.let { before -> undo(tr(R.string.music_history_cleared, "Listening history cleared")) { onRestoreRecent(before) } }
+                else { val before = YtHistory.removeWhere(context) { it.music }; undo(tr(R.string.music_history_cleared, "Listening history cleared")) { YtHistory.restore(context, before) } }
+            },
+            modifier = Modifier.testTag("music_history_clear_confirm"),
+        )
+        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.cancel, "Cancel")) }, onClick = { clearAsk = null })
+    }
     LaunchedEffect(Unit) { YtHistory.load(context) }
     val history by YtHistory.items.collectAsState()
     val onlineSongs = remember(history) { history.filter { it.music }.distinctBy { it.id } }
@@ -247,8 +270,8 @@ fun MusicMixScreen(
             }
         }
         if (mostPlayed.isNotEmpty()) item("most") { TrackShelf("Most played", tr(R.string.on_this_phone, "On this phone"), mostPlayed.take(12), currentTrackId, onPlayTrack) }
-        if (onlineSongs.isNotEmpty()) item("online") { OnlineShelf("Played online", tr(R.string.your_youtube_music_history, "Your YouTube Music history"), onlineSongs.take(16), onOpenOnline, onPlayOnline) }
-        if (recentlyPlayed.isNotEmpty()) item("recent") { TrackShelf("Played recently", tr(R.string.device_and_online, "Device and online"), recentlyPlayed.take(12), currentTrackId, onPlayTrack) }
+        if (onlineSongs.isNotEmpty()) item("online") { OnlineShelf("Played online", tr(R.string.your_youtube_music_history, "Your YouTube Music history"), onlineSongs.take(16), onOpenOnline, onPlayOnline, onLongPress = { removeOnline = it }, onClear = { clearAsk = "online" }) }
+        if (recentlyPlayed.isNotEmpty()) item("recent") { TrackShelf("Played recently", tr(R.string.device_and_online, "Device and online"), recentlyPlayed.take(12), currentTrackId, onPlayTrack, onLongPress = if (onRemoveRecent != null) ({ removeDevice = it }) else null, onClear = if (onRemoveRecent != null) ({ clearAsk = "device" }) else null) }
         if (fresh.isNotEmpty()) item("fresh") { TrackShelf("New on this phone", tr(R.string.newest_files_first, "Newest files first"), fresh, currentTrackId, onPlayTrack) }
     }
     androidx.compose.animation.AnimatedVisibility(
@@ -325,12 +348,12 @@ private fun MixRow(e: MixEntry, current: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun OnlineShelf(title: String, subtitle: String, songs: List<YtItem>, onMore: (() -> Unit)?, onPlay: (YtItem, List<YtItem>) -> Unit) {
+private fun OnlineShelf(title: String, subtitle: String, songs: List<YtItem>, onMore: (() -> Unit)?, onPlay: (YtItem, List<YtItem>) -> Unit, onLongPress: ((YtItem) -> Unit)? = null, onClear: (() -> Unit)? = null) {
     val p = LocalMtPalette.current
-    MixHeader(title, subtitle, onMore)
+    MixHeader(title, subtitle, onMore, onClear)
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(songs, key = { title + it.id }) { yt ->
-            Column(Modifier.width(128.dp).clip(yuRound(14)).clickable { onPlay(yt, songs) }.testTag("music_mix_online_${yt.id}").padding(bottom = 10.dp)) {
+            Column(Modifier.width(128.dp).clip(yuRound(14)).combinedClickable(onLongClick = onLongPress?.let { { it(yt) } }) { onPlay(yt, songs) }.testTag("music_mix_online_${yt.id}").padding(bottom = 10.dp)) {
                 Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(yuRound(14)).background(p.textPrimary.copy(alpha = 0.06f))) {
                     TrackArtwork(artUri = null, key = yt.id, size = 128.dp, cornerRadius = 14.dp, modifier = Modifier.fillMaxSize())
                     AsyncImage(model = yt.thumbnail, contentDescription = yt.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -357,7 +380,7 @@ private fun MixLink(label: String, icon: androidx.compose.ui.graphics.vector.Ima
 }
 
 @Composable
-private fun MixHeader(title: String, subtitle: String, onMore: (() -> Unit)? = null) {
+private fun MixHeader(title: String, subtitle: String, onMore: (() -> Unit)? = null, onClear: (() -> Unit)? = null) {
     val kana = when (title) {
         "Most played" -> "愛聴"; "Played recently" -> "最近"; "New on this phone" -> "新着"; "Played online" -> "配信"; "Quick picks" -> "選曲"; "Up next in your mix" -> "次"
         else -> null
@@ -367,16 +390,21 @@ private fun MixHeader(title: String, subtitle: String, onMore: (() -> Unit)? = n
         modifier = Modifier.padding(start = 16.dp, end = 8.dp), top = 20.dp,
         action = if (onMore != null) tr(R.string.widget_open, "Open") else null, onAction = onMore,
     )
+    if (onClear != null) Row(Modifier.fillMaxWidth().padding(end = 8.dp), horizontalArrangement = Arrangement.End) {
+        androidx.compose.material3.TextButton(onClick = onClear, modifier = Modifier.testTag("music_history_clear")) {
+            Text(tr(R.string.rh_clear, "Clear history"), color = LocalMtPalette.current.textSecondary, fontSize = 12.sp)
+        }
+    }
 }
 
 @Composable
-private fun TrackShelf(title: String, subtitle: String, shelfTracks: List<AudioTrack>, currentId: String?, onPlay: (AudioTrack, List<AudioTrack>) -> Unit) {
+private fun TrackShelf(title: String, subtitle: String, shelfTracks: List<AudioTrack>, currentId: String?, onPlay: (AudioTrack, List<AudioTrack>) -> Unit, onLongPress: ((AudioTrack) -> Unit)? = null, onClear: (() -> Unit)? = null) {
     val p = LocalMtPalette.current
     val tracks = remember(shelfTracks) { shelfTracks.distinctBy { it.id } }
-    MixHeader(title, subtitle)
+    MixHeader(title, subtitle, onClear = onClear)
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(tracks, key = { title + it.id }) { t ->
-            Column(Modifier.width(128.dp).clip(yuRound(14)).clickable { onPlay(t, tracks) }.padding(bottom = 10.dp)) {
+            Column(Modifier.width(128.dp).clip(yuRound(14)).combinedClickable(onLongClick = onLongPress?.let { { it(t) } }) { onPlay(t, tracks) }.padding(bottom = 10.dp)) {
                 TrackArtwork(artUri = t.albumArtUri, key = t.id, size = 128.dp, cornerRadius = 14.dp, contentDescription = t.album)
                 Spacer(Modifier.height(6.dp))
                 Text(t.title, style = MaterialTheme.typography.titleSmall, color = if (t.id == currentId) p.accent else p.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)

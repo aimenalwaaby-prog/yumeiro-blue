@@ -32,6 +32,7 @@ object NovelLibrary {
         val position: Float = 0f,
         val readAt: Long = 0L,
         val addedAt: Long = 0L,
+        val readChapters: List<String> = emptyList(),
     ) {
         val key get() = key(pluginId, path)
     }
@@ -80,11 +81,23 @@ object NovelLibrary {
             )
         }
         update(c, item) {
-            it.copy(chapterPath = chapter.path, chapterName = chapter.name, chapterIndex = index, position = position.coerceIn(0f, 1f), readAt = now)
+            // r36 B1: a chapter read to its end counts as read (shown dimmed, like a manga chapter).
+            val read = if (position >= 0.98f && chapter.path !in it.readChapters) (it.readChapters + chapter.path).takeLast(MAX_READ) else it.readChapters
+            it.copy(chapterPath = chapter.path, chapterName = chapter.name, chapterIndex = index, position = position.coerceIn(0f, 1f), readAt = now, readChapters = read)
         }
         // TRACK-2: read to the end goes to the trackers (Tracking V2 only; no-op when off).
         if (position >= 1f) dev.asfakul.yumeiro.tracking.v2.TrackV2.onNovelChapter(c, item.pluginId, item.path, item.name, chapter.name, chapter.number, index)
     }
+
+    /** r36 B1 (#62-1): see MangaLibrary.markRead. The reading spot and readAt stay, so history is unchanged. */
+    fun markRead(c: Context, item: NovelItem, paths: List<String>, read: Boolean) {
+        if (dev.asfakul.yumeiro.security.Privacy.incognito.value || paths.isEmpty()) return
+        update(c, item) { e ->
+            e.copy(readChapters = if (read) (e.readChapters + paths.filterNot { it in e.readChapters }).takeLast(MAX_READ)
+                else e.readChapters.filterNot { it in paths.toSet() })
+        }
+    }
+    private const val MAX_READ = 5000
 
     /** r34 item 1: see MangaLibrary.forgetHistory. [keys] null = the whole novel reading history. */
     fun forgetHistory(c: Context, keys: Set<String>? = null): Map<String, Entry> = synchronized(lock) {
@@ -122,6 +135,7 @@ object NovelLibrary {
             put("p", e.pluginId); put("u", e.path); put("n", e.name); e.cover?.let { put("i", it) }; put("s", e.saved)
             e.chapterPath?.let { put("cu", it) }; e.chapterName?.let { put("cn", it) }; put("ci", e.chapterIndex)
             put("pos", e.position.toDouble()); put("r", e.readAt); put("a", e.addedAt)
+            if (e.readChapters.isNotEmpty()) put("rc", JSONArray(e.readChapters))
         })
     }.toString()
 
@@ -135,6 +149,7 @@ object NovelLibrary {
                 p, u, o.optString("n", u), o.optString("i").takeIf { it.isNotBlank() }, o.optBoolean("s"),
                 o.optString("cu").takeIf { it.isNotBlank() }, o.optString("cn").takeIf { it.isNotBlank() }, o.optInt("ci", -1),
                 o.optDouble("pos", 0.0).toFloat(), o.optLong("r"), o.optLong("a"),
+                o.optJSONArray("rc")?.let { rc -> (0 until rc.length()).mapNotNull { j -> rc.optString(j).takeIf { it.isNotBlank() } } }.orEmpty(),
             )
         }
     }

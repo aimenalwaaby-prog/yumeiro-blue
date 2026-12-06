@@ -94,6 +94,20 @@ object TgAccounts {
         File(app.cacheDir, "tg").deleteRecursively()
     }
 
+    /**
+     * r36 R3 (#52 / #47, data per profile): a deleted Yumeiro profile takes its Telegram account with it: its TDLib
+     * database and media cache (normal and test DC) and its signed-in hints. Its sealed key file goes with
+     * Profiles.SCOPED_PREFS ("telegram_account"). A session open for it is closed first.
+     */
+    suspend fun forgetProfile(context: Context, profile: String) = withContext(Dispatchers.IO) {
+        lock.withLock { if (sessionProfile == profile) { session?.close(); session = null; sessionProfile = null } }
+        val app = context.applicationContext
+        val name = safe(profile)
+        listOf(name, "$name-test").forEach { d -> File(app.noBackupFilesDir, "tg/$d").deleteRecursively(); File(app.cacheDir, "tg/$d").deleteRecursively() }
+        app.getSharedPreferences(HINT_PREFS, Context.MODE_PRIVATE).edit().remove(name).apply()
+        app.getSharedPreferences(ME_PREFS, Context.MODE_PRIVATE).edit().remove("$name.name").remove("$name.photo").apply()
+    }
+
     /** The open profile's session, starting TDLib (and downloading it the first time). Null when it can't start. */
     suspend fun session(context: Context): TgSession? = withContext(Dispatchers.IO) {
         val app = context.applicationContext

@@ -85,7 +85,9 @@ class GroupR31cMusicLibraryTest {
         assertTrue("the Tools sheet opens from the Tools icon", "LibraryToolsSheet(" in lib && "LibraryTools.asks" in lib)
         val app = src("src/main/java/dev/asfakul/yumeiro/ui/screens/MTPlayerApp.kt")
         assertTrue("Library has a Tools action", "\"library_tools_action\"" in app && "LibraryTools.ask()" in app)
-        assertFalse("Settings is repeated on a page header", "onSettingsClick" in app)
+        // r36 B10 (owner): with Settings unpinned from the dock, the top bar offers it; never both, never on TV.
+        val settings = app.lines().firstOrNull { "onSettingsClick =" in it }.orEmpty()
+        assertTrue("Settings on the top bar only when the dock has no Settings", settings.isEmpty() || ("barItems.none" in settings && "LocalTvMode" in settings))
         assertFalse("a second (Scaffold) dock for sub-pages", "bottomBar = {" in app)
         assertTrue("Reading wears the tabs' top nav as a bar page", "pageTopBar(tr(R.string.reading" in app)
     }

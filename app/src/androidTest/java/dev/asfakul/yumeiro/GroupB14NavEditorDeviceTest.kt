@@ -57,7 +57,7 @@ class GroupB14NavEditorDeviceTest {
     private fun routes() = NavPrefs.config.value.routes
 
     @Test fun a_pinMoveDragReset() {
-        // r34 item 16: Yumix and Settings are locked; Music, Reading, Library and your own links move and switch off.
+        // r36 B10: nothing is locked; every link (Yumix and Settings too) moves and switches off.
         val tg = NavPrefs.SHORTCUT_PREFIX + NavPrefs.Shortcut.TELEGRAM.id
         NavPrefs.reset(ctx)
         FirstRun.toTabs(rule)
@@ -65,7 +65,7 @@ class GroupB14NavEditorDeviceTest {
         FirstRun.clickTag(rule, "nav_tab_settings") // TV: the rail's Settings entry (FirstRun.navTag)
         waitFor("the editor") { has("nav_order_row_nav_tab_yumix") }
         FirstRun.shot("gb14_a_editor")
-        assertTrue("Yumix and Settings have no arrows", !has("nav_order_up_nav_tab_yumix") && !has("nav_order_down_nav_tab_settings"))
+        assertTrue("Yumix and Settings move too", has("nav_order_down_nav_tab_yumix") && has("nav_order_up_nav_tab_settings"))
         assertTrue("Music can move", has("nav_order_down_nav_tab_music"))
 
         tap("nav_settings_shortcut_live")
@@ -74,7 +74,7 @@ class GroupB14NavEditorDeviceTest {
         waitFor("Telegram on the bar") { tg in routes() && has("nav_order_row_nav_shortcut_telegram") }
         fun mine() = routes().drop(4).dropLast(1)
         assertEquals("custom links sit before Settings", listOf(live, tg), mine())
-        assertEquals("Settings stays last", NavPrefs.LOCKED.last(), routes().last())
+        assertEquals("Settings stays last", (NavPrefs.SHORTCUT_PREFIX + "settings"), routes().last())
         tap("nav_order_up_nav_shortcut_telegram")
         waitFor("Telegram first of yours") { mine() == listOf(tg, live) }
         log("GB14 after arrows: ${routes()}")
@@ -92,7 +92,13 @@ class GroupB14NavEditorDeviceTest {
             log("GB14 after drag: ${routes()}")
             FirstRun.shot("gb14_a_dragged")
         }
-        assertEquals("Yumix first", NavPrefs.LOCKED.first(), routes().first())
+        assertEquals("Yumix first", dev.asfakul.yumeiro.ui.navigation.Screen.Videos.route, routes().first())
+        // r36 B10: Settings comes off the bar and back.
+        val st = NavPrefs.SHORTCUT_PREFIX + "settings"
+        tap("nav_settings_shortcut_settings")
+        waitFor("Settings off the bar") { st !in routes() }
+        tap("nav_settings_shortcut_settings")
+        waitFor("Settings back") { routes().lastOrNull() == st }
         // Music off the bar, then back on from "More you can add".
         tap("nav_settings_tab_music")
         waitFor("Music off the bar") { dev.asfakul.yumeiro.ui.navigation.Screen.Music.route !in routes() && has("nav_more_row_nav_tab_music") }

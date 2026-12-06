@@ -453,8 +453,10 @@ fun StreamScreen(
         pane = "hub"
         if (feedLoading > 0) return@LaunchedEffect
         if (!StreamLaunch.takeSports()) return@LaunchedEffect
+        val asked = StreamLaunch.takeQuery()
         if (feed.size == 0) return@LaunchedEffect
-        val pick = StreamLaunch.sportsFilter(feed, genreChips = countriesByCategory && feed.genres.size > 1)
+        val pick = if (asked != null) StreamLaunch.SportsPick(query = asked)
+            else StreamLaunch.sportsFilter(feed, genreChips = countriesByCategory && feed.genres.size > 1)
         liveCountry = null
         when {
             pick.genre != null -> { liveGroup = null; liveGenre = pick.genre }
@@ -1014,8 +1016,13 @@ object StreamLaunch {
     /** B15: Sports → "Watch": Live TV opens on the sports channels of the user's own playlists. */
     private val _sports = kotlinx.coroutines.flow.MutableStateFlow(false)
     val sports: kotlinx.coroutines.flow.StateFlow<Boolean> = _sports
-    fun watchSports() { _sports.value = true }
+    fun watchSports() { _sportsQuery = null; _sports.value = true }
     fun takeSports(): Boolean = if (_sports.value) { _sports.value = false; true } else false
+    /** r36 C1: Sports → Where to watch → a broadcaster: Live TV opens with a channel search for its name. */
+    @Volatile private var _sportsQuery: String? = null
+    fun watchOn(query: String) { _sportsQuery = query.trim().takeIf { it.isNotEmpty() }; _sports.value = true }
+    /** The broadcaster asked for with the last [watchOn], once. */
+    fun takeQuery(): String? = _sportsQuery.also { _sportsQuery = null }
 
     private val SPORT_WORD = Regex("sport|deporte|esporte|رياض|খেলা", RegexOption.IGNORE_CASE)
 

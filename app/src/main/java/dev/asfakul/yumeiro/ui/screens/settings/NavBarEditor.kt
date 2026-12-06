@@ -81,20 +81,19 @@ internal fun NavBarEditor(cfg: NavPrefs.Config) {
     val items = NavPrefs.barItems(cfg)
     val full = stringResource(R.string.nav_edit_full)
     val scFull = stringResource(R.string.nav_edit_shortcuts_full, NavPrefs.MAX_SHORTCUTS)
-    val fixedMsg = stringResource(R.string.nav_edit_fixed)
+    val keepOne = stringResource(R.string.nav_edit_keep_one)
     val tabKind = stringResource(R.string.nav_edit_kind_tab)
     val scKind = stringResource(R.string.nav_edit_kind_custom)
 
     fun toggle(item: BottomNavItem, on: Boolean) {
         val sc = NavPrefs.Shortcut.of(item.route.removePrefix(NavPrefs.SHORTCUT_PREFIX)).takeIf { item.route.startsWith(NavPrefs.SHORTCUT_PREFIX) }
-        // r34 item 16: Music, Reading and Library switch on and off too; Yumix and Settings stay.
+        // r36 B10: every link switches on and off (Yumix and Settings too); the last one stays.
         val ok = when {
-            item.route in NavPrefs.LOCKED -> false
             item.route in NavPrefs.EDITABLE -> NavPrefs.setTab(context, item.route, on)
             else -> sc != null && NavPrefs.setShortcut(context, sc, on)
         }
         if (!ok) AppMessages.info(context, when {
-            item.route in NavPrefs.LOCKED -> fixedMsg
+            !on && NavPrefs.isLast(cfg, item.route) -> keepOne
             cfg.shortcuts.size >= NavPrefs.MAX_SHORTCUTS -> scFull
             else -> full
         })
@@ -176,15 +175,15 @@ private fun ReorderColumn(
     var dragY by remember { mutableFloatStateOf(0f) }
     val latest by rememberUpdatedState(items)
     val from = items.indexOfFirst { it.route == dragging }
-    // r34 item 16: Yumix keeps the first slot and Settings the last; everything else moves between them.
-    val first = 1.coerceAtMost(items.lastIndex.coerceAtLeast(0))
-    val last = (items.lastIndex - 1).coerceAtLeast(first)
+    // r36 B10: every row moves to any slot.
+    val first = 0
+    val last = items.lastIndex.coerceAtLeast(0)
     val target = if (from < 0) -1 else (from + (dragY / rowPx).roundToInt()).coerceIn(first, last)
     val homeFirst = stringResource(R.string.nav_edit_fixed)
 
     Column {
         items.forEachIndexed { i, item ->
-            val home = item.route in NavPrefs.LOCKED
+            val home = false
             val isDragged = item.route == dragging
             // Rows between the origin and the target step aside by one row.
             val shift = when {

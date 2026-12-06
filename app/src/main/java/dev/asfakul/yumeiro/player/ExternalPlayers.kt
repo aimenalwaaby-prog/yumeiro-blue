@@ -83,14 +83,43 @@ object ExternalPlayers {
         return if (pos == null) null else Watched(pos, dur ?: 0L)
     }
 
+    /** r36 N3: one installed video player: a table app (its own extras) or any other app that opens video links. */
+    data class Player(val pkg: String, val label: String, val app: App?)
+
+    /**
+     * r36 N3 (owner: "an option to select default external player"): the table apps first, then every other app that
+     * opens a video link, A→Z, without Yumeiro itself. Pure, so it is unit-tested.
+     */
+    fun merge(known: List<App>, found: List<Pair<String, String>>, self: String): List<Player> {
+        val table = known.map { Player(it.pkg, it.label, it) }
+        val taken = table.map { it.pkg }.toSet()
+        val others = found.filter { (pkg, label) -> pkg !in taken && !pkg.startsWith(self) && label.isNotBlank() }
+            .distinctBy { it.first }.sortedBy { it.second.lowercase() }.map { (pkg, label) -> Player(pkg, label, null) }
+        return table + others
+    }
+
+    /** Every installed video player (see [merge]). */
+    fun players(context: Context): List<Player> {
+        val pm = context.packageManager
+        val probe = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("https://example.com/video.mp4"), "video/*")
+        val found = runCatching {
+            pm.queryIntentActivities(probe, 0).map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+        }.getOrDefault(emptyList())
+        val self = context.packageName.substringBefore(".debug").substringBefore(".beta")
+        return merge(installed(context), found, self)
+    }
+
+    /** The saved default ([pkg]) when it is still installed, else null (Android asks). */
+    fun saved(context: Context, pkg: String): Player? = if (pkg.isBlank()) null else players(context).firstOrNull { it.pkg == pkg }
+
     /** Installed apps from the table, for Settings → Default player. */
     fun installed(context: Context): List<App> = App.entries.filter { a ->
         runCatching { context.packageManager.getLaunchIntentForPackage(a.pkg) != null }.getOrDefault(false)
     }
 
-    fun toIntent(app: App?, uri: Uri, mime: String, extras: Map<String, Any>): Intent {
+    fun toIntent(app: App?, uri: Uri, mime: String, extras: Map<String, Any>, pkg: String? = null): Intent {
         val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        if (app != null) i.setPackage(app.pkg)
+        if (app != null) i.setPackage(app.pkg) else if (!pkg.isNullOrBlank()) i.setPackage(pkg)
         if (app == App.VLC) i.component = android.content.ComponentName(app.pkg, "org.videolan.vlc.gui.video.VideoPlayerActivity")
         extras.forEach { (k, v) ->
             when (v) {

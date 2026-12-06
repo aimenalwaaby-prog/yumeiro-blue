@@ -688,8 +688,10 @@ fun OnlineHomeScreen(
                     }
                     val recState by dev.asfakul.yumeiro.intel.Discovery.state.collectAsState()
                     val deckRec = remember(recState) { recState.values.flatMap { it.recs }.filter { !it.cover.isNullOrBlank() }.shuffled(kotlin.random.Random(YumixMemory.generation.toLong() + shuffleSeed)).firstOrNull() }
-                    val deckFaces = remember(discoverOn, upcomingOn, continueItems, hotFill, deckUpcoming, deckRec, onOpenRec, onOpenUpcoming) {
-                        val order = YumixDeck.cards(discover = discoverOn, upcoming = upcomingOn && onOpenUpcoming != null, lastWatched = continueItems.isNotEmpty(), forYou = onOpenRec != null && deckRec != null)
+                    remember(context) { YumixDeckPrefs.init(context); 0 }
+                    val deckHidden by YumixDeckPrefs.hidden.collectAsState()
+                    val deckFaces = remember(discoverOn, upcomingOn, continueItems, hotFill, deckUpcoming, deckRec, onOpenRec, onOpenUpcoming, deckHidden) {
+                        val order = YumixDeck.cards(discover = discoverOn, upcoming = upcomingOn && onOpenUpcoming != null, lastWatched = continueItems.isNotEmpty(), forYou = onOpenRec != null && deckRec != null, hidden = deckHidden)
                         val hot = hotFill.map { it.posterUrl }
                         YumixDeck.faces(order, mapOf(
                             YumixDeck.Card.GENRES to (Discover.genreArt.values.toList() + hot.drop(6)),
