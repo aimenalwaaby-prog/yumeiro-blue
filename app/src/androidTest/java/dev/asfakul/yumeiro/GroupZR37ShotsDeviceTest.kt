@@ -5,7 +5,10 @@
  */
 package dev.asfakul.yumeiro
 
+import android.content.ContentValues
 import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.MediaStore
 import android.os.SystemClock
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -41,22 +44,29 @@ import dev.asfakul.yumeiro.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import dev.asfakul.yumeiro.data.model.AudioTrack
+import dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog
+import dev.asfakul.yumeiro.ui.screens.settings.SettingsLaunch
 import org.junit.After
+import org.junit.FixMethodOrder
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
 
 /**
  * GROUP Z (r37) promo captures: the real app in the new Yumekage theme with real CloudStream anime extensions from
  * their public repositories, real loaded Yumix rows, two real episodes playing full screen (Solo Leveling and Demon
  * Slayer) with the new action row under the seek bar and the intro/outro marks, Library categories holding the real
- * titles, Website settings (Ad blocking, WebView safety), the Yumekage theme picker, Who's watching? and a real
- * YouTube Music song with its artwork in Now Playing. Each capture waits for what it shows and logs
- * `R37Z_SHOT name ok|missing`; the test fails only if the two anime streams or the song did not play.
+ * titles, Website settings (Ad blocking, WebView safety), the Yumekage theme picker, Who's watching? and a real song
+ * with its cover art in Now Playing ("Night Owl" by Broke For Free, CC BY 3.0, from the Internet Archive; YouTube asks
+ * CI emulators to confirm they are not a bot, so a YouTube song can't play there). Each capture waits for what it shows and logs
+ * `R37Z_SHOT name ok|missing`; each test fails only if its must-have captures (the two anime streams; the theme and the song) are missing.
  * Not a feature test. Log tag YuR37Z.
  */
 @RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class GroupZR37ShotsDeviceTest {
     @get:Rule(order = 0) val hang = HangDumpRule()
     @get:Rule(order = 1) val perms = StartupPermissionsRule()
@@ -76,6 +86,7 @@ class GroupZR37ShotsDeviceTest {
     private val missing = ArrayList<String>()
     private val saved = ArrayList<OnlineItem>()
     private var modeBefore: ThemeMode? = null
+    private var song: android.net.Uri? = null
 
     /** A person closes an extension's own "support us" pop-up (phisher98 repo) and Android's one-time full-screen
      *  notice before looking at the screen; the captures must show the app, not those. */
@@ -127,7 +138,18 @@ class GroupZR37ShotsDeviceTest {
         val playing = PlaybackDiagnostics.state.value.firstFrame
         log("$name playing uri=${PlaybackDiagnostics.state.value.uri.take(120)} error=${PlaybackDiagnostics.state.value.error}")
         rule.runOnUiThread { PlaybackSession.playerForTest?.seekTo(seekMs) }
-        pause(9_000)
+        // Captured only once the episode really plays on past the seek point (a source switch or a "Resumed at" note
+        // must be over): position moving, duration known, for three checks in a row.
+        var steady = 0
+        var last = -1L
+        runCatching { rule.waitUntil(90_000) {
+            var pos = -1L; var dur = 0L; var playing = false
+            rule.runOnUiThread { PlaybackSession.playerForTest?.let { pos = it.currentPosition; dur = it.duration; playing = it.isPlaying } }
+            steady = if (playing && dur > 0 && pos > seekMs / 2 && pos > last) steady + 1 else 0
+            last = pos; SystemClock.sleep(700); steady >= 3
+        } }
+        log("$name steady=$steady pos=$last")
+        pause(7_000)
         if (!tv) {
             // Full screen (landscape) with the r37 action row under the seek bar.
             showControls()
@@ -148,15 +170,105 @@ class GroupZR37ShotsDeviceTest {
         runCatching { rule.runOnUiThread { vm().stopPlayback() } }
         saved.forEach { runCatching { OnlineBookmarks.remove(ctx, it.api, it.url) } }
         modeBefore?.let { m -> runCatching { ThemeSettings.setMode(ctx, m) } }
+        song?.let { u -> runCatching { ctx.contentResolver.delete(u, null, null) } }
         log("R37Z_SUMMARY ok=${ok.size} $ok missing=$missing")
     }
 
-    @Test fun r37PromoShots() {
+    private fun start() {
         FirstRun.shell("settings put secure immersive_mode_confirmations confirmed")
         ThemeSettings.init(ctx); modeBefore = ThemeSettings.mode.value
         rule.runOnUiThread { ThemeSettings.setMode(ctx, ThemeMode.YUMEKAGE) }
         FirstRun.toTabs(rule, 120_000)
         FirstRun.dismissPrompts(rule)
+    }
+    private fun settingsHome() {
+        if (has("settings_home")) return
+        tab("nav_tab_settings"); waitTag("settings_home", 15_000)
+    }
+    private fun settingsCat(cat: String) {
+        settingsHome(); FirstRun.scrollTo(rule, "settings_cat_$cat"); FirstRun.tapVisible(rule, "settings_cat_$cat"); pause(1_800)
+    }
+
+    /** The app's own pages from a fresh start: Look & feel (Yumekage), Who's watching?, Website settings, a real song. */
+    @Test fun a_appPages() {
+        start()
+        // From the Library tab, as a person would: Settings › Look & feel.
+        tab("nav_tab_library"); waitTag("library_screen_root"); pause(1_500)
+        step("themes") {
+            SettingsLaunch.request(SettingsCatalog.Category.APPEARANCE)
+            tab("nav_tab_settings"); pause(2_500)
+            log("R37Z_NAV library->settings yumekage=${has("theme_yumekage_head")} home=${has("settings_home")}")
+            if (!has("theme_yumekage_head")) settingsCat("appearance")
+            FirstRun.scrollTo(rule, "theme_yumekage_head"); pause(1_500)
+            snap("themes", has("theme_yumekage_head"))
+            back(); pause(800)
+        }
+        step("whos_watching") {
+            settingsCat("whos_watching"); waitTag("whos_watching_settings"); pause(1_500)
+            snap("whos_watching", has("whos_watching_settings"))
+            back(); pause(800)
+        }
+        // Website settings › Ad blocking (lists, rule count) and WebView safety.
+        step("adblock") {
+            settingsCat("websites"); waitTag("site_tools", 20_000); pause(1_500)
+            FirstRun.clickTag(rule, "site_tools"); waitTag("site_tools_sheet"); pause(800)
+            FirstRun.clickTag(rule, "site_settings"); waitTag("site_settings_sheet"); pause(1_200)
+            snap("site_settings", has("site_settings_sheet"))
+            FirstRun.clickTag(rule, "site_adblock")
+            waitTag("adblock_sheet"); runCatching { rule.waitUntil(20_000) { !hasText("…") } }; pause(3_000)
+            snap("adblock", has("adblock_sheet") && has("adblock_rule_count"))
+            back(); pause(800)
+            if (has("site_websafety")) {
+                FirstRun.clickTag(rule, "site_websafety"); waitTag("websafety_sheet"); pause(1_500)
+                snap("websafety", has("websafety_sheet")); back()
+            }
+            back(3)
+        }
+        // A real song with its own cover art playing in Now Playing.
+        step("music") {
+            song = putSong()
+            val uri = song ?: throw AssertionError("song not saved")
+            rule.runOnUiThread { vm().scanMedia() }
+            runCatching { rule.waitUntil(40_000) { vm().rawAudioTracks.value.any { it.title == "Night Owl" } } }
+            val t = vm().rawAudioTracks.value.firstOrNull { it.title == "Night Owl" }
+                ?: AudioTrack(id = android.content.ContentUris.parseId(uri).toString(), title = "Night Owl", artist = "Broke For Free",
+                    album = "Directionless EP", durationMs = 0, uri = uri.toString())
+            log("song art=${t.albumArtUri} album=${t.albumId}")
+            rule.runOnUiThread { vm().playTrack(t, listOf(t), 62_000) }
+            waitTag("now_playing_screen_root", 30_000)
+            runCatching { rule.waitUntil(30_000) { vm().playbackState.value.isPlaying } }
+            pause(8_000)
+            snap("music_playing", has("now_playing_screen_root") && vm().playbackState.value.isPlaying)
+            rule.runOnUiThread { vm().closeNowPlaying() }; pause(1_500)
+            runCatching { rule.runOnUiThread { vm().stopPlayback() } }
+        }
+        log("R37Z_RESULT_A ok=${ok.size} missing=${missing.size} $missing")
+        val must = listOf("themes", "music_playing")
+        assertTrue("captures missing: ${must.filter { it !in ok }}", must.all { it in ok })
+    }
+
+    private fun putSong(): android.net.Uri? {
+        listOf("android.permission.READ_MEDIA_AUDIO", "android.permission.READ_EXTERNAL_STORAGE")
+            .forEach { runCatching { inst.uiAutomation.grantRuntimePermission(ctx.packageName, it) } }
+        if (Build.VERSION.SDK_INT < 29) return null
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.DISPLAY_NAME, "Broke_For_Free_-_01_-_Night_Owl.mp3")
+            put(MediaStore.Audio.Media.MIME_TYPE, "audio/mpeg"); put(MediaStore.Audio.Media.IS_MUSIC, 1)
+            put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/Broke For Free")
+            put(MediaStore.Audio.Media.IS_PENDING, 1)
+        }
+        val uri = ctx.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values) ?: return null
+        val c = java.net.URL(SONG_URL).openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 20_000; c.readTimeout = 90_000; c.instanceFollowRedirects = true
+        c.inputStream.use { i -> ctx.contentResolver.openOutputStream(uri)!!.use { o -> i.copyTo(o) } }
+        // Done writing: MediaStore reads the file's own tags (title, artist, album, cover art).
+        ctx.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
+        return uri
+    }
+
+    /** Real anime streams from real extensions, Yumix, Library categories. */
+    @Test fun b_streamShots() {
+        start()
         ExtensionManager.start(ctx)
         runBlocking { ExtensionManager.ensureLoaded(ctx) }
         for (url in GroupZPromoShotsDeviceTest.EXT) runCatching { runBlocking { ExtensionManager.installFromUrl(ctx, url, ExtensionReview.Mode.AUTO) } }
@@ -187,7 +299,8 @@ class GroupZR37ShotsDeviceTest {
         step("demon") { playTitle("demon", demon ?: throw AssertionError("Demon Slayer not found"), SEEK_DS) }
         // 4 Yumix with Continue watching after the two episodes.
         step("yumix_continue") {
-            back(2); videosOnline(); pause(10_000)
+            back(2); videosOnline(); pause(6_000)
+            runCatching { FirstRun.scrollTo(rule, "online_continue") }; pause(4_000)
             snap("yumix_continue", has("online_continue") || has("online_hero_resume"))
         }
         // 5 Library with the category tabs and the real saved titles; 6 the long-press category picker.
@@ -202,65 +315,15 @@ class GroupZR37ShotsDeviceTest {
                 if (waitTag("lib_cat_pick_sheet", 8_000)) { pause(1_500); snap("library_pick", true); back() }
             }
         }
-        // 7 Website settings › Ad blocking (lists, rule count) and 8 WebView safety.
-        step("adblock") {
-            NavRequests.open("websites"); waitTag("site_tools", 20_000); pause(1_500)
-            FirstRun.clickTag(rule, "site_tools"); waitTag("site_tools_sheet"); pause(800)
-            FirstRun.clickTag(rule, "site_settings"); waitTag("site_settings_sheet"); pause(1_200)
-            snap("site_settings", has("site_settings_sheet"))
-            FirstRun.clickTag(rule, "site_adblock")
-            waitTag("adblock_sheet"); pause(4_000)
-            snap("adblock", has("adblock_sheet") && has("adblock_rule_count"))
-            back(); pause(800)
-            if (has("site_websafety")) {
-                FirstRun.clickTag(rule, "site_websafety"); waitTag("websafety_sheet"); pause(1_500)
-                snap("websafety", has("websafety_sheet")); back()
-            }
-            back(2)
-        }
-        // 9 The Yumekage theme set in Look & feel; 10 Who's watching?.
-        step("themes") {
-            dev.asfakul.yumeiro.ui.screens.settings.SettingsLaunch.request(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.APPEARANCE)
-            tab("nav_tab_settings"); pause(2_000)
-            FirstRun.scrollTo(rule, "theme_yumekage_head"); pause(1_500)
-            snap("themes", has("theme_yumekage_head"))
-            back()
-        }
-        step("whos_watching") {
-            dev.asfakul.yumeiro.ui.screens.settings.SettingsLaunch.request(dev.asfakul.yumeiro.ui.screens.settings.SettingsCatalog.Category.WHOS_WATCHING)
-            tab("nav_tab_settings"); waitTag("whos_watching_settings"); pause(1_500)
-            snap("whos_watching", has("whos_watching_settings"))
-            back()
-        }
-        // 11 A real song with its artwork playing in Now Playing (YouTube Music search for the NCS track).
-        step("music") {
-            tab("nav_tab_music"); waitTag("youtube_music_home", 30_000); pause(6_000)
-            FirstRun.clickTag(rule, "topbar_search_action")
-            waitTag("youtube_search")
-            rule.onAllNodesWithTag("youtube_search", true).onFirst().performTextReplacement(SONG)
-            runCatching { rule.onAllNodesWithTag("youtube_search", true).onFirst().performImeAction() }
-            pause(3_000); if (has("ytmusic_suggestions_row")) FirstRun.clickTag(rule, "ytmusic_suggestions_row")
-            runCatching { rule.waitUntil(40_000) { count("youtube_song") >= 2 } }
-            pause(4_000)
-            snap("music_search", count("youtube_song") >= 2)
-            val i = rule.onAllNodesWithTag("youtube_song", true).fetchSemanticsNodes().indexOfFirst { n ->
-                val t = n.config.toString(); t.contains("Sky High") && t.contains("Elektronomia")
-            }.coerceAtLeast(0)
-            rule.onAllNodesWithTag("youtube_song", true)[i].performClick()
-            waitTag("now_playing_screen_root", 30_000)
-            runCatching { rule.waitUntil(60_000) { vm().playbackState.value.isPlaying } }
-            pause(10_000)
-            snap("music_playing", has("now_playing_screen_root") && vm().playbackState.value.isPlaying)
-        }
         log("R37Z_RESULT ok=${ok.size} missing=${missing.size} $missing")
-        val must = listOf("solo_controls", "demon_controls", "music_playing")
+        val must = listOf("solo_controls", "demon_controls")
         assertTrue("captures missing: ${must.filter { it !in ok }}", must.all { it in ok })
     }
 
     companion object {
         const val SL = "Solo Leveling"
         const val DS = "Demon Slayer"
-        const val SONG = "NCS Elektronomia Sky High"
+        const val SONG_URL = "https://archive.org/download/Directionless_EP-8295/Broke_For_Free_-_01_-_Night_Owl.mp3"
         const val SEEK_SL = 330_000L
         const val SEEK_DS = 610_000L
     }
