@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">요약을 건너뛰었습니다</string>
     <string name="sv_no_sound">이 소스는 소리가 없습니다. 다음 소스를 재생합니다.</string>
     <string name="sv_no_sound_last">이 소스는 소리가 없으며 남은 다른 소스가 없습니다.</string>
+    <string name="ym_downloaded">다운로드됨</string>
+    <string name="ym_plays_offline">오프라인 재생</string>
 </resources>

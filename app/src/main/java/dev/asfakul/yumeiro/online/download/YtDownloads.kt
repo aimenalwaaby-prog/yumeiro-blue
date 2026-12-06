@@ -151,8 +151,9 @@ object YtDownloads {
     internal fun afterDownload(context: Context, item: OnlineDownloads.Item, out: File): Uri? {
         if (isPlayLink(item)) return afterLinkDownload(context, item, out)
         if (item.kind != OnlineDownloads.Kind.YT_VIDEO && item.kind != OnlineDownloads.Kind.YT_AUDIO) return null
-        if (!DownloadSettings.saveYouTubeToPhone.value) return null
         val audio = item.kind == OnlineDownloads.Kind.YT_AUDIO
+        // r37 item 18: playlist songs always land in the phone's Music too (device music library).
+        if (!DownloadSettings.saveYouTubeToPhone.value && !(audio && item.toMusic && !item.hidden)) return null
         val name = out.name.substringBeforeLast('-') + "." + out.extension
         return publish(context, out, name, mimeOf(item.container ?: out.extension, audio), music = audio, profile = item.profile)?.also { uri ->
             // The phone's copy is the one that plays; drop the app copy so space isn't used twice.

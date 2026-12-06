@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">Rekap dilewati</string>
     <string name="sv_no_sound">Sumber ini tidak bersuara. Memutar sumber berikutnya.</string>
     <string name="sv_no_sound_last">Sumber ini tidak bersuara, dan tidak ada sumber lain.</string>
+    <string name="ym_downloaded">Diunduh</string>
+    <string name="ym_plays_offline">Diputar offline</string>
 </resources>

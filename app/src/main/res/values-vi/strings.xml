@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">Đã bỏ qua phần tóm tắt</string>
     <string name="sv_no_sound">Nguồn này không có âm thanh. Đang phát nguồn tiếp theo.</string>
     <string name="sv_no_sound_last">Nguồn này không có âm thanh và không còn nguồn nào khác.</string>
+    <string name="ym_downloaded">Đã tải xuống</string>
+    <string name="ym_plays_offline">Phát ngoại tuyến</string>
 </resources>

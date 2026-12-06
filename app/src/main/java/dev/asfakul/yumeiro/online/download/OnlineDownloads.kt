@@ -105,6 +105,8 @@ object OnlineDownloads {
         val subsPref: String = DownloadTracks.SUBS_NONE,
         /** OL-5: subtitle files the source offered (label to URL), saved after the video when [subsPref] asks. */
         val subs: List<Pair<String, String>> = emptyList(),
+        /** r37 item 18: a playlist song: also saved to the phone's Music folder (device music), whatever the setting. */
+        val toMusic: Boolean = false,
     ) {
         val fraction: Float get() = if (total > 0) (bytes.toFloat() / total).coerceIn(0f, 1f) else 0f
         val active: Boolean get() = status == Status.QUEUED || status == Status.RUNNING
@@ -158,6 +160,27 @@ object OnlineDownloads {
     /** Something playable is saved for [item] (in the app folder or the phone's media folders). */
     fun isSaved(context: Context, item: Item): Boolean =
         item.status == Status.DONE && (item.publicUri != null || (item.fileName.isNotBlank() && fileOf(context, item).exists()))
+
+    /** r37 item 18: the finished song download of YouTube video [ytId] (pure; newest first; never a hidden one). */
+    internal fun savedSongOf(items: List<Item>, ytId: String): Item? =
+        items.filter { it.ytId == ytId && it.kind == Kind.YT_AUDIO && it.status == Status.DONE && !it.hidden }.maxByOrNull { it.finishedAt }
+
+    /**
+     * r37 item 18: where the saved copy of song [ytId] plays from (the phone's Music copy or the app file), so
+     * YouTube Music plays downloaded songs offline. Null = not saved (it streams).
+     */
+    fun savedSongUri(context: Context, ytId: String): android.net.Uri? {
+        ensureLoaded(context)
+        val item = savedSongOf(_items.value, ytId) ?: return null
+        item.publicUri?.let { return android.net.Uri.parse(it) }
+        val f = fileOf(context, item)
+        return if (item.fileName.isNotBlank() && f.exists()) android.net.Uri.fromFile(f) else null
+    }
+
+    /** r37 item 18: finished songs (YouTube Music offline shelf), newest first. Pure. */
+    internal fun savedSongs(items: List<Item>): List<Item> =
+        items.filter { it.kind == Kind.YT_AUDIO && it.status == Status.DONE && !it.hidden && it.ytId != null }
+            .distinctBy { it.ytId }.sortedByDescending { it.finishedAt }
 
     fun episodeId(api: String, titleUrl: String, version: String?, data: String) =
         own(("ep|" + api + "|" + titleUrl + "|" + (version ?: "") + "|" + data).hashCode().toUInt().toString(16))
@@ -288,7 +311,7 @@ object OnlineDownloads {
         ensureLoaded(context); DownloadSettings.init(context)
         val now = System.currentTimeMillis()
         val added = PlaylistDownload.toQueue(tracks, _items.value).mapIndexed { i, t ->
-            ytItem(t.id, t.title, t.channel, t.thumbnail, true, YtDownloadOptions.AUTO_AUDIO_CHOICE, keep).copy(createdAt = now + i)
+            ytItem(t.id, t.title, t.channel, t.thumbnail, true, YtDownloadOptions.AUTO_AUDIO_CHOICE, keep).copy(createdAt = now + i, toMusic = true)
         }
         if (added.isEmpty()) return 0
         val ids = added.map { it.id }.toSet()
@@ -504,7 +527,7 @@ object OnlineDownloads {
         .put("keep", i.keep).put("finishedAt", i.finishedAt).put("quality", i.quality).put("publicUri", i.publicUri)
         .put("base", i.baseName).put("dash", i.isDash).put("audio", i.audioUrl)
         .put("hidden", i.hidden).put("profile", i.profile).put("maxH", i.maxHeight)
-        .put("aPref", i.audioPref).put("sPref", i.subsPref)
+        .put("aPref", i.audioPref).put("sPref", i.subsPref).put("tm", i.toMusic)
         .put("subs", JSONArray().apply { i.subs.forEach { (l, u) -> put(JSONArray().put(l).put(u)) } })
 
     internal fun from(o: JSONObject): Item? {
@@ -525,7 +548,7 @@ object OnlineDownloads {
             isDash = o.optBoolean("dash"), audioUrl = str("audio"),
             hidden = o.optBoolean("hidden"), profile = o.optString("profile").ifBlank { "0" },
             maxHeight = o.optInt("maxH", -1),
-            audioPref = str("aPref"), subsPref = o.optString("sPref"),
+            audioPref = str("aPref"), subsPref = o.optString("sPref"), toMusic = o.optBoolean("tm"),
             subs = o.optJSONArray("subs")?.let { a -> (0 until a.length()).mapNotNull { k -> a.optJSONArray(k)?.let { p -> p.optString(0) to p.optString(1) }?.takeIf { it.second.isNotBlank() } } }.orEmpty(),
         )
     }

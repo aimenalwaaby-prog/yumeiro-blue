@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">Imbasan dilangkau</string>
     <string name="sv_no_sound">Sumber ini tiada bunyi. Memainkan sumber seterusnya.</string>
     <string name="sv_no_sound_last">Sumber ini tiada bunyi, dan tiada sumber lain lagi.</string>
+    <string name="ym_downloaded">Dimuat turun</string>
+    <string name="ym_plays_offline">Dimainkan luar talian</string>
 </resources>

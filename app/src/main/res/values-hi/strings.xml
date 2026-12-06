@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">रीकैप छोड़ा गया</string>
     <string name="sv_no_sound">इस स्रोत में आवाज़ नहीं है। अगला चलाया जा रहा है।</string>
     <string name="sv_no_sound_last">इस स्रोत में आवाज़ नहीं है, और कोई दूसरा स्रोत नहीं बचा।</string>
+    <string name="ym_downloaded">डाउनलोड किए गए</string>
+    <string name="ym_plays_offline">ऑफ़लाइन चलता है</string>
 </resources>

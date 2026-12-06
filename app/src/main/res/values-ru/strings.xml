@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">Пересказ пропущен</string>
     <string name="sv_no_sound">У этого источника нет звука. Воспроизводится следующий.</string>
     <string name="sv_no_sound_last">У этого источника нет звука, и других источников не осталось.</string>
+    <string name="ym_downloaded">Скачанные</string>
+    <string name="ym_plays_offline">Играет офлайн</string>
 </resources>

@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">خلاصہ چھوڑ دیا گیا</string>
     <string name="sv_no_sound">اس سورس میں آواز نہیں ہے۔ اگلا چلایا جا رہا ہے۔</string>
     <string name="sv_no_sound_last">اس سورس میں آواز نہیں ہے، اور کوئی دوسرا سورس باقی نہیں۔</string>
+    <string name="ym_downloaded">ڈاؤن لوڈ شدہ</string>
+    <string name="ym_plays_offline">آف لائن چلتا ہے</string>
 </resources>

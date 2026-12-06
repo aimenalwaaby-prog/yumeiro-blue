@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">ข้ามสรุปแล้ว</string>
     <string name="sv_no_sound">แหล่งนี้ไม่มีเสียง กำลังเล่นแหล่งถัดไป</string>
     <string name="sv_no_sound_last">แหล่งนี้ไม่มีเสียง และไม่มีแหล่งอื่นเหลืออยู่</string>
+    <string name="ym_downloaded">ดาวน์โหลดแล้ว</string>
+    <string name="ym_plays_offline">เล่นออฟไลน์ได้</string>
 </resources>

@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">Samenvatting overgeslagen</string>
     <string name="sv_no_sound">Deze bron heeft geen geluid. De volgende wordt afgespeeld.</string>
     <string name="sv_no_sound_last">Deze bron heeft geen geluid en er is geen andere bron meer.</string>
+    <string name="ym_downloaded">Gedownload</string>
+    <string name="ym_plays_offline">Speelt offline</string>
 </resources>

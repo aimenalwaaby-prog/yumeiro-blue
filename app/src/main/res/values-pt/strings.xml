@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">Resumo pulado</string>
     <string name="sv_no_sound">Esta fonte não tem som. A reproduzir a seguinte.</string>
     <string name="sv_no_sound_last">Esta fonte não tem som e não resta nenhuma outra.</string>
+    <string name="ym_downloaded">Transferidas</string>
+    <string name="ym_plays_offline">Reproduz offline</string>
 </resources>

@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">تم تخطي الملخص</string>
     <string name="sv_no_sound">لا يوجد صوت من هذا المصدر. جارٍ تشغيل المصدر التالي.</string>
     <string name="sv_no_sound_last">هذا المصدر بلا صوت، ولا يوجد مصدر آخر.</string>
+    <string name="ym_downloaded">التنزيلات</string>
+    <string name="ym_plays_offline">يعمل دون اتصال</string>
 </resources>

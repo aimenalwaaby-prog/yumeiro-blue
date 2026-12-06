@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">خلاصه رد شد</string>
     <string name="sv_no_sound">این منبع صدا ندارد. منبع بعدی پخش می‌شود.</string>
     <string name="sv_no_sound_last">این منبع صدا ندارد و منبع دیگری باقی نمانده است.</string>
+    <string name="ym_downloaded">دانلود شده</string>
+    <string name="ym_plays_offline">پخش آفلاین</string>
 </resources>

@@ -159,6 +159,7 @@ class MTApplication : Application(), ImageLoaderFactory {
         .decoderDispatcher(kotlinx.coroutines.Dispatchers.IO.limitedParallelism(if (DeviceClass.lowEnd) 2 else 3))
         .components {
             dev.asfakul.yumeiro.ui.image.ImageDecoders.factories().forEach { add(it) }
+            add(dev.asfakul.yumeiro.ui.image.YtThumbs.Upgrade()) // r37 item 11: full-resolution YouTube thumbnails
             add(VideoThumbnailFetcher.Keyer())
             add(VideoThumbnailFetcher.Factory(this@MTApplication))
         }

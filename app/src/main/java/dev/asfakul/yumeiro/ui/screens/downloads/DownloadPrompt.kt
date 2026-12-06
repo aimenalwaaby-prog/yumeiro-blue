@@ -176,15 +176,16 @@ fun DownloadPromptHost() {
     // OL-5: audio track and subtitles for this download.
     val offer = req.offer?.takeIf { it.hasChoices }
     var audio by remember(req) { mutableStateOf<String?>(null) }
+    var codec by remember(req) { mutableStateOf<String?>(null) }
     var subs by remember(req) { mutableStateOf(dev.asfakul.yumeiro.online.download.DownloadTracks.SUBS_NONE) }
     val start = {
         if (dontAsk) DownloadSettings.setAskFirst(context, false)
         DownloadPrompt.run(context, req, keep, if (req.startAt != null || req.startWith != null) height else -1,
-            dev.asfakul.yumeiro.online.download.DownloadTracks.Pick(maxHeight = if (req.startAt != null || req.startWith != null || offer != null) height else -1, audio = audio, subtitles = subs))
+            dev.asfakul.yumeiro.online.download.DownloadTracks.Pick(maxHeight = if (req.startAt != null || req.startWith != null || offer != null) height else -1, audio = audio, subtitles = subs, codec = codec))
     }
     // OL-6: the redesigned popup (bottom sheet on phones, dialog on TV / wide screens).
     if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.DOWNLOAD_SHEET)) {
-        DownloadSheetHost(req, offer, height, { height = it }, audio, { audio = it }, subs, { subs = it }, keep, { keep = it }, dontAsk, { dontAsk = it }, start)
+        DownloadSheetHost(req, offer, height, { height = it }, audio, { audio = it }, subs, { subs = it }, keep, { keep = it }, dontAsk, { dontAsk = it }, start, codec, { codec = it })
         return
     }
 
@@ -199,7 +200,7 @@ fun DownloadPromptHost() {
                 if (offer != null && offer.heights.size > 1) TrackChips(tr(R.string.quality_for_this_download, "Quality for this download"), "download_track_quality", listOf(0 to tr(R.string.best, "Best")) + offer.heights.map { it to "${it}p" }, height) { height = it }
                 else if (req.startAt != null || req.startWith != null) QualityPicker(height) { height = it }
                 // OL-5: many tracks scroll in their own box so the Offline / Permanent choice stays in view.
-                if (offer != null) Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) { TrackPicker(offer, audio, { audio = it }, subs, { subs = it }) }
+                if (offer != null) Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) { TrackPicker(offer, audio, { audio = it }, subs, { subs = it }, codec, { codec = it }) }
                 DownloadConfirmBody(req, keep, { keep = it }, dontAsk, { dontAsk = it })
             }
         },
@@ -238,8 +239,12 @@ internal fun <T> TrackChips(title: String, tag: String, options: List<Pair<T, St
 internal fun TrackPicker(
     offer: dev.asfakul.yumeiro.online.download.DownloadTracks.Offer,
     audio: String?, onAudio: (String?) -> Unit, subs: String, onSubs: (String) -> Unit,
+    codec: String? = null, onCodec: (String?) -> Unit = {},
 ) {
     val T = dev.asfakul.yumeiro.online.download.DownloadTracks
+    // r37 item 12: every video codec the source offers (Auto = the one Settings → YouTube prefers).
+    if (offer.codecs.size > 1) TrackChips(tr(R.string.video_codec, "Video codec"), "download_track_codec",
+        listOf<Pair<String?, String>>(null to tr(R.string.auto, "Auto")) + offer.codecs.map { it to it }, codec, onCodec)
     T.audioRow(offer)?.let { (title, chips) -> TrackChips(title, "download_track_audio", chips, audio, onAudio) }
     if (offer.subtitles.isNotEmpty()) TrackChips(tr(R.string.subtitles, "Subtitles"), "download_track_subs",
         listOf(T.SUBS_NONE to tr(R.string.none, "None")) + offer.subtitles.map { it to it } + if (offer.subtitles.size > 1) listOf(T.SUBS_ALL to "All") else emptyList(), subs, onSubs)

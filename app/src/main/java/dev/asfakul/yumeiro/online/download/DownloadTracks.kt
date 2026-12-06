@@ -29,7 +29,7 @@ object DownloadTracks {
      * What the user picked in the download popup. [maxHeight] -1 = Settings value, 0 = best.
      * [audio] null = the stream's default track. [subtitles] [SUBS_NONE], [SUBS_ALL] or a label / language.
      */
-    data class Pick(val maxHeight: Int = -1, val audio: String? = null, val subtitles: String = SUBS_NONE)
+    data class Pick(val maxHeight: Int = -1, val audio: String? = null, val subtitles: String = SUBS_NONE, val codec: String? = null)
 
     /** What the popup offers. [subtitlesLater]: the source names its subtitles only when the download starts (extensions). */
     data class Offer(
@@ -41,8 +41,10 @@ object DownloadTracks {
         val audioOnly: Boolean = false,
         /** OWN-8: with [subtitlesLater], languages offered for a batch ("English", "Bengali"); saved per episode. */
         val subtitleLanguages: List<String> = emptyList(),
+        /** r37 item 12: video codecs offered (YouTube: "H.264", "VP9", "AV1"); a row of chips when more than one. */
+        val codecs: List<String> = emptyList(),
     ) {
-        val hasChoices: Boolean get() = heights.size > 1 || audios.size > 1 || (audioOnly && audios.isNotEmpty()) || subtitles.isNotEmpty() || subtitlesLater
+        val hasChoices: Boolean get() = heights.size > 1 || codecs.size > 1 || audios.size > 1 || (audioOnly && audios.isNotEmpty()) || subtitles.isNotEmpty() || subtitlesLater
     }
 
     /**

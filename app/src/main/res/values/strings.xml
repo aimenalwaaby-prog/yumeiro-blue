@@ -5049,4 +5049,6 @@
     <string name="sk_skipped_recap">Skipped recap</string>
     <string name="sv_no_sound">No sound from this source. Playing the next one.</string>
     <string name="sv_no_sound_last">This source has no sound, and no other source is left.</string>
+    <string name="ym_downloaded">Downloaded</string>
+    <string name="ym_plays_offline">Plays offline</string>
 </resources>

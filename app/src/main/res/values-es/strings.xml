@@ -5045,4 +5045,6 @@
     <string name="sk_skipped_recap">Resumen omitido</string>
     <string name="sv_no_sound">Esta fuente no tiene sonido. Reproduciendo la siguiente.</string>
     <string name="sv_no_sound_last">Esta fuente no tiene sonido y no queda ninguna otra.</string>
+    <string name="ym_downloaded">Descargadas</string>
+    <string name="ym_plays_offline">Se reproducen sin conexión</string>
 </resources>
