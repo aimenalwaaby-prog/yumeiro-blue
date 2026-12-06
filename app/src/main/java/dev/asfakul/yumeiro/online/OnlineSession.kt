@@ -84,7 +84,19 @@ object OnlineSession {
         val offer: Offer? = null,
         /** R28 item 3: an extension that isn't installed found this episode; the player offers to install it. */
         val suggest: MarketProbe.Suggestion? = null,
+        /**
+         * r37 item 24: the title was opened from one extension picked in "Show videos from". Its own sources come
+         * first and alone; other extensions' links wait in [held] until "Show similar sources" (or the fallback).
+         */
+        val focused: Boolean = false,
+        val held: List<OnlineLink> = emptyList(),
+        /** r37 item 24: the own extension has answered with every source it has. */
+        val ownDone: Boolean = false,
+        /** r37 item 24: the own extension found nothing playable, other extensions did: the player says so and goes on. */
+        val fallback: Boolean = false,
     ) {
+        /** r37 item 24: "Show similar sources" is offered once the own extension finished and others found links. */
+        val canShowSimilar: Boolean get() = focused && ownDone && !fallback && held.any { !it.audioOnly }
         /** Sources the lists show right now (the playing one always included). */
         val shownLinks: Int get() = maxOf(visible, linkIndex + 1).coerceAtMost(links.size)
         val hiddenLinks: Int get() = (links.size - shownLinks).coerceAtLeast(0)
@@ -112,6 +124,29 @@ object OnlineSession {
     @Volatile private var ended: State? = null
     val state: StateFlow<State?> = _state.asStateFlow()
     private var job: Job? = null
+    /** r37 item 24: other extensions' links are shown (always, unless the title came from one picked extension). */
+    @Volatile private var revealed = true
+    /** r37 item 24: the fallback (or Show similar) already started playback outside the gathering loop. */
+    @Volatile private var startedOutside = false
+    @Volatile private var fallbackResume: Long? = null
+
+    /** r37 item 24, pure: whether a title of [api] was opened from one extension picked in "Show videos from". */
+    internal fun focusedOn(api: String, picked: String?, ownInstalled: Boolean): Boolean = ownInstalled && picked != null && picked == api
+
+    /** r37 item 24: "Show similar sources" — the other extensions' links join the list under the own ones. */
+    fun showSimilar() {
+        revealed = true
+        _state.update { cur -> if (cur == null || cur.held.isEmpty()) cur else cur.copy(links = cur.links + cur.held, held = emptyList()) }
+    }
+
+    /** r37 item 24: "No source found from this extension, but Yumeiro has sources ready" → Continue: play them. */
+    fun continueFallback(context: Context) {
+        val cur = _state.value ?: return
+        if (!cur.fallback) return
+        revealed = true; startedOutside = true
+        _state.value = cur.copy(links = cur.links + cur.held, held = emptyList(), fallback = false, linkIndex = cur.links.size, phase = Phase.RESOLVING, message = null)
+        playCurrent(context.applicationContext, cur.links.size, fallbackResume)
+    }
 
     private val _opening = MutableStateFlow<OnlineItem?>(null)
     /** A tapped title whose details are loading (before playback or the episode list). */
@@ -339,6 +374,9 @@ object OnlineSession {
             ServerMemory.ensureLoaded(context)
             // R28 item 3: a title whose own extension is gone (removed, turned off) is still looked for everywhere else.
             val provider = ExtensionManager.provider(start.api)
+            // r37 item 24: opened from one extension picked in "Show videos from": its own sources first and alone.
+            val focused = focusedOn(start.api, dev.asfakul.yumeiro.ui.screens.online.YumixPick.selected.value, provider != null)
+            revealed = !focused; startedOutside = false; fallbackResume = resumeMs
             val missingOwn = if (provider == null) "The extension “${start.api}” isn't installed or is turned off." else null
             ExtensionManager.releaseProbes(keep = start.suggest?.remote?.key)
             val probeApis = java.util.concurrent.ConcurrentHashMap<String, ExtensionManager.Probe>()
@@ -375,7 +413,13 @@ object OnlineSession {
                 val h = dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height
                 // B17: the title's own extension stays first (Hikari learned that a same-named video from elsewhere must never jump ahead).
                 val (own, other) = links.values.partition { it.via == null }
-                val sorted = OnlineRepository.sortLinks(own, audio, v, h, start.api) + OnlineRepository.sortLinks(other, audio, v, h)
+                val ownSorted = OnlineRepository.sortLinks(own, audio, v, h, start.api)
+                val otherSorted = OnlineRepository.sortLinks(other, audio, v, h)
+                // r37 item 24: until revealed, a focused title lists only its own extension's sources.
+                val show = revealed
+                val sorted = if (show) ownSorted + otherSorted else ownSorted
+                val held = if (show) emptyList() else otherSorted
+                val fallback = !show && ownDone && own.none { !it.audioOnly } && other.any { !it.audioOnly }
                 val subList = subs.values.toList()
                 _state.update { cur ->
                     if (cur == null || cur.data != data) return@update cur
@@ -383,14 +427,19 @@ object OnlineSession {
                     val keep = cur.link?.url
                     val idx = keep?.let { u -> sorted.indexOfFirst { it.url == u } }?.takeIf { it >= 0 } ?: cur.linkIndex
                     cur.copy(links = sorted, subtitles = subList, linkIndex = idx, linksDone = done, skipped = skipped, others = matched.toList(),
-                        message = if (done && sorted.isEmpty()) error ?: tr(R.string.no_playable_sources_were_found, "No playable sources were found.") else cur.message)
+                        focused = focused, held = held, ownDone = ownDone, fallback = (fallback || (cur.fallback && !show)) && !startedOutside,
+                        message = if (done && sorted.isEmpty() && held.isEmpty()) error ?: tr(R.string.no_playable_sources_were_found, "No playable sources were found.") else cur.message)
                 }
                 resumeAwaiting(context, data, done)
             }
             suspend fun startIfReady(force: Boolean) {
+                if (startedOutside) { started = true; return }
                 if (started || links.isEmpty()) return
                 val now = System.currentTimeMillis()
                 val ownPlayable = links.values.any { it.via == null && !it.audioOnly }
+                // r37 item 24: a focused title never starts on another extension's link by itself; when its own
+                // extension is done with nothing, the player says so (fallback) and the person continues.
+                if (!revealed && !ownPlayable) { if (ownDone && links.values.any { !it.audioOnly }) { lastPublish = 0L; publish(false) }; return }
                 val anyPlayable = links.values.any { !it.audioOnly }
                 val ready = force || when {
                     // Starts on the first link that has a picture (an audio-only link waits for the burst).
@@ -460,7 +509,9 @@ object OnlineSession {
             if (ok == true && _state.value?.let { it.data == data && !it.linksDone } == true) publish(true, ownError)
             if (ok == null) publish(true, tr(R.string.the_source_took_too_long_to, "The source took too long to answer."))
             startIfReady(true)
-            if (!started) _state.update { it?.copy(phase = Phase.FAILED, message = it.message ?: tr(R.string.no_playable_sources_were_found, "No playable sources were found.")) }
+            // r37 item 24: waiting on "No source from this extension … Continue" is not a failure.
+            if (!started && !startedOutside && _state.value?.fallback == true) return@launch
+            if (!started && !startedOutside) _state.update { it?.copy(phase = Phase.FAILED, message = it.message ?: tr(R.string.no_playable_sources_were_found, "No playable sources were found.")) }
         }
     }
 
@@ -677,6 +728,13 @@ object OnlineSession {
             val go = { val cur = _state.value; val i = cur?.links?.indexOfFirst { it.url == nextUrl } ?: -1; if (cur?.data == s.data && i >= 0) playCurrent(app, i, positionMs) }
             if (wait == 0L) go()
             else failoverJob = scope.launch { delay(wait); go() }
+            return true
+        }
+        // r37 item 24: every own source of a focused title failed, other extensions have links: say so and go on.
+        if (s.held.any { !it.audioOnly }) {
+            Log.w(TAG, "failover: own extension exhausted, offering the other extensions' sources")
+            fallbackResume = positionMs
+            _state.update { cur -> (cur ?: s).copy(failed = failed, fallback = true, phase = Phase.RESOLVING, message = null) }
             return true
         }
         // B17: other extensions are still answering; the next link that arrives plays (see resumeAwaiting).

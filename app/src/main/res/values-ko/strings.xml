@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">오디오 형식</string>
     <string name="yt_set_audio_format_line">오디오 전용 다운로드와 재생목록용. M4A(AAC)는 어디서나 재생되고 WebM(Opus)은 같은 음질에서 더 작습니다. 자동: 제공되면 M4A</string>
     <string name="same_name_installed">%1$d개 설치됨 · 서로 다른 저장소</string>
+    <string name="show_similar_sources">비슷한 소스 보기 (%1$d)</string>
+    <string name="ext_fallback_body">이 확장 프로그램에서는 소스를 찾지 못했지만 Yumeiro가 다른 소스를 준비했습니다</string>
+    <string name="ext_fallback_continue">계속 (%1$d)</string>
 </resources>

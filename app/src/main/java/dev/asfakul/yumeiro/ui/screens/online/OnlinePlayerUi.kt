@@ -404,6 +404,10 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
         if (state.hiddenLinks > 0) item(key = "load_more") {
             dev.asfakul.yumeiro.ui.screens.watch.LoadMoreSources(state.hiddenLinks, SpotifyGreen, ink, { OnlineSession.loadMore() })
         }
+        // r37 item 24: a title opened from one extension: the other extensions' sources on request.
+        if (state.canShowSimilar) item(key = "show_similar") {
+            dev.asfakul.yumeiro.ui.screens.watch.ShowSimilarSources(state.held.count { !it.audioOnly }, SpotifyGreen, ink, { OnlineSession.showSimilar() })
+        }
         if (state.subtitles.isNotEmpty()) item { Text("${state.subtitles.size} subtitle track${if (state.subtitles.size == 1) "" else "s"} available in Captions", color = ink.copy(alpha = 0.5f), fontSize = 11.sp, modifier = Modifier.padding(6.dp)) }
     }
 }
@@ -419,7 +423,9 @@ internal fun ResolveCard(state: OnlineSession.State, onClose: () -> Unit, inPlay
             Text(state.api, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
             Spacer(Modifier.height(16.dp))
             val offer = state.offer
-            if (offer != null) {
+            if (state.fallback) {
+                ExtensionFallbackCard(state, compact = false)
+            } else if (offer != null) {
                 AlternativeOfferCard(state, offer, compact = false)
             } else if (state.phase == OnlineSession.Phase.FAILED) {
                 Icon(Icons.Default.ErrorOutline, null, tint = WarnColor, modifier = Modifier.size(34.dp))
@@ -519,6 +525,8 @@ fun OnlineResolveLayer(playerOpen: Boolean, onOpenTitle: (api: String, url: Stri
 private fun BoxScope.CompactResolve(state: OnlineSession.State, onClose: () -> Unit) {
     val context = LocalContext.current
     // B23: an alternative prepared for an episode whose own extension has nothing; the person decides.
+    // r37 item 24: the picked extension had nothing; Yumeiro found sources elsewhere and goes on.
+    if (state.fallback) { Column(Modifier.align(Alignment.Center)) { ExtensionFallbackCard(state, compact = true) }; return }
     state.offer?.let { o -> Column(Modifier.align(Alignment.Center)) { AlternativeOfferCard(state, o, compact = true) }; return }
     Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp).testTag("online_resolving"), horizontalAlignment = Alignment.CenterHorizontally) {
         if (state.phase == OnlineSession.Phase.FAILED) {
@@ -747,6 +755,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                 audioOptions = audioOptions, audioSelected = audioPref,
                 onAudioSelect = { k -> pickAudio(context, state, k) { key -> player?.selectAudio?.invoke(key) == true } },
                 moreSources = state.hiddenLinks, onLoadMore = { OnlineSession.loadMore() },
+                similarSources = if (state.canShowSimilar) state.held.count { !it.audioOnly } else 0, onShowSimilar = { OnlineSession.showSimilar() },
             )
         }
         item(key = "plot") {

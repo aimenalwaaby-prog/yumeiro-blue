@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">Formato de audio</string>
     <string name="yt_set_audio_format_line">Para descargas solo de audio y listas. M4A (AAC) se reproduce en todas partes; WebM (Opus) ocupa menos con la misma calidad. Auto: M4A si está disponible</string>
     <string name="same_name_installed">%1$d instaladas · de distintos repositorios</string>
+    <string name="show_similar_sources">Mostrar fuentes similares (%1$d)</string>
+    <string name="ext_fallback_body">Esta extensión no encontró ninguna fuente, pero Yumeiro tiene fuentes listas para ti</string>
+    <string name="ext_fallback_continue">Continuar (%1$d)</string>
 </resources>

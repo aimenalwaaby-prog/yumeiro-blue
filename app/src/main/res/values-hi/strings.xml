@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">ऑडियो फ़ॉर्मैट</string>
     <string name="yt_set_audio_format_line">केवल-ऑडियो डाउनलोड और प्लेलिस्ट के लिए। M4A (AAC) हर जगह चलता है; WebM (Opus) उसी गुणवत्ता में छोटा है। ऑटो: उपलब्ध हो तो M4A</string>
     <string name="same_name_installed">%1$d इंस्टॉल · अलग-अलग रिपॉज़िटरी से</string>
+    <string name="show_similar_sources">मिलते-जुलते सोर्स दिखाएँ (%1$d)</string>
+    <string name="ext_fallback_body">इस एक्सटेंशन से कोई सोर्स नहीं मिला, पर Yumeiro के पास आपके लिए सोर्स तैयार हैं</string>
+    <string name="ext_fallback_continue">जारी रखें (%1$d)</string>
 </resources>

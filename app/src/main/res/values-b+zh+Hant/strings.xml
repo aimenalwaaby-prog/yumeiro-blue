@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">音訊格式</string>
     <string name="yt_set_audio_format_line">用於純音訊下載和播放清單。M4A（AAC）到處都能播放；WebM（Opus）同等音質下更小。自動：有 M4A 時用 M4A</string>
     <string name="same_name_installed">已安裝 %1$d 個 · 來自不同儲存庫</string>
+    <string name="show_similar_sources">顯示相似來源（%1$d）</string>
+    <string name="ext_fallback_body">此擴充功能沒有找到來源，但 Yumeiro 已為你準備好其他來源</string>
+    <string name="ext_fallback_continue">繼續（%1$d）</string>
 </resources>

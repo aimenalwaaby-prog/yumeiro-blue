@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">قالب صدا</string>
     <string name="yt_set_audio_format_line">برای دانلودهای فقط صوتی و فهرست‌های پخش. M4A (AAC) همه‌جا پخش می‌شود؛ WebM (Opus) با همان کیفیت کم‌حجم‌تر است. خودکار: M4A در صورت وجود</string>
     <string name="same_name_installed">%1$d نصب‌شده · از مخزن‌های مختلف</string>
+    <string name="show_similar_sources">نمایش منابع مشابه (%1$d)</string>
+    <string name="ext_fallback_body">از این افزونه منبعی پیدا نشد، اما Yumeiro منابعی برایتان آماده دارد</string>
+    <string name="ext_fallback_continue">ادامه (%1$d)</string>
 </resources>

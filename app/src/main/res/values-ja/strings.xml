@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">音声フォーマット</string>
     <string name="yt_set_audio_format_line">音声のみのダウンロードとプレイリスト用。M4A（AAC）はどこでも再生でき、WebM（Opus）は同じ音質でより小さいです。自動：あれば M4A</string>
     <string name="same_name_installed">%1$d 件インストール済み · 別々のリポジトリから</string>
+    <string name="show_similar_sources">似たソースを表示（%1$d）</string>
+    <string name="ext_fallback_body">この拡張機能ではソースが見つかりませんでしたが、Yumeiro に再生できるソースがあります</string>
+    <string name="ext_fallback_continue">続ける（%1$d）</string>
 </resources>

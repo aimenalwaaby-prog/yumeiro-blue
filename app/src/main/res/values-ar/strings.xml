@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">تنسيق الصوت</string>
     <string name="yt_set_audio_format_line">لتنزيلات الصوت فقط وقوائم التشغيل. ‏M4A (AAC) يعمل في كل مكان، وWebM (Opus) أصغر بالجودة نفسها. تلقائي: M4A عند توفره</string>
     <string name="same_name_installed">%1$d مثبّتة · من مستودعات مختلفة</string>
+    <string name="show_similar_sources">عرض مصادر مشابهة (%1$d)</string>
+    <string name="ext_fallback_body">لم يُعثر على مصدر من هذه الإضافة، لكن لدى Yumeiro مصادر جاهزة لك</string>
+    <string name="ext_fallback_continue">متابعة (%1$d)</string>
 </resources>

@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">آڈیو فارمیٹ</string>
     <string name="yt_set_audio_format_line">صرف آڈیو ڈاؤن لوڈز اور پلے لسٹس کے لیے۔ M4A (AAC) ہر جگہ چلتا ہے؛ WebM (Opus) اسی معیار پر چھوٹا ہے۔ آٹو: دستیاب ہو تو M4A</string>
     <string name="same_name_installed">%1$d انسٹال · مختلف ریپوزٹریز سے</string>
+    <string name="show_similar_sources">ملتے جلتے سورسز دکھائیں (%1$d)</string>
+    <string name="ext_fallback_body">اس ایکسٹینشن سے کوئی سورس نہیں ملا، لیکن Yumeiro کے پاس آپ کے لیے سورسز تیار ہیں</string>
+    <string name="ext_fallback_continue">جاری رکھیں (%1$d)</string>
 </resources>

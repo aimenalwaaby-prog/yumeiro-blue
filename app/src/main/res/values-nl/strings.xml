@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">Audioformaat</string>
     <string name="yt_set_audio_format_line">Voor alleen-audio-downloads en playlists. M4A (AAC) speelt overal af; WebM (Opus) is kleiner bij dezelfde kwaliteit. Auto: M4A als beschikbaar</string>
     <string name="same_name_installed">%1$d geïnstalleerd · uit verschillende repository\'s</string>
+    <string name="show_similar_sources">Vergelijkbare bronnen tonen (%1$d)</string>
+    <string name="ext_fallback_body">Deze extensie vond geen bron, maar Yumeiro heeft bronnen voor je klaar</string>
+    <string name="ext_fallback_continue">Doorgaan (%1$d)</string>
 </resources>

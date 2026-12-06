@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">Format audio</string>
     <string name="yt_set_audio_format_line">Untuk unduhan audio saja dan playlist. M4A (AAC) diputar di mana saja; WebM (Opus) lebih kecil dengan kualitas sama. Otomatis: M4A jika tersedia</string>
     <string name="same_name_installed">%1$d terpasang · dari repositori berbeda</string>
+    <string name="show_similar_sources">Tampilkan sumber serupa (%1$d)</string>
+    <string name="ext_fallback_body">Tidak ada sumber dari ekstensi ini, tetapi Yumeiro punya sumber yang siap untuk Anda</string>
+    <string name="ext_fallback_continue">Lanjutkan (%1$d)</string>
 </resources>

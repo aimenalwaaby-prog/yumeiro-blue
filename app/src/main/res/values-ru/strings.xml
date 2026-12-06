@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">Формат аудио</string>
     <string name="yt_set_audio_format_line">Для загрузок только аудио и плейлистов. M4A (AAC) играет везде; WebM (Opus) меньше при том же качестве. Авто: M4A, если есть</string>
     <string name="same_name_installed">Установлено: %1$d · из разных репозиториев</string>
+    <string name="show_similar_sources">Показать похожие источники (%1$d)</string>
+    <string name="ext_fallback_body">Это расширение не нашло источников, но у Yumeiro есть готовые источники</string>
+    <string name="ext_fallback_continue">Продолжить (%1$d)</string>
 </resources>

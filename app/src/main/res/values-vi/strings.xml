@@ -5089,4 +5089,7 @@
     <string name="yt_set_audio_format">Định dạng âm thanh</string>
     <string name="yt_set_audio_format_line">Cho tải chỉ âm thanh và danh sách phát. M4A (AAC) phát ở mọi nơi; WebM (Opus) nhỏ hơn với cùng chất lượng. Tự động: M4A khi có</string>
     <string name="same_name_installed">Đã cài %1$d · từ các kho khác nhau</string>
+    <string name="show_similar_sources">Hiện nguồn tương tự (%1$d)</string>
+    <string name="ext_fallback_body">Tiện ích này không tìm thấy nguồn, nhưng Yumeiro đã có sẵn nguồn cho bạn</string>
+    <string name="ext_fallback_continue">Tiếp tục (%1$d)</string>
 </resources>

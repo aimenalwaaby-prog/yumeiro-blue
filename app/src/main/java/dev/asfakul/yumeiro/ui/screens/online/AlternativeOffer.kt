@@ -23,6 +23,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,5 +82,38 @@ internal fun AlternativeOfferCard(state: OnlineSession.State, offer: OnlineSessi
             Spacer(Modifier.height(6.dp))
             Text(state.title, color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp, maxLines = 1)
         }
+    }
+}
+
+/** r37 item 24: seconds before the fallback continues by itself. */
+internal const val FALLBACK_AUTO_S = 4
+
+/**
+ * r37 item 24: a title opened from one extension picked in "Show videos from" found nothing there, other extensions
+ * did. The card says so; Continue (or the short countdown) plays them, and the card closes as playback starts.
+ */
+@Composable
+internal fun ExtensionFallbackCard(state: OnlineSession.State, compact: Boolean) {
+    val context = LocalContext.current
+    val focus = remember { FocusRequester() }
+    var left by remember(state.data) { androidx.compose.runtime.mutableIntStateOf(FALLBACK_AUTO_S) }
+    LaunchedEffect(state.data) {
+        runCatching { focus.requestFocus() }
+        while (left > 0) { kotlinx.coroutines.delay(1_000); left-- }
+        OnlineSession.continueFallback(context)
+    }
+    Column(Modifier.padding(horizontal = if (compact) 16.dp else 4.dp).testTag("extension_fallback"), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(Icons.Default.SwapHoriz, null, tint = SpotifyGreen, modifier = Modifier.size(if (compact) 26.dp else 32.dp))
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(R.string.ext_fallback_body), color = Color.White, fontWeight = FontWeight.SemiBold,
+            fontSize = if (compact) 13.sp else 15.sp, textAlign = TextAlign.Center, maxLines = 3, modifier = Modifier.testTag("extension_fallback_text"),
+        )
+        Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
+        Button(
+            onClick = { OnlineSession.continueFallback(context) },
+            colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
+            modifier = Modifier.focusRequester(focus).testTag("extension_fallback_continue"),
+        ) { Text(stringResource(R.string.ext_fallback_continue, left)) }
     }
 }
