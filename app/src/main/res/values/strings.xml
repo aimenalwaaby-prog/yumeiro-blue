@@ -5051,4 +5051,6 @@
     <string name="sv_no_sound_last">This source has no sound, and no other source is left.</string>
     <string name="ym_downloaded">Downloaded</string>
     <string name="ym_plays_offline">Plays offline</string>
+    <string name="tg_chats_with_videos">Channels and groups with videos</string>
+    <string name="tg_no_videos_in_chats">No videos in your chats yet.</string>
 </resources>

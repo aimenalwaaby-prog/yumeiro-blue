@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">Bu kaynakta ses yok ve başka kaynak kalmadı.</string>
     <string name="ym_downloaded">İndirilenler</string>
     <string name="ym_plays_offline">Çevrimdışı çalar</string>
+    <string name="tg_chats_with_videos">Videolu kanallar ve gruplar</string>
+    <string name="tg_no_videos_in_chats">Sohbetlerinizde henüz video yok.</string>
 </resources>

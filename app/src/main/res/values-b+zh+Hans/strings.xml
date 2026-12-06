@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">此来源没有声音，且没有其他来源了。</string>
     <string name="ym_downloaded">已下载</string>
     <string name="ym_plays_offline">可离线播放</string>
+    <string name="tg_chats_with_videos">有视频的频道和群组</string>
+    <string name="tg_no_videos_in_chats">你的聊天中还没有视频。</string>
 </resources>

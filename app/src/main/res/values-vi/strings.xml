@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">Nguồn này không có âm thanh và không còn nguồn nào khác.</string>
     <string name="ym_downloaded">Đã tải xuống</string>
     <string name="ym_plays_offline">Phát ngoại tuyến</string>
+    <string name="tg_chats_with_videos">Kênh và nhóm có video</string>
+    <string name="tg_no_videos_in_chats">Chưa có video nào trong các cuộc trò chuyện của bạn.</string>
 </resources>

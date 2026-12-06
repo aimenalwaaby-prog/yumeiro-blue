@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">แหล่งนี้ไม่มีเสียง และไม่มีแหล่งอื่นเหลืออยู่</string>
     <string name="ym_downloaded">ดาวน์โหลดแล้ว</string>
     <string name="ym_plays_offline">เล่นออฟไลน์ได้</string>
+    <string name="tg_chats_with_videos">ช่องและกลุ่มที่มีวิดีโอ</string>
+    <string name="tg_no_videos_in_chats">ยังไม่มีวิดีโอในแชทของคุณ</string>
 </resources>

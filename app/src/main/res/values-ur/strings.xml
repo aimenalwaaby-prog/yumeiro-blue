@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">اس سورس میں آواز نہیں ہے، اور کوئی دوسرا سورس باقی نہیں۔</string>
     <string name="ym_downloaded">ڈاؤن لوڈ شدہ</string>
     <string name="ym_plays_offline">آف لائن چلتا ہے</string>
+    <string name="tg_chats_with_videos">ویڈیوز والے چینلز اور گروپس</string>
+    <string name="tg_no_videos_in_chats">آپ کی چیٹس میں ابھی کوئی ویڈیو نہیں۔</string>
 </resources>

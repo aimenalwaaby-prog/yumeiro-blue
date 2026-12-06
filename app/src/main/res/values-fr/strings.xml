@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">Cette source n’a pas de son et il ne reste aucune autre source.</string>
     <string name="ym_downloaded">Téléchargés</string>
     <string name="ym_plays_offline">Lecture hors ligne</string>
+    <string name="tg_chats_with_videos">Chaînes et groupes avec des vidéos</string>
+    <string name="tg_no_videos_in_chats">Aucune vidéo dans vos discussions pour l’instant.</string>
 </resources>

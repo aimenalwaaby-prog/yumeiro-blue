@@ -51,6 +51,34 @@ object TgHomeFeed {
             .distinctBy { titleKey(it) }
             .take(max)
 
+    /** r37 item 19: playing cards at the top of the Telegram home. */
+    const val TOP_CARDS = 3
+    /** r37 item 19: channel rows / chat cards on the home at most. */
+    const val CHATS_MAX = 12
+
+    /** r37 item 19: a channel or group that has videos (second card row). */
+    data class ChatCard(val chatId: Long, val title: String, val photoFileId: Int, val newest: TgVideo)
+
+    /**
+     * Pure: the channels and groups (no private chats) with videos in [videos], starred ones first (in [starred]
+     * order), then by their newest video. Chats not in [chats] are skipped (left / unknown).
+     */
+    fun chatCards(videos: List<TgVideo>, chats: List<TgChat>, starred: List<Long> = emptyList(), max: Int = CHATS_MAX): List<ChatCard> {
+        val known = chats.filter { it.kind != TgChat.Kind.PRIVATE }.associateBy { it.id }
+        val newest = videos.filter { !it.audio && it.chatId in known }.groupBy { it.chatId }.mapValues { (_, v) -> v.maxByOrNull { it.date }!! }
+        val star = starred.distinct().reversed().withIndex().associate { (i, id) -> id to i }
+        return newest.values.sortedWith(compareBy<TgVideo> { star[it.chatId] ?: Int.MAX_VALUE }.thenByDescending { it.date })
+            .take(max).map { v -> known.getValue(v.chatId).let { c -> ChatCard(c.id, c.title, c.photoFileId, v) } }
+    }
+
+    /** Pure (r37 item 19): the three top cards: featured titles first, then any other video with a picture. */
+    fun topCards(videos: List<TgVideo>, max: Int = TOP_CARDS): List<TgVideo> {
+        val big = featured(listOf(videos), max)
+        if (big.size >= max) return big
+        val more = featured(listOf(videos), max * 4, minBytes = 0).filter { v -> big.none { it.chatId == v.chatId && it.messageId == v.messageId } }
+        return (big + more).distinctBy { titleKey(it) }.take(max)
+    }
+
     /** Pure: one row per starred chat that has videos, in [starred] order. */
     fun chatRows(starred: List<Long>, pages: Map<Long, List<TgVideo>>, limit: Int = ROW_LIMIT): List<ChatRow> =
         starred.distinct().mapNotNull { id ->

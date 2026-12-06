@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">هذا المصدر بلا صوت، ولا يوجد مصدر آخر.</string>
     <string name="ym_downloaded">التنزيلات</string>
     <string name="ym_plays_offline">يعمل دون اتصال</string>
+    <string name="tg_chats_with_videos">قنوات ومجموعات فيها فيديوهات</string>
+    <string name="tg_no_videos_in_chats">لا توجد فيديوهات في محادثاتك بعد.</string>
 </resources>

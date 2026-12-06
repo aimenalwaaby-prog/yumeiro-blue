@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">У этого источника нет звука, и других источников не осталось.</string>
     <string name="ym_downloaded">Скачанные</string>
     <string name="ym_plays_offline">Играет офлайн</string>
+    <string name="tg_chats_with_videos">Каналы и группы с видео</string>
+    <string name="tg_no_videos_in_chats">В ваших чатах пока нет видео.</string>
 </resources>

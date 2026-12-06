@@ -201,16 +201,29 @@ fun TelegramHome(onBack: () -> Unit) {
     }
     val starred by TgShelf.Favorites.ids.collectAsState()
     val watched by TgShelf.Watched.entries.collectAsState()
-    // r36 N4: one read of each starred chat's newest videos feeds the banner, Recently added and the chat rows.
-    val starredPages by produceState<Map<Long, List<TgVideo>>?>(null, ready, library, starred) {
+    // r37 item 19: the home covers every channel and group with videos: one search for the newest videos of all chats
+    // (top cards + the chat cards), then one read per shown chat for its row (at most CHATS_MAX, four at a time).
+    val recent by produceState<List<TgVideo>?>(null, ready, library, chatsTick) {
         val lib = library
-        value = if (!ready || lib == null || starred.isEmpty()) null else coroutineScope {
-            starred.takeLast(8).map { id -> async { id to runCatching { lib.videos(id, "", 0, TgHomeFeed.READ_PER_CHAT).videos }.getOrDefault(emptyList()) } }.awaitAll()
+        value = if (!ready || lib == null) null else runCatching { lib.recentVideos() }.getOrDefault(emptyList())
+    }
+    val chatList = chats.toList()
+    val chatCards = remember(recent, chatList, starred) { recent?.let { TgHomeFeed.chatCards(it, chatList, starred) } }
+    val featured = remember(recent, chatCards) { val ids = chatCards.orEmpty().map { it.chatId }.toSet(); TgHomeFeed.topCards(recent.orEmpty().filter { it.chatId in ids }) }
+    val newest = remember(recent) { recent }
+    val chatPages by produceState<Map<Long, List<TgVideo>>?>(null, chatCards) {
+        val lib = library
+        val cards = chatCards
+        value = if (lib == null || cards == null) null else coroutineScope {
+            val gate = kotlinx.coroutines.sync.Semaphore(4)
+            cards.map { c -> async { gate.acquire(); try { c.chatId to runCatching { lib.videos(c.chatId, "", 0, TgHomeFeed.READ_PER_CHAT).videos }.getOrDefault(emptyList()) } finally { gate.release() } } }.awaitAll()
         }.toMap()
     }
-    val newest = remember(starredPages) { starredPages?.let { TgShelf.newest(it.values.toList()) } }
-    val featured = remember(starredPages) { starredPages?.let { TgHomeFeed.featured(it.values.toList()) }.orEmpty() }
-    val chatRows = remember(starredPages, starred) { starredPages?.let { TgHomeFeed.chatRows(starred.takeLast(8), it) }.orEmpty() }
+    val chatRows = remember(chatPages, chatCards) {
+        val cards = chatCards.orEmpty()
+        chatPages?.let { pages -> TgHomeFeed.chatRows(cards.map { it.chatId }, pages).map { it.copy(more = true) } }
+            ?: TgHomeFeed.chatRows(cards.map { it.chatId }, recent.orEmpty().groupBy { it.chatId }).map { it.copy(more = true) }
+    }
 
     if (account && accountEnabled) {
         TelegramAccountScreen(
@@ -379,7 +392,7 @@ fun TelegramHome(onBack: () -> Unit) {
                             telegramHomeSignedIn(
                                 context, s, library, watched, newest, starred.size,
                                 chatTitle = { id -> chats.firstOrNull { it.id == id }?.title.orEmpty() }, onChats = { tab = 1 },
-                                featured = featured, chatRows = chatRows, onOpenChat = { openChatId = it },
+                                featured = featured, chatRows = chatRows, onOpenChat = { openChatId = it }, chatCards = chatCards.orEmpty(),
                             )
                         }
                         signedIn == true && auth.let { it is TgAuthState.Starting || it is TgAuthState.Ready } -> item("connecting") {

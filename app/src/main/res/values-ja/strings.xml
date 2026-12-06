@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">このソースは音声がなく、他のソースもありません。</string>
     <string name="ym_downloaded">ダウンロード済み</string>
     <string name="ym_plays_offline">オフラインで再生</string>
+    <string name="tg_chats_with_videos">動画のあるチャンネルとグループ</string>
+    <string name="tg_no_videos_in_chats">チャットにまだ動画がありません。</string>
 </resources>

@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">이 소스는 소리가 없으며 남은 다른 소스가 없습니다.</string>
     <string name="ym_downloaded">다운로드됨</string>
     <string name="ym_plays_offline">오프라인 재생</string>
+    <string name="tg_chats_with_videos">동영상이 있는 채널 및 그룹</string>
+    <string name="tg_no_videos_in_chats">아직 채팅에 동영상이 없습니다.</string>
 </resources>

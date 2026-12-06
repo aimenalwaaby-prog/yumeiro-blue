@@ -5047,4 +5047,6 @@
     <string name="sv_no_sound_last">Esta fonte não tem som e não resta nenhuma outra.</string>
     <string name="ym_downloaded">Transferidas</string>
     <string name="ym_plays_offline">Reproduz offline</string>
+    <string name="tg_chats_with_videos">Canais e grupos com vídeos</string>
+    <string name="tg_no_videos_in_chats">Ainda não há vídeos nas tuas conversas.</string>
 </resources>
