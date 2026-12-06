@@ -222,10 +222,17 @@ internal fun YumixDeckRow(faces: List<YumixDeck.Face>, onPick: (YumixDeck.Card) 
 }
 
 @Composable
-private fun DeckCard(face: YumixDeck.Face, image: String?, index: Int, reduced: Boolean, onClick: () -> Unit) {
+private fun DeckCard(face: YumixDeck.Face, image: String?, index: Int, reduced: Boolean, onClick: () -> Unit) =
+    PlayingCard(YumixDeck.label(face.card), face.card.pip, image, index, reduced, "yumix_deck_${face.card.tag}", onClick)
+
+/**
+ * The Yumix playing card: a tall card dealt in once, a pressed card lifts, a picture crossfades in, the mark in two
+ * corners like a playing card's pips. r36 N4: shared with the Telegram home's banner so both look the same.
+ */
+@Composable
+internal fun PlayingCard(label: String, pip: String, image: String?, index: Int, reduced: Boolean, tag: String, onClick: () -> Unit) {
     val p = LocalMtPalette.current
     val shape = yuRound(18)
-    val label = YumixDeck.label(face.card)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     // Dealt in once: each card slides up from a slight turn, a beat after the one before (no motion when reduced).
@@ -249,15 +256,15 @@ private fun DeckCard(face: YumixDeck.Face, image: String?, index: Int, reduced: 
             .border(1.dp, p.accent.copy(alpha = 0.32f), shape)
             .clickable(source, indication = androidx.compose.foundation.LocalIndication.current, role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label }
-            .testTag("yumix_deck_${face.card.tag}"),
+            .testTag(tag),
     ) {
         Crossfade(image, animationSpec = tween(if (reduced) 0 else 700), label = "deck_face") { url ->
             if (url != null) PosterImage(url, emptyMap(), Modifier.fillMaxSize().testTag("yumix_deck_img"))
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.82f))))
         // Card corners: the card's mark top-left and, turned over, bottom-right, like a playing card's pips.
-        Pip(face.card.pip, Modifier.align(Alignment.TopStart).padding(8.dp))
-        Pip(face.card.pip, Modifier.align(Alignment.BottomEnd).padding(8.dp).graphicsLayer { rotationZ = 180f })
+        Pip(pip, Modifier.align(Alignment.TopStart).padding(8.dp))
+        Pip(pip, Modifier.align(Alignment.BottomEnd).padding(8.dp).graphicsLayer { rotationZ = 180f })
         Text(
             label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
             lineHeight = 17.sp, modifier = Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = 34.dp, bottom = 10.dp),

@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
@@ -85,6 +86,7 @@ import dev.asfakul.yumeiro.online.telegram.td.TgCounts
 import dev.asfakul.yumeiro.online.telegram.td.TgLibrary
 import dev.asfakul.yumeiro.online.telegram.td.TgSession
 import dev.asfakul.yumeiro.online.telegram.td.TgShelf
+import dev.asfakul.yumeiro.online.telegram.td.TgHomeFeed
 import dev.asfakul.yumeiro.online.telegram.td.TgVideo
 import dev.asfakul.yumeiro.stream.IncomingMedia
 import dev.asfakul.yumeiro.stream.StreamFormat
@@ -395,13 +397,19 @@ internal fun TelegramChatVideos(s: TgSession, library: TgLibrary, chat: TgChat, 
 }
 
 /**
- * r31 §11: Home when signed in. Continue watching (the last Telegram videos played and not finished), then the
- * newest videos from starred chats; with nothing starred yet, a line says how to fill it.
+ * r31 §11: Home when signed in. r36 N4 (owner: TMPlayer's Telegram home, in our home's look, banner = the Yumix
+ * playing cards): the banner of the newest different titles in the starred chats, Continue watching, Recently added
+ * across the starred chats, then one row per starred chat with See all; with nothing starred yet, a line says how
+ * to fill it. Every row scrolls sideways like the shelves on Yumix.
  */
 internal fun LazyListScope.telegramHomeSignedIn(
     context: Context, s: TgSession, library: TgLibrary, watched: List<TgShelf.Entry>, newest: List<TgVideo>?,
     starredCount: Int, chatTitle: (Long) -> String, onChats: () -> Unit,
+    featured: List<TgVideo> = emptyList(), chatRows: List<TgHomeFeed.ChatRow> = emptyList(), onOpenChat: (Long) -> Unit = {},
 ) {
+    if (featured.isNotEmpty()) item("tg_featured") {
+        TgFeaturedDeck(featured, library, chatTitle, onPlay = { v -> TgPlay.play(context, s, v, chatTitle(v.chatId)) })
+    }
     val going = watched.filter { TgPlay.positionMs(context, it.id) > 0 }.take(12)
     if (going.isNotEmpty()) {
         item("cw_head") { dev.asfakul.yumeiro.ui.components.YuSectionHeader(tr(R.string.continue_watching, "Continue watching"), modifier = Modifier.padding(top = 4.dp)) }
@@ -439,19 +447,51 @@ internal fun LazyListScope.telegramHomeSignedIn(
         newest.isEmpty() -> item("new_empty") {
             Text(tr(R.string.no_videos_in_starred_chats_yet, "No videos in your starred chats yet."), color = LocalMtPalette.current.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp).testTag("tg_new_empty"))
         }
-        else -> items(newest.chunked(2), key = { row -> "new_" + row.joinToString { "${it.chatId}_${it.messageId}" } }) { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                row.forEach { v ->
-                    val title = chatTitle(v.chatId)
-                    TgVideoTile(
-                        v, title = TgPlay.title(v, title), thumb = { library.smallFile(v.thumbFileId) },
-                        progress = TgPlay.progress(TgPlay.positionMs(context, TgShelf.playId(v.chatId, v.messageId)), v.durationSec),
-                        onPlay = { TgPlay.play(context, s, v, title) }, onDownload = { TgPlay.download(context, s, v, title) },
-                        modifier = Modifier.weight(1f),
-                    )
+        else -> {
+            item("new_row") { TgVideoRow(context, s, library, newest, chatTitle, Modifier.testTag("tg_recent")) }
+            // One starred chat: its row would repeat Recently added, so the chats get rows from two on.
+            if (chatRows.size > 1) chatRows.forEach { row ->
+                item("chat_head_${row.chatId}") {
+                    dev.asfakul.yumeiro.ui.components.YuSectionHeader(chatTitle(row.chatId).ifBlank { tr(R.string.telegram, "Telegram") }, modifier = Modifier.padding(top = 8.dp)) {
+                        if (row.more) TextButton(onClick = { onOpenChat(row.chatId) }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_chat_row_all_${row.chatId}")) { Text(tr(R.string.see_all, "See all")) }
+                    }
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+                item("chat_row_${row.chatId}") { TgVideoRow(context, s, library, row.videos, chatTitle, Modifier.testTag("tg_chat_row_${row.chatId}")) }
             }
+        }
+    }
+}
+
+/** r36 N4: a sideways row of Telegram videos, the same tiles and widths as Continue watching. */
+@Composable
+private fun TgVideoRow(context: Context, s: TgSession, library: TgLibrary, videos: List<TgVideo>, chatTitle: (Long) -> String, modifier: Modifier) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier.fillMaxWidth()) {
+        items(videos, key = { "${it.chatId}_${it.messageId}" }) { v ->
+            val title = chatTitle(v.chatId)
+            TgVideoTile(
+                v, title = TgPlay.title(v, title), thumb = { library.smallFile(v.thumbFileId) },
+                progress = TgPlay.progress(TgPlay.positionMs(context, TgShelf.playId(v.chatId, v.messageId)), v.durationSec),
+                onPlay = { TgPlay.play(context, s, v, title) }, onDownload = { TgPlay.download(context, s, v, title) },
+                modifier = Modifier.width(220.dp),
+            )
+        }
+    }
+}
+
+/** r36 N4: the banner, the Yumix playing cards, one per featured title, its own picture; a card plays it. */
+@Composable
+private fun TgFeaturedDeck(videos: List<TgVideo>, library: TgLibrary, chatTitle: (Long) -> String, onPlay: (TgVideo) -> Unit) {
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    LazyRow(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("tg_featured"),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        itemsIndexed(videos, key = { _, v -> "${v.chatId}_${v.messageId}" }) { i, v ->
+            val path by produceState<String?>(null, v.thumbFileId) { value = library.smallFile(v.thumbFileId) }
+            dev.asfakul.yumeiro.ui.screens.online.PlayingCard(
+                label = TgPlay.title(v, chatTitle(v.chatId)), pip = "新", image = path?.let { "file://$it" },
+                index = i, reduced = reduced, tag = "tg_featured_${v.messageId}", onClick = { onPlay(v) },
+            )
         }
     }
 }
