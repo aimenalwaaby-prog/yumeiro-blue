@@ -889,7 +889,7 @@ internal fun seekMarksOf(segments: List<dev.asfakul.yumeiro.online.anime.AniSkip
 @Composable
 fun BoxScope.OfflineSkipOverlay(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle, videoId: String) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    remember { dev.asfakul.yumeiro.online.OnlineSettings.init(context) }
+    remember { dev.asfakul.yumeiro.online.OnlineSettings.init(context); true }
     val key = dev.asfakul.yumeiro.online.download.OfflineSkips.keyOf(videoId)
     androidx.compose.runtime.DisposableEffect(key) { onDispose { dev.asfakul.yumeiro.online.anime.AnimeSync.clearOffline(key) } }
     SkipButton(player)
