@@ -1185,6 +1185,8 @@ fun PageStreamFinderDialog(
                                 base?.userAgent?.let { settings.userAgentString = it }
                                 // File hosts serve their web player to desktop browsers; on mobile UAs they push their app.
                                 if (auto && base?.userAgent == null) settings.userAgentString = DESKTOP_UA
+                                // r37 item 29: otherwise the stock Chrome of this phone, without the WebView markers.
+                                if (base?.userAgent == null && !auto) settings.userAgentString = dev.asfakul.yumeiro.online.web.BrowserUa.plain(settings.userAgentString)
                                 CookieManager.getInstance().setAcceptCookie(true)
                                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                                 addJavascriptInterface(object {
@@ -1245,7 +1247,11 @@ fun PageStreamFinderDialog(
                                                 val transport = msg?.obj as? WebView.WebViewTransport
                                                 if (msg != null && transport != null) { transport.webView = helper; msg.sendToTarget(); true } else { helper.destroy(); false }
                                             }
-                                            dev.asfakul.yumeiro.online.web.PopupPolicy.Decision.BLOCK -> { if (isUserGesture) popupHeld(target); false }
+                                            dev.asfakul.yumeiro.online.web.PopupPolicy.Decision.BLOCK -> {
+                                                if (isUserGesture) popupHeld(target)
+                                                // r37 item 29: an ad-gated player ("watch an ad to unlock") sees its window open and the visitor return.
+                                                dev.asfakul.yumeiro.online.web.AdGate.sinks(blocked = true, gesture = isUserGesture) && dev.asfakul.yumeiro.online.web.AdGate.sink(v, resultMsg)
+                                            }
                                         }
                                     }
                                 }
@@ -1451,6 +1457,7 @@ fun PageStreamFinderDialog(
                         webViewRef?.let { wv ->
                             val on = !desktop
                             wv.settings.userAgentString = BrowserTools.userAgentFor(on)
+                                ?: dev.asfakul.yumeiro.online.web.BrowserUa.plain(runCatching { android.webkit.WebSettings.getDefaultUserAgent(wv.context) }.getOrNull())
                             wv.settings.useWideViewPort = true
                             wv.settings.loadWithOverviewMode = on
                             desktop = on
