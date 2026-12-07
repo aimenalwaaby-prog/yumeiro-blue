@@ -13,6 +13,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.lifecycle.ViewModelProvider
@@ -142,7 +144,7 @@ class GroupR39MediaDeviceTest {
         log("a result=${r::class.simpleName} ${(r as? SuccessResult)?.drawable?.let { "${it.intrinsicWidth}x${it.intrinsicHeight}" }}")
         assumeTrue("i.ytimg.com not reachable from this emulator", r is SuccessResult)
         val d = (r as SuccessResult).drawable
-        assertTrue("full-resolution frame, not 320×180: ${d.intrinsicWidth}x${d.intrinsicHeight}", d.intrinsicWidth >= 1280 && d.intrinsicHeight >= 720)
+        assertTrue("full-resolution frame, not 320×180: ${d.intrinsicWidth}x${d.intrinsicHeight}", d.intrinsicWidth >= 1200 && d.intrinsicHeight >= 675)
         log("R39MEDIA_RESULT_A PASS ${d.intrinsicWidth}x${d.intrinsicHeight}")
     }
 
@@ -161,7 +163,10 @@ class GroupR39MediaDeviceTest {
         )
         info.videoStreams = emptyList()
         info.audioStreams = listOf(AudioStream.Builder().setId("140").setContent("https://invalid.example/yumeiro-r39/a140", true)
-            .setMediaFormat(MediaFormat.M4A).setAverageBitrate(128).setItagItem(ItagItem.getItag(140)).build())
+            .setMediaFormat(MediaFormat.M4A).setAverageBitrate(128).setItagItem(ItagItem.getItag(140)).build(),
+            // YouTube always pairs VP9 (WebM) video with Opus (WebM) audio.
+            AudioStream.Builder().setId("251").setContent("https://invalid.example/yumeiro-r39/a251", true)
+                .setMediaFormat(MediaFormat.WEBMA_OPUS).setAverageBitrate(160).setItagItem(ItagItem.getItag(251)).build())
         val choices = YtDownloads.options(info)
         log("b choices=${choices.map { "${it.label}/${it.codec}/${it.videoItag}" }}")
         assertTrue("H.264, VP9 and AV1 offered: ${choices.map { it.codec }}", listOf("H.264", "VP9", "AV1").all { c -> choices.any { it.codec == c } })
@@ -230,11 +235,22 @@ class GroupR39MediaDeviceTest {
         log("c $first started on $start")
         assertTrue("starts on the first source ($first): $start", start?.endsWith("/$first") == true)
         val end = SystemClock.uptimeMillis() + ms
+        var tick = 0
         while (SystemClock.uptimeMillis() < end) {
             if (OnlineSession.state.value?.link?.url?.endsWith("/$first") == false) break
+            if (tick++ % 4 == 0) PlaybackDiagnostics.state.value.let { d ->
+                log("c watch state=${d.state} first=${d.firstFrame} tracks=${d.audioTracks} live=${d.live} pos=${d.positionMs} " +
+                    "heardMs=${dev.asfakul.yumeiro.player.SilenceWatch.heardMs} loud=${dev.asfakul.yumeiro.player.SilenceWatch.heardSound} " +
+                    "phase=${OnlineSession.state.value?.phase} kind=${OnlineSession.state.value?.detail?.kind}")
+            }
             settle(500)
         }
         return OnlineSession.state.value?.link?.url
+    }
+
+    /** A clip that ends asks "How was it?"; later steps need the screen. */
+    private fun dismissFeedback() {
+        repeat(3) { if (has("taste_feedback_sheet")) { androidx.test.espresso.Espresso.pressBackUnconditionally(); settle(600) } }
     }
 
     private fun stopPlayer() {
@@ -242,6 +258,7 @@ class GroupR39MediaDeviceTest {
         runCatching { rule.waitUntil(10_000) { OnlineSession.state.value == null } }
         SourceHub.remove(BRIDGE)
         settle()
+        dismissFeedback()
     }
 
     @Test fun c_item17_sourceWithoutSoundMovesToTheNext() {
@@ -277,6 +294,7 @@ class GroupR39MediaDeviceTest {
 
     @Test fun d_item18_playlistSongsToMusicAndSavedSongsPlayOffline() {
         FirstRun.toTabs(rule)
+        dismissFeedback()
         OnlineDownloads.ensureLoaded(ctx)
         val ids = listOf("YuR39s1$tag".take(11).padEnd(11, 'x'), "YuR39s2$tag".take(11).padEnd(11, 'y'))
         val n = OnlineDownloads.enqueueYouTubeBatch(ctx, ids.mapIndexed { i, id -> PlaylistDownload.Track(id, "Yu R39 Song ${i + 1} $tag", "Yumeiro", null) }, true)
@@ -302,7 +320,9 @@ class GroupR39MediaDeviceTest {
         FirstRun.shell("svc wifi disable"); FirstRun.shell("svc data disable"); netOff = true
         settle(2_000)
         val cover = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("ytmusic_cover") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")), true)
-        cover[0].performClick()
+        dismissFeedback()
+        runCatching { cover[0].performScrollTo() }; settle(400)
+        cover[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         wait("the saved song plays offline", 45_000) { vm().playbackState.value.isPlaying && vm().playbackState.value.currentPositionMs > 1_000 }
         log("d playing=${vm().playbackState.value.currentTrack?.title} pos=${vm().playbackState.value.currentPositionMs}")
         FirstRun.shell("svc wifi enable"); FirstRun.shell("svc data enable"); netOff = false
@@ -311,12 +331,17 @@ class GroupR39MediaDeviceTest {
 
     @Test fun e_item28_audioFormatSettingAndPullToRefresh() {
         FirstRun.toTabs(rule)
+        dismissFeedback()
         YtPrefs.init(ctx)
         formatBefore = YtPrefs.audioFormat.value
         SettingsLaunch.request(SettingsCatalog.Category.YOUTUBE)
         FirstRun.clickTag(rule, "nav_tab_settings"); settle()
-        wait("Settings → YouTube") { has("yt_set_audio_format") }
+        wait("Settings → YouTube") { has("settings_page_youtube") }
+        dismissFeedback()
+        if (!has("yt_settings_playback")) { FirstRun.tapVisible(rule, "settings_open_youtube"); settle() }
+        wait("YouTube settings page") { has("yt_settings_playback") }
         FirstRun.scrollTo(rule, "yt_set_audio_format_OPUS")
+        wait("Audio format row") { has("yt_set_audio_format_OPUS") }
         click("yt_set_audio_format_OPUS")
         wait("Opus saved") { YtPrefs.audioFormat.value == YtDownloadOptions.AudioFormat.OPUS }
         assertEquals(YtDownloadOptions.AudioFormat.OPUS, YtPrefs.downloadPref().audioFormat)

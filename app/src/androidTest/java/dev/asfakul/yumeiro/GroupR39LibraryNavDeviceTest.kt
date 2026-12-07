@@ -177,12 +177,14 @@ class GroupR39LibraryNavDeviceTest {
         rule.onNodeWithTag("lib_cat_name_input", true).performTextInput("Yu R39 Weekend"); settle(400)
         wait("duplicate refused") { has("lib_cat_name_problem") }
         back()
+        wait("name dialog closed") { !has("lib_cat_name_input") }
         // Rename.
         FirstRun.tapVisible(rule, "lib_cat_rename_$id"); settle()
         wait("rename dialog") { has("lib_cat_name_input") }
         rule.onNodeWithTag("lib_cat_name_input", true).performTextClearance()
         rule.onNodeWithTag("lib_cat_name_input", true).performTextInput("Yu R39 Late night"); settle(300)
         rule.onNodeWithTag("lib_cat_name_ok", true).performClick(); settle()
+        wait("rename dialog closed") { !has("lib_cat_name_input") }
         wait("renamed") { video().firstOrNull { it.id == id }?.name == "Yu R39 Late night" }
         // Move up one place.
         val before = video().indexOfFirst { it.id == id }
