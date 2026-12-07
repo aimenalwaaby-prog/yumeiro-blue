@@ -209,7 +209,8 @@ fun TelegramHome(onBack: () -> Unit) {
     }
     val chatList = chats.toList()
     val chatCards = remember(recent, chatList, starred) { recent?.let { TgHomeFeed.chatCards(it, chatList, starred) } }
-    val featured = remember(recent, chatCards) { val ids = chatCards.orEmpty().map { it.chatId }.toSet(); TgHomeFeed.topCards(recent.orEmpty().filter { it.chatId in ids }) }
+    // r41 item 52: the spotlight takes videos from every channel and group with videos, in turns.
+    val featured = remember(recent, chatCards) { TgHomeFeed.spotlight(recent.orEmpty(), chatCards.orEmpty().map { it.chatId }) }
     val newest = remember(recent) { recent }
     val chatPages by produceState<Map<Long, List<TgVideo>>?>(null, chatCards) {
         val lib = library
