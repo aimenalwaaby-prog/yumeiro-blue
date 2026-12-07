@@ -434,11 +434,12 @@ fun interleaveFeeds(lists: List<List<YtItem>>, limit: Int = Int.MAX_VALUE): List
 }
 
 /**
- * Short vertical clips for the Shorts shelf: under a minute (not live), a /shorts/ link, or (F-12, flag
- * f12_vertical_shorts) YouTube's own Short mark, which covers the 61 s to 3 min Shorts the length rule missed.
+ * The Shorts shelf and player take real Shorts only (r39 item 36): a /shorts/ link or YouTube's own Short mark
+ * (F-12, flag f12_vertical_shorts), never live. Length alone no longer counts: an ordinary 45 s trailer or clip
+ * is a normal video. With the flag off (kill switch) the old length rule comes back.
  */
 fun YtItem.isShort(vertical3min: Boolean = dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.SHORTS_VERTICAL)): Boolean =
-    !live && (durationSec in 1..60 || vertical3min && vertical) || url.contains("/shorts/")
+    url.contains("/shorts/") || !live && (if (vertical3min) vertical else durationSec in 1..60)
 
 /** "1.2M views" style. */
 fun formatYtViews(views: Long): String = when {

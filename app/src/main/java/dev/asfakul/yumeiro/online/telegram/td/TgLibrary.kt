@@ -101,6 +101,19 @@ class TgLibrary(private val client: TdClient) {
     }
 
     /**
+     * r37 item 19: the newest videos across every chat (Telegram's own search with the video filter, one call), so
+     * the home's cards and rows cover all channels and groups with videos, not only starred ones.
+     */
+    suspend fun recentVideos(limit: Int = 100): List<TgVideo> {
+        val answer = client.call("searchMessages", timeoutMs = 20_000) {
+            put("chat_list", tdObject("chatListMain")); put("query", ""); put("offset", ""); put("limit", limit.coerceIn(1, 100))
+            put("filter", tdObject("searchMessagesFilterVideo")); put("min_date", 0); put("max_date", 0)
+        }
+        val messages = (answer["messages"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+        return messages.mapNotNull { m -> parseVideo(m)?.also { fileOf(m)?.let(client::remember) } }
+    }
+
+    /**
      * GROUP F (owner items 4 and 6): one post of a public channel, read with the signed-in account. Telegram keeps big
      * videos out of its web preview; the account can still open them, so they play here instead of "only in the app".
      * Null when the post has no video or audio.

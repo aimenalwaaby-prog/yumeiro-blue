@@ -57,7 +57,6 @@ object StreamMediaFactory {
         it.startsWith("http://") || it.startsWith("https://") || it.startsWith("rtsp://") || it.startsWith("rtmp://") || it.startsWith("magnet:")
     }
 
-    /** Media buffer budget for a heap of [memoryClassMb]: ~1/6 of it, kept between 16 and 64 MB. */
     /** Network streams start once this much is buffered: a quick first frame. */
     const val START_AFTER_MS = 1_500
     /**
@@ -66,21 +65,36 @@ object StreamMediaFactory {
      */
     const val RESUME_AFTER_REBUFFER_MS = 5_000
 
+    /** Local-file buffer budget for a heap of [memoryClassMb]: ~1/6 of it, kept between 16 and 64 MB. */
     fun bufferBudgetBytes(memoryClassMb: Int): Int = (memoryClassMb / 6).coerceIn(16, 64) * 1024 * 1024
 
     /**
-     * Network streams: a deeper buffer rides out jitter; quick start and rebuffer recovery. Local files read at disk
-     * speed, so 15-30 s is plenty. Both stay under [bufferBudgetBytes] (size wins over time), so 1080p/4K never
-     * grows the buffer until the process is killed.
+     * r37 item 23: memory budget of a network stream. ~1/5 of the heap, 24-128 MB: a 4 GB phone (256 MB heap) keeps
+     * ~51 MB, a flagship (512 MB) ~102 MB, low-RAM phones and TV sticks (128-192 MB) 25-38 MB. Memory only: nothing
+     * of a stream is ever written to storage (no disk cache on the player's data sources).
+     */
+    fun streamBudgetBytes(memoryClassMb: Int): Int = (memoryClassMb / 5).coerceIn(24, 128) * 1024 * 1024
+
+    /**
+     * r37 item 23: how far ahead a network stream may load. Far beyond any jitter: the memory budget
+     * ([streamBudgetBytes]) is the real limit, so a stream loads as much ahead as memory allows.
+     */
+    const val STREAM_AHEAD_MS = 600_000
+
+    /**
+     * Network streams (r37 item 23): min = max, so loading never stops and waits. Before, the player loaded up to
+     * 50 s, then stopped until the buffer drained under 20 s (ExoPlayer's hysteresis) — the "load, stop, buffer,
+     * load again" cycle on a good network. Now it keeps loading whenever there is room under the memory budget
+     * (size wins over time, so 1080p/4K never grows past it). Local files read at disk speed: 15-30 s is plenty.
      */
     fun loadControl(memoryClassMb: Int, network: Boolean): DefaultLoadControl = DefaultLoadControl.Builder()
         .setBufferDurationsMs(
-            /* minBufferMs = */ if (network) 20_000 else LOCAL_MIN_MS,
-            /* maxBufferMs = */ if (network) dev.asfakul.yumeiro.Edition.maxBufferMs else LOCAL_MAX_MS,
+            /* minBufferMs = */ if (network) STREAM_AHEAD_MS else LOCAL_MIN_MS,
+            /* maxBufferMs = */ if (network) STREAM_AHEAD_MS else LOCAL_MAX_MS,
             /* bufferForPlaybackMs = */ if (network) START_AFTER_MS else 500,
             /* bufferForPlaybackAfterRebufferMs = */ if (network) RESUME_AFTER_REBUFFER_MS else 1_000,
         )
-        .setTargetBufferBytes(bufferBudgetBytes(memoryClassMb))
+        .setTargetBufferBytes(if (network) streamBudgetBytes(memoryClassMb) else bufferBudgetBytes(memoryClassMb))
         .setPrioritizeTimeOverSizeThresholds(false)
         .build()
 

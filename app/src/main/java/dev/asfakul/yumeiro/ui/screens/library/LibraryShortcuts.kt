@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VideoLibrary
@@ -82,7 +83,7 @@ object ToolKanji {
     private val marks = mapOf(
         "lib_sc_videos" to "映", "lib_sc_reading" to "読", "lib_eq_card" to "響", "add_playlist_button" to "新",
         "banner_rescan_button" to "探", "lib_sc_history" to "歴", "lib_sc_downloads" to "保", "lib_sc_together" to "共",
-        "lib_sc_tracking" to "記",
+        "lib_sc_tracking" to "記", "lib_sc_activity" to "績",
         "site_search_toggle" to "検", "site_add_open" to "加", "site_history" to "歴", "site_vault" to "蔵",
         "site_settings" to "設", "site_help" to "助",
         "ext_tool_search" to "検", "ext_tool_filter" to "絞", "ext_tool_providers" to "源", "ext_tool_repos" to "庫",
@@ -137,8 +138,8 @@ internal fun libraryShortcuts(
     scanning: Boolean,
     onVideos: () -> Unit, onReading: () -> Unit, onEqualizer: () -> Unit, onNewPlaylist: () -> Unit,
     onRescan: () -> Unit, onHistory: () -> Unit, onDownloads: () -> Unit, onTogether: () -> Unit,
-    onTracking: () -> Unit = {},
-): List<LibraryShortcut> = listOf(
+    onTracking: () -> Unit = {}, onActivity: (() -> Unit)? = null,
+): List<LibraryShortcut> = listOfNotNull(
     LibraryShortcut(tr(R.string.videos, "Videos"), Icons.Default.VideoLibrary, Color(0xFFFF5F6D), Color(0xFFFF9A44), "lib_sc_videos", onClick = onVideos),
     LibraryShortcut(tr(R.string.reading, "Reading"), Icons.AutoMirrored.Filled.MenuBook, Color(0xFF8E5CFF), Color(0xFFC77DFF), "lib_sc_reading", onClick = onReading),
     LibraryShortcut(tr(R.string.equalizer, "Equalizer"), Icons.Default.Equalizer, Color(0xFF00B89C), Color(0xFF43E3A5), "lib_eq_card", onClick = onEqualizer),
@@ -149,6 +150,8 @@ internal fun libraryShortcuts(
     LibraryShortcut(tr(R.string.together, "Together"), Icons.Default.Groups, Color(0xFF22B455), Color(0xFF9BE15D), "lib_sc_together", onClick = onTogether),
     // r33 item 23: the signed-in trackers' lists (AniList, MyAnimeList, Simkl, Trakt, Kitsu).
     LibraryShortcut(tr(R.string.tracking, "Tracking"), Icons.Default.Sync, Color(0xFF0EA5E9), Color(0xFF67E8F9), "lib_sc_tracking", onClick = onTracking),
+    // r37 item 4: Your activity (profile statistics) moved off the Library page into its Tools.
+    onActivity?.let { LibraryShortcut(tr(R.string.your_activity, "Your activity"), Icons.Default.Insights, Color(0xFFE11D48), Color(0xFFFB7185), "lib_sc_activity", onClick = it) },
 )
 
 /** r31 corrections item 4: the Library Tools icon in the top bar asks the Library page to open its Tools sheet. */

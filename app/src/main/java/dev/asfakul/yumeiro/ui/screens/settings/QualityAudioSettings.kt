@@ -196,10 +196,12 @@ fun PlayerControlsCard() {
     val bar by VideoPrefs.barCount.collectAsState()
     val off by VideoPrefs.extrasOff.collectAsState()
     val place = remember(order, hidden, bar) { VideoPrefs.placeOf(order, hidden, bar) }
+    // r37 item 21: in full screen every shown button sits in the row under the seek bar, so there is no bar count.
+    val row = dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ACTION_ROW)
     Column(Modifier.fillMaxWidth().testTag("player_controls_card")) {
-        Text(stringResource(R.string.top_bar), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Text(stringResource(R.string.reorder_the_buttons_or_hide_the), color = TextTertiary, fontSize = 12.5.sp)
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("qa_bar_count"), verticalAlignment = Alignment.CenterVertically) {
+        Text(if (row) tr(R.string.pa_row_title, "Player buttons") else stringResource(R.string.top_bar), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(if (row) tr(R.string.pa_row_hint, "Full screen shows them in a row under the seek bar. Reorder them or hide the ones you never use.") else stringResource(R.string.reorder_the_buttons_or_hide_the), color = TextTertiary, fontSize = 12.5.sp)
+        if (!row) Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("qa_bar_count"), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.buttons_on_the_bar), color = TextPrimary, fontSize = 14.sp)
                 Text(if (bar == 1) "1 button, the rest under More" else tr(R.string.buttons_the_rest_under_more, "%1\$s buttons, the rest under More", bar), color = TextTertiary, fontSize = 12.sp)
@@ -219,8 +221,9 @@ fun PlayerControlsCard() {
                 Column(Modifier.weight(1f)) {
                     Text(c.label, color = if (isOff) TextTertiary else TextPrimary, fontSize = 14.sp)
                     Text(
-                        when (where) { VideoPrefs.Place.BAR -> tr(R.string.nav_edit_on_bar, "On the bar"); VideoPrefs.Place.MORE -> tr(R.string.under_more, "Under More"); VideoPrefs.Place.HIDDEN -> tr(R.string.hidden, "Hidden") },
-                        color = if (where == VideoPrefs.Place.BAR) SpotifyGreen else TextTertiary, fontSize = 11.5.sp,
+                        if (row) (if (isOff) tr(R.string.hidden, "Hidden") else tr(R.string.pa_shown, "Shown under the seek bar"))
+                        else when (where) { VideoPrefs.Place.BAR -> tr(R.string.nav_edit_on_bar, "On the bar"); VideoPrefs.Place.MORE -> tr(R.string.under_more, "Under More"); VideoPrefs.Place.HIDDEN -> tr(R.string.hidden, "Hidden") },
+                        color = if (if (row) !isOff else where == VideoPrefs.Place.BAR) SpotifyGreen else TextTertiary, fontSize = 11.5.sp,
                         modifier = Modifier.testTag("qa_control_place_${c.name.lowercase()}"),
                     )
                 }

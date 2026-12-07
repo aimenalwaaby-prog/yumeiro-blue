@@ -13,13 +13,33 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Calendar
 
-enum class ThemeMode(val label: String, val description: String) {
+enum class ThemeMode(val label: String, val description: String, val yumekage: Boolean = false) {
     SYSTEM(tr(R.string.system, "System"), tr(R.string.tsuki_night_washi_day_follows_the, "Tsuki Night / Washi Day — follows the device light / dark setting")),
     LIGHT(tr(R.string.washi_day, "Washi Day"), tr(R.string.always_light_warm_paper_with_a, "Always light — warm paper with a deep amber accent")),
     DARK(tr(R.string.tsuki_night, "Tsuki Night"), tr(R.string.always_dark_sumi_ink_with_a, "Always dark — sumi ink with a moonlight-gold accent")),
     DYNAMIC(tr(R.string.material_you, "Material You"), tr(R.string.colors_from_your_wallpaper_android_12, "Colors from your wallpaper (Android 12+)")),
     TIME(tr(R.string.time_of_day, "Time of day"), tr(R.string.morning_noon_afternoon_evening_and_midnight, "Morning, noon, afternoon, evening and midnight moods")),
     AFTERGLOW(tr(R.string.afterglow, "Afterglow"), tr(R.string.warm_ember_accent_on_deep_black, "Warm ember accent on deep black")),
+    // r37 item 1: the Yumekage set (dark). Names are proper names and stay as written in every language.
+    YUMEKAGE("Yumekage", tr(R.string.yk_yumekage, "Dream shadow: lavender glow on violet ink"), yumekage = true),
+    KUROTSUKI("Kurotsuki", tr(R.string.yk_kurotsuki, "Black moon: silver light on pure night"), yumekage = true),
+    GETSUGA("Getsuga", tr(R.string.yk_getsuga, "Crescent fang: icy steel blue on black"), yumekage = true),
+    YAMIGETSU("Yamigetsu", tr(R.string.yk_yamigetsu, "Dark moon: deep violet in the gloom"), yumekage = true),
+    REIKAGE("Reikage", tr(R.string.yk_reikage, "Spirit shadow: ghostly mint on deep teal"), yumekage = true),
+    YUMEJIN("Yumejin", tr(R.string.yk_yumejin, "Dreamer: soft rose on dusky plum"), yumekage = true),
+    KUROGAMI("Kurogami", tr(R.string.yk_kurogami, "Black god: crimson on obsidian"), yumekage = true),
+    SHINGETSU("Shingetsu", tr(R.string.yk_shingetsu, "New moon: pale blue on navy black"), yumekage = true),
+    TENEBANE("Tenebane", tr(R.string.yk_tenebane, "Heavenly feather: pearl gold on slate"), yumekage = true),
+    YUMETSURA("Yumetsura", tr(R.string.yk_yumetsura, "Dream mask: coral on dark lacquer"), yumekage = true),
+    RAIGETSU("Raigetsu", tr(R.string.yk_raigetsu, "Thunder moon: electric yellow on storm slate"), yumekage = true),
+    AKATSUKI("Akatsuki", tr(R.string.yk_akatsuki, "Dawn: red-orange first light on night"), yumekage = true),
+    TSUKIYOMI("Tsukiyomi", tr(R.string.yk_tsukiyomi, "Moon god: silver lavender on indigo"), yumekage = true),
+    YORUTSUKI("Yorutsuki", tr(R.string.yk_yorutsuki, "Night moon: warm amber on blue night"), yumekage = true),
+    KUROYUME("Kuroyume", tr(R.string.yk_kuroyume, "Black dream: magenta on deep black"), yumekage = true),
+    GETSUMEI("Getsumei", tr(R.string.yk_getsumei, "Moonlight: bright moon white on cool grey"), yumekage = true),
+    YAMIKAGE("Yamikage", tr(R.string.yk_yamikage, "Dark shadow: lime glint on forest black"), yumekage = true),
+    TSUKIKAGE("Tsukikage", tr(R.string.yk_tsukikage, "Moon shadow: soft blue-grey mist"), yumekage = true),
+    YUMEAKUMA("Yumeakuma", tr(R.string.yk_yumeakuma, "Dream demon: blood red on deep purple"), yumekage = true),
 }
 
 enum class DayPart(val label: String) { MORNING(tr(R.string.morning, "Morning")), NOON(tr(R.string.noon, "Noon")), AFTERNOON(tr(R.string.afternoon, "Afternoon")), EVENING(tr(R.string.evening, "Evening")), MIDNIGHT(tr(R.string.midnight, "Midnight")) }

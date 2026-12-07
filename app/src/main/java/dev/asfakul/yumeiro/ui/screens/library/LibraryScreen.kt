@@ -156,16 +156,24 @@ fun LibraryScreen(
     val shelfBookmarks by dev.asfakul.yumeiro.online.OnlineBookmarks.items.collectAsState()
     val shelfManga by dev.asfakul.yumeiro.sources.manga.MangaLibrary.entries.collectAsState()
     val shelfNovels by dev.asfakul.yumeiro.sources.novel.NovelLibrary.entries.collectAsState()
-    val shelfMyList = remember(shelfBookmarks) { LibraryShelves.myList(shelfBookmarks) }
-    val shelfSaved = remember(shelfBookmarks) { shelfBookmarks.count { it.listed || it.favorite } }
-    val shelfBooks = remember(shelfManga, shelfNovels) { LibraryShelves.reading(shelfManga, shelfNovels.values) }
-    val shelfBooksCount = remember(shelfManga, shelfNovels) { LibraryShelves.readingCount(shelfManga, shelfNovels.values) }
+    // r37 item 7: Library categories (per profile); item 5: manga / novels live on Reading, not here.
+    val catProfile by dev.asfakul.yumeiro.profiles.Profiles.currentFlow.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(catProfile) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.library.LibraryCategories.Store.ensureLoaded(shelfContext, dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO) } }
+    }
+    val catData by dev.asfakul.yumeiro.library.LibraryCategories.Store.state(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO).collectAsState()
+    val shelfSavedAll = remember(shelfBookmarks, catData) { LibraryShelves.saved(shelfBookmarks, catData) }
+    var catSelected by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    var catEditing by remember { mutableStateOf(false) }
+    var catPicking by remember { mutableStateOf<dev.asfakul.yumeiro.online.OnlineBookmarks.Bookmark?>(null) }
     // #62: finished downloads (never the private vault) as a Downloaded shelf.
     androidx.compose.runtime.LaunchedEffect(Unit) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.online.download.OnlineDownloads.ensureLoaded(shelfContext) } }
     }
     val shelfDownloads by dev.asfakul.yumeiro.online.download.PrivateDownloads.visibleState()
     val shelfDownloadedAll = remember(shelfDownloads) { LibraryShelves.downloadedAll(shelfDownloads) }
+    val shelfUnified = remember(shelfSavedAll, shelfDownloadedAll) { LibraryShelves.unified(shelfSavedAll, shelfDownloadedAll) }
+    val shelfDownloadedBy = remember(shelfDownloadedAll) { shelfDownloadedAll.associate { it.key to it.episodes } }
 
     // Dialog: Create Playlist
     if (showCreateDialog) {
@@ -328,11 +336,22 @@ fun LibraryScreen(
         val seen = LibraryTools.asks.value
         LibraryTools.asks.collect { n -> if (n != seen) toolsOpen = true }
     }
+    if (catEditing) CategoryEditSheet(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO) { catEditing = false }
+    catPicking?.let { b ->
+        CategoryPickSheet(
+            dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, b.name, dev.asfakul.yumeiro.library.LibraryCategories.videoIds(catData, b),
+            onDismiss = { catPicking = null },
+            onRemove = {
+                dev.asfakul.yumeiro.online.OnlineBookmarks.remove(shelfContext, b.api, b.url)
+                dev.asfakul.yumeiro.library.LibraryCategories.Store.update(shelfContext, dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO) { it.assign(b.key, emptySet()) }
+            },
+        ) { picked -> dev.asfakul.yumeiro.library.LibraryCategories.Store.applyVideo(shelfContext, b, picked) }
+    }
     if (toolsOpen) LibraryToolsSheet(
         libraryShortcuts(
             scanning = stats.isScanning, onVideos = onOpenVideos, onReading = onOpenReading, onEqualizer = onNavigateToEqualizer,
             onNewPlaylist = { showCreateDialog = true }, onRescan = onRescanClick, onHistory = onOpenHistory,
-            onDownloads = onOpenDownloads, onTogether = onOpenTogether, onTracking = onOpenTracking,
+            onDownloads = onOpenDownloads, onTogether = onOpenTogether, onTracking = onOpenTracking, onActivity = onOpenStats,
         ),
         onDismiss = { toolsOpen = false },
     )
@@ -579,23 +598,17 @@ fun LibraryScreen(
                         contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp)),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        onOpenStats?.let { open -> item(key = "stats_entry") { dev.asfakul.yumeiro.ui.screens.stats.StatsEntryCard(open) } }
-                        libraryShelves(
-                            shelfMyList, shelfBooks, shelfBooksCount, shelfSaved,
-                            onOpenTitle = { onOpenOnlineTitle(it.toItem()) },
-                            onOpenBook = { b ->
-                                if (b.kind == LibraryShelves.Kind.MANGA) onOpenManga(dev.asfakul.yumeiro.sources.manga.MangaItem(b.owner, b.url, b.title, b.cover))
-                                else onOpenNovel(dev.asfakul.yumeiro.sources.novel.NovelItem(b.owner, b.title, b.url, b.cover))
-                            },
-                            onSeeMyList = onOpenVideos, onSeeReading = onOpenReading,
-                            downloaded = shelfDownloadedAll.take(LibraryShelves.MAX), downloadedCount = shelfDownloadedAll.size,
-                            onOpenDownloaded = { onOpenDownloadedTitle(it.api, it.titleUrl, it.title) }, onSeeDownloads = onOpenDownloads,
-                            spec = layoutSpec, available = available,
+                        // r39 item 37: one list. Downloaded titles sit with the saved ones (marked, and they open their
+                        // normal page, offline too); the Downloaded shelf is gone.
+                        videoCategorySection(
+                            catData, shelfUnified, catSelected, { catSelected = it }, { catEditing = true },
+                            onOpenTitle = { onOpenOnlineTitle(it.toItem()) }, onSetCategories = { catPicking = it }, onSeeAll = onOpenVideos,
+                            spec = layoutSpec, available = available, downloadedBy = shelfDownloadedBy,
                         )
-                        if (shelfMyList.isEmpty() && shelfBooks.isEmpty() && shelfDownloadedAll.isEmpty()) item(key = "video_empty") {
+                        if (shelfSavedAll.isEmpty() && shelfDownloadedAll.isEmpty()) item(key = "video_empty") {
                             Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp).testTag("library_video_empty")) {
                                 Text(tr(R.string.nothing_on_your_shelf_yet, "Nothing on your shelf yet"), color = TextPrimary, fontWeight = FontWeight.Bold)
-                                Text(tr(R.string.library_video_empty_hint, "Save a title to My List, download an episode or keep a book, and it shows here."), color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                                Text(tr(R.string.library_video_empty_hint2, "Save a title or download an episode, and it shows here."), color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                             }
                         }
                     } else LazyColumn(

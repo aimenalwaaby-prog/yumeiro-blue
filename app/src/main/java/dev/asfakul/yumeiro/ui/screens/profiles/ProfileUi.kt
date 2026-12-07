@@ -185,8 +185,10 @@ fun ProfileGate(activity: Activity) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WhoIsWatching(activity: Activity, onManage: (() -> Unit)?) {
-    val list by Profiles.profiles.collectAsState()
+    val all by Profiles.profiles.collectAsState()
     val current by Profiles.currentFlow.collectAsState()
+    // r37 item 8: profiles turned off in Settings → Who's watching? are not offered (the open one always is).
+    val list = remember(all, current) { Profiles.offered(all, current) }
     var unlocking by remember { mutableStateOf<Profiles.Profile?>(null) }
     val first = remember { FocusRequester() }
     BackHandler { activity.moveTaskToBack(true) }
@@ -418,8 +420,10 @@ fun ProfileTopButton(profile: Profiles.Profile, onClick: () -> Unit, modifier: M
 /** The quick switch list. Picking the open profile just closes it; another one restarts into it ([ProfileSession.open]). */
 @Composable
 fun QuickProfileSheet(activity: Activity, open: Boolean, onDismiss: () -> Unit, onManage: () -> Unit) {
-    val list by Profiles.profiles.collectAsState()
+    val all by Profiles.profiles.collectAsState()
     val current by Profiles.currentFlow.collectAsState()
+    // r37 item 8: profiles turned off in Settings → Who's watching? are not offered (the open one always is).
+    val list = remember(all, current) { Profiles.offered(all, current) }
     var unlocking by remember { mutableStateOf<Profiles.Profile?>(null) }
     dev.asfakul.yumeiro.ui.components.YuMenu(expanded = open, onDismissRequest = onDismiss, title = tr(R.string.switch_profile, "Switch profile")) {
         list.forEach { p ->

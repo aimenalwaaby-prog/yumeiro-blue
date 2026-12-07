@@ -122,14 +122,14 @@ class GroupR31cTopNavTest {
         rule.waitForIdle()
         rule.onNodeWithTag("top_nav_switch_assistant", true).assertIsOn()
         assertEquals(listOf(Action.SEARCH, Action.INBOX, Action.ASSISTANT, Action.SHOW_VIDEOS), TopNavPrefs.on.value)
-        rule.onNodeWithTag("top_nav_page_downloads", true).performScrollTo().performClick()
+        rule.onNodeWithTag("top_nav_page_live", true).performScrollTo().performClick()
         rule.waitForIdle()
         assertTrue("a 5th (a page) is refused", TopNavPrefs.pages.value.isEmpty())
         rule.onNodeWithTag("top_nav_switch_inbox", true).performScrollTo().performClick()
-        rule.onNodeWithTag("top_nav_page_downloads", true).performScrollTo().performClick()
+        rule.onNodeWithTag("top_nav_page_live", true).performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("top_nav_switch_inbox", true).assertIsOff()
-        assertEquals(listOf(dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.DOWNLOADS), TopNavPrefs.pages.value)
+        assertEquals(listOf(dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.LIVE), TopNavPrefs.pages.value)
     }
 
     /** Item 15: a tap on the bar link already shown reaches the app (device run 46916157395: it was dropped). */

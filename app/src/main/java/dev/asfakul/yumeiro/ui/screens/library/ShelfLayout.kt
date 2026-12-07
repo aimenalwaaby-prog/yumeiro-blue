@@ -58,7 +58,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * r36 B6 + B12 (#62): one layout choice for the Library (Video tab) and Reading shelves, the same sheet on both
- * (AnymeX and Zangetsu let you pick grid columns and a card style; here: posters per row 3 or 4, standard /
+ * (AnymeX and Zangetsu let you pick grid columns and a card style; here: posters per row 2 to 5, standard /
  * compact / poster-only cards, and vertical grid or horizontal shelves). Each page keeps its own pick.
  */
 object ShelfLayout {
@@ -68,7 +68,8 @@ object ShelfLayout {
 
     data class Spec(val columns: Int, val card: Card, val scroll: Scroll)
 
-    val COLUMNS = listOf(3, 4)
+    /** r39 item 35: 2 to 5 posters per row. */
+    val COLUMNS = listOf(2, 3, 4, 5)
 
     /** #62-12 ("make it downward scroll not side scroll"): both pages open as a vertical grid of 3 standard posters. */
     @Suppress("UNUSED_PARAMETER") fun defaults(page: Page) = Spec(3, Card.STANDARD, Scroll.VERTICAL)

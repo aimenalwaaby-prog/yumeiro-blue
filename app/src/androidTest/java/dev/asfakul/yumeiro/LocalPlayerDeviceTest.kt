@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -75,7 +76,7 @@ class LocalPlayerDeviceTest {
             // so tapping it while the controls are up pauses the video (43747147539 a and c).
             if (!has(tag) && !has("${tag}_menu") && !has("video_more_btn")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
             if (runCatching { rule.waitUntil(3_000) { has(tag) || has("video_more_btn") }; true }.getOrDefault(false)) {
-                if (has(tag)) { rule.onAllNodesWithTag(tag, true)[0].performClick(); return }
+                if (has(tag)) { rule.onAllNodesWithTag(tag, true)[0].also { n -> runCatching { n.performScrollTo() } }.performClick(); return }
                 if (!has("${tag}_menu")) runCatching { rule.onAllNodesWithTag("video_more_btn", true)[0].performClick() }
                 if (runCatching { rule.waitUntil(3_000) { has("${tag}_menu") }; true }.getOrDefault(false)) {
                     log("control $tag is in the More menu")
@@ -329,15 +330,20 @@ class LocalPlayerDeviceTest {
         openClipFromDevice()
         loopClip()
         FirstRun.shot("pl16_top_bar_portrait")
-        control("video_more_btn")
-        wait("More menu", 5_000) { has("video_more_menu") && has("video_sleep_timer_menu") }
-        FirstRun.shot("pl16_more_menu_open")
-        rule.onAllNodesWithTag("video_sleep_timer_menu", true)[0].performClick()
+        // r37 item 21: full screen has Sleep in the row under the seek bar; the docked player keeps it in More.
+        if (!has("video_sleep_timer_btn") && !has("video_more_btn")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
+        wait("Sleep button or More", 8_000) { has("video_sleep_timer_btn") || has("video_more_btn") }
+        if (has("video_sleep_timer_btn")) rule.onAllNodesWithTag("video_sleep_timer_btn", true)[0].also { n -> runCatching { n.performScrollTo() } }.performClick() else {
+            control("video_more_btn")
+            wait("More menu", 5_000) { has("video_more_menu") && has("video_sleep_timer_menu") }
+            FirstRun.shot("pl16_more_menu_open")
+            rule.onAllNodesWithTag("video_sleep_timer_menu", true)[0].performClick()
+        }
         wait("sleep timer sheet", 5_000) { has("sleep_timer_sheet") && has("sleep_5") }
         FirstRun.shot("pl17_sleep_sheet")
         rule.onAllNodesWithTag("sleep_5", true)[0].performClick()
         wait("sleep dot on the More button", 10_000) {
-            if (!has("video_sleep_dot") && !has("video_more_btn")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
+            if (!has("video_sleep_dot") && !has("video_more_btn") && !has("video_action_row")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
             has("video_sleep_dot")
         }
         val st = dev.asfakul.yumeiro.player.VideoSleepTimer.timer.state.value
@@ -356,27 +362,32 @@ class LocalPlayerDeviceTest {
         log("LOCAL_F_RESULT PASS")
     }
 
-    /** OWN-19: the full-screen bar shows at most 3 controls plus More; the others are in the 3-dot menu. */
-    @Test fun h_own19FullscreenBarKeepsOnlyTheMainButtons() {
+    /**
+     * r37 item 21 (replaces OWN-19's "3 + More"): in full screen every action is in one row of icons under
+     * the seek bar, nothing is behind a 3-dot menu, and the buttons work from there.
+     */
+    @Test fun h_fullscreenActionsSitUnderTheSeekBar() {
         org.junit.Assume.assumeFalse("TV player has no fullscreen toggle", dev.asfakul.yumeiro.Edition.isTv)
         openClipFromDevice()
         loopClip()
-        control("video_fullscreen_btn")
+        if (!has("video_action_row")) control("video_fullscreen_btn")
         pause(1_500)
         FirstRun.touchMode()
-        if (!has("video_more_btn")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
-        wait("controls with More", 8_000) { has("video_more_btn") }
-        val bar = listOf("video_quality_btn", "video_audio_track_btn", "video_subtitle_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_pip_btn", "video_info_btn")
-        val inline = bar.filter { has(it) }
-        log("OWN19 inline=$inline")
-        FirstRun.shot("own19_fullscreen_bar")
-        assertTrue("OWN-19: at most 3 controls on the full-screen bar, got $inline", inline.size <= 3)
-        tap("video_more_btn")
-        wait("More menu", 5_000) { has("video_more_menu") }
-        val moved = bar.filter { it !in inline }.filter { has("${it}_menu") }
-        log("OWN19 menu=$moved")
-        FirstRun.shot("own19_more_menu")
-        assertTrue("OWN-19: the other controls are in the menu, got $moved", moved.isNotEmpty())
+        if (!has("video_action_row")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
+        wait("action row", 8_000) { has("video_action_row") }
+        val bar = listOf("video_audio_track_btn", "video_subtitle_btn", "video_cc_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_info_btn", "video_rotate_btn", "video_screen_lock_btn", "video_sleep_timer_btn")
+        val missing = bar.filterNot { has(it) }
+        val seek = rule.onAllNodesWithTag("video_seekbar", true)[0].fetchSemanticsNode().boundsInRoot
+        val row = rule.onAllNodesWithTag("video_action_row", true)[0].fetchSemanticsNode().boundsInRoot
+        log("R37_21 missing=$missing seek=$seek row=$row more=${has("video_more_btn")}")
+        FirstRun.shot("r37_21_fullscreen_row")
+        assertTrue("item 21: no 3-dot menu in full screen", !has("video_more_btn"))
+        assertTrue("item 21: every action is in the row, missing $missing", missing.isEmpty())
+        assertTrue("item 21: the row is under the seek bar ($row vs $seek)", row.top >= seek.bottom - 1f)
+        // The buttons work from the row: Speed opens the speed list.
+        tap("video_speed_btn")
+        wait("speed list from the row", 5_000) { hasText("2.0x") || hasText("2x") || hasText("1.5") }
+        FirstRun.shot("r37_21_speed_from_row")
         back()
         log("LOCAL_H_RESULT PASS")
     }

@@ -44,6 +44,7 @@ import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -119,6 +120,7 @@ class GroupB23AnticipationDeviceTest {
         AnticipationPrefs.setEnabled(ctx, true)
         AnticipationPrefs.setAskBeforeAlternative(ctx, true)
         Anticipator.clear()
+        dev.asfakul.yumeiro.online.anticipation.NextVault.clear(ctx)
     }
 
     @After fun tearDown() {
@@ -261,6 +263,36 @@ class GroupB23AnticipationDeviceTest {
         log("B23_CASE d paths after restart=${seen()}")
         assertTrue("episode 2 was not asked again", seen().none { it == "/own/links/e2.mp4" })
         log("B23_RESULT d PASS")
+    }
+
+    /**
+     * f (r37 item 16): the next episodes' links are kept in the vault. After the app's memory is gone (a restart),
+     * episode 2 still starts from the kept links: no new loadLinks for it.
+     */
+    @Test fun f_keptLinksOutliveARestart() {
+        val (own, _) = publish { true }
+        startEpisodeOne(own)
+        assertTrue("episode 2 prepared", waitPath("/own/links/e2.mp4", 60_000))
+        val key = Anticipator.episodeKey(own.name, "$base/own/show", "", "$base/own/e2.mp4")
+        rule.waitUntil(30_000) { dev.asfakul.yumeiro.online.anticipation.NextVault.peek(ctx, key) != null }
+        close()
+        // "Restart": the engine's memory is gone and the vault is read again from its file.
+        dev.asfakul.yumeiro.online.anticipation.NextVault.flush()
+        Anticipator.clear(); dev.asfakul.yumeiro.online.anticipation.NextVault.resetForTest(); PrepStore.resetForTest()
+        val file = dev.asfakul.yumeiro.profiles.Profiles.file(ctx, dev.asfakul.yumeiro.online.anticipation.NextVault.FILE)
+        assertTrue("the vault is a file in the profile's folder", file.isFile && file.readText().contains("/own/e2.mp4"))
+        val before = seen().count { it == "/own/links/e2.mp4" }
+        FirstRun.toTabs(rule)
+        PlaybackDiagnostics.reset("")
+        val detail = runBlocking { OnlineRepository.load(own, "$base/own/show", force = true) }
+        rule.runOnUiThread { OnlineSession.play(ctx, detail, version = "", episodeIndex = 1, resumeMs = 0L) }
+        assertTrue("episode 2 played", waitFrame())
+        val after = seen().count { it == "/own/links/e2.mp4" }
+        log("B23_CASE f e2-links before=$before after=$after url=${OnlineSession.state.value?.link?.url}")
+        assertEquals("/own/e2.mp4", OnlineSession.state.value?.link?.url?.substringAfter(base))
+        assertEquals("episode 2 started from the kept links (no loadLinks after the restart)", before, after)
+        assertNull("used once", dev.asfakul.yumeiro.online.anticipation.NextVault.peek(ctx, key))
+        log("B23_RESULT f PASS")
     }
 
     /** e: with "Prepare upcoming episodes" off nothing is fetched ahead, and Next still plays the normal way. */

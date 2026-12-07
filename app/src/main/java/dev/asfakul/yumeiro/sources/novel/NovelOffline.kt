@@ -1,0 +1,195 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro.sources.novel
+
+import android.content.Context
+import android.util.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.security.MessageDigest
+
+/**
+ * r39 item 31: novel chapters saved on the phone (app storage; kept until the person removes them — never
+ * auto-deleted). Per novel one folder: `book.json` (title, cover, author, the whole chapter list, so the title page
+ * and Previous / Next work with no connection or with the source removed) and one `<hash>.html` per chapter.
+ * A chapter is written to `.part` and renamed only when complete, so a cut connection never leaves half a chapter.
+ *
+ * Downloads run one chapter at a time, with a short pause between chapters (sources rate-limit; LNReader-style
+ * cool-down) and one retry after a rate-limit answer. The reader reads text only, so pictures are not saved.
+ */
+object NovelOffline {
+    private const val TAG = "NovelOffline"
+    private const val DIR = "novel_offline"
+    private const val MIN_FREE_BYTES = 50L * 1024 * 1024
+    internal var pauseMs = 600L // tests set 0
+    internal var rateLimitWaitMs = 3_500L
+
+    data class Book(val pluginId: String, val path: String, val name: String, val cover: String?, val author: String?,
+                    val chapters: List<NovelChapter>, val saved: Set<String>, val bytes: Long)
+
+    /** Chapters waiting or downloading, keyed by [chapterKey]: 0 = waiting, (0,1] = progress. */
+    private val _progress = MutableStateFlow<Map<String, Float>>(emptyMap())
+    val progress: StateFlow<Map<String, Float>> = _progress.asStateFlow()
+    private val _changes = MutableStateFlow(0)
+    val changes: StateFlow<Int> = _changes.asStateFlow()
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val queue = ArrayDeque<Task>()
+    private var worker: Job? = null
+
+    private class Task(val app: Context, val details: NovelDetails, val chapter: NovelChapter, val onDone: (Throwable?) -> Unit)
+
+    private fun hash(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).take(12).joinToString("") { "%02x".format(it) }
+    fun chapterKey(pluginId: String, chapterPath: String) = "n_" + hash("$pluginId|$chapterPath")
+    private fun root(c: Context) = File(c.applicationContext.filesDir, DIR)
+    private fun bookDir(c: Context, pluginId: String, path: String) = File(root(c), "b_" + hash("$pluginId|$path"))
+    private fun chapterFile(dir: File, chapterPath: String) = File(dir, hash(chapterPath) + ".html")
+
+    // ---- reading (off the main thread) ----
+
+    /** The saved text of one chapter, or null. */
+    fun read(c: Context, pluginId: String, path: String, chapterPath: String): String? =
+        chapterFile(bookDir(c, pluginId, path), chapterPath).takeIf { it.isFile }?.let { runCatching { it.readText() }.getOrNull() }
+
+    /** Chapter paths of [path] saved on the phone. */
+    fun savedPaths(c: Context, pluginId: String, path: String): Set<String> = book(bookDir(c, pluginId, path))?.saved.orEmpty()
+
+    /** The saved title page (offline fallback for [NovelSources.details]). */
+    fun details(c: Context, pluginId: String, path: String): NovelDetails? = bookDir(c, pluginId, path).let { dir -> book(dir)?.let { b ->
+        // r39 item 38: status, summary and genres too, so the offline page is the one seen online.
+        val o = runCatching { JSONObject(File(dir, "book.json").readText()) }.getOrNull()
+        val g = o?.optJSONArray("genres")
+        NovelDetails(b.pluginId, b.path, b.name, b.cover, b.author, o?.optString("status")?.ifBlank { null }, o?.optString("summary")?.ifBlank { null },
+            g?.let { a -> List(a.length()) { a.optString(it) } }.orEmpty(), b.chapters)
+    } }
+
+    /** Every novel with at least one saved chapter, newest change first. */
+    fun books(c: Context): List<Book> = root(c).listFiles { f -> f.isDirectory }
+        ?.mapNotNull { d -> book(d)?.takeIf { it.saved.isNotEmpty() }?.let { it to d.lastModified() } }
+        ?.sortedByDescending { it.second }?.map { it.first }.orEmpty()
+
+    private fun book(dir: File): Book? = runCatching {
+        val f = File(dir, "book.json").takeIf { it.isFile } ?: return null
+        val o = JSONObject(f.readText())
+        val arr = o.optJSONArray("chapters") ?: JSONArray()
+        val chapters = (0 until arr.length()).map { i -> arr.getJSONObject(i).let { ch ->
+            NovelChapter(ch.optString("name"), ch.getString("path"), if (ch.has("num")) ch.optDouble("num") else null, ch.optString("rel").ifBlank { null })
+        } }
+        var bytes = 0L
+        val saved = chapters.filter { ch -> chapterFile(dir, ch.path).let { file -> file.isFile.also { if (it) bytes += file.length() } } }.map { it.path }.toSet()
+        Book(o.getString("plugin"), o.getString("path"), o.optString("name"), o.optString("cover").ifBlank { null },
+            o.optString("author").ifBlank { null }, chapters, saved, bytes)
+    }.getOrNull()
+
+    private fun writeBook(dir: File, d: NovelDetails) {
+        val arr = JSONArray()
+        d.chapters.forEach { ch -> arr.put(JSONObject().put("name", ch.name).put("path", ch.path).also { o ->
+            ch.number?.let { o.put("num", it) }; ch.released?.let { o.put("rel", it) } }) }
+        val o = JSONObject().put("plugin", d.pluginId).put("path", d.path).put("name", d.name).put("cover", d.cover.orEmpty())
+            .put("author", d.author.orEmpty()).put("status", d.status.orEmpty()).put("summary", d.summary.orEmpty())
+            .put("genres", JSONArray(d.genres)).put("chapters", arr)
+        val tmp = File(dir, "book.json.part"); tmp.writeText(o.toString())
+        if (!tmp.renameTo(File(dir, "book.json"))) { File(dir, "book.json").delete(); tmp.renameTo(File(dir, "book.json")) }
+    }
+
+    /** r39 item 38: keeps the stored page current when the title loads online (only for a novel with downloads). */
+    fun refreshBook(c: Context, d: NovelDetails) {
+        val dir = bookDir(c, d.pluginId, d.path)
+        if (File(dir, "book.json").isFile && d.chapters.isNotEmpty()) runCatching { writeBook(dir, d) }
+    }
+
+    // ---- saving ----
+
+    /** Saves one chapter now. [fetch] returns the chapter's HTML (the source call); throws when it fails. */
+    internal suspend fun save(c: Context, d: NovelDetails, chapter: NovelChapter, fetch: suspend () -> String) = withContext(Dispatchers.IO) {
+        val dir = bookDir(c, d.pluginId, d.path)
+        dir.mkdirs()
+        if (dir.usableSpace in 1 until MIN_FREE_BYTES) error("Not enough free space on this device")
+        // The chapter list is refreshed with every save (new chapters show offline too).
+        writeBook(dir, d)
+        val out = chapterFile(dir, chapter.path)
+        if (out.isFile) return@withContext
+        val html = try { fetch() } catch (e: Exception) {
+            if (!isRateLimit(e)) throw e
+            delay(rateLimitWaitMs); fetch()
+        }
+        val text = NovelBackends.asHtml(html)
+        if (NovelText.paragraphs(text).isEmpty()) error("This chapter has no text")
+        val part = File(out.path + ".part")
+        part.writeText(text)
+        if (!part.renameTo(out)) { part.delete(); error("Couldn't save the chapter") }
+        dir.setLastModified(System.currentTimeMillis())
+    }
+
+    internal fun isRateLimit(e: Throwable): Boolean {
+        val m = e.message.orEmpty()
+        return "429" in m || m.contains("rate limit", true) || m.contains("too many requests", true)
+    }
+
+    /** Queues [chapters] of [details] (one at a time, in order). [onDone] runs on the main thread per chapter. */
+    fun enqueue(c: Context, details: NovelDetails, chapters: List<NovelChapter>, onDone: (Throwable?) -> Unit = {}) {
+        val app = c.applicationContext
+        synchronized(queue) {
+            chapters.forEach { ch ->
+                val key = chapterKey(details.pluginId, ch.path)
+                if (key in _progress.value) return@forEach
+                _progress.value = _progress.value + (key to 0f)
+                queue.addLast(Task(app, details, ch, onDone))
+            }
+            if (worker?.isActive != true) worker = scope.launch { drain() }
+        }
+    }
+
+    private suspend fun drain() {
+        while (true) {
+            val t = synchronized(queue) { queue.removeFirstOrNull() } ?: return
+            val key = chapterKey(t.details.pluginId, t.chapter.path)
+            if (key !in _progress.value) continue // cancelled while waiting
+            _progress.value = _progress.value + (key to 0.5f)
+            val r = runCatching {
+                scope.ensureActive()
+                save(t.app, t.details, t.chapter) { NovelSources.chapterHtml(t.app, t.details.pluginId, t.chapter.path) }
+            }
+            r.exceptionOrNull()?.let { if (it !is kotlinx.coroutines.CancellationException) Log.w(TAG, "save: ${it.message}") }
+            _progress.value = _progress.value - key
+            _changes.value++
+            withContext(Dispatchers.Main) { t.onDone(r.exceptionOrNull()) }
+            if (pauseMs > 0) delay(pauseMs)
+        }
+    }
+
+    /** Stops waiting chapters of one novel (the one being fetched finishes or fails on its own). */
+    fun cancel(pluginId: String, chapters: List<NovelChapter>) {
+        val keys = chapters.map { chapterKey(pluginId, it.path) }.toSet()
+        synchronized(queue) { queue.removeAll { chapterKey(it.details.pluginId, it.chapter.path) in keys } }
+        _progress.value = _progress.value - keys
+    }
+
+    fun delete(c: Context, pluginId: String, path: String, chapterPath: String): Boolean {
+        val had = chapterFile(bookDir(c, pluginId, path), chapterPath).delete()
+        if (had) _changes.value++
+        return had
+    }
+
+    /** Removes every saved chapter of one novel. */
+    fun deleteBook(c: Context, pluginId: String, path: String): Boolean {
+        val had = bookDir(c, pluginId, path).deleteRecursively()
+        _changes.value++
+        return had
+    }
+}

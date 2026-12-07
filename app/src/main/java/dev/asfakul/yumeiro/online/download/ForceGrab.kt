@@ -560,9 +560,10 @@ class Segmented(
 @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class]) // G12 X10-4: Media3 unstable API, pinned version
 class DashGrab(private val client: OkHttpClient, private val headers: Map<String, String>) {
     /** One track to save: init segment (may be null) + media segments, or one whole file. */
-    data class Track(val kind: Int, val mime: String?, val height: Int, val bitrate: Int, val init: Part?, val parts: List<Part>)
+    data class Track(val kind: Int, val mime: String?, val height: Int, val bitrate: Int, val init: Part?, val parts: List<Part>, val language: String? = null)
     data class Part(val url: String, val start: Long, val length: Long)
-    data class Plan(val video: Track?, val audio: Track?, val webm: Boolean)
+    /** [moreAudio]: r37 item 22, the other languages' audio (dub / original), joined in after [audio]. */
+    data class Plan(val video: Track?, val audio: Track?, val webm: Boolean, val moreAudio: List<Track> = emptyList())
 
     companion object {
         /** Builds what to download from an MPD. Pure apart from parsing (needs the Android XML parser). */
@@ -585,7 +586,8 @@ class DashGrab(private val client: OkHttpClient, private val headers: Map<String
             if (v == null && a == null) throw IOException(
                 if (clear.size < sets.size) "This stream is DRM-protected and can't be saved" else "No video or audio track in the DASH manifest")
             val webm = listOfNotNull(v, a).all { isWebm(it) }
-            return Plan(v?.let { track(it, C.TRACK_TYPE_VIDEO, durationUs) }, a?.let { track(it, C.TRACK_TYPE_AUDIO, durationUs) }, webm)
+            val more = if (v != null && a != null) otherLanguages(audios, a).map { track(it, C.TRACK_TYPE_AUDIO, durationUs) } else emptyList()
+            return Plan(v?.let { track(it, C.TRACK_TYPE_VIDEO, durationUs) }, a?.let { track(it, C.TRACK_TYPE_AUDIO, durationUs) }, webm, more)
         }
 
         /** Indexes of the first Period's AdaptationSets that carry any <ContentProtection>. */
@@ -604,6 +606,19 @@ class DashGrab(private val client: OkHttpClient, private val headers: Map<String
                 } else if (ev == org.xmlpull.v1.XmlPullParser.END_TAG && name == "AdaptationSet") inSet = false
             }
             return out
+        }
+
+        /**
+         * r37 item 22: one audio per other language next to [picked] (same container family, best bitrate each),
+         * at most [MediaMux.MAX_AUDIO] tracks in all. Tracks without a language are not extra languages.
+         */
+        internal fun otherLanguages(audios: List<Representation>, picked: Representation): List<Representation> {
+            val mine = picked.format.language?.substringBefore('-')?.lowercase()
+            return audios.filter { it !== picked && isWebm(it) == isWebm(picked) }
+                .filter { val l = it.format.language?.substringBefore('-')?.lowercase(); l != null && l != "und" && l != mine }
+                .groupBy { it.format.language!!.substringBefore('-').lowercase() }.values
+                .map { same -> same.maxBy { it.format.bitrate } }
+                .take(MediaMux.MAX_AUDIO - 1)
         }
 
         private fun isWebm(r: Representation) = (r.format.containerMimeType ?: "").contains("webm")
@@ -658,7 +673,7 @@ class DashGrab(private val client: OkHttpClient, private val headers: Map<String
                 // SegmentBase / single file: the whole file is the track (its index is inside it).
                 listOf(Part(base, 0, C.LENGTH_UNSET.toLong()))
             }
-            return Track(kind, r.format.sampleMimeType, r.format.height, r.format.bitrate, if (parts.size == 1 && parts[0].length < 0) null else init, parts)
+            return Track(kind, r.format.sampleMimeType, r.format.height, r.format.bitrate, if (parts.size == 1 && parts[0].length < 0) null else init, parts, r.format.language)
         }
     }
 
@@ -668,15 +683,21 @@ class DashGrab(private val client: OkHttpClient, private val headers: Map<String
     suspend fun download(url: String, out: File, maxHeight: Int, lowEnd: Boolean, progress: (Long, Long) -> Unit): Saved = withContext(Dispatchers.IO) {
         val mpd = text(url)
         val plan = plan(mpd, url, maxHeight)
-        val tracks = listOfNotNull(plan.video, plan.audio)
-        val files = tracks.map { t -> File(out.parentFile, out.name + if (t.kind == C.TRACK_TYPE_VIDEO) ".v" else ".a") }
+        val tracks = listOfNotNull(plan.video, plan.audio) + plan.moreAudio
+        val files = tracks.mapIndexed { i, t -> File(out.parentFile, out.name + when { t.kind == C.TRACK_TYPE_VIDEO -> ".v"; i <= 1 -> ".a"; else -> ".a${i - 1}" }) }
         val counted = LongArray(tracks.size)
         val report = { progress(counted.sum(), -1L) }
+        val main = minOf(tracks.size, 2)
         coroutineScope {
-            tracks.mapIndexed { i, t -> async { saveTrack(t, files[i], lowEnd) { n -> counted[i] = n; report() } } }.awaitAll()
+            (0 until main).map { i -> async { saveTrack(tracks[i], files[i], lowEnd) { n -> counted[i] = n; report() } } }.awaitAll()
         }
-        val written = if (files.size == 2) {
-            MediaMux.merge(files[0], files[1], out, plan.webm)
+        // The extra languages one by one after the main pair; one that fails is left out.
+        val kept = (main until tracks.size).filter { i ->
+            runCatching { saveTrack(tracks[i], files[i], lowEnd) { n -> counted[i] = n; report() } }
+                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; files[i].delete(); sideFilesOf(files[i]) }.isSuccess
+        }
+        val written = if (main == 2) {
+            MediaMux.mergeAll(files[0], (listOf(1) + kept).map { i -> MediaMux.Audio(files[i], tracks[i].language) }, out, plan.webm)
             files.forEach { it.delete(); sideFilesOf(it) }; out.length()
         } else {
             out.delete(); if (!files[0].renameTo(out)) { files[0].copyTo(out, overwrite = true); files[0].delete() }; sideFilesOf(files[0]); out.length()

@@ -48,6 +48,7 @@ fun YouTubePlaybackSettings() {
     val background by YtPrefs.background.collectAsState()
     val codec by YtPrefs.codec.collectAsState()
     val rate by YtPrefs.audioRate.collectAsState()
+    val audioFormat by YtPrefs.audioFormat.collectAsState()
     Column(Modifier.fillMaxWidth().testTag("yt_settings_playback")) {
         Label(tr(R.string.yt_set_playback, "Playback"))
         SettingsCard {
@@ -79,6 +80,14 @@ fun YouTubePlaybackSettings() {
                 YtPrefs.RATES.map { it.toString() to (YtPrefs.rateLabel(it) ?: tr(R.string.yt_set_auto, "Auto")) },
                 rate.toString(), "yt_set_rate",
             ) { YtPrefs.setAudioRate(context, it.toIntOrNull() ?: 0) }
+            SettingsDivider()
+            // r37 item 28: the audio format of audio-only downloads and playlist batches.
+            Chips(
+                tr(R.string.yt_set_audio_format, "Audio format"),
+                tr(R.string.yt_set_audio_format_line, "For audio-only downloads and playlists. M4A (AAC) plays everywhere; WebM (Opus) is smaller at the same quality. Auto: M4A when offered"),
+                YtDownloadOptions.AudioFormat.entries.map { it.name to if (it == YtDownloadOptions.AudioFormat.AUTO) tr(R.string.yt_set_auto, "Auto") else it.label },
+                audioFormat.name, "yt_set_audio_format",
+            ) { YtPrefs.setAudioFormat(context, YtDownloadOptions.AudioFormat.from(it)) }
         }
     }
 }

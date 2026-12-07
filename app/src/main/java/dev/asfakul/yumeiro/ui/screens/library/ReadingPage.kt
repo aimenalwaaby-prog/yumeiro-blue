@@ -137,8 +137,30 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
     val context = LocalContext.current
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { NovelLibrary.ensureLoaded(context) } }
     val library by NovelLibrary.entries.collectAsState()
-    val saved = remember(library) { library.values.filter { it.saved }.sortedBy { it.name.lowercase() } }
+    // r39 item 37: novels with saved chapters stand here too, like any saved novel.
+    val dlGen by dev.asfakul.yumeiro.sources.novel.NovelOffline.changes.collectAsState()
+    val dl by androidx.compose.runtime.produceState(emptyList<dev.asfakul.yumeiro.sources.novel.NovelOffline.Book>(), dlGen) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.sources.novel.NovelOffline.books(context) }
+    }
+    val savedAll = remember(library, dl) { LibraryShelves.novelUnified(library.values, dl).sortedBy { it.name.lowercase() } }
     fun item(e: NovelLibrary.Entry) = NovelItem(e.pluginId, e.name, e.path, e.cover)
+    // r37 item 7: the same Reading categories as the Manga tab.
+    val cats = readingCategories()
+    var catPick by rememberSaveable { mutableStateOf<String?>(null) }
+    val catSel = validCategory(cats, catPick)
+    var catEditing by remember { mutableStateOf(false) }
+    var catFor by remember { mutableStateOf<NovelLibrary.Entry?>(null) }
+    val saved = remember(savedAll, cats, catSel) { dev.asfakul.yumeiro.library.LibraryCategories.readingIn(cats, savedAll, ::novelCategoryKey, catSel) }
+    if (catEditing) CategoryEditSheet(dev.asfakul.yumeiro.library.LibraryCategories.Domain.READING) { catEditing = false }
+    catFor?.let { e ->
+        CategoryPickSheet(
+            dev.asfakul.yumeiro.library.LibraryCategories.Domain.READING, e.name, cats.of(novelCategoryKey(e)), onDismiss = { catFor = null },
+            onRemove = {
+                NovelLibrary.setSaved(context, item(e), false)
+                dev.asfakul.yumeiro.library.LibraryCategories.Store.update(context, dev.asfakul.yumeiro.library.LibraryCategories.Domain.READING) { it.assign(novelCategoryKey(e), emptySet()) }
+            },
+        ) { picked -> dev.asfakul.yumeiro.library.LibraryCategories.Store.update(context, dev.asfakul.yumeiro.library.LibraryCategories.Domain.READING) { it.assign(novelCategoryKey(e), picked.toSet()) } }
+    }
     val spec = rememberShelfLayout(ShelfLayout.Page.READING)
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
     val available = maxWidth - 32.dp
@@ -147,7 +169,9 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
         contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp, 8.dp, 16.dp, 140.dp)), verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // r31c item 14: no "Your shelf · Browse" card; the page is the shelf itself.
-        if (saved.isEmpty()) {
+        if (savedAll.isNotEmpty()) readingCategoryTabs(cats, savedAll, ::novelCategoryKey, catSel, { catPick = it }, { catEditing = true })
+        if (savedAll.isNotEmpty() && saved.isEmpty()) item("lib_cat_empty") { CategoryEmpty() }
+        else if (saved.isEmpty()) {
             item("sv_h") { LibrarySectionHeader("Saved", null) }
             item("sv_empty") {
                 Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp).testTag("reading_novels_empty")) {
@@ -162,7 +186,7 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
                 }
             }
         } else readingSections(saved, spec, available, "nsv", { it.key }, { it.chapterPath != null }) { e, w ->
-            ShelfCard(e.name, e.chapterName, spec.card, "reading_novel_cover", width = w, onClick = { onOpenNovel(item(e)) }) {
+            ShelfCard(e.name, e.chapterName, spec.card, "reading_novel_cover", width = w, onLongClick = { catFor = e }, onClick = { onOpenNovel(item(e)) }) {
                 dev.asfakul.yumeiro.ui.screens.online.PosterImage(
                     e.cover, dev.asfakul.yumeiro.sources.novel.NovelImageHeaders.of(e.pluginId), Modifier.fillMaxSize(), fallbackIcon = Icons.AutoMirrored.Filled.MenuBook,
                 )

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import dev.asfakul.yumeiro.MainActivity
@@ -93,7 +94,8 @@ class ExtensionNavTest {
         rule.onNodeWithTag("nav_tab_settings", true).performClick(); settle(1_000)
         waitFor("settings_home")
         rule.onNodeWithTag("settings_home", true).performScrollToNode(hasTestTag("settings_cat_extension_market")); settle(300)
-        rule.onNodeWithTag("settings_cat_extension_market", true).performClick()
-        waitFor("market_screen")
+        // r37 item 8 added a row above; the scrolled-to row can sit under the bottom bar, so click it by its action.
+        rule.onNodeWithTag("settings_cat_extension_market", true).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        dev.asfakul.yumeiro.testutil.TreeDump.onFail(rule, "market") { waitFor("market_screen", 15_000) }
     }
 }

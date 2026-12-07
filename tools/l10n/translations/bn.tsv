@@ -1092,7 +1092,6 @@ fresh	নতুন
 needs_a_quick_check	%1$s-এর একটি ছোট যাচাই দরকার
 has_a_message	%1$s-এর একটি বার্তা আছে
 added_manually	নিজে যোগ করা
-is_already_installed_times_from_remove	%1$s ইতিমধ্যে %2$s বার ইনস্টল করা আছে (%3$s থেকে)। আগে একটি সরান
 added_from_a_file_install_a	ফাইল থেকে যোগ করা — আপডেট করতে নতুন ফাইল ইনস্টল করুন
 the_link_no_longer_points_to	লিংকটি এখন আর কোনো এক্সটেনশনের দিকে নির্দেশ করে না
 its_repository_didnt_answer_or_no	এর রিপোজিটরি সাড়া দেয়নি বা এখন আর এটি তালিকায় রাখে না

@@ -42,7 +42,6 @@ object NavActive {
             NavPrefs.Shortcut.AUDIO -> music && s.musicMode == "device"
             NavPrefs.Shortcut.MANGA -> under("manga")
             NavPrefs.Shortcut.NOVELS -> under("novels")
-            NavPrefs.Shortcut.DOWNLOADS -> r == Screen.Downloads.route
             NavPrefs.Shortcut.EXTENSIONS -> r == Screen.Extensions.route
             NavPrefs.Shortcut.SOURCES -> under("sources") && !r.startsWith(Screen.SourceHealth.route)
             NavPrefs.Shortcut.SEARCH -> r == Screen.OnlineSearch.route
@@ -50,7 +49,6 @@ object NavActive {
             NavPrefs.Shortcut.TELEGRAM -> r == Screen.Telegram.route
             NavPrefs.Shortcut.REDDIT -> r == Screen.Reddit.route
             NavPrefs.Shortcut.SPORTS -> r == Screen.Sports.route
-            NavPrefs.Shortcut.MY_LIST -> r == Screen.OnlineLibrary.route
             NavPrefs.Shortcut.HISTORY -> r == Screen.OnlineHistory.route
             NavPrefs.Shortcut.MARKET -> r == Screen.ExtensionMarket.route
             NavPrefs.Shortcut.HEALTH -> r == Screen.SourceHealth.route

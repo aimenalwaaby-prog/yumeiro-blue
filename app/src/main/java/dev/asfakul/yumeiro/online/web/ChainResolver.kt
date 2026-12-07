@@ -39,6 +39,7 @@ object BrowserFilters {
         _filterAds.value = p.getBoolean("filter_ads", true)
         _resolveLinks.value = p.getBoolean("resolve_links", true)
         _stopRedirects.value = p.getBoolean("stop_redirects", true)
+        WebSafety.start(context) // r37 item 30: pop-up switch, exceptions, manual lists and the user agent
         loaded = true
     }
 
@@ -198,10 +199,11 @@ object PopupPolicy {
      * HTTP redirect of a load already under way (sites that moved domain, http → https); [stop] = Settings → Stop
      * redirects; [chainActive] = the short-link walker is driving the page (its own jumps always go). Pure.
      */
-    fun navigation(current: String?, target: String?, gesture: Boolean, serverRedirect: Boolean, stop: Boolean, chainActive: Boolean): Nav {
+    fun navigation(current: String?, target: String?, gesture: Boolean, serverRedirect: Boolean, stop: Boolean, chainActive: Boolean, allowed: (String) -> Boolean = { false }): Nav {
         val t = target?.trim().orEmpty()
         val scheme = t.substringBefore(':', "").lowercase()
-        val held = { u: String -> stop && !chainActive && !gesture && !serverRedirect && !ChainDestination.sameSite(current, u) }
+        // r37 item 30: [allowed] = the person's allowed redirect links (a host, or one word inside the host).
+        val held = { u: String -> stop && !chainActive && !gesture && !serverRedirect && !ChainDestination.sameSite(current, u) && !allowed(u) }
         if (scheme == "intent") {
             val fallback = intentFallback(t) ?: return Nav.Block
             return if (held(fallback)) Nav.Hold(fallback) else Nav.InApp(fallback)

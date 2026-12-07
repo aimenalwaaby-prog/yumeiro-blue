@@ -74,10 +74,10 @@ class GroupR28NavMotionDeviceTest {
     }
 
     @Test fun a_shortcutOnTheRightSlidesHomeFullyLeft() {
-        setUpBar(NavPrefs.Shortcut.DOWNLOADS)
+        setUpBar(NavPrefs.Shortcut.LIVE)
         FirstRun.toTabs(rule); settle()
         val w = width()
-        val x = tapAndSample("nav_shortcut_downloads", 200)
+        val x = tapAndSample("nav_shortcut_live", 200)
         log("NAV9 a home x=$x w=$w ratio=${x?.div(w)}")
         settle(); FirstRun.shot("r28_nav_a_downloads")
         assertTrue("Home is still on screen mid-move (x=$x)", x != null)
@@ -100,9 +100,9 @@ class GroupR28NavMotionDeviceTest {
     }
 
     @Test fun c_homeFromAShortcutComesBackFromTheSide() {
-        setUpBar(NavPrefs.Shortcut.DOWNLOADS)
+        setUpBar(NavPrefs.Shortcut.LIVE)
         FirstRun.toTabs(rule)
-        FirstRun.clickTag(rule, "nav_shortcut_downloads"); settle()
+        FirstRun.clickTag(rule, "nav_shortcut_live"); settle()
         val w = width()
         val x = tapAndSample("nav_tab_yumix", 60)
         log("NAV9 c home x=$x w=$w")
@@ -113,9 +113,9 @@ class GroupR28NavMotionDeviceTest {
     }
 
     @Test fun d_shortcutToShortcutReplacesThePage() {
-        setUpBar(NavPrefs.Shortcut.DOWNLOADS)
+        setUpBar(NavPrefs.Shortcut.LIVE)
         FirstRun.toTabs(rule)
-        FirstRun.clickTag(rule, "nav_shortcut_downloads"); settle()
+        FirstRun.clickTag(rule, "nav_shortcut_live"); settle()
         FirstRun.clickTag(rule, "nav_tab_settings"); settle()
         androidx.test.espresso.Espresso.pressBackUnconditionally(); settle()
         val x = homeX()

@@ -25,7 +25,7 @@ class F12VerticalShortsTest {
     @Test fun ordinaryVideosAndLiveStaySoWithTheFlagOn() {
         assertFalse(item(150, vertical = false).isShort(vertical3min = true))
         assertFalse(item(0, vertical = true, live = true).isShort(vertical3min = true))
-        assertTrue("under a minute still counts", item(45, vertical = false).isShort(vertical3min = true))
+        assertFalse("r39 item 36: under a minute alone is not a Short", item(45, vertical = false).isShort(vertical3min = true))
         assertTrue("/shorts/ link still counts", item(150, vertical = false, url = "https://www.youtube.com/shorts/abcdefghijk").isShort(vertical3min = false))
     }
 

@@ -22,7 +22,7 @@ import java.io.File
  * - Removing a profile removes what only it had (like the rest of its data): such entries are dropped at
  *   the next load and their files deleted then.
  *
- * Stored in filesDir/profile_scope.json (app-wide, written atomically). Flag `f19_profile_extensions`.
+ * Stored in filesDir/profile_scope.json (app-wide, written atomically). Off since r37 item 9 (see [enabled]).
  */
 object ProfileScope {
     const val EXTENSIONS = "cs_ext"
@@ -85,7 +85,12 @@ object ProfileScope {
     private val tables = HashMap<String, Table>()
     @Volatile private var loaded = false
 
-    fun enabled(): Boolean = dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_EXTENSIONS)
+    /**
+     * r37 item 9: every profile sees every installed extension, add-on, plugin and repository again. Per-profile
+     * ownership made profiles created later start nearly empty (only the few sources they added themselves showed
+     * in "Show videos from"). The table code stays for old saved data; nothing reads it while this is off.
+     */
+    fun enabled(): Boolean = false
 
     private fun file(context: Context) = File(context.applicationContext.filesDir, FILE)
 

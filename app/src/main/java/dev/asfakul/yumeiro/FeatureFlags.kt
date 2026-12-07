@@ -65,10 +65,6 @@ object FeatureFlags {
         PLAYER_TOPBAR_EDGE("ol7_player_topbar_edge", true),
         /** OL-13: About shows every official Yumeiro account (Discord, Facebook, Instagram, X, TikTok, Reddit) and the developer's Facebook / Instagram / Telegram. */
         SOCIAL_LINKS("ol13_social_links", true),
-        /** PIN-1-DUP: at most 2 installed copies of one extension name (from different repositories); a third install is refused with the names of the two copies. */
-        DUPLICATE_CAP("pin1_duplicate_cap", true),
-        /** F-19-EXT: CloudStream extensions and repositories belong to the profile that added them (files stay shared); others neither see nor load them. */
-        PROFILE_EXTENSIONS("f19_profile_extensions", true),
         /** GATE-1-VIDEOS-LOWRAM: a tab page opened after start composes its content one frame after the page (the jump frame stays short; phones only). */
         TAB_NEXT_FRAME("gate1_tab_next_frame", true),
         /** GATE-1-RENDER: a short while after start, a tiny canvas under the app draws the first screens' primitives one group per frame, so their GPU programs compile before the first tap. */
@@ -146,6 +142,8 @@ object FeatureFlags {
         FIND_V2("find_v2", true),
         /** OWN-19: full-screen player shows only the main buttons (3 in the user's order + More); the rest are in More. */
         PLAYER_ESSENTIALS("own19_player_essentials", true),
+        /** r37 item 21: full-screen player puts every action in one icon row under the seek bar (no More menu). */
+        PLAYER_ACTION_ROW("r37_player_action_row", true),
         /** F-21: language chip + "N sources • ecosystem • repo" on market, installed and "Show videos from" rows. */
         EXTENSION_LABELS("f21_extension_labels", true),
         /** F-22: Upcoming date headers ("Today • Sat, Nov 21"), air times, date-only days kept, category kept per profile. */

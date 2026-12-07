@@ -191,7 +191,7 @@ class AppNavigationCrashTest {
         waitFor("library_tools_action"); tap("library_tools_action"); waitFor("lib_sc_reading")
         tap("lib_sc_reading"); waitFor("reading_library"); snap("dark_library_reading"); back()
         waitFor("library_tools_action")
-        tap("space_tile_downloads"); snap("dark_downloads"); back()
+        // Item 37 (r39): no separate Downloads tool; downloaded titles sit in Library / Reading.
         tap("nav_tab_music"); tap("music_tab_0")
         tap(firstTagWithPrefix("track_item_")); waitFor("now_playing_screen_root")
         // The fake test files can't be decoded; capture the error tip, then dismiss it for clean shots.
@@ -214,7 +214,7 @@ class AppNavigationCrashTest {
 
     private fun awaitHome() {
         rule.mainClock.advanceTimeBy(3_000)
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("nav_tab_music", true).fetchSemanticsNodes().isNotEmpty() }
+        dev.asfakul.yumeiro.testutil.TreeDump.onFail(rule, "awaitHome") { rule.waitUntil(10_000) { rule.onAllNodesWithTag("nav_tab_music", true).fetchSemanticsNodes().isNotEmpty() } }
         // Wait for the background MediaStore scan to publish the fake library.
         rule.waitUntil(10_000) {
             rule.mainClock.advanceTimeBy(200)
@@ -313,7 +313,7 @@ class AppNavigationCrashTest {
         dev.asfakul.yumeiro.network.Connectivity.overrideForTests(true) // Robolectric has no network; Yumix needs one.
         awaitHome()
         repeat(2) {
-            for (tool in listOf("youtube", "ytmusic", "downloads", "device_videos")) {
+            for (tool in listOf("youtube", "ytmusic", "manga", "device_videos")) {
                 tap("space_tile_$tool")
                 back()
                 tap("nav_tab_yumix")

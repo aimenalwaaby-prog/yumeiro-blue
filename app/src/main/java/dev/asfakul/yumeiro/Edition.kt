@@ -18,6 +18,4 @@ object Edition {
 
     /** Poster memory cache share of the heap: TV sticks have little memory and big posters. */
     val imageMemoryShare: Double get() = if (isTv) 0.12 else 0.20
-    /** Network buffer ceiling (ms): TV boxes keep less in memory, phones ride out mobile data jitter. */
-    val maxBufferMs: Int get() = if (isTv) 40_000 else 50_000
 }

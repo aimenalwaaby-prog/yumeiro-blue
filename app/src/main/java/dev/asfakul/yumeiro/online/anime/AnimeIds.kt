@@ -67,6 +67,13 @@ object AnimeIds {
         return media.optJSONObject(0)?.optInt("id")?.takeIf { it > 0 }
     }
 
+    /**
+     * r37 item 22: the MyAnimeList id for a download's saved query (AniList id, else title + year), for intro /
+     * outro times of a downloaded episode. Network call; a failure throws (the worker tries again next run).
+     */
+    fun malFor(client: OkHttpClient, name: String, year: Int?, aniListId: Int?): Int? =
+        (if (aniListId != null) byAniListId(client, aniListId) else search(client, cleanTitle(name), year))?.mal
+
     /** Strips "(Dub)", "Season 2 [1080p]" style suffixes extensions add. */
     internal fun cleanTitle(name: String): String = name
         .replace(RX_ANIMEIDS_HOT_1, "")

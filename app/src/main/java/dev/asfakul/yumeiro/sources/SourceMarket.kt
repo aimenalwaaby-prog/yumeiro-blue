@@ -41,7 +41,11 @@ object SourceMarket {
     private const val MAX_BYTES = 4L * 1024 * 1024
     private const val FRESH_MS = 6 * 60 * 60 * 1000L
 
-    enum class Kind(val key: String) { ANIYOMI("aniyomi"), MIHON("mihon"), MANGAYOMI("mangayomi") }
+    enum class Kind(val key: String) {
+        ANIYOMI("aniyomi"), MIHON("mihon"), MANGAYOMI("mangayomi"),
+        /** r37 items 2-3: script sources (SkyStream, Nuvio, Vega, Zangetsu, Hikari, Sora) and novel sources (LNReader, Legado). */
+        SCRIPTS("scripts"), NOVELS("novels"),
+    }
     enum class Sort(val label: String) { TOP("Top"), RECENT("Recently updated"), MOST("Most extensions") }
     enum class AddonSort(val label: String) { FEATURED("Featured"), NAME("A–Z") }
 
@@ -49,6 +53,8 @@ object SourceMarket {
         val kind: Kind, val url: String, val github: String, val name: String, val owner: String,
         val description: String, val stars: Int, val updated: Long, val count: Int, val nsfw: Int,
         val langs: List<String>, val sample: List<String>, val score: Double,
+        /** r37: the repository's format for script / novel kinds ("nuvio", "vega", "lnreader", …); empty otherwise. */
+        val format: String = "",
     ) {
         /** Only 18+ extensions: hidden unless the adult setting is on. */
         val adultOnly get() = count == 0 && nsfw > 0
@@ -109,6 +115,7 @@ object SourceMarket {
                     kind, url, o.str("github"), o.str("name").ifBlank { o.str("github").substringAfter('/') }, o.str("owner"),
                     o.str("desc"), o.int("stars"), time(o.str("updated")), o.int("count"), o.int("nsfw"),
                     o.strings("langs"), o.strings("sample"), (o["score"] as? JsonPrimitive)?.doubleOrNull ?: 0.0,
+                    format = o.str("format"),
                 )
             }.distinctBy { it.url }
         }
@@ -122,12 +129,23 @@ object SourceMarket {
         return Catalog(time(root.str("generated")), repos, addons)
     }
 
+    /** r37: display name of a repository format. */
+    fun formatLabel(format: String): String = when (format.lowercase()) {
+        "skystream" -> "SkyStream"; "nuvio" -> "Nuvio"; "vega" -> "Vega"; "zangetsu" -> "Zangetsu"; "hikari" -> "Hikari"
+        "sora" -> "Sora"; "lnreader" -> "LNReader"; "legado" -> "Legado"
+        else -> format.replaceFirstChar { it.uppercase() }
+    }
+
+    /** r37: the formats present in [list], for the format chips. */
+    fun formatsOf(list: List<Repo>): List<String> = list.map { it.format }.filter { it.isNotBlank() }.distinct().sortedBy { formatLabel(it) }
+
     fun filterRepos(list: List<Repo>, query: String, sort: Sort, adult: Boolean): List<Repo> {
         val q = query.trim()
         return list
             .filter { adult || !it.adultOnly }
             .filter {
                 q.isEmpty() || it.name.contains(q, true) || it.owner.contains(q, true) || it.description.contains(q, true) ||
+                    formatLabel(it.format).equals(q, true) ||
                     it.langs.any { l -> l.equals(q, true) } || it.sample.any { s -> s.contains(q, true) }
             }
             .let { l ->

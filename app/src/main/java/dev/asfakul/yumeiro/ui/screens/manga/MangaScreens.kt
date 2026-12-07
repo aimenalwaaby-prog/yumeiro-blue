@@ -12,6 +12,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.semantics.selected
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Wallpaper
+import dev.asfakul.yumeiro.sources.manga.MangaOfflineBook
 import dev.asfakul.yumeiro.sources.manga.MangaTlPlan
 import dev.asfakul.yumeiro.sources.manga.MangaReaderControls
 import dev.asfakul.yumeiro.sources.manga.MangaReaderPrefs
@@ -463,6 +465,10 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             // F-13: chapters saved on the phone still open without the source.
             // MANGA-ORDER-1: in chapter order, not download order.
             chapters = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaOffline.chapters(context, providerId, url) }.takeIf { it.isNotEmpty() }
+            // r39 item 38: the whole page kept with the downloads (every chapter, not only the saved ones).
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaOfflineBook.get(context, providerId, url) }?.let { b ->
+                details = b.details; chapters = b.chapters; error = null
+            }
             return@LaunchedEffect
         }
         error = null
@@ -475,7 +481,10 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             // F-13: no connection (or the source broke): the chapters saved on this phone stay readable.
             val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaOffline.chapters(context, providerId, url) }
             if (saved.isNotEmpty()) chapters = saved
-            error = OnlineErrors.friendly(e)
+            // r39 item 38: with downloads, the full page as it was online (all chapters; the saved ones open).
+            val book = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaOfflineBook.get(context, providerId, url) }
+            if (book != null) { details = book.details; chapters = book.chapters }
+            error = if (book != null) null else OnlineErrors.friendly(e)
         }
     }
     val offlineGen by MangaOffline.changes.collectAsState()
@@ -486,6 +495,18 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             .filter { it.providerId == providerId && it.mangaUrl == url }.map { it.chapterUrl }.toSet()
     }
     val entry = library.firstOrNull { it.providerId == providerId && it.url == url }
+    // r39 item 38: a title with saved chapters keeps its whole page for offline (refreshed on every online load).
+    LaunchedEffect(details, chapters, savedUrls.isNotEmpty()) {
+        val d = details; val ch = chapters
+        if (d != null && !ch.isNullOrEmpty() && savedUrls.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaOfflineBook.save(context, d, ch) }
+    }
+    // r39 item 39: with no connection a saved chapter opens; another one says to connect (the list stays whole).
+    val openChapter: (MangaItem, MangaChapter) -> Unit = { it, ch ->
+        if (ch.url !in savedUrls && !dev.asfakul.yumeiro.network.Connectivity.isOnline(context))
+            dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.offline_cant_load, "Can't load — connect to the internet"))
+        else onRead(it, ch)
+    }
+    var dlSheet by remember { mutableStateOf(false) }
     val item = MangaItem(providerId, url, details?.title?.takeIf { it.isNotBlank() } ?: title,
         details?.cover?.takeIf { it.isNotBlank() } ?: entry?.cover ?: cover?.takeIf { it.isNotBlank() })
     // Saved before the details arrived (or saved from an older build without a cover): fill it in now.
@@ -514,17 +535,66 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
         )
     }
 
+    // r39 item 31: download several chapters at once (next 1 / 5 / 10 / 25, unread, all), stop, or remove them all.
+    run {
+        val all = chapters.orEmpty()
+        // The title page lists newest first; reading order is the reverse.
+        val order = remember(all) { all.asReversed().map { it.url } }
+        val readSet = entry?.readChapters.orEmpty().toSet()
+        val waitingKeys = all.map { MangaOffline.folderName(providerId, it.url) }.filter { it in saving }
+        fun picked(c: dev.asfakul.yumeiro.sources.reading.ReadingDownloads.Choice) =
+            dev.asfakul.yumeiro.sources.reading.ReadingDownloads.pick(order, readSet, savedUrls, entry?.lastChapterUrl, c)
+        dev.asfakul.yumeiro.ui.components.ReadingDownloadSheet(
+            open = dlSheet, title = item.title, savedCount = savedUrls.size, waiting = waitingKeys.size,
+            count = { c -> if (provider == null) 0 else picked(c).count { u -> MangaOffline.folderName(providerId, u) !in saving } },
+            onPick = { c ->
+                val p = provider ?: return@ReadingDownloadSheet
+                val urls = picked(c).toSet()
+                val list = all.asReversed().filter { it.url in urls }
+                var told = false // one error message for the batch, not one per chapter
+                list.forEach { ch -> MangaOffline.enqueue(context, p, item, ch) { e ->
+                    if (e != null && e !is kotlinx.coroutines.CancellationException && !told) { told = true
+                        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Couldn't save: ${OnlineErrors.friendly(e)}") }
+                } }
+                if (list.isNotEmpty()) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.rd_queued, "Downloading %1\$d chapters", list.size))
+            },
+            onStop = { all.forEach { ch -> if (MangaOffline.folderName(providerId, ch.url) in saving) MangaOffline.cancel(providerId, ch.url) } },
+            onRemoveAll = {
+                savedUrls.forEach { u -> MangaOffline.delete(context, providerId, u) }
+                dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.removed_from_this_device, "Removed from this device"))
+            },
+            onDismiss = { dlSheet = false },
+        )
+    }
+
+    // r39 items 40-42: the person's own poster / banner and note for this title (on the phone; offline too).
+    val artKey = dev.asfakul.yumeiro.library.TitleArt.mangaKey(providerId, url)
+    val myCover = dev.asfakul.yumeiro.ui.components.rememberTitleArt(artKey, banner = false, fallback = item.cover)
+    val myBanner = dev.asfakul.yumeiro.ui.components.rememberTitleArt(artKey, banner = true, fallback = null)
+    var artSheet by remember { mutableStateOf(false) }
+    dev.asfakul.yumeiro.ui.components.TitleArtSheet(artKey, artSheet) { artSheet = false }
     Column(Modifier.fillMaxSize().testTag("manga_detail")) {
         SubPageHeader(title = item.title, onBack = onBack, subtitle = provider?.name) {
+            dev.asfakul.yumeiro.ui.screens.tracking.MalTrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.mangaKey(providerId, url), item.title, manga = true)
+            IconButton(onClick = { artSheet = true }, modifier = Modifier.testTag("title_art_button")) {
+                Icon(Icons.Default.Wallpaper, tr(R.string.title_art_edit, "Poster & banner"), tint = TextPrimary)
+            }
+            if (offlineOn && (provider != null || savedUrls.isNotEmpty()) && !chapters.isNullOrEmpty())
+                dev.asfakul.yumeiro.ui.components.ReadingDownloadButton(saved = savedUrls.isNotEmpty()) { dlSheet = true }
             IconButton(onClick = { MangaLibrary.toggleSaved(context, item) }, modifier = Modifier.testTag("manga_save")) {
                 Icon(if (entry?.saved == true) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, stringResource(R.string.save), tint = if (entry?.saved == true) SpotifyGreen else TextPrimary)
             }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // r39 item 41: the person's own banner over the title page (manga sources have none of their own).
+            myBanner?.let { bn -> item("banner") {
+                coil.compose.AsyncImage(model = bn, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(150.dp).clip(yuRound(16)).testTag("title_custom_banner"))
+            } }
             item("head") {
                 Row {
                     Box(Modifier.width(112.dp).aspectRatio(0.7f).clip(yuRound(14)).background(GlassFill), contentAlignment = Alignment.Center) {
-                        MangaCoverImage(providerId, item.cover, Modifier.fillMaxSize())
+                        MangaCoverImage(providerId, myCover, Modifier.fillMaxSize())
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
@@ -535,7 +605,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                         val resume = entry?.lastChapterUrl?.let { u -> chapters?.firstOrNull { it.url == u } }
                         val first = chapters?.lastOrNull()
                         (resume ?: first)?.let { ch ->
-                            Button(onClick = { onRead(item, ch) }, shape = yuRound(20),
+                            Button(onClick = { openChapter(item, ch) }, shape = yuRound(20),
                                 colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), modifier = Modifier.testTag("manga_read")) {
                                 Text(if (resume != null) "Continue · ${ch.name}" else tr(R.string.start_reading, "Start reading"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
@@ -553,6 +623,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                 Text(d, color = TextSecondary, fontSize = 13.sp, maxLines = if (open) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 8.dp).clickable { open = !open })
             } }
+            item("note") { dev.asfakul.yumeiro.ui.components.TitleNoteCard(artKey, Modifier.padding(top = 10.dp)) }
             if (details != null) item("taste") { dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef, Modifier.padding(top = 10.dp)) }
             // B20: manga alike in characters and story (AniList tags).
             if (details != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp)) }
@@ -570,7 +641,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                 items(list, key = { it.url }) { ch ->
                     val read = entry?.readChapters?.contains(ch.url) == true
                     Surface(shape = yuRound(12), color = GlassFill, modifier = Modifier.fillMaxWidth().clip(yuRound(12))
-                        .combinedClickable(onLongClick = { markFor = ch }) { onRead(item, ch) }.testTag("manga_chapter")) {
+                        .combinedClickable(onLongClick = { markFor = ch }) { openChapter(item, ch) }.testTag("manga_chapter")) {
                       Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 10.dp)) {
                             Text(ch.name, color = if (read) TextTertiary else TextPrimary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

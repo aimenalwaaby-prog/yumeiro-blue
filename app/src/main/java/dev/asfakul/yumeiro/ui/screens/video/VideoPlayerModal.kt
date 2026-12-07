@@ -351,7 +351,9 @@ private fun VideoPlayerModalContent(
     var subtitleTracksList by remember(video.id) { mutableStateOf<List<SubtitleTrackInfo>>(emptyList()) }
     // Must match the player: captions start off when the setting says so (the CC button used to
     // think they were on, so its first tap "turned them off" and nothing ever showed).
-    var isSubtitlesDisabled by remember(video.id) { mutableStateOf(!PlayerSettings.captionsDefault.value) }
+    // r37 item 22: a download saved with subtitles starts with them on (English first).
+    val offlineSubs = remember(video.id) { video.id.startsWith("download:") && StreamRepository.requestFor(video.uri)?.subtitles?.isNotEmpty() == true }
+    var isSubtitlesDisabled by remember(video.id) { mutableStateOf(!PlayerSettings.captionsDefault.value && !offlineSubs) }
     var autoPickedText by remember(video.id) { mutableStateOf(false) }
     var audioSwitchJob by remember(video.id) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var audioSwitchRevert by remember(video.id) { mutableStateOf<(() -> Unit)?>(null) }
@@ -492,7 +494,7 @@ private fun VideoPlayerModalContent(
             dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height.takeIf { it > 0 }?.let { h ->
                 trackSelectionParameters = trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, h).build()
             }
-            if (!PlayerSettings.captionsDefault.value) {
+            if (!PlayerSettings.captionsDefault.value && !offlineSubs) {
                 trackSelectionParameters = trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
             }
@@ -919,7 +921,8 @@ private fun VideoPlayerModalContent(
             is dev.asfakul.yumeiro.player.RecoveryRouter.Step.HeaderVariant -> {
                 // Header variants (browser fetch metadata, referer, player UA) before failing over.
                 val attempt = step.attempt
-                showToast(tr(R.string.access_denied, "Access denied — %1\$s", attempt.step.label.lowercase()))
+                // r39 item 44: header variants are silent (logged); only the last failure shows.
+                android.util.Log.i("VideoPlayer", "r39-44 header variant ${attempt.step} for HTTP ${facts.httpStatus}")
                 ladderStep = attempt.step
                 startResolved(attempt.request, pos0)
                 return
@@ -1040,6 +1043,7 @@ private fun VideoPlayerModalContent(
             }
         }
         val prefs = listOfNotNull(
+            "en".takeIf { video.id.startsWith("download:") },
             androidx.core.os.LocaleListCompat.getAdjustedDefault().takeIf { it.size() > 0 }?.get(0)?.toLanguageTag(),
             java.util.Locale.getDefault().toLanguageTag(),
         )
@@ -1586,7 +1590,7 @@ private fun VideoPlayerModalContent(
                 // Captions on by default: make sure one is actually shown.
                 if (!isSubtitlesDisabled && !autoPickedText && tracks.groups.any { it.type == C.TRACK_TYPE_TEXT }) {
                     autoPickedText = true
-                    if (tracks.groups.none { it.type == C.TRACK_TYPE_TEXT && it.isSelected }) pickBestTextTrack(tracks)
+                    if (offlineSubs || tracks.groups.none { it.type == C.TRACK_TYPE_TEXT && it.isSelected }) pickBestTextTrack(tracks)
                 }
                 // The new audio track is playing: no need to switch back.
                 if (audioSwitchRevert != null && exoPlayer.playbackState == Player.STATE_READY) { audioSwitchRevert = null; audioSwitchJob?.cancel() }
@@ -1739,7 +1743,8 @@ private fun VideoPlayerModalContent(
             when (action) {
                 dev.asfakul.yumeiro.player.BlackFrameWatchdog.Action.NUDGE -> {
                     android.util.Log.i("VideoPlayer", "No video frames while playing: flushing decoder")
-                    exoPlayer.seekTo(exoPlayer.currentPosition)
+                    // r39 item 44: a seek to the very same position can be skipped without a flush; move a little.
+                    exoPlayer.seekTo(dev.asfakul.yumeiro.player.FrozenClockWatch.nudgeTarget(exoPlayer.currentPosition))
                 }
                 dev.asfakul.yumeiro.player.BlackFrameWatchdog.Action.FAIL -> {
                     android.util.Log.w("VideoPlayer", "Video stayed black: trying another source")
@@ -1749,6 +1754,51 @@ private fun VideoPlayerModalContent(
                     }
                 }
                 dev.asfakul.yumeiro.player.BlackFrameWatchdog.Action.NONE -> Unit
+            }
+        }
+    }
+
+    // r39 item 44: the frozen frame with no error (clock stopped while the player wants to play and has data):
+    // nudge, then reopen this source (a plain link with its next header variant), then the next source. Silent
+    // until every step failed; each step is logged.
+    LaunchedEffect(video.id) {
+        val watch = dev.asfakul.yumeiro.player.FrozenClockWatch()
+        while (true) {
+            delay(1_000L)
+            val state = exoPlayer.playbackState
+            val action = watch.tick(
+                wantsToPlay = exoPlayer.playWhenReady && !resolving && !waitingForNetwork && playerError == null && !isUserSeeking,
+                ready = state == Player.STATE_READY,
+                buffering = state == Player.STATE_BUFFERING,
+                positionMs = exoPlayer.currentPosition,
+                bufferedAheadMs = exoPlayer.bufferedPosition - exoPlayer.currentPosition,
+            )
+            val pos = exoPlayer.currentPosition
+            when (action) {
+                dev.asfakul.yumeiro.player.FrozenClockWatch.Action.NONE -> Unit
+                dev.asfakul.yumeiro.player.FrozenClockWatch.Action.NUDGE -> {
+                    android.util.Log.i("VideoPlayer", "r39-44 frozen clock at $pos ms: nudge seek")
+                    exoPlayer.seekTo(dev.asfakul.yumeiro.player.FrozenClockWatch.nudgeTarget(pos))
+                }
+                dev.asfakul.yumeiro.player.FrozenClockWatch.Action.RETRY -> {
+                    val variant = if (isNetworkStream && onFatalError == null) {
+                        dev.asfakul.yumeiro.online.AccessLadder.hint(originalRequest.url, originalRequest.pageUrl)
+                        dev.asfakul.yumeiro.online.AccessLadder.next(originalRequest)
+                    } else null
+                    android.util.Log.i("VideoPlayer", "r39-44 frozen clock at $pos ms: reopen${variant?.let { " with ${it.step}" }.orEmpty()}")
+                    if (variant != null) { ladderStep = variant.step; startResolved(variant.request, pos) }
+                    // prepare() alone does nothing on a prepared player: stop first so the renderers are rebuilt.
+                    else { exoPlayer.stop(); exoPlayer.seekTo(pos); exoPlayer.prepare(); exoPlayer.playWhenReady = true }
+                }
+                dev.asfakul.yumeiro.player.FrozenClockWatch.Action.ROTATE -> {
+                    android.util.Log.w("VideoPlayer", "r39-44 frozen clock at $pos ms: next source")
+                    if (onFatalError?.invoke(pos) == true) return@LaunchedEffect
+                    showErrorCard(
+                        tr(R.string.couldnt_start_this_video, "Couldn't start this video"),
+                        tr(R.string.the_picture_stopped_and_every_fix, "The picture stopped and nothing Yumeiro tried brought it back. Try again or pick another source."),
+                    )
+                    return@LaunchedEffect
+                }
             }
         }
     }
@@ -2393,6 +2443,40 @@ private fun VideoPlayerModalContent(
                         )
                     )
             ) {
+                // r37 item 21: the same actions feed the top bar (docked) and the row under the seek bar (full screen).
+                val speedLongAction: () -> Unit = {
+                        val next = dev.asfakul.yumeiro.player.HoldSpeed.toggle(currentSpeed)
+                        currentSpeed = next
+                        exoPlayer.playbackParameters = PlaybackParameters(next)
+                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        showToast(tr(R.string.speed_x, "Speed: %1\$sx", next))
+                    }
+                val pipAction: () -> Unit = {
+                        isControlsVisible = false
+                        val w = activeVideoFormat?.width?.takeIf { it > 0 } ?: video.width
+                        val h = activeVideoFormat?.height?.takeIf { it > 0 } ?: video.height
+                        // A refused request used to do nothing at all; say so instead.
+                        val ok = activity?.let { PipController.enter(it, w, h, isPlaying) } == true
+                        if (!ok) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Picture-in-picture isn't available right now")
+                    }
+                val qualityNow: String? = run {
+                        val h = activeVideoFormat?.let { f -> minOf(f.width, f.height).takeIf { f.width > 0 && f.height > 0 } }
+                        when {
+                            qualityList.size > 1 -> selectedQuality?.label ?: h?.let { tr(R.string.auto_p, "Auto · %1\$sp", it) } ?: tr(R.string.auto, "Auto")
+                            altQualities.isNotEmpty() -> altQualities.firstOrNull { it.alt?.current == true }?.label ?: tr(R.string.quality, "Quality")
+                            h != null -> dev.asfakul.yumeiro.player.QualityEngine.label(dev.asfakul.yumeiro.player.QualityEngine.snap(h))
+                            else -> null
+                        }
+                    }
+                val lockAction: () -> Unit = {
+                        isScreenLocked = true
+                        isControlsVisible = false
+                        chrome.isLockedUnlockPillVisible = true
+                        coroutineScope.launch {
+                            delay(3000L)
+                            chrome.isLockedUnlockPillVisible = false
+                        }
+                    }
                 // Top App Bar
                 VideoPlayerTopBar(
                     video = video,
@@ -2402,45 +2486,16 @@ private fun VideoPlayerModalContent(
                     onAudioTrackClick = { chrome.showAudioTrackDialog = true },
                     onSubtitleClick = { chrome.showSubtitleDialog = true },
                     onSpeedClick = { chrome.showSpeedDialog = true },
-                    onSpeedLongClick = {
-                        val next = dev.asfakul.yumeiro.player.HoldSpeed.toggle(currentSpeed)
-                        currentSpeed = next
-                        exoPlayer.playbackParameters = PlaybackParameters(next)
-                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                        showToast(tr(R.string.speed_x, "Speed: %1\$sx", next))
-                    },
+                    onSpeedLongClick = speedLongAction,
                     captionsOn = !isSubtitlesDisabled,
                     onCaptionsToggle = { setCaptionsEnabled(isSubtitlesDisabled) },
                     onAspectRatioClick = { chrome.showAspectRatioDialog = true },
-                    onPipClick = {
-                        isControlsVisible = false
-                        val w = activeVideoFormat?.width?.takeIf { it > 0 } ?: video.width
-                        val h = activeVideoFormat?.height?.takeIf { it > 0 } ?: video.height
-                        // A refused request used to do nothing at all; say so instead.
-                        val ok = activity?.let { PipController.enter(it, w, h, isPlaying) } == true
-                        if (!ok) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Picture-in-picture isn't available right now")
-                    },
+                    onPipClick = pipAction,
                     onInfoClick = { chrome.showVideoInfoDialog = true },
                     // Round 13: every video has a quality button (tracks, engine-built or the one it has).
-                    qualityLabel = run {
-                        val h = activeVideoFormat?.let { f -> minOf(f.width, f.height).takeIf { f.width > 0 && f.height > 0 } }
-                        when {
-                            qualityList.size > 1 -> selectedQuality?.label ?: h?.let { tr(R.string.auto_p, "Auto · %1\$sp", it) } ?: tr(R.string.auto, "Auto")
-                            altQualities.isNotEmpty() -> altQualities.firstOrNull { it.alt?.current == true }?.label ?: tr(R.string.quality, "Quality")
-                            h != null -> dev.asfakul.yumeiro.player.QualityEngine.label(dev.asfakul.yumeiro.player.QualityEngine.snap(h))
-                            else -> null
-                        }
-                    },
+                    qualityLabel = qualityNow,
                     onQualityClick = { chrome.showQualityDialog = true },
-                    onLockClick = {
-                        isScreenLocked = true
-                        isControlsVisible = false
-                        chrome.isLockedUnlockPillVisible = true
-                        coroutineScope.launch {
-                            delay(3000L)
-                            chrome.isLockedUnlockPillVisible = false
-                        }
-                    },
+                    onLockClick = lockAction,
                     modifier = Modifier.align(Alignment.TopCenter),
                     compact = docked,
                     sleepLabel = sleepLabel,
@@ -2451,6 +2506,7 @@ private fun VideoPlayerModalContent(
                     rotationDegrees = chrome.rotation,
                     onRotateClick = { rotateVideo(dev.asfakul.yumeiro.player.VideoRotation.next(chrome.rotation)) },
                     onRotateReset = { rotateVideo(0) },
+                    actionsBelow = true,
                 )
 
                 // Round 13: Settings → Player → Player info overlay ("Stats for nerds").
@@ -2516,9 +2572,35 @@ private fun VideoPlayerModalContent(
                         if (seekPos != null) seekPlayer(seekPos)
                         isUserSeeking = false
                     },
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                        .trackWindowTop { seekBarTopPx = it },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    onSeekTrackTop = { seekBarTopPx = it },
                     compact = docked,
+                    actionRow = if (!PlayerActionRowPlan.active(docked)) null else ({
+                        VideoPlayerActionRow(
+                            currentSpeed = currentSpeed,
+                            isPipSupported = isPipSupported && autoPipEnabled,
+                            qualityLabel = qualityNow,
+                            captionsOn = !isSubtitlesDisabled,
+                            sleepLabel = sleepLabel,
+                            enhanceLabel = enhanceLabel,
+                            rotationDegrees = chrome.rotation,
+                            onQualityClick = { chrome.showQualityDialog = true },
+                            onAudioTrackClick = { chrome.showAudioTrackDialog = true },
+                            onCaptionsToggle = { setCaptionsEnabled(isSubtitlesDisabled) },
+                            onSubtitleClick = { chrome.showSubtitleDialog = true },
+                            onSpeedClick = { chrome.showSpeedDialog = true },
+                            onSpeedLongClick = speedLongAction,
+                            onAspectRatioClick = { chrome.showAspectRatioDialog = true },
+                            onPipClick = pipAction,
+                            onInfoClick = { chrome.showVideoInfoDialog = true },
+                            onRotateClick = { rotateVideo(dev.asfakul.yumeiro.player.VideoRotation.next(chrome.rotation)) },
+                            onRotateReset = { rotateVideo(0) },
+                            onLockClick = lockAction,
+                            onSleepTimerClick = { chrome.showSleepSheet = true },
+                            onEnhanceClick = { chrome.showEnhanceSheet = true },
+                            onOpenInClick = if (tvPlayer) null else ({ chrome.showOpenIn = true }),
+                        )
+                    }),
                 )
             }
         }
@@ -2528,7 +2610,7 @@ private fun VideoPlayerModalContent(
         if (showResumePill && !isScreenLocked && !hideChrome) {
             SideEffect { ResumeNotice.markShown(resumeKey) }
             val pillBottom by androidx.compose.animation.core.animateDpAsState(
-                if (isControlsVisible) 132.dp else 40.dp, label = "resumePillLift"
+                if (isControlsVisible) (if (PlayerActionRowPlan.active(docked)) 196.dp else 132.dp) else 40.dp, label = "resumePillLift"
             )
             ResumePill(
                 playbackPositionMs = video.playbackPositionMs,
@@ -2977,11 +3059,6 @@ internal fun codecName(mime: String?): String? {
         else -> m.substringAfter('/').uppercase().take(10)
     }
 }
-
-/** Reports the window y of this element's top edge (rounded), only when it changes. */
-private fun Modifier.trackWindowTop(onTop: (Int) -> Unit): Modifier =
-    this.then(Modifier.onGloballyPositioned { onTop(it.positionInWindow().y.toInt()) })
-
 
 /**
  * Round 2: renders an engine quality level from the playing stream. Lower levels are scaled down

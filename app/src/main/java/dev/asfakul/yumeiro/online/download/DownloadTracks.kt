@@ -29,7 +29,7 @@ object DownloadTracks {
      * What the user picked in the download popup. [maxHeight] -1 = Settings value, 0 = best.
      * [audio] null = the stream's default track. [subtitles] [SUBS_NONE], [SUBS_ALL] or a label / language.
      */
-    data class Pick(val maxHeight: Int = -1, val audio: String? = null, val subtitles: String = SUBS_NONE)
+    data class Pick(val maxHeight: Int = -1, val audio: String? = null, val subtitles: String = SUBS_NONE, val codec: String? = null)
 
     /** What the popup offers. [subtitlesLater]: the source names its subtitles only when the download starts (extensions). */
     data class Offer(
@@ -41,8 +41,10 @@ object DownloadTracks {
         val audioOnly: Boolean = false,
         /** OWN-8: with [subtitlesLater], languages offered for a batch ("English", "Bengali"); saved per episode. */
         val subtitleLanguages: List<String> = emptyList(),
+        /** r37 item 12: video codecs offered (YouTube: "H.264", "VP9", "AV1"); a row of chips when more than one. */
+        val codecs: List<String> = emptyList(),
     ) {
-        val hasChoices: Boolean get() = heights.size > 1 || audios.size > 1 || (audioOnly && audios.isNotEmpty()) || subtitles.isNotEmpty() || subtitlesLater
+        val hasChoices: Boolean get() = heights.size > 1 || codecs.size > 1 || audios.size > 1 || (audioOnly && audios.isNotEmpty()) || subtitles.isNotEmpty() || subtitlesLater
     }
 
     /**
@@ -169,6 +171,28 @@ object DownloadTracks {
             loc.getDisplayLanguage(java.util.Locale.ENGLISH).equals(want, true) && runCatching { loc.isO3Language }.getOrNull().equals(code, true)
         }
     }
+
+    /**
+     * r37 item 22: a language code for a track / subtitle label so the player can name it and pick English by
+     * default: a code itself ("en", "eng", "pt-BR"), or a language name in English at the start ("English",
+     * "English (CC)", "Japanese - Original", "Spanish (Latin)"). Null when it names no language. Pure.
+     */
+    fun languageOf(label: String): String? {
+        val l = label.trim()
+        if (l.isEmpty()) return null
+        val first = l.split(' ', '(', '[', ',', '_', '-', '.', '/').firstOrNull { it.isNotBlank() }.orEmpty()
+        val code = l.split(' ', '(', '[', ',', '.', '/').firstOrNull().orEmpty().replace('_', '-')
+        if (code.substringBefore('-').length in 2..3 && code.split('-').all { p -> p.isNotEmpty() && p.all { it.isLetterOrDigit() } } && code.substringBefore('-').all { it.isLetter() }) {
+            val base = code.substringBefore('-').lowercase()
+            if (base == "und") return null
+            if (base.length == 2 && base in TWO_LETTER) return code
+            if (base.length == 3) TWO_LETTER.firstOrNull { c -> runCatching { java.util.Locale(c).isO3Language }.getOrNull() == base }?.let { return it }
+        }
+        if (first.length < 4) return null
+        return TWO_LETTER.firstOrNull { c -> java.util.Locale(c).getDisplayLanguage(java.util.Locale.ENGLISH).equals(first, true) }
+    }
+
+    private val TWO_LETTER: List<String> by lazy { java.util.Locale.getISOLanguages().toList() }
 
     /** OWN-8: the languages an episode batch offers: the Settings subtitle language first, then English. */
     fun batchLanguages(preferredCode: String): List<String> {

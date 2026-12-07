@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.screens.video
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -75,12 +78,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -133,6 +139,8 @@ fun VideoPlayerTopBar(
     rotationDegrees: Int = 0,
     onRotateClick: () -> Unit = {},
     onRotateReset: () -> Unit = {},
+    /** r37 item 21: the actions sit in [VideoPlayerActionRow] under the seek bar; the top bar keeps Back and the title. */
+    actionsBelow: Boolean = false,
 ) {
     // OL-7: the buttons get exactly the room they use, at the trailing edge; the title takes the rest.
     val aligned = dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_TOPBAR_ALIGN)
@@ -199,6 +207,13 @@ fun VideoPlayerTopBar(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+
+        if (actionsBelow && PlayerActionRowPlan.active(compact)) {
+            // A running sleep timer stays visible at the top while its button is down in the row.
+            if (sleepLabel != null) Text(sleepLabel, color = SpotifyGreen, style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp).testTag("video_sleep_dot"))
+            return@Row
         }
 
         Spacer(modifier = Modifier.width(6.dp))
@@ -697,6 +712,11 @@ fun VideoPlayerBottomBar(
     isLoading: Boolean = false,
     /** BUG-5 TV-5: TV layout is always full screen, so it has no full-screen toggle. */
     showFullscreenButton: Boolean = true,
+    /** r37 item 21: the full-screen action row, drawn under the seek bar. */
+    actionRow: (@Composable () -> Unit)? = null,
+    /** Window y of the seek track's top: captions rise just above it while the controls show (the time labels sit
+     *  at the sides, so centred captions don't need to clear them). */
+    onSeekTrackTop: (Int) -> Unit = {},
 ) {
     // PC-1 (owner list 11): the full-screen player's button can be switched off; the docked player keeps it,
     // it is the only way up to full screen there.
@@ -711,13 +731,14 @@ fun VideoPlayerBottomBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(formatDuration(pos), color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            Slider(
+            MarkedSeekSlider(
                 value = if (isUserSeeking) sliderProgress else dev.asfakul.yumeiro.player.SeekMath.fraction(currentPositionMs, known),
                 onValueChange = onSeekProgressChange,
                 onValueChangeFinished = onSeekProgressFinish,
                 enabled = known != null,
-                colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = SpotifyGreen, inactiveTrackColor = Color.White.copy(alpha = 0.25f)),
+                durationMs = known ?: 0L,
                 modifier = Modifier.weight(1f).height(28.dp).padding(horizontal = 8.dp).testTag("video_seekbar")
+                    .onGloballyPositioned { onSeekTrackTop(it.positionInWindow().y.toInt()) }
             )
             if (known != null) Text(formatDuration(durationMs), color = TextSecondary, fontSize = 11.sp)
             else DurationPending(isLive = isLive, isLoading = isLoading)
@@ -773,20 +794,21 @@ fun VideoPlayerBottomBar(
         }
 
         val currentRatio = dev.asfakul.yumeiro.player.SeekMath.fraction(currentPositionMs, known)
-        Slider(
+        MarkedSeekSlider(
             value = if (isUserSeeking) sliderProgress else currentRatio,
             onValueChange = onSeekProgressChange,
             onValueChangeFinished = onSeekProgressFinish,
             enabled = known != null,
-            colors = SliderDefaults.colors(
-                thumbColor = Color.White,
-                activeTrackColor = SpotifyGreen,
-                inactiveTrackColor = Color.White.copy(alpha = 0.25f)
-            ),
+            durationMs = known ?: 0L,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("video_seekbar")
+                .onGloballyPositioned { onSeekTrackTop(it.positionInWindow().y.toInt()) }
         )
+        if (actionRow != null) {
+            Spacer(Modifier.height(2.dp))
+            actionRow()
+        }
     }
 }
 
@@ -856,5 +878,71 @@ private fun DurationPending(isLive: Boolean, @Suppress("UNUSED_PARAMETER") isLoa
         color = TextSecondary,
         fontSize = 11.sp,
         modifier = Modifier.testTag("video_duration_pending"),
+    )
+}
+
+/**
+ * r37 item 13: the video seek bar with the playing episode's intro / recap / outro stretches drawn on its track
+ * ([dev.asfakul.yumeiro.player.SeekMarks], set by the online player). Without marks it is the plain bar.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun MarkedSeekSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+    enabled: Boolean,
+    durationMs: Long,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = SpotifyGreen, inactiveTrackColor = Color.White.copy(alpha = 0.25f))
+    val marks by dev.asfakul.yumeiro.player.SeekMarks.marks.collectAsState()
+    val spans = remember(marks, durationMs) { marks.mapNotNull { m -> dev.asfakul.yumeiro.player.SeekMarks.span(m, durationMs)?.let { m.kind to it } } }
+    // r37 item 21: the Material slider takes D-pad Up/Down as value steps, which kept the remote on the bar.
+    // Up and Down move focus (to the action row under it, the controls above); Left/Right still seek.
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val keys = Modifier.onPreviewKeyEvent { e: androidx.compose.ui.input.key.KeyEvent ->
+        val dir = when (e.key) {
+            androidx.compose.ui.input.key.Key.DirectionDown -> androidx.compose.ui.focus.FocusDirection.Down
+            androidx.compose.ui.input.key.Key.DirectionUp -> androidx.compose.ui.focus.FocusDirection.Up
+            else -> null
+        } ?: return@onPreviewKeyEvent false
+        if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) focusManager.moveFocus(dir)
+        true
+    }
+    Slider(
+        value = value,
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished,
+        enabled = enabled,
+        colors = colors,
+        track = { state ->
+            Box(contentAlignment = Alignment.Center) {
+                SliderDefaults.Track(sliderState = state, enabled = enabled, colors = colors)
+                if (spans.isNotEmpty()) {
+                    val label = spans.joinToString(", ") { it.first.name.lowercase() }
+                    // The player sits on black: the palette's on-image gold reads on every theme.
+                    val tone = dev.asfakul.yumeiro.ui.theme.StarOnImage
+                    androidx.compose.foundation.Canvas(
+                        Modifier.matchParentSize().testTag("video_seek_marks")
+                            .semantics { stateDescription = label },
+                    ) {
+                        val h = minOf(size.height, 4.dp.toPx())
+                        val top = (size.height - h) / 2f
+                        for ((_, span) in spans) {
+                            val x0 = span.first * size.width
+                            val x1 = span.second * size.width
+                            drawRoundRect(
+                                color = tone,
+                                topLeft = androidx.compose.ui.geometry.Offset(x0, top),
+                                size = androidx.compose.ui.geometry.Size((x1 - x0).coerceAtLeast(2.dp.toPx()), h),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2f),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        modifier = modifier.then(keys),
     )
 }

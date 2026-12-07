@@ -133,6 +133,14 @@ internal fun ScriptReposTab() {
                     IconButton(onClick = { confirmRemove = r }) { Icon(Icons.Default.Delete, stringResource(R.string.remove_3, r.name), tint = TextSecondary) }
                 }
             }
+            // r37 item 2: Discover lists every SkyStream / Nuvio / Vega / Zangetsu / Hikari / Sora repository found on GitHub.
+            item("market") {
+                val have = state.repos.map { it.url.trimEnd('/') }.toSet()
+                RepoMarket(
+                    kind = dev.asfakul.yumeiro.sources.SourceMarket.Kind.SCRIPTS, label = tr(R.string.script_sources_label, "Script"),
+                    isAdded = { it.trimEnd('/') in have }, startExpanded = state.repos.isEmpty(), onAdd = { addRepo(it) },
+                )
+            }
             item("inst") { SectionTitle(tr(R.string.installed, "Installed"), tr(R.string.sources, "%1\$s sources", state.installed.size.toString())) }
             items(state.installed, key = { "i" + it.key }) { p ->
                 // R28 item 39: a Sora module says where it opens (video in Sources, manga in the reader, novel in Novels).

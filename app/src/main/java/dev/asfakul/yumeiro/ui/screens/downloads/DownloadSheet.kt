@@ -133,9 +133,10 @@ internal fun DownloadSheetHost(
     keep: Boolean, onKeep: (Boolean) -> Unit,
     dontAsk: Boolean, onDontAsk: (Boolean) -> Unit,
     onStart: () -> Unit,
+    codec: String? = null, onCodec: (String?) -> Unit = {},
 ) {
     val content: @Composable () -> Unit = {
-        DownloadSheetContent(req, offer, height, onHeight, audio, onAudio, subs, onSubs, keep, onKeep, dontAsk, onDontAsk, onStart)
+        DownloadSheetContent(req, offer, height, onHeight, audio, onAudio, subs, onSubs, keep, onKeep, dontAsk, onDontAsk, onStart, codec, onCodec)
     }
     dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { DownloadPrompt.dismiss() }) { content() }
 }
@@ -151,6 +152,7 @@ internal fun DownloadSheetContent(
     keep: Boolean, onKeep: (Boolean) -> Unit,
     dontAsk: Boolean, onDontAsk: (Boolean) -> Unit,
     onStart: () -> Unit,
+    codec: String? = null, onCodec: (String?) -> Unit = {},
 ) {
     val context = LocalContext.current
     val p = LocalMtPalette.current
@@ -231,7 +233,7 @@ internal fun DownloadSheetContent(
             Spacer(Modifier.height(12.dp))
             if (offer != null && offer.heights.size > 1) TrackChips(tr(R.string.quality, "Quality"), "download_track_quality", listOf(0 to tr(R.string.best, "Best")) + offer.heights.map { it to "${it}p" }, height, onHeight)
             else if (pickQuality) QualityPicker(height, onHeight)
-            if (offer != null) TrackPicker(offer, audio, onAudio, subs, onSubs)
+            if (offer != null) TrackPicker(offer, audio, onAudio, subs, onSubs, codec, onCodec)
 
             // 4. Details folded away.
             Row(

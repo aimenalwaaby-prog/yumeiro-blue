@@ -130,8 +130,10 @@ fun VideoLibraryContent(
     val downloadedBy = remember(downloads) { LibraryShelves.downloadedAll(downloads).associate { it.key to it.episodes } }
     val watchedAt = remember(historyAll) { historyAll.groupBy { it.key }.mapValues { (_, e) -> e.maxOf { it.updatedAt } } }
     // F-09: "FAV" = Favorites chip; "All" = everything saved (Favorite-only titles included).
-    val shown = remember(bookmarks, status, query, downloadedOnly, order, downloadedBy, watchedAt) {
-        MyListOrder.apply(bookmarks, query, status, downloadedOnly, order.sort, order.descending, watchedAt, downloadedBy)
+    // r39 item 37: downloaded titles that are not saved belong to this list too (one list, no download silo).
+    val everything = remember(bookmarks, downloads) { LibraryShelves.unified(bookmarks, LibraryShelves.downloadedAll(downloads)) }
+    val shown = remember(everything, status, query, downloadedOnly, order, downloadedBy, watchedAt) {
+        MyListOrder.apply(everything, query, status, downloadedOnly, order.sort, order.descending, watchedAt, downloadedBy)
     }
     val filtersOn = (if (status != null) 1 else 0) + (if (downloadedOnly) 1 else 0) + (if (order != MyListOrderPrefs.Choice()) 1 else 0)
     val openFolders = remember { androidx.compose.runtime.mutableStateListOf<String>() }

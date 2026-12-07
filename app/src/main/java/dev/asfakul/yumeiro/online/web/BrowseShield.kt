@@ -107,12 +107,15 @@ object BrowseShield {
      * inside another site's tap listener ([foreign]) and never to an ad ([ad]). Strict: only the site's own pages
      * or the tapped link. Pure.
      */
-    fun allowWindow(current: String?, target: String, tap: Tap?, now: Long, foreign: Boolean, ad: Boolean, level: Level): Boolean {
+    fun allowWindow(current: String?, target: String, tap: Tap?, now: Long, foreign: Boolean, ad: Boolean, level: Level, popups: Boolean = false, rule: WebSafety.Popup? = null): Boolean {
         val t = target.trim()
         if (!t.startsWith("http://", true) && !t.startsWith("https://", true)) return false
         if (tap == null || now - tap.at !in 0..TAP_MS || foreign || ad) return false
         if (ChainDestination.sameSite(current, t)) return true
         if (tap.href != null && ChainDestination.sameSite(tap.href, t)) return true
+        // r37 item 30: with the pop-up blocker on, another site's window opens only when the person always allows it.
+        if (rule != null) return rule == WebSafety.Popup.ALLOW
+        if (popups) return false
         return level == Level.STANDARD
     }
 
@@ -155,8 +158,9 @@ object BrowseShield {
                     "open" -> if (href != null) {
                         val page = pageUrl()
                         val lvl = level(context, page)
-                        if (allowWindow(page, href, taps[v], now, o.optBoolean("f"), isAd(href), lvl)) hosts[v]?.openTab(href, false)
-                        else if (!o.optBoolean("f") && !isAd(href) && lastTap(v)?.let { now - it.at <= TAP_MS } == true) hosts[v]?.held(href)
+                        val rule = WebSafety.popupRule(href)
+                        if (allowWindow(page, href, taps[v], now, o.optBoolean("f"), isAd(href), lvl, WebSafety.blockPopups.value, rule)) hosts[v]?.openTab(href, false)
+                        else if (rule != WebSafety.Popup.BLOCK && !o.optBoolean("f") && !isAd(href) && lastTap(v)?.let { now - it.at <= TAP_MS } == true) hosts[v]?.held(href)
                         else android.util.Log.w("YuShield", "refused a window to ${AdShield.hostOf(href)}")
                     }
                 }
@@ -182,7 +186,7 @@ object BrowseShield {
      * talks to Yumeiro). Kept small and defensive: any failure leaves the page as it was.
      */
     private const val JS = """(function(){try{
-if(window.__yuShield)return;window.__yuShield=1;
+if(window.__yuShield)return;window.__yuShield=1;""" + AdGate.SINK_FN + """
 var top=(window.top===window);var post=function(o){try{if(top&&window.YuShield)YuShield.postMessage(JSON.stringify(o));}catch(e){}};
 var here=location.host;var site=function(h){h=(h||'').toLowerCase().split(':')[0];var p=h.split('.');return p.length>2?p.slice(-2).join('.'):h;};
 var STRICT=[__STRICT__].indexOf(site(here))>=0;
@@ -196,7 +200,8 @@ if(STRICT&&global(this))return;
 var w=wraps.get(fn);if(!w){w=function(e){foreignNow++;try{return typeof fn==='function'?fn.call(this,e):fn.handleEvent(e);}finally{var self=this;setTimeout(function(){foreignNow--;},0);}};wraps.set(fn,w);}
 return add.call(this,type,w,opt);}}catch(e){}return add.call(this,type,fn,opt);};
 EventTarget.prototype.removeEventListener=function(type,fn,opt){var w=fn&&wraps.get(fn);return rem.call(this,type,w||fn,opt);};
-var open=function(u){try{if(u==null||u==='')return null;var a=document.createElement('a');a.href=String(u);post({t:'open',u:a.href,f:foreignNow>0});}catch(e){}return null;};
+var open=function(u){try{if(u==null||u==='')return null;var a=document.createElement('a');a.href=String(u);post({t:'open',u:a.href,f:foreignNow>0});
+if(top&&foreignNow===0&&Date.now()-tapAt<1500)return yuSink(a.href);}catch(e){}return null;};
 try{Object.defineProperty(window,'open',{value:open,writable:false,configurable:false});}catch(e){window.open=open;}
 var linkOf=function(e){var n=e.target;while(n&&n!==document){if(n.tagName==='A'&&n.href)return n;n=n.parentNode;}return null;};
 add.call(window,'touchstart',function(e){var a=linkOf(e);post({t:'press',u:a?a.href:''});},{capture:true,passive:true});
