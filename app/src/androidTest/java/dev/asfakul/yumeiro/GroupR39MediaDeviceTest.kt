@@ -402,12 +402,20 @@ class GroupR39MediaDeviceTest {
         wait("YouTube settings page") { has("yt_settings_playback") }
         FirstRun.scrollTo(rule, "yt_set_audio_format_OPUS")
         wait("Audio format row") { has("yt_set_audio_format_OPUS") }
-        click("yt_set_audio_format_OPUS")
+        // On a TV screen the row sits below the fold (the remote's focus scrolls to it); the option's own click action
+        // is used so the tap can't land off screen.
+        rule.onAllNodesWithTag("yt_set_audio_format_OPUS", true)[0].let { n ->
+            runCatching { n.performScrollTo() }; settle(400); n.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        }
+        settle()
         wait("Opus saved") { YtPrefs.audioFormat.value == YtDownloadOptions.AudioFormat.OPUS }
         assertEquals(YtDownloadOptions.AudioFormat.OPUS, YtPrefs.downloadPref().audioFormat)
         assertEquals("webm", YtDownloadOptions.autoAudioChoice(YtPrefs.downloadPref().audioFormat).container)
         FirstRun.shot("r39_media_e_audio_format")
-        click("yt_set_audio_format_M4A")
+        rule.onAllNodesWithTag("yt_set_audio_format_M4A", true)[0].let { n ->
+            runCatching { n.performScrollTo() }; settle(400); n.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        }
+        settle()
         wait("M4A saved") { YtPrefs.audioFormat.value == YtDownloadOptions.AudioFormat.M4A }
         if (tv()) { log("R39MEDIA_RESULT_E PASS (TV: settings part; pull-to-refresh is a touch gesture)"); return }
         repeat(4) { if (!FirstRun.hasNav(rule, "nav_tab_settings")) { androidx.test.espresso.Espresso.pressBackUnconditionally(); settle(600) } }
