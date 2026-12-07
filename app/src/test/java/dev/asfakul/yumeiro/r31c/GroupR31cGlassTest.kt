@@ -67,6 +67,17 @@ class GroupR31cGlassTest {
         }
     }
 
+    /** r41 item 62: a frosted sheet (page blurred behind, lighter dim) still keeps 4.5:1 over a white page. */
+    @Test fun c2_frostedSheetTextKeeps4_5ToOne() {
+        for (p in all) {
+            val dim = YuSheetDefaults.scrim(p.isDark, frosted = true)
+            val behind = if (p.isDark) Color.Black.copy(alpha = dim).compositeOver(Color.White) else Color.Black
+            val sheet = YuSheetDefaults.container(p, frosted = true).compositeOver(behind)
+            if (p.isDark) assertTrue("${p.scene} frosted sheet is glass", YuSheetDefaults.container(p, frosted = true).alpha < 0.9f)
+            for (ink in inks(p)) assertTrue("${p.scene} frosted ${contrast(ink, sheet)}", contrast(ink, sheet) >= 4.5f)
+        }
+    }
+
     @Test fun d_blurOnlyOnAndroid12AndNotOnLowRam() {
         assertFalse(LiquidGlass.blurAllowed(30, lowRam = false))
         assertFalse(LiquidGlass.blurAllowed(34, lowRam = true))
@@ -78,7 +89,7 @@ class GroupR31cGlassTest {
         val dialog = src("ui/components/TsukiDialog.kt")
         assertFalse("dialog sheets must not paint their own wash", dialog.contains("sheetWash"))
         val sheet = src("ui/components/YuSheet.kt")
-        assertTrue(sheet.contains("containerColor = YuSheetDefaults.container(palette)"))
+        assertTrue(sheet.contains("containerColor = YuSheetDefaults.container(palette, frosted.value)"))
         assertTrue(sheet.contains("LiquidGlass.rim(palette)"))
     }
 

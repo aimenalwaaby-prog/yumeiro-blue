@@ -79,7 +79,7 @@ fun Anime4kSheet(
     val look by VisualLook.look.collectAsState()
     val pixel by VisualLook.pixel.collectAsState()
     val params = if (engine == Anime4kV2.Engine.V2) Anime4kV2.params(preset, style, custom) else null
-    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, frost = false, containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 16.dp).testTag("a4k_sheet")
         ) {

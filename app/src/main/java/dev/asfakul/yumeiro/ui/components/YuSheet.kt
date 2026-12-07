@@ -83,10 +83,16 @@ fun YuSheet(
     palette: MtPalette = LocalMtPalette.current,
     dismissOnBackPress: Boolean = true,
     dismissOnClickOutside: Boolean = true,
+    /** r41 item 62: false for sheets that preview the picture behind them (picture and subtitle look). */
+    frost: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     CompositionLocalProvider(LocalMtPalette provides palette) {
         val handleH = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        // r41 item 62: frosted glass for every modal. On Android 12+ with cross-window blur on (the system turns it
+        // off in battery saver and on some GPUs) the page behind the sheet is blurred by the window manager and
+        // the sheet turns see-through glass over it; otherwise the denser glass from before stays.
+        val frosted = remember { androidx.compose.runtime.mutableStateOf(false) }
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             // r31c items 2 + 11: the one modal style, liquid glass (see-through sheet fill and the glass rim).
@@ -96,16 +102,17 @@ fun YuSheet(
             modifier = modifier.testTag(YU_SHEET_TAG),
             sheetState = sheetState,
             shape = Yume.shapeSheet,
-            containerColor = YuSheetDefaults.container(palette),
+            containerColor = YuSheetDefaults.container(palette, frosted.value),
             contentColor = palette.textPrimary,
             tonalElevation = 0.dp,
-            scrimColor = Color.Black.copy(alpha = if (palette.isDark) 0.56f else 0.40f),
+            scrimColor = Color.Black.copy(alpha = YuSheetDefaults.scrim(palette.isDark, frosted.value)),
             dragHandle = sheetDragHandle()?.let { handle -> @Composable { Box(Modifier.onSizeChanged { handleH.intValue = it.height }) { handle() } } },
             properties = ModalBottomSheetProperties(
                 shouldDismissOnBackPress = dismissOnBackPress,
                 shouldDismissOnClickOutside = dismissOnClickOutside,
             ),
         ) {
+            if (frost) FrostBehind(sheetState, frosted)
             Column(Modifier.fillMaxWidth().sheetRim({ handleH.intValue }, dev.asfakul.yumeiro.ui.theme.LiquidGlass.rim(palette)), content = content)
         }
     }
@@ -223,5 +230,56 @@ private val SheetItemMinHeight: Dp = 56.dp
 
 /** The one modal fill (r31c items 2 + 11), shared by every sheet, menu and dialog. */
 object YuSheetDefaults {
-    fun container(p: MtPalette): Color = dev.asfakul.yumeiro.ui.theme.LiquidGlass.fill(p, dev.asfakul.yumeiro.ui.theme.LiquidGlass.Level.SHEET)
+    fun container(p: MtPalette, frosted: Boolean = false): Color =
+        dev.asfakul.yumeiro.ui.theme.LiquidGlass.fill(p, dev.asfakul.yumeiro.ui.theme.LiquidGlass.Level.SHEET, blur = frosted)
+
+    /** The dim behind a sheet; with the backdrop frosted a lighter dim is enough to set the sheet apart. */
+    fun scrim(dark: Boolean, frosted: Boolean): Float = if (frosted) (if (dark) 0.50f else 0.30f) else (if (dark) 0.56f else 0.40f)
+
+    /** r41 item 62: how far the page behind a modal is blurred. */
+    val FrostRadius = 28.dp
+}
+
+/**
+ * r41 item 62: blurs whatever is behind this sheet's window (Android 12+, WindowManager cross-window blur), easing in
+ * as the sheet rises and out as it leaves. [frosted] reports whether the blur is really on, so the sheet's fill
+ * can thin out only when there is a blur behind it (text keeps 4.5:1 either way, GroupR31cGlassTest).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FrostBehind(sheetState: SheetState, frosted: androidx.compose.runtime.MutableState<Boolean>) {
+    if (android.os.Build.VERSION.SDK_INT < 31) return
+    val view = androidx.compose.ui.platform.LocalView.current
+    val window = remember(view) { dialogWindow(view) } ?: return
+    val ctx = view.context
+    val wm = remember(ctx) { ctx.getSystemService(android.view.WindowManager::class.java) }
+    val allowed = remember(ctx) { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(ctx) }
+    androidx.compose.runtime.DisposableEffect(wm, allowed) {
+        val listener = java.util.function.Consumer<Boolean> { on -> frosted.value = on && allowed }
+        if (allowed && wm != null) wm.addCrossWindowBlurEnabledListener(listener) else frosted.value = false
+        onDispose { if (allowed && wm != null) wm.removeCrossWindowBlurEnabledListener(listener) }
+    }
+    val radiusPx = with(androidx.compose.ui.platform.LocalDensity.current) { YuSheetDefaults.FrostRadius.roundToPx() }
+    val leaving = sheetState.targetValue == SheetValue.Hidden && sheetState.currentValue != SheetValue.Hidden
+    val target = if (frosted.value && !leaving) radiusPx.toFloat() else 0f
+    val r by androidx.compose.animation.core.animateFloatAsState(target, androidx.compose.animation.core.tween(220), label = "frost")
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+    }
+    androidx.compose.runtime.SideEffect {
+        val lp = window.attributes
+        val px = r.toInt()
+        if (lp.blurBehindRadius != px) { lp.blurBehindRadius = px; window.attributes = lp }
+    }
+}
+
+/** The window of the dialog this view is in (Material's sheet and Compose dialogs both provide it). */
+private fun dialogWindow(view: android.view.View): android.view.Window? {
+    var v: android.view.ViewParent? = view.parent
+    if (view is androidx.compose.ui.window.DialogWindowProvider) return view.window
+    while (v != null) {
+        if (v is androidx.compose.ui.window.DialogWindowProvider) return v.window
+        v = v.parent
+    }
+    return null
 }

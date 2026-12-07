@@ -63,7 +63,8 @@ object LiquidGlass {
      */
     fun alpha(level: Level, blur: Boolean, dark: Boolean): Float = when (level) {
         Level.CHROME -> if (blur) (if (dark) 0.78f else 0.82f) else (if (dark) 0.90f else 0.92f)
-        Level.SHEET -> if (dark) 0.95f else 1f
+        // r41 item 62: with the window manager blurring the page behind (frosted), dark sheets are real glass.
+        Level.SHEET -> if (dark) (if (blur) 0.78f else 0.95f) else 1f
     }
 
     fun fill(p: MtPalette, level: Level, blur: Boolean = false): Color = base(p, level).copy(alpha = alpha(level, blur, p.isDark))
