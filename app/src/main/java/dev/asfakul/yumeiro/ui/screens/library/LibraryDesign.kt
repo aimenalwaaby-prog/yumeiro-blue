@@ -406,7 +406,7 @@ internal fun <T> androidx.compose.foundation.lazy.LazyListScope.readingSections(
 ) {
     if (spec.scroll == ShelfLayout.Scroll.VERTICAL) {
         // r41 item 55: no "Saved · N titles" header; the category tabs above already name and count the list.
-        shelfGrid(saved, ShelfLayout.effectiveColumns(spec.columns, available), shelfGap(spec.card), tag + "_", key, { card(it, null) })
+        shelfGrid(saved, ShelfLayout.effectiveColumns(spec.columns, available), shelfGap(spec.card), tag + "_", key, firstRowTag = tag) { card(it, null) }
     } else {
         val (going, fresh) = saved.partition(started)
         shelfSection(tr(R.string.in_progress, "In progress"), going.size, tag + "_going", null, going, spec, available, key, card = card)
