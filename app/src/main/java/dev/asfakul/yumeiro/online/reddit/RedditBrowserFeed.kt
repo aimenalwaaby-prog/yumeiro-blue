@@ -24,7 +24,6 @@ import kotlin.coroutines.resume
  * cookies), which Reddit answers like the site. The page is untrusted: hardened, no bridge, Reddit-only navigation.
  */
 object RedditBrowserFeed {
-    private const val READ_XML = "(function(){try{return new XMLSerializer().serializeToString(document)}catch(e){return document.documentElement.outerHTML}})()"
 
     /** Only reddit.com addresses (and its feeds) may load here. */
     internal fun allowed(url: String): Boolean = runCatching {
@@ -33,9 +32,29 @@ object RedditBrowserFeed {
             url.startsWith(RedditWeb.base.trimEnd('/') + "/"))
     }.getOrDefault(false)
 
+    /**
+     * The feed is fetched from inside a Reddit page (same origin, the browser's own connection and cookies). r39: the
+     * feed address itself was loaded before, but Reddit answers it as application/atom+xml, which the browser engine
+     * does not show as a page, so nothing could be read and "Couldn't load Reddit" stayed (device run 47759413553).
+     */
+    private fun fetchJs(url: String) = "(function(){if(window.__yuFeedAsked)return;window.__yuFeedAsked=true;window.__yuFeed=null;" +
+        "fetch(" + org.json.JSONObject.quote(url) + ",{credentials:'include',headers:{'Accept':'application/atom+xml, application/xml;q=0.9, */*;q=0.5'}})" +
+        ".then(function(r){return r.text()}).then(function(t){window.__yuFeed=t}).catch(function(){window.__yuFeed=''})})()"
+    private const val READ_FETCHED = "(function(){return window.__yuFeed==null?null:String(window.__yuFeed)})()"
+
+    /** The page the feed is fetched from: the feed's own site root. */
+    internal fun originOf(url: String): String? = runCatching {
+        val u = java.net.URI(url)
+        u.scheme + "://" + u.rawAuthority + "/"
+    }.getOrNull()
+
+    internal fun postsIn(text: String): List<RedditFeed.Post>? =
+        if (text.contains("<entry")) runCatching { RedditFeed.parse(text.substring(text.indexOf("<feed").coerceAtLeast(0))) }.getOrNull() else null
+
     @SuppressLint("SetJavaScriptEnabled")
-    suspend fun load(context: Context, url: String, timeoutMs: Long = 15_000): List<RedditFeed.Post>? {
+    suspend fun load(context: Context, url: String, timeoutMs: Long = 20_000): List<RedditFeed.Post>? {
         if (!allowed(url)) return null
+        val origin = originOf(url)?.takeIf { allowed(it) } ?: return null
         val app = context.applicationContext
         val main = Handler(Looper.getMainLooper())
         var view: WebView? = null
@@ -50,24 +69,30 @@ object RedditBrowserFeed {
                         wv.settings.allowContentAccess = false
                         wv.settings.javaScriptEnabled = true
                         wv.settings.domStorageEnabled = true
-                        fun poll(n: Int) {
+                        var polling = false
+                        fun poll() {
                             if (!cont.isActive) return
-                            wv.evaluateJavascript(READ_XML) { raw ->
-                                val text = runCatching { org.json.JSONTokener(raw).nextValue() as? String }.getOrNull().orEmpty()
-                                val posts = if (text.contains("<entry")) runCatching { RedditFeed.parse(text.substring(text.indexOf("<feed").coerceAtLeast(0))) }.getOrNull() else null
+                            wv.evaluateJavascript(READ_FETCHED) { raw ->
+                                val text = runCatching { org.json.JSONTokener(raw).nextValue() as? String }.getOrNull()
                                 when {
-                                    !posts.isNullOrEmpty() -> if (cont.isActive) cont.resume(posts)
-                                    n < 12 -> main.postDelayed({ poll(n + 1) }, 800)
-                                    else -> if (cont.isActive) cont.resume(null)
+                                    text == null -> main.postDelayed({ poll() }, 400)
+                                    else -> if (cont.isActive) cont.resume(postsIn(text).takeUnless { it.isNullOrEmpty() })
                                 }
                             }
+                        }
+                        fun ask() {
+                            if (!cont.isActive) return
+                            wv.evaluateJavascript(fetchJs(url), null)
+                            if (!polling) { polling = true; main.postDelayed({ poll() }, 300) }
                         }
                         wv.webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(v: WebView?, request: WebResourceRequest?): Boolean =
                                 !allowed(request?.url?.toString().orEmpty())
-                            override fun onPageFinished(v: WebView?, u: String?) { main.postDelayed({ poll(0) }, 300) }
+                            // The fetch only needs the page's origin, not the whole page: it starts once the page is visible.
+                            override fun onPageCommitVisible(v: WebView?, u: String?) = ask()
+                            override fun onPageFinished(v: WebView?, u: String?) = ask()
                         }
-                        wv.loadUrl(url)
+                        wv.loadUrl(origin)
                     }
                 }
             }

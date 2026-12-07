@@ -149,8 +149,7 @@ class GroupR39SocialDeviceTest {
     /**
      * Reddit's edge refuses plain HTTP clients from many networks (on GitHub's emulators and this sandbox: www 403,
      * old.reddit → login/429) while a browser still gets the feed. The local server answers the same way — the app's
-     * own HTTP request (Accept: application/atom+xml…) is refused with 403, the browser engine's page request
-     * (Accept: text/html…) gets the feed — so this checks the app's real path end to end on the emulator. Live
+     * own HTTP request is refused with 403, the browser engine's request (it carries Sec-Fetch-*) gets the feed — so this checks the app's real path end to end on the emulator. Live
      * Reddit from a home network is in MANUAL_TESTS.md (Reddit blocks every CI address).
      */
     @Test fun c_item20_redditRefusedStillLoadsPosts() {
@@ -159,7 +158,8 @@ class GroupR39SocialDeviceTest {
         s.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.url.encodedPath
-                val browser = request.headers["Accept"].orEmpty().startsWith("text/html")
+                // The browser engine marks its requests (Sec-Fetch-*); the app's HTTP client does not.
+                val browser = request.headers["Sec-Fetch-Mode"] != null || request.headers["Accept"].orEmpty().startsWith("text/html")
                 asked += (if (browser) "browser " else "http ") + path
                 if (!path.endsWith(".rss")) return MockResponse.Builder().code(404).build()
                 if (!browser) return MockResponse.Builder().code(403).addHeader("Content-Type", "text/html").body("<html><body>Blocked</body></html>").build()
