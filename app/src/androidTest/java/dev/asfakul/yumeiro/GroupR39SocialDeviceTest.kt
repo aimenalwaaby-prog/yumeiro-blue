@@ -161,6 +161,7 @@ class GroupR39SocialDeviceTest {
                 // The browser engine marks its requests (Sec-Fetch-*); the app's HTTP client does not.
                 val browser = request.headers["Sec-Fetch-Mode"] != null || request.headers["Accept"].orEmpty().startsWith("text/html")
                 asked += (if (browser) "browser " else "http ") + path
+                if (path == "/robots.txt") return MockResponse.Builder().addHeader("Content-Type", "text/plain").body("User-agent: *\nDisallow: /\n").build()
                 if (!path.endsWith(".rss")) return MockResponse.Builder().code(404).build()
                 if (!browser) return MockResponse.Builder().code(403).addHeader("Content-Type", "text/html").body("<html><body>Blocked</body></html>").build()
                 val feed = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">""" +

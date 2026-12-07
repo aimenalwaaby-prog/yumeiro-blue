@@ -37,12 +37,14 @@ object RedditBrowserFeed {
      * feed address itself was loaded before, but Reddit answers it as application/atom+xml, which the browser engine
      * does not show as a page, so nothing could be read and "Couldn't load Reddit" stayed (device run 47759413553).
      */
-    private fun fetchJs(url: String) = "(function(){if(window.__yuFeedAsked)return;window.__yuFeedAsked=true;window.__yuFeed=null;" +
+    private fun fetchJs(url: String, origin: String) = "(function(){if(window.__yuFeedAsked)return;" +
+        // Only from the site itself (not a browser error page, whose origin is \"null\").
+        "if(location.origin+'/'!==" + org.json.JSONObject.quote(origin) + ")return;window.__yuFeedAsked=true;window.__yuFeed=null;" +
         "fetch(" + org.json.JSONObject.quote(url) + ",{credentials:'include',headers:{'Accept':'application/atom+xml, application/xml;q=0.9, */*;q=0.5'}})" +
         ".then(function(r){return r.text()}).then(function(t){window.__yuFeed=t}).catch(function(){window.__yuFeed=''})})()"
     private const val READ_FETCHED = "(function(){return window.__yuFeed==null?null:String(window.__yuFeed)})()"
 
-    /** The page the feed is fetched from: the feed's own site root. */
+    /** The feed's site origin ("https://www.reddit.com/"). */
     internal fun originOf(url: String): String? = runCatching {
         val u = java.net.URI(url)
         u.scheme + "://" + u.rawAuthority + "/"
@@ -55,6 +57,9 @@ object RedditBrowserFeed {
     suspend fun load(context: Context, url: String, timeoutMs: Long = 20_000): List<RedditFeed.Post>? {
         if (!allowed(url)) return null
         val origin = originOf(url)?.takeIf { allowed(it) } ?: return null
+        // The page the feed is fetched from: the site's small robots.txt (same origin, loads at once; Reddit's home
+        // page is a heavy app). Any answer with a body gives the page the site's origin.
+        val page = origin + "robots.txt"
         val app = context.applicationContext
         val main = Handler(Looper.getMainLooper())
         var view: WebView? = null
@@ -70,6 +75,7 @@ object RedditBrowserFeed {
                         wv.settings.javaScriptEnabled = true
                         wv.settings.domStorageEnabled = true
                         var polling = false
+                        var done = false
                         fun poll() {
                             if (!cont.isActive) return
                             wv.evaluateJavascript(READ_FETCHED) { raw ->
@@ -81,8 +87,8 @@ object RedditBrowserFeed {
                             }
                         }
                         fun ask() {
-                            if (!cont.isActive) return
-                            wv.evaluateJavascript(fetchJs(url), null)
+                            if (!cont.isActive || done) return
+                            wv.evaluateJavascript(fetchJs(url, origin), null)
                             if (!polling) { polling = true; main.postDelayed({ poll() }, 300) }
                         }
                         wv.webViewClient = object : WebViewClient() {
@@ -90,9 +96,17 @@ object RedditBrowserFeed {
                                 !allowed(request?.url?.toString().orEmpty())
                             // The fetch only needs the page's origin, not the whole page: it starts once the page is visible.
                             override fun onPageCommitVisible(v: WebView?, u: String?) = ask()
-                            override fun onPageFinished(v: WebView?, u: String?) = ask()
+                            override fun onPageFinished(v: WebView?, u: String?) {
+                                ask()
+                                // Still not on the site after the page finished (an error page): nothing to read.
+                                v?.evaluateJavascript("location.origin+'/'") { o ->
+                                    if (runCatching { org.json.JSONTokener(o).nextValue() as? String }.getOrNull() != origin) {
+                                        done = true; if (cont.isActive) cont.resume(null)
+                                    }
+                                }
+                            }
                         }
-                        wv.loadUrl(origin)
+                        wv.loadUrl(page)
                     }
                 }
             }

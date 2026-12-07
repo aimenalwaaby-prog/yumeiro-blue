@@ -355,8 +355,11 @@ class GroupR39MediaDeviceTest {
         assertTrue("the saved YouTube song is the one playing: $uri", uri == "mtyt://v/${ids[0]}" || uri.startsWith("content:") || uri.startsWith("file:"))
         assertEquals("its address opens the phone's file", published, OnlineDownloads.savedSongUri(ctx, ids[0]))
         FirstRun.shell("svc wifi disable"); FirstRun.shell("svc data disable"); netOff = true
-        val at = music().second
-        settle(2_000)
+        settle(1_000)
+        // The fixture song is 12 s long; with the network off it is started again from the top, which opens it once
+        // more through YouTubeAudioDataSource (mtyt:// → the saved copy) while offline.
+        inst.runOnMainSync { dev.asfakul.yumeiro.service.PlaybackService.getOrCreatePlayer(ctx).let { it.seekTo(0); it.play() } }
+        val at = 0L
         wait("still playing offline", 20_000) { music().let { (on, pos, _) -> on && pos > at + 1_500 } }
         log("d offline pos ${at}→${music().second}")
         FirstRun.shot("r39_media_d_offline")
