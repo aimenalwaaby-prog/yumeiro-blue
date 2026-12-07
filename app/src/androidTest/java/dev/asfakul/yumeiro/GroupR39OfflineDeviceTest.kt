@@ -130,6 +130,16 @@ class GroupR39OfflineDeviceTest {
     private fun network(on: Boolean) {
         val v = if (on) "enable" else "disable"
         FirstRun.shell("svc wifi $v"); FirstRun.shell("svc data $v")
+        FirstRun.shell("cmd connectivity airplane-mode ${if (on) "disable" else "enable"}")
+        if (!on && FirstRun.hasEthernet()) {
+            // TV emulators keep eth0 up (no root to drop it; same rule as the other offline tests): this case is a
+            // manual TV check (MANUAL_TESTS r39), the phone run covers it on a real offline device.
+            settle(3_000)
+            if (Connectivity.isOnline(ctx)) {
+                FirstRun.shell("cmd connectivity airplane-mode disable")
+                org.junit.Assume.assumeTrue("TV emulator keeps Ethernet up; offline case skipped here", false)
+            }
+        }
         wait("network ${if (on) "on" else "off"}", 30_000) { Connectivity.isOnline(ctx) == on }
         log("network on=$on")
     }
