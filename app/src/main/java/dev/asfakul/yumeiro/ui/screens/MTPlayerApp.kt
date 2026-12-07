@@ -1377,6 +1377,11 @@ fun MTPlayerApp(
                             navArgument(Screen.OnlineTitle.ARG_URL) { type = NavType.StringType; defaultValue = "" },
                         ),
                     ) { entry ->
+                        // r41 item 64: the title page wears its poster's colours (the preview's poster at once,
+                        // the loaded page's poster when it was opened from a link).
+                        val posterApi = entry.arguments?.getString(Screen.OnlineTitle.ARG_API).orEmpty()
+                        val posterUrlArg = entry.arguments?.getString(Screen.OnlineTitle.ARG_URL).orEmpty()
+                        dev.asfakul.yumeiro.ui.theme.PosterThemed(dev.asfakul.yumeiro.online.OnlineRepository.previews["$posterApi|$posterUrlArg"]?.posterUrl) {
                         OpaquePage {
                         androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener provides openRec) {
                         OnlineDetailScreen(
@@ -1387,6 +1392,7 @@ fun MTPlayerApp(
                             onOpenExtensions = { navigateSub(Screen.Extensions.route) },
                             onPlayVideo = viewModel::playVideo,
                         )
+                        }
                         }
                         }
                     }
@@ -1499,12 +1505,14 @@ fun MTPlayerApp(
                     page(subPad, Screen.NovelTitle.route, arguments = listOf("p", "u", "t", "i").map { a -> navArgument(a) { type = NavType.StringType; defaultValue = "" } }) { entry ->
                         val a = entry.arguments
                         androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener provides openRec) {
+                        dev.asfakul.yumeiro.ui.theme.PosterThemed(a?.getString("i")) {
                         OpaquePage {
                             dev.asfakul.yumeiro.ui.screens.novel.NovelDetailScreen(
                                 pluginId = a?.getString("p").orEmpty(), path = a?.getString("u").orEmpty(), name = a?.getString("t").orEmpty(),
                                 cover = a?.getString("i")?.takeIf { it.isNotBlank() }, onBack = popSub,
                                 onRead = { n, ch -> navigateSub(Screen.NovelReader.route(n.pluginId, n.path, n.name, ch.path)) },
                             )
+                        }
                         }
                         }
                     }
@@ -1542,6 +1550,7 @@ fun MTPlayerApp(
                     page(subPad, Screen.MangaTitle.route, arguments = listOf("p", "u", "t", "i").map { a -> navArgument(a) { type = NavType.StringType; defaultValue = "" } }) { entry ->
                         val a = entry.arguments
                         androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener provides openRec) {
+                        dev.asfakul.yumeiro.ui.theme.PosterThemed(a?.getString("i")) {
                         OpaquePage {
                             dev.asfakul.yumeiro.ui.screens.manga.MangaDetailScreen(
                                 providerId = a?.getString("p").orEmpty(), url = a?.getString("u").orEmpty(), title = a?.getString("t").orEmpty(),
@@ -1549,6 +1558,7 @@ fun MTPlayerApp(
                                 onBack = popSub,
                                 onRead = { m, ch -> navigateSub(Screen.MangaReader.route(m.providerId, m.url, m.title, ch.url, ch.name)) },
                             )
+                        }
                         }
                         }
                     }

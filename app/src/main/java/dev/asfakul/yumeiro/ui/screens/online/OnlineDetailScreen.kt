@@ -188,6 +188,7 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
                     primary = tr(R.string.retry, "Retry") to { attempt++ }, secondary = tr(R.string.go_back, "Go back") to onBack, testTag = "online_detail_error")
             }
             is DetailState.Ready -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { refreshing = true; attempt++ }) {
+                dev.asfakul.yumeiro.ui.theme.PosterTheme.Report(s.detail.posterUrl)
                 DetailContent(
                     d = s.detail, onBack = onBack, onOpenTitle = onOpenTitle,
                     onPlay = { version, index -> playOrSaved(context, scope, s.detail, version, index, onPlayVideo) },

@@ -182,6 +182,16 @@ fun AppearanceSettingsCard() {
             testTag = "toggle_ambient",
         )
         SettingsDivider()
+        // r41 item 64: a title's page, sheets and player take the poster's colours (contrast-solved).
+        val posterOn by dev.asfakul.yumeiro.ui.theme.PosterTheme.enabled
+        SettingsToggleRow(
+            title = "Poster colours",
+            subtitle = "A title's page, its sheets and the player take the colours of its poster. Text always stays readable",
+            checked = posterOn,
+            onCheckedChange = { dev.asfakul.yumeiro.ui.theme.PosterTheme.set(context, it) },
+            testTag = "toggle_poster_colours",
+        )
+        SettingsDivider()
         SettingsToggleRow(
             title = tr(R.string.compact_text_and_corners, "Compact text and corners"),
             subtitle = tr(R.string.slightly_smaller_text_and_softer_tighter, "Slightly smaller text and softer, tighter corners across Yumeiro. Off: the larger standard size. If you chose large text in Android settings, your size is kept"),

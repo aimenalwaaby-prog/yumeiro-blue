@@ -200,7 +200,10 @@ fun VideoPlayerModal(
 ) {
     // Controls over the video are dark but keep the accent of the user's theme; the watch page
     // below the docked player switches back to the full app theme (see AppThemeLayer).
-    dev.asfakul.yumeiro.ui.theme.ForceDarkTheme {
+    // r41 item 64: an online title plays in its poster's colours; other videos in their own thumbnail's.
+    val onlineNow by dev.asfakul.yumeiro.online.OnlineSession.state.collectAsState()
+    val posterForColours = onlineNow?.detail?.posterUrl ?: video.thumbnailUri
+    dev.asfakul.yumeiro.ui.theme.ForceDarkTheme(posterUrl = posterForColours ?: "") {
         // In system picture-in-picture the activity window *is* the video, so a floating
         // (minimized) player must fill it instead of staying a small box in the corner.
         val inSystemPip by PipController.inPip.collectAsState()

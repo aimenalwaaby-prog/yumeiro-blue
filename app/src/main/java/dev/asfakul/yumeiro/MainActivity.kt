@@ -116,6 +116,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
         dev.asfakul.yumeiro.ui.motion.FluidMotion.attach(this)
         // r41 item 62: Settings > Appearance > Glass.
         dev.asfakul.yumeiro.ui.theme.GlassStyle.load(this)
+        // r41 item 64: Settings > Appearance > Poster colours.
+        dev.asfakul.yumeiro.ui.theme.PosterTheme.load(this)
         lifecycleScope.launch {
             dev.asfakul.yumeiro.player.HeatGuard.level.collect { dev.asfakul.yumeiro.ui.motion.FluidMotion.onHeatChanged() }
         }
