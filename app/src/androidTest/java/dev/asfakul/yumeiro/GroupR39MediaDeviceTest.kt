@@ -149,7 +149,7 @@ class GroupR39MediaDeviceTest {
         }
         return r
     }
-    private fun tv() = has("tv_nav_rail")
+    private fun tv() = ctx.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK) || has("tv_nav_rail")
 
     @After fun tearDown() {
         if (netOff) { FirstRun.shell("svc wifi enable"); FirstRun.shell("svc data enable") }
