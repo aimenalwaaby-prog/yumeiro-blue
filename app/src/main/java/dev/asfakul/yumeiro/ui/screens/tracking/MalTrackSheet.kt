@@ -35,8 +35,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -118,7 +119,7 @@ fun MalTrackButton(key: String, title: String, manga: Boolean, novel: Boolean = 
     val link = links[key]
     var open by remember { mutableStateOf(false) }
     val state = malStateText(link)
-    Box(modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = state) { open = true }
+    Box(modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape).clickable(onClickLabel = state) { open = true }
         .semantics { contentDescription = "MyAnimeList: $state" }.testTag("mal_track_button"), contentAlignment = Alignment.Center) {
         Box(Modifier.size(30.dp).clip(yuRound(9)).background(MalTone), contentAlignment = Alignment.Center) {
             Text("MAL", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black)

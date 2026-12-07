@@ -49,6 +49,9 @@ import java.util.concurrent.TimeUnit
  *  - A refused token refresh signs MAL out ([MyAnimeList.validToken]); the link then reads "Sign in again".
  */
 object MalTrack {
+    private val OVERRIDE_ID = Regex("^(?:id|mal)\\s*:\\s*(\\d{1,9})$", RegexOption.IGNORE_CASE)
+    private val OVERRIDE_LINK = Regex("myanimelist\\.net/(?:anime|manga)/(\\d{1,9})", RegexOption.IGNORE_CASE)
+
     private const val TAG = "MalTrack"
     private const val WORK = "mal_track_flush"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -87,8 +90,8 @@ object MalTrack {
     /** `id:12345` (also `ID: 12345`, `mal:12345` or a myanimelist.net link) → 12345; anything else → null. */
     fun parseOverride(query: String): Int? {
         val q = query.trim()
-        Regex("^(?:id|mal)\\s*:\\s*(\\d{1,9})$", RegexOption.IGNORE_CASE).find(q)?.let { return it.groupValues[1].toIntOrNull()?.takeIf { n -> n > 0 } }
-        Regex("myanimelist\\.net/(?:anime|manga)/(\\d{1,9})", RegexOption.IGNORE_CASE).find(q)?.let { return it.groupValues[1].toIntOrNull() }
+        OVERRIDE_ID.find(q)?.let { return it.groupValues[1].toIntOrNull()?.takeIf { n -> n > 0 } }
+        OVERRIDE_LINK.find(q)?.let { return it.groupValues[1].toIntOrNull() }
         return null
     }
 
