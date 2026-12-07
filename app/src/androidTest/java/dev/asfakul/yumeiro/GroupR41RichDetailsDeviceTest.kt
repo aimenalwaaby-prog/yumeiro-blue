@@ -79,7 +79,7 @@ class GroupR41RichDetailsDeviceTest {
         assertEquals("Solo Leveling manhwa on AniList", 105398, manga?.aniListId)
         assertTrue("characters and tags came back", (manga?.characters?.size ?: 0) > 0 && (manga?.tags?.size ?: 0) > 0)
         val anime = MediaDetailService.load(ctx, MediaDetailService.Request(MediaDetails.Kind.ANIME, "Demon Slayer"))
-        log("GR41_MD anime id=${anime?.aniListId} title=${anime?.title}")
+        log("GR41_MD anime id=${anime?.aniListId} title=${anime?.titles?.english}")
         assertEquals("Demon Slayer resolves to the TV series, not Onigiri", 101922, anime?.aniListId)
         // A second load is the saved answer (instant revisit).
         val t0 = System.nanoTime()
