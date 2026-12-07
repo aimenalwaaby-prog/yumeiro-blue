@@ -138,6 +138,11 @@ object OnlineErrors {
             root is org.json.JSONException -> tr(R.string.the_server_sent_unreadable_data, "The server sent unreadable data")
             root is NotImplementedError -> tr(R.string.this_extension_doesnt_support_that, "This extension doesn't support that")
             isBadLink(root) || isBadLink(e) -> tr(R.string.the_site_sent_a_broken_link, "The site sent a broken link for this source — try another source")
+            // Item 59: a raw Java crash text ("Attempt to invoke virtual method ... on a null object reference",
+            // Android's XML DOM) is never shown; the extension couldn't read the page it got.
+            chain.any { val t = it.message.orEmpty(); "Attempt to invoke" in t || "on a null object reference" in t ||
+                "org.apache.harmony" in t } || root.javaClass.name.startsWith("org.w3c.dom") ->
+                tr(R.string.extension_couldnt_read_page, "This extension couldn't read the site's page. Update the extension, or try another source")
             m.isNotBlank() -> m.take(160)
             else -> fallback
         }

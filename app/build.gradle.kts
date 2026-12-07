@@ -519,3 +519,18 @@ configurations.matching { (it.name.startsWith("mobile") || it.name.startsWith("d
     }
   }
 }
+
+// Item 59: jsoup's XPath bridge copies <!DOCTYPE> into Android's built-in DOM, whose doctype node has no owner
+// document, so every selectXpath on a page with a doctype threw an NPE ("DocumentImpl.getUserDataMap ... null").
+// The build drops that one step in jsoup (buildSrc/.../JsoupW3cDoctypeFix.kt). Covered by JsoupXpathAndroidDeviceTest.
+androidComponents {
+  onVariants { variant ->
+    variant.instrumentation.transformClassesWith(
+      dev.asfakul.build.JsoupW3cDoctypeFix::class.java,
+      com.android.build.api.instrumentation.InstrumentationScope.ALL,
+    ) {}
+    variant.instrumentation.setAsmFramesComputationMode(
+      com.android.build.api.instrumentation.FramesComputationMode.COPY_FRAMES,
+    )
+  }
+}
