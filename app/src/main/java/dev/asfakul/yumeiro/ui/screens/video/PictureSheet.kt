@@ -252,9 +252,9 @@ internal fun MotionSmoothing(d: PictureDraft, onRebuild: () -> Unit) {
         when {
             d.profile.interp == PictureLook.Interp.OFF -> tr(R.string.r41_interp_off_desc, "Frames as the video has them (24 or 30 a second for most anime).")
             target == null && d.profile.interp == PictureLook.Interp.AUTO && heat == HeatGuard.Level.COOL && !fm.lowEndDevice ->
-                tr(R.string.r41_interp_auto_idle, "Auto smooths on 90 Hz and faster screens; this one runs at %1$s Hz.", screen.maxHz.toInt().toString())
+                tr(R.string.r41_interp_auto_idle, "Auto smooths on 90 Hz and faster screens; this one runs at %1\$s Hz.", screen.maxHz.toInt().toString())
             target == null -> tr(R.string.r41_interp_paused, "Paused now: battery saver, heat or a low-memory device.")
-            else -> tr(R.string.r41_interp_on, "In-between frames up to %1$s a second. Fast movement keeps the real frames, so nothing doubles.", target.toInt().toString())
+            else -> tr(R.string.r41_interp_on, "In-between frames up to %1\$s a second. Fast movement keeps the real frames, so nothing doubles.", target.toInt().toString())
         },
         color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp).testTag("fluid_interp_detail"),
     )
@@ -278,8 +278,8 @@ private fun intensityLabel(i: PictureLook.Intensity): String = when (i) {
 }
 
 internal fun modeLabel(m: PictureLook.Mode): String = when (m) {
-    PictureLook.Mode.OFF -> tr(R.string.off, "Off"); PictureLook.Mode.A -> tr(R.string.r41_mode_x, "Mode %1$s", "A")
-    PictureLook.Mode.B -> tr(R.string.r41_mode_x, "Mode %1$s", "B"); PictureLook.Mode.C -> tr(R.string.r41_mode_x, "Mode %1$s", "C")
+    PictureLook.Mode.OFF -> tr(R.string.off, "Off"); PictureLook.Mode.A -> tr(R.string.r41_mode_x, "Mode %1\$s", "A")
+    PictureLook.Mode.B -> tr(R.string.r41_mode_x, "Mode %1\$s", "B"); PictureLook.Mode.C -> tr(R.string.r41_mode_x, "Mode %1\$s", "C")
 }
 
 private fun modeDetail(m: PictureLook.Mode): String = when (m) {

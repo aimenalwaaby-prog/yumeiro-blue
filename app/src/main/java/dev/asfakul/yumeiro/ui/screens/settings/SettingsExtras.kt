@@ -279,7 +279,7 @@ private fun SmoothnessSection() {
     val decision by m.decision.collectAsState()
     val jank by m.jank.collectAsState()
     Text(tr(R.string.r41_smoothness, "Smoothness"), color = TextPrimary, style = MaterialTheme.typography.titleMedium)
-    Text(tr(R.string.r41_this_screen, "This screen: %1$s", screen.label), color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_screen"))
+    Text(tr(R.string.r41_this_screen, "This screen: %1\$s", screen.label), color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_screen"))
     Spacer(Modifier.height(6.dp))
     dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.entries.forEach { r ->
         Row(
@@ -304,7 +304,7 @@ private fun SmoothnessSection() {
         Column(Modifier.weight(1f)) {
             Text(tr(R.string.r41_jank_detector, "Jank detector"), color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
             Text(
-                if (jank.frames < 30) tr(R.string.r41_jank_measuring, "Measuring…") else tr(R.string.r41_jank_result, "%1$s of %2$s frames were slow · slowest %3$s ms", "%.1f%%".format(jank.percent), jank.frames.toString(), "%.0f".format(jank.worstMs)),
+                if (jank.frames < 30) tr(R.string.r41_jank_measuring, "Measuring…") else tr(R.string.r41_jank_result, "%1\$s of %2\$s frames were slow · slowest %3\$s ms", "%.1f%%".format(jank.percent), jank.frames.toString(), "%.0f".format(jank.worstMs)),
                 color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_jank"),
             )
         }
