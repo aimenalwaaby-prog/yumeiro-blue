@@ -42,6 +42,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Extension
@@ -73,6 +75,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import dev.asfakul.yumeiro.sources.novel.NovelChapterCache
+import dev.asfakul.yumeiro.sources.novel.NovelOffline
 import dev.asfakul.yumeiro.sources.novel.NovelReaderPrefs
 import dev.asfakul.yumeiro.sources.novel.NovelSpeech
 import androidx.compose.material3.Button
@@ -94,6 +97,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -642,9 +646,48 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
         if (details != null && attempt == 0) return@LaunchedEffect
         error = null
         try { details = NovelSources.details(context, pluginId, path); morePage = 1 }
-        catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.message ?: tr(R.string.couldnt_load_this_novel, "Couldn't load this novel") }
+        catch (e: CancellationException) { throw e } catch (e: Exception) {
+            // r39 item 31: no connection, or the source broke / was removed: the chapters saved on this phone open.
+            val saved = withContext(Dispatchers.IO) { NovelOffline.details(context, pluginId, path) }
+            if (saved != null && details == null) details = saved
+            else error = e.message ?: tr(R.string.couldnt_load_this_novel, "Couldn't load this novel")
+        }
     }
     val d = details
+    val offlineGen by NovelOffline.changes.collectAsState()
+    val saving by NovelOffline.progress.collectAsState()
+    val savedPaths by produceState(emptySet<String>(), offlineGen, pluginId, path) {
+        value = withContext(Dispatchers.IO) { NovelOffline.savedPaths(context, pluginId, path) }
+    }
+    var dlSheet by remember { mutableStateOf(false) }
+    d?.let { dd ->
+        val readSet = entry?.readChapters.orEmpty().toSet()
+        val order = remember(dd.chapters) { dd.chapters.map { it.path } }
+        val waiting = dd.chapters.count { NovelOffline.chapterKey(pluginId, it.path) in saving }
+        fun picked(c: dev.asfakul.yumeiro.sources.reading.ReadingDownloads.Choice) =
+            dev.asfakul.yumeiro.sources.reading.ReadingDownloads.pick(order, readSet, savedPaths, entry?.chapterPath, c)
+                .filter { NovelOffline.chapterKey(pluginId, it) !in saving }
+        dev.asfakul.yumeiro.ui.components.ReadingDownloadSheet(
+            open = dlSheet, title = dd.name, savedCount = savedPaths.size, waiting = waiting,
+            count = { c -> picked(c).size },
+            onPick = { c ->
+                val want = picked(c).toSet()
+                val list = dd.chapters.filter { it.path in want }
+                var told = false // one error message for the batch
+                NovelOffline.enqueue(context, dd, list) { e ->
+                    if (e != null && e !is CancellationException && !told) { told = true
+                        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.rd_failed, "Couldn't save a chapter: %1\$s", e.message ?: "")) }
+                }
+                if (list.isNotEmpty()) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.rd_queued, "Downloading %1\$d chapters", list.size))
+            },
+            onStop = { NovelOffline.cancel(pluginId, dd.chapters) },
+            onRemoveAll = {
+                scope.launch(Dispatchers.IO) { NovelOffline.deleteBook(context, pluginId, path) }
+                dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.removed_from_this_device, "Removed from this device"))
+            },
+            onDismiss = { dlSheet = false },
+        )
+    }
     val item = NovelItem(pluginId, d?.name ?: name, path, d?.cover ?: cover)
     // B20: this profile opened the novel (weak interest); its genres stand in until AniList's tags arrive.
     val tasteRef = remember(pluginId, path, item.name, d) { dev.asfakul.yumeiro.intel.TasteRefs.novel(pluginId, path, item.name, item.cover, d?.genres.orEmpty()) }
@@ -653,6 +696,7 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
     }
     Column(Modifier.fillMaxSize().testTag("novel_detail")) {
         SubPageHeader(title = d?.name ?: name, onBack = onBack, subtitle = NovelSources.plugin(pluginId)?.name) {
+            if (d != null && d.chapters.isNotEmpty()) dev.asfakul.yumeiro.ui.components.ReadingDownloadButton(saved = savedPaths.isNotEmpty()) { dlSheet = true }
             val saved = entry?.saved == true
             IconButton(onClick = { scope.launch(Dispatchers.IO) { NovelLibrary.setSaved(context, item, !saved) } }, modifier = Modifier.testTag("novel_save")) {
                 Icon(if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, if (saved) tr(R.string.remove_from_saved, "Remove from saved") else tr(R.string.save, "Save"), tint = if (saved) SpotifyGreen else TextPrimary)
@@ -715,6 +759,25 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
                 Row(Modifier.fillMaxWidth().combinedClickable(onLongClick = { markFor = ch }) { onRead(item, ch) }.padding(vertical = 12.dp).testTag("novel_chapter"), verticalAlignment = Alignment.CenterVertically) {
                     Text(ch.name, color = if (current) SpotifyGreen else if (read) TextTertiary else TextPrimary, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     ch.released?.let { Text(it.take(16), color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 8.dp)) }
+                    // r39 item 31: save this chapter / waiting (tap to stop) / saved (tap to remove).
+                    val waitingCh = NovelOffline.chapterKey(pluginId, ch.path) in saving
+                    val isSaved = ch.path in savedPaths
+                    IconButton(onClick = {
+                        when {
+                            waitingCh -> NovelOffline.cancel(pluginId, listOf(ch))
+                            isSaved -> scope.launch(Dispatchers.IO) { NovelOffline.delete(context, pluginId, path, ch.path) }
+                            else -> NovelOffline.enqueue(context, d, listOf(ch)) { e ->
+                                if (e == null) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.saved_for_offline_reading, "Saved for offline reading"))
+                                else if (e !is CancellationException) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.rd_failed, "Couldn't save a chapter: %1\$s", e.message ?: ""))
+                            }
+                        }
+                    }, modifier = Modifier.size(40.dp).testTag("novel_offline_${ch.path.hashCode()}")) {
+                        when {
+                            waitingCh -> CircularProgressIndicator(color = SpotifyGreen, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                            isSaved -> Icon(Icons.Default.DownloadDone, stringResource(R.string.saved_on_this_device_tap_to), tint = SpotifyGreen, modifier = Modifier.size(20.dp))
+                            else -> Icon(Icons.Default.Download, stringResource(R.string.save_for_offline_reading), tint = TextTertiary, modifier = Modifier.size(20.dp))
+                        }
+                    }
                 }
             }
             if (d.totalPages > morePage) item("more") {
@@ -767,6 +830,7 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
     LaunchedEffect(pluginId, path) {
         withContext(Dispatchers.IO) { NovelSources.ensureLoaded(context); NovelLibrary.ensureLoaded(context) }
         if (details == null) details = runCatching { NovelSources.details(context, pluginId, path) }.getOrNull()
+            ?: withContext(Dispatchers.IO) { NovelOffline.details(context, pluginId, path) } // r39 item 31: offline
     }
     val chapters = details?.chapters.orEmpty()
     val index = chapters.indexOfFirst { it.path == current }
@@ -836,7 +900,10 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
         if (!ttsNextChapter) { speech?.stop(); ttsPlaying = false; ttsAt = -1 }
         try {
             // The next chapter is often already here (fetched while the previous one was read).
-            val html = NovelChapterCache.get(pluginId, current) ?: NovelSources.chapterHtml(context, pluginId, current).also { NovelChapterCache.put(pluginId, current, it) }
+            // r39 item 31: a chapter saved on the phone reads from disk (no network, works with the source removed).
+            val html = NovelChapterCache.get(pluginId, current)
+                ?: withContext(Dispatchers.IO) { NovelOffline.read(context, pluginId, path, current) }
+                ?: NovelSources.chapterHtml(context, pluginId, current).also { NovelChapterCache.put(pluginId, current, it) }
             val ps = withContext(Dispatchers.Default) { NovelText.paragraphs(html) }
             if (ps.isEmpty()) error("This chapter has no text")
             paras = ps
@@ -857,6 +924,7 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
         if (paras == null || index < 0) return@LaunchedEffect
         val next = chapters.getOrNull(index + 1) ?: return@LaunchedEffect
         if (NovelChapterCache.get(pluginId, next.path) != null) return@LaunchedEffect
+        if (withContext(Dispatchers.IO) { NovelOffline.read(context, pluginId, path, next.path) } != null) return@LaunchedEffect
         kotlinx.coroutines.delay(1_500)
         runCatching { NovelSources.chapterHtml(context, pluginId, next.path) }.getOrNull()?.let { NovelChapterCache.put(pluginId, next.path, it) }
     }

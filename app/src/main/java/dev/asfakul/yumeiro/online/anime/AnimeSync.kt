@@ -126,7 +126,7 @@ object AnimeSync {
     fun onProgress(context: Context, detail: OnlineDetail, episode: OnlineEpisode?, index: Int, positionMs: Long, durationMs: Long) {
         // TRACK-2: with Tracking V2 switched on, V2 owns tracker writes (disk queue, matching, retries).
         if (dev.asfakul.yumeiro.tracking.v2.TrackV2.onVideo(context, detail, episode, index, positionMs, durationMs)) return
-        if (durationMs <= 0 || positionMs < durationMs * 0.85) return
+        if (durationMs <= 0 || positionMs < durationMs * dev.asfakul.yumeiro.tracking.TrackThreshold.fraction()) return
         if (dev.asfakul.yumeiro.security.Privacy.incognito.value) return
         val isAnime = AnimeIds.isAnime(detail)
         val trackable = detail.kind != OnlineKind.LIVE && detail.kind != OnlineKind.OTHER
@@ -149,14 +149,23 @@ object AnimeSync {
                 if (name in claimed) runCatching(block).onFailure { failed("$key|$name", name, it) }
             }
             val needIds = isAnime && (claimed.any { it in ANIME_TRACKERS } || "simkl" in claimed)
+            // r39 item 32: the MAL id linked to this series (by hand or an earlier match) wins over a new lookup.
+            val malKey = dev.asfakul.yumeiro.tracking.mal.MalTrack.videoKey(detail.api, detail.url)
+            val linkedMal = dev.asfakul.yumeiro.tracking.mal.MalTrack.idFor(app, malKey)
             val idsResult = if (needIds) runCatching { AnimeIds.of(client, detail) } else null
-            val ids = idsResult?.getOrNull()
+            val ids = idsResult?.getOrNull()?.let { if (linkedMal != null) it.copy(mal = linkedMal) else it }
             for (name in ANIME_TRACKERS) track(name) {
                 idsResult?.exceptionOrNull()?.let { throw it } // id lookup failed: retry this tracker later
                 val i = ids ?: return@track
                 when (name) {
                     "anilist" -> i.anilist?.let { AniList.watched(client, it, num, i.episodes) }
-                    "mal" -> i.mal?.let { MyAnimeList.watched(app, client, it, num, i.episodes) }
+                    "mal" -> i.mal?.let { id ->
+                        val r = runCatching { MyAnimeList.watched(app, client, id, num, i.episodes) }
+                        dev.asfakul.yumeiro.tracking.mal.MalTrack.progressResult(app, malKey, id, false, detail.name,
+                            r.getOrNull() == true, r.exceptionOrNull()?.let { dev.asfakul.yumeiro.tracking.mal.MalTrack.friendly(it) }
+                                ?: if (MyAnimeList.signedIn) dev.asfakul.yumeiro.tracking.mal.MalTrack.ERR_NOT_FOUND else dev.asfakul.yumeiro.tracking.mal.MalTrack.ERR_SIGNED_OUT)
+                        r.getOrThrow()
+                    }
                     "kitsu" -> i.mal?.let { dev.asfakul.yumeiro.tracking.Kitsu.watched(app, client, it, num, i.episodes) }
                 }
             }
@@ -189,6 +198,11 @@ object AnimeSync {
                 "mal-login" -> {
                     val before = OnlineSettings.secret("mal_token")
                     MyAnimeList.handleRedirect(app, uri, client)
+                    // r39 item 32: name + avatar for Settings → Tracking, then send anything that waited for sign-in.
+                    if (OnlineSettings.secret("mal_token") != before) {
+                        runCatching { dev.asfakul.yumeiro.tracking.mal.MalTrack.refreshProfile(app) }
+                        dev.asfakul.yumeiro.tracking.mal.MalTrack.syncNow(app)
+                    }
                     signInMessage("MyAnimeList", before, OnlineSettings.secret("mal_token"), MyAnimeList.user())
                 }
                 else -> return@launch

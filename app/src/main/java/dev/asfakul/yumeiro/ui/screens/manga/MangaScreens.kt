@@ -486,6 +486,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             .filter { it.providerId == providerId && it.mangaUrl == url }.map { it.chapterUrl }.toSet()
     }
     val entry = library.firstOrNull { it.providerId == providerId && it.url == url }
+    var dlSheet by remember { mutableStateOf(false) }
     val item = MangaItem(providerId, url, details?.title?.takeIf { it.isNotBlank() } ?: title,
         details?.cover?.takeIf { it.isNotBlank() } ?: entry?.cover ?: cover?.takeIf { it.isNotBlank() })
     // Saved before the details arrived (or saved from an older build without a cover): fill it in now.
@@ -514,8 +515,42 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
         )
     }
 
+    // r39 item 31: download several chapters at once (next 1 / 5 / 10 / 25, unread, all), stop, or remove them all.
+    run {
+        val all = chapters.orEmpty()
+        // The title page lists newest first; reading order is the reverse.
+        val order = remember(all) { all.asReversed().map { it.url } }
+        val readSet = entry?.readChapters.orEmpty().toSet()
+        val waitingKeys = all.map { MangaOffline.folderName(providerId, it.url) }.filter { it in saving }
+        fun picked(c: dev.asfakul.yumeiro.sources.reading.ReadingDownloads.Choice) =
+            dev.asfakul.yumeiro.sources.reading.ReadingDownloads.pick(order, readSet, savedUrls, entry?.lastChapterUrl, c)
+        dev.asfakul.yumeiro.ui.components.ReadingDownloadSheet(
+            open = dlSheet, title = item.title, savedCount = savedUrls.size, waiting = waitingKeys.size,
+            count = { c -> if (provider == null) 0 else picked(c).count { u -> MangaOffline.folderName(providerId, u) !in saving } },
+            onPick = { c ->
+                val p = provider ?: return@ReadingDownloadSheet
+                val urls = picked(c).toSet()
+                val list = all.asReversed().filter { it.url in urls }
+                var told = false // one error message for the batch, not one per chapter
+                list.forEach { ch -> MangaOffline.enqueue(context, p, item, ch) { e ->
+                    if (e != null && e !is kotlinx.coroutines.CancellationException && !told) { told = true
+                        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Couldn't save: ${OnlineErrors.friendly(e)}") }
+                } }
+                if (list.isNotEmpty()) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.rd_queued, "Downloading %1\$d chapters", list.size))
+            },
+            onStop = { all.forEach { ch -> if (MangaOffline.folderName(providerId, ch.url) in saving) MangaOffline.cancel(providerId, ch.url) } },
+            onRemoveAll = {
+                savedUrls.forEach { u -> MangaOffline.delete(context, providerId, u) }
+                dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.removed_from_this_device, "Removed from this device"))
+            },
+            onDismiss = { dlSheet = false },
+        )
+    }
+
     Column(Modifier.fillMaxSize().testTag("manga_detail")) {
         SubPageHeader(title = item.title, onBack = onBack, subtitle = provider?.name) {
+            if (offlineOn && (provider != null || savedUrls.isNotEmpty()) && !chapters.isNullOrEmpty())
+                dev.asfakul.yumeiro.ui.components.ReadingDownloadButton(saved = savedUrls.isNotEmpty()) { dlSheet = true }
             IconButton(onClick = { MangaLibrary.toggleSaved(context, item) }, modifier = Modifier.testTag("manga_save")) {
                 Icon(if (entry?.saved == true) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, stringResource(R.string.save), tint = if (entry?.saved == true) SpotifyGreen else TextPrimary)
             }
