@@ -91,6 +91,7 @@ fun TitleArtButton(onClick: () -> Unit) {
  * r39 items 40 / 41: change or reset a title's poster and banner (pictures from the phone's gallery, kept on the
  * phone, shown online and offline). One sheet in the app's sheet style.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun TitleArtSheet(key: String, open: Boolean, onDismiss: () -> Unit) {
     if (!open) return
@@ -139,6 +140,7 @@ private fun ArtRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label:
  * r39 item 42: the person's note on a title, on its page (online and offline). Empty: a small "Add a note" row.
  * A tap opens the note in a sheet; blank and Save removes it.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun TitleNoteCard(key: String, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current

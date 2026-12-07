@@ -131,7 +131,7 @@ fun MalTrackButton(key: String, title: String, manga: Boolean, novel: Boolean = 
     if (open) MalTrackSheet(key, title, manga, novel, onDismiss = { open = false })
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun MalTrackSheet(key: String, title: String, manga: Boolean, novel: Boolean, onDismiss: () -> Unit) {
     val context = LocalContext.current
