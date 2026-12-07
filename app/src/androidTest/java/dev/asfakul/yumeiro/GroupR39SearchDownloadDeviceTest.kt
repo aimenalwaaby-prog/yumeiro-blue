@@ -7,7 +7,7 @@ package dev.asfakul.yumeiro
 
 import android.os.SystemClock
 import android.util.Log
-import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -144,8 +144,15 @@ class GroupR39SearchDownloadDeviceTest {
         assertFalse("the hidden title is not on the home", hasText("Yu R39 Hidden Gem Own"))
         rule.runOnUiThread { TabSearch.toggle(TabSearch.YUMIX_PICK) }
         wait("search field") { has("hue_section_search") }
-        rule.onAllNodes(hasSetTextAction(), true).onFirst().performTextInput("hidden gem")
-        wait("the extension's own search found it", 30_000) { hasText("Yu R39 Hidden Gem Own") }
+        rule.onAllNodesWithTag("hue_section_search", true).onFirst().performTextInput("hidden gem")
+        val direct = runBlocking { OnlineRepository.searchPage(ExtensionManager.provider(own.name)!!, "hidden gem", 1) }.map { it.name to it.api }
+        log("a direct search of ${own.name}: $direct")
+        fun countText() = runCatching { rule.onAllNodesWithTag("hue_section_search_count", true).onFirst().fetchSemanticsNode().config
+            .getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString() }.getOrNull()
+        val found = runCatching { wait("the extension's own search found it", 30_000) { hasText("Yu R39 Hidden Gem Own") } }
+        log("a count='${countText()}' field='${runCatching { rule.onAllNodesWithTag("hue_section_search", true).onFirst().fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText) }.getOrNull()}'")
+        if (found.isFailure) FirstRun.shot("r39_sd_a_not_found")
+        found.getOrThrow()
         assertFalse("another extension's result shown", hasText("Yu R39 Hidden Gem Other"))
         assertTrue("the count names the extension", hasText("on ${own.name}"))
         FirstRun.shot("r39_sd_a_search")

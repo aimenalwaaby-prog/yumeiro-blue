@@ -49,6 +49,7 @@ import dev.asfakul.yumeiro.sources.manga.MangaProvider
 import dev.asfakul.yumeiro.sources.novel.NovelChapter
 import dev.asfakul.yumeiro.sources.novel.NovelDetails
 import dev.asfakul.yumeiro.sources.novel.NovelOffline
+import dev.asfakul.yumeiro.ui.components.AppMessageHost
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import dev.asfakul.yumeiro.ui.navigation.NavPrefs
 import dev.asfakul.yumeiro.ui.screens.library.ReadingPage
@@ -209,7 +210,7 @@ class GroupR39OfflineDeviceTest {
         SourceHub.publishManga("yu_r39_off_bridge", listOf(provider(online = false)))
         network(false)
         val opened = ArrayList<String>()
-        rule.setContent { MTPlayerTheme { Box(Modifier.fillMaxSize()) { MangaDetailScreen(pid, manga.url, manga.title, onBack = {}, onRead = { _, ch -> opened += ch.url }) } } }
+        rule.setContent { MTPlayerTheme { Box(Modifier.fillMaxSize()) { MangaDetailScreen(pid, manga.url, manga.title, onBack = {}, onRead = { _, ch -> opened += ch.url }); AppMessageHost() } } }
         wait("description shown offline", 30_000) { hasText("Yu R39 manga description kept offline") }
         chapters.forEach { c -> assertTrue("${c.name} listed offline", showText(c.name)) }
         FirstRun.shot("r39_off_b_manga")
@@ -227,7 +228,7 @@ class GroupR39OfflineDeviceTest {
         seedDownloads()
         network(false)
         val opened = ArrayList<String>()
-        rule.setContent { MTPlayerTheme { Box(Modifier.fillMaxSize()) { NovelDetailScreen(plugin, novel.path, novel.name, null, onBack = {}, onRead = { _, ch -> opened += ch.path }) } } }
+        rule.setContent { MTPlayerTheme { Box(Modifier.fillMaxSize()) { NovelDetailScreen(plugin, novel.path, novel.name, null, onBack = {}, onRead = { _, ch -> opened += ch.path }); AppMessageHost() } } }
         wait("summary shown offline", 40_000) { hasText("Yu R39 novel summary kept offline") }
         novelChapters.forEach { c -> assertTrue("${c.name} listed offline", showText(c.name)) }
         FirstRun.shot("r39_off_c_novel")
@@ -286,6 +287,7 @@ class GroupR39OfflineDeviceTest {
                 val scope = rememberCoroutineScope()
                 Box(Modifier.fillMaxSize()) {
                     OnlineDetailScreen(api, showUrl, onBack = {}, onOpenTitle = {}, onOpenExtensions = {}, onPlayVideo = {})
+                    AppMessageHost()
                 }
                 androidx.compose.runtime.LaunchedEffect(Unit) { probe = { playOrSaved(ctx, scope, d, "", 2, {}) } }
             }
