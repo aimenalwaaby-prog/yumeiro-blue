@@ -41,7 +41,7 @@ class FrozenClockWatchTest {
         val w = FrozenClockWatch()
         assertEquals(Action.NUDGE, run(w, 5)[4])
         w.tick(true, true, false, 7_000L, 10_000L) // plays again
-        assertEquals(Action.NUDGE, run(w, 6, pos = 7_000L)[4])
+        assertEquals(Action.NUDGE, run(w, 6, pos = 7_000L)[3]) // the moving tick already set the baseline
     }
 
     @Test fun theNudgeSeekMoves() {
