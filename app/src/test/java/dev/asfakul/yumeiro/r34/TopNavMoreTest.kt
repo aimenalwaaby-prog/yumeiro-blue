@@ -48,27 +48,27 @@ class TopNavMoreTest {
 
     @Test fun b_pagesFromTheBottomBarCanBeAddedAndCountTowardsFour() {
         val offered = TopNavPrefs.offeredPages()
-        assertTrue("Downloads, History and Sports offered: $offered", offered.containsAll(listOf(Shortcut.DOWNLOADS, Shortcut.HISTORY, Shortcut.SPORTS)))
+        assertTrue("Live, History and Sports offered: $offered", offered.containsAll(listOf(Shortcut.LIVE, Shortcut.HISTORY, Shortcut.SPORTS)))
         assertFalse("Inbox / Extensions / AI are actions already", offered.any { it in setOf(Shortcut.INBOX, Shortcut.EXTENSIONS, Shortcut.ASSISTANT) })
-        assertTrue(TopNavPrefs.togglePage(ctx, Shortcut.DOWNLOADS))
-        assertEquals(listOf(Shortcut.DOWNLOADS), TopNavPrefs.pages.value)
+        assertTrue(TopNavPrefs.togglePage(ctx, Shortcut.LIVE))
+        assertEquals(listOf(Shortcut.LIVE), TopNavPrefs.pages.value)
         assertFalse("a 5th icon is refused", TopNavPrefs.togglePage(ctx, Shortcut.HISTORY))
         assertFalse("an action cannot be added past four either", TopNavPrefs.toggle(ctx, Action.ASSISTANT))
         assertTrue(TopNavPrefs.toggle(ctx, Action.INBOX)) // off: room for one more
         assertTrue(TopNavPrefs.togglePage(ctx, Shortcut.HISTORY))
-        assertEquals(listOf(Shortcut.DOWNLOADS, Shortcut.HISTORY), TopNavPrefs.pages.value)
+        assertEquals(listOf(Shortcut.LIVE, Shortcut.HISTORY), TopNavPrefs.pages.value)
         assertNull("never twice", TopNavPrefs.toggledPage(TopNavPrefs.on.value, TopNavPrefs.pages.value, Shortcut.INBOX))
     }
 
     @Test fun c_pagesAreSavedAndReloaded() {
         TopNavPrefs.toggle(ctx, Action.SHOW_VIDEOS)
         TopNavPrefs.togglePage(ctx, Shortcut.SPORTS)
-        TopNavPrefs.togglePage(ctx, Shortcut.DOWNLOADS)
-        assertEquals("search,inbox,page:sports,page:downloads", ctx.getSharedPreferences("yu_top_nav", Context.MODE_PRIVATE).getString("actions", null))
+        TopNavPrefs.togglePage(ctx, Shortcut.LIVE)
+        assertEquals("search,inbox,page:sports,page:live", ctx.getSharedPreferences("yu_top_nav", Context.MODE_PRIVATE).getString("actions", null))
         TopNavPrefs.resetForTest(emptyList()); val f = TopNavPrefs::class.java.getDeclaredField("loaded"); f.isAccessible = true; f.setBoolean(TopNavPrefs, false)
         TopNavPrefs.init(ctx)
         assertEquals(listOf(Action.SEARCH, Action.INBOX), TopNavPrefs.on.value)
-        assertEquals(listOf(Shortcut.SPORTS, Shortcut.DOWNLOADS), TopNavPrefs.pages.value)
+        assertEquals(listOf(Shortcut.SPORTS, Shortcut.LIVE), TopNavPrefs.pages.value)
     }
 
     @Test fun d_theBarShowsAPickedPageAndOpensIt() {
@@ -77,12 +77,12 @@ class TopNavMoreTest {
             MTPlayerTheme {
                 MTTopBar(
                     title = "Library", searchQuery = "", onSearchQueryChange = {}, onInboxClick = {},
-                    topActions = listOf(Action.SEARCH, Action.INBOX), topPages = listOf(Shortcut.DOWNLOADS, Shortcut.HISTORY),
+                    topActions = listOf(Action.SEARCH, Action.INBOX), topPages = listOf(Shortcut.LIVE, Shortcut.HISTORY),
                     onTopPageClick = { opened = it },
                 )
             }
         }
-        assertEquals(1, rule.onAllNodesWithTag("topbar_page_downloads", true).fetchSemanticsNodes().size)
+        assertEquals(1, rule.onAllNodesWithTag("topbar_page_live", true).fetchSemanticsNodes().size)
         assertEquals(1, rule.onAllNodesWithTag("topbar_page_history", true).fetchSemanticsNodes().size)
         rule.onNodeWithTag("topbar_page_history", true).performClick()
         assertEquals(Shortcut.HISTORY, opened)

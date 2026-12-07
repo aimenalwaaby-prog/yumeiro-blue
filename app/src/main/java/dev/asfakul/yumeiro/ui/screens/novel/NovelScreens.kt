@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.novel
 
+import androidx.compose.material.icons.filled.Wallpaper
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -645,7 +646,10 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
         withContext(Dispatchers.IO) { NovelSources.ensureLoaded(context); NovelLibrary.ensureLoaded(context) }
         if (details != null && attempt == 0) return@LaunchedEffect
         error = null
-        try { details = NovelSources.details(context, pluginId, path); morePage = 1 }
+        try {
+            details = NovelSources.details(context, pluginId, path); morePage = 1
+            details?.let { dd -> withContext(Dispatchers.IO) { NovelOffline.refreshBook(context, dd) } }
+        }
         catch (e: CancellationException) { throw e } catch (e: Exception) {
             // r39 item 31: no connection, or the source broke / was removed: the chapters saved on this phone open.
             val saved = withContext(Dispatchers.IO) { NovelOffline.details(context, pluginId, path) }
@@ -694,8 +698,24 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
     LaunchedEffect(d != null) {
         if (d != null) withContext(Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.intel.TasteSignals.opened(context, tasteRef) } }
     }
+    // r39 item 39: with no connection a saved chapter opens; another one says to connect (the list stays whole).
+    val openChapter: (NovelItem, NovelChapter) -> Unit = { it, ch ->
+        if (ch.path !in savedPaths && !dev.asfakul.yumeiro.network.Connectivity.isOnline(context))
+            dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.offline_cant_load, "Can't load — connect to the internet"))
+        else onRead(it, ch)
+    }
+    // r39 items 40-42: the person's own poster / banner and note for this title.
+    val artKey = dev.asfakul.yumeiro.library.TitleArt.novelKey(pluginId, path)
+    val myCover = dev.asfakul.yumeiro.ui.components.rememberTitleArt(artKey, banner = false, fallback = d?.cover ?: cover)
+    val myBanner = dev.asfakul.yumeiro.ui.components.rememberTitleArt(artKey, banner = true, fallback = null)
+    var artSheet by remember { mutableStateOf(false) }
+    dev.asfakul.yumeiro.ui.components.TitleArtSheet(artKey, artSheet) { artSheet = false }
     Column(Modifier.fillMaxSize().testTag("novel_detail")) {
         SubPageHeader(title = d?.name ?: name, onBack = onBack, subtitle = NovelSources.plugin(pluginId)?.name) {
+            dev.asfakul.yumeiro.ui.screens.tracking.MalTrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.novelKey(pluginId, path), item.name, manga = true, novel = true)
+            IconButton(onClick = { artSheet = true }, modifier = Modifier.testTag("title_art_button")) {
+                Icon(Icons.Default.Wallpaper, tr(R.string.title_art_edit, "Poster & banner"), tint = TextPrimary)
+            }
             if (d != null && d.chapters.isNotEmpty()) dev.asfakul.yumeiro.ui.components.ReadingDownloadButton(saved = savedPaths.isNotEmpty()) { dlSheet = true }
             val saved = entry?.saved == true
             IconButton(onClick = { scope.launch(Dispatchers.IO) { NovelLibrary.setSaved(context, item, !saved) } }, modifier = Modifier.testTag("novel_save")) {
@@ -720,10 +740,14 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
             )
         }
         LazyColumn(Modifier.fillMaxSize().testTag("novel_chapters"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp)) {
+            myBanner?.let { bn -> item("banner") {
+                coil.compose.AsyncImage(model = bn, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(150.dp).padding(bottom = 10.dp).clip(yuRound(16)).testTag("title_custom_banner"))
+            } }
             item("head") {
                 Row {
                     Box(Modifier.width(108.dp).aspectRatio(0.7f).clip(yuRound(12)).background(GlassFill)) {
-                        dev.asfakul.yumeiro.ui.screens.online.PosterImage(d.cover, dev.asfakul.yumeiro.sources.novel.NovelImageHeaders.of(d.pluginId), Modifier.fillMaxSize(), fallbackIcon = Icons.AutoMirrored.Filled.MenuBook)
+                        dev.asfakul.yumeiro.ui.screens.online.PosterImage(myCover, dev.asfakul.yumeiro.sources.novel.NovelImageHeaders.of(d.pluginId), Modifier.fillMaxSize(), fallbackIcon = Icons.AutoMirrored.Filled.MenuBook)
                     }
                     Column(Modifier.padding(start = 14.dp)) {
                         d.author?.let { Text(it, color = TextSecondary, fontSize = 13.sp, maxLines = 2) }
@@ -741,9 +765,10 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
                 val resume = entry?.chapterPath?.let { p -> d.chapters.firstOrNull { it.path == p } }
                 val start = resume ?: d.chapters.firstOrNull()
                 if (start != null) Button(
-                    onClick = { onRead(item, start) }, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
+                    onClick = { openChapter(item, start) }, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                     modifier = Modifier.fillMaxWidth().padding(top = 14.dp).heightIn(min = 48.dp).testTag("novel_read"),
                 ) { Text(if (resume != null) "Continue · ${resume.name}" else tr(R.string.start_reading, "Start reading"), maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold) }
+                dev.asfakul.yumeiro.ui.components.TitleNoteCard(artKey, Modifier.padding(top = 12.dp))
                 dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef, Modifier.padding(top = 12.dp))
                 // B20: novels alike in characters and story (AniList tags).
                 dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp))
@@ -756,7 +781,7 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
             items(chapters, key = { it.path }) { ch ->
                 val current = entry?.chapterPath == ch.path
                 val read = entry?.readChapters?.contains(ch.path) == true
-                Row(Modifier.fillMaxWidth().combinedClickable(onLongClick = { markFor = ch }) { onRead(item, ch) }.padding(vertical = 12.dp).testTag("novel_chapter"), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().combinedClickable(onLongClick = { markFor = ch }) { openChapter(item, ch) }.padding(vertical = 12.dp).testTag("novel_chapter"), verticalAlignment = Alignment.CenterVertically) {
                     Text(ch.name, color = if (current) SpotifyGreen else if (read) TextTertiary else TextPrimary, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     ch.released?.let { Text(it.take(16), color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 8.dp)) }
                     // r39 item 31: save this chapter / waiting (tap to stop) / saved (tap to remove).

@@ -74,6 +74,40 @@ internal object LibraryShelves {
     fun saved(bookmarks: List<OnlineBookmarks.Bookmark>, d: dev.asfakul.yumeiro.library.LibraryCategories.Data): List<OnlineBookmarks.Bookmark> =
         bookmarks.filter { it.listed || it.favorite || d.of(it.key).isNotEmpty() }.sortedByDescending { it.addedAt }
 
+    /**
+     * r39 item 37: one Library list. Saved titles and downloaded titles together (a downloaded title that is not saved
+     * joins as a plain entry, newest download first among the rest); no separate Downloaded shelf. Pure.
+     */
+    fun unified(saved: List<OnlineBookmarks.Bookmark>, downloaded: List<Downloaded>): List<OnlineBookmarks.Bookmark> {
+        val have = saved.mapTo(HashSet()) { it.key }
+        val extra = downloaded.filter { it.key !in have }.map { d ->
+            OnlineBookmarks.Bookmark(d.api, d.titleUrl, d.title, d.posterUrl, d.posterHeaders, null, OnlineBookmarks.Status.NONE, d.at)
+        }
+        return (saved + extra).sortedByDescending { it.addedAt }
+    }
+
+    /**
+     * r39 item 37: the Reading library's manga. Saved titles plus every title with saved chapters (one entry per title,
+     * an existing reading entry kept so progress shows), like online content. Pure.
+     */
+    fun mangaUnified(entries: List<MangaLibrary.Entry>, downloaded: List<dev.asfakul.yumeiro.sources.manga.MangaOffline.Saved>): List<MangaLibrary.Entry> {
+        val byKey = entries.associateBy { it.providerId + "|" + it.url }
+        val dl = downloaded.groupBy { it.providerId + "|" + it.mangaUrl }
+        val extra = dl.filterKeys { byKey[it]?.saved != true }.map { (k, g) ->
+            byKey[k] ?: MangaLibrary.Entry(g[0].providerId, g[0].mangaUrl, g[0].mangaTitle)
+        }
+        return entries.filter { it.saved } + extra
+    }
+
+    /** r39 item 37: the Reading library's novels, saved plus downloaded (see [mangaUnified]). Pure. */
+    fun novelUnified(entries: Collection<NovelLibrary.Entry>, books: List<dev.asfakul.yumeiro.sources.novel.NovelOffline.Book>): List<NovelLibrary.Entry> {
+        val byKey = entries.associateBy { it.pluginId + "|" + it.path }
+        val extra = books.filter { byKey[it.pluginId + "|" + it.path]?.saved != true }.map { b ->
+            byKey[b.pluginId + "|" + b.path] ?: NovelLibrary.Entry(b.pluginId, b.path, b.name, b.cover)
+        }
+        return entries.filter { it.saved } + extra
+    }
+
     /** Reading shelf: saved manga and saved novels together, the one touched last first. */
     fun reading(manga: List<MangaLibrary.Entry>, novels: Collection<NovelLibrary.Entry>): List<Book> =
         (manga.filter { it.saved }.map { Book(Kind.MANGA, it.providerId, it.url, it.title, it.cover, it.lastChapterName, it.updatedAt) } +
@@ -204,6 +238,8 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoCategorySection
     onSelect: (String?) -> Unit, onEdit: () -> Unit, onOpenTitle: (OnlineBookmarks.Bookmark) -> Unit,
     onSetCategories: (OnlineBookmarks.Bookmark) -> Unit, onSeeAll: () -> Unit,
     spec: ShelfLayout.Spec, available: androidx.compose.ui.unit.Dp,
+    /** r39 item 37: downloaded episodes per title key; those titles carry a download mark and open offline too. */
+    downloadedBy: Map<String, Int> = emptyMap(),
 ) {
     if (saved.isEmpty()) return
     val cats = dev.asfakul.yumeiro.library.LibraryCategories
@@ -217,9 +253,29 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoCategorySection
     val title = sel?.let { id -> data.categories.first { it.id == id } }?.let { categoryLabel(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, it) } ?: tr(R.string.all, "All")
     if (list.isEmpty()) item(key = "lib_cat_empty") { CategoryEmpty() }
     else shelfSection(title, list.size, "lib_shelf_cat", onSeeAll, list, spec, available, { it.key }) { b, w ->
+        val dl = downloadedBy[b.key] ?: 0
+        val note = if (dl > 0) tr(R.string.lib_downloaded_eps, "%1\$s downloaded", dl)
+            else b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label ?: b.api
         ShelfCard(
-            b.name, b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label ?: b.api, spec.card, "lib_shelf_title", width = w,
+            b.name, note, spec.card, if (dl > 0) "lib_shelf_title_dl" else "lib_shelf_title", width = w,
             onLongClick = { onSetCategories(b) }, onClick = { onOpenTitle(b) },
-        ) { dev.asfakul.yumeiro.ui.screens.online.PosterImage(b.posterUrl, b.posterHeaders, Modifier.fillMaxSize()) }
+        ) { TitlePoster(b.api, b.url, b.posterUrl, b.posterHeaders, local = dl > 0) }
     }
+}
+
+/**
+ * r39 items 37 / 40: a Library poster. The person's own picture for the title first (kept on the phone), then for a
+ * downloaded title the copy saved with its downloads (shows with no connection), else the source's picture.
+ */
+@Composable
+internal fun TitlePoster(api: String, url: String, posterUrl: String?, headers: Map<String, String>, local: Boolean) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val custom = dev.asfakul.yumeiro.library.TitleArt.changes.collectAsState().value
+    val shown = androidx.compose.runtime.produceState(posterUrl, api, url, local, custom) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            dev.asfakul.yumeiro.library.TitleArt.uri(ctx, dev.asfakul.yumeiro.library.TitleArt.videoKey(api, url), banner = false)
+                ?: if (local) dev.asfakul.yumeiro.online.download.OfflineMeta.imageOrUrl(ctx, api, url, posterUrl) else posterUrl
+        }
+    }.value
+    dev.asfakul.yumeiro.ui.screens.online.PosterImage(shown, headers, Modifier.fillMaxSize())
 }

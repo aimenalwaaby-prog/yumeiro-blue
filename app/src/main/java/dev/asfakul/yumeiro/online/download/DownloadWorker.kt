@@ -107,7 +107,16 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                             out = renamed
                         }
                     }
-                    val n = forced(client, item, part, onProgress, onExt)
+                    // r39 item 34: AnimePahe's (kwik) links are short-lived and tied to the session that found them; a
+                    // queued episode whose link was refused (401/403/404/410) gets one fresh link at once instead of
+                    // failing with "tap retry".
+                    val n = try { forced(client, item, part, onProgress, onExt) } catch (e: HttpStatus) {
+                        if (item.kind != OnlineDownloads.Kind.EPISODE || e.code !in REFRESH_CODES) throw e
+                        Log.i(LOG, "HTTP ${e.code}: a fresh link for ${item.title}")
+                        item = resolveEpisode(item)
+                        if (part.length() > 0 && !item.isHls) part.delete() // a new link may be another file
+                        forced(client, item, part, onProgress, onExt)
+                    }
                     indexForSeeking(id, part, n, onExt)
                 }
             }
@@ -343,6 +352,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
 }
 
 internal class HttpStatus(val code: Int) : IOException("HTTP $code")
+/** r39 item 34: answers that mean the link itself went stale. */
+internal val REFRESH_CODES = setOf(401, 403, 404, 410)
 internal class NoLink(message: String) : IOException(message)
 
 /** Parallel-download gate: at most [DownloadSettings.parallel] running, one per extension key. */

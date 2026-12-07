@@ -331,7 +331,7 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
     val canHide = done && hideOn
     Row(
         Modifier.fillMaxWidth().clip(yuRound(14)).background(DarkSurfaceContainer)
-            .clickable(enabled = done) { scope.launch { play(context, d, onPlayVideo) } }.padding(10.dp).testTag("library_download"),
+            .clickable(enabled = done) { scope.launch { playDownload(context, d, onPlayVideo) } }.padding(10.dp).testTag("library_download"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(54.dp).aspectRatio(2f / 3f).clip(yuRound(8))) {
@@ -388,7 +388,7 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
 }
 
 /** G8 D8 (R17): finding the file (mkdirs + exists) ran on the main thread on every tap. */
-private suspend fun play(context: android.content.Context, d: OnlineDownloads.Item, onPlayVideo: (VideoItem) -> Unit) {
+internal suspend fun playDownload(context: android.content.Context, d: OnlineDownloads.Item, onPlayVideo: (VideoItem) -> Unit) {
     var sidecars = emptyList<dev.asfakul.yumeiro.stream.StreamSubtitle>()
     var skips = emptyList<dev.asfakul.yumeiro.online.anime.AniSkip.Segment>()
     val uri = withContext(Dispatchers.IO) {

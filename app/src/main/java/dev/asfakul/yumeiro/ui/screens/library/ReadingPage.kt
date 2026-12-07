@@ -137,7 +137,12 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
     val context = LocalContext.current
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { NovelLibrary.ensureLoaded(context) } }
     val library by NovelLibrary.entries.collectAsState()
-    val savedAll = remember(library) { library.values.filter { it.saved }.sortedBy { it.name.lowercase() } }
+    // r39 item 37: novels with saved chapters stand here too, like any saved novel.
+    val dlGen by dev.asfakul.yumeiro.sources.novel.NovelOffline.changes.collectAsState()
+    val dl by androidx.compose.runtime.produceState(emptyList<dev.asfakul.yumeiro.sources.novel.NovelOffline.Book>(), dlGen) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.sources.novel.NovelOffline.books(context) }
+    }
+    val savedAll = remember(library, dl) { LibraryShelves.novelUnified(library.values, dl).sortedBy { it.name.lowercase() } }
     fun item(e: NovelLibrary.Entry) = NovelItem(e.pluginId, e.name, e.path, e.cover)
     // r37 item 7: the same Reading categories as the Manga tab.
     val cats = readingCategories()

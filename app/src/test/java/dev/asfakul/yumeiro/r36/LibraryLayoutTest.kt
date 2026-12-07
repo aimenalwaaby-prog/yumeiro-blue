@@ -66,7 +66,7 @@ class LibraryLayoutTest {
         assertEquals(s, ShelfLayout.decode(ShelfLayout.Page.LIBRARY, ShelfLayout.encode(s)))
         assertEquals("#62-12 downward scroll by default", ShelfLayout.Scroll.VERTICAL, ShelfLayout.defaults(ShelfLayout.Page.LIBRARY).scroll)
         assertEquals(ShelfLayout.Scroll.VERTICAL, ShelfLayout.defaults(ShelfLayout.Page.READING).scroll)
-        assertEquals("only 3 or 4 per row", 3, ShelfLayout.decode(ShelfLayout.Page.READING, "c=9;k=nope").columns)
+        assertEquals("only 2 to 5 per row", 3, ShelfLayout.decode(ShelfLayout.Page.READING, "c=9;k=nope").columns)
     }
 
     @Test fun readingPostersPerRowCardStyleAndScroll() {

@@ -44,6 +44,7 @@ class MTApplication : Application(), ImageLoaderFactory {
         // Round 2: crash reports are written to the phone (Settings → Crash reports) before anything else can fail.
         runCatching { dev.asfakul.yumeiro.diagnostics.CrashLog.install(this) }
         dev.asfakul.yumeiro.cache.DataCache.init(this)
+        dev.asfakul.yumeiro.online.download.OfflineMeta.init(this)
         DeviceClass.init(this)
         // Must come first: a crashing extension must never take the whole app down.
         dev.asfakul.yumeiro.online.ExtensionGuard.install()

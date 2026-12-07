@@ -70,9 +70,13 @@ object NovelOffline {
     fun savedPaths(c: Context, pluginId: String, path: String): Set<String> = book(bookDir(c, pluginId, path))?.saved.orEmpty()
 
     /** The saved title page (offline fallback for [NovelSources.details]). */
-    fun details(c: Context, pluginId: String, path: String): NovelDetails? = book(bookDir(c, pluginId, path))?.let { b ->
-        NovelDetails(b.pluginId, b.path, b.name, b.cover, b.author, null, null, emptyList(), b.chapters)
-    }
+    fun details(c: Context, pluginId: String, path: String): NovelDetails? = bookDir(c, pluginId, path).let { dir -> book(dir)?.let { b ->
+        // r39 item 38: status, summary and genres too, so the offline page is the one seen online.
+        val o = runCatching { JSONObject(File(dir, "book.json").readText()) }.getOrNull()
+        val g = o?.optJSONArray("genres")
+        NovelDetails(b.pluginId, b.path, b.name, b.cover, b.author, o?.optString("status")?.ifBlank { null }, o?.optString("summary")?.ifBlank { null },
+            g?.let { a -> List(a.length()) { a.optString(it) } }.orEmpty(), b.chapters)
+    } }
 
     /** Every novel with at least one saved chapter, newest change first. */
     fun books(c: Context): List<Book> = root(c).listFiles { f -> f.isDirectory }
@@ -97,9 +101,16 @@ object NovelOffline {
         d.chapters.forEach { ch -> arr.put(JSONObject().put("name", ch.name).put("path", ch.path).also { o ->
             ch.number?.let { o.put("num", it) }; ch.released?.let { o.put("rel", it) } }) }
         val o = JSONObject().put("plugin", d.pluginId).put("path", d.path).put("name", d.name).put("cover", d.cover.orEmpty())
-            .put("author", d.author.orEmpty()).put("chapters", arr)
+            .put("author", d.author.orEmpty()).put("status", d.status.orEmpty()).put("summary", d.summary.orEmpty())
+            .put("genres", JSONArray(d.genres)).put("chapters", arr)
         val tmp = File(dir, "book.json.part"); tmp.writeText(o.toString())
         if (!tmp.renameTo(File(dir, "book.json"))) { File(dir, "book.json").delete(); tmp.renameTo(File(dir, "book.json")) }
+    }
+
+    /** r39 item 38: keeps the stored page current when the title loads online (only for a novel with downloads). */
+    fun refreshBook(c: Context, d: NovelDetails) {
+        val dir = bookDir(c, d.pluginId, d.path)
+        if (File(dir, "book.json").isFile && d.chapters.isNotEmpty()) runCatching { writeBook(dir, d) }
     }
 
     // ---- saving ----

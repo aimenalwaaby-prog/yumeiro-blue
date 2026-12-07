@@ -182,8 +182,26 @@ internal fun HuePage(
     val fullFeed by remember(feeds, only) { derivedStateOf { if (only == null) allFeed.toList() else hueFeed(feeds.toList(), only) } }
     // Round 13: search inside this extension's section (it can hold more than 1000 titles).
     var query by androidx.compose.runtime.saveable.rememberSaveable(name) { mutableStateOf("") }
-    val searched by androidx.compose.runtime.produceState(fullFeed, fullFeed, query) {
-        value = if (query.isBlank()) fullFeed else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { filterByTitle(fullFeed, query) { it.first.name } }
+    // r39 item 33: the search asks this extension itself too (after a short pause, 2+ letters), so titles not loaded
+    // on its home are found; results are this extension's only, never other sources'.
+    var siteHits by remember(name) { mutableStateOf<Pair<String, List<OnlineItem>>?>(null) }
+    var siteBusy by remember(name) { mutableStateOf(false) }
+    LaunchedEffect(api, query) {
+        val q = query.trim(); val provider = api
+        if (q.length < 2 || provider == null) { siteHits = null; siteBusy = false; return@LaunchedEffect }
+        kotlinx.coroutines.delay(450)
+        siteBusy = true
+        try { siteHits = q to OnlineRepository.searchPage(provider, q, 1).filter { it.api == provider.name } }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) { siteHits = q to emptyList() }
+        finally { siteBusy = false }
+    }
+    val searched by androidx.compose.runtime.produceState(fullFeed, fullFeed, query, siteHits) {
+        value = if (query.isBlank()) fullFeed else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val local = filterByTitle(fullFeed, query) { it.first.name }
+            val have = local.mapTo(HashSet()) { it.first.key }
+            local + siteHits?.takeIf { it.first == query.trim() }?.second.orEmpty().filter { have.add(it.key) }.map { it to false }
+        }
     }
     val feed = if (query.isBlank()) fullFeed else searched
     val searchAsked = dev.asfakul.yumeiro.ui.components.TabSearch.open.collectAsState().value == dev.asfakul.yumeiro.ui.components.TabSearch.YUMIX_PICK
@@ -253,20 +271,22 @@ internal fun HuePage(
                 hint = if (feeds.isEmpty()) tr(R.string.search_2, "Search %1\$s", name) else "Search ${fullFeed.size}${if (canLoadMore) "+" else ""} titles on $name",
                 tag = "hue_section_search", modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 // Enter searches the whole site when the loaded titles have no match (or nothing is loaded).
-                onDone = { if (query.isNotBlank() && (feeds.isEmpty() || feed.isEmpty())) { OnlineSearchPending.query = query.trim(); onSearch() } },
+                // r39 item 33: Enter stays on this extension (its own search runs as you type); "Search all sources" is the
+                // explicit way out.
+                onDone = {},
             )
         }
         if (query.isNotBlank()) item("section_search_state") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "${feed.size} match${if (feed.size == 1) "" else "es"} in ${fullFeed.size} loaded" + if (pagingBusy) " · looking further…" else "",
+                    "${feed.size} match${if (feed.size == 1) "" else "es"} on $name" + if (pagingBusy || siteBusy) " · looking further…" else "",
                     color = TextTertiary, fontSize = 12.sp, modifier = Modifier.weight(1f).testTag("hue_section_search_count"),
                 )
                 androidx.compose.material3.TextButton(onClick = { OnlineSearchPending.query = query.trim(); onSearch() }, modifier = Modifier.testTag("hue_search_everywhere")) { Text(stringResource(R.string.search_all_sources), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent, fontSize = 12.sp) }
             }
         }
         when {
-            api != null && !runCatching { api.hasMainPage }.getOrDefault(false) -> item("nomain") { HueNotice(tr(R.string.is_search_only_use_search_to, "%1\$s is search-only — use search to find titles", name)) }
+            api != null && query.isBlank() && !runCatching { api.hasMainPage }.getOrDefault(false) -> item("nomain") { HueNotice(tr(R.string.is_search_only_use_search_to, "%1\$s is search-only — use search to find titles", name)) }
             rows == null && loading -> item("load") { PosterGridSkeleton(3) }
             needsSetup && api != null -> item("setup") {
                 // EXT-SETUP-1 (A3): not a failure; its own settings make it work.
@@ -295,7 +315,7 @@ internal fun HuePage(
                 }
                 HueNotice("$name didn't load: $error", tr(R.string.retry, "Retry"), onRetry, second?.first, second?.second)
             }
-            feeds.isEmpty() -> item("empty") { HueNotice(tr(R.string.nothing_to_show_on_right_now, "Nothing to show on %1\$s right now", name)) }
+            feeds.isEmpty() && query.isBlank() -> item("empty") { HueNotice(tr(R.string.nothing_to_show_on_right_now, "Nothing to show on %1\$s right now", name)) }
             else -> {
                 if (feeds.size > 1) item("tabs") {
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("hue_tabs")) {

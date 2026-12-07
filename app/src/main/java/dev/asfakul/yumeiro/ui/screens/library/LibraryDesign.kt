@@ -347,7 +347,12 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
     val context = LocalContext.current
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaLibrary.load(context) } }
     val entries by MangaLibrary.entries.collectAsState()
-    val savedAll = remember(entries) { entries.filter { it.saved }.sortedBy { it.title.lowercase() } }
+    // r39 item 37: titles with saved chapters stand here too, like any saved title (no separate Downloads tab).
+    val dlGen by dev.asfakul.yumeiro.sources.manga.MangaOffline.changes.collectAsState()
+    val dl by androidx.compose.runtime.produceState(emptyList<dev.asfakul.yumeiro.sources.manga.MangaOffline.Saved>(), dlGen) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.sources.manga.MangaOffline.list(context) }
+    }
+    val savedAll = remember(entries, dl) { LibraryShelves.mangaUnified(entries, dl).sortedBy { it.title.lowercase() } }
     // r37 item 7: Reading categories over the saved manga; a long-press sets a title's categories.
     val cats = readingCategories()
     var catPick by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }

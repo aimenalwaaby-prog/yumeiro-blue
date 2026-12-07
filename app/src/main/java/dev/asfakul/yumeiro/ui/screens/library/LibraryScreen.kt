@@ -172,6 +172,8 @@ fun LibraryScreen(
     }
     val shelfDownloads by dev.asfakul.yumeiro.online.download.PrivateDownloads.visibleState()
     val shelfDownloadedAll = remember(shelfDownloads) { LibraryShelves.downloadedAll(shelfDownloads) }
+    val shelfUnified = remember(shelfSavedAll, shelfDownloadedAll) { LibraryShelves.unified(shelfSavedAll, shelfDownloadedAll) }
+    val shelfDownloadedBy = remember(shelfDownloadedAll) { shelfDownloadedAll.associate { it.key to it.episodes } }
 
     // Dialog: Create Playlist
     if (showCreateDialog) {
@@ -596,15 +598,12 @@ fun LibraryScreen(
                         contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp)),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        libraryShelves(
-                            downloaded = shelfDownloadedAll.take(LibraryShelves.MAX), downloadedCount = shelfDownloadedAll.size,
-                            onOpenDownloaded = { onOpenDownloadedTitle(it.api, it.titleUrl, it.title) }, onSeeDownloads = onOpenDownloads,
-                            spec = layoutSpec, available = available,
-                        )
+                        // r39 item 37: one list. Downloaded titles sit with the saved ones (marked, and they open their
+                        // normal page, offline too); the Downloaded shelf is gone.
                         videoCategorySection(
-                            catData, shelfSavedAll, catSelected, { catSelected = it }, { catEditing = true },
+                            catData, shelfUnified, catSelected, { catSelected = it }, { catEditing = true },
                             onOpenTitle = { onOpenOnlineTitle(it.toItem()) }, onSetCategories = { catPicking = it }, onSeeAll = onOpenVideos,
-                            spec = layoutSpec, available = available,
+                            spec = layoutSpec, available = available, downloadedBy = shelfDownloadedBy,
                         )
                         if (shelfSavedAll.isEmpty() && shelfDownloadedAll.isEmpty()) item(key = "video_empty") {
                             Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp).testTag("library_video_empty")) {

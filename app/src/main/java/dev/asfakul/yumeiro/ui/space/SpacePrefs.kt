@@ -21,7 +21,7 @@ object SpacePrefs {
 
     /** §5 defaults, in this order. */
     val DEFAULTS: List<Shortcut> = listOf(
-        Shortcut.YUMIX, Shortcut.YTMUSIC, Shortcut.YOUTUBE, Shortcut.LIVE, Shortcut.DOWNLOADS,
+        Shortcut.YUMIX, Shortcut.YTMUSIC, Shortcut.YOUTUBE, Shortcut.LIVE,
         Shortcut.ASSISTANT, Shortcut.TELEGRAM, Shortcut.REDDIT, Shortcut.WEBSITES, Shortcut.MANGA,
         Shortcut.NOVELS, Shortcut.EXTENSIONS, Shortcut.SETTINGS, Shortcut.DEVICE_VIDEOS, Shortcut.AUDIO,
     )
