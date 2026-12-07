@@ -43,7 +43,7 @@ object PosterTheme {
         android.graphics.Color.RGBToHSV((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt(), it)
     }
 
-    private fun ok(fg: Color, vararg bg: Color, min: Double = 4.5) = bg.all { InkOn.contrast(fg, it) >= min }
+    private fun ok(fg: Color, bg: List<Color>, min: Double = 4.5) = bg.all { InkOn.contrast(fg, it) >= min }
 
     /**
      * The poster's hue as an accent that reads on [p]: on dark themes the brightness goes up, on light themes down,
@@ -52,15 +52,15 @@ object PosterTheme {
     fun solveAccent(p: MtPalette, poster: Color, hueShift: Float = 0f, satScale: Float = 1f): Color? {
         val h = (hsv(poster)[0] + hueShift + 360f) % 360f
         val s0 = (hsv(poster)[1] * satScale).coerceIn(0.40f, 0.78f)
-        val bgs = arrayOf(p.background, p.surface, p.surfaceContainerHigh, p.bgTop)
+        val bgs = listOf(p.background, p.surface, p.surfaceContainerHigh, p.bgTop)
         var s = s0
         while (s >= 0.20f) {
             if (p.isDark) {
                 var v = 0.70f
-                while (v <= 1.0001f) { val c = Color.hsv(h, s, v.coerceAtMost(1f)); if (ok(c, *bgs)) return c; v += 0.02f }
+                while (v <= 1.0001f) { val c = Color.hsv(h, s, v.coerceAtMost(1f)); if (ok(c, bgs)) return c; v += 0.02f }
             } else {
                 var v = 0.62f
-                while (v >= 0.18f) { val c = Color.hsv(h, s, v); if (ok(c, *bgs)) return c; v -= 0.02f }
+                while (v >= 0.18f) { val c = Color.hsv(h, s, v); if (ok(c, bgs)) return c; v -= 0.02f }
             }
             s -= 0.06f
         }
@@ -72,12 +72,12 @@ object PosterTheme {
         if (poster == null) return p
         val accent = solveAccent(p, poster) ?: return p
         val bright = (if (p.isDark) solveAccent(p, poster, satScale = 0.78f)?.let { lerp(it, Color.White, 0.18f) } else accent)
-            ?.takeIf { ok(it, p.background, p.surface) } ?: accent
+            ?.takeIf { ok(it, listOf(p.background, p.surface)) } ?: accent
         val second = solveAccent(p, poster, hueShift = 28f, satScale = 0.85f) ?: accent
         val on = InkOn.readable(accent, listOf(if (p.isDark) Color(0xFF15110C) else Color.White, Color.Black, Color.White))
         // The wash: the top of the page leans toward the poster; kept only while body text still reads on it.
         val wash = lerp(p.bgTop, Color.hsv(hsv(poster)[0], 0.55f, if (p.isDark) 0.55f else 0.92f), if (p.isDark) 0.16f else 0.10f)
-        val washOk = ok(p.textPrimary, wash) && ok(p.textSecondary, wash)
+        val washOk = ok(p.textPrimary, listOf(wash)) && ok(p.textSecondary, listOf(wash))
         val chipIsAccent = p.chipSelected == p.accent
         return p.copy(
             accent = accent, accentBright = bright, accent2 = second, onAccent = on,

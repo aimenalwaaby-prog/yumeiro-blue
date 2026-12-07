@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.manga
 
+import dev.asfakul.yumeiro.ui.screens.details.richTabItems
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -649,7 +650,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             if (details != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp)) }
             if (richTabs.size > 1) item("md_tabs") { dev.asfakul.yumeiro.ui.screens.details.RichTabRow(richTabs, richTab, dev.asfakul.yumeiro.meta.MediaDetails.Kind.MANGA) { richTabId = it.id } }
             if (richTab != dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS) rich?.let {
-                dev.asfakul.yumeiro.ui.screens.details.richTabItems(richTab, it, richProgress, showSynopsis = details?.description.isNullOrBlank(), onOpen = openRecManga)
+                richTabItems(richTab, it, richProgress, showSynopsis = details?.description.isNullOrBlank(), onOpen = openRecManga)
             }
             error?.let { e -> item("err") { StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_load, "Couldn't load"), e, primary = tr(R.string.retry, "Retry") to { attempt++ }) } }
             if (richTab == dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS && chapters == null && error == null) item("loading") {

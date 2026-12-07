@@ -231,7 +231,7 @@ private fun GlassSection() {
         color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("glass_note"),
     )
     Spacer(Modifier.height(6.dp))
-    g.Strength.entries.forEach { s ->
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.entries.forEach { s ->
         Row(
             Modifier.fillMaxWidth().clip(yuRound(10)).clickable { g.set(context, s) }.padding(vertical = 2.dp).testTag("glass_${s.name}")
                 .semantics { selected = current == s },

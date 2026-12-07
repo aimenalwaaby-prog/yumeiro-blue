@@ -491,6 +491,7 @@ private fun PosterCard(r: MediaDetails.Related, badge: String?, fallback: Kind, 
 
 /** The list a ranking belongs to (AniList, best first); a title opens through the person's sources. */
 @Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 private fun RankingSheet(r: MediaDetails.Ranking, kind: Kind, onDismiss: () -> Unit) {
     val p = LocalMtPalette.current
     val open = dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener.current

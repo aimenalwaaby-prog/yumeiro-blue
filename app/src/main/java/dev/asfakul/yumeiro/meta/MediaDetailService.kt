@@ -68,7 +68,7 @@ object MediaDetailService {
     @Volatile internal var httpGet: suspend (String) -> String? = { url ->
         withContext(Dispatchers.IO) {
             dev.asfakul.yumeiro.network.NetworkClient.get().newCall(
-                Request.Builder().url(url).header("Accept", "application/json").header("User-Agent", "Yumeiro/${BuildConfig.VERSION_NAME} (https://yumeiro.click)").build(),
+                okhttp3.Request.Builder().url(url).header("Accept", "application/json").header("User-Agent", "Yumeiro/${BuildConfig.VERSION_NAME} (https://yumeiro.click)").build(),
             ).execute().use { r -> if (r.isSuccessful) r.body.string() else null }
         }
     }

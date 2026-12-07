@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import dev.asfakul.yumeiro.ui.screens.details.richOverviewItems
+import dev.asfakul.yumeiro.ui.screens.details.richPeopleItems
 import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
@@ -505,14 +507,14 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                 }
             }
             DetailTab.DETAILS -> aboutItems(d, facts, tagPrefix = "online_detail")
-            DetailTab.OVERVIEW -> rich?.let { dev.asfakul.yumeiro.ui.screens.details.richOverviewItems(it, richProgress, showSynopsis = d.plot.isNullOrBlank()) }
-            DetailTab.CHARACTERS -> rich?.let { dev.asfakul.yumeiro.ui.screens.details.richPeopleItems(it, openRec, only = setOf("characters")) }
-            DetailTab.STAFF -> rich?.let { dev.asfakul.yumeiro.ui.screens.details.richPeopleItems(it, openRec, only = setOf("staff")) }
-            DetailTab.SIMILAR -> rich?.let { dev.asfakul.yumeiro.ui.screens.details.richPeopleItems(it, openRec, only = setOf("similar")) }
+            DetailTab.OVERVIEW -> rich?.let { richOverviewItems(it, richProgress, showSynopsis = d.plot.isNullOrBlank()) }
+            DetailTab.CHARACTERS -> rich?.let { richPeopleItems(it, openRec, only = setOf("characters")) }
+            DetailTab.STAFF -> rich?.let { richPeopleItems(it, openRec, only = setOf("staff")) }
+            DetailTab.SIMILAR -> rich?.let { richPeopleItems(it, openRec, only = setOf("similar")) }
             DetailTab.RELATIONS -> if (relations.isNotEmpty()) item("relations") { RelationsRow(relations, openRec) }
-                else rich?.let { dev.asfakul.yumeiro.ui.screens.details.richPeopleItems(it, openRec, only = setOf("relations")) }
+                else rich?.let { richPeopleItems(it, openRec, only = setOf("relations")) }
             DetailTab.CAST -> if (facts.cast.isNotEmpty()) castItems(facts, tagPrefix = "online_detail") { title, trailing -> SectionHeader(title, trailing) }
-                else rich?.let { dev.asfakul.yumeiro.ui.screens.details.richPeopleItems(it, openRec, only = setOf("cast")) }
+                else rich?.let { richPeopleItems(it, openRec, only = setOf("cast")) }
             DetailTab.PRODUCTION -> productionItems(facts, tagPrefix = "online_detail", loading = false) { title, trailing -> SectionHeader(title, trailing) }
             DetailTab.TRAILER -> trailerItems(ctx, d, facts, tagPrefix = "online_detail") { title, trailing -> SectionHeader(title, trailing) }
             null -> Unit

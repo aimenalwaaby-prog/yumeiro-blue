@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.novel
 
+import dev.asfakul.yumeiro.ui.screens.details.richTabItems
 import androidx.compose.material.icons.filled.Wallpaper
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
@@ -800,7 +801,7 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
             }
             if (!onChapters) rich?.let {
                 val progress = dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(entry?.readChapters?.size ?: 0, it.chapters ?: d.chapters.size.takeIf { n -> n > 0 && d.totalPages <= morePage }, dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.CHAPTER)
-                dev.asfakul.yumeiro.ui.screens.details.richTabItems(richTab, it, progress, showSynopsis = d.summary.isNullOrBlank(), onOpen = openRecNovel)
+                richTabItems(richTab, it, progress, showSynopsis = d.summary.isNullOrBlank(), onOpen = openRecNovel)
             }
             if (onChapters && d.chapters.isEmpty()) item("none") { Text(stringResource(R.string.this_source_listed_no_chapters), color = TextTertiary, modifier = Modifier.padding(vertical = 12.dp)) }
             if (onChapters) items(chapters, key = { it.path }) { ch ->
