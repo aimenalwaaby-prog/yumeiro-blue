@@ -52,7 +52,7 @@ import org.junit.runners.MethodSorters
  *  b item 27: a signed-in chat's video tile names a 1920×764 film "1080p" (not "764p"), in the ≥2-column grid.
  *    The tiles are the app's own TgVideoTile in the app's grid; the chat itself needs a Telegram account
  *    (MANUAL_TESTS.md).
- *  c item 20: Reddit loads posts from the live site (no "Couldn't load Reddit right now").
+ *  c item 20: when Reddit refuses the app's HTTP request, posts still load (browser engine), no "Couldn't load Reddit".
  * Log tag YuR39Social; R39SOCIAL_RESULT_<x> PASS.
  */
 @RunWith(AndroidJUnit4::class)
@@ -146,18 +146,47 @@ class GroupR39SocialDeviceTest {
         log("R39SOCIAL_RESULT_B PASS")
     }
 
-    @Test fun c_item20_redditLoadsLivePosts() {
-        RedditWeb.base = RedditWeb.SITE
+    /**
+     * Reddit's edge refuses plain HTTP clients from many networks (on GitHub's emulators and this sandbox: www 403,
+     * old.reddit → login/429) while a browser still gets the feed. The local server answers the same way — the app's
+     * own HTTP request (Accept: application/atom+xml…) is refused with 403, the browser engine's page request
+     * (Accept: text/html…) gets the feed — so this checks the app's real path end to end on the emulator. Live
+     * Reddit from a home network is in MANUAL_TESTS.md (Reddit blocks every CI address).
+     */
+    @Test fun c_item20_redditRefusedStillLoadsPosts() {
+        val s = MockWebServer()
+        val asked = java.util.concurrent.CopyOnWriteArrayList<String>()
+        s.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.url.encodedPath
+                val browser = request.headers["Accept"].orEmpty().startsWith("text/html")
+                asked += (if (browser) "browser " else "http ") + path
+                if (!path.endsWith(".rss")) return MockResponse.Builder().code(404).build()
+                if (!browser) return MockResponse.Builder().code(403).addHeader("Content-Type", "text/html").body("<html><body>Blocked</body></html>").build()
+                val feed = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">""" +
+                    (1..3).joinToString("") { i ->
+                        """<entry><author><name>/u/yu$i</name></author><category term="anime" label="r/anime"/>""" +
+                            """<content type="html">&lt;p&gt;Body $i&lt;/p&gt;</content><id>t3_r39x$i</id>""" +
+                            """<link href="${s.url("/r/anime/comments/x$i/p/")}"/><published>2026-12-01T10:00:00+00:00</published><title>YuR39 refused $i</title></entry>"""
+                    } + "</feed>"
+                return MockResponse.Builder().addHeader("Content-Type", "application/atom+xml; charset=UTF-8").body(feed).build()
+            }
+        }
+        s.start(); server = s
+        RedditWeb.base = s.url("/").toString().trimEnd('/')
+        dev.asfakul.yumeiro.online.reddit.RedditFeed.forget()
         inst.runOnMainSync { RedditPrefs.reset(ctx) }
         compose.setContent { CompositionLocalProvider(LocalTvMode provides tv) { MTPlayerTheme { RedditScreen(onBack = {}) } } }
         wait("the Reddit page") { has("reddit_screen") }
-        val end = SystemClock.uptimeMillis() + 90_000
+        val end = SystemClock.uptimeMillis() + 60_000
         while (SystemClock.uptimeMillis() < end && !has("reddit_post") && !has("reddit_feed_error")) { SystemClock.sleep(500); compose.waitForIdle() }
         val posts = compose.onAllNodesWithTag("reddit_post", true).fetchSemanticsNodes().size
-        log("c posts=$posts error=${has("reddit_feed_error")} empty=${has("reddit_feed_empty")}")
+        log("c posts=$posts error=${has("reddit_feed_error")} asked=$asked")
         FirstRun.shot("r39_social_c_reddit")
-        assertTrue("no load error", !has("reddit_feed_error"))
-        assertTrue("live posts on screen", posts > 0)
+        assertTrue("the app's own request was refused first: $asked", asked.any { it.startsWith("http ") })
+        assertTrue("no \"Couldn't load Reddit\" after the refusal", !has("reddit_feed_error"))
+        assertTrue("posts read through the browser engine: $asked", posts > 0 && asked.any { it.startsWith("browser ") })
+        assertTrue("the refused feed's posts are on screen", compose.onAllNodesWithText("YuR39 refused", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
         log("R39SOCIAL_RESULT_C PASS posts=$posts")
     }
 }

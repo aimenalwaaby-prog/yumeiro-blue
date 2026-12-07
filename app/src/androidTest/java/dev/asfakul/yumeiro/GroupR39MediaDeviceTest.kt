@@ -339,7 +339,11 @@ class GroupR39MediaDeviceTest {
         wait("the saved song plays", 45_000) { vm().playbackState.value.isPlaying && vm().playbackPositionMs.value > 300 }
         val uri = vm().playbackState.value.currentTrack?.uri.orEmpty()
         log("d playing=${vm().playbackState.value.currentTrack?.title} uri=$uri")
-        assertTrue("plays the saved file, not the network: $uri", uri.startsWith("content:") || uri.startsWith("file:"))
+        // A YouTube song keeps its mtyt://v/<id> address; YouTubeAudioDataSource opens the saved copy for it
+        // (savedSongUri) before any network. The id here is made up, so YouTube could never stream it: it playing at
+        // all, and on with the network off, is the saved file playing.
+        assertTrue("the saved YouTube song is the one playing: $uri", uri == "mtyt://v/${ids[0]}" || uri.startsWith("content:") || uri.startsWith("file:"))
+        assertEquals("its address opens the phone's file", published, OnlineDownloads.savedSongUri(ctx, ids[0]))
         FirstRun.shell("svc wifi disable"); FirstRun.shell("svc data disable"); netOff = true
         val at = vm().playbackPositionMs.value
         settle(2_000)
