@@ -88,21 +88,21 @@ class GroupR40ExtensionHomeDeviceTest {
             val total = runCatching { rule.onNodeWithTag("online_home_list").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.CollectionInfo].rowCount }.getOrDefault(-1)
             runCatching { rule.onNodeWithTag("online_home_list").performScrollToIndex(if (total > 0) total - 1 else 50) }
             rule.waitForIdle(); SystemClock.sleep(400)
-            listOf("Trending", "New").forEach { n -> (2..LAST_PAGE).forEach { p -> (1..PER_PAGE).forEach { i -> if (rule.onAllNodesWithText("$n p$p #$i", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) seen += "$n$p".hashCode() } } }
-            log("scrolled: rows=$total pages=${pages.get()} seen=${seen.size}")
+            log("scrolled: rows=$total pages=${pages.get()}")
             if (rule.onAllNodesWithTag("hue_feed_end", true).fetchSemanticsNodes().isNotEmpty()) break
         }
         val reachedEnd = rule.onAllNodesWithTag("hue_feed_end", true).fetchSemanticsNodes().isNotEmpty()
         FirstRun.shot("r40x_extension_page_scrolled")
-        // Every later page's titles are in the page under the shelves: scroll to each one.
-        listOf("Trending", "New").forEach { n -> (2..LAST_PAGE).forEach { p ->
-            val ok = runCatching { rule.onNodeWithTag("online_home_list").performScrollToNode(androidx.compose.ui.test.hasText("$n p$p #1")); rule.waitForIdle() }.isSuccess
-            if (ok && rule.onAllNodesWithText("$n p$p #1", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) seen += "$n$p".hashCode()
-        } }
+        // The shelves show each section's first 20 titles; every later title is in the grid under them, once.
+        val gridTitles = listOf("Trending", "New").flatMap { n -> (1..LAST_PAGE).flatMap { p -> (1..PER_PAGE).map { i -> "$n p$p #$i" } }.drop(SHELF) }
+        gridTitles.forEach { t ->
+            val ok = runCatching { rule.onNodeWithTag("online_home_list").performScrollToNode(androidx.compose.ui.test.hasText(t)); rule.waitForIdle() }.isSuccess
+            if (ok && rule.onAllNodesWithText(t, useUnmergedTree = true).fetchSemanticsNodes().size == 1) seen += t.hashCode()
+        }
         val loaded = pages.get() - homePages
         log("pages loaded while scrolling=$loaded seen=${seen.size} end=$reachedEnd")
         assertTrue("its next pages loaded while scrolling (got $loaded)", loaded >= 2 * (LAST_PAGE - 1))
-        assertTrue("titles from later pages shown under the shelves (${seen.size})", seen.size == 2 * (LAST_PAGE - 1))
+        assertTrue("every title past the shelves is in the grid (${seen.size} of ${2 * (LAST_PAGE * PER_PAGE - SHELF)})", seen.size == 2 * (LAST_PAGE * PER_PAGE - SHELF))
         assertTrue("reached the end of the extension", reachedEnd)
         log("R40X_RESULT PASS")
     }
@@ -112,5 +112,6 @@ class GroupR40ExtensionHomeDeviceTest {
     companion object {
         const val PER_PAGE = 6
         const val LAST_PAGE = 6
+        const val SHELF = 20 // HuePage SHELF_ITEMS
     }
 }
