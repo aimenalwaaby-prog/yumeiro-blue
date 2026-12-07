@@ -1441,6 +1441,57 @@ private fun VideoPlayerModalContent(
             }
         }
     }
+    // r41 item 58: a single network link (a website's video, a pasted link) that played, then froze on one frame with
+    // the buffer not growing. It had no watch after its first frame; now: other headers, a fresh link from its page,
+    // a rebuilt player, then the error card. Each step is logged ("r41-58").
+    if (onFatalError == null && isNetworkStream) LaunchedEffect(video.id) {
+        val watch = dev.asfakul.yumeiro.player.StallWatch(stuckMs = dev.asfakul.yumeiro.player.SingleStallLadder.STUCK_MS)
+        val done = mutableListOf<dev.asfakul.yumeiro.player.SingleStallLadder.Step>()
+        var playedS = 0
+        while (true) {
+            delay(1_000L)
+            if (exoPlayer.isPlaying) { if (++playedS >= dev.asfakul.yumeiro.player.SingleStallLadder.RECOVERED_AFTER_S) done.clear() } else playedS = 0
+            val dead = watch.tick(
+                buffering = exoPlayer.playbackState == Player.STATE_BUFFERING && exoPlayer.playWhenReady && !resolving && !waitingForNetwork && playerError == null,
+                firstFrame = dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value.firstFrame,
+                online = dev.asfakul.yumeiro.network.Connectivity.online.value,
+                bufferedPositionMs = exoPlayer.bufferedPosition,
+            )
+            if (!dead) continue
+            playedS = 0
+            val pos = exoPlayer.currentPosition.coerceAtLeast(0L)
+            val current = StreamRepository.requestFor(video.uri) ?: originalRequest
+            dev.asfakul.yumeiro.online.AccessLadder.hint(current.url, current.pageUrl ?: originalRequest.pageUrl)
+            val variant = if (done.count { it == dev.asfakul.yumeiro.player.SingleStallLadder.Step.HEADERS } < dev.asfakul.yumeiro.player.SingleStallLadder.MAX_HEADER_TRIES)
+                dev.asfakul.yumeiro.online.AccessLadder.next(current) else null
+            val page = current.pageUrl ?: originalRequest.pageUrl
+            val step = dev.asfakul.yumeiro.player.SingleStallLadder.next(done, headerVariant = variant != null, refreshable = page != null)
+            done += step
+            android.util.Log.w("VideoPlayer", "r41-58 single link stalled at $pos ms → $step${variant?.let { " (${it.step})" }.orEmpty()}")
+            when (step) {
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.HEADERS -> {
+                    val v = variant ?: continue
+                    ladderStep = v.step
+                    startResolved(v.request, pos)
+                }
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.FRESH_LINK -> {
+                    showToast(tr(R.string.the_video_stopped_getting_a_fresh, "The video stopped — getting a fresh link"))
+                    resolveAndPlay(current.copy(url = page ?: current.url, format = StreamFormat.AUTO), pos, thorough = true)
+                }
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.REOPEN -> {
+                    exoPlayer.stop(); exoPlayer.seekTo(pos); exoPlayer.prepare(); exoPlayer.playWhenReady = true
+                }
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.GIVE_UP -> {
+                    showErrorCard(
+                        tr(R.string.the_video_stopped_loading, "The video stopped loading"),
+                        tr(R.string.the_site_stopped_sending_this_video, "The site stopped sending this video. Retry, or play it in another app."),
+                        canRetry = true, action = tr(R.string.play_in_another_app, "Play in another app") to { handOffExternal() },
+                    )
+                    return@LaunchedEffect
+                }
+            }
+        }
+    }
     // r34 item 2: Open in… (More menu). One sheet in the app's modal style; only installed players are listed.
     if (chrome.showOpenIn) {
         val installedPlayers = remember { dev.asfakul.yumeiro.player.ExternalPlayers.installed(context) }

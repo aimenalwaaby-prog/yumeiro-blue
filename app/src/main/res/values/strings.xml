@@ -4261,6 +4261,9 @@
     <string name="find_the_video">Find the video</string>
     <string name="open_in_app">Open in app</string>
     <string name="play_in_another_app">Play in another app</string>
+    <string name="the_video_stopped_getting_a_fresh">The video stopped — getting a fresh link</string>
+    <string name="the_video_stopped_loading">The video stopped loading</string>
+    <string name="the_site_stopped_sending_this_video">The site stopped sending this video. Retry, or play it in another app.</string>
     <string name="web_player">Web player</string>
     <string name="media_player">Media player</string>
     <string name="no_referer">No referer</string>

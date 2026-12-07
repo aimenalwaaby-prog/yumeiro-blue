@@ -90,3 +90,32 @@ object StartRotation {
         return ladder.firstOrNull { it !in done } ?: Step.GIVE_UP
     }
 }
+
+/**
+ * r41 item 58: a single network link (a website's video, a pasted or shared link) that played and then stops on one
+ * frame while the buffer never grows. Extension sources have [StallWatch] + the next source; a single link had no
+ * watch at all after its first frame, so the picture sat frozen until the user closed the player.
+ *
+ * The ladder, each step once per frozen spell (real playback afterwards clears it):
+ *  1. [Step.HEADERS] reopen with the next header variant ([dev.asfakul.yumeiro.online.AccessLadder]: Origin /
+ *     Sec-Fetch, the site as Referer, another agent), at most [MAX_HEADER_TRIES] times;
+ *  2. [Step.FRESH_LINK] a fresh link from the page the video came from (expired token), when there is a page;
+ *  3. [Step.REOPEN] rebuild the player on the same link;
+ *  4. [Step.GIVE_UP] the one error card (retry / play in another app).
+ */
+object SingleStallLadder {
+    enum class Step { HEADERS, FRESH_LINK, REOPEN, GIVE_UP }
+
+    const val MAX_HEADER_TRIES = 2
+    /** A website link is given less time than an extension source (12 s vs 25 s): there is nothing else to wait for. */
+    const val STUCK_MS = 12_000L
+    /** Seconds of real playback after which the ladder starts over. */
+    const val RECOVERED_AFTER_S = 10
+
+    fun next(done: List<Step>, headerVariant: Boolean, refreshable: Boolean): Step = when {
+        headerVariant && done.count { it == Step.HEADERS } < MAX_HEADER_TRIES && Step.FRESH_LINK !in done && Step.REOPEN !in done -> Step.HEADERS
+        refreshable && Step.FRESH_LINK !in done -> Step.FRESH_LINK
+        Step.REOPEN !in done -> Step.REOPEN
+        else -> Step.GIVE_UP
+    }
+}
