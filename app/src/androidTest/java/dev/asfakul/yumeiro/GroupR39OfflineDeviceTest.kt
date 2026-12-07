@@ -136,7 +136,7 @@ class GroupR39OfflineDeviceTest {
             // manual TV check (MANUAL_TESTS r39), the phone run covers it on a real offline device.
             settle(3_000)
             if (Connectivity.isOnline(ctx)) {
-                FirstRun.shell("cmd connectivity airplane-mode disable")
+                FirstRun.shell("cmd connectivity airplane-mode disable"); FirstRun.shell("svc wifi enable"); FirstRun.shell("svc data enable")
                 org.junit.Assume.assumeTrue("TV emulator keeps Ethernet up; offline case skipped here", false)
             }
         }
