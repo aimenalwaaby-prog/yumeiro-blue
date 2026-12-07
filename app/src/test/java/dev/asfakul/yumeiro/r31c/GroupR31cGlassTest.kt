@@ -145,6 +145,6 @@ class GroupR31cGlassTest {
         for (t in listOf("titleLarge = d(17, 23,", "titleMedium = s(14, 20,", "bodyLarge = s(15, 21,", "bodyMedium = s(14, 20,", "labelLarge = s(13, 18,"))
             assertTrue(t, type.contains(t))
         val bar = src("ui/components/MTBottomBar.kt")
-        assertTrue(bar.contains("val Icon = 22.dp")); assertTrue(bar.contains("val LabelSize = 11.sp"))
+        assertTrue(bar.contains("val Icon = 20.dp")); assertTrue(bar.contains("val LabelSize = 10.5.sp")) // r41 item 53: one more step down
     }
 }

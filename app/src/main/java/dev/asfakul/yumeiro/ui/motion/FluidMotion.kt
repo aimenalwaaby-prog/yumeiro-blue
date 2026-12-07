@@ -156,7 +156,9 @@ object FluidMotion {
 
     /** Re-reads the screen (display change, rotation, multi-window) and re-applies the mode. */
     fun refresh(a: Activity) {
-        val d: Display = (if (Build.VERSION.SDK_INT >= 30) a.display else null) ?: @Suppress("DEPRECATION") a.windowManager.defaultDisplay ?: return
+        // The screen can be missing (a window not attached yet, a test host); then keep what we had, never crash.
+        val d: Display = (if (Build.VERSION.SDK_INT >= 30) runCatching { a.display }.getOrNull() else null)
+            ?: runCatching { @Suppress("DEPRECATION") a.windowManager.defaultDisplay }.getOrNull() ?: return
         val mode = d.mode
         val modes = d.supportedModes.map { Triple(it.physicalWidth, it.physicalHeight, it.refreshRate) }
         // Adaptive: Android 15+ adaptive refresh, or a screen that offers rates below 60 at this resolution (LTPO).

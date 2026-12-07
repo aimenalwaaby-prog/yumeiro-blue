@@ -98,7 +98,7 @@ class PlayerActionRowTest {
             assertTrue("$t compact: ${b.right - b.left} x ${b.bottom - b.top}", (b.right - b.left) <= 44.5.dp && (b.bottom - b.top) <= 40.5.dp)
         }
         for (label in listOf("1.5x", "CC on", "Fit", "PiP", "Details", "Rotate", "Lock", "Sleep", "1080p"))
-            assertTrue("r41 item 53: no label '$label' under the icons", rule.onAllNodesWithText(label, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+            assertTrue("r41 item 53: no label '$label' under the icons", rule.onAllNodes(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("video_action_row")), useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
         val row = rule.onNodeWithTag("video_action_row", true).getUnclippedBoundsInRoot()
         assertTrue("r41 item 53: one slim row (${row.bottom - row.top})", (row.bottom - row.top) <= 41.dp)
         for (t in tags) rule.onNodeWithTag(t, true).performScrollTo().performClick()

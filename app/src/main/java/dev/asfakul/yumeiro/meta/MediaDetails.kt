@@ -99,11 +99,15 @@ data class MediaDetails(
         private fun JSONArray?.strs(): List<String> = this?.let { a -> (0 until a.length()).mapNotNull { a.optString(it).takeIf { s -> s.isNotBlank() && s != "null" } } }.orEmpty()
 
         /** AniList's description uses a little HTML (<br>, <i>) and "(Source: …)" notes; plain text for the page. */
+        private val BR = Regex("(?i)<br\\s*/?>")
+        private val TAG = Regex("<[^>]+>")
+        private val GAPS = Regex("\\n{3,}")
+        private val MD_LINK = Regex("\\[([^]]+)]\\([^)]+\\)")
         fun cleanSynopsis(raw: String?): String? = raw
-            ?.replace(Regex("(?i)<br\\s*/?>"), "\n")
-            ?.replace(Regex("<[^>]+>"), "")
+            ?.replace(BR, "\n")
+            ?.replace(TAG, "")
             ?.replace("&amp;", "&")?.replace("&quot;", "\"")?.replace("&#039;", "'")?.replace("&lt;", "<")?.replace("&gt;", ">")
-            ?.replace(Regex("\\n{3,}"), "\n\n")
+            ?.replace(GAPS, "\n\n")
             ?.trim()?.ifBlank { null }
 
         private fun kindOf(type: String?, format: String?): Kind? = when {
@@ -214,7 +218,7 @@ data class MediaDetails(
         }
 
         /** MangaDex descriptions carry markdown links and a "---" footer of links; keep the story. */
-        fun cleanMarkdown(s: String): String? = s.substringBefore("\n---").replace(Regex("\\[([^]]+)]\\([^)]+\\)"), "$1").replace("**", "").trim().ifBlank { null }
+        fun cleanMarkdown(s: String): String? = s.substringBefore("\n---").replace(MD_LINK, "$1").replace("**", "").trim().ifBlank { null }
 
         // endregion
 

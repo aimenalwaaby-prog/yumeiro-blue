@@ -181,11 +181,14 @@ internal fun TgSpotlight(
                     }
                     .pointerInput(n, stepPx) {
                         val tracker = VelocityTracker()
+                        var from = 0f
                         detectHorizontalDragGestures(
-                            onDragStart = { tracker.resetTracking(); scope.launch { pos.stop() } },
+                            onDragStart = { tracker.resetTracking(); from = round(pos.value); scope.launch { pos.stop() } },
                             onDragEnd = {
                                 val v = -tracker.calculateVelocity().x / stepPx
-                                scope.launch { pos.animateTo(CoverFlow.settle(pos.value, v), moveSpec, initialVelocity = v) }
+                                // One swipe moves one title, however hard the flick (a calm, predictable spotlight).
+                                val to = CoverFlow.settle(pos.value, v).coerceIn(from - 1f, from + 1f)
+                                scope.launch { pos.animateTo(to, moveSpec, initialVelocity = v) }
                             },
                             onDragCancel = { scope.launch { pos.animateTo(round(pos.value), moveSpec) } },
                         ) { change, dx ->
