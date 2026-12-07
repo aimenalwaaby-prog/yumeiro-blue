@@ -29,6 +29,7 @@ import org.junit.runner.RunWith
 /**
  * r33 item 25 "Size audit vs AnymeX / Zangetsu: fonts, tabs, buttons, icons slightly smaller and consistent app-wide",
  * measured as drawn on the device: tab pills 40 dp, segmented tabs 44 dp, filter pills 34 dp, titleLarge 17 sp.
+ * r41 item 53 (one more step for Pixel 6a): tab pills 36 dp, segmented tabs 40 dp, filter pills 32 dp.
  */
 @RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
 class GroupR33SizesDeviceTest {
@@ -50,10 +51,10 @@ class GroupR33SizesDeviceTest {
         }
         rule.waitForIdle()
         val tab = h("sz_tab_0"); val seg = h("sz_seg"); val pill = h("sz_pill")
-        Log.i("YuR33Size", "R33SIZE_RESULT_A ${if (tab == 40.dp && seg == 44.dp && pill == 34.dp && title == 17f) "PASS" else "FAIL"} tab=$tab seg=$seg pill=$pill title=$title")
-        assertEquals("tab pill", 40f, tab.value, 0.6f)
-        assertEquals("segmented tabs", 44f, seg.value, 0.6f)
-        assertEquals("filter pill", 34f, pill.value, 0.6f)
+        Log.i("YuR33Size", "R33SIZE_RESULT_A ${if (tab == 36.dp && seg == 40.dp && pill == 32.dp && title == 17f) "PASS" else "FAIL"} tab=$tab seg=$seg pill=$pill title=$title")
+        assertEquals("tab pill", 36f, tab.value, 0.6f)
+        assertEquals("segmented tabs", 40f, seg.value, 0.6f)
+        assertEquals("filter pill", 32f, pill.value, 0.6f)
         assertTrue("titleLarge one step under 18 sp: $title", title == 17f)
     }
 }

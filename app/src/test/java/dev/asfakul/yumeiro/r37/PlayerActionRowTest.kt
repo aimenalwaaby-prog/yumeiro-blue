@@ -13,9 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import dev.asfakul.yumeiro.data.model.VideoItem
 import dev.asfakul.yumeiro.player.VideoPrefs.Control
 import dev.asfakul.yumeiro.ui.screens.video.PlayerActionRowPlan
@@ -92,7 +94,13 @@ class PlayerActionRowTest {
             assertEquals("$t once, in the row", 1, rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().size)
             val b = rule.onNodeWithTag(t, true).getUnclippedBoundsInRoot()
             assertTrue("$t sits under the seek bar ($b vs $seek)", b.top >= seek.bottom)
+            // r41 item 53: icon only and compact (was a 62 dp column with a 40 dp disc and a label).
+            assertTrue("$t compact: ${b.right - b.left} x ${b.bottom - b.top}", (b.right - b.left) <= 44.5.dp && (b.bottom - b.top) <= 40.5.dp)
         }
+        for (label in listOf("1.5x", "CC on", "Fit", "PiP", "Details", "Rotate", "Lock", "Sleep", "1080p"))
+            assertTrue("r41 item 53: no label '$label' under the icons", rule.onAllNodesWithText(label, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+        val row = rule.onNodeWithTag("video_action_row", true).getUnclippedBoundsInRoot()
+        assertTrue("r41 item 53: one slim row (${row.bottom - row.top})", (row.bottom - row.top) <= 41.dp)
         for (t in tags) rule.onNodeWithTag(t, true).performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(listOf("quality", "audio", "subs", "cc", "speed", "aspect", "pip", "info", "rotate", "lock", "sleep", "a4k", "open"), clicks)

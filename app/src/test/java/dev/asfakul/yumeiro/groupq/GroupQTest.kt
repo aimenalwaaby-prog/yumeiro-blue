@@ -13,9 +13,9 @@ import org.junit.Test
 /** F12: compact text and corners (pure rules). */
 class GroupQTest {
     @Test fun f12_textFactorRespectsLargeSystemText() {
-        assertEquals(0.92f, UiScale.textFactor(1f, compact = true), 0f)
-        assertEquals(0.92f, UiScale.textFactor(0.85f, compact = true), 0f)
-        assertEquals(0.92f, UiScale.textFactor(1.15f, compact = true), 0f)
+        assertEquals(0.88f, UiScale.textFactor(1f, compact = true), 0f)
+        assertEquals(0.88f, UiScale.textFactor(0.85f, compact = true), 0f)
+        assertEquals(0.88f, UiScale.textFactor(1.15f, compact = true), 0f)
         // A person who chose large text keeps it.
         assertEquals(1f, UiScale.textFactor(1.3f, compact = true), 0f)
         assertEquals(1f, UiScale.textFactor(2f, compact = true), 0f)
