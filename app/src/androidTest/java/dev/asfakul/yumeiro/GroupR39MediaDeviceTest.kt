@@ -120,6 +120,15 @@ class GroupR39MediaDeviceTest {
     }
     private fun click(t: String) { wait("tag $t") { has(t) }; rule.onAllNodesWithTag(t, true)[0].performClick(); settle() }
     private fun vm() = ViewModelProvider(rule.activity)[MainViewModel::class.java]
+    /** The music service's own player: (playing, position ms, media address). */
+    private fun music(): Triple<Boolean, Long, String> {
+        var r = Triple(false, 0L, "")
+        inst.runOnMainSync {
+            val p = dev.asfakul.yumeiro.service.PlaybackService.getOrCreatePlayer(ctx)
+            r = Triple(p.isPlaying, p.currentPosition, p.currentMediaItem?.localConfiguration?.uri?.toString().orEmpty())
+        }
+        return r
+    }
     private fun tv() = has("tv_nav_rail")
 
     @After fun tearDown() {
@@ -336,7 +345,8 @@ class GroupR39MediaDeviceTest {
         runCatching { rule.onNodeWithTag("youtube_music_list", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")) }; settle(600)
         val cover = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("ytmusic_cover") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")), true)
         cover[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        wait("the saved song plays", 45_000) { vm().playbackState.value.isPlaying && vm().playbackPositionMs.value > 300 }
+        wait("the saved song plays", 45_000) { music().let { (on, pos, _) -> on && pos > 300 } }
+        log("d player=${music()} vm playing=${vm().playbackState.value.isPlaying} pos=${vm().playbackPositionMs.value}")
         val uri = vm().playbackState.value.currentTrack?.uri.orEmpty()
         log("d playing=${vm().playbackState.value.currentTrack?.title} uri=$uri")
         // A YouTube song keeps its mtyt://v/<id> address; YouTubeAudioDataSource opens the saved copy for it
@@ -345,10 +355,10 @@ class GroupR39MediaDeviceTest {
         assertTrue("the saved YouTube song is the one playing: $uri", uri == "mtyt://v/${ids[0]}" || uri.startsWith("content:") || uri.startsWith("file:"))
         assertEquals("its address opens the phone's file", published, OnlineDownloads.savedSongUri(ctx, ids[0]))
         FirstRun.shell("svc wifi disable"); FirstRun.shell("svc data disable"); netOff = true
-        val at = vm().playbackPositionMs.value
+        val at = music().second
         settle(2_000)
-        wait("still playing offline", 20_000) { vm().playbackState.value.isPlaying && vm().playbackPositionMs.value > at + 1_500 }
-        log("d offline pos ${at}→${vm().playbackPositionMs.value}")
+        wait("still playing offline", 20_000) { music().let { (on, pos, _) -> on && pos > at + 1_500 } }
+        log("d offline pos ${at}→${music().second}")
         FirstRun.shot("r39_media_d_offline")
         FirstRun.shell("svc wifi enable"); FirstRun.shell("svc data enable"); netOff = false
         log("R39MEDIA_RESULT_D PASS")
