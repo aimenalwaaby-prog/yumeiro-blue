@@ -526,7 +526,7 @@ configurations.matching { (it.name.startsWith("mobile") || it.name.startsWith("d
 androidComponents {
   onVariants { variant ->
     variant.instrumentation.transformClassesWith(
-      dev.asfakul.build.JsoupW3cDoctypeFix::class.java,
+      dev.asfakul.gradlefix.JsoupW3cDoctypeFix::class.java,
       com.android.build.api.instrumentation.InstrumentationScope.ALL,
     ) {}
     variant.instrumentation.setAsmFramesComputationMode(

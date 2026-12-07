@@ -1303,6 +1303,7 @@
     <string name="the_server_sent_unreadable_data">The server sent unreadable data</string>
     <string name="this_extension_doesnt_support_that">This extension doesn\'t support that</string>
     <string name="the_site_sent_a_broken_link">The site sent a broken link for this source — try another source</string>
+    <string name="extension_couldnt_read_page">This extension couldn\'t read the site\'s page. Update the extension, or try another source</string>
     <string name="theres_nothing_to_play_for_this">There\'s nothing to play for this title.</string>
     <string name="no_playable_sources_were_found">No playable sources were found.</string>
     <string name="the_source_took_too_long_to">The source took too long to answer.</string>
