@@ -136,9 +136,11 @@ object Anime4kV2 {
      * B: a gentle restore at one texel (less ringing on clean sources); C: edge-keeping denoise with a light restore.
      */
     fun modeParams(mode: PictureLook.Mode): Params = when (mode) {
-        PictureLook.Mode.A -> params(Preset.QUALITY, Style.DEBLUR)
-        PictureLook.Mode.B -> params(Preset.BALANCED, Style.SHARPEN)
-        PictureLook.Mode.C -> params(Preset.QUALITY, Style.DENOISE)
+        // Tuned on real playback (GroupR28ClarityDeviceTest, both phone emulators): each mode visibly changes the
+        // picture, A most; all three stay one pass with the 9-tap cost and the local-range clamp (no halos).
+        PictureLook.Mode.A -> Params(0.85f, 0.45f, 0f, wide = true, diagonals = true)
+        PictureLook.Mode.B -> Params(0.70f, 0.55f, 0f, wide = false, diagonals = true)
+        PictureLook.Mode.C -> Params(0.55f, 0.35f, 0.70f, wide = false, diagonals = true)
         PictureLook.Mode.OFF -> Params(0f, 0f, 0f, wide = false, diagonals = false)
     }
 
