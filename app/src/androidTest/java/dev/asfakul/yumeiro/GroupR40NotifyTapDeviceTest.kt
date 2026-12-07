@@ -67,11 +67,14 @@ class GroupR40NotifyTapDeviceTest {
         runCatching { UpdateNotifier.cancel(ctx) }
         runCatching { rule.runOnUiThread { UpdateManager.get(ctx).dismissDialog() } }
         runCatching { rule.runOnUiThread { PlaybackSession.releaseNow() } }
+        restore?.invoke(); restore = null
         runCatching { server?.close() }
         runCatching { device.pressBack() }
     }
 
     /** Opens the shade and taps the entry showing [text], as a person does. */
+    private var restore: (() -> Unit)? = null
+
     private fun tapInShade(text: String) {
         device.openNotification()
         val n = device.wait(Until.findObject(By.textContains(text)), 15_000)
@@ -104,6 +107,12 @@ class GroupR40NotifyTapDeviceTest {
         }
         s.start()
         val title = "R40 notification clip"
+        // The video's notification exists with background play on (off by default, the player pauses on Home); PiP
+        // off so Home leaves the app instead of shrinking it to a picture-in-picture window.
+        dev.asfakul.yumeiro.player.PlayerSettings.init(ctx)
+        val bg = dev.asfakul.yumeiro.player.PlayerSettings.backgroundPlay.value; val pip = dev.asfakul.yumeiro.player.PlayerSettings.autoPip.value
+        restore = { dev.asfakul.yumeiro.player.PlayerSettings.setBackgroundPlay(ctx, bg); dev.asfakul.yumeiro.player.PlayerSettings.setAutoPip(ctx, pip) }
+        dev.asfakul.yumeiro.player.PlayerSettings.setBackgroundPlay(ctx, true); dev.asfakul.yumeiro.player.PlayerSettings.setAutoPip(ctx, false)
         PlaybackDiagnostics.reset("")
         rule.runOnUiThread { IncomingMedia.open(ctx, StreamRequest(url = s.url("/c.mp4").toString(), title = title)) }
         // The player is read on the main thread only (ExoPlayer); the first frame is the playback's own signal.
