@@ -120,6 +120,26 @@ class GroupR39MediaDeviceTest {
     }
     private fun click(t: String) { wait("tag $t") { has(t) }; rule.onAllNodesWithTag(t, true)[0].performClick(); settle() }
     private fun vm() = ViewModelProvider(rule.activity)[MainViewModel::class.java]
+    /** Records the music player every 200 ms on its own thread's turn, so a busy screen can't hide playback from the test. */
+    private class PlayRecorder(private val inst: android.app.Instrumentation, private val ctx: android.content.Context) {
+        @Volatile var maxPlayingPos = 0L
+        @Volatile var uri = ""
+        @Volatile var running = true
+        private val main = android.os.Handler(android.os.Looper.getMainLooper())
+        private val tick = object : Runnable {
+            override fun run() {
+                if (!running) return
+                runCatching {
+                    val p = dev.asfakul.yumeiro.service.PlaybackService.getOrCreatePlayer(ctx)
+                    if (p.isPlaying) { maxPlayingPos = maxOf(maxPlayingPos, p.currentPosition); uri = p.currentMediaItem?.localConfiguration?.uri?.toString().orEmpty() }
+                }
+                main.postDelayed(this, 200)
+            }
+        }
+        fun start() = main.post(tick)
+        fun reset() { maxPlayingPos = 0L }
+        fun stop() { running = false }
+    }
     /** The music service's own player: (playing, position ms, media address). */
     private fun music(): Triple<Boolean, Long, String> {
         var r = Triple(false, 0L, "")
@@ -344,9 +364,10 @@ class GroupR39MediaDeviceTest {
         dismissFeedback()
         runCatching { rule.onNodeWithTag("youtube_music_list", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")) }; settle(600)
         val cover = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("ytmusic_cover") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")), true)
+        val rec = PlayRecorder(inst, ctx).also { it.start() }
         cover[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        wait("the saved song plays", 45_000) { music().let { (on, pos, _) -> on && pos > 300 } }
-        log("d player=${music()} vm playing=${vm().playbackState.value.isPlaying} pos=${vm().playbackPositionMs.value}")
+        wait("the saved song plays", 45_000) { rec.maxPlayingPos > 300 }
+        log("d recorded=${rec.maxPlayingPos} ${rec.uri} player=${music()} vm playing=${vm().playbackState.value.isPlaying} pos=${vm().playbackPositionMs.value}")
         val uri = vm().playbackState.value.currentTrack?.uri.orEmpty()
         log("d playing=${vm().playbackState.value.currentTrack?.title} uri=$uri")
         // A YouTube song keeps its mtyt://v/<id> address; YouTubeAudioDataSource opens the saved copy for it
@@ -359,9 +380,10 @@ class GroupR39MediaDeviceTest {
         // The fixture song is 12 s long; with the network off it is started again from the top, which opens it once
         // more through YouTubeAudioDataSource (mtyt:// → the saved copy) while offline.
         inst.runOnMainSync { dev.asfakul.yumeiro.service.PlaybackService.getOrCreatePlayer(ctx).let { it.seekTo(0); it.play() } }
-        val at = 0L
-        wait("still playing offline", 20_000) { music().let { (on, pos, _) -> on && pos > at + 1_500 } }
-        log("d offline pos ${at}→${music().second}")
+        rec.reset()
+        wait("still playing offline", 20_000) { rec.maxPlayingPos > 1_500 }
+        log("d offline played to ${rec.maxPlayingPos} ms from ${rec.uri}")
+        rec.stop()
         FirstRun.shot("r39_media_d_offline")
         FirstRun.shell("svc wifi enable"); FirstRun.shell("svc data enable"); netOff = false
         log("R39MEDIA_RESULT_D PASS")
