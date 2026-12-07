@@ -239,6 +239,7 @@ internal fun HuePage(
                     // Keep "loading" for a moment so the scroll trigger doesn't hammer a failing row.
                     launch { kotlinx.coroutines.delay(HueRowFeed.retryDelayMs(f.fails + 1)); feeds.getOrNull(i)?.takeIf { it.row == f.row }?.let { feeds[i] = it.afterPage(null) } }
                 } else feeds[i] = f.afterPage(res)
+                if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuHuePage", "page ${f.page + 1} of section $i: ${res?.items?.size ?: -1} titles, more=${feeds.getOrNull(i)?.hasNext}")
             }
         }
     }

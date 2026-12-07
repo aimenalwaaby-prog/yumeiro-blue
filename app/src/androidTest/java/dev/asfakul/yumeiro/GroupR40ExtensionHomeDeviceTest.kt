@@ -67,6 +67,7 @@ class GroupR40ExtensionHomeDeviceTest {
         val api = Site()
         OnlineRepository.clearCaches()
         val rows = runBlocking { OnlineRepository.home(api, force = true) }
+        log("home rows: ${rows.map { Triple(it.title, it.hasNext, it.pageData) }}")
         assertTrue("two sections on its home: ${rows.map { it.title to it.items.size }}", rows.count { it.items.isNotEmpty() } == 2)
         rule.setContent {
             MTPlayerTheme {
@@ -86,6 +87,7 @@ class GroupR40ExtensionHomeDeviceTest {
             runCatching { rule.onNodeWithTag("online_home_list").performScrollToIndex(if (total > 0) total - 1 else 50) }
             rule.waitForIdle(); SystemClock.sleep(400)
             listOf("Trending", "New").forEach { n -> (2..LAST_PAGE).forEach { p -> if (rule.onAllNodesWithText("$n p$p #1", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) seen += "$n$p".hashCode() } }
+            log("scrolled: rows=$total pages=${pages.get()} seen=${seen.size}")
             if (rule.onAllNodesWithTag("hue_feed_end", true).fetchSemanticsNodes().isNotEmpty()) break
         }
         val loaded = pages.get() - homePages

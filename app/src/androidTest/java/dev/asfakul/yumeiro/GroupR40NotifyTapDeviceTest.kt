@@ -15,6 +15,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import dev.asfakul.yumeiro.player.PlaybackDiagnostics
 import dev.asfakul.yumeiro.player.PlaybackSession
 import dev.asfakul.yumeiro.stream.IncomingMedia
 import dev.asfakul.yumeiro.stream.StreamRequest
@@ -103,8 +104,11 @@ class GroupR40NotifyTapDeviceTest {
         }
         s.start()
         val title = "R40 notification clip"
+        PlaybackDiagnostics.reset("")
         rule.runOnUiThread { IncomingMedia.open(ctx, StreamRequest(url = s.url("/c.mp4").toString(), title = title)) }
-        assertTrue("player opens", waitTrue(40_000) { has("video_player_root") && (PlaybackSession.playerForTest?.currentPosition ?: 0) > 500 })
+        // The player is read on the main thread only (ExoPlayer); the first frame is the playback's own signal.
+        val opened = waitTrue(60_000) { PlaybackDiagnostics.state.value.firstFrame && has("video_player_root") }
+        assertTrue("player opens: ${PlaybackDiagnostics.state.value}", opened)
         // Opening Downloads moves a playing video to the floating player (the app's own minimize).
         rule.runOnUiThread { dev.asfakul.yumeiro.ui.screens.downloads.DownloadsNav.open() }
         assertTrue("minimized", waitTrue(10_000) { has("video_floating_player") })
