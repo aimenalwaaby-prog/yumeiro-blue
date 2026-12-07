@@ -197,7 +197,7 @@ test("Group W: list rows carry a backdrop for genre art", () => {
 
 test("B20: title pages ask TMDB for keywords and pass their names on (films and series)", () => {
   const p = plan("/v1/hub/title", new URLSearchParams("type=tv&id=1399"));
-  assert.ok(!("error" in p) && p.tmdb.includes("append_to_response=external_ids,watch/providers,keywords"));
+  assert.ok(!("error" in p) && p.tmdb.includes("append_to_response=external_ids,watch/providers,keywords,credits"));
   const film = title({ id: 1, title: "A", genres: [], keywords: { keywords: [{ id: 1, name: "time travel" }, { id: 2, name: "revenge" }, { id: 3, name: "revenge" }] } }, "movie");
   assert.deepEqual(film?.keywords, ["time travel", "revenge"]);
   const show = title({ id: 2, name: "B", genres: [], keywords: { results: [{ id: 9, name: "death game" }] } }, "tv");
@@ -211,4 +211,18 @@ test("R28-47: title pages pass production companies and series networks on, with
   const show = title({ id: 2, name: "B", genres: [], production_companies: [{ name: "Toho" }], networks: [{ name: "TV Tokyo", logo_path: "/tx.png" }] }, "tv");
   assert.deepEqual(show?.companies, [{ name: "Toho" }, { name: "TV Tokyo", logo: "https://image.tmdb.org/t/p/w185/tx.png", net: true }]);
   assert.equal(title({ id: 3, title: "C", genres: [] }, "movie")?.companies, undefined);
+});
+
+test("r41 item 63: title carries cast in billing order and key crew without duplicates", () => {
+  const film = title({ id: 1, title: "A", genres: [], credits: {
+    cast: [{ name: "Second", character: "B", order: 1 }, { name: "First", character: "A", order: 0, profile_path: "/p.jpg" }, { character: "nameless" }],
+    crew: [{ name: "Prod", job: "Producer" }, { name: "Dir", job: "Director" }, { name: "Dir", job: "Director" }, { name: "Grip", job: "Key Grip" }, { name: "Music", job: "Original Music Composer" }],
+  } }, "movie");
+  assert.deepEqual(film?.cast?.map((c) => c.name), ["First", "Second"]);
+  assert.equal(film?.cast?.[0].role, "A");
+  assert.ok(film?.cast?.[0].photo?.endsWith("/w185/p.jpg"));
+  assert.deepEqual(film?.crew?.map((c) => c.job), ["Director", "Original Music Composer", "Producer"]);
+  const show = title({ id: 2, name: "B", genres: [], created_by: [{ name: "Maker" }] }, "tv");
+  assert.deepEqual(show?.crew, [{ name: "Maker", job: "Creator" }]);
+  assert.equal(title({ id: 3, title: "C", genres: [] }, "movie")?.cast, undefined);
 });
