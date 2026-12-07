@@ -93,6 +93,8 @@ fun YuSheet(
         // off in battery saver and on some GPUs) the page behind the sheet is blurred by the window manager and
         // the sheet turns see-through glass over it; otherwise the denser glass from before stays.
         val frosted = remember { androidx.compose.runtime.mutableStateOf(false) }
+        // The page's colour (a title's poster) tints the glass a little, so a sheet belongs to the page it opened on.
+        val ambient = dev.asfakul.yumeiro.ui.theme.LocalAmbientColor.current?.value
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             // r31c items 2 + 11: the one modal style, liquid glass (see-through sheet fill and the glass rim).
@@ -102,7 +104,7 @@ fun YuSheet(
             modifier = modifier.testTag(YU_SHEET_TAG),
             sheetState = sheetState,
             shape = Yume.shapeSheet,
-            containerColor = YuSheetDefaults.container(palette, frosted.value),
+            containerColor = YuSheetDefaults.container(palette, frosted.value, ambient),
             contentColor = palette.textPrimary,
             tonalElevation = 0.dp,
             scrimColor = Color.Black.copy(alpha = YuSheetDefaults.scrim(palette.isDark, frosted.value)),
@@ -113,7 +115,7 @@ fun YuSheet(
             ),
         ) {
             if (frost) FrostBehind(sheetState, frosted)
-            Column(Modifier.fillMaxWidth().sheetRim({ handleH.intValue }, dev.asfakul.yumeiro.ui.theme.LiquidGlass.rim(palette)), content = content)
+            Column(Modifier.fillMaxWidth().sheetRim({ handleH.intValue }, palette), content = content)
         }
     }
 }
@@ -123,13 +125,15 @@ fun YuSheet(
  * content by the drag handle's height and runs past the bottom, so the sheet's own clip leaves one clean
  * outline: the rounded top and the two sides, no bottom edge and no second line.
  */
-internal fun Modifier.sheetRim(handleHeight: () -> Int, color: Color): Modifier = drawBehind {
+internal fun Modifier.sheetRim(handleHeight: () -> Int, palette: MtPalette): Modifier = drawBehind {
     val w = dev.asfakul.yumeiro.ui.theme.LiquidGlass.Rim.toPx()
     val top = -handleHeight().toFloat()
     val outline = Yume.shapeSheet.createOutline(
         androidx.compose.ui.geometry.Size(size.width - w, size.height - top + w * 8), layoutDirection, this)
+    // r41 item 62: a specular liquid edge (bright where the light catches the rounded top, fading down the sides).
+    val brush = dev.asfakul.yumeiro.ui.theme.GlassStyle.rimBrush(palette, 0f, minOf(size.height - top, 220.dp.toPx()))
     translate(left = w / 2, top = top + w / 2) {
-        drawOutline(outline, color, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+        drawOutline(outline, brush, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
     }
 }
 
@@ -230,14 +234,19 @@ private val SheetItemMinHeight: Dp = 56.dp
 
 /** The one modal fill (r31c items 2 + 11), shared by every sheet, menu and dialog. */
 object YuSheetDefaults {
-    fun container(p: MtPalette, frosted: Boolean = false): Color =
-        dev.asfakul.yumeiro.ui.theme.LiquidGlass.fill(p, dev.asfakul.yumeiro.ui.theme.LiquidGlass.Level.SHEET, blur = frosted)
+    fun container(
+        p: MtPalette, frosted: Boolean = false, ambient: Color? = null,
+        strength: dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength = dev.asfakul.yumeiro.ui.theme.GlassStyle.strength.value,
+    ): Color = dev.asfakul.yumeiro.ui.theme.LiquidGlass.fill(
+        p, dev.asfakul.yumeiro.ui.theme.LiquidGlass.Level.SHEET, blur = frosted, strength = strength, ambient = ambient,
+        dim = scrim(p.isDark, frosted),
+    )
 
     /** The dim behind a sheet; with the backdrop frosted a lighter dim is enough to set the sheet apart. */
     fun scrim(dark: Boolean, frosted: Boolean): Float = if (frosted) (if (dark) 0.50f else 0.30f) else (if (dark) 0.56f else 0.40f)
 
-    /** r41 item 62: how far the page behind a modal is blurred. */
-    val FrostRadius = 28.dp
+    /** r41 item 62: how far the page behind a modal is blurred (Settings > Appearance > Glass). */
+    val FrostRadius get() = dev.asfakul.yumeiro.ui.theme.GlassStyle.sheetBlur(dev.asfakul.yumeiro.ui.theme.GlassStyle.strength.value)
 }
 
 /**
@@ -253,7 +262,8 @@ private fun FrostBehind(sheetState: SheetState, frosted: androidx.compose.runtim
     val window = remember(view) { dialogWindow(view) } ?: return
     val ctx = view.context
     val wm = remember(ctx) { ctx.getSystemService(android.view.WindowManager::class.java) }
-    val allowed = remember(ctx) { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(ctx) }
+    val strength by dev.asfakul.yumeiro.ui.theme.GlassStyle.strength
+    val allowed = remember(ctx, strength) { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(ctx) && dev.asfakul.yumeiro.ui.theme.GlassStyle.blurs(strength) }
     androidx.compose.runtime.DisposableEffect(wm, allowed) {
         val listener = java.util.function.Consumer<Boolean> { on -> frosted.value = on && allowed }
         if (allowed && wm != null) wm.addCrossWindowBlurEnabledListener(listener) else frosted.value = false

@@ -34,7 +34,8 @@ import dev.chrisbanes.haze.hazeEffect
 object LiquidGlass {
     enum class Level { CHROME, SHEET }
 
-    val BlurRadius: Dp = 18.dp
+    /** r41 item 62: follows Settings > Appearance > Glass ([GlassStyle]); 18 dp at the default strength. */
+    val BlurRadius: Dp get() = GlassStyle.chromeBlur(GlassStyle.strength.value).coerceAtLeast(1.dp)
 
     /**
      * r34 item 11: the backdrop is blurred from a third-size copy. With an 18 dp radius the picture is the same, but
@@ -61,13 +62,36 @@ object LiquidGlass {
      *   on their opaque sheet, so light sheets stay opaque (glass there is the rim and the top sheen).
      * With a backdrop blur behind, chrome is thinner (the blur averages the posters out).
      */
-    fun alpha(level: Level, blur: Boolean, dark: Boolean): Float = when (level) {
-        Level.CHROME -> if (blur) (if (dark) 0.78f else 0.82f) else (if (dark) 0.90f else 0.92f)
-        // r41 item 62: with the window manager blurring the page behind (frosted), dark sheets are real glass.
-        Level.SHEET -> if (dark) (if (blur) 0.78f else 0.95f) else 1f
+    fun alpha(level: Level, blur: Boolean, dark: Boolean, strength: GlassStyle.Strength = GlassStyle.Strength.FROSTED): Float {
+        val crystal = blur && strength == GlassStyle.Strength.CRYSTAL
+        return when (level) {
+            Level.CHROME -> if (blur) (if (crystal) (if (dark) 0.66f else 0.72f) else (if (dark) 0.78f else 0.82f)) else (if (dark) 0.90f else 0.92f)
+            // r41 item 62: with the window manager blurring the page behind (frosted), sheets are real glass. Light
+            // sheets start see-through too; [fill] raises them back to what their inks need (often opaque).
+            Level.SHEET -> if (blur) (if (crystal) (if (dark) 0.64f else 0.80f) else (if (dark) 0.78f else 0.88f)) else (if (dark) 0.95f else 1f)
+        }
     }
 
-    fun fill(p: MtPalette, level: Level, blur: Boolean = false): Color = base(p, level).copy(alpha = alpha(level, blur, p.isDark))
+    /**
+     * The glass colour. r41 item 62: [ambient] tints it toward the page's colour (a title's poster) and the opacity
+     * is raised until every ink keeps 4.5:1 over the worst backdrop ([GlassStyle.guard]): for a sheet, a white page
+     * under the dim (dark themes) or a black video (light themes); for chrome without blur, a white / black poster.
+     * Blurred chrome is left as tuned (the blur averages the posters out).
+     */
+    fun fill(
+        p: MtPalette, level: Level, blur: Boolean = false,
+        strength: GlassStyle.Strength = GlassStyle.strength.value, ambient: Color? = null, dim: Float = 0.56f,
+    ): Color {
+        val base = GlassStyle.tinted(base(p, level), ambient, p.isDark)
+        val a = alpha(level, blur, p.isDark, strength)
+        val worst = when {
+            level == Level.CHROME && blur -> return base.copy(alpha = a)
+            level == Level.CHROME -> if (p.isDark) Color.White else Color.Black
+            p.isDark -> Color.Black.copy(alpha = dim).compositeOver(Color.White)
+            else -> Color.Black
+        }
+        return base.copy(alpha = GlassStyle.guard(p, base, a, worst))
+    }
 
     fun rim(p: MtPalette): Color = if (p.isDark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f)
 

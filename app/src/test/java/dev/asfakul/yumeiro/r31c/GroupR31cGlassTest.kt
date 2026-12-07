@@ -89,8 +89,8 @@ class GroupR31cGlassTest {
         val dialog = src("ui/components/TsukiDialog.kt")
         assertFalse("dialog sheets must not paint their own wash", dialog.contains("sheetWash"))
         val sheet = src("ui/components/YuSheet.kt")
-        assertTrue(sheet.contains("containerColor = YuSheetDefaults.container(palette, frosted.value)"))
-        assertTrue(sheet.contains("LiquidGlass.rim(palette)"))
+        assertTrue(sheet.contains("containerColor = YuSheetDefaults.container(palette, frosted.value, ambient)"))
+        assertTrue(sheet.contains("GlassStyle.rimBrush(palette"))
     }
 
     /** No solid parent behind the dock: the Yumix feed runs under it and the chrome blurs the pages. */

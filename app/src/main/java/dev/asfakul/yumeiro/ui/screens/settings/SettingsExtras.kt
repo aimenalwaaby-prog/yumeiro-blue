@@ -196,6 +196,8 @@ fun AppearanceSettingsCard() {
             testTag = "toggle_compact_ui",
         )
         SettingsDivider()
+        GlassSection()
+        SettingsDivider()
         SmoothnessSection()
         // r33 item 36: no Japanese + English paired labels anywhere, so the "Japanese accents" switch is gone.
     }
@@ -205,6 +207,35 @@ fun AppearanceSettingsCard() {
  * r41 item 61: Fluid Motion. The screen this phone has (rates, adaptive), the refresh choice, why it is capped now,
  * and the jank detector (share of frames that took longer than 1.5 refresh periods since it was last reset).
  */
+/** r41 item 62: how much liquid glass the app wears; text keeps 4.5:1 at every strength (GlassStyle.guard). */
+@Composable
+private fun GlassSection() {
+    val context = LocalContext.current
+    val g = dev.asfakul.yumeiro.ui.theme.GlassStyle
+    val current by g.strength
+    val canBlur = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(context) }
+    Text("Glass", color = TextPrimary, style = MaterialTheme.typography.titleMedium)
+    Text(
+        if (canBlur) "Liquid glass on the dock, header, sheets and dialogs. Text stays readable at every strength."
+        else "This device draws glass without blur (Android 11 or older, or low memory). Text stays readable at every strength.",
+        color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("glass_note"),
+    )
+    Spacer(Modifier.height(6.dp))
+    g.Strength.entries.forEach { s ->
+        Row(
+            Modifier.fillMaxWidth().clip(yuRound(10)).clickable { g.set(context, s) }.padding(vertical = 2.dp).testTag("glass_${s.name}")
+                .semantics { selected = current == s },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = current == s, onClick = { g.set(context, s) }, colors = RadioButtonDefaults.colors(selectedColor = SpotifyGreen))
+            Column(Modifier.weight(1f)) {
+                Text(s.label, color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+                Text(s.detail, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
 @Composable
 private fun SmoothnessSection() {
     val context = LocalContext.current

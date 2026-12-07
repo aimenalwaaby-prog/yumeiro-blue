@@ -669,7 +669,9 @@ fun MTPlayerApp(
     val blurAllowedHere = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(navContext) }
     val glassHaze = dev.chrisbanes.haze.rememberHazeState(blurEnabled = blurAllowedHere)
     val blurTestOff by dev.asfakul.yumeiro.ui.theme.LiquidGlass.testBlurOff
-    LaunchedEffect(blurTestOff) { glassHaze.blurEnabled = blurAllowedHere && !blurTestOff }
+    // r41 item 62: Settings > Appearance > Glass "Solid" turns the chrome's blur off too.
+    val glassStrength by dev.asfakul.yumeiro.ui.theme.GlassStyle.strength
+    LaunchedEffect(blurTestOff, glassStrength) { glassHaze.blurEnabled = blurAllowedHere && !blurTestOff && dev.asfakul.yumeiro.ui.theme.GlassStyle.blurs(glassStrength) }
     // r31 corrections item 4: a bar page that is a sub-page (Reading) wears the same top nav as the tabs, titled
     // [barTitle] (no back arrow, no tab-only actions), so changing pages from the bar does not swap the header style.
     // r36 B11: quick profile switch (the avatar in the top bar of the main pages).
