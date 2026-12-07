@@ -57,17 +57,17 @@ object ProfilePrefs {
     }
 
     /**
-     * Opens [name] for the current profile; [open] is the un-routed lookup (the application's super call).
+     * Opens [name] for the current profile; [base] is the un-routed lookup (the application's super call).
      * Seeds a profile's copy from the main profile's file once.
      */
-    fun open(context: Context, name: String?, mode: Int, open: (String?, Int) -> SharedPreferences): SharedPreferences {
+    fun open(context: Context, name: String?, mode: Int, base: (String?, Int) -> SharedPreferences): SharedPreferences {
         val target = route(context, name)
-        if (target == name || name == null) return open(name, mode)
-        val mine = open(target, mode)
-        val seeded = open(SEEDED, Context.MODE_PRIVATE)
+        if (target == name || name == null) return base(name, mode)
+        val mine = base(target, mode)
+        val seeded = base(SEEDED, Context.MODE_PRIVATE)
         if (!seeded.getBoolean(target, false)) synchronized(this) {
             if (!seeded.getBoolean(target, false)) {
-                val main = open(name, mode).all
+                val main = base(name, mode).all
                 val e = mine.edit()
                 main.forEach { (k, v) -> if (!mine.contains(k)) put(e, k, v) }
                 e.commit()
