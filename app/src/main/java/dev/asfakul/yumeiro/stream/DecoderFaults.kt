@@ -43,9 +43,9 @@ object DecoderFaults {
             super.render(positionUs, elapsedRealtimeUs)
         }
         override fun isReady(): Boolean = !frozen && super.isReady()
-        override fun resetPosition(positionUs: Long) {
+        override fun resetPosition(positionUs: Long, sampleStreamIsResetToKeyFrame: Boolean) {
             if (frozen && mode == Mode.FREEZE_ONCE) { frozen = false; done = true }
-            super.resetPosition(positionUs)
+            super.resetPosition(positionUs, sampleStreamIsResetToKeyFrame)
         }
         override fun disable() {
             if (frozen) { frozen = false; done = true }
