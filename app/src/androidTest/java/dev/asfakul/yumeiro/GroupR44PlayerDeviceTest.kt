@@ -79,7 +79,14 @@ class GroupR44PlayerDeviceTest {
 
     private fun position(): Long { var p = -1L; rule.runOnUiThread { p = PlaybackSession.playerForTest?.currentPosition ?: -1L }; return p }
     private fun wait(what: String, ms: Long, cond: () -> Boolean) {
-        val ok = runCatching { rule.waitUntil(ms) { cond() }; true }.getOrDefault(false)
+        // The player's one-second watches run on the compose clock; move it with real time (never faster) while waiting.
+        val end = android.os.SystemClock.uptimeMillis() + ms
+        var ok = false
+        while (android.os.SystemClock.uptimeMillis() < end) {
+            if (runCatching { cond() }.getOrDefault(false)) { ok = true; break }
+            Thread.sleep(1_000)
+            runCatching { rule.mainClock.advanceTimeBy(1_000) }
+        }
         if (!ok) FirstRun.shot("r44_${what.replace(' ', '_')}")
         assertTrue("$what (after ${ms} ms) · pos=${position()} froze=${DecoderFaults.froze.get()} playback=${PlaybackDiagnostics.state.value} · ${FirstRun.onScreen(rule)}", ok)
     }

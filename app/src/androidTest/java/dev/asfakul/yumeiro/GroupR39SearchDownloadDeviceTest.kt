@@ -149,7 +149,10 @@ class GroupR39SearchDownloadDeviceTest {
         log("a direct search of ${own.name}: $direct")
         fun countText() = runCatching { rule.onAllNodesWithTag("hue_section_search_count", true).onFirst().fetchSemanticsNode().config
             .getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString() }.getOrNull()
-        val found = runCatching { wait("the extension's own search found it", 30_000) { hasText("Yu R39 Hidden Gem Own") } }
+        // The page waits 450 ms after the last key before asking the extension; the compose test clock only moves
+        // when told, so move it past the pause (and again while the answer arrives).
+        val found = runCatching { wait("the extension's own search found it", 30_000) {
+            rule.mainClock.advanceTimeBy(500); hasText("Yu R39 Hidden Gem Own") } }
         log("a count='${countText()}' field='${runCatching { rule.onAllNodesWithTag("hue_section_search", true).onFirst().fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText) }.getOrNull()}'")
         if (found.isFailure) FirstRun.shot("r39_sd_a_not_found")
         found.getOrThrow()
