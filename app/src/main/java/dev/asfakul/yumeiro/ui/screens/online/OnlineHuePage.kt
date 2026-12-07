@@ -253,7 +253,7 @@ internal fun HuePage(
     // Item 49: the extension's home doesn't stop at its shelves. Every other title it has follows below them and keeps
     // loading while scrolling (it used to end at "Browse everything", a page of a few shelves).
     LaunchedEffect(nearEnd, feed.size, only, pagingBusy, shelves) { if (nearEnd && !pagingBusy && canLoadMore) loadMore() }
-    val shelfKeys by remember(feeds, shelves) { derivedStateOf { if (!shelves) emptySet() else feeds.flatMapTo(HashSet()) { f -> f.items.take(SHELF_ITEMS).map { it.key } } } }
+    val shelfKeys by remember(feeds, shelves) { derivedStateOf<Set<String>> { if (!shelves) emptySet<String>() else feeds.flatMapTo(HashSet()) { f -> f.items.take(SHELF_ITEMS).map { it.key } } } }
     val gridFeed = remember(feed, shelfKeys) { if (shelfKeys.isEmpty()) feed else feed.filter { it.first.key !in shelfKeys } }
     // While searching, keep fetching pages (one at a time) so titles further down are found too.
     LaunchedEffect(query, pagingBusy, fullFeed.size) {
