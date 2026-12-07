@@ -113,7 +113,9 @@ class GroupZR37ShotsDeviceTest {
         // The controls hide by themselves after a few seconds: (re)show them right before each capture.
         for (i in 0 until 3) {
             if (has("video_action_row")) break
-            runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
+            // TV: a remote has no touch; D-pad Up on the player shows the controls without pausing.
+            if (tv) runCatching { inst.uiAutomation.executeShellCommand("input keyevent KEYCODE_DPAD_UP").close() }
+            else runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
             runCatching { rule.waitUntil(2_500) { has("video_action_row") } }
         }
         pause(700) // the caption layer slides up in 160 ms; the controls fade in
@@ -284,13 +286,15 @@ class GroupZR37ShotsDeviceTest {
             // The waits above can outlast the song on a slow emulator: seek and resume right before the capture.
             rule.runOnUiThread { vm().seekTo(62_000); if (!vm().playbackState.value.isPlaying) vm().togglePlayPause() }
             pause(3_500)
-            log("song playing=${vm().playbackState.value.isPlaying} pos=${vm().playbackState.value.currentPositionMs}")
+            // playbackState carries position 0 by design (only progress UI reads playbackPositionMs).
+            log("song playing=${vm().playbackState.value.isPlaying} pos=${vm().playbackPositionMs.value}")
             // The bar and the time label must tell the same position (r37 Z capture showed a full bar at 02:39).
             val st = vm().playbackState.value
             val bar = runCatching { rule.onAllNodesWithTag("now_playing_seek_slider", true)[0].fetchSemanticsNode()
                 .config[androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo].current }.getOrNull()
-            log("song bar=$bar pos=${st.currentPositionMs} dur=${st.durationMs} playing=${st.isPlaying}")
-            if (bar != null && st.durationMs > 0) barOk = kotlin.math.abs(bar * st.durationMs - st.currentPositionMs) < 3_000
+            val pos = vm().playbackPositionMs.value
+            log("song bar=$bar pos=$pos dur=${st.durationMs} playing=${st.isPlaying}")
+            if (bar != null && st.durationMs > 0) barOk = kotlin.math.abs(bar * st.durationMs - pos) < 3_000
             snap("music_playing", (has("now_playing_screen_root") || hasText("Night Owl")) &&
                 st.currentTrack?.title == "Night Owl" && st.isPlaying)
             rule.runOnUiThread { vm().closeNowPlaying() }; pause(1_500)
