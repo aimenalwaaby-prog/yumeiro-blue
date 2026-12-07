@@ -91,11 +91,19 @@ object PictureLook {
     /** r41 item 56: shader precision of the Anime4K pass. Half (mediump) is lighter; Full (highp, when the GPU has it) is exact. */
     enum class Precision { FULL, HALF }
 
+    /** r41 item 61: player frame interpolation (Fluid Motion). Off by default: no "soap-opera" look unless picked. */
+    enum class Interp(val label: String) { OFF("Off"), AUTO("Auto"), FPS60("60 fps"), FPS120("120 fps") }
+
+    /** r41 item 61: how much of the in-between blend is used. */
+    enum class Intensity(val label: String, val strength: Float) { LOW("Low", 0.35f), MEDIUM("Medium", 0.65f), HIGH("High", 1f) }
+
     data class Profile(
         val look: Look = Look.ORIGINAL, val controls: Controls = Controls(), val tuning: Tuning = Tuning(),
         /** r41 item 56: null = follow the Anime4K switch (profiles saved before modes existed). */
         val mode: Mode? = null,
         val precision: Precision = Precision.HALF,
+        val interp: Interp = Interp.OFF,
+        val intensity: Intensity = Intensity.MEDIUM,
     ) {
         val isDefault: Boolean get() = this == Profile()
     }
@@ -207,6 +215,7 @@ object PictureLook {
         put("it", t.iterations); put("th", t.threshold.toDouble()); put("ra", t.range.toDouble()); put("gr", t.grain.toDouble())
         put("sd", c.shadows.toDouble()); put("vb", c.vibrance.toDouble()); put("wm", c.warmth.toDouble())
         p.mode?.let { put("mode", it.name) }; put("prec", p.precision.name)
+        put("ip", p.interp.name); put("in", p.intensity.name)
     }
 
     internal fun decode(o: JSONObject): Profile {
@@ -223,6 +232,8 @@ object PictureLook {
             tuning = Tuning(o.optInt("it", t.iterations), o.optDouble("th", t.threshold.toDouble()).toFloat(), o.optDouble("ra", t.range.toDouble()).toFloat(), o.optDouble("gr", t.grain.toDouble()).toFloat()).clamped(),
             mode = Mode.entries.firstOrNull { it.name == o.optString("mode") },
             precision = Precision.entries.firstOrNull { it.name == o.optString("prec") } ?: Precision.HALF,
+            interp = Interp.entries.firstOrNull { it.name == o.optString("ip") } ?: Interp.OFF,
+            intensity = Intensity.entries.firstOrNull { it.name == o.optString("in") } ?: Intensity.MEDIUM,
         )
     }
 

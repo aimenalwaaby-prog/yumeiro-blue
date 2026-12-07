@@ -195,7 +195,55 @@ fun AppearanceSettingsCard() {
             },
             testTag = "toggle_compact_ui",
         )
+        SettingsDivider()
+        SmoothnessSection()
         // r33 item 36: no Japanese + English paired labels anywhere, so the "Japanese accents" switch is gone.
+    }
+}
+
+/**
+ * r41 item 61: Fluid Motion. The screen this phone has (rates, adaptive), the refresh choice, why it is capped now,
+ * and the jank detector (share of frames that took longer than 1.5 refresh periods since it was last reset).
+ */
+@Composable
+private fun SmoothnessSection() {
+    val context = LocalContext.current
+    val m = dev.asfakul.yumeiro.ui.motion.FluidMotion
+    val pref by m.pref.collectAsState()
+    val screen by m.screen.collectAsState()
+    val decision by m.decision.collectAsState()
+    val jank by m.jank.collectAsState()
+    Text("Smoothness", color = TextPrimary, style = MaterialTheme.typography.titleMedium)
+    Text("This screen: " + screen.label, color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_screen"))
+    Spacer(Modifier.height(6.dp))
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.entries.forEach { r ->
+        Row(
+            Modifier.fillMaxWidth().clip(yuRound(10)).clickable { m.setPref(context, r) }.padding(vertical = 2.dp).testTag("fluid_refresh_${r.name}"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = pref == r, onClick = { m.setPref(context, r) }, colors = RadioButtonDefaults.colors(selectedColor = SpotifyGreen))
+            Column(Modifier.weight(1f)) {
+                Text(r.label, color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+                Text(r.detail, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+    val capText = when (decision.cap) {
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.NONE -> null
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.BATTERY_OR_HEAT -> "Held at 60 Hz now: battery saver is on or the phone is warm."
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.LOW_END -> "Held at 60 Hz: this device has little memory."
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.REDUCED_MOTION -> "Held at 60 Hz: animations are turned off in Android settings."
+    }
+    if (capText != null) Text(capText, color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp).testTag("fluid_cap"))
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Jank detector", color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                if (jank.frames < 30) "Measuring…" else "%.1f%% of %d frames were slow · slowest %.0f ms".format(jank.percent, jank.frames, jank.worstMs),
+                color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_jank"),
+            )
+        }
+        androidx.compose.material3.TextButton(onClick = { m.resetJank() }, modifier = Modifier.testTag("fluid_jank_reset")) { Text("Reset", color = SpotifyGreen) }
     }
 }
 

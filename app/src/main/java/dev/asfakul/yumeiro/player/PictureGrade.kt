@@ -174,6 +174,30 @@ object PictureChain {
     @Volatile var lastHadGrade = false
     /** Whether the last built list had a visual look pass (a GPU failure then drops it like Anime4K). */
     @Volatile var lastHadLook = false
+    @Volatile var lastMotionHz: Float? = null
+
+    /** r41 item 61: the interpolation pass for [p] on this screen now, or null (off, capped, or nothing to gain). */
+    fun motionEffect(p: PictureLook.Profile): FrameBlend? {
+        val m = dev.asfakul.yumeiro.ui.motion.FluidMotion
+        val hz = m.videoTarget(p.interp, m.screen.value, HeatGuard.level.value, m.lowEndDevice)
+        lastMotionHz = hz
+        return hz?.let { FrameBlend(it, maxFactor = 5, strength = p.intensity.strength) }
+    }
+
+    /**
+     * r41 item 61: while interpolating, Media3 must not pin the screen to the source rate (it would set 24 Hz on the
+     * surface while 120 frames a second come out); the window asks for the target rate instead. Otherwise Media3's
+     * own seamless frame-rate matching stays on.
+     */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    fun syncFrameRate(player: androidx.media3.exoplayer.ExoPlayer) {
+        val hz = lastMotionHz
+        runCatching {
+            player.videoChangeFrameRateStrategy = if (hz != null) androidx.media3.common.C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
+                else androidx.media3.common.C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
+        }
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.setVideoTarget(hz)
+    }
     fun effects(anime4k: Boolean, hdr: Boolean, previewing: Boolean = false, withAnime4k: Boolean = true): List<androidx.media3.common.Effect> {
         val heat = HeatGuard.level.value
         val p = PictureLook.profileFor(PictureLook.title.value)
@@ -198,6 +222,9 @@ object PictureChain {
             val grade = !PictureLook.live.grade.neutral || previewing
             lastHadGrade = grade
             if (grade) add(PictureGrade())
+            // r41 item 61: frame interpolation runs last, on the finished picture (Anime4K and grade are not
+            // run again for the in-between frames).
+            if (withAnime4k) motionEffect(p)?.let { add(it) }
         }
     }
 

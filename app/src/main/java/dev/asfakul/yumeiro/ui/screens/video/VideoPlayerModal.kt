@@ -388,6 +388,8 @@ private fun VideoPlayerModalContent(
     var showResumePill by remember(resumeKey) { mutableStateOf(video.playbackPositionMs > 5000L && ResumeNotice.mayShow(resumeKey)) }
     // Closing the player ends this open: the next open of the same video shows the notice again.
     DisposableEffect(resumeKey) { onDispose { ResumeNotice.forget(resumeKey) } }
+    // r41 item 61: leaving the player gives the screen's refresh rate back to the app's own setting.
+    DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.ui.motion.FluidMotion.setVideoTarget(null) } }
 
     // Dialog sheets
 
@@ -491,6 +493,7 @@ private fun VideoPlayerModalContent(
             dev.asfakul.yumeiro.player.PictureLook.setTitle(dev.asfakul.yumeiro.player.PictureLook.titleKey(video.title))
             val fx = dev.asfakul.yumeiro.player.PictureChain.effects(dev.asfakul.yumeiro.player.VideoPrefs.anime4k.value, hdr = false)
             if (fx.isNotEmpty()) runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(this, fx) }
+            dev.asfakul.yumeiro.player.PictureChain.syncFrameRate(this)
             dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height.takeIf { it > 0 }?.let { h ->
                 trackSelectionParameters = trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, h).build()
             }
@@ -3141,6 +3144,7 @@ internal fun applyEngineLevel(player: androidx.media3.exoplayer.ExoPlayer, heigh
         // of a live graph stalled the playback thread until the surface detach timed out.
         val graphLive = dev.asfakul.yumeiro.stream.StreamMediaFactory.usedEffects(player)
         dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(player, fx)
+        dev.asfakul.yumeiro.player.PictureChain.syncFrameRate(player)
         if (!graphLive && fx.isNotEmpty()) {
             val p = player.trackSelectionParameters
             player.trackSelectionParameters = p.buildUpon().setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, true).build()

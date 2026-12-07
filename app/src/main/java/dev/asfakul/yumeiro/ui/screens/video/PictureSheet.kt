@@ -230,6 +230,43 @@ internal fun Anime4kModes(d: PictureDraft, onRebuild: (Boolean) -> Unit, onPrevi
         color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
 }
 
+/**
+ * r41 item 61: Motion smoothing Off / Auto / 60 fps / 120 fps and its intensity. Off is the default; Auto only acts
+ * on 90 Hz+ screens. Battery saver, heat and low-memory devices turn it off by themselves (shown here).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun MotionSmoothing(d: PictureDraft, onRebuild: () -> Unit) {
+    val p = LocalMtPalette.current
+    val fm = dev.asfakul.yumeiro.ui.motion.FluidMotion
+    val screen by fm.screen.collectAsState()
+    val heat by HeatGuard.level.collectAsState()
+    Section("Motion smoothing")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PictureLook.Interp.entries.forEach { i ->
+            Pill(i.label, "fluid_interp_${i.name}", i == d.profile.interp) { d.commit(d.profile.copy(interp = i)); onRebuild() }
+        }
+    }
+    val target = fm.videoTarget(d.profile.interp, screen, heat, fm.lowEndDevice)
+    Text(
+        when {
+            d.profile.interp == PictureLook.Interp.OFF -> "Frames as the video has them (24 or 30 a second for most anime)."
+            target == null && d.profile.interp == PictureLook.Interp.AUTO && heat == HeatGuard.Level.COOL && !fm.lowEndDevice ->
+                "Auto smooths on 90 Hz and faster screens; this one runs at ${screen.maxHz.toInt()} Hz."
+            target == null -> "Paused now: battery saver, heat or a low-memory device."
+            else -> "In-between frames up to ${target.toInt()} a second. Fast movement keeps the real frames, so nothing doubles."
+        },
+        color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp).testTag("fluid_interp_detail"),
+    )
+    if (d.profile.interp == PictureLook.Interp.OFF) return
+    Section("Intensity")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PictureLook.Intensity.entries.forEach { i ->
+            Pill(i.label, "fluid_intensity_${i.name}", i == d.profile.intensity) { d.commit(d.profile.copy(intensity = i)); onRebuild() }
+        }
+    }
+}
+
 internal fun modeLabel(m: PictureLook.Mode): String = when (m) {
     PictureLook.Mode.OFF -> "Off"; PictureLook.Mode.A -> "Mode A"; PictureLook.Mode.B -> "Mode B"; PictureLook.Mode.C -> "Mode C"
 }
