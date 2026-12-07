@@ -456,10 +456,16 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     var error by remember { mutableStateOf<String?>(null) }
     var newestFirst by rememberSaveable { mutableStateOf(true) }
     var markFor by remember { mutableStateOf<MangaChapter?>(null) }
+    var onlySaved by rememberSaveable { mutableStateOf(false) }
     var attempt by remember { mutableStateOf(0) }
     val library by MangaLibrary.entries.collectAsState()
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaLibrary.load(context) } }
     LaunchedEffect(providerId, url, attempt) {
+        // Issue #79: the page kept with the downloads shows at once; with no connection it is the page (no waiting
+        // for the source to fail), online the source's answer replaces it.
+        val kept = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaOfflineBook.get(context, providerId, url) }
+        if (kept != null && chapters == null) { details = kept.details; chapters = kept.chapters }
+        if (kept != null && provider != null && !dev.asfakul.yumeiro.network.Connectivity.isOnline(context)) { error = null; return@LaunchedEffect }
         if (provider == null) {
             error = tr(R.string.this_source_isnt_installed_any_more, "This source isn't installed any more")
             // F-13: chapters saved on the phone still open without the source.
@@ -475,7 +481,12 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
         // R16 (G7): runCatching also caught the cancellation of an old load (Retry, or leaving the
         // page), which then put "Couldn't load" over the new one. Cancellation is rethrown now.
         // G7-MB1: the chapter list is keyed by URL; a chapter listed twice is shown once.
-        try { details = provider.details(url); chapters = provider.chapters(url).distinctBy { it.url } }
+        try {
+            val d = provider.details(url); val ch = provider.chapters(url).distinctBy { it.url }
+            // Issue #79: an empty answer (an extension that hides its network error) keeps the kept page.
+            details = MangaOfflineBook.merge(d, kept?.details)
+            chapters = if (ch.isEmpty() && kept != null) kept.chapters else ch
+        }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
             // F-13: no connection (or the source broke): the chapters saved on this phone stay readable.
@@ -631,10 +642,17 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             if (chapters == null && error == null) item("loading") {
                 dev.asfakul.yumeiro.ui.components.SkeletonList(rows = 6, modifier = Modifier.padding(top = 12.dp))
             }
-            sorted?.let { list ->
+            sorted?.let { all ->
+                // Issue #79: "Downloaded" shows only the chapters saved on this phone.
+                val savedOnly = onlySaved && savedUrls.isNotEmpty()
+                val list = if (savedOnly) all.filter { it.url in savedUrls } else all
                 item("ch_head") {
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.chapters_2, list.size), color = TextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.chapters_2, all.size), color = TextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        if (savedUrls.isNotEmpty()) dev.asfakul.yumeiro.ui.screens.online.OnlineChip(
+                            stringResource(R.string.ym_downloaded) + " · " + all.count { it.url in savedUrls }, savedOnly,
+                            onClick = { onlySaved = !onlySaved }, modifier = Modifier.testTag("manga_filter_downloaded"),
+                        )
                         IconButton(onClick = { newestFirst = !newestFirst }) { Icon(Icons.Default.SwapVert, stringResource(R.string.sort), tint = TextSecondary) }
                     }
                 }

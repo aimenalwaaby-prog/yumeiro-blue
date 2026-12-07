@@ -272,7 +272,16 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoCategorySection
 internal fun TitlePoster(api: String, url: String, posterUrl: String?, headers: Map<String, String>, local: Boolean) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val custom = dev.asfakul.yumeiro.library.TitleArt.changes.collectAsState().value
-    val shown = androidx.compose.runtime.produceState(posterUrl, api, url, local, custom) {
+    // Issue #79: the first frame is already the right picture (own one; for a download the copy on the phone).
+    val first = androidx.compose.runtime.remember(api, url, local, custom) {
+        val key = dev.asfakul.yumeiro.library.TitleArt.videoKey(api, url)
+        when (val own = dev.asfakul.yumeiro.library.TitleArt.peek(ctx, key, banner = false)) {
+            null -> null
+            "" -> if (local) dev.asfakul.yumeiro.online.download.OfflineMeta.peekImage(api, url) ?: posterUrl.takeIf { dev.asfakul.yumeiro.network.Connectivity.online.value } else posterUrl
+            else -> own
+        }
+    }
+    val shown = androidx.compose.runtime.produceState(first, api, url, local, custom) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             dev.asfakul.yumeiro.library.TitleArt.uri(ctx, dev.asfakul.yumeiro.library.TitleArt.videoKey(api, url), banner = false)
                 ?: if (local) dev.asfakul.yumeiro.online.download.OfflineMeta.imageOrUrl(ctx, api, url, posterUrl) else posterUrl

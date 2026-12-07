@@ -89,9 +89,13 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
 @Composable
 internal fun PosterImage(url: String?, headers: Map<String, String>, modifier: Modifier = Modifier, fallbackIcon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Default.Movie) {
     val context = LocalContext.current
-    val request = remember(url, headers) {
+    // Issue #79: with no connection a web picture comes from the image cache or fails at once (its fallback), it
+    // never waits on the network with the loading shimmer. Back online the request is made again.
+    val online by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
+    val request = remember(url, headers, online) {
         ImageRequest.Builder(context).data(url?.takeIf { it.isNotBlank() }).apply {
             headers.forEach { (k, v) -> runCatching { addHeader(k, v) } }
+            if (!online && url?.startsWith("http") == true) networkCachePolicy(coil.request.CachePolicy.DISABLED)
         }.crossfade(true).build()
     }
     if (!PosterImageMode.plain) {

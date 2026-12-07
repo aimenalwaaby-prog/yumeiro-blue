@@ -640,14 +640,20 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
     var loadingMore by remember { mutableStateOf(false) }
     var newestFirst by rememberSaveable { mutableStateOf(false) }
     var markFor by remember { mutableStateOf<NovelChapter?>(null) }
+    var onlySaved by rememberSaveable { mutableStateOf(false) }
     val library by NovelLibrary.entries.collectAsState()
     val entry = library[NovelLibrary.key(pluginId, path)]
     LaunchedEffect(pluginId, path, attempt) {
         withContext(Dispatchers.IO) { NovelSources.ensureLoaded(context); NovelLibrary.ensureLoaded(context) }
         if (details != null && attempt == 0) return@LaunchedEffect
         error = null
+        // Issue #79: with no connection the page kept with the downloads is the page (summary and every chapter).
+        if (!dev.asfakul.yumeiro.network.Connectivity.isOnline(context)) {
+            withContext(Dispatchers.IO) { NovelOffline.details(context, pluginId, path) }?.let { details = it; return@LaunchedEffect }
+        }
         try {
-            details = NovelSources.details(context, pluginId, path); morePage = 1
+            val online = NovelSources.details(context, pluginId, path)
+            details = withContext(Dispatchers.IO) { NovelOffline.merge(online, NovelOffline.details(context, pluginId, path)) }; morePage = 1
             details?.let { dd -> withContext(Dispatchers.IO) { NovelOffline.refreshBook(context, dd) } }
         }
         catch (e: CancellationException) { throw e } catch (e: Exception) {
@@ -728,7 +734,9 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
             else dev.asfakul.yumeiro.ui.components.CoverDetailSkeleton() // SKELETON-2
             return@Column
         }
-        val chapters = if (newestFirst) d.chapters.asReversed() else d.chapters
+        // Issue #79: "Downloaded" shows only the chapters saved on this phone.
+        val savedOnly = onlySaved && savedPaths.isNotEmpty()
+        val chapters = (if (newestFirst) d.chapters.asReversed() else d.chapters).let { all -> if (savedOnly) all.filter { it.path in savedPaths } else all }
         // r36 B1 (#62-1): hold a chapter to mark it (and every earlier one) read or not read.
         markFor.let { m ->
             dev.asfakul.yumeiro.ui.components.MarkProgressSheet(
@@ -774,6 +782,10 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
                 dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp))
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.chapters), color = TextPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    if (savedPaths.isNotEmpty()) dev.asfakul.yumeiro.ui.screens.online.OnlineChip(
+                        stringResource(R.string.ym_downloaded) + " · " + d.chapters.count { it.path in savedPaths }, savedOnly,
+                        onClick = { onlySaved = !onlySaved }, modifier = Modifier.testTag("novel_filter_downloaded"),
+                    )
                     TextButton(onClick = { newestFirst = !newestFirst }, modifier = Modifier.testTag("novel_order")) { Text(if (newestFirst) "Newest first" else "First first", color = TextSecondary) }
                 }
             }

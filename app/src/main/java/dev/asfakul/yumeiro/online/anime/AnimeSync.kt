@@ -81,6 +81,11 @@ object AnimeSync {
         _skips.value = if (OnlineSettings.skipIntro.value) Skips(key, segments) else Skips(key, emptyList())
     }
 
+    /** Issue #79: a saved file plays as the title's session: its saved times count for that episode (no lookup). */
+    fun useSaved(detail: OnlineDetail, episode: OnlineEpisode?, index: Int, segments: List<AniSkip.Segment>) {
+        useOffline(keyOf(detail, episode, episodeNumber(episode, index)), segments)
+    }
+
     /** r37 item 22: the download stopped playing; its times go (online playback loads its own). */
     fun clearOffline(key: String) { if (_skips.value?.key == key) _skips.value = null }
 

@@ -90,6 +90,8 @@ object PrefsWarmup {
             runCatching { dev.asfakul.yumeiro.FeatureFlags.warm(app) }
             // The inbox JSON file is read when Home draws its bell badge.
             runCatching { dev.asfakul.yumeiro.notify.Inbox.ensureLoaded(app) }
+            // Issue #79: own posters / banners are known before the Library draws (no flash of the source's art).
+            runCatching { dev.asfakul.yumeiro.library.TitleArt.warm(app) }
             // r34 item 11: the Library's activity card decoded this list on main during the move to Library.
             runCatching { dev.asfakul.yumeiro.stats.ActivityLog.ensureLoaded(app) }
             // R35b item 3: tracker tokens are opened through the Keystore (~150 ms each) here, not while Tracking draws.
