@@ -701,6 +701,14 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
     val item = NovelItem(pluginId, d?.name ?: name, path, d?.cover ?: cover)
     // B20: this profile opened the novel (weak interest); its genres stand in until AniList's tags arrive.
     val tasteRef = remember(pluginId, path, item.name, d) { dev.asfakul.yumeiro.intel.TasteRefs.novel(pluginId, path, item.name, item.cover, d?.genres.orEmpty()) }
+    // r41 item 63: rich details (AniList novels, then MangaBaka), saved for offline; tabs above the chapters.
+    val richRequest = remember(item.name) { dev.asfakul.yumeiro.meta.MediaDetailService.Request(dev.asfakul.yumeiro.meta.MediaDetails.Kind.NOVEL, item.name) }
+    val rich = dev.asfakul.yumeiro.ui.screens.details.rememberMediaDetails(richRequest)
+    val richTabs = remember(rich) { dev.asfakul.yumeiro.ui.screens.details.RichTab.available(rich) }
+    var richTabId by rememberSaveable(path) { mutableStateOf("chapters") }
+    val richTab = richTabs.firstOrNull { it.id == richTabId } ?: dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS
+    val onChapters = richTab == dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS
+    val openRecNovel = dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener.current
     LaunchedEffect(d != null) {
         if (d != null) withContext(Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.intel.TasteSignals.opened(context, tasteRef) } }
     }
@@ -780,7 +788,8 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
                 dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef, Modifier.padding(top = 12.dp))
                 // B20: novels alike in characters and story (AniList tags).
                 dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp))
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (richTabs.size > 1) dev.asfakul.yumeiro.ui.screens.details.RichTabRow(richTabs, richTab, dev.asfakul.yumeiro.meta.MediaDetails.Kind.NOVEL) { richTabId = it.id }
+                if (onChapters) Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.chapters), color = TextPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     if (savedPaths.isNotEmpty()) dev.asfakul.yumeiro.ui.screens.online.OnlineChip(
                         stringResource(R.string.ym_downloaded) + " · " + d.chapters.count { it.path in savedPaths }, savedOnly,
@@ -789,8 +798,12 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
                     TextButton(onClick = { newestFirst = !newestFirst }, modifier = Modifier.testTag("novel_order")) { Text(if (newestFirst) "Newest first" else "First first", color = TextSecondary) }
                 }
             }
-            if (d.chapters.isEmpty()) item("none") { Text(stringResource(R.string.this_source_listed_no_chapters), color = TextTertiary, modifier = Modifier.padding(vertical = 12.dp)) }
-            items(chapters, key = { it.path }) { ch ->
+            if (!onChapters) rich?.let {
+                val progress = dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(entry?.readChapters?.size ?: 0, it.chapters ?: d.chapters.size.takeIf { n -> n > 0 && d.totalPages <= morePage }, dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.CHAPTER)
+                dev.asfakul.yumeiro.ui.screens.details.richTabItems(richTab, it, progress, showSynopsis = d.summary.isNullOrBlank(), onOpen = openRecNovel)
+            }
+            if (onChapters && d.chapters.isEmpty()) item("none") { Text(stringResource(R.string.this_source_listed_no_chapters), color = TextTertiary, modifier = Modifier.padding(vertical = 12.dp)) }
+            if (onChapters) items(chapters, key = { it.path }) { ch ->
                 val current = entry?.chapterPath == ch.path
                 val read = entry?.readChapters?.contains(ch.path) == true
                 Row(Modifier.fillMaxWidth().combinedClickable(onLongClick = { markFor = ch }) { openChapter(item, ch) }.padding(vertical = 12.dp).testTag("novel_chapter"), verticalAlignment = Alignment.CenterVertically) {
@@ -817,7 +830,7 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
                     }
                 }
             }
-            if (d.totalPages > morePage) item("more") {
+            if (onChapters && d.totalPages > morePage) item("more") {
                 TextButton(onClick = {
                     if (loadingMore) return@TextButton
                     loadingMore = true

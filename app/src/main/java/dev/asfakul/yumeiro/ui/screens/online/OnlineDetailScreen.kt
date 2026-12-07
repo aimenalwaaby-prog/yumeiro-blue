@@ -292,9 +292,20 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val openRec = dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener.current
     val about = remember(d, facts) { aboutRows(d, facts) }
     val production = remember(facts) { dev.asfakul.yumeiro.online.meta.TitleFacts.production(facts) }
+    // r41 item 63: the rich details (AniList for anime; TMDB Cast & Crew for films and series), saved for offline.
+    val richRequest = remember(d.api, d.url) { richRequestOf(d) }
+    val rich = dev.asfakul.yumeiro.ui.screens.details.rememberMediaDetails(richRequest)
+    val watched = remember(historyVersion, ordered) { ordered.count { e -> OnlineHistory.progressOf(d.api, e.data)?.finished == true } }
+    val richProgress = remember(watched, rich, ordered.size, d.kind) {
+        if (d.kind == OnlineKind.MOVIE || (ordered.size <= 1 && rich?.kind == dev.asfakul.yumeiro.meta.MediaDetails.Kind.MOVIE)) null
+        else dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(watched, rich?.episodes ?: ordered.size.takeIf { it > 0 }, dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.EPISODE)
+    }
+    val richRelations = relations.isEmpty() && rich?.relations?.isNotEmpty() == true
     val tabs = DetailTab.available(
-        episodes = episodes.isNotEmpty(), details = about.isNotEmpty(), relations = relations.isNotEmpty(),
-        cast = facts.cast.isNotEmpty(), production = production.isNotEmpty(), trailer = facts.trailers.isNotEmpty(),
+        episodes = episodes.isNotEmpty(), details = about.isNotEmpty(), relations = relations.isNotEmpty() || richRelations,
+        cast = facts.cast.isNotEmpty() || rich?.cast?.isNotEmpty() == true, production = production.isNotEmpty(), trailer = facts.trailers.isNotEmpty(),
+        overview = rich != null, characters = rich?.characters?.isNotEmpty() == true, similar = rich?.recommendations?.isNotEmpty() == true,
+        staff = rich?.staff?.isNotEmpty() == true || rich?.crew?.isNotEmpty() == true,
     )
     var pickedTab by rememberSaveable(d.url) { mutableStateOf<String?>(null) }
     val tab = DetailTab.pick(pickedTab, tabs)
@@ -494,8 +505,14 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                 }
             }
             DetailTab.DETAILS -> aboutItems(d, facts, tagPrefix = "online_detail")
-            DetailTab.RELATIONS -> item("relations") { RelationsRow(relations, openRec) }
-            DetailTab.CAST -> castItems(facts, tagPrefix = "online_detail") { title, trailing -> SectionHeader(title, trailing) }
+            DetailTab.OVERVIEW -> rich?.let { dev.asfakul.yumeiro.ui.screens.details.richOverviewItems(it, richProgress, showSynopsis = d.plot.isNullOrBlank()) }
+            DetailTab.CHARACTERS -> rich?.let { dev.asfakul.yumeiro.ui.screens.details.richPeopleItems(it, openRec, only = setOf("characters")) }
+            DetailTab.STAFF -> rich?.let { dev.asfakul.yumeiro.ui.screens.details.richPeopleItems(it, openRec, only = setOf("staff")) }
+            DetailTab.SIMILAR -> rich?.let { dev.asfakul.yumeiro.ui.screens.details.richPeopleItems(it, openRec, only = setOf("similar")) }
+            DetailTab.RELATIONS -> if (relations.isNotEmpty()) item("relations") { RelationsRow(relations, openRec) }
+                else rich?.let { dev.asfakul.yumeiro.ui.screens.details.richPeopleItems(it, openRec, only = setOf("relations")) }
+            DetailTab.CAST -> if (facts.cast.isNotEmpty()) castItems(facts, tagPrefix = "online_detail") { title, trailing -> SectionHeader(title, trailing) }
+                else rich?.let { dev.asfakul.yumeiro.ui.screens.details.richPeopleItems(it, openRec, only = setOf("cast")) }
             DetailTab.PRODUCTION -> productionItems(facts, tagPrefix = "online_detail", loading = false) { title, trailing -> SectionHeader(title, trailing) }
             DetailTab.TRAILER -> trailerItems(ctx, d, facts, tagPrefix = "online_detail") { title, trailing -> SectionHeader(title, trailing) }
             null -> Unit
@@ -766,3 +783,23 @@ private fun RatingChips(list: List<dev.asfakul.yumeiro.online.meta.TitleFacts.Ra
 /** Season picker state: nothing picked yet, and the season without a number ("Episodes"). */
 private const val NO_SEASON = Int.MIN_VALUE
 private const val UNNUMBERED = Int.MIN_VALUE + 1
+
+/**
+ * r41 item 63: what [dev.asfakul.yumeiro.meta.MediaDetailService] needs for a video title: anime through AniList
+ * (its ids when the extension gives them), films and series through TMDB (Yumeiro catalog id, TMDB id or IMDb id).
+ * Live channels and other videos have no rich page.
+ */
+internal fun richRequestOf(d: OnlineDetail): dev.asfakul.yumeiro.meta.MediaDetailService.Request? {
+    val ref = dev.asfakul.yumeiro.sources.hub.YumeiroCatalog.refOf(d.url)
+    val kind = when {
+        ref != null -> if (ref.kind == "movie") dev.asfakul.yumeiro.meta.MediaDetails.Kind.MOVIE else dev.asfakul.yumeiro.meta.MediaDetails.Kind.SERIES
+        dev.asfakul.yumeiro.online.anime.AnimeIds.isAnime(d) -> dev.asfakul.yumeiro.meta.MediaDetails.Kind.ANIME
+        d.kind == OnlineKind.MOVIE -> dev.asfakul.yumeiro.meta.MediaDetails.Kind.MOVIE
+        d.kind == OnlineKind.SERIES -> dev.asfakul.yumeiro.meta.MediaDetails.Kind.SERIES
+        else -> return null
+    }
+    return dev.asfakul.yumeiro.meta.MediaDetailService.Request(
+        kind = kind, title = d.name, year = d.year, altTitles = d.altTitles.take(4),
+        aniListId = d.aniListId, malId = d.malId, tmdbId = ref?.id?.toInt() ?: d.tmdbId, imdbId = d.imdbId,
+    )
+}

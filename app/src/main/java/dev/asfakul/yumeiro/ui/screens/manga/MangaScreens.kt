@@ -529,6 +529,15 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     }
     // B20: this profile opened the title (weak interest); its genres stand in until AniList's tags arrive.
     val tasteRef = remember(providerId, url, item.title, details) { dev.asfakul.yumeiro.intel.TasteRefs.manga(providerId, url, item.title, item.cover, details?.genres.orEmpty()) }
+    // r41 item 63: rich details (AniList, then MangaDex / MangaBaka), saved for offline; tabs above the chapters.
+    val richRequest = remember(item.title) { dev.asfakul.yumeiro.meta.MediaDetailService.Request(dev.asfakul.yumeiro.meta.MediaDetails.Kind.MANGA, item.title) }
+    val rich = dev.asfakul.yumeiro.ui.screens.details.rememberMediaDetails(richRequest)
+    val richTabs = remember(rich) { dev.asfakul.yumeiro.ui.screens.details.RichTab.available(rich) }
+    var richTabId by rememberSaveable(url) { mutableStateOf("chapters") }
+    val richTab = richTabs.firstOrNull { it.id == richTabId } ?: dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS
+    val readCount = entry?.readChapters?.size ?: 0
+    val richProgress = dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(readCount, rich?.chapters ?: chapters?.size, dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.CHAPTER)
+    val openRecManga = dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener.current
     LaunchedEffect(details != null) {
         if (details != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.intel.TasteSignals.opened(context, tasteRef) } }
     }
@@ -638,11 +647,15 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             if (details != null) item("taste") { dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef, Modifier.padding(top = 10.dp)) }
             // B20: manga alike in characters and story (AniList tags).
             if (details != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp)) }
+            if (richTabs.size > 1) item("md_tabs") { dev.asfakul.yumeiro.ui.screens.details.RichTabRow(richTabs, richTab, dev.asfakul.yumeiro.meta.MediaDetails.Kind.MANGA) { richTabId = it.id } }
+            if (richTab != dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS) rich?.let {
+                dev.asfakul.yumeiro.ui.screens.details.richTabItems(richTab, it, richProgress, showSynopsis = details?.description.isNullOrBlank(), onOpen = openRecManga)
+            }
             error?.let { e -> item("err") { StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_load, "Couldn't load"), e, primary = tr(R.string.retry, "Retry") to { attempt++ }) } }
-            if (chapters == null && error == null) item("loading") {
+            if (richTab == dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS && chapters == null && error == null) item("loading") {
                 dev.asfakul.yumeiro.ui.components.SkeletonList(rows = 6, modifier = Modifier.padding(top = 12.dp))
             }
-            sorted?.let { all ->
+            if (richTab == dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS) sorted?.let { all ->
                 // Issue #79: "Downloaded" shows only the chapters saved on this phone.
                 val savedOnly = onlySaved && savedUrls.isNotEmpty()
                 val list = if (savedOnly) all.filter { it.url in savedUrls } else all
