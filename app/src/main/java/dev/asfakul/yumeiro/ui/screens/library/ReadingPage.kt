@@ -175,7 +175,6 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
         if (savedAll.isNotEmpty()) readingCategoryTabs(cats, savedAll, ::novelCategoryKey, catSel, { catPick = it }, { catEditing = true })
         if (savedAll.isNotEmpty() && saved.isEmpty()) item("lib_cat_empty") { CategoryEmpty() }
         else if (saved.isEmpty()) {
-            item("sv_h") { LibrarySectionHeader("Saved", null) }
             item("sv_empty") {
                 Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp).testTag("reading_novels_empty")) {
                     Text(tr(R.string.nothing_on_your_shelf_yet, "Nothing on your shelf yet"), color = TextPrimary, fontWeight = FontWeight.Bold)

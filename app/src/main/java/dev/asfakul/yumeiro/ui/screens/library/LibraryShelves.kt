@@ -149,11 +149,13 @@ internal object LibraryShelves {
 internal fun LibraryShelf(
     title: String, count: Int, tag: String, onSeeAll: (() -> Unit)?,
     gap: androidx.compose.ui.unit.Dp = 12.dp,
+    /** r41 item 55: false for a shelf right under its category tabs (the tab already names it and counts it). */
+    header: Boolean = true,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val p = LocalMtPalette.current
     Column(Modifier.fillMaxWidth().testTag(tag)) {
-        ShelfHeader(title, count, tag, onSeeAll)
+        if (header) ShelfHeader(title, count, tag, onSeeAll)
         Box(Modifier.fillMaxWidth()) {
             // The plank: a soft accent board the covers stand on, with a shadow line under it.
             Box(
@@ -185,18 +187,20 @@ private fun ShelfHeader(title: String, count: Int, tag: String, onSeeAll: (() ->
  */
 internal fun <T> androidx.compose.foundation.lazy.LazyListScope.shelfSection(
     title: String, count: Int, tag: String, onSeeAll: (() -> Unit)?, list: List<T>, spec: ShelfLayout.Spec,
-    available: androidx.compose.ui.unit.Dp, key: (T) -> String, card: @Composable (item: T, width: androidx.compose.ui.unit.Dp?) -> Unit,
+    available: androidx.compose.ui.unit.Dp, key: (T) -> String,
+    header: Boolean = true,
+    card: @Composable (item: T, width: androidx.compose.ui.unit.Dp?) -> Unit,
 ) {
     if (list.isEmpty()) return
     val cols = ShelfLayout.effectiveColumns(spec.columns, available)
     val gap = shelfGap(spec.card)
     if (spec.scroll == ShelfLayout.Scroll.HORIZONTAL) item(key = tag) {
         val w = ShelfLayout.shelfPosterWidth(available - 12.dp, cols, gap)
-        LibraryShelf(title, count, tag, onSeeAll, gap) {
+        LibraryShelf(title, count, tag, onSeeAll, gap, header) {
             items(list, key = { "$tag:" + key(it) }) { e -> card(e, w) }
         }
     } else {
-        item(key = tag) { Box(Modifier.testTag(tag)) { ShelfHeader(title, count, tag, onSeeAll) } }
+        item(key = tag) { Box(Modifier.testTag(tag)) { if (header) ShelfHeader(title, count, tag, onSeeAll) } }
         shelfGrid(list, cols, gap, "$tag:", key) { e -> card(e, null) }
     }
 }
@@ -237,7 +241,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.libraryShelves(
 internal fun androidx.compose.foundation.lazy.LazyListScope.videoCategorySection(
     data: dev.asfakul.yumeiro.library.LibraryCategories.Data, saved: List<OnlineBookmarks.Bookmark>, selected: String?,
     onSelect: (String?) -> Unit, onEdit: () -> Unit, onOpenTitle: (OnlineBookmarks.Bookmark) -> Unit,
-    onSetCategories: (OnlineBookmarks.Bookmark) -> Unit, onSeeAll: () -> Unit,
+    onSetCategories: (OnlineBookmarks.Bookmark) -> Unit,
     spec: ShelfLayout.Spec, available: androidx.compose.ui.unit.Dp,
     /** r39 item 37: downloaded episodes per title key; those titles carry a download mark and open offline too. */
     downloadedBy: Map<String, Int> = emptyMap(),
@@ -253,7 +257,9 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoCategorySection
     }
     val title = sel?.let { id -> data.categories.first { it.id == id } }?.let { categoryLabel(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, it) } ?: tr(R.string.all, "All")
     if (list.isEmpty()) item(key = "lib_cat_empty") { CategoryEmpty() }
-    else shelfSection(title, list.size, "lib_shelf_cat", onSeeAll, list, spec, available, { it.key }) { b, w ->
+    // r41 item 55: no "棚 · N saved / All / See all" header under the tabs: the selected tab already names the shelf
+    // and counts it, and See all only opened the same titles again. The posters sit right under the tabs.
+    else shelfSection(title, list.size, "lib_shelf_cat", null, list, spec, available, { it.key }, header = false) { b, w ->
         val dl = downloadedBy[b.key] ?: 0
         val note = if (dl > 0) tr(R.string.lib_downloaded_eps, "%1\$s downloaded", dl)
             else b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label ?: b.api
