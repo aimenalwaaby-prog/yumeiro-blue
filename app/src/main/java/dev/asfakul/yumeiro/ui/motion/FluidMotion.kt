@@ -175,7 +175,10 @@ object FluidMotion {
         val w = window ?: return
         val dec = decide(_pref.value, _screen.value, HeatGuard.level.value, lowEnd, reducedMotion(w.context), _videoHz.value)
         _decision.value = dec
-        val d = (if (Build.VERSION.SDK_INT >= 30) w.context.display else null) ?: @Suppress("DEPRECATION") w.windowManager.defaultDisplay ?: return
+        // A window's context is not always a visual one (it can throw), so try the decor view first and never crash.
+        val d: Display = runCatching { w.decorView.display }.getOrNull()
+            ?: (if (Build.VERSION.SDK_INT >= 30) runCatching { w.context.display }.getOrNull() else null)
+            ?: runCatching { @Suppress("DEPRECATION") w.windowManager.defaultDisplay }.getOrNull() ?: return
         val cur = d.mode
         val id = dec.hz?.let { hz ->
             d.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
