@@ -55,3 +55,16 @@ paths = [
 regexes = [
   '''private const val TPX_KEY = "7eea12b58ee6bd4833706e6d5a9468a865315209"''',
 ]
+
+# r39 (2026-12-07): a device-test constant `private val api = "YuR39GoneApi"` (a fake extension's name) matched
+# generic-api-key. Renamed since; only that line, only in that test file.
+[[allowlists]]
+description = "Fake extension name in GroupR39OfflineDeviceTest (not a credential)"
+condition = "AND"
+regexTarget = "line"
+paths = [
+  '''^app/src/androidTest/java/dev/asfakul/yumeiro/GroupR39OfflineDeviceTest\.kt$''',
+]
+regexes = [
+  '''private val api = "YuR39GoneApi"''',
+]

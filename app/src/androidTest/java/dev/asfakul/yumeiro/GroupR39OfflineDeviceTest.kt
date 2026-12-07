@@ -105,7 +105,7 @@ class GroupR39OfflineDeviceTest {
     private val novelChapters = (1..3).map { NovelChapter("Yu R39 Novel Ch $it", "/yur39/n/$it", it.toDouble(), null) }
     private val novel = NovelDetails(plugin, "/yur39/n", "Yu R39 Offline Novel", null, "Yu Author", "Ongoing",
         "Yu R39 novel summary kept offline", listOf("Fantasy"), novelChapters)
-    private val api = "YuR39GoneApi"
+    private val api = "Yu R39 removed source"
     private val showUrl = "yur39gone://show"
 
     private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
