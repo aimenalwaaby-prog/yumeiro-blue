@@ -605,7 +605,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                 Icon(if (entry?.saved == true) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, stringResource(R.string.save), tint = if (entry?.saved == true) SpotifyGreen else TextPrimary)
             }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LazyColumn(Modifier.fillMaxSize().testTag("manga_detail_list"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             // r39 item 41: the person's own banner over the title page (manga sources have none of their own).
             myBanner?.let { bn -> item("banner") {
                 coil.compose.AsyncImage(model = bn, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
