@@ -245,6 +245,8 @@ class GroupR39MediaDeviceTest {
                     "heardMs=${dev.asfakul.yumeiro.player.SilenceWatch.heardMs} loud=${dev.asfakul.yumeiro.player.SilenceWatch.heardSound} " +
                     "phase=${OnlineSession.state.value?.phase} kind=${OnlineSession.state.value?.detail?.kind}")
             }
+            // Compose tests run effect timers on a virtual clock: move it with real time, as on a phone.
+            rule.mainClock.advanceTimeBy(500)
             settle(500)
         }
         return OnlineSession.state.value?.link?.url
@@ -287,7 +289,7 @@ class GroupR39MediaDeviceTest {
         val detail = runBlocking { OnlineRepository.load(api, "$base/show", force = true) }
         rule.runOnUiThread { OnlineSession.play(ctx, detail, version = "", episodeIndex = 0, resumeMs = 0L) }
         wait("sound source plays", 90_000) { PlaybackDiagnostics.state.value.firstFrame }
-        settle(9_000)
+        repeat(18) { rule.mainClock.advanceTimeBy(500); settle(500) }
         val kept = OnlineSession.state.value?.link?.url
         log("c with sound kept=$kept heard=${dev.asfakul.yumeiro.player.SilenceWatch.heardSound}")
         assertTrue("a source with sound is kept: $kept", kept?.endsWith("/yumeiro_test_clip.mp4") == true)
@@ -318,17 +320,32 @@ class GroupR39MediaDeviceTest {
         FirstRun.scrollTo(rule, "quick_card_ytmusic"); FirstRun.tapVisible(rule, "quick_card_ytmusic")
         wait("YouTube Music Downloaded shelf", 60_000) { has("ytmusic_downloaded") }
         FirstRun.shot("r39_media_d_downloaded")
-        // Network off: the saved song still plays.
-        FirstRun.shell("svc wifi disable"); FirstRun.shell("svc data disable"); netOff = true
-        settle(2_000)
-        val cover = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("ytmusic_cover") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")), true)
+        // The worker's last step: a playlist song is published to the phone's Music (device music library).
+        val done = OnlineDownloads.items.value.first { it.id == song.id }
+        val published = dev.asfakul.yumeiro.online.download.YtDownloads.afterDownload(ctx, done, f)
+        log("d published=$published")
+        assertNotNull("the playlist song is put in the phone's Music", published)
+        ctx.contentResolver.query(published!!, arrayOf(android.provider.MediaStore.Audio.Media.IS_MUSIC, android.provider.MediaStore.MediaColumns.RELATIVE_PATH), null, null, null).use { c ->
+            assertTrue("in MediaStore", c != null && c.moveToFirst())
+            log("d mediastore isMusic=${c!!.getInt(0)} path=${c.getString(1)}")
+            assertTrue("listed as music under Music/: ${c.getString(1)}", c.getInt(0) != 0 && c.getString(1).startsWith("Music/"))
+        }
+        assertEquals("the saved copy now points at the phone's file", published, OnlineDownloads.savedSongUri(ctx, ids[0]))
+        // Play it from the Downloaded shelf, then take the network away: it keeps playing from the phone's file.
         dismissFeedback()
         runCatching { rule.onNodeWithTag("youtube_music_list", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")) }; settle(600)
-        wait("Downloaded shelf with the network off", 30_000) { has("ytmusic_downloaded") }
-        runCatching { cover[0].performScrollTo() }; settle(400)
+        val cover = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("ytmusic_cover") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")), true)
         cover[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        wait("the saved song plays offline", 45_000) { vm().playbackState.value.isPlaying && vm().playbackState.value.currentPositionMs > 1_000 }
-        log("d playing=${vm().playbackState.value.currentTrack?.title} pos=${vm().playbackState.value.currentPositionMs}")
+        wait("the saved song plays", 45_000) { vm().playbackState.value.isPlaying && vm().playbackState.value.currentPositionMs > 300 }
+        val uri = vm().playbackState.value.currentTrack?.uri.orEmpty()
+        log("d playing=${vm().playbackState.value.currentTrack?.title} uri=$uri")
+        assertTrue("plays the saved file, not the network: $uri", uri.startsWith("content:") || uri.startsWith("file:"))
+        FirstRun.shell("svc wifi disable"); FirstRun.shell("svc data disable"); netOff = true
+        val at = vm().playbackState.value.currentPositionMs
+        settle(4_000)
+        wait("still playing offline", 20_000) { vm().playbackState.value.isPlaying && vm().playbackState.value.currentPositionMs > at + 1_500 }
+        log("d offline pos ${at}→${vm().playbackState.value.currentPositionMs}")
+        FirstRun.shot("r39_media_d_offline")
         FirstRun.shell("svc wifi enable"); FirstRun.shell("svc data enable"); netOff = false
         log("R39MEDIA_RESULT_D PASS")
     }

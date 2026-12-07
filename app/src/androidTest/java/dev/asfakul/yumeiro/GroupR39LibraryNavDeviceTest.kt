@@ -201,6 +201,8 @@ class GroupR39LibraryNavDeviceTest {
         assertTrue("a default can be deleted", !has("lib_cat_delete_${LibraryCategories.Builtin.WATCHING.id}"))
         back()
         // Reading has its own list: a Reading category is not on Video, and the reverse.
+        // The Reading category tabs show once a title is saved there.
+        if (MangaLibrary.get(manga.providerId, manga.url)?.saved != true) MangaLibrary.toggleSaved(ctx, manga)
         LibraryCategories.Store.update(ctx, LibraryCategories.Domain.READING) { it.create("Yu R39 Manhwa") { c -> c.name ?: c.id }.first }
         FirstRun.tapVisible(rule, "library_tools_action"); settle()
         FirstRun.tapVisible(rule, "lib_sc_reading"); settle(1_500)

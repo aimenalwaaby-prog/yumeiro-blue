@@ -164,12 +164,10 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
         if (state.detail.kind == dev.asfakul.yumeiro.online.OnlineKind.LIVE) return@LaunchedEffect
         val sw = dev.asfakul.yumeiro.player.SilenceWatch
         android.util.Log.i("SilenceWatch", "watching ${state.link?.name}")
-        var ticks = 0
         while (true) {
             kotlinx.coroutines.delay(1_000)
             if (sw.heardSound) break
             val d = dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value
-            if (++ticks % 5 == 0) android.util.Log.d("SilenceWatch", "${d.state} frame=${d.firstFrame} tracks=${d.audioTracks} pos=${player.positionMs()} heard=${sw.heardMs}")
             if (d.state != "READY" || d.live) continue
             val v = sw.decide(d.firstFrame, d.audioTracks, player.positionMs(), sw.heardMs, sw.heardSound) ?: continue
             android.util.Log.w("SilenceWatch", "$v on ${state.link?.name}")
