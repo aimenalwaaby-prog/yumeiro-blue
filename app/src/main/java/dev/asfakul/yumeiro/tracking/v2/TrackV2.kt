@@ -71,6 +71,9 @@ object TrackV2 {
     fun init(context: Context) {
         val app = context.applicationContext
         _enabled.value = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("enabled", false)
+        dev.asfakul.yumeiro.tracking.TrackThreshold.init(app)
+        dev.asfakul.yumeiro.tracking.mal.MalTrack.ensureLoaded(app)
+        if (dev.asfakul.yumeiro.tracking.mal.MalTrack.links.value.values.any { it.dirty }) dev.asfakul.yumeiro.tracking.mal.MalTrack.schedule(app)
         loadQueue(app)
         if (_enabled.value && _queue.value.isNotEmpty()) schedule(app)
     }
@@ -108,7 +111,7 @@ object TrackV2 {
     /** V2 replacement for AnimeSync.onProgress. Returns true when V2 handled it (V1 must not run). */
     fun onVideo(context: Context, detail: OnlineDetail, episode: OnlineEpisode?, index: Int, positionMs: Long, durationMs: Long): Boolean {
         if (!_enabled.value) return false
-        if (durationMs <= 0 || positionMs < durationMs * 0.85) return true
+        if (!dev.asfakul.yumeiro.tracking.TrackThreshold.reached(positionMs, durationMs)) return true
         if (detail.kind == OnlineKind.LIVE || detail.kind == OnlineKind.OTHER) return true
         val anime = AnimeIds.isAnime(detail)
         val kind = when { anime -> TrackKind.ANIME; detail.kind == OnlineKind.MOVIE || episode == null -> TrackKind.MOVIE; else -> TrackKind.SHOW }
@@ -205,8 +208,13 @@ object TrackV2 {
                 "AniList ${if (item.kind.reading) "chapter" else "episode"} ${item.unit}"
             }
             "mal" -> {
-                val id = mal ?: return noMatch()
-                if (item.kind.reading) TrackReading.myAnimeList(app, client, id, item.unit, total) else MyAnimeList.watched(app, client, id, item.unit, total)
+                // r39 item 32: the series' own MAL link (by hand, id:, or an earlier match) comes first.
+                val mk = malKey(item)
+                val id = mk?.let { dev.asfakul.yumeiro.tracking.mal.MalTrack.idFor(app, it) } ?: mal ?: return noMatch()
+                val r = runCatching { if (item.kind.reading) TrackReading.myAnimeList(app, client, id, item.unit, total) else MyAnimeList.watched(app, client, id, item.unit, total) }
+                mk?.let { dev.asfakul.yumeiro.tracking.mal.MalTrack.progressResult(app, it, id, item.kind.reading, item.title, r.isSuccess,
+                    r.exceptionOrNull()?.let { e -> dev.asfakul.yumeiro.tracking.mal.MalTrack.friendly(e) }) }
+                r.getOrThrow()
                 "MyAnimeList ${item.unit}"
             }
             "kitsu" -> { val id = mal ?: return noMatch(); Kitsu.watched(app, client, id, item.unit, total); "Kitsu episode ${item.unit}" }
@@ -227,6 +235,16 @@ object TrackV2 {
                 else "not found on Simkl, not sent"
             }
             else -> "unknown tracker"
+        }
+    }
+
+    /** The [dev.asfakul.yumeiro.tracking.mal.MalTrack] key of a queued item ("KIND|source|url"). */
+    internal fun malKey(item: TrackItem): String? {
+        val parts = item.key.split('|', limit = 3).takeIf { it.size == 3 } ?: return null
+        return when (item.kind) {
+            TrackKind.MANGA -> dev.asfakul.yumeiro.tracking.mal.MalTrack.mangaKey(parts[1], parts[2])
+            TrackKind.NOVEL -> dev.asfakul.yumeiro.tracking.mal.MalTrack.novelKey(parts[1], parts[2])
+            else -> dev.asfakul.yumeiro.tracking.mal.MalTrack.videoKey(parts[1], parts[2])
         }
     }
 

@@ -1596,6 +1596,10 @@ fun MTPlayerApp(
                                 onBack = popSub,
                                 onPlayVideo = viewModel::playVideo,
                                 onBrowse = { videoSourcePicked = true; videoSource = dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE; navigateTop(Screen.Videos.route) },
+                                // r39 item 31: a saved manga / novel opens its title page (chapters read from the phone).
+                                onOpenReading = { r ->
+                                    navigateSub(if (r.manga) Screen.MangaTitle.route(r.source, r.url, r.title, r.cover) else Screen.NovelTitle.route(r.source, r.url, r.title, r.cover))
+                                },
                             )
                         }
                     }

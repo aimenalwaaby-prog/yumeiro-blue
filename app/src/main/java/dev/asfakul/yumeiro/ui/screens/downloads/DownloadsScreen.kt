@@ -108,8 +108,23 @@ enum class DownloadFilter(val label: String) { ALL("All"), OFFLINE(tr(R.string.o
  * the download notification and the "View" action after starting a download.
  */
 @Composable
-fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrowse: () -> Unit) {
+fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrowse: () -> Unit, onOpenReading: ((SavedReading) -> Unit)? = null) {
     val context = LocalContext.current
+    // r39 item 31: saved manga and novel chapters have their own section here.
+    val reading by rememberSavedReading()
+    var removeReading by remember { mutableStateOf<SavedReading?>(null) }
+    val readingScope = androidx.compose.runtime.rememberCoroutineScope()
+    removeReading?.let { r ->
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
+            tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
+            onDismissRequest = { removeReading = null },
+            title = { Text(r.title, color = TextPrimary) },
+            text = { Text(tr(R.string.rd_remove_ask, "Remove the %1\$d saved chapters from this device?", r.chapters), color = TextSecondary) },
+            confirmButton = { TextButton(onClick = { removeReading = null; readingScope.launch { removeSavedReading(context, r) } }, modifier = Modifier.testTag("confirm_delete")) {
+                Text(stringResource(R.string.remove), color = androidx.compose.material3.MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { removeReading = null }) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+        )
+    }
     // G8 D8 (R17): the list file and the settings were read on the main thread when the page opened.
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { OnlineDownloads.ensureLoaded(context); DownloadSettings.init(context) } }
     val all by dev.asfakul.yumeiro.online.download.PrivateDownloads.visibleState()
@@ -177,8 +192,9 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
                 }
             }
             if (showTips) item("tips") { TipsCard(onClose = { DownloadSettings.setShowTips(context, false) }) }
-            if (split.isEmpty) item("empty") { EmptyDownloads(onBrowse) }
+            if (split.isEmpty && reading.isEmpty()) item("empty") { EmptyDownloads(onBrowse) }
             downloadSections(split, filter, days, open, onPlayVideo)
+            if (filter == DownloadFilter.ALL || filter == DownloadFilter.PERMANENT) readingDownloadSection(reading, onOpenReading) { removeReading = it }
         }
     }
 }

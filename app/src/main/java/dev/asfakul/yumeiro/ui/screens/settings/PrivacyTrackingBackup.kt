@@ -266,6 +266,7 @@ fun TrackingScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.every_tracker_is_free_kitsu_simkl),
                     color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
                 TrackingV2Card()
+                dev.asfakul.yumeiro.ui.screens.tracking.TrackThresholdCard()
 
                 GroupLabel(tr(R.string.dw_kind_anime, "Anime"))
                 val aniId = AniList.clientId().isNotBlank()
@@ -280,7 +281,16 @@ fun TrackingScreen(onBack: () -> Unit) {
                     name = "MyAnimeList", guide = SetupGuides.myAnimeList, tint = MalBlue, user = MyAnimeList.user(), configured = malId, tag = "mal",
                     onSetUp = { editId = "mal" }, onSignIn = { MyAnimeList.loginUrl(context)?.let { open(it) } },
                     onSignOut = { MyAnimeList.signOut(context); refresh++ },
+                    avatar = dev.asfakul.yumeiro.tracking.mal.MalTrack.avatar(),
+                    extra = { if (malId) dev.asfakul.yumeiro.ui.screens.tracking.MalSyncRow(onSignIn = { MyAnimeList.loginUrl(context)?.let { open(it) } }) },
                 )
+                // r39 item 32: picture and name for an account signed in before r39.
+                LaunchedEffect(MyAnimeList.signedIn) {
+                    if (MyAnimeList.signedIn && dev.asfakul.yumeiro.tracking.mal.MalTrack.avatar() == null) {
+                        runCatching { dev.asfakul.yumeiro.tracking.mal.MalTrack.refreshProfile(context) }
+                        if (dev.asfakul.yumeiro.tracking.mal.MalTrack.avatar() != null) refresh++
+                    }
+                }
 
                 TrackerCard(
                     name = "Kitsu", guide = SetupGuides.kitsu, tint = KitsuOrange, user = Kitsu.user(), configured = true, tag = "kitsu",
@@ -512,6 +522,7 @@ fun TrackingScreen(onBack: () -> Unit) {
 private fun TrackerCard(
     name: String, guide: SetupGuide, tint: androidx.compose.ui.graphics.Color, user: String?, configured: Boolean, tag: String,
     onSetUp: (() -> Unit)?, onSignIn: () -> Unit, onSignOut: () -> Unit,
+    avatar: String? = null, extra: (@Composable () -> Unit)? = null,
 ) {
     GlassGroup(Modifier.testTag("tracker_$tag")) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -519,7 +530,12 @@ private fun TrackerCard(
                 Modifier.size(40.dp).clip(yuRound(13)).background(tint.copy(alpha = 0.22f))
                     .border(1.dp, tint.copy(alpha = 0.45f), yuRound(13)),
                 contentAlignment = Alignment.Center,
-            ) { Text(name.take(1), color = tint, fontWeight = FontWeight.Black, fontSize = 18.sp) }
+            ) {
+                Text(name.take(1), color = tint, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                // r39 item 32: the signed-in account's picture over the letter.
+                if (user != null && avatar != null) coil.compose.AsyncImage(model = avatar, contentDescription = user, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.matchParentSize().clip(yuRound(13)).testTag("tracker_${tag}_avatar"))
+            }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(name, color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -544,6 +560,7 @@ private fun TrackerCard(
                     modifier = Modifier.testTag("tracker_${tag}_signin")) { Text(stringResource(R.string.sign_in)) }
             }
         }
+        extra?.invoke()
     }
 }
 
