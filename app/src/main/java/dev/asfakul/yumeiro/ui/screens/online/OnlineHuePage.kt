@@ -190,10 +190,15 @@ internal fun HuePage(
         val q = query.trim(); val provider = api
         if (q.length < 2 || provider == null) { siteHits = null; siteBusy = false; return@LaunchedEffect }
         kotlinx.coroutines.delay(450)
+        if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuHueSearch", "site search starts (${q.length} chars)")
         siteBusy = true
-        try { siteHits = q to OnlineRepository.searchPage(provider, q, 1).filter { it.api == provider.name } }
+        try {
+            val raw = OnlineRepository.searchPage(provider, q, 1)
+            siteHits = q to raw.filter { it.api == provider.name }
+            if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuHueSearch", "site search: ${raw.size} answers, ${siteHits?.second?.size} kept")
+        }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
-        catch (e: Exception) { siteHits = q to emptyList() }
+        catch (e: Exception) { siteHits = q to emptyList(); if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuHueSearch", "site search failed: ${e.javaClass.simpleName}") }
         finally { siteBusy = false }
     }
     val searched by androidx.compose.runtime.produceState(fullFeed, fullFeed, query, siteHits) {
