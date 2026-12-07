@@ -336,15 +336,15 @@ class GroupR39MediaDeviceTest {
         runCatching { rule.onNodeWithTag("youtube_music_list", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")) }; settle(600)
         val cover = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("ytmusic_cover") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")), true)
         cover[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        wait("the saved song plays", 45_000) { vm().playbackState.value.isPlaying && vm().playbackState.value.currentPositionMs > 300 }
+        wait("the saved song plays", 45_000) { vm().playbackState.value.isPlaying && vm().playbackPositionMs.value > 300 }
         val uri = vm().playbackState.value.currentTrack?.uri.orEmpty()
         log("d playing=${vm().playbackState.value.currentTrack?.title} uri=$uri")
         assertTrue("plays the saved file, not the network: $uri", uri.startsWith("content:") || uri.startsWith("file:"))
         FirstRun.shell("svc wifi disable"); FirstRun.shell("svc data disable"); netOff = true
-        val at = vm().playbackState.value.currentPositionMs
-        settle(4_000)
-        wait("still playing offline", 20_000) { vm().playbackState.value.isPlaying && vm().playbackState.value.currentPositionMs > at + 1_500 }
-        log("d offline pos ${at}→${vm().playbackState.value.currentPositionMs}")
+        val at = vm().playbackPositionMs.value
+        settle(2_000)
+        wait("still playing offline", 20_000) { vm().playbackState.value.isPlaying && vm().playbackPositionMs.value > at + 1_500 }
+        log("d offline pos ${at}→${vm().playbackPositionMs.value}")
         FirstRun.shot("r39_media_d_offline")
         FirstRun.shell("svc wifi enable"); FirstRun.shell("svc data enable"); netOff = false
         log("R39MEDIA_RESULT_D PASS")
