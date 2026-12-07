@@ -139,8 +139,9 @@ object Anime4kV2 {
         // Tuned on real playback (GroupR28ClarityDeviceTest, both phone emulators): each mode visibly changes the
         // picture, A most; all three stay one pass with the 9-tap cost and the local-range clamp (no halos).
         PictureLook.Mode.A -> Params(0.85f, 0.45f, 0f, wide = true, diagonals = true)
-        PictureLook.Mode.B -> Params(0.70f, 0.55f, 0f, wide = false, diagonals = true)
-        PictureLook.Mode.C -> Params(0.55f, 0.35f, 0.70f, wide = false, diagonals = true)
+        // The 2-texel reach is what a soft (upscaled) anime source needs; at 1 texel the clamp leaves almost nothing.
+        PictureLook.Mode.B -> Params(0.62f, 0.60f, 0f, wide = true, diagonals = false)
+        PictureLook.Mode.C -> Params(0.55f, 0.35f, 0.70f, wide = true, diagonals = true)
         PictureLook.Mode.OFF -> Params(0f, 0f, 0f, wide = false, diagonals = false)
     }
 
