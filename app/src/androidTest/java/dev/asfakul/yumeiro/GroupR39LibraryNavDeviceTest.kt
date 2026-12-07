@@ -176,7 +176,8 @@ class GroupR39LibraryNavDeviceTest {
         FirstRun.tapVisible(rule, "lib_cat_new"); settle()
         rule.onNodeWithTag("lib_cat_name_input", true).performTextInput("Yu R39 Weekend"); settle(400)
         wait("duplicate refused") { has("lib_cat_name_problem") }
-        back()
+        // The first Back may only close the keyboard.
+        repeat(3) { if (has("lib_cat_name_input")) back() }
         wait("name dialog closed") { !has("lib_cat_name_input") }
         // Rename.
         FirstRun.tapVisible(rule, "lib_cat_rename_$id"); settle()

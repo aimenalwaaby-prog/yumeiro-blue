@@ -13,7 +13,9 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -321,6 +323,8 @@ class GroupR39MediaDeviceTest {
         settle(2_000)
         val cover = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("ytmusic_cover") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")), true)
         dismissFeedback()
+        runCatching { rule.onNodeWithTag("youtube_music_list", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("ytmusic_downloaded")) }; settle(600)
+        wait("Downloaded shelf with the network off", 30_000) { has("ytmusic_downloaded") }
         runCatching { cover[0].performScrollTo() }; settle(400)
         cover[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         wait("the saved song plays offline", 45_000) { vm().playbackState.value.isPlaying && vm().playbackState.value.currentPositionMs > 1_000 }
@@ -350,6 +354,7 @@ class GroupR39MediaDeviceTest {
         click("yt_set_audio_format_M4A")
         wait("M4A saved") { YtPrefs.audioFormat.value == YtDownloadOptions.AudioFormat.M4A }
         if (tv()) { log("R39MEDIA_RESULT_E PASS (TV: settings part; pull-to-refresh is a touch gesture)"); return }
+        repeat(4) { if (!FirstRun.hasNav(rule, "nav_tab_settings")) { androidx.test.espresso.Espresso.pressBackUnconditionally(); settle(600) } }
         FirstRun.toTabs(rule)
         FirstRun.scrollTo(rule, "quick_card_youtube"); FirstRun.tapVisible(rule, "quick_card_youtube")
         wait("YouTube Home", 60_000) { has("youtube_home_refresh") }
