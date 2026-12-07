@@ -38,8 +38,11 @@ object DecoderFaults {
     internal class Freezer(r: androidx.media3.exoplayer.Renderer) : androidx.media3.exoplayer.ForwardingRenderer(r) {
         @Volatile private var frozen = false
         @Volatile private var done = false
+        // Renderer time carries a large stream offset, so count from the first frame this renderer drew.
+        @Volatile private var baseUs = Long.MIN_VALUE
         override fun render(positionUs: Long, elapsedRealtimeUs: Long) {
-            if (!done && !frozen && positionUs >= FREEZE_AT_US) { frozen = true; froze.incrementAndGet() }
+            if (baseUs == Long.MIN_VALUE) baseUs = positionUs
+            if (!done && !frozen && positionUs - baseUs >= FREEZE_AT_US) { frozen = true; froze.incrementAndGet() }
             super.render(positionUs, elapsedRealtimeUs)
         }
         override fun isReady(): Boolean = !frozen && super.isReady()
