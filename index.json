@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "generated": "2026-12-07T03:37:40Z",
+  "repo": "siamform/yumeiro",
+  "branch": "streams",
+  "playlists": [
+    {
+      "id": "mrgify_bdix",
+      "name": "Mrgify BDIX",
+      "category": "Bangladesh TV",
+      "description": "BDIX IPTV channels (Bangladesh)",
+      "repo": "abusaeeidx/Mrgify-BDIX-IPTV",
+      "source": "https://raw.githubusercontent.com/abusaeeidx/Mrgify-BDIX-IPTV/main/playlist.m3u",
+      "url": "https://raw.githubusercontent.com/siamform/yumeiro/streams/playlists/mrgify_bdix.m3u",
+      "updated": "2026-12-07T03:37:40Z",
+      "sha256": "40ec9022b4a823cdf55fb1b31f55c2dcbb1eda58fed0cb0978a885549aa9e960",
+      "channels": 347,
+      "groups": 25,
+      "bytes": 99776,
+      "resolved": "https://raw.githubusercontent.com/abusaeeidx/Mrgify-BDIX-IPTV/main/playlist.m3u",
+      "contentType": "text/plain; charset=utf-8",
+      "checked": "2026-12-07T03:37:40Z",
+      "ok": true
+    },
+    {
+      "id": "yumeiro_live",
+      "builder": "build_live_all",
+      "name": "Yumeiro Live",
+      "category": "Live TV",
+      "description": "All-in-one free Live TV: every country, checked every run, dead channels removed",
+      "repo": "iptv-org/iptv",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "url": "https://raw.githubusercontent.com/siamform/yumeiro/streams/playlists/yumeiro_live.m3u",
+      "updated": "2026-12-07T03:37:40Z",
+      "sha256": "ff967013983eba7c58f1851ae5b85b5f3e4c7103ce270222bb72939026d026ff",
+      "channels": 7588,
+      "groups": 174,
+      "bytes": 1798862,
+      "checked": "2026-12-07T03:37:40Z",
+      "ok": true
+    }
+  ]
+}
