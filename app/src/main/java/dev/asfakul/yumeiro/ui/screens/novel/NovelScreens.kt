@@ -529,7 +529,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
                 tr(R.string.novel_sources_help_formats, "Novel sources come from an LNReader plugin list (plugins.min.json) or Legado book sources (JSON). Add a list with +, then install the sources you want. Sora and Mangayomi novel sources installed in Sources show here too. Sources are made by others; Yumeiro only runs them."),
                 "novel_sources_help")
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.fillMaxSize().testTag("novel_sources_list"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item("repo_status") {
                 Column {
                     if (state.repos.isEmpty()) Text(stringResource(R.string.no_repositories_yet_tap_to_add), color = TextSecondary, fontSize = 13.sp, modifier = Modifier.testTag("novel_repo_empty"))
