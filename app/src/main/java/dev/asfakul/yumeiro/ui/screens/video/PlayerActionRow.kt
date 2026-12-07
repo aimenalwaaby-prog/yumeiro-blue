@@ -66,6 +66,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
  * r37 item 21: the full-screen player's actions, one row of icons under the seek bar (the way AnymeX,
  * Zangetsu and SkyStream place them) instead of a few on the top bar and the rest behind the 3-dot menu.
  * Settings > Video player > Player controls still decides the order and which ones are hidden.
+ * r41 item 53: icons only (no labels under them), smaller, so the row is one slim line under the seek bar.
  */
 object PlayerActionRowPlan {
     enum class Item { QUALITY, AUDIO, CAPTIONS, SUBTITLES, SPEED, ASPECT, PIP, INFO, ROTATE, LOCK, ROTATE_RESET, SLEEP, ANIME4K, OPEN_IN }
@@ -159,8 +160,8 @@ fun VideoPlayerActionRow(
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
             Row(
                 Modifier.widthIn(min = full),
-                horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 items.forEach { i ->
                     when (i) {
@@ -194,12 +195,16 @@ fun VideoPlayerActionRow(
     }
 }
 
-/** One action: a frosted round icon with a short label under it; the accent marks an active setting. */
+/**
+ * One action. r41 item 53: icon only (AnymeX / Zangetsu style): a 44 x 40 dp target, a 21 dp icon, no label; the
+ * name is read out (content description) and shown as the app's one message on long-press. An active setting is drawn in
+ * the accent with a dot under the icon; a focused button (TV, keyboard) gets a white ring.
+ */
 @Composable
 private fun ActionButton(
     item: PlayerActionRowPlan.Item,
     icon: ImageVector,
-    label: String,
+    @Suppress("UNUSED_PARAMETER") label: String,
     description: String,
     active: Boolean = false,
     onClick: () -> Unit,
@@ -208,42 +213,40 @@ private fun ActionButton(
 ) {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
-    Column(
-        Modifier
-            .width(62.dp)
-            .clip(dev.asfakul.yumeiro.ui.theme.yuRound(14))
-            .combinedClickable(
-                interactionSource = source,
-                indication = androidx.compose.material3.ripple(),
-                role = Role.Button,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onLongClickLabel = longLabel,
-            )
-            .semantics { contentDescription = description }
-            .padding(vertical = 4.dp)
-            .testTag(PlayerActionRowPlan.tag(item)),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    run {
         Box(
             Modifier
-                .size(40.dp)
+                .size(width = ActionRowSize.Width, height = ActionRowSize.Height)
                 .clip(CircleShape)
-                .background(if (active) SpotifyGreen.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.10f))
-                .then(if (focused) Modifier.border(BorderStroke(2.dp, Color.White), CircleShape) else Modifier),
+                .combinedClickable(
+                    interactionSource = source,
+                    indication = androidx.compose.material3.ripple(bounded = false, radius = 20.dp),
+                    role = Role.Button,
+                    onClick = onClick,
+                    onLongClick = onLongClick ?: { dev.asfakul.yumeiro.ui.components.AppMessages.show(ctx, description) },
+                    onLongClickLabel = longLabel,
+                )
+                .semantics { contentDescription = description }
+                .testTag(PlayerActionRowPlan.tag(item)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = if (active) SpotifyGreen else Color.White, modifier = Modifier.size(20.dp))
+            Box(
+                Modifier.size(34.dp).clip(CircleShape)
+                    .background(if (active) SpotifyGreen.copy(alpha = 0.20f) else Color.Transparent)
+                    .then(if (focused) Modifier.border(BorderStroke(2.dp, Color.White), CircleShape) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = if (active) SpotifyGreen else Color.White.copy(alpha = 0.92f), modifier = Modifier.size(ActionRowSize.Icon))
+            }
+            if (active) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 1.dp).size(4.dp).clip(CircleShape).background(SpotifyGreen))
         }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            label,
-            color = if (active) SpotifyGreen else Color.White.copy(alpha = 0.86f),
-            fontSize = 10.5.sp,
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-        )
     }
+}
+
+/** r41 item 53: the action row's sizes (icon only). */
+object ActionRowSize {
+    val Width = 44.dp
+    val Height = 40.dp
+    val Icon = 21.dp
 }

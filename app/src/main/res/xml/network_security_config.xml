@@ -29,6 +29,9 @@
         <!-- Account sign-in and token hosts: a token must never travel over plain HTTP. -->
         <domain includeSubdomains="true">trakt.tv</domain>
         <domain includeSubdomains="true">anilist.co</domain>
+        <!-- r41 item 63: rich details (MangaDex API and MangaBaka), HTTPS only. -->
+        <domain includeSubdomains="true">api.mangadex.org</domain>
+        <domain includeSubdomains="true">mangabaka.org</domain>
         <domain includeSubdomains="true">myanimelist.net</domain>
         <domain includeSubdomains="true">kitsu.app</domain>
         <domain includeSubdomains="true">plex.tv</domain>

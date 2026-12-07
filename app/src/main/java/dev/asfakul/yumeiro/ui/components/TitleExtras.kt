@@ -72,7 +72,9 @@ import kotlinx.coroutines.withContext
 fun rememberTitleArt(key: String, banner: Boolean, fallback: String?): String? {
     val ctx = LocalContext.current
     val gen by TitleArt.changes.collectAsState()
-    return produceState(fallback, key, banner, fallback, gen) {
+    // Issue #79: starts with the picture already known (own one, else the source's), never the source's first.
+    val known = TitleArt.peek(ctx, key, banner)
+    return produceState(known?.ifEmpty { fallback }, key, banner, fallback, gen) {
         value = withContext(Dispatchers.IO) { TitleArt.uri(ctx, key, banner) } ?: fallback
     }.value
 }

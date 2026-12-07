@@ -102,7 +102,7 @@ object PendingRestore {
                     // R17 (G9): only the restored sections' values are replaced (a plan from before
                     // sections existed restores everything it holds).
                     val owned: (String) -> Boolean = if (plan.sections.isEmpty()) { _ -> true } else { k -> PrefSections.sectionOf(name, k) in plan.sections }
-                    PrefCodec.apply(context.getSharedPreferences(name, Context.MODE_PRIVATE), PrefCodec.decode(all.getJSONObject(name)), owned)
+                    PrefCodec.apply(dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name), PrefCodec.decode(all.getJSONObject(name)), owned)
                 }.getOrDefault(false)
                 if (ok) prefs++ else failed++
             }

@@ -17,8 +17,8 @@ import javax.crypto.spec.PBEKeySpec
 
 /**
  * PR-1 (ADR-041): local profiles, each with its own watch history and progress, My List and Favorites,
- * YouTube history, account and topics (R28-33), adult-content switch and private downloads. Settings, extensions and the local library
- * are shared. The default profile ("0") reads the files from before profiles, so nothing moves on update;
+ * YouTube history, account and topics (R28-33), adult-content switch and private downloads. r41 item 57: its own
+ * extensions too ([ProfileScope]) and its own personal settings ([ProfilePrefs]); device-wide settings stay shared. The default profile ("0") reads the files from before profiles, so nothing moves on update;
  * every other profile keeps its files in `filesDir/profiles/<id>/` and its preferences in `<name>@p<id>`.
  *
  * A profile can be locked with a PIN (4–8 digits; stored only as a salted PBKDF2 hash) and/or the
@@ -281,6 +281,7 @@ object Profiles {
         runCatching { dev.asfakul.yumeiro.online.download.OnlineDownloads.removeProfile(context, id) } // B19: its downloads and their files
         File(root(context), id).deleteRecursively()
         SCOPED_PREFS.forEach { name -> runCatching { context.applicationContext.deleteSharedPreferences("$name@p$id") } }
+        runCatching { ProfilePrefs.removeProfile(context, id) } // r41 item 57: its own settings
         runCatching { dev.asfakul.yumeiro.intel.ai.AiSettings.forgetProfile(context, id) } // B21: its AI key
         runCatching { dev.asfakul.yumeiro.youtube.YtAccount.forgetProfile(context, id) } // R28-33: its YouTube account
         runCatching { ProfileWebView.forget(context, id) } // R28-33: its web sign-ins
@@ -355,10 +356,10 @@ object Profiles {
         runCatching { dev.asfakul.yumeiro.intel.TasteSignals.unload(); dev.asfakul.yumeiro.intel.Discovery.unload(); dev.asfakul.yumeiro.intel.ai.AiContext.unload(); dev.asfakul.yumeiro.intel.ai.AssistantChats.unload(); dev.asfakul.yumeiro.intel.ai.AiPersonal.unload() }
         PROFILE_FILES.forEach { File(app.filesDir, it).delete() }
         File(app.filesDir, "intel").deleteRecursively()
-        app.getSharedPreferences("yt_history", Context.MODE_PRIVATE).edit().clear().commit()
+        ProfilePrefs.raw(app, "yt_history").edit().clear().commit()
         // B20-A2: and every other preference file that is the profile's own (plays, music lists, searches, activity...).
-        PRIVATE_PREFS.forEach { runCatching { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() } }
-        app.getSharedPreferences("online_settings", Context.MODE_PRIVATE).edit().putBoolean("adult", false).commit()
+        PRIVATE_PREFS.forEach { runCatching { ProfilePrefs.raw(app, it).edit().clear().commit() } }
+        ProfilePrefs.raw(app, "online_settings").edit().putBoolean("adult", false).commit()
         runCatching { dev.asfakul.yumeiro.online.download.PrivateDownloads.removeProfile(context, DEFAULT) }
         runCatching { ProfilePhotos.file(context, DEFAULT).delete() }
         runCatching { dev.asfakul.yumeiro.intel.ai.AiSettings.forgetProfile(context, DEFAULT) } // B21: its AI key

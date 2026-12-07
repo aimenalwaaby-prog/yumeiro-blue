@@ -59,13 +59,19 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** r31 §9 (group G): the tabs under a title's short details, in the owner's order. */
 internal enum class DetailTab(val id: String) {
-    EPISODES("episodes"), DETAILS("details"), RELATIONS("relations"), CAST("cast"), PRODUCTION("production"), TRAILER("trailer");
+    EPISODES("episodes"), OVERVIEW("overview"), DETAILS("details"), CHARACTERS("characters"), RELATIONS("relations"), SIMILAR("similar"),
+    CAST("cast"), STAFF("staff"), PRODUCTION("production"), TRAILER("trailer");
 
     companion object {
         /** The tabs that have something to show, in order (a tab with nothing is not drawn). */
-        fun available(episodes: Boolean, details: Boolean, relations: Boolean, cast: Boolean, production: Boolean, trailer: Boolean): List<DetailTab> =
-            listOfNotNull(EPISODES.takeIf { episodes }, DETAILS.takeIf { details }, RELATIONS.takeIf { relations },
-                CAST.takeIf { cast }, PRODUCTION.takeIf { production }, TRAILER.takeIf { trailer })
+        fun available(
+            episodes: Boolean, details: Boolean, relations: Boolean, cast: Boolean, production: Boolean, trailer: Boolean,
+            // r41 item 63: the rich details (AniList / TMDB through MediaDetailService).
+            overview: Boolean = false, characters: Boolean = false, similar: Boolean = false, staff: Boolean = false,
+        ): List<DetailTab> =
+            listOfNotNull(EPISODES.takeIf { episodes }, OVERVIEW.takeIf { overview }, DETAILS.takeIf { details }, CHARACTERS.takeIf { characters },
+                RELATIONS.takeIf { relations }, SIMILAR.takeIf { similar }, CAST.takeIf { cast }, STAFF.takeIf { staff },
+                PRODUCTION.takeIf { production }, TRAILER.takeIf { trailer })
 
         /** The picked tab when it is still there, else the first one. */
         fun pick(picked: String?, available: List<DetailTab>): DetailTab? = available.firstOrNull { it.id == picked } ?: available.firstOrNull()
@@ -104,6 +110,10 @@ internal object EpisodeWindow {
 @Composable
 internal fun DetailTabLabel(t: DetailTab, trailers: Int): String = when (t) {
     DetailTab.EPISODES -> tr(R.string.ds_tab_audio_season, "Audio and Season")
+    DetailTab.OVERVIEW -> tr(R.string.md_overview, "Overview")
+    DetailTab.CHARACTERS -> tr(R.string.md_characters, "Characters")
+    DetailTab.SIMILAR -> tr(R.string.md_more_like_this, "More like this")
+    DetailTab.STAFF -> tr(R.string.md_staff, "Staff")
     DetailTab.DETAILS -> tr(R.string.details, "Details")
     DetailTab.RELATIONS -> tr(R.string.ds_relations, "Relations")
     DetailTab.CAST -> tr(R.string.cast, "Cast")

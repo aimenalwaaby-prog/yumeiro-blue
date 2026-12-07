@@ -239,6 +239,7 @@ internal fun HuePage(
                     // Keep "loading" for a moment so the scroll trigger doesn't hammer a failing row.
                     launch { kotlinx.coroutines.delay(HueRowFeed.retryDelayMs(f.fails + 1)); feeds.getOrNull(i)?.takeIf { it.row == f.row }?.let { feeds[i] = it.afterPage(null) } }
                 } else feeds[i] = f.afterPage(res)
+                if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuHuePage", "page ${f.page + 1} of section $i: ${res?.items?.size ?: -1} titles, more=${feeds.getOrNull(i)?.hasNext}")
             }
         }
     }
@@ -250,7 +251,11 @@ internal fun HuePage(
             info.totalItemsCount > 0 && last >= info.totalItemsCount - 5
         }
     }
-    LaunchedEffect(nearEnd, feed.size, only, pagingBusy, shelves) { if (!shelves && nearEnd && !pagingBusy && canLoadMore) loadMore() }
+    // Item 49: the extension's home doesn't stop at its shelves. Every other title it has follows below them and keeps
+    // loading while scrolling (it used to end at "Browse everything", a page of a few shelves).
+    LaunchedEffect(nearEnd, feed.size, only, pagingBusy, shelves) { if (nearEnd && !pagingBusy && canLoadMore) loadMore() }
+    val shelfKeys by remember(feeds, shelves) { derivedStateOf<Set<String>> { if (!shelves) emptySet<String>() else feeds.flatMapTo(HashSet()) { f -> f.items.take(SHELF_ITEMS).map { it.key } } } }
+    val gridFeed = remember(feed, shelfKeys) { if (shelfKeys.isEmpty()) feed else feed.filter { it.first.key !in shelfKeys } }
     // While searching, keep fetching pages (one at a time) so titles further down are found too.
     LaunchedEffect(query, pagingBusy, fullFeed.size) {
         if (query.isNotBlank() && !pagingBusy && canLoadMore && fullFeed.size < SECTION_SEARCH_CAP) { kotlinx.coroutines.delay(250); loadMore() }
@@ -346,10 +351,10 @@ internal fun HuePage(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp).heightIn(min = 48.dp).testTag("hue_browse_all"),
                         ) { Text(stringResource(R.string.browse_everything_on, name), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent) }
                     }
-                    return@LazyColumn
                 }
-                // An organised poster grid (3 portrait / 2 landscape per row) instead of one huge card each.
-                val gridRows = hueGridRows(feed)
+                // An organised poster grid (3 portrait / 2 landscape per row) instead of one huge card each. Under the
+                // shelves it holds the titles they don't show (item 49).
+                val gridRows = hueGridRows(gridFeed)
                 items(gridRows, key = { r -> "hg_" + r.first().first.key }, contentType = { r -> if (r.first().second) "wide" else "tall" }) { r ->
                     val wide = r.first().second
                     val per = if (wide) 2 else 3

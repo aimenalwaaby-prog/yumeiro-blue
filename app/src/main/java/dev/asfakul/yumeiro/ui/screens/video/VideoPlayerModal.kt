@@ -200,7 +200,10 @@ fun VideoPlayerModal(
 ) {
     // Controls over the video are dark but keep the accent of the user's theme; the watch page
     // below the docked player switches back to the full app theme (see AppThemeLayer).
-    dev.asfakul.yumeiro.ui.theme.ForceDarkTheme {
+    // r41 item 64: an online title plays in its poster's colours; other videos in their own thumbnail's.
+    val onlineNow by dev.asfakul.yumeiro.online.OnlineSession.state.collectAsState()
+    val posterForColours = onlineNow?.detail?.posterUrl ?: video.thumbnailUri
+    dev.asfakul.yumeiro.ui.theme.ForceDarkTheme(posterUrl = posterForColours ?: "") {
         // In system picture-in-picture the activity window *is* the video, so a floating
         // (minimized) player must fill it instead of staying a small box in the corner.
         val inSystemPip by PipController.inPip.collectAsState()
@@ -388,6 +391,8 @@ private fun VideoPlayerModalContent(
     var showResumePill by remember(resumeKey) { mutableStateOf(video.playbackPositionMs > 5000L && ResumeNotice.mayShow(resumeKey)) }
     // Closing the player ends this open: the next open of the same video shows the notice again.
     DisposableEffect(resumeKey) { onDispose { ResumeNotice.forget(resumeKey) } }
+    // r41 item 61: leaving the player gives the screen's refresh rate back to the app's own setting.
+    DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.ui.motion.FluidMotion.setVideoTarget(null) } }
 
     // Dialog sheets
 
@@ -491,6 +496,7 @@ private fun VideoPlayerModalContent(
             dev.asfakul.yumeiro.player.PictureLook.setTitle(dev.asfakul.yumeiro.player.PictureLook.titleKey(video.title))
             val fx = dev.asfakul.yumeiro.player.PictureChain.effects(dev.asfakul.yumeiro.player.VideoPrefs.anime4k.value, hdr = false)
             if (fx.isNotEmpty()) runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(this, fx) }
+            dev.asfakul.yumeiro.player.PictureChain.syncFrameRate(this)
             dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height.takeIf { it > 0 }?.let { h ->
                 trackSelectionParameters = trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, h).build()
             }
@@ -532,7 +538,12 @@ private fun VideoPlayerModalContent(
     val a4kPreset by dev.asfakul.yumeiro.player.Anime4kV2.preset.collectAsState()
     val a4kStyle by dev.asfakul.yumeiro.player.Anime4kV2.style.collectAsState()
     val a4kTier by dev.asfakul.yumeiro.player.VideoPrefs.gpuTier.collectAsState()
-    val enhanceLabel = dev.asfakul.yumeiro.player.Anime4kV2.label(a4kEngine, a4kOn, a4kPreset, a4kStyle, a4kTier)
+    // r41 item 56: a picked mode (this title's or the main one) names the button.
+    val a4kTitle by dev.asfakul.yumeiro.player.PictureLook.title.collectAsState()
+    val a4kGlobal by dev.asfakul.yumeiro.player.PictureLook.global.collectAsState()
+    val a4kOverrides by dev.asfakul.yumeiro.player.PictureLook.overrides.collectAsState()
+    val a4kMode = (a4kTitle?.let { a4kOverrides[it] } ?: a4kGlobal).mode
+    val enhanceLabel = a4kMode?.let { "Anime4K " + modeLabel(it) } ?: dev.asfakul.yumeiro.player.Anime4kV2.label(a4kEngine, a4kOn, a4kPreset, a4kStyle, a4kTier)
     // F-06: every video starts without boost, and closing the player frees the effect.
     DisposableEffect(exoPlayer, video.id) {
         dev.asfakul.yumeiro.player.VolumeBoost.reset()
@@ -1436,6 +1447,57 @@ private fun VideoPlayerModalContent(
                 }
                 dev.asfakul.yumeiro.player.StartRotation.Step.GIVE_UP -> {
                     showErrorCard(tr(R.string.couldnt_start_this_video, "Couldn't start this video"), tr(R.string.no_picture_arrived_check_your_connection, "No picture arrived. Check your connection and retry."), canRetry = true)
+                    return@LaunchedEffect
+                }
+            }
+        }
+    }
+    // r41 item 58: a single network link (a website's video, a pasted link) that played, then froze on one frame with
+    // the buffer not growing. It had no watch after its first frame; now: other headers, a fresh link from its page,
+    // a rebuilt player, then the error card. Each step is logged ("r41-58").
+    if (onFatalError == null && isNetworkStream) LaunchedEffect(video.id) {
+        val watch = dev.asfakul.yumeiro.player.StallWatch(stuckMs = dev.asfakul.yumeiro.player.SingleStallLadder.STUCK_MS)
+        val done = mutableListOf<dev.asfakul.yumeiro.player.SingleStallLadder.Step>()
+        var playedS = 0
+        while (true) {
+            delay(1_000L)
+            if (exoPlayer.isPlaying) { if (++playedS >= dev.asfakul.yumeiro.player.SingleStallLadder.RECOVERED_AFTER_S) done.clear() } else playedS = 0
+            val dead = watch.tick(
+                buffering = exoPlayer.playbackState == Player.STATE_BUFFERING && exoPlayer.playWhenReady && !resolving && !waitingForNetwork && playerError == null,
+                firstFrame = dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value.firstFrame,
+                online = dev.asfakul.yumeiro.network.Connectivity.online.value,
+                bufferedPositionMs = exoPlayer.bufferedPosition,
+            )
+            if (!dead) continue
+            playedS = 0
+            val pos = exoPlayer.currentPosition.coerceAtLeast(0L)
+            val current = StreamRepository.requestFor(video.uri) ?: originalRequest
+            dev.asfakul.yumeiro.online.AccessLadder.hint(current.url, current.pageUrl ?: originalRequest.pageUrl)
+            val variant = if (done.count { it == dev.asfakul.yumeiro.player.SingleStallLadder.Step.HEADERS } < dev.asfakul.yumeiro.player.SingleStallLadder.MAX_HEADER_TRIES)
+                dev.asfakul.yumeiro.online.AccessLadder.next(current) else null
+            val page = current.pageUrl ?: originalRequest.pageUrl
+            val step = dev.asfakul.yumeiro.player.SingleStallLadder.next(done, headerVariant = variant != null, refreshable = page != null)
+            done += step
+            android.util.Log.w("VideoPlayer", "r41-58 single link stalled at $pos ms → $step${variant?.let { " (${it.step})" }.orEmpty()}")
+            when (step) {
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.HEADERS -> {
+                    val v = variant ?: continue
+                    ladderStep = v.step
+                    startResolved(v.request, pos)
+                }
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.FRESH_LINK -> {
+                    showToast(tr(R.string.the_video_stopped_getting_a_fresh, "The video stopped — getting a fresh link"))
+                    resolveAndPlay(current.copy(url = page ?: current.url, format = StreamFormat.AUTO), pos, thorough = true)
+                }
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.REOPEN -> {
+                    exoPlayer.stop(); exoPlayer.seekTo(pos); exoPlayer.prepare(); exoPlayer.playWhenReady = true
+                }
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.GIVE_UP -> {
+                    showErrorCard(
+                        tr(R.string.the_video_stopped_loading, "The video stopped loading"),
+                        tr(R.string.the_site_stopped_sending_this_video, "The site stopped sending this video. Retry, or play it in another app."),
+                        canRetry = true, action = tr(R.string.play_in_another_app, "Play in another app") to { handOffExternal() },
+                    )
                     return@LaunchedEffect
                 }
             }
@@ -3085,6 +3147,7 @@ internal fun applyEngineLevel(player: androidx.media3.exoplayer.ExoPlayer, heigh
         // of a live graph stalled the playback thread until the surface detach timed out.
         val graphLive = dev.asfakul.yumeiro.stream.StreamMediaFactory.usedEffects(player)
         dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(player, fx)
+        dev.asfakul.yumeiro.player.PictureChain.syncFrameRate(player)
         if (!graphLive && fx.isNotEmpty()) {
             val p = player.trackSelectionParameters
             player.trackSelectionParameters = p.buildUpon().setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, true).build()

@@ -394,7 +394,7 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
                 Column(Modifier.weight(1f)) {
                     Text(l.name.ifBlank { l.source }, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val facts = remember(l) { dev.asfakul.yumeiro.online.SourceFacts.of(l, state.version) }
-                    Text(listOf(facts.line, l.source.takeIf { it != l.name }.orEmpty(), l.via?.let { "from $it" }.orEmpty(), if (failed) "didn't work" else "").filter { it.isNotBlank() }.joinToString(" · "),
+                    Text(listOf(facts.line, l.source.takeIf { it != l.name }.orEmpty(), l.via?.takeIf { it != dev.asfakul.yumeiro.online.OnlineSession.SAVED_VIA }?.let { "from $it" }.orEmpty(), if (failed) "didn't work" else "").filter { it.isNotBlank() }.joinToString(" · "),
                         color = when { failed -> errInk; facts.low -> dev.asfakul.yumeiro.ui.theme.WarnTone; else -> ink.copy(alpha = 0.55f) }, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag("online_player_source_detail"))
                 }
@@ -881,6 +881,8 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
 
 /** r37 item 14: how long the "Skipped intro · Undo" note stays. */
 internal const val UNDO_SKIP_MS = 6_000L
+/** r41 item 54: how long the position must stay inside a segment before it is skipped by itself. */
+internal const val AUTO_SKIP_SETTLE_MS = 450L
 
 /** r37 item 13: AniSkip / IntroDB times as seek bar marks. Pure. */
 internal fun seekMarksOf(segments: List<dev.asfakul.yumeiro.online.anime.AniSkip.Segment>): List<dev.asfakul.yumeiro.player.SeekMarks.Mark> = segments.map { seg ->
@@ -932,9 +934,21 @@ internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.Pl
     // itself; times submitted for another cut of the episode (may be a little off) leave a short Undo note.
     var undo by remember(skips?.key) { mutableStateOf<dev.asfakul.yumeiro.online.anime.AniSkip.Segment?>(null) }
     LaunchedEffect(current, auto) {
-        if (auto && current != null && autoDone.add(current.startMs)) {
-            player.seekTo(current.endMs)
-            if (!current.fits) undo = current
+        val seg = current ?: return@LaunchedEffect
+        if (!auto || seg.startMs in autoDone) return@LaunchedEffect
+        // r41 item 54: the skip was marked done before the jump was known to land, so a jump the player dropped
+        // (made while a resume seek or the first buffering was still going on) left the intro playing for good.
+        // Now: the position must still be inside the segment a moment later, then jump and check it landed; up to
+        // three tries. Leaving the segment cancels this effect (= landed).
+        kotlinx.coroutines.delay(AUTO_SKIP_SETTLE_MS)
+        if (!seg.contains(player.positionMs())) return@LaunchedEffect
+        autoDone.add(seg.startMs)
+        if (!seg.fits) undo = seg
+        repeat(3) { attempt ->
+            player.seekTo(seg.endMs)
+            android.util.Log.i("YuSkip", "r41-54 auto-skip ${seg.kind} ${seg.startMs}-${seg.endMs} try=${attempt + 1}")
+            kotlinx.coroutines.delay(900)
+            if (player.positionMs() >= seg.endMs - 1_500) return@LaunchedEffect
         }
     }
     LaunchedEffect(undo) { if (undo != null) { kotlinx.coroutines.delay(UNDO_SKIP_MS); undo = null } }

@@ -61,14 +61,24 @@ object AnimeSync {
         val app = context.applicationContext
         scope.launch {
             val client = NetworkClient.get(app)
-            val mal = if (anime) (runCatching { AnimeIds.of(client, detail) }.getOrNull()?.mal ?: return@launch) else null
+            // r41 item 54: the exact entry (season, not the movie / a special) and the episode number inside it.
+            val target = if (anime) {
+                var t: SkipMatch.Target? = null
+                for (wait in listOf(0L, 3_000L)) {
+                    if (wait > 0) kotlinx.coroutines.delay(wait)
+                    val r = runCatching { SkipMatch.target(client, detail.name, detail.year, detail.aniListId, detail.malId, episode?.season?.takeIf { it > 0 }, num ?: return@launch, detail.kind == OnlineKind.MOVIE) }
+                    if (r.isSuccess) { t = r.getOrNull(); break }
+                }
+                t ?: return@launch
+            } else null
+            android.util.Log.i("YuSkip", "r41-54 ${detail.name} ep=$num season=${episode?.season} -> mal=${target?.malId} ep=${target?.episode}")
             // SKIP-1: every submission is kept; the player picks the one that fits the video's length
             // (known only once it plays). A failed request is tried again twice before giving up.
             var segs: List<AniSkip.Segment>? = null
             for (wait in listOf(0L, 3_000L, 10_000L)) {
                 if (wait > 0) kotlinx.coroutines.delay(wait)
                 if (_skips.value?.key != key) return@launch
-                segs = if (mal != null) AniSkip.fetch(client, mal, num ?: return@launch)
+                segs = if (target != null) AniSkip.fetch(client, target.malId, target.episode)
                 else IntroDb.fetch(client, imdb!!, if (tvEpisode) episode?.season ?: 1 else null, if (tvEpisode) episode?.episode else null)
                 if (segs != null) break
             }
@@ -79,6 +89,11 @@ object AnimeSync {
     /** r37 item 22: a downloaded file plays: its saved intro / outro times (from the download) drive Skip as online. */
     fun useOffline(key: String, segments: List<AniSkip.Segment>) {
         _skips.value = if (OnlineSettings.skipIntro.value) Skips(key, segments) else Skips(key, emptyList())
+    }
+
+    /** Issue #79: a saved file plays as the title's session: its saved times count for that episode (no lookup). */
+    fun useSaved(detail: OnlineDetail, episode: OnlineEpisode?, index: Int, segments: List<AniSkip.Segment>) {
+        useOffline(keyOf(detail, episode, episodeNumber(episode, index)), segments)
     }
 
     /** r37 item 22: the download stopped playing; its times go (online playback loads its own). */

@@ -423,9 +423,9 @@ internal fun LazyListScope.telegramHomeSignedIn(
     featured: List<TgVideo> = emptyList(), chatRows: List<TgHomeFeed.ChatRow> = emptyList(), onOpenChat: (Long) -> Unit = {},
     chatCards: List<TgHomeFeed.ChatCard> = emptyList(),
 ) {
-    // 1. Three playing cards.
+    // 1. r41 item 52: the spotlight, a 3D fan cover-flow of videos from every channel and group, with Watch now.
     if (featured.isNotEmpty()) item("tg_featured") {
-        TgFeaturedDeck(featured, library, chatTitle, onPlay = { v -> TgPlay.play(context, s, v, chatTitle(v.chatId)) })
+        TgSpotlight(featured, { library.smallFile(it) }, chatTitle, onPlay = { v -> TgPlay.play(context, s, v, chatTitle(v.chatId)) }, modifier = Modifier.padding(vertical = 4.dp))
     }
     // 2. Channels and groups with videos.
     if (chatCards.isNotEmpty()) {
@@ -500,23 +500,6 @@ private fun TgVideoRow(context: Context, s: TgSession, library: TgLibrary, video
     }
 }
 
-/** r36 N4: the banner, the Yumix playing cards, one per featured title, its own picture; a card plays it. */
-@Composable
-private fun TgFeaturedDeck(videos: List<TgVideo>, library: TgLibrary, chatTitle: (Long) -> String, onPlay: (TgVideo) -> Unit) {
-    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
-    LazyRow(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("tg_featured"),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        itemsIndexed(videos, key = { _, v -> "${v.chatId}_${v.messageId}" }) { i, v ->
-            val path by produceState<String?>(null, v.thumbFileId) { value = library.smallFile(v.thumbFileId) }
-            dev.asfakul.yumeiro.ui.screens.online.PlayingCard(
-                label = TgPlay.title(v, chatTitle(v.chatId)), pip = "新", image = path?.let { "file://$it" },
-                index = i, reduced = reduced, tag = "tg_featured_${v.messageId}", onClick = { onPlay(v) },
-            )
-        }
-    }
-}
 
 /** Continue watching opens the message again (file ids are per run), then plays it from where it stopped. */
 private fun resume(context: Context, s: TgSession, library: TgLibrary, e: TgShelf.Entry) {

@@ -72,7 +72,7 @@ val DockMaxWidth = 480.dp
  * one capsule (B6). The music mini player keeps its 68 dp and the junction corners when docked
  * above. Pages measure the dock, so content padding follows automatically.
  */
-val DockNavHeight = 60.dp
+val DockNavHeight = 56.dp // r41 item 53 (was 60)
 val DockMiniHeight = 68.dp
 val DockGap = 2.dp
 /** Space between the floating mini-player pill and the nav pill. */
@@ -328,13 +328,13 @@ object DockGlass {
  * of content inside a [Height] capsule (6 dp air above and below).
  */
 object NavCapsule {
-    val Height = 44.dp
-    val Icon = 22.dp // r33 item 25: one step under AnymeX 24 / Zangetsu 23
-    val IconBox = 24.dp
+    val Height = 40.dp // r41 item 53 (was 44)
+    val Icon = 20.dp // r41 item 53 (was 22); r33 item 25: one step under AnymeX 24 / Zangetsu 23
+    val IconBox = 22.dp
     /** r34 item 22: icon press dip and the pop a newly lit icon springs back from. */
     const val PRESS = 0.86f
     const val POP_FROM = 0.82f
-    val LabelSize = 11.sp // r33 item 25: Zangetsu 10-11, a step under Material / AnymeX 12
+    val LabelSize = 10.5.sp // r41 item 53 (was 11); r33 item 25: Zangetsu 10-11, a step under Material / AnymeX 12
     val LabelLine = 16.sp
     val PillPad = 12.dp
     val RowPad = 8.dp

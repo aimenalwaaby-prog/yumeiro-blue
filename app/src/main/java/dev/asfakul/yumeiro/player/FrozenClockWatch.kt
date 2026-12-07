@@ -19,6 +19,10 @@ package dev.asfakul.yumeiro.player
  *  2. [Action.RETRY] [retryAfterMs] later: reopen the same source (the next header variant for a plain link).
  *  3. [Action.ROTATE] [rotateAfterMs] after that: hand over to the next source, or show the one error card.
  * A starved buffer (less than [minAheadMs] ahead) is ordinary buffering and is left to the loader and [StallWatch].
+ *
+ * r41 item 58: the ladder only starts over after [recoveredAfterTicks] moving ticks in a row (real playback). A
+ * reopen or a nudge moves the clock once by itself, and one such tick used to reset the ladder, so a stream that
+ * froze again right away looped nudge → reopen forever and never reached the next source.
  */
 class FrozenClockWatch(
     private val nudgeAfterMs: Long = 4_000L,
@@ -27,14 +31,16 @@ class FrozenClockWatch(
     private val minAheadMs: Long = 4_500L,
     private val epsilonMs: Long = 250L,
     private val tickMs: Long = 1_000L,
+    private val recoveredAfterTicks: Int = 3,
 ) {
     enum class Action { NONE, NUDGE, RETRY, ROTATE }
 
     private var lastPos = Long.MIN_VALUE
     private var frozenMs = 0L
     private var step = 0
+    private var movingTicks = 0
 
-    fun reset() { lastPos = Long.MIN_VALUE; frozenMs = 0L; step = 0 }
+    fun reset() { lastPos = Long.MIN_VALUE; frozenMs = 0L; step = 0; movingTicks = 0 }
 
     /**
      * @param wantsToPlay play is on and nothing (resolving, waiting for the network, a dialog) holds it back
@@ -45,8 +51,12 @@ class FrozenClockWatch(
     fun tick(wantsToPlay: Boolean, ready: Boolean, buffering: Boolean, positionMs: Long, bufferedAheadMs: Long): Action {
         val moved = lastPos == Long.MIN_VALUE || positionMs > lastPos + epsilonMs || positionMs < lastPos - epsilonMs
         val held = wantsToPlay && (ready || (buffering && bufferedAheadMs >= minAheadMs))
-        if (moved) lastPos = positionMs
-        if (!held || moved) { frozenMs = 0L; if (moved) step = 0; return Action.NONE }
+        if (moved) { lastPos = positionMs; if (++movingTicks >= recoveredAfterTicks) step = 0 } else if (held) movingTicks = 0
+        if (!held || moved) {
+            // A frozen spell resumes where the ladder stopped until playback really came back.
+            if (step == 0 || movingTicks >= recoveredAfterTicks) frozenMs = 0L else frozenMs = ladderStartMs(step)
+            return Action.NONE
+        }
         frozenMs += tickMs
         return when {
             step == 0 && frozenMs >= nudgeAfterMs -> { step = 1; Action.NUDGE }
@@ -54,6 +64,13 @@ class FrozenClockWatch(
             step == 2 && frozenMs >= nudgeAfterMs + retryAfterMs + rotateAfterMs -> { step = 3; Action.ROTATE }
             else -> Action.NONE
         }
+    }
+
+    /** Frozen time at which [step] was reached, so a short move doesn't restart the wait for the next step. */
+    private fun ladderStartMs(step: Int): Long = when (step) {
+        1 -> nudgeAfterMs
+        2 -> nudgeAfterMs + retryAfterMs
+        else -> nudgeAfterMs + retryAfterMs + rotateAfterMs
     }
 
     companion object {

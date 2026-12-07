@@ -40,7 +40,6 @@ import dev.asfakul.yumeiro.online.OnlineSession
 import dev.asfakul.yumeiro.online.OtherSources
 import dev.asfakul.yumeiro.online.RemoteExtension
 import dev.asfakul.yumeiro.player.PlaybackDiagnostics
-import dev.asfakul.yumeiro.profiles.ProfileScope
 import dev.asfakul.yumeiro.profiles.Profiles
 import dev.asfakul.yumeiro.sources.SourceHub
 import dev.asfakul.yumeiro.ui.screens.online.YumixPick
@@ -75,8 +74,8 @@ import org.junit.runners.MethodSorters
  *  c item 25: an update popup offers "Never show again"; after it, that extension's update is not asked again
  *    (background / bulk), while its own Update button still asks.
  *  d items 10, 26, 9: the real Internet Archive extension installed three times from three repositories (no cap);
- *    "Show videos from" shows the name once and it opens to every copy, each with where it came from; a second
- *    profile sees the same extensions.
+ *    "Show videos from" shows the name once and it opens to every copy, each with where it came from. (The r37
+ *    item 9 "second profile sees the same" check moved to GroupR41ProfilesDeviceTest: r41 item 57 makes them its own.)
  * Log tag YuR39Ext; a line "R39EXT_RESULT_<x> PASS" per test.
  */
 @RunWith(AndroidJUnit4::class)
@@ -274,7 +273,7 @@ class GroupR39ExtensionsDeviceTest {
         log("R39EXT_RESULT_C PASS")
     }
 
-    @Test fun d_items10_26_9_sameNameCopiesFoldAndEveryProfileSeesThem() {
+    @Test fun d_items10_26_sameNameCopiesFold() {
         iaBytes = runCatching {
             val ia = runBlocking { ExtensionSources.repoPlugins(ExtensionManager.DEFAULT_REPO).second }
                 .first { it.internalName == ExtensionManager.DEFAULT_INTERNAL_NAME }
@@ -327,17 +326,7 @@ class GroupR39ExtensionsDeviceTest {
             return members.size
         }
         val mainCount = checkSheet("r39_ext_d_same_name")
-        // Item 9: a second profile sees every extension too.
-        assertFalse("per-profile scoping off", ProfileScope.enabled())
-        val p = Profiles.add(ctx, "Yu R39 Second", dev.asfakul.yumeiro.ui.theme.AccentTone.entries.first()).id.also { addedProfiles += it }
-        Profiles.select(ctx, p)
-        rule.runOnUiThread { ProfileSession.chosen.value = true }
-        rule.activityRule.scenario.recreate(); settle(1_500)
-        if (has("profile_gate")) { rule.onAllNodesWithTag("profile_pick_$p", true)[0].performClick(); settle(1_500) }
-        val secondNames = ExtensionManager.providers().map { it.name }
-        assertTrue("second profile has every copy", names.all { it in secondNames })
-        val secondCount = checkSheet("r39_ext_d_second_profile")
-        assertEquals("second profile's Show videos from has the same copies", mainCount, secondCount)
+        // Item 9 is superseded by r41 item 57 (each profile has its own extensions): GroupR41ProfilesDeviceTest.
         log("R39EXT_RESULT_D PASS copies=$mainCount")
     }
 

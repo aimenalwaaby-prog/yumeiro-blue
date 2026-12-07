@@ -43,9 +43,12 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Updates always ask: the PackageInstaller session sets USER_ACTION_REQUIRED and the update
-         download shows its DownloadManager notification (DOWNLOAD_WITHOUT_NOTIFICATION was removed
-         in the v1.5.1 security review). -->
+    <!-- Updates always ask: the PackageInstaller session sets USER_ACTION_REQUIRED. Item 50: the update
+         download's progress is Yumeiro's own notification (a tap opens the update window; the system's
+         download notification can't open the app), so the system one is hidden with this install-time
+         permission. The download is never hidden from the user: without notification permission the
+         system notification shows as before (UpdateManager.startDownload). -->
+    <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
 
     <!-- Round 10: required. It used to be removed "to keep permissions minimal", but without it
          ConnectivityManager throws, so the offline banner, offline search / page exits, the

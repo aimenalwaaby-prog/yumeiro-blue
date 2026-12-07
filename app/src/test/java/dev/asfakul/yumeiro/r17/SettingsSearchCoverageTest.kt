@@ -23,7 +23,7 @@ class SettingsSearchCoverageTest {
         fun put(c: Category, vararg names: String) = names.forEach { put(it, setOf(c)) }
         put(Category.LANGUAGE, "Device language")
         put(Category.YOUTUBE, "Autoplay next", "Keep playing in the background") // r34 items 26/27
-        put(Category.APPEARANCE, "Pure black (AMOLED)", "Ambient colour from artwork", "Japanese accents", "Compact text and corners")
+        put(Category.APPEARANCE, "Pure black (AMOLED)", "Ambient colour from artwork", "Japanese accents", "Compact text and corners", "Poster colours")
         // FINAL-47: one subject per page (Profiles, Video player, Video quality, Subtitles, Music, Downloads).
         put(Category.PROFILES, "Add profile", "Show 18+ content", "Keep 18+ activity private")
         // r37 item 8: the Who's watching? page.

@@ -19,7 +19,7 @@ import kotlin.math.roundToInt
 /**
  * F12 (Beta chapter, audits/AUDIT_Q.md): "Compact text and corners", one switch in Settings › Appearance.
  *
- * Text: every sp in the app (theme styles and the ~1,100 hand-set sizes) is drawn 8 % smaller by scaling the
+ * Text: every sp in the app (theme styles and the ~1,100 hand-set sizes) is drawn 12 % smaller by scaling the
  * activity's font scale once ([wrap], from MainActivity.attachBaseContext), so dialogs, sheets and pop-ups follow
  * too. A person who raised Android's font size above [MAX_SYSTEM_SCALE] keeps their size: compact never fights an
  * accessibility choice.
@@ -32,7 +32,7 @@ import kotlin.math.roundToInt
 object UiScale {
     private const val PREFS = "mt_appearance"
     private const val KEY = "compact_ui"
-    const val TEXT_FACTOR = 0.92f
+    const val TEXT_FACTOR = 0.88f // r41 item 53: one more step down (Pixel 6a vs AnymeX / Zangetsu)
     const val MAX_SYSTEM_SCALE = 1.15f
 
     /** Snapshot state, so inline [yuRound] shapes redraw when the switch moves. */

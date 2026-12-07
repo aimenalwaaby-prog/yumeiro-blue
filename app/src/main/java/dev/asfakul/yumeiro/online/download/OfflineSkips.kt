@@ -65,8 +65,10 @@ object OfflineSkips {
         val q = parse(item.skipQuery) ?: return@withContext false
         val segs = runCatching {
             if (q.anime) {
-                val mal = q.mal ?: AnimeIds.malFor(client, q.name, q.year, q.aniList) ?: return@runCatching null
-                AniSkip.fetch(client, mal, q.episode ?: return@runCatching null)
+                // r41 item 54: the same entry / episode placement as the online player.
+                val t = dev.asfakul.yumeiro.online.anime.SkipMatch.target(client, q.name, q.year, q.aniList, q.mal, q.season?.takeIf { it > 0 }, q.episode ?: return@runCatching null)
+                    ?: return@runCatching null
+                AniSkip.fetch(client, t.malId, t.episode)
             } else IntroDb.fetch(client, q.imdb ?: return@runCatching null, q.season, q.episode)
         }.getOrNull()
         if (segs.isNullOrEmpty()) return@withContext false
