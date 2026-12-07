@@ -73,7 +73,7 @@ class GroupR41RichDetailsDeviceTest {
 
     @After fun tearDown() { runCatching { SourceHub.remove("yu_test_r41md_bridge") } }
 
-    @Test fun a_serviceFindsTheRightTitles() = runBlocking {
+    @Test fun a_serviceFindsTheRightTitles(): Unit = runBlocking {
         val manga = MediaDetailService.load(ctx, MediaDetailService.Request(MediaDetails.Kind.MANGA, "Solo Leveling"))
         log("GR41_MD manga id=${manga?.aniListId} chars=${manga?.characters?.size} tags=${manga?.tags?.size} sources=${manga?.sources}")
         assertEquals("Solo Leveling manhwa on AniList", 105398, manga?.aniListId)

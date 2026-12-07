@@ -50,7 +50,7 @@ class GroupR41ProfilesDeviceTest {
     @get:Rule(order = 1) val perms = StartupPermissionsRule()
     @get:Rule(order = 2) val rule = createAndroidComposeRule<MainActivity>()
     private val inst = InstrumentationRegistry.getInstrumentation()
-    private val ctx get() = inst.targetContext
+    private val ctx get() = inst.targetContext.applicationContext // the Application routes settings per profile
     private val installedKeys = mutableListOf<String>()
     private val addedProfiles = mutableListOf<String>()
     private val tag = System.nanoTime().toString().takeLast(6)

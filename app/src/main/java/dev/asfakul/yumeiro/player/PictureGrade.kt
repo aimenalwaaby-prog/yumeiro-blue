@@ -134,7 +134,11 @@ void main() {
   float y = luma(c);
   vec3 grey = vec3(y);
   float chroma = max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b);
-  float sat = uSat * (1.0 + uVib * (1.0 - clamp(chroma * 2.0, 0.0, 1.0)));
+  // Vibrance: muted colours move most. Lowering it also calms vivid colours a little, so the slider is
+  // visible on bright anime too (r41 item 56).
+  float w = 1.0 - smoothstep(0.0, 1.0, chroma);
+  float vib = uVib >= 0.0 ? uVib * w : uVib * (0.35 + 0.65 * w);
+  float sat = uSat * (1.0 + vib);
   c = grey + (c - grey) * sat;
   if (abs(uHue) > 0.0001) {
     // Rotate around the grey axis (Rodrigues), which keeps luma close to constant.
