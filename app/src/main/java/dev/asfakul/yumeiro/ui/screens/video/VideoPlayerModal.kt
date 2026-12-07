@@ -532,7 +532,12 @@ private fun VideoPlayerModalContent(
     val a4kPreset by dev.asfakul.yumeiro.player.Anime4kV2.preset.collectAsState()
     val a4kStyle by dev.asfakul.yumeiro.player.Anime4kV2.style.collectAsState()
     val a4kTier by dev.asfakul.yumeiro.player.VideoPrefs.gpuTier.collectAsState()
-    val enhanceLabel = dev.asfakul.yumeiro.player.Anime4kV2.label(a4kEngine, a4kOn, a4kPreset, a4kStyle, a4kTier)
+    // r41 item 56: a picked mode (this title's or the main one) names the button.
+    val a4kTitle by dev.asfakul.yumeiro.player.PictureLook.title.collectAsState()
+    val a4kGlobal by dev.asfakul.yumeiro.player.PictureLook.global.collectAsState()
+    val a4kOverrides by dev.asfakul.yumeiro.player.PictureLook.overrides.collectAsState()
+    val a4kMode = (a4kTitle?.let { a4kOverrides[it] } ?: a4kGlobal).mode
+    val enhanceLabel = a4kMode?.let { "Anime4K " + modeLabel(it) } ?: dev.asfakul.yumeiro.player.Anime4kV2.label(a4kEngine, a4kOn, a4kPreset, a4kStyle, a4kTier)
     // F-06: every video starts without boost, and closing the player frees the effect.
     DisposableEffect(exoPlayer, video.id) {
         dev.asfakul.yumeiro.player.VolumeBoost.reset()

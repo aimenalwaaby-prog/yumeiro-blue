@@ -59,10 +59,13 @@ object PictureLook {
     data class Controls(
         val brightness: Float = 0f, val saturation: Float = 1f, val contrast: Float = 1f, val gamma: Float = 1f,
         val hue: Float = 0f, val sharpness: Float = 0f, val filter: VideoFilter = VideoFilter.NONE,
+        /** r41 item 56: Shadows (−1 deepens, +1 opens them up), Vibrance (muted colours only), Warmth (−1 cool, +1 warm). */
+        val shadows: Float = 0f, val vibrance: Float = 0f, val warmth: Float = 0f,
     ) {
         fun clamped() = copy(
             brightness = brightness.coerceIn(-0.5f, 0.5f), saturation = saturation.coerceIn(0f, 2f), contrast = contrast.coerceIn(0.5f, 1.5f),
             gamma = gamma.coerceIn(0.5f, 2f), hue = hue.coerceIn(-180f, 180f), sharpness = sharpness.coerceIn(0f, 1f),
+            shadows = shadows.coerceIn(-1f, 1f), vibrance = vibrance.coerceIn(-1f, 1f), warmth = warmth.coerceIn(-1f, 1f),
         )
         val neutral: Boolean get() = this == Controls()
     }
@@ -78,13 +81,31 @@ object PictureLook {
 
     const val MAX_ITERATIONS = 3
 
-    data class Profile(val look: Look = Look.ORIGINAL, val controls: Controls = Controls(), val tuning: Tuning = Tuning()) {
+    /**
+     * r41 item 56: Anime4K modes, named after Anime4K's own A / B / C (what each is for, not its CNN shaders, which
+     * Media3 cannot run): A restores heavily blurred lines (most streamed anime), B restores gently (cleaner sources,
+     * less ringing), C denoises and keeps lines (compressed, blocky sources). Off = no Anime4K pass.
+     */
+    enum class Mode { OFF, A, B, C }
+
+    /** r41 item 56: shader precision of the Anime4K pass. Half (mediump) is lighter; Full (highp, when the GPU has it) is exact. */
+    enum class Precision { FULL, HALF }
+
+    data class Profile(
+        val look: Look = Look.ORIGINAL, val controls: Controls = Controls(), val tuning: Tuning = Tuning(),
+        /** r41 item 56: null = follow the Anime4K switch (profiles saved before modes existed). */
+        val mode: Mode? = null,
+        val precision: Precision = Precision.HALF,
+    ) {
         val isDefault: Boolean get() = this == Profile()
     }
 
     /** Pure → unit-tested. Preset first, then the user's controls; grain comes from the filter section. */
     fun resolve(p: Profile, heat: HeatGuard.Level = HeatGuard.Level.COOL): Grade {
         val b = p.look.base; val c = p.controls.clamped()
+        // r41 item 56: Shadows lifts (positive) or crushes (negative) the dark end; Warmth moves white balance.
+        val lift = (b.lift + 0.22f * c.shadows.coerceAtLeast(0f)).coerceIn(0f, 0.4f)
+        val black = (b.black + 0.12f * (-c.shadows).coerceAtLeast(0f)).coerceIn(0f, 0.3f)
         // R28-27: the sheet's "Depth" is the sharpness control; it also lifts mid-tone contrast and colour a little
         // so it reads as depth, not only as sharper edges (which a soft or small video barely shows).
         val depth = c.sharpness
@@ -98,10 +119,16 @@ object PictureLook {
             sharpness = if (heat == HeatGuard.Level.HOT) 0f else maxOf(b.sharpness, c.sharpness),
             filter = if (c.filter != VideoFilter.NONE) c.filter else b.filter,
             grain = p.tuning.clamped().grain,
+            lift = lift, black = black,
+            vibrance = (b.vibrance + c.vibrance).coerceIn(-1f, 1.5f),
+            temperature = (b.temperature + 1.5f * c.warmth).coerceIn(-2f, 2f),
         )
     }
 
     private fun wrapHue(h: Float): Float { var x = h; while (x > 180f) x -= 360f; while (x < -180f) x += 360f; return x }
+
+    /** r41 item 56: whether Anime4K runs for [p]; profiles without a mode follow the old switch ([legacy]). */
+    fun anime4kOn(p: Profile, legacy: Boolean): Boolean = p.mode?.let { it != Mode.OFF } ?: legacy
 
     /** How many Anime4K passes this device may run now (0 = Anime4K paused). */
     fun allowedIterations(wanted: Int, tier: VideoPrefs.GpuTier, heat: HeatGuard.Level): Int {
@@ -178,6 +205,8 @@ object PictureLook {
         put("h", c.hue.toDouble()); put("sh", c.sharpness.toDouble()); put("f", c.filter.name)
         val t = p.tuning
         put("it", t.iterations); put("th", t.threshold.toDouble()); put("ra", t.range.toDouble()); put("gr", t.grain.toDouble())
+        put("sd", c.shadows.toDouble()); put("vb", c.vibrance.toDouble()); put("wm", c.warmth.toDouble())
+        p.mode?.let { put("mode", it.name) }; put("prec", p.precision.name)
     }
 
     internal fun decode(o: JSONObject): Profile {
@@ -189,8 +218,11 @@ object PictureLook {
                 o.optDouble("c", d.contrast.toDouble()).toFloat(), o.optDouble("g", d.gamma.toDouble()).toFloat(),
                 o.optDouble("h", d.hue.toDouble()).toFloat(), o.optDouble("sh", d.sharpness.toDouble()).toFloat(),
                 VideoFilter.entries.firstOrNull { it.name == o.optString("f") } ?: VideoFilter.NONE,
+                o.optDouble("sd", 0.0).toFloat(), o.optDouble("vb", 0.0).toFloat(), o.optDouble("wm", 0.0).toFloat(),
             ).clamped(),
             tuning = Tuning(o.optInt("it", t.iterations), o.optDouble("th", t.threshold.toDouble()).toFloat(), o.optDouble("ra", t.range.toDouble()).toFloat(), o.optDouble("gr", t.grain.toDouble()).toFloat()).clamped(),
+            mode = Mode.entries.firstOrNull { it.name == o.optString("mode") },
+            precision = Precision.entries.firstOrNull { it.name == o.optString("prec") } ?: Precision.HALF,
         )
     }
 

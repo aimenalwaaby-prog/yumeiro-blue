@@ -155,23 +155,29 @@ internal fun PictureControls(d: PictureDraft, onPreview: () -> Unit) {
         val next = d.profile.copy(controls = n)
         if (save) { d.commit(next); onPreview() } else d.preview(next)
     }
-    // R28-27: every control the grade pass supports is offered and each one is measured on real playback by
-    // GroupR28ClarityDeviceTest (a control that does not move the picture fails there). Clarity first (what the
-    // owner looks for), then light and colour, then the colour filters.
-    Text(tr(R.string.clarity, "Clarity"), color = p.textSecondary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
-    ValueSlider(tr(R.string.depth, "Depth"), "pic_depth", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f,
-        help = tr(R.string.brings_out_detail_and_texture_edges, "Brings out detail and texture: edges get crisper and mid-tones gain a little contrast and colour. 0 is the video as sent."),
-        onChange = { v, s -> set(c.copy(sharpness = v), s) })
-    ValueSlider(tr(R.string.contrast, "Contrast"), "pic_contrast", c.contrast, 0.5f..1.5f, 1f, Kind.FACTOR, 0.02f,
-        help = tr(R.string.distance_between_dark_and_bright_parts, "Distance between dark and bright parts of the picture. Above 1 is punchier, below 1 is softer."),
-        onChange = { v, s -> set(c.copy(contrast = v), s) })
-    Text(tr(R.string.light_and_colour, "Light and colour"), color = p.textSecondary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
+    // r41 item 56: the seven owner-listed controls first, in his order (Brightness, Contrast, Shadows, Colour,
+    // Vibrance, Warmth, Sharpness), all live (the grade shader reads them every frame). Gamma and Hue follow.
     ValueSlider(tr(R.string.brightness, "Brightness"), "pic_brightness", c.brightness, -0.5f..0.5f, 0f, Kind.SIGNED, 0.02f,
         help = tr(R.string.pic_brightness_help, "Lifts or lowers the whole picture. Use it for videos that are too dark or washed out."),
         onChange = { v, s -> set(c.copy(brightness = v), s) })
-    ValueSlider(tr(R.string.saturation, "Saturation"), "pic_saturation", c.saturation, 0f..2f, 1f, Kind.FACTOR, 0.05f,
+    ValueSlider(tr(R.string.contrast, "Contrast"), "pic_contrast", c.contrast, 0.5f..1.5f, 1f, Kind.FACTOR, 0.02f,
+        help = tr(R.string.distance_between_dark_and_bright_parts, "Distance between dark and bright parts of the picture. Above 1 is punchier, below 1 is softer."),
+        onChange = { v, s -> set(c.copy(contrast = v), s) })
+    ValueSlider("Shadows", "pic_shadows", c.shadows, -1f..1f, 0f, Kind.SIGNED, 0.05f,
+        help = "Opens up dark scenes (above 0) or deepens the blacks (below 0). Bright parts stay as they are.",
+        onChange = { v, s -> set(c.copy(shadows = v), s) })
+    ValueSlider("Colour", "pic_saturation", c.saturation, 0f..2f, 1f, Kind.FACTOR, 0.05f,
         help = tr(R.string.pic_saturation_help, "How strong the colours are. 0 is black and white, 1 is the video as sent."),
         onChange = { v, s -> set(c.copy(saturation = v), s) })
+    ValueSlider("Vibrance", "pic_vibrance", c.vibrance, -1f..1f, 0f, Kind.SIGNED, 0.05f,
+        help = "Strengthens muted colours more than strong ones, so skin and bright colours do not overdo it.",
+        onChange = { v, s -> set(c.copy(vibrance = v), s) })
+    ValueSlider("Warmth", "pic_warmth", c.warmth, -1f..1f, 0f, Kind.SIGNED, 0.05f,
+        help = "Warmer (above 0) or cooler (below 0) whites.",
+        onChange = { v, s -> set(c.copy(warmth = v), s) })
+    ValueSlider("Sharpness", "pic_depth", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f,
+        help = tr(R.string.brings_out_detail_and_texture_edges, "Brings out detail and texture: edges get crisper and mid-tones gain a little contrast and colour. 0 is the video as sent."),
+        onChange = { v, s -> set(c.copy(sharpness = v), s) })
     ValueSlider(tr(R.string.gamma, "Gamma"), "pic_gamma", c.gamma, 0.5f..2f, 1f, Kind.FACTOR, 0.05f,
         help = tr(R.string.pic_gamma_help, "Opens up or deepens the shadows and mid-tones without clipping the brightest parts."),
         onChange = { v, s -> set(c.copy(gamma = v), s) })
@@ -186,6 +192,53 @@ internal fun PictureControls(d: PictureDraft, onPreview: () -> Unit) {
     FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PictureLook.VideoFilter.entries.forEach { f -> Pill(f.label, "pic_filter_${f.name}", f == c.filter) { set(c.copy(filter = f), true) } }
     }
+}
+
+/**
+ * r41 item 56: Anime4K Off / Mode A / B / C and Full / Half precision. Saved into the picture profile, so "This title
+ * only" keeps a per-title mode and the main setting is the global default. A mode change rebuilds the effect list once
+ * (a new shader); everything else stays live.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun Anime4kModes(d: PictureDraft, onRebuild: (Boolean) -> Unit, onPreview: () -> Unit) {
+    val p = LocalMtPalette.current
+    val legacy by VideoPrefs.anime4k.collectAsState()
+    val mode = d.profile.mode ?: if (legacy) PictureLook.Mode.A else PictureLook.Mode.OFF
+    Section("Anime4K mode")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PictureLook.Mode.entries.forEach { m ->
+            Pill(modeLabel(m), "a4k_mode_${m.name}", m == mode) {
+                d.commit(d.profile.copy(mode = m))
+                // The main setting also drives the older Anime4K switch, so every label and guard agrees.
+                if (!d.perTitle) VideoPrefs.setAnime4k(d.context, m != PictureLook.Mode.OFF)
+                onRebuild(m != PictureLook.Mode.OFF); onPreview()
+            }
+        }
+    }
+    Text(modeDetail(mode), color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp).testTag("a4k_mode_detail"))
+    if (mode == PictureLook.Mode.OFF) return
+    Section("Precision")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PictureLook.Precision.entries.forEach { pr ->
+            Pill(if (pr == PictureLook.Precision.FULL) "Full" else "Half", "a4k_prec_${pr.name}", pr == d.profile.precision) {
+                d.commit(d.profile.copy(mode = mode, precision = pr)); onRebuild(true); onPreview()
+            }
+        }
+    }
+    Text(if (d.profile.precision == PictureLook.Precision.FULL) "Full: exact maths on every pixel. A little more GPU work." else "Half: lighter on the GPU and battery; looks the same on most videos.",
+        color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+}
+
+internal fun modeLabel(m: PictureLook.Mode): String = when (m) {
+    PictureLook.Mode.OFF -> "Off"; PictureLook.Mode.A -> "Mode A"; PictureLook.Mode.B -> "Mode B"; PictureLook.Mode.C -> "Mode C"
+}
+
+private fun modeDetail(m: PictureLook.Mode): String = when (m) {
+    PictureLook.Mode.OFF -> "The video as sent, no Anime4K pass."
+    PictureLook.Mode.A -> "Restores blurry lines. Best for most streamed anime."
+    PictureLook.Mode.B -> "Gentle restore. Best for clean, sharp sources."
+    PictureLook.Mode.C -> "Cleans noise and blocks, keeps lines. Best for low-bitrate sources."
 }
 
 @Composable

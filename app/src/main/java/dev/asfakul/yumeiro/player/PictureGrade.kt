@@ -185,7 +185,10 @@ object PictureChain {
             // R28 item 34: the V2 visual look (Noir, Neon, VHS, CRT, Pixel, Clarity) sits between restore and grade;
             // looks that replace the restore pass drop it (VisualLook.plan), so two sharpen passes never stack.
             val look = if (withAnime4k) VisualLook.look.value else VisualLook.Look.DEFAULT
-            val plan = VisualLook.plan(look, withAnime4k && anime4k && HeatGuard.allowGpuUpscale(heat), heat)
+            // r41 item 56: a profile's Anime4K mode (global or this title's) decides; older profiles follow the switch.
+            // An engine-level upscale (anime4k true while the switch is off) still runs the pass.
+            val on = PictureLook.anime4kOn(p, anime4k) || (anime4k && !VideoPrefs.anime4k.value)
+            val plan = VisualLook.plan(look, withAnime4k && on && HeatGuard.allowGpuUpscale(heat), heat)
             if (plan.restore) {
                 val n = PictureLook.allowedIterations(p.tuning.iterations, VideoPrefs.gpuTier.value, heat)
                 repeat(n) { add(Anime4kV2.currentEffect()) }

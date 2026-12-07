@@ -123,12 +123,36 @@ object Anime4kV2 {
 
     /** The enhancement pass for the current choice: V2 when chosen, otherwise the Classic pass exactly as before. */
     @OptIn(UnstableApi::class)
-    fun currentEffect(): GlEffect =
-        if (_engine.value == Engine.V2) Effect(params(_preset.value, _style.value, _custom.value)) else Anime4kEffect(VideoPrefs.gpuTier.value)
+    fun currentEffect(): GlEffect {
+        // r41 item 56: a profile with a mode (Mode A / B / C) uses it, with its precision; else the older choice.
+        val prof = PictureLook.profileFor(PictureLook.title.value)
+        val mode = prof.mode
+        if (mode != null && mode != PictureLook.Mode.OFF) return Effect(modeParams(mode), prof.precision == PictureLook.Precision.FULL)
+        return if (_engine.value == Engine.V2) Effect(params(_preset.value, _style.value, _custom.value)) else Anime4kEffect(VideoPrefs.gpuTier.value)
+    }
+
+    /**
+     * Pure (r41 item 56): what each mode spends the pass on. A: strong restore with the wide reach for blurry lines;
+     * B: a gentle restore at one texel (less ringing on clean sources); C: edge-keeping denoise with a light restore.
+     */
+    fun modeParams(mode: PictureLook.Mode): Params = when (mode) {
+        PictureLook.Mode.A -> params(Preset.QUALITY, Style.DEBLUR)
+        PictureLook.Mode.B -> params(Preset.BALANCED, Style.SHARPEN)
+        PictureLook.Mode.C -> params(Preset.QUALITY, Style.DENOISE)
+        PictureLook.Mode.OFF -> Params(0f, 0f, 0f, wide = false, diagonals = false)
+    }
+
+    /** Pure (r41 item 56): the fragment shader's first lines for [full] (highp when the GPU has it) or half (mediump). */
+    fun precisionHeader(full: Boolean): String =
+        if (full) "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n"
+        else "precision mediump float;\n"
+
+    /** The fragment shader with [full] or half precision. */
+    internal fun fragment(full: Boolean): String = precisionHeader(full) + FRAGMENT.substringAfter("precision mediump float;\n")
 
     @OptIn(UnstableApi::class)
-    class Effect(val params: Params) : GlEffect {
-        override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = Program(params, useHdr)
+    class Effect(val params: Params, val fullPrecision: Boolean = false) : GlEffect {
+        override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = Program(params, useHdr, fullPrecision)
     }
 
     private const val VERTEX = """
@@ -207,9 +231,9 @@ void main() {
 """
 
     @OptIn(UnstableApi::class)
-    private class Program(private val w: Params, private val hdr: Boolean) : BaseGlShaderProgram(hdr, 1) {
+    private class Program(private val w: Params, private val hdr: Boolean, full: Boolean = false) : BaseGlShaderProgram(hdr, 1) {
         private val gl: GlProgram = try {
-            GlProgram(VERTEX, FRAGMENT).apply {
+            GlProgram(VERTEX, fragment(full)).apply {
                 setBufferAttribute("aFramePosition", GlUtil.getNormalizedCoordinateBounds(), GlUtil.HOMOGENEOUS_COORDINATE_VECTOR_SIZE)
             }
         } catch (e: GlUtil.GlException) {

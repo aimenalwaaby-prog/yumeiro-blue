@@ -91,6 +91,8 @@ fun Anime4kSheet(
             // A4K-3: where changes are saved, presets and picture controls (all work with Anime4K on or off).
             val picture = rememberPictureDraft(context, titleKey)
             PictureScope(picture, onRebuild = { onChanged(on) }, onPreview = onPreview)
+            // r41 item 56: Anime4K mode and precision first, saved with the same scope as the picture controls.
+            Anime4kModes(picture, onRebuild = { onChanged(it) }, onPreview = onPreview)
             PicturePresets(picture, onPreview = onPreview)
             PictureControls(picture, onPreview = onPreview)
             Spacer(Modifier.height(20.dp))
