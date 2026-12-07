@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">포스터를 변경했습니다</string>
     <string name="track_threshold">%1$d%%에서 시청 완료로 계산</string>
     <string name="track_threshold_sub">에피소드를 이만큼 보면 트래커로 보냅니다</string>
+    <string name="the_picture_stopped_and_every_fix">화면이 멈췄고 Yumeiro가 시도한 방법으로는 복구되지 않았습니다. 다시 시도하거나 다른 소스를 선택하세요.</string>
+    <string name="stuck_on_black_tap_another_source_3">검은 화면에서 멈췄나요? 다른 소스를 탭하세요. Yumeiro가 각 소스를 자동으로 다시 시도하고 잘 되는 방법을 기억합니다.</string>
 </resources>

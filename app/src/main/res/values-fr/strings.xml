@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">Affiche changée</string>
     <string name="track_threshold">Compter comme vu à %1$d%%</string>
     <string name="track_threshold_sub">Un épisode est envoyé à vos trackers dès que vous en avez vu cette part</string>
+    <string name="the_picture_stopped_and_every_fix">L\'image s\'est figée et rien de ce que Yumeiro a essayé ne l\'a relancée. Réessayez ou choisissez une autre source.</string>
+    <string name="stuck_on_black_tap_another_source_3">Écran noir ? Touchez une autre source. Yumeiro réessaie déjà chacune tout seul et retient ce qui fonctionne.</string>
 </resources>

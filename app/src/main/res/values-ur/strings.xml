@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">پوسٹر بدل دیا گیا</string>
     <string name="track_threshold">%1$d%% پر دیکھا ہوا مانیں</string>
     <string name="track_threshold_sub">اتنا دیکھنے کے بعد قسط آپ کے ٹریکرز کو بھیجی جاتی ہے</string>
+    <string name="the_picture_stopped_and_every_fix">تصویر رک گئی اور Yumeiro کی کوئی کوشش اسے واپس نہ لا سکی۔ دوبارہ کوشش کریں یا کوئی دوسرا سورس منتخب کریں۔</string>
+    <string name="stuck_on_black_tap_another_source_3">سیاہ اسکرین پر اٹکا ہے؟ کوئی دوسرا سورس ٹیپ کریں۔ Yumeiro خود ہر ایک کو دوبارہ آزماتا ہے اور جو کام کرے اسے یاد رکھتا ہے۔</string>
 </resources>

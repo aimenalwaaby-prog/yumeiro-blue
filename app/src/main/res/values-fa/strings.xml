@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">پوستر تغییر کرد</string>
     <string name="track_threshold">در %1$d%% تماشا‌شده حساب شود</string>
     <string name="track_threshold_sub">وقتی این مقدار از قسمت را ببینید به ردیاب‌های شما فرستاده می‌شود</string>
+    <string name="the_picture_stopped_and_every_fix">تصویر متوقف شد و هیچ‌کدام از تلاش‌های Yumeiro آن را برنگرداند. دوباره امتحان کنید یا منبع دیگری انتخاب کنید.</string>
+    <string name="stuck_on_black_tap_another_source_3">روی صفحهٔ سیاه مانده؟ منبع دیگری را بزنید. Yumeiro خودش هر کدام را دوباره امتحان می‌کند و آنچه کار می‌کند را به خاطر می‌سپارد.</string>
 </resources>

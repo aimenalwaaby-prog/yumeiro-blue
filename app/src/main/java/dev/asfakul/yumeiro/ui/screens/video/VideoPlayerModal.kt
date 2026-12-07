@@ -921,7 +921,8 @@ private fun VideoPlayerModalContent(
             is dev.asfakul.yumeiro.player.RecoveryRouter.Step.HeaderVariant -> {
                 // Header variants (browser fetch metadata, referer, player UA) before failing over.
                 val attempt = step.attempt
-                showToast(tr(R.string.access_denied, "Access denied — %1\$s", attempt.step.label.lowercase()))
+                // r39 item 44: header variants are silent (logged); only the last failure shows.
+                android.util.Log.i("VideoPlayer", "r39-44 header variant ${attempt.step} for HTTP ${facts.httpStatus}")
                 ladderStep = attempt.step
                 startResolved(attempt.request, pos0)
                 return
@@ -1742,7 +1743,8 @@ private fun VideoPlayerModalContent(
             when (action) {
                 dev.asfakul.yumeiro.player.BlackFrameWatchdog.Action.NUDGE -> {
                     android.util.Log.i("VideoPlayer", "No video frames while playing: flushing decoder")
-                    exoPlayer.seekTo(exoPlayer.currentPosition)
+                    // r39 item 44: a seek to the very same position can be skipped without a flush; move a little.
+                    exoPlayer.seekTo(dev.asfakul.yumeiro.player.FrozenClockWatch.nudgeTarget(exoPlayer.currentPosition))
                 }
                 dev.asfakul.yumeiro.player.BlackFrameWatchdog.Action.FAIL -> {
                     android.util.Log.w("VideoPlayer", "Video stayed black: trying another source")
@@ -1752,6 +1754,51 @@ private fun VideoPlayerModalContent(
                     }
                 }
                 dev.asfakul.yumeiro.player.BlackFrameWatchdog.Action.NONE -> Unit
+            }
+        }
+    }
+
+    // r39 item 44: the frozen frame with no error (clock stopped while the player wants to play and has data):
+    // nudge, then reopen this source (a plain link with its next header variant), then the next source. Silent
+    // until every step failed; each step is logged.
+    LaunchedEffect(video.id) {
+        val watch = dev.asfakul.yumeiro.player.FrozenClockWatch()
+        while (true) {
+            delay(1_000L)
+            val state = exoPlayer.playbackState
+            val action = watch.tick(
+                wantsToPlay = exoPlayer.playWhenReady && !resolving && !waitingForNetwork && playerError == null && !isUserSeeking,
+                ready = state == Player.STATE_READY,
+                buffering = state == Player.STATE_BUFFERING,
+                positionMs = exoPlayer.currentPosition,
+                bufferedAheadMs = exoPlayer.bufferedPosition - exoPlayer.currentPosition,
+            )
+            val pos = exoPlayer.currentPosition
+            when (action) {
+                dev.asfakul.yumeiro.player.FrozenClockWatch.Action.NONE -> Unit
+                dev.asfakul.yumeiro.player.FrozenClockWatch.Action.NUDGE -> {
+                    android.util.Log.i("VideoPlayer", "r39-44 frozen clock at $pos ms: nudge seek")
+                    exoPlayer.seekTo(dev.asfakul.yumeiro.player.FrozenClockWatch.nudgeTarget(pos))
+                }
+                dev.asfakul.yumeiro.player.FrozenClockWatch.Action.RETRY -> {
+                    val variant = if (isNetworkStream && onFatalError == null) {
+                        dev.asfakul.yumeiro.online.AccessLadder.hint(originalRequest.url, originalRequest.pageUrl)
+                        dev.asfakul.yumeiro.online.AccessLadder.next(originalRequest)
+                    } else null
+                    android.util.Log.i("VideoPlayer", "r39-44 frozen clock at $pos ms: reopen${variant?.let { " with ${it.step}" }.orEmpty()}")
+                    if (variant != null) { ladderStep = variant.step; startResolved(variant.request, pos) }
+                    // prepare() alone does nothing on a prepared player: stop first so the renderers are rebuilt.
+                    else { exoPlayer.stop(); exoPlayer.seekTo(pos); exoPlayer.prepare(); exoPlayer.playWhenReady = true }
+                }
+                dev.asfakul.yumeiro.player.FrozenClockWatch.Action.ROTATE -> {
+                    android.util.Log.w("VideoPlayer", "r39-44 frozen clock at $pos ms: next source")
+                    if (onFatalError?.invoke(pos) == true) return@LaunchedEffect
+                    showErrorCard(
+                        tr(R.string.couldnt_start_this_video, "Couldn't start this video"),
+                        tr(R.string.the_picture_stopped_and_every_fix, "The picture stopped and nothing Yumeiro tried brought it back. Try again or pick another source."),
+                    )
+                    return@LaunchedEffect
+                }
             }
         }
     }

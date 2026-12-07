@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">ポスターを変更しました</string>
     <string name="track_threshold">%1$d%%で視聴済みにする</string>
     <string name="track_threshold_sub">ここまで見たエピソードをトラッカーに送信します</string>
+    <string name="the_picture_stopped_and_every_fix">映像が止まり、Yumeiro が試した方法では戻りませんでした。もう一度試すか、別のソースを選んでください。</string>
+    <string name="stuck_on_black_tap_another_source_3">黒い画面のまま？別のソースをタップしてください。Yumeiro は各ソースを自動で再試行し、うまくいく方法を覚えます。</string>
 </resources>

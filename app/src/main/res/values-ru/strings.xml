@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">Постер изменён</string>
     <string name="track_threshold">Считать просмотренным на %1$d%%</string>
     <string name="track_threshold_sub">Эпизод отправляется в трекеры, когда вы посмотрите такую его часть</string>
+    <string name="the_picture_stopped_and_every_fix">Изображение остановилось, и ничего из того, что пробовал Yumeiro, не помогло. Попробуйте ещё раз или выберите другой источник.</string>
+    <string name="stuck_on_black_tap_another_source_3">Чёрный экран? Нажмите другой источник. Yumeiro сам повторяет попытку для каждого и запоминает, что работает.</string>
 </resources>

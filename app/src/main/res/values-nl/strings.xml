@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">Poster gewijzigd</string>
     <string name="track_threshold">Als bekeken tellen bij %1$d%%</string>
     <string name="track_threshold_sub">Een aflevering wordt naar je trackers gestuurd zodra je zoveel ervan hebt gezien</string>
+    <string name="the_picture_stopped_and_every_fix">Het beeld bleef stilstaan en niets wat Yumeiro probeerde hielp. Probeer het opnieuw of kies een andere bron.</string>
+    <string name="stuck_on_black_tap_another_source_3">Blijft het zwart? Tik op een andere bron. Yumeiro probeert elke bron al zelf opnieuw en onthoudt wat werkt.</string>
 </resources>

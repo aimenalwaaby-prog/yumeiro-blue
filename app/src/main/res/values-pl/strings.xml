@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">Zmieniono plakat</string>
     <string name="track_threshold">Licz jako obejrzane przy %1$d%%</string>
     <string name="track_threshold_sub">Odcinek trafia do Twoich trackerów, gdy obejrzysz taką jego część</string>
+    <string name="the_picture_stopped_and_every_fix">Obraz się zatrzymał i żadna próba Yumeiro go nie przywróciła. Spróbuj ponownie lub wybierz inne źródło.</string>
+    <string name="stuck_on_black_tap_another_source_3">Czarny ekran? Stuknij inne źródło. Yumeiro samo ponawia każde z nich i zapamiętuje, co działa.</string>
 </resources>

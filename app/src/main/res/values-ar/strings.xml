@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">تم تغيير الملصق</string>
     <string name="track_threshold">احتسابها مُشاهَدة عند %1$d%%</string>
     <string name="track_threshold_sub">تُرسل الحلقة إلى متتبعاتك بعد مشاهدة هذا القدر منها</string>
+    <string name="the_picture_stopped_and_every_fix">توقفت الصورة ولم تنجح أي محاولة من Yumeiro في إعادتها. حاول مرة أخرى أو اختر مصدرًا آخر.</string>
+    <string name="stuck_on_black_tap_another_source_3">عالق على شاشة سوداء؟ اضغط على مصدر آخر. يعيد Yumeiro المحاولة مع كل مصدر تلقائيًا ويتذكر ما ينجح.</string>
 </resources>

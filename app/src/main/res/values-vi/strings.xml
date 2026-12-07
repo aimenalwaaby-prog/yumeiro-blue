@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">Đã đổi áp phích</string>
     <string name="track_threshold">Tính là đã xem ở %1$d%%</string>
     <string name="track_threshold_sub">Một tập được gửi tới trình theo dõi khi bạn đã xem đến mức này</string>
+    <string name="the_picture_stopped_and_every_fix">Hình ảnh bị dừng và mọi cách Yumeiro thử đều không khôi phục được. Hãy thử lại hoặc chọn nguồn khác.</string>
+    <string name="stuck_on_black_tap_another_source_3">Bị kẹt ở màn hình đen? Chạm vào nguồn khác. Yumeiro đã tự thử lại từng nguồn và ghi nhớ cách hoạt động.</string>
 </resources>

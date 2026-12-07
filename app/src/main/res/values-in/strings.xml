@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">Poster diganti</string>
     <string name="track_threshold">Hitung ditonton di %1$d%%</string>
     <string name="track_threshold_sub">Episode dikirim ke pelacakmu setelah kamu menonton sebanyak ini</string>
+    <string name="the_picture_stopped_and_every_fix">Gambar berhenti dan tidak ada upaya Yumeiro yang berhasil memulihkannya. Coba lagi atau pilih sumber lain.</string>
+    <string name="stuck_on_black_tap_another_source_3">Layar tetap hitam? Ketuk sumber lain. Yumeiro sudah mencoba ulang tiap sumber sendiri dan mengingat yang berhasil.</string>
 </resources>

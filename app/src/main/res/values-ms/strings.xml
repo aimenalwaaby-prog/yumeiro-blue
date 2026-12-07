@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">Poster ditukar</string>
     <string name="track_threshold">Kira sebagai ditonton pada %1$d%%</string>
     <string name="track_threshold_sub">Episod dihantar ke penjejak anda setelah anda menonton sebanyak ini</string>
+    <string name="the_picture_stopped_and_every_fix">Gambar terhenti dan tiada cubaan Yumeiro yang berjaya memulihkannya. Cuba lagi atau pilih sumber lain.</string>
+    <string name="stuck_on_black_tap_another_source_3">Tersekat pada skrin hitam? Ketik sumber lain. Yumeiro sudah mencuba semula setiap satu sendiri dan mengingati yang berjaya.</string>
 </resources>

@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">Pôster alterado</string>
     <string name="track_threshold">Contar como assistido em %1$d%%</string>
     <string name="track_threshold_sub">Um episódio é enviado aos seus rastreadores quando você assistir esta parte dele</string>
+    <string name="the_picture_stopped_and_every_fix">A imagem parou e nada do que o Yumeiro tentou a recuperou. Tente novamente ou escolha outra fonte.</string>
+    <string name="stuck_on_black_tap_another_source_3">Tela preta? Toque em outra fonte. O Yumeiro já tenta cada uma sozinho e lembra o que funciona.</string>
 </resources>

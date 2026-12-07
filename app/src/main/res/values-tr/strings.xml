@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">Afiş değiştirildi</string>
     <string name="track_threshold">%%%1$d izlenince izlendi say</string>
     <string name="track_threshold_sub">Bir bölüm bu kadarını izlediğinde izleyicilerine gönderilir</string>
+    <string name="the_picture_stopped_and_every_fix">Görüntü durdu ve Yumeiro\'nun denediği hiçbir şey onu geri getirmedi. Tekrar deneyin veya başka bir kaynak seçin.</string>
+    <string name="stuck_on_black_tap_another_source_3">Siyah ekranda mı kaldı? Başka bir kaynağa dokunun. Yumeiro her birini kendisi yeniden dener ve işe yarayanı hatırlar.</string>
 </resources>

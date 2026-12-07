@@ -5206,4 +5206,6 @@
     <string name="title_poster_saved">海报已更换</string>
     <string name="track_threshold">观看到 %1$d%% 时算作已看</string>
     <string name="track_threshold_sub">看到这么多后，该集会发送到你的追踪服务</string>
+    <string name="the_picture_stopped_and_every_fix">画面停住了，Yumeiro 尝试的所有方法都没能恢复。请重试或选择其他来源。</string>
+    <string name="stuck_on_black_tap_another_source_3">一直黑屏？点按其他来源。Yumeiro 会自动重试每个来源，并记住可用的方式。</string>
 </resources>
