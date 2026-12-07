@@ -21,6 +21,10 @@ import dev.asfakul.yumeiro.player.equalizer.EqualizerManager
 
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
+    /** r41 item 57: preference lookups go through the application (per-profile settings, ProfilePrefs). */
+    override fun getSharedPreferences(name: String?, mode: Int): android.content.SharedPreferences =
+        applicationContext?.takeIf { it !== this }?.getSharedPreferences(name, mode) ?: super.getSharedPreferences(name, mode)
+
 
     private var mediaSession: MediaSession? = null
 

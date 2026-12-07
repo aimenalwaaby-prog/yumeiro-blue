@@ -20,7 +20,10 @@ class MTApplication : Application(), ImageLoaderFactory {
      * committed on main with the guard only on the Activity. Yumeiro's own files come back unwrapped.
      */
     override fun getSharedPreferences(name: String?, mode: Int): android.content.SharedPreferences =
-        dev.asfakul.yumeiro.online.ExtensionPrefs.wrapIfExtension(name, super.getSharedPreferences(name, mode), MTApplication::class.java.classLoader!!)
+        dev.asfakul.yumeiro.online.ExtensionPrefs.wrapIfExtension(name,
+            // r41 item 57: personal settings files are the open profile's own (ProfilePrefs).
+            dev.asfakul.yumeiro.profiles.ProfilePrefs.open(this, name, mode) { n, m -> super.getSharedPreferences(n, m) },
+            MTApplication::class.java.classLoader!!)
 
     override fun onCreate() {
         super.onCreate()
