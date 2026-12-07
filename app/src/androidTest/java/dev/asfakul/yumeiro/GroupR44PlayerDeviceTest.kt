@@ -90,11 +90,12 @@ class GroupR44PlayerDeviceTest {
         if (!ok) FirstRun.shot("r44_${what.replace(' ', '_')}")
         assertTrue("$what (after ${ms} ms) · pos=${position()} froze=${DecoderFaults.froze.get()} playback=${PlaybackDiagnostics.state.value} · ${FirstRun.onScreen(rule)}", ok)
     }
-    private fun logs(): String = FirstRun.shell("logcat -d -t 600 -s VideoPlayer:*").lines().filter { "r39-44" in it }.takeLast(6).joinToString(" | ")
+    private fun logs(): String = FirstRun.shell("logcat -d -s VideoPlayer:*").lines().filter { "r39-44" in it }.takeLast(6).joinToString(" | ")
 
     private fun open(name: String, referer: Boolean) {
         val media = server.url("/media/$name.mp4").toString()
         val page = server.url("/watch/$name.html").toString()
+        FirstRun.shell("logcat -c") // each case reads only its own player steps
         rule.runOnUiThread { IncomingMedia.open(ctx, StreamRequest(url = media, title = "R44 $name", referer = if (referer) page else null, pageUrl = page)) }
     }
 
