@@ -163,19 +163,19 @@ internal fun PictureControls(d: PictureDraft, onPreview: () -> Unit) {
     ValueSlider(tr(R.string.contrast, "Contrast"), "pic_contrast", c.contrast, 0.5f..1.5f, 1f, Kind.FACTOR, 0.02f,
         help = tr(R.string.distance_between_dark_and_bright_parts, "Distance between dark and bright parts of the picture. Above 1 is punchier, below 1 is softer."),
         onChange = { v, s -> set(c.copy(contrast = v), s) })
-    ValueSlider("Shadows", "pic_shadows", c.shadows, -1f..1f, 0f, Kind.SIGNED, 0.05f,
-        help = "Opens up dark scenes (above 0) or deepens the blacks (below 0). Bright parts stay as they are.",
+    ValueSlider(tr(R.string.r41_shadows, "Shadows"), "pic_shadows", c.shadows, -1f..1f, 0f, Kind.SIGNED, 0.05f,
+        help = tr(R.string.r41_shadows_help, "Opens up dark scenes (above 0) or deepens the blacks (below 0). Bright parts stay as they are."),
         onChange = { v, s -> set(c.copy(shadows = v), s) })
-    ValueSlider("Colour", "pic_saturation", c.saturation, 0f..2f, 1f, Kind.FACTOR, 0.05f,
+    ValueSlider(tr(R.string.r41_colour, "Colour"), "pic_saturation", c.saturation, 0f..2f, 1f, Kind.FACTOR, 0.05f,
         help = tr(R.string.pic_saturation_help, "How strong the colours are. 0 is black and white, 1 is the video as sent."),
         onChange = { v, s -> set(c.copy(saturation = v), s) })
-    ValueSlider("Vibrance", "pic_vibrance", c.vibrance, -1f..1f, 0f, Kind.SIGNED, 0.05f,
-        help = "Strengthens muted colours more than strong ones, so skin and bright colours do not overdo it.",
+    ValueSlider(tr(R.string.r41_vibrance, "Vibrance"), "pic_vibrance", c.vibrance, -1f..1f, 0f, Kind.SIGNED, 0.05f,
+        help = tr(R.string.r41_vibrance_help, "Strengthens muted colours more than strong ones, so skin and bright colours do not overdo it."),
         onChange = { v, s -> set(c.copy(vibrance = v), s) })
-    ValueSlider("Warmth", "pic_warmth", c.warmth, -1f..1f, 0f, Kind.SIGNED, 0.05f,
-        help = "Warmer (above 0) or cooler (below 0) whites.",
+    ValueSlider(tr(R.string.r41_warmth, "Warmth"), "pic_warmth", c.warmth, -1f..1f, 0f, Kind.SIGNED, 0.05f,
+        help = tr(R.string.r41_warmth_help, "Warmer (above 0) or cooler (below 0) whites."),
         onChange = { v, s -> set(c.copy(warmth = v), s) })
-    ValueSlider("Sharpness", "pic_depth", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f,
+    ValueSlider(tr(R.string.r41_sharpness, "Sharpness"), "pic_depth", c.sharpness, 0f..1f, 0f, Kind.PERCENT, 0.05f,
         help = tr(R.string.brings_out_detail_and_texture_edges, "Brings out detail and texture: edges get crisper and mid-tones gain a little contrast and colour. 0 is the video as sent."),
         onChange = { v, s -> set(c.copy(sharpness = v), s) })
     ValueSlider(tr(R.string.gamma, "Gamma"), "pic_gamma", c.gamma, 0.5f..2f, 1f, Kind.FACTOR, 0.05f,
@@ -205,7 +205,7 @@ internal fun Anime4kModes(d: PictureDraft, onRebuild: (Boolean) -> Unit, onPrevi
     val p = LocalMtPalette.current
     val legacy by VideoPrefs.anime4k.collectAsState()
     val mode = d.profile.mode ?: if (legacy) PictureLook.Mode.A else PictureLook.Mode.OFF
-    Section("Anime4K mode")
+    Section(tr(R.string.r41_anime4k_mode, "Anime4K mode"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PictureLook.Mode.entries.forEach { m ->
             Pill(modeLabel(m), "a4k_mode_${m.name}", m == mode) {
@@ -218,15 +218,15 @@ internal fun Anime4kModes(d: PictureDraft, onRebuild: (Boolean) -> Unit, onPrevi
     }
     Text(modeDetail(mode), color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp).testTag("a4k_mode_detail"))
     if (mode == PictureLook.Mode.OFF) return
-    Section("Precision")
+    Section(tr(R.string.r41_precision, "Precision"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PictureLook.Precision.entries.forEach { pr ->
-            Pill(if (pr == PictureLook.Precision.FULL) "Full" else "Half", "a4k_prec_${pr.name}", pr == d.profile.precision) {
+            Pill(if (pr == PictureLook.Precision.FULL) tr(R.string.r41_full, "Full") else tr(R.string.r41_half, "Half"), "a4k_prec_${pr.name}", pr == d.profile.precision) {
                 d.commit(d.profile.copy(mode = mode, precision = pr)); onRebuild(true); onPreview()
             }
         }
     }
-    Text(if (d.profile.precision == PictureLook.Precision.FULL) "Full: exact maths on every pixel. A little more GPU work." else "Half: lighter on the GPU and battery; looks the same on most videos.",
+    Text(if (d.profile.precision == PictureLook.Precision.FULL) tr(R.string.r41_full_desc, "Full: exact maths on every pixel. A little more GPU work.") else tr(R.string.r41_half_desc, "Half: lighter on the GPU and battery; looks the same on most videos."),
         color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
 }
 
@@ -241,41 +241,52 @@ internal fun MotionSmoothing(d: PictureDraft, onRebuild: () -> Unit) {
     val fm = dev.asfakul.yumeiro.ui.motion.FluidMotion
     val screen by fm.screen.collectAsState()
     val heat by HeatGuard.level.collectAsState()
-    Section("Motion smoothing")
+    Section(tr(R.string.r41_motion_smoothing, "Motion smoothing"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PictureLook.Interp.entries.forEach { i ->
-            Pill(i.label, "fluid_interp_${i.name}", i == d.profile.interp) { d.commit(d.profile.copy(interp = i)); onRebuild() }
+            Pill(interpLabel(i), "fluid_interp_${i.name}", i == d.profile.interp) { d.commit(d.profile.copy(interp = i)); onRebuild() }
         }
     }
     val target = fm.videoTarget(d.profile.interp, screen, heat, fm.lowEndDevice)
     Text(
         when {
-            d.profile.interp == PictureLook.Interp.OFF -> "Frames as the video has them (24 or 30 a second for most anime)."
+            d.profile.interp == PictureLook.Interp.OFF -> tr(R.string.r41_interp_off_desc, "Frames as the video has them (24 or 30 a second for most anime).")
             target == null && d.profile.interp == PictureLook.Interp.AUTO && heat == HeatGuard.Level.COOL && !fm.lowEndDevice ->
-                "Auto smooths on 90 Hz and faster screens; this one runs at ${screen.maxHz.toInt()} Hz."
-            target == null -> "Paused now: battery saver, heat or a low-memory device."
-            else -> "In-between frames up to ${target.toInt()} a second. Fast movement keeps the real frames, so nothing doubles."
+                tr(R.string.r41_interp_auto_idle, "Auto smooths on 90 Hz and faster screens; this one runs at %1$s Hz.", screen.maxHz.toInt().toString())
+            target == null -> tr(R.string.r41_interp_paused, "Paused now: battery saver, heat or a low-memory device.")
+            else -> tr(R.string.r41_interp_on, "In-between frames up to %1$s a second. Fast movement keeps the real frames, so nothing doubles.", target.toInt().toString())
         },
         color = p.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp).testTag("fluid_interp_detail"),
     )
     if (d.profile.interp == PictureLook.Interp.OFF) return
-    Section("Intensity")
+    Section(tr(R.string.intensity, "Intensity"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PictureLook.Intensity.entries.forEach { i ->
-            Pill(i.label, "fluid_intensity_${i.name}", i == d.profile.intensity) { d.commit(d.profile.copy(intensity = i)); onRebuild() }
+            Pill(intensityLabel(i), "fluid_intensity_${i.name}", i == d.profile.intensity) { d.commit(d.profile.copy(intensity = i)); onRebuild() }
         }
     }
 }
 
+private fun interpLabel(i: PictureLook.Interp): String = when (i) {
+    PictureLook.Interp.OFF -> tr(R.string.off, i.label); PictureLook.Interp.AUTO -> tr(R.string.auto, i.label)
+    PictureLook.Interp.FPS60, PictureLook.Interp.FPS120 -> i.label
+}
+
+private fun intensityLabel(i: PictureLook.Intensity): String = when (i) {
+    PictureLook.Intensity.LOW -> tr(R.string.r41_low, i.label); PictureLook.Intensity.MEDIUM -> tr(R.string.r41_medium, i.label)
+    PictureLook.Intensity.HIGH -> tr(R.string.r41_high, i.label)
+}
+
 internal fun modeLabel(m: PictureLook.Mode): String = when (m) {
-    PictureLook.Mode.OFF -> "Off"; PictureLook.Mode.A -> "Mode A"; PictureLook.Mode.B -> "Mode B"; PictureLook.Mode.C -> "Mode C"
+    PictureLook.Mode.OFF -> tr(R.string.off, "Off"); PictureLook.Mode.A -> tr(R.string.r41_mode_x, "Mode %1$s", "A")
+    PictureLook.Mode.B -> tr(R.string.r41_mode_x, "Mode %1$s", "B"); PictureLook.Mode.C -> tr(R.string.r41_mode_x, "Mode %1$s", "C")
 }
 
 private fun modeDetail(m: PictureLook.Mode): String = when (m) {
-    PictureLook.Mode.OFF -> "The video as sent, no Anime4K pass."
-    PictureLook.Mode.A -> "Restores blurry lines. Best for most streamed anime."
-    PictureLook.Mode.B -> "Gentle restore. Best for clean, sharp sources."
-    PictureLook.Mode.C -> "Cleans noise and blocks, keeps lines. Best for low-bitrate sources."
+    PictureLook.Mode.OFF -> tr(R.string.r41_mode_off_desc, "The video as sent, no Anime4K pass.")
+    PictureLook.Mode.A -> tr(R.string.r41_mode_a_desc, "Restores blurry lines. Best for most streamed anime.")
+    PictureLook.Mode.B -> tr(R.string.r41_mode_b_desc, "Gentle restore. Best for clean, sharp sources.")
+    PictureLook.Mode.C -> tr(R.string.r41_mode_c_desc, "Cleans noise and blocks, keeps lines. Best for low-bitrate sources.")
 }
 
 @Composable

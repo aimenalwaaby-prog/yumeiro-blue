@@ -185,8 +185,8 @@ fun AppearanceSettingsCard() {
         // r41 item 64: a title's page, sheets and player take the poster's colours (contrast-solved).
         val posterOn by dev.asfakul.yumeiro.ui.theme.PosterTheme.enabled
         SettingsToggleRow(
-            title = "Poster colours",
-            subtitle = "A title's page, its sheets and the player take the colours of its poster. Text always stays readable",
+            title = tr(R.string.r41_poster_colours, "Poster colours"),
+            subtitle = tr(R.string.r41_poster_colours_desc, "A title's page, its sheets and the player take the colours of its poster. Text always stays readable"),
             checked = posterOn,
             onCheckedChange = { dev.asfakul.yumeiro.ui.theme.PosterTheme.set(context, it) },
             testTag = "toggle_poster_colours",
@@ -224,10 +224,10 @@ private fun GlassSection() {
     val g = dev.asfakul.yumeiro.ui.theme.GlassStyle
     val current by g.strength
     val canBlur = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(context) }
-    Text("Glass", color = TextPrimary, style = MaterialTheme.typography.titleMedium)
+    Text(tr(R.string.r41_glass, "Glass"), color = TextPrimary, style = MaterialTheme.typography.titleMedium)
     Text(
-        if (canBlur) "Liquid glass on the dock, header, sheets and dialogs. Text stays readable at every strength."
-        else "This device draws glass without blur (Android 11 or older, or low memory). Text stays readable at every strength.",
+        if (canBlur) tr(R.string.r41_glass_note, "Liquid glass on the dock, header, sheets and dialogs. Text stays readable at every strength.")
+        else tr(R.string.r41_glass_note_noblur, "This device draws glass without blur (Android 11 or older, or low memory). Text stays readable at every strength."),
         color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("glass_note"),
     )
     Spacer(Modifier.height(6.dp))
@@ -239,11 +239,35 @@ private fun GlassSection() {
         ) {
             RadioButton(selected = current == s, onClick = { g.set(context, s) }, colors = RadioButtonDefaults.colors(selectedColor = SpotifyGreen))
             Column(Modifier.weight(1f)) {
-                Text(s.label, color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
-                Text(s.detail, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                Text(glassLabel(s), color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+                Text(glassDetail(s), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
+}
+
+private fun glassLabel(s: dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength): String = when (s) {
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.SOLID -> tr(R.string.r41_glass_solid, s.label)
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.FROSTED -> tr(R.string.r41_glass_frosted, s.label)
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.CRYSTAL -> tr(R.string.r41_glass_crystal, s.label)
+}
+
+private fun glassDetail(s: dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength): String = when (s) {
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.SOLID -> tr(R.string.r41_glass_solid_desc, s.detail)
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.FROSTED -> tr(R.string.r41_glass_frosted_desc, s.detail)
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.CRYSTAL -> tr(R.string.r41_glass_crystal_desc, s.detail)
+}
+
+private fun refreshLabel(r: dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh): String = when (r) {
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.AUTO -> tr(R.string.auto, r.label)
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.MAX -> tr(R.string.r41_refresh_highest, r.label)
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.CAP_60 -> r.label
+}
+
+private fun refreshDetail(r: dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh): String = when (r) {
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.AUTO -> tr(R.string.r41_refresh_auto_desc, r.detail)
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.MAX -> tr(R.string.r41_refresh_highest_desc, r.detail)
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.CAP_60 -> tr(R.string.r41_refresh_60_desc, r.detail)
 }
 
 @Composable
@@ -254,8 +278,8 @@ private fun SmoothnessSection() {
     val screen by m.screen.collectAsState()
     val decision by m.decision.collectAsState()
     val jank by m.jank.collectAsState()
-    Text("Smoothness", color = TextPrimary, style = MaterialTheme.typography.titleMedium)
-    Text("This screen: " + screen.label, color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_screen"))
+    Text(tr(R.string.r41_smoothness, "Smoothness"), color = TextPrimary, style = MaterialTheme.typography.titleMedium)
+    Text(tr(R.string.r41_this_screen, "This screen: %1$s", screen.label), color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_screen"))
     Spacer(Modifier.height(6.dp))
     dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.entries.forEach { r ->
         Row(
@@ -264,27 +288,27 @@ private fun SmoothnessSection() {
         ) {
             RadioButton(selected = pref == r, onClick = { m.setPref(context, r) }, colors = RadioButtonDefaults.colors(selectedColor = SpotifyGreen))
             Column(Modifier.weight(1f)) {
-                Text(r.label, color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
-                Text(r.detail, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                Text(refreshLabel(r), color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+                Text(refreshDetail(r), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
     val capText = when (decision.cap) {
         dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.NONE -> null
-        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.BATTERY_OR_HEAT -> "Held at 60 Hz now: battery saver is on or the phone is warm."
-        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.LOW_END -> "Held at 60 Hz: this device has little memory."
-        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.REDUCED_MOTION -> "Held at 60 Hz: animations are turned off in Android settings."
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.BATTERY_OR_HEAT -> tr(R.string.r41_cap_battery, "Held at 60 Hz now: battery saver is on or the phone is warm.")
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.LOW_END -> tr(R.string.r41_cap_lowend, "Held at 60 Hz: this device has little memory.")
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.REDUCED_MOTION -> tr(R.string.r41_cap_reduced, "Held at 60 Hz: animations are turned off in Android settings.")
     }
     if (capText != null) Text(capText, color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp).testTag("fluid_cap"))
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Jank detector", color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+            Text(tr(R.string.r41_jank_detector, "Jank detector"), color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
             Text(
-                if (jank.frames < 30) "Measuring…" else "%.1f%% of %d frames were slow · slowest %.0f ms".format(jank.percent, jank.frames, jank.worstMs),
+                if (jank.frames < 30) tr(R.string.r41_jank_measuring, "Measuring…") else tr(R.string.r41_jank_result, "%1$s of %2$s frames were slow · slowest %3$s ms", "%.1f%%".format(jank.percent), jank.frames.toString(), "%.0f".format(jank.worstMs)),
                 color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_jank"),
             )
         }
-        androidx.compose.material3.TextButton(onClick = { m.resetJank() }, modifier = Modifier.testTag("fluid_jank_reset")) { Text("Reset", color = SpotifyGreen) }
+        androidx.compose.material3.TextButton(onClick = { m.resetJank() }, modifier = Modifier.testTag("fluid_jank_reset")) { Text(tr(R.string.reset, "Reset"), color = SpotifyGreen) }
     }
 }
 
