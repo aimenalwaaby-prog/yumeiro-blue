@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">Een aflevering wordt naar je trackers gestuurd zodra je zoveel ervan hebt gezien</string>
     <string name="the_picture_stopped_and_every_fix">Het beeld bleef stilstaan en niets wat Yumeiro probeerde hielp. Probeer het opnieuw of kies een andere bron.</string>
     <string name="stuck_on_black_tap_another_source_3">Blijft het zwart? Tik op een andere bron. Yumeiro probeert elke bron al zelf opnieuw en onthoudt wat werkt.</string>
+    <string name="extension_couldnt_read_page">Deze extensie kon de pagina van de site niet lezen. Werk de extensie bij of probeer een andere bron</string>
+    <string name="the_video_stopped_getting_a_fresh">De video is gestopt — nieuwe link ophalen</string>
+    <string name="the_video_stopped_loading">De video laadt niet meer</string>
+    <string name="the_site_stopped_sending_this_video">De site stuurt deze video niet meer. Probeer het opnieuw of speel hem af in een andere app.</string>
 </resources>

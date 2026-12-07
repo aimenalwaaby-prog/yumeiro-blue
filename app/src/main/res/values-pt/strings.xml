@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">Um episódio é enviado aos seus rastreadores quando você assistir esta parte dele</string>
     <string name="the_picture_stopped_and_every_fix">A imagem parou e nada do que o Yumeiro tentou a recuperou. Tente novamente ou escolha outra fonte.</string>
     <string name="stuck_on_black_tap_another_source_3">Tela preta? Toque em outra fonte. O Yumeiro já tenta cada uma sozinho e lembra o que funciona.</string>
+    <string name="extension_couldnt_read_page">Esta extensão não conseguiu ler a página do site. Atualize a extensão ou tente outra fonte</string>
+    <string name="the_video_stopped_getting_a_fresh">O vídeo parou — obtendo um novo link</string>
+    <string name="the_video_stopped_loading">O vídeo parou de carregar</string>
+    <string name="the_site_stopped_sending_this_video">O site parou de enviar este vídeo. Tente novamente ou reproduza em outro app.</string>
 </resources>

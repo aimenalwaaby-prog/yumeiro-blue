@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">تُرسل الحلقة إلى متتبعاتك بعد مشاهدة هذا القدر منها</string>
     <string name="the_picture_stopped_and_every_fix">توقفت الصورة ولم تنجح أي محاولة من Yumeiro في إعادتها. حاول مرة أخرى أو اختر مصدرًا آخر.</string>
     <string name="stuck_on_black_tap_another_source_3">عالق على شاشة سوداء؟ اضغط على مصدر آخر. يعيد Yumeiro المحاولة مع كل مصدر تلقائيًا ويتذكر ما ينجح.</string>
+    <string name="extension_couldnt_read_page">تعذّر على هذه الإضافة قراءة صفحة الموقع. حدّث الإضافة أو جرّب مصدرًا آخر</string>
+    <string name="the_video_stopped_getting_a_fresh">توقف الفيديو — جارٍ جلب رابط جديد</string>
+    <string name="the_video_stopped_loading">توقف تحميل الفيديو</string>
+    <string name="the_site_stopped_sending_this_video">توقف الموقع عن إرسال هذا الفيديو. أعد المحاولة أو شغّله في تطبيق آخر.</string>
 </resources>

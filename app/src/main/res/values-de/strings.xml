@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">Eine Folge wird an deine Tracker gesendet, sobald du so viel davon gesehen hast</string>
     <string name="the_picture_stopped_and_every_fix">Das Bild ist stehen geblieben und nichts, was Yumeiro versucht hat, hat geholfen. Versuche es erneut oder wähle eine andere Quelle.</string>
     <string name="stuck_on_black_tap_another_source_3">Bleibt das Bild schwarz? Tippe auf eine andere Quelle. Yumeiro versucht jede schon selbst erneut und merkt sich, was funktioniert.</string>
+    <string name="extension_couldnt_read_page">Diese Erweiterung konnte die Seite nicht lesen. Aktualisiere die Erweiterung oder versuche eine andere Quelle</string>
+    <string name="the_video_stopped_getting_a_fresh">Das Video ist stehen geblieben – neuer Link wird geholt</string>
+    <string name="the_video_stopped_loading">Das Video lädt nicht mehr</string>
+    <string name="the_site_stopped_sending_this_video">Die Seite sendet dieses Video nicht mehr. Versuche es erneut oder spiele es in einer anderen App ab.</string>
 </resources>

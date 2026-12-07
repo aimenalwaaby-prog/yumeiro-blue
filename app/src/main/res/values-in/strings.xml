@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">Episode dikirim ke pelacakmu setelah kamu menonton sebanyak ini</string>
     <string name="the_picture_stopped_and_every_fix">Gambar berhenti dan tidak ada upaya Yumeiro yang berhasil memulihkannya. Coba lagi atau pilih sumber lain.</string>
     <string name="stuck_on_black_tap_another_source_3">Layar tetap hitam? Ketuk sumber lain. Yumeiro sudah mencoba ulang tiap sumber sendiri dan mengingat yang berhasil.</string>
+    <string name="extension_couldnt_read_page">Ekstensi ini tidak bisa membaca halaman situs. Perbarui ekstensi, atau coba sumber lain</string>
+    <string name="the_video_stopped_getting_a_fresh">Video berhenti — mengambil tautan baru</string>
+    <string name="the_video_stopped_loading">Video berhenti dimuat</string>
+    <string name="the_site_stopped_sending_this_video">Situs berhenti mengirim video ini. Coba lagi, atau putar di aplikasi lain.</string>
 </resources>

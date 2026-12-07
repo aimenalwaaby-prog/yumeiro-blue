@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">看到这么多后，该集会发送到你的追踪服务</string>
     <string name="the_picture_stopped_and_every_fix">画面停住了，Yumeiro 尝试的所有方法都没能恢复。请重试或选择其他来源。</string>
     <string name="stuck_on_black_tap_another_source_3">一直黑屏？点按其他来源。Yumeiro 会自动重试每个来源，并记住可用的方式。</string>
+    <string name="extension_couldnt_read_page">此扩展无法读取该网站的页面。请更新扩展，或换一个来源</string>
+    <string name="the_video_stopped_getting_a_fresh">视频停止了——正在获取新链接</string>
+    <string name="the_video_stopped_loading">视频停止加载</string>
+    <string name="the_site_stopped_sending_this_video">网站停止发送此视频。请重试，或在其他应用中播放。</string>
 </resources>

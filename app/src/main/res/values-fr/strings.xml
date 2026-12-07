@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">Un épisode est envoyé à vos trackers dès que vous en avez vu cette part</string>
     <string name="the_picture_stopped_and_every_fix">L\'image s\'est figée et rien de ce que Yumeiro a essayé ne l\'a relancée. Réessayez ou choisissez une autre source.</string>
     <string name="stuck_on_black_tap_another_source_3">Écran noir ? Touchez une autre source. Yumeiro réessaie déjà chacune tout seul et retient ce qui fonctionne.</string>
+    <string name="extension_couldnt_read_page">Cette extension n\'a pas pu lire la page du site. Mettez l\'extension à jour ou essayez une autre source</string>
+    <string name="the_video_stopped_getting_a_fresh">La vidéo s\'est arrêtée — récupération d\'un nouveau lien</string>
+    <string name="the_video_stopped_loading">La vidéo ne se charge plus</string>
+    <string name="the_site_stopped_sending_this_video">Le site a cessé d\'envoyer cette vidéo. Réessayez ou lisez-la dans une autre appli.</string>
 </resources>

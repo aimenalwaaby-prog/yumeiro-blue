@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">اتنا دیکھنے کے بعد قسط آپ کے ٹریکرز کو بھیجی جاتی ہے</string>
     <string name="the_picture_stopped_and_every_fix">تصویر رک گئی اور Yumeiro کی کوئی کوشش اسے واپس نہ لا سکی۔ دوبارہ کوشش کریں یا کوئی دوسرا سورس منتخب کریں۔</string>
     <string name="stuck_on_black_tap_another_source_3">سیاہ اسکرین پر اٹکا ہے؟ کوئی دوسرا سورس ٹیپ کریں۔ Yumeiro خود ہر ایک کو دوبارہ آزماتا ہے اور جو کام کرے اسے یاد رکھتا ہے۔</string>
+    <string name="extension_couldnt_read_page">یہ ایکسٹینشن سائٹ کا صفحہ نہیں پڑھ سکی۔ ایکسٹینشن اپ ڈیٹ کریں، یا کوئی اور سورس آزمائیں</string>
+    <string name="the_video_stopped_getting_a_fresh">ویڈیو رک گئی — نیا لنک لایا جا رہا ہے</string>
+    <string name="the_video_stopped_loading">ویڈیو لوڈ ہونا رک گئی</string>
+    <string name="the_site_stopped_sending_this_video">سائٹ نے یہ ویڈیو بھیجنا بند کر دیا۔ دوبارہ کوشش کریں، یا اسے کسی اور ایپ میں چلائیں۔</string>
 </resources>

@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">وقتی این مقدار از قسمت را ببینید به ردیاب‌های شما فرستاده می‌شود</string>
     <string name="the_picture_stopped_and_every_fix">تصویر متوقف شد و هیچ‌کدام از تلاش‌های Yumeiro آن را برنگرداند. دوباره امتحان کنید یا منبع دیگری انتخاب کنید.</string>
     <string name="stuck_on_black_tap_another_source_3">روی صفحهٔ سیاه مانده؟ منبع دیگری را بزنید. Yumeiro خودش هر کدام را دوباره امتحان می‌کند و آنچه کار می‌کند را به خاطر می‌سپارد.</string>
+    <string name="extension_couldnt_read_page">این افزونه نتوانست صفحهٔ سایت را بخواند. افزونه را به‌روز کنید یا منبع دیگری را امتحان کنید</string>
+    <string name="the_video_stopped_getting_a_fresh">ویدیو متوقف شد — در حال گرفتن پیوند تازه</string>
+    <string name="the_video_stopped_loading">بارگذاری ویدیو متوقف شد</string>
+    <string name="the_site_stopped_sending_this_video">سایت ارسال این ویدیو را متوقف کرد. دوباره تلاش کنید یا آن را در برنامهٔ دیگری پخش کنید.</string>
 </resources>

@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">Odcinek trafia do Twoich trackerów, gdy obejrzysz taką jego część</string>
     <string name="the_picture_stopped_and_every_fix">Obraz się zatrzymał i żadna próba Yumeiro go nie przywróciła. Spróbuj ponownie lub wybierz inne źródło.</string>
     <string name="stuck_on_black_tap_another_source_3">Czarny ekran? Stuknij inne źródło. Yumeiro samo ponawia każde z nich i zapamiętuje, co działa.</string>
+    <string name="extension_couldnt_read_page">To rozszerzenie nie mogło odczytać strony serwisu. Zaktualizuj rozszerzenie lub wypróbuj inne źródło</string>
+    <string name="the_video_stopped_getting_a_fresh">Wideo się zatrzymało — pobieranie nowego linku</string>
+    <string name="the_video_stopped_loading">Wideo przestało się wczytywać</string>
+    <string name="the_site_stopped_sending_this_video">Serwis przestał wysyłać to wideo. Spróbuj ponownie lub odtwórz je w innej aplikacji.</string>
 </resources>

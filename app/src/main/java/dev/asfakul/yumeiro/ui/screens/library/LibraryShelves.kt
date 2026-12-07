@@ -200,8 +200,10 @@ internal fun <T> androidx.compose.foundation.lazy.LazyListScope.shelfSection(
             items(list, key = { "$tag:" + key(it) }) { e -> card(e, w) }
         }
     } else {
-        item(key = tag) { Box(Modifier.testTag(tag)) { if (header) ShelfHeader(title, count, tag, onSeeAll) } }
-        shelfGrid(list, cols, gap, "$tag:", key) { e -> card(e, null) }
+        // r41 item 55: without a header there is no header item at all (an empty item still took the list's spacing,
+        // 32 dp between the tabs and the posters); the section tag moves to the first row.
+        if (header) item(key = tag) { Box(Modifier.testTag(tag)) { ShelfHeader(title, count, tag, onSeeAll) } }
+        shelfGrid(list, cols, gap, "$tag:", key, firstRowTag = if (header) null else tag) { e -> card(e, null) }
     }
 }
 

@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">এতটুকু দেখার পর পর্বটি আপনার ট্র্যাকারে পাঠানো হয়</string>
     <string name="the_picture_stopped_and_every_fix">ছবি থেমে গেছে, Yumeiro-এর কোনো চেষ্টাই তা ফেরাতে পারেনি। আবার চেষ্টা করুন বা অন্য সোর্স বেছে নিন।</string>
     <string name="stuck_on_black_tap_another_source_3">কালো স্ক্রিনে আটকে আছে? অন্য সোর্সে ট্যাপ করুন। Yumeiro নিজেই প্রতিটি আবার চেষ্টা করে এবং যা কাজ করে তা মনে রাখে।</string>
+    <string name="extension_couldnt_read_page">এই এক্সটেনশনটি সাইটের পেজ পড়তে পারেনি। এক্সটেনশন আপডেট করুন, বা অন্য সোর্স চেষ্টা করুন</string>
+    <string name="the_video_stopped_getting_a_fresh">ভিডিও থেমে গেছে — নতুন লিংক আনা হচ্ছে</string>
+    <string name="the_video_stopped_loading">ভিডিও লোড হওয়া থেমে গেছে</string>
+    <string name="the_site_stopped_sending_this_video">সাইটটি এই ভিডিও পাঠানো বন্ধ করেছে। আবার চেষ্টা করুন, বা অন্য অ্যাপে চালান।</string>
 </resources>

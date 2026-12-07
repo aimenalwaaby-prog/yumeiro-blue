@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">Episod dihantar ke penjejak anda setelah anda menonton sebanyak ini</string>
     <string name="the_picture_stopped_and_every_fix">Gambar terhenti dan tiada cubaan Yumeiro yang berjaya memulihkannya. Cuba lagi atau pilih sumber lain.</string>
     <string name="stuck_on_black_tap_another_source_3">Tersekat pada skrin hitam? Ketik sumber lain. Yumeiro sudah mencuba semula setiap satu sendiri dan mengingati yang berjaya.</string>
+    <string name="extension_couldnt_read_page">Sambungan ini tidak dapat membaca halaman laman web. Kemas kini sambungan, atau cuba sumber lain</string>
+    <string name="the_video_stopped_getting_a_fresh">Video terhenti — mendapatkan pautan baharu</string>
+    <string name="the_video_stopped_loading">Video berhenti dimuatkan</string>
+    <string name="the_site_stopped_sending_this_video">Laman web berhenti menghantar video ini. Cuba lagi, atau mainkan dalam apl lain.</string>
 </resources>

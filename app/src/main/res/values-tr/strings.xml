@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">Bir bölüm bu kadarını izlediğinde izleyicilerine gönderilir</string>
     <string name="the_picture_stopped_and_every_fix">Görüntü durdu ve Yumeiro\'nun denediği hiçbir şey onu geri getirmedi. Tekrar deneyin veya başka bir kaynak seçin.</string>
     <string name="stuck_on_black_tap_another_source_3">Siyah ekranda mı kaldı? Başka bir kaynağa dokunun. Yumeiro her birini kendisi yeniden dener ve işe yarayanı hatırlar.</string>
+    <string name="extension_couldnt_read_page">Bu eklenti sitenin sayfasını okuyamadı. Eklentiyi güncelleyin veya başka bir kaynak deneyin</string>
+    <string name="the_video_stopped_getting_a_fresh">Video durdu — yeni bağlantı alınıyor</string>
+    <string name="the_video_stopped_loading">Video yüklenmeyi durdurdu</string>
+    <string name="the_site_stopped_sending_this_video">Site bu videoyu göndermeyi durdurdu. Yeniden deneyin veya başka bir uygulamada oynatın.</string>
 </resources>

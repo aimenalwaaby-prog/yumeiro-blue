@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">Một tập được gửi tới trình theo dõi khi bạn đã xem đến mức này</string>
     <string name="the_picture_stopped_and_every_fix">Hình ảnh bị dừng và mọi cách Yumeiro thử đều không khôi phục được. Hãy thử lại hoặc chọn nguồn khác.</string>
     <string name="stuck_on_black_tap_another_source_3">Bị kẹt ở màn hình đen? Chạm vào nguồn khác. Yumeiro đã tự thử lại từng nguồn và ghi nhớ cách hoạt động.</string>
+    <string name="extension_couldnt_read_page">Tiện ích này không đọc được trang của trang web. Hãy cập nhật tiện ích hoặc thử nguồn khác</string>
+    <string name="the_video_stopped_getting_a_fresh">Video đã dừng — đang lấy liên kết mới</string>
+    <string name="the_video_stopped_loading">Video đã ngừng tải</string>
+    <string name="the_site_stopped_sending_this_video">Trang web đã ngừng gửi video này. Hãy thử lại hoặc phát trong ứng dụng khác.</string>
 </resources>

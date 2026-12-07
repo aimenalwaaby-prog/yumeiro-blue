@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">ตอนจะถูกส่งไปยังตัวติดตามเมื่อคุณดูถึงระดับนี้</string>
     <string name="the_picture_stopped_and_every_fix">ภาพหยุดนิ่งและทุกวิธีที่ Yumeiro ลองไม่สามารถกู้คืนได้ ลองอีกครั้งหรือเลือกแหล่งอื่น</string>
     <string name="stuck_on_black_tap_another_source_3">ค้างที่จอดำ? แตะแหล่งอื่น Yumeiro ลองใหม่แต่ละแหล่งเองและจำวิธีที่ใช้ได้</string>
+    <string name="extension_couldnt_read_page">ส่วนขยายนี้อ่านหน้าเว็บของไซต์ไม่ได้ อัปเดตส่วนขยาย หรือลองแหล่งอื่น</string>
+    <string name="the_video_stopped_getting_a_fresh">วิดีโอหยุดแล้ว — กำลังรับลิงก์ใหม่</string>
+    <string name="the_video_stopped_loading">วิดีโอหยุดโหลดแล้ว</string>
+    <string name="the_site_stopped_sending_this_video">ไซต์หยุดส่งวิดีโอนี้แล้ว ลองอีกครั้ง หรือเล่นในแอปอื่น</string>
 </resources>

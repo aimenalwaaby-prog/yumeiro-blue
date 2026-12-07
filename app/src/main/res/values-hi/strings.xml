@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">इतना देखने के बाद एपिसोड आपके ट्रैकर को भेजा जाता है</string>
     <string name="the_picture_stopped_and_every_fix">तस्वीर रुक गई और Yumeiro की कोई भी कोशिश उसे वापस नहीं ला सकी। फिर से कोशिश करें या कोई दूसरा सोर्स चुनें।</string>
     <string name="stuck_on_black_tap_another_source_3">काली स्क्रीन पर अटका है? कोई दूसरा सोर्स टैप करें। Yumeiro खुद हर एक को फिर से आज़माता है और जो काम करे उसे याद रखता है।</string>
+    <string name="extension_couldnt_read_page">यह एक्सटेंशन साइट का पेज नहीं पढ़ सका। एक्सटेंशन अपडेट करें, या कोई दूसरा सोर्स आज़माएँ</string>
+    <string name="the_video_stopped_getting_a_fresh">वीडियो रुक गया — नया लिंक लाया जा रहा है</string>
+    <string name="the_video_stopped_loading">वीडियो लोड होना रुक गया</string>
+    <string name="the_site_stopped_sending_this_video">साइट ने यह वीडियो भेजना बंद कर दिया। फिर से कोशिश करें, या इसे किसी दूसरे ऐप में चलाएँ।</string>
 </resources>

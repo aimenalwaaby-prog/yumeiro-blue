@@ -5208,4 +5208,8 @@
     <string name="track_threshold_sub">Епізод надсилається в трекери, коли ви переглянете таку його частину</string>
     <string name="the_picture_stopped_and_every_fix">Зображення зупинилося, і жодна спроба Yumeiro його не відновила. Спробуйте ще раз або виберіть інше джерело.</string>
     <string name="stuck_on_black_tap_another_source_3">Чорний екран? Торкніться іншого джерела. Yumeiro сам повторює спробу для кожного й запам\'ятовує, що працює.</string>
+    <string name="extension_couldnt_read_page">Це розширення не змогло прочитати сторінку сайту. Оновіть розширення або спробуйте інше джерело</string>
+    <string name="the_video_stopped_getting_a_fresh">Відео зупинилося — отримуємо нове посилання</string>
+    <string name="the_video_stopped_loading">Відео перестало завантажуватися</string>
+    <string name="the_site_stopped_sending_this_video">Сайт перестав надсилати це відео. Повторіть спробу або відтворіть його в іншому застосунку.</string>
 </resources>
