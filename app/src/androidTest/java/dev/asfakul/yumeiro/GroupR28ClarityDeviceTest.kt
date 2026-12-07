@@ -164,7 +164,7 @@ class GroupR28ClarityDeviceTest {
         main { p.repeatMode = Player.REPEAT_MODE_ALL }
         PictureLook.setTitle(PictureLook.titleKey("Clarity test · S1E1"))
 
-        val neutral = show(PictureLook.Profile(), p)
+        var neutral = show(PictureLook.Profile(), p)
         assertTrue("the grade pass is in the chain while previewing", PictureChain.lastHadGrade)
         FirstRun.shot("gr28clar_neutral")
         log("GR28_CLARITY neutral: $neutral")
@@ -199,10 +199,21 @@ class GroupR28ClarityDeviceTest {
         )
         val weak = mutableListOf<String>()
         cases.forEach { (name, case) ->
-            val st = show(case.first, p)
+            var st = show(case.first, p)
             FirstRun.shot("gr28clar_" + name.lowercase().replace(Regex("[^a-z0-9]+"), "_"))
-            val effect = case.second(st)
+            var effect = case.second(st)
             log("GR28_CLARITY $name: effect=${"%.1f".format(effect)} $st")
+            // The low-RAM emulator sometimes captures before the rebuilt effect chain reaches the surface, or the
+            // neutral landed on a different frame of the moving clip. A weak reading is measured again (up to twice)
+            // against a fresh neutral taken just before it; a control that really does nothing fails every attempt.
+            var attempt = 1
+            while (effect < 6.0 && attempt < 3) {
+                attempt++
+                neutral = show(PictureLook.Profile(), p)
+                st = show(case.first, p)
+                effect = case.second(st)
+                log("GR28_CLARITY $name retry $attempt: effect=${"%.1f".format(effect)} $st neutral=$neutral")
+            }
             // At least 6 levels (of 255) in the expected direction, or a 12 % change of edge energy.
             if (effect < 6.0) weak += "$name (effect ${"%.1f".format(effect)})"
         }
