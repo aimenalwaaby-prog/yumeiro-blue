@@ -149,6 +149,12 @@ private object YmStore {
 internal fun ymAccountKey(s: dev.asfakul.yumeiro.youtube.YtAccount.State): String = "${s.signedIn}:${s.mode.name}"
 
 /** G13 M2-1: a Home loaded under another account state must be reloaded, never shown again. */
+/** r37 item 18: a saved song as a YouTube Music item (plays its saved copy through the music player). */
+internal fun ymSavedSong(i: dev.asfakul.yumeiro.online.download.OnlineDownloads.Item): YtItem = YtItem(
+    id = i.ytId.orEmpty(), url = "https://music.youtube.com/watch?v=${i.ytId}", title = i.title,
+    channel = i.episodeLabel.orEmpty(), thumbnail = i.posterUrl, music = true,
+)
+
 internal fun ymHomeStale(loadedUnder: String?, now: String): Boolean = loadedUnder != null && loadedUnder != now
 
 private const val CHIP_HOME = "home"
@@ -183,6 +189,10 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
     LaunchedEffect(Unit) { YtHistory.load(context) }
     val history by YtHistory.items.collectAsState()
     val listened = remember(history) { history.filter { it.music }.take(20) }
+    // r37 item 18: saved songs (YouTube Music offline), newest first.
+    val dlAll by dev.asfakul.yumeiro.online.download.OnlineDownloads.items.collectAsState()
+    LaunchedEffect(Unit) { dev.asfakul.yumeiro.online.download.OnlineDownloads.ensureLoaded(context) }
+    val savedSongs = remember(dlAll) { dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlAll).take(40).map { ymSavedSong(it) } }
     val netOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
 
     fun play(song: YmItem.Song, all: List<YmItem>, art: String? = null) {
@@ -193,7 +203,9 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
 
     var endlessUsed by YmStore.endlessUsed
     var endlessMisses by YmStore.endlessMisses
-    fun loadHome(force: Boolean = false) {
+    // r37 item 28: pull down on Home or a chip page loads it fresh (there was no way to refresh).
+    var pulling by remember { mutableStateOf(false) }
+    fun loadHome(force: Boolean = false, onDone: () -> Unit = {}) {
         val g = ++YmStore.homeGen
         val forChip = chip
         YmStore.homeFor = forChip
@@ -215,7 +227,9 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
                 }
             }
             val r = runCatching { YtMusicApi.browse(app, target, force) }
-            if (g != YmStore.homeGen) return@launch
+            if (g != YmStore.homeGen) { onDone(); return@launch }
+            if (force && r.isFailure && home.page != null) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.yt_refresh_failed, "Couldn't refresh. Check your connection"))
+            onDone()
             home = r.fold(
                 { p ->
                     if (target.browseId == YtMusicApi.HOME && p.chips.isNotEmpty() && forChip == CHIP_HOME) chips = p.chips
@@ -379,8 +393,20 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
             }) {
             val state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("ytm_home:" + chip)
             YtEndlessTrigger(state, home.canLoadMore || endlessOpen) { moreHome() }
+            YtPullRefresh(pulling, { pulling = true; loadHome(true) { pulling = false } }, "ytmusic_refresh") {
             LazyColumn(Modifier.fillMaxSize().testTag("youtube_music_list"), state = state, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 if (chip == CHIP_EXPLORE) item("explore_tiles") { ExploreTiles(open) }
+                // r37 item 18: downloaded songs (playlist downloads too) are YouTube Music's offline shelf.
+                if (chip == CHIP_HOME && savedSongs.isNotEmpty()) item("ym_downloaded") {
+                    Column(Modifier.testTag("ytmusic_downloaded")) {
+                        YmShelfHeader(tr(R.string.ym_downloaded, "Downloaded"), tr(R.string.ym_plays_offline, "Plays offline"), Icons.Default.DownloadDone, null)
+                        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            itemsIndexed(savedSongs, key = { _, it -> "dl${it.id}" }) { _, it ->
+                                YmCover(it.title, it.channel.removeSuffix(" - Topic"), it.thumbnail, 132.dp, round = false) { onPlay(it, savedSongs) }
+                            }
+                        }
+                    }
+                }
                 if (chip == CHIP_HOME && listened.isNotEmpty()) item("listen_again") {
                     YmShelfHeader(tr(R.string.listen_again, "Listen again"), tr(R.string.from_your_history, "From your history"), Icons.Default.History, null)
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -395,6 +421,7 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
                         Text(stringResource(R.string.use_simple_discovery_instead), color = SpotifyGreen)
                     }
                 }
+            }
             }
             }
                     }

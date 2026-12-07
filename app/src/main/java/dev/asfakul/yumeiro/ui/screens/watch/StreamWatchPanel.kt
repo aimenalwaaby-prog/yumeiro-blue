@@ -61,8 +61,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Tune
-import dev.asfakul.yumeiro.online.AccessLadder
 import dev.asfakul.yumeiro.stream.toVideoItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -149,31 +147,7 @@ object StreamWatch {
         }
     }
 
-    /** Header profiles the user can pick by hand ("servers" for one link). Null step = Auto. */
-    val MODES: List<Pair<String, AccessLadder.Step?>> = listOf(
-        tr(R.string.auto, "Auto") to null,
-        tr(R.string.browser, "Browser") to AccessLadder.Step.BROWSER,
-        tr(R.string.web_player, "Web player") to AccessLadder.Step.SELF_BROWSER,
-        "VLC" to AccessLadder.Step.VLC_UA,
-        tr(R.string.media_player, "Media player") to AccessLadder.Step.PLAYER_UA,
-        tr(R.string.no_referer, "No referer") to AccessLadder.Step.NO_REFERER,
-    )
-
-    private val _mode = MutableStateFlow<Map<String, AccessLadder.Step>>(emptyMap())
-    /** Header profile picked by hand per link. */
-    val mode: StateFlow<Map<String, AccessLadder.Step>> = _mode.asStateFlow()
-
-    /** Opens [base] with a hand-picked header profile ([step] null = Auto). */
-    fun openWithMode(context: android.content.Context, base: StreamRequest, step: AccessLadder.Step?) {
-        val variant = step?.let { AccessLadder.variant(base, it, base.pageUrl) } ?: base
-        _mode.value = if (step == null) _mode.value - base.url else _mode.value + (base.url to step)
-        AccessLadder.reset(base.url)
-        val id = base.toVideoItem().id + (step?.let { "~" + it.name } ?: "")
-        IncomingMedia.open(context, variant, recent = if (step == null) IncomingMedia.Recent.KEEP else IncomingMedia.Recent.NONE, id = id, folder = base.group)
-    }
-
     fun play(context: android.content.Context, r: StreamRequest) {
-        _mode.value = _mode.value - r.url
         // UP-NEXT-1: a video from a non-playlist list (Telegram channel ...) opens as it did from its own page, not as
         // a Live TV channel (no Live recent entry, no channel folder).
         if (StreamRepository.playlist.value.none { it.url == r.url }) { IncomingMedia.open(context, r); return }
@@ -286,7 +260,6 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
     val channels = remember(playlistAll, queue, currentUrl) { StreamWatch.upNext(playlistAll, queue, currentUrl) }
     val inPlaylist = playlistAll.any { it.url == currentUrl }
     val playlistName by StreamRepository.playlistName.collectAsState()
-    val modes by StreamWatch.mode.collectAsState()
     val base = remember(currentUrl, channels) { channels.firstOrNull { it.url == currentUrl } ?: StreamRepository.requestFor(currentUrl) }
     val groups = remember(channels) { channels.mapNotNull { it.group?.takeIf(String::isNotBlank) }.distinct() }
     var group by rememberSaveable { mutableStateOf<String?>(null) }
@@ -297,7 +270,6 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
     val alternatives = remember(channels, currentUrl) { StreamWatch.alternatives(channels, currentUrl) }
     val p = LocalMtPalette.current
     val listState = rememberLazyListState()
-    val learned = remember(currentUrl) { AccessLadder.learned(currentUrl) }
     val playlistId by StreamRepository.playlistId.collectAsState()
     val guide by androidx.compose.runtime.produceState<dev.asfakul.yumeiro.stream.EpgGuide.Guide?>(null, playlistId, inPlaylist) {
         if (!inPlaylist || !dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.LIVE_GUIDE)) return@produceState
@@ -370,8 +342,7 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                     )
                 }
             }
-            if (base != null) item(key = "servers") {
-                val current = modes[currentUrl]
+            if (base != null && alternatives.size > 1) item(key = "servers") {
                 val rows = buildList {
                     if (alternatives.size > 1) add(
                         WatchServerRow(tr(R.string.sources_for_this_channel, "Sources for this channel"), Icons.Default.LiveTv, alternatives.mapIndexed { i, alt ->
@@ -379,19 +350,11 @@ fun StreamWatchPanel(currentUrl: String, title: String, modifier: Modifier = Mod
                                 detail = listOfNotNull(alt.resolvedFormat().label, runCatching { android.net.Uri.parse(alt.url).host }.getOrNull()?.removePrefix("www.")).joinToString(" · ")) { StreamWatch.play(context, alt) }
                         })
                     )
-                    add(
-                        WatchServerRow(tr(R.string.open_it_as, "Open it as"), Icons.Default.Tune, StreamWatch.MODES.mapNotNull { (label, step) ->
-                            if (step != null && AccessLadder.variant(base, step, base.pageUrl).let { it == null || it == base }) return@mapNotNull null
-                            WatchServer(label, current == step, "stream_server_mode") { StreamWatch.openWithMode(context, base, step) }
-                        })
-                    )
+                    // r39 item 44: no "Open it as" profiles; the player picks headers, decoder and recovery on its own.
                 }
                 WatchServerBox(
                     watching = title,
-                    hint = buildString {
-                        append(tr(R.string.stuck_on_black_tap_another_source_2, "Stuck on black? Tap another source or open-as mode. Yumeiro already tries each one on its own and remembers what works."))
-                        if (learned != null) append(" Last good mode here: ${StreamWatch.MODES.firstOrNull { it.second == learned }?.first ?: learned.name.lowercase()}.")
-                    },
+                    hint = tr(R.string.stuck_on_black_tap_another_source_3, "Stuck on black? Tap another source. Yumeiro already retries each one on its own and remembers what works."),
                     rows = rows,
                 )
             }

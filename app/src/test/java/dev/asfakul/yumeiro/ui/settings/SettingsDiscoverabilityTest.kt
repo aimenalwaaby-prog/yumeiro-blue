@@ -23,7 +23,8 @@ class SettingsDiscoverabilityTest {
 
     @Test fun `profiles has its own settings page and search finds it`() {
         assertEquals(Category.PROFILES, SettingsCatalog.search("profile").first())
-        assertEquals(Category.PROFILES, SettingsCatalog.search("who's watching").first())
+        // r37 item 8: Who's watching? has its own page now.
+        assertEquals(Category.WHOS_WATCHING, SettingsCatalog.search("who's watching").first())
         assertTrue(Category.PROFILES in SettingsCatalog.search("kids"))
         assertEquals(SettingsCatalog.Group.PROFILE, Category.PROFILES.group)
     }

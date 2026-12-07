@@ -462,7 +462,7 @@ fun ServicesScreen(onBack: () -> Unit, onOpen: (DiscoverFilter) -> Unit) {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("services_fallback"))
         }
         LazyVerticalGrid(
-            GridCells.Adaptive(if (tv) 200.dp else 150.dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+            if (tv) GridCells.Adaptive(200.dp) else dev.asfakul.yumeiro.ui.components.AtLeastColumns(150.dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize().testTag("services_grid"),
         ) {
             val list = got?.second

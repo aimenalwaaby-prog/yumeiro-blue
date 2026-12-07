@@ -154,7 +154,7 @@ object OnlineBookmarks {
         }
     }
 
-    private fun setFavorite(context: Context, api: String, url: String, on: Boolean) {
+    internal fun setFavorite(context: Context, api: String, url: String, on: Boolean) {
         ensureLoaded(context)
         update { list -> list.map { if (it.api == api && it.url == url) it.copy(favorite = on) else it } }
         taste(context, api, url)

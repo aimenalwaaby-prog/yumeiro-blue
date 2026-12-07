@@ -7,6 +7,7 @@ package dev.asfakul.yumeiro.ui.screens.watch
 
 import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import android.content.Context
@@ -310,6 +311,8 @@ fun WatchServerBox(
     audioOptions: List<AudioFilterOption> = emptyList(), audioSelected: String? = null, onAudioSelect: (String?) -> Unit = {},
     /** Round 13: sources not shown yet (10 at a time). 0 = no "Load more" button. */
     moreSources: Int = 0, onLoadMore: () -> Unit = {},
+    /** r37 item 24: other extensions' sources waiting behind "Show similar sources". 0 = no button. */
+    similarSources: Int = 0, onShowSimilar: () -> Unit = {},
 ) {
     val p = LocalMtPalette.current
     val brush = dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush()
@@ -340,6 +343,26 @@ fun WatchServerBox(
             ServerGroup(row, single = shownRows.size == 1, brush = brush, initiallyOpen = i == openAt)
         }
         if (moreSources > 0) LoadMoreSources(moreSources, p.accent, dev.asfakul.yumeiro.ui.theme.PageInk, onLoadMore, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
+        if (similarSources > 0) ShowSimilarSources(similarSources, p.accent, dev.asfakul.yumeiro.ui.theme.PageInk, onShowSimilar, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
+    }
+}
+
+/**
+ * r37 item 24: under the sources of a title opened from one extension ("Show videos from"), once that extension has
+ * answered: the same title's sources from the other installed extensions, on request.
+ */
+@Composable
+fun ShowSimilarSources(count: Int, accent: Color, ink: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 48.dp).clip(yuRound(14))
+            .border(1.dp, ink.copy(alpha = 0.12f), yuRound(14))
+            .clickable(onClickLabel = tr(R.string.show_similar_sources, "Show similar sources (%1\$d)", count)) { onClick() }
+            .padding(horizontal = 14.dp, vertical = 10.dp).testTag("sources_show_similar"),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Default.Add, null, tint = accent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(tr(R.string.show_similar_sources, "Show similar sources (%1\$d)", count), color = accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

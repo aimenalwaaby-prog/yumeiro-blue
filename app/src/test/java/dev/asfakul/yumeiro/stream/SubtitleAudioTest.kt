@@ -26,6 +26,16 @@ class SubtitleAudioTest {
         val out = String(SubtitleSniffer.prepare(b, 0, b.size, SubtitleKind.VTT_NO_HEADER))
         assertTrue(out.startsWith("WEBVTT\n\n"))
     }
+    @Test fun dropsAssBlocksLeftInSrtAndVtt() {
+        // r37 (seen on the TV emulator, Solo Leveling E1): "What's up, {*}Sung-kun{*Sung}?" was shown as is.
+        val srt = "1\r\n00:00:01,000 --> 00:00:02,000\r\nWhat's up, {*}Sung-kun{*Sung}?\r\n\r\n2\r\n00:00:03,000 --> 00:00:04,000\r\n{\\an8}Top\r\n"
+        val out = String(SubtitleSniffer.prepare(srt.toByteArray(), 0, srt.length, SubtitleKind.SUBRIP))
+        assertTrue(out, out.contains("What's up, Sung-kun?") && out.contains("\nTop") && !out.contains("{"))
+        // WebVTT STYLE blocks keep their braces; only cue text is cleaned.
+        val vtt = "WEBVTT\n\nSTYLE\n::cue { color: yellow }\n\n00:01.000 --> 00:02.000\n{*}Hi{*x}\n"
+        val v = String(SubtitleSniffer.prepare(vtt.toByteArray(), 0, vtt.length, SubtitleKind.WEBVTT))
+        assertTrue(v, v.contains("::cue { color: yellow }") && v.contains("\nHi\n"))
+    }
     @Test fun utf16IsDecoded() {
         val b = byteArrayOf(0xFF.toByte(), 0xFE.toByte()) + "1\n00:00:01,000 --> x".toByteArray(Charsets.UTF_16LE)
         assertEquals(SubtitleKind.SUBRIP, SubtitleSniffer.kind(SubtitleSniffer.decode(b, 0, b.size)))

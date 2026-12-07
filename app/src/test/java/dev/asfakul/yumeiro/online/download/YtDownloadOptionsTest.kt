@@ -26,9 +26,11 @@ class YtDownloadOptionsTest {
         Audio(251, 160_000, "webm", "opus", 6_000_000),
     )
 
-    @Test fun oneChoicePerQualityPreferringH264() {
+    @Test fun everyCodecPerQualityH264First() {
         val c = YtDownloadOptions.build(videos, audios, 36).filter { !it.audioOnly }
-        assertEquals(listOf("1080p", "1080p60", "720p", "360p").sorted(), c.map { it.label }.sorted())
+        // r37 item 12: every codec of a quality is offered (was: one per quality).
+        assertEquals(listOf("1080p", "1080p60", "720p", "360p").sorted(), c.map { it.label }.distinct().sorted())
+        assertEquals(listOf("H.264", "VP9", "AV1"), c.filter { it.label == "1080p" }.map { it.codec })
         val p1080 = c.first { it.label == "1080p" }
         assertEquals(137, p1080.videoItag)
         assertEquals(140, p1080.audioItag)

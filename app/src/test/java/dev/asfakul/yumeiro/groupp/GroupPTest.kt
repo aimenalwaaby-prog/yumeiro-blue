@@ -26,6 +26,8 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class GroupPTest {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
+    // Profiles are kept in memory across test classes: leave no extra profile for the app-start tests.
+    @org.junit.After fun unloadProfiles() { Profiles.resetForTests(ctx) }
 
     @Test fun b7_pluginImageHeadersAreUsed() {
         val webnovel = JSONObject("""{"site":"https://www.webnovel.com","imageRequestInit":{"headers":{"referrer":"https://www.webnovel.com"}}}""")

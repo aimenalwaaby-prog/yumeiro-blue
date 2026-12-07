@@ -31,9 +31,13 @@ object RedditFeed {
 
     /** The saved subreddits as one feed (or one subreddit, or popular) in [sort]; Top uses [time]. */
     fun feedUrl(subs: List<String>, sort: RedditWeb.Sort, time: Time = Time.DAY): String {
-        val names = subs.mapNotNull { RedditWeb.nameOf(it) }.ifEmpty { listOf("popular") }.joinToString("+")
+        val names = subs.mapNotNull { RedditWeb.nameOf(it) }.filterNot { it.equals("popular", true) }.joinToString("+")
         val path = if (sort == RedditWeb.Sort.HOT) "" else sort.path + "/"
-        return root() + "/r/" + names + "/" + path + ".rss" + (if (sort == RedditWeb.Sort.TOP) "?t=" + time.path else "")
+        val tail = path + ".rss" + (if (sort == RedditWeb.Sort.TOP) "?t=" + time.path else "")
+        // r37 item 20: r/popular's feed answers 404 with no posts; Popular is Reddit's front page feed (what a signed-out
+        // visitor's home shows; signed in, their own home).
+        if (names.isEmpty()) return root() + "/" + tail
+        return root() + "/r/" + names + "/" + tail
     }
 
     /** Reddit search as a feed, in the matching search order. */
@@ -185,4 +189,24 @@ object RedditFeed {
         }
         throw FeedError(lastCode)
     }
+
+    /**
+     * r37 item 20: [load], and when Reddit refused every host, the same feed read in the browser engine
+     * ([RedditBrowserFeed]). Throws the last [FeedError] when both fail.
+     */
+    suspend fun loadAny(context: android.content.Context, client: OkHttpClient, url: String): List<Post> {
+        val first = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { load(client, url) } }
+        first.getOrNull()?.let { return it }
+        val e = first.exceptionOrNull()
+        if (e is kotlinx.coroutines.CancellationException) throw e
+        if (!browserFallback) throw e ?: FeedError(0)
+        android.util.Log.i("RedditFeed", "feed refused, reading it in the browser engine")
+        val posts = RedditBrowserFeed.load(context, url)
+        if (posts.isNullOrEmpty()) throw e ?: FeedError(0)
+        cache[url] = System.currentTimeMillis() to posts
+        return posts
+    }
+
+    /** Tests against a local server switch the browser fallback off. */
+    @Volatile internal var browserFallback = true
 }

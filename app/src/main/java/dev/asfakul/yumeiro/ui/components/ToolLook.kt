@@ -87,7 +87,6 @@ object ToolLooks {
         "audio" -> ToolLook(FUJI, "音")
         "equalizer" -> ToolLook(FUJI, "調")
         "device_videos" -> ToolLook(SORA, "像")
-        "mylist" -> ToolLook(KOBAI, "録")
         "history" -> ToolLook(AI, "歴")
         "watch_together" -> ToolLook(KOBAI, "共")
         "inbox" -> ToolLook(SORA, "信")

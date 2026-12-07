@@ -44,6 +44,7 @@ class MTApplication : Application(), ImageLoaderFactory {
         // Round 2: crash reports are written to the phone (Settings → Crash reports) before anything else can fail.
         runCatching { dev.asfakul.yumeiro.diagnostics.CrashLog.install(this) }
         dev.asfakul.yumeiro.cache.DataCache.init(this)
+        dev.asfakul.yumeiro.online.download.OfflineMeta.init(this)
         DeviceClass.init(this)
         // Must come first: a crashing extension must never take the whole app down.
         dev.asfakul.yumeiro.online.ExtensionGuard.install()
@@ -159,6 +160,7 @@ class MTApplication : Application(), ImageLoaderFactory {
         .decoderDispatcher(kotlinx.coroutines.Dispatchers.IO.limitedParallelism(if (DeviceClass.lowEnd) 2 else 3))
         .components {
             dev.asfakul.yumeiro.ui.image.ImageDecoders.factories().forEach { add(it) }
+            add(dev.asfakul.yumeiro.ui.image.YtThumbs.Upgrade()) // r37 item 11: full-resolution YouTube thumbnails
             add(VideoThumbnailFetcher.Keyer())
             add(VideoThumbnailFetcher.Factory(this@MTApplication))
         }

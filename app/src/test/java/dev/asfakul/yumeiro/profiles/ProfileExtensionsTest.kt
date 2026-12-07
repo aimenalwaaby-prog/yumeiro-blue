@@ -27,11 +27,11 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * F-19-EXT: every profile saw, loaded and updated every installed extension and repository, so a kid's
- * profile got the parent's sources and the other way round. Now each profile has its own; the files are
- * shared and only deleted when no profile has them. A profile switch restarts the app, modelled here by
- * ExtensionManager.resetForTests() + ensureLoaded().
- * Old code: ProfileScope does not exist (compile failure); every profile sees everything.
+ * r37 item 9: profiles made after the first one only saw the few extensions they installed themselves (F-19-EXT
+ * ownership), so "Show videos from" listed about five sources there. Every profile now sees every installed
+ * extension and repository; removing one removes it for all (one shared list). A profile switch restarts the app,
+ * modelled here by ExtensionManager.resetForTests() + ensureLoaded().
+ * Old code: the new profile sees no extensions and the parent does not see the guest's repository.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -80,41 +80,35 @@ class ProfileExtensionsTest {
         assertEquals("seeding runs once", t, t.seeded(listOf("x"), listOf("9")))
     }
 
-    @Test fun legacyExtensionsStayForEveryoneAndRemovingInOneProfileKeepsThemForTheOther() {
+    @Test fun everyProfileSeesEveryExtensionAndRemovingIsShared() {
         val kid = Profiles.add(ctx, "Kid", AccentTone.SAKURA)
         writeState(ext("Alpha"), ext("Beta"))
         restartAs(Profiles.DEFAULT)
         assertEquals(listOf("Alpha", "Beta"), names())
         restartAs(kid.id)
-        assertEquals("profiles that existed at the update keep what was installed", listOf("Alpha", "Beta"), names())
-        runBlocking { ExtensionManager.uninstall(ctx, ext("Beta").key) }
-        assertEquals(listOf("Alpha"), names())
-        assertEquals("the entry stays on disk for the parent", listOf("Alpha", "Beta"), onDisk())
-        assertTrue("the file stays for the parent", File(File(dir, "plugins"), "Beta.cs3").isFile)
-        restartAs(Profiles.DEFAULT)
         assertEquals(listOf("Alpha", "Beta"), names())
         runBlocking { ExtensionManager.uninstall(ctx, ext("Beta").key) }
         assertEquals(listOf("Alpha"), onDisk())
-        assertFalse("nobody has Beta: file deleted", File(File(dir, "plugins"), "Beta.cs3").isFile)
+        assertFalse("one shared list: the file is gone", File(File(dir, "plugins"), "Beta.cs3").isFile)
+        restartAs(Profiles.DEFAULT)
+        assertEquals(listOf("Alpha"), names())
     }
 
-    @Test fun aNewProfileStartsEmptyAndItsRepositoryIsItsOwnAndGoesWithIt() {
-        writeState(ext("Alpha"))
+    @Test fun aProfileMadeLaterSeesEverythingAndItsRepositoryIsShared() {
+        writeState(ext("Alpha"), ext("Beta"), ext("Gamma"), ext("Delta"), ext("Eps"), ext("Zeta"), ext("Eta"))
         restartAs(Profiles.DEFAULT)
         val guest = Profiles.add(ctx, "Guest", AccentTone.MATCHA)
         restartAs(guest.id)
-        assertEquals("made after the update: none of the parent's extensions", emptyList<String>(), names())
+        assertEquals("made later: still every extension (not five, not none)", 7, names().size)
         server.enqueue(MockResponse.Builder().body("""{"name":"Guest repo","pluginLists":["plugins.json"]}""").build())
         val url = server.url("/repo.json").toString()
         runBlocking { ExtensionManager.addRepository(ctx, url) }
-        assertEquals(listOf("Guest repo"), ExtensionManager.state.value.repos.map { it.name })
         restartAs(Profiles.DEFAULT)
-        assertEquals(listOf("Alpha"), names())
-        assertTrue("the parent does not see the guest's repository", ExtensionManager.state.value.repos.isEmpty())
+        assertEquals(7, names().size)
+        assertEquals("the parent sees the repository the guest added", listOf("Guest repo"), ExtensionManager.state.value.repos.map { it.name })
         assertTrue(Profiles.remove(ctx, guest.id))
         restartAs(Profiles.DEFAULT)
-        assertTrue(ExtensionManager.state.value.repos.isEmpty())
-        val disk = JSONObject(File(dir, "state.json").readText()).getJSONArray("repos")
-        assertEquals("the removed profile's repository is gone from disk", 0, disk.length())
+        assertEquals("removing a profile keeps the shared sources", 7, names().size)
+        assertEquals(listOf("Guest repo"), ExtensionManager.state.value.repos.map { it.name })
     }
 }

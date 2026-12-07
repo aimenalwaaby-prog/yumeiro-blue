@@ -52,7 +52,7 @@ object AnimeSync {
         // A series episode is IMDb id + season (1 when the source gives none) + episode; a movie the IMDb id alone.
         val tvEpisode = imdb != null && episode != null && detail.kind != OnlineKind.MOVIE
         if (num == null && imdb == null) { _skips.value = null; return }
-        val key = "${detail.api}|${detail.url}|${num ?: 0}|${episode?.season ?: 0}"
+        val key = keyOf(detail, episode, num)
         if (_skips.value?.key == key) return
         _skips.value = Skips(key, emptyList())
         if (!OnlineSettings.skipIntro.value) return
@@ -74,6 +74,34 @@ object AnimeSync {
             }
             if (_skips.value?.key == key) _skips.value = Skips(key, segs.orEmpty())
         }
+    }
+
+    /** r37 item 22: a downloaded file plays: its saved intro / outro times (from the download) drive Skip as online. */
+    fun useOffline(key: String, segments: List<AniSkip.Segment>) {
+        _skips.value = if (OnlineSettings.skipIntro.value) Skips(key, segments) else Skips(key, emptyList())
+    }
+
+    /** r37 item 22: the download stopped playing; its times go (online playback loads its own). */
+    fun clearOffline(key: String) { if (_skips.value?.key == key) _skips.value = null }
+
+    private fun keyOf(detail: OnlineDetail, episode: OnlineEpisode?, num: Int?) = "${detail.api}|${detail.url}|${num ?: 0}|${episode?.season ?: 0}"
+
+    /** r37 item 13: the picked intro / recap / outro times of what is playing (empty when none are known). */
+    fun segmentsFor(detail: OnlineDetail, episode: OnlineEpisode?, index: Int, durationMs: Long): List<AniSkip.Segment> {
+        val s = _skips.value ?: return emptyList()
+        if (s.key != keyOf(detail, episode, episodeNumber(episode, index))) return emptyList()
+        return AniSkip.pick(s.segments, durationMs)
+    }
+
+    /**
+     * r37 item 15: where the episode counts as fully watched. With known end credits that is where they start
+     * (the intro and the outro are not needed), else [OnlineHistory]'s usual near-the-end mark (null).
+     * Credits that start before the last quarter (a mid-episode song) do not count.
+     */
+    fun watchedAt(segments: List<AniSkip.Segment>, durationMs: Long): Long? {
+        if (durationMs <= 0) return null
+        val outro = segments.lastOrNull { it.kind == AniSkip.Kind.OUTRO || it.kind == AniSkip.Kind.MIXED_OUTRO } ?: return null
+        return outro.startMs.takeIf { it >= durationMs * 3 / 4 && it < durationMs }
     }
 
     private val attempts = java.util.concurrent.ConcurrentHashMap<String, Int>()
@@ -98,7 +126,7 @@ object AnimeSync {
     fun onProgress(context: Context, detail: OnlineDetail, episode: OnlineEpisode?, index: Int, positionMs: Long, durationMs: Long) {
         // TRACK-2: with Tracking V2 switched on, V2 owns tracker writes (disk queue, matching, retries).
         if (dev.asfakul.yumeiro.tracking.v2.TrackV2.onVideo(context, detail, episode, index, positionMs, durationMs)) return
-        if (durationMs <= 0 || positionMs < durationMs * 0.85) return
+        if (durationMs <= 0 || positionMs < durationMs * dev.asfakul.yumeiro.tracking.TrackThreshold.fraction()) return
         if (dev.asfakul.yumeiro.security.Privacy.incognito.value) return
         val isAnime = AnimeIds.isAnime(detail)
         val trackable = detail.kind != OnlineKind.LIVE && detail.kind != OnlineKind.OTHER
@@ -121,14 +149,23 @@ object AnimeSync {
                 if (name in claimed) runCatching(block).onFailure { failed("$key|$name", name, it) }
             }
             val needIds = isAnime && (claimed.any { it in ANIME_TRACKERS } || "simkl" in claimed)
+            // r39 item 32: the MAL id linked to this series (by hand or an earlier match) wins over a new lookup.
+            val malKey = dev.asfakul.yumeiro.tracking.mal.MalTrack.videoKey(detail.api, detail.url)
+            val linkedMal = dev.asfakul.yumeiro.tracking.mal.MalTrack.idFor(app, malKey)
             val idsResult = if (needIds) runCatching { AnimeIds.of(client, detail) } else null
-            val ids = idsResult?.getOrNull()
+            val ids = idsResult?.getOrNull()?.let { if (linkedMal != null) it.copy(mal = linkedMal) else it }
             for (name in ANIME_TRACKERS) track(name) {
                 idsResult?.exceptionOrNull()?.let { throw it } // id lookup failed: retry this tracker later
                 val i = ids ?: return@track
                 when (name) {
                     "anilist" -> i.anilist?.let { AniList.watched(client, it, num, i.episodes) }
-                    "mal" -> i.mal?.let { MyAnimeList.watched(app, client, it, num, i.episodes) }
+                    "mal" -> i.mal?.let { id ->
+                        val r = runCatching { MyAnimeList.watched(app, client, id, num, i.episodes) }
+                        dev.asfakul.yumeiro.tracking.mal.MalTrack.progressResult(app, malKey, id, false, detail.name,
+                            r.getOrNull() == true, r.exceptionOrNull()?.let { dev.asfakul.yumeiro.tracking.mal.MalTrack.friendly(it) }
+                                ?: if (MyAnimeList.signedIn) dev.asfakul.yumeiro.tracking.mal.MalTrack.ERR_NOT_FOUND else dev.asfakul.yumeiro.tracking.mal.MalTrack.ERR_SIGNED_OUT)
+                        r.getOrThrow()
+                    }
                     "kitsu" -> i.mal?.let { dev.asfakul.yumeiro.tracking.Kitsu.watched(app, client, it, num, i.episodes) }
                 }
             }
@@ -161,6 +198,11 @@ object AnimeSync {
                 "mal-login" -> {
                     val before = OnlineSettings.secret("mal_token")
                     MyAnimeList.handleRedirect(app, uri, client)
+                    // r39 item 32: name + avatar for Settings → Tracking, then send anything that waited for sign-in.
+                    if (OnlineSettings.secret("mal_token") != before) {
+                        runCatching { dev.asfakul.yumeiro.tracking.mal.MalTrack.refreshProfile(app) }
+                        dev.asfakul.yumeiro.tracking.mal.MalTrack.syncNow(app)
+                    }
                     signInMessage("MyAnimeList", before, OnlineSettings.secret("mal_token"), MyAnimeList.user())
                 }
                 else -> return@launch

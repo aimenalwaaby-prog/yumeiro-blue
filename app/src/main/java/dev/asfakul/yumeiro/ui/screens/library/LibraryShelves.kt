@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +70,44 @@ internal object LibraryShelves {
     /** My List shelf: listed or favourite titles, newest first. */
     fun myList(bookmarks: List<OnlineBookmarks.Bookmark>): List<OnlineBookmarks.Bookmark> =
         bookmarks.filter { it.listed || it.favorite }.sortedByDescending { it.addedAt }.take(MAX)
+
+    /** r37 item 7: every saved title the category tabs show (a status, Favorite or an own category), newest first. */
+    fun saved(bookmarks: List<OnlineBookmarks.Bookmark>, d: dev.asfakul.yumeiro.library.LibraryCategories.Data): List<OnlineBookmarks.Bookmark> =
+        bookmarks.filter { it.listed || it.favorite || d.of(it.key).isNotEmpty() }.sortedByDescending { it.addedAt }
+
+    /**
+     * r39 item 37: one Library list. Saved titles and downloaded titles together (a downloaded title that is not saved
+     * joins as a plain entry, newest download first among the rest); no separate Downloaded shelf. Pure.
+     */
+    fun unified(saved: List<OnlineBookmarks.Bookmark>, downloaded: List<Downloaded>): List<OnlineBookmarks.Bookmark> {
+        val have = saved.mapTo(HashSet()) { it.key }
+        val extra = downloaded.filter { it.key !in have }.map { d ->
+            OnlineBookmarks.Bookmark(d.api, d.titleUrl, d.title, d.posterUrl, d.posterHeaders, null, OnlineBookmarks.Status.NONE, d.at)
+        }
+        return (saved + extra).sortedByDescending { it.addedAt }
+    }
+
+    /**
+     * r39 item 37: the Reading library's manga. Saved titles plus every title with saved chapters (one entry per title,
+     * an existing reading entry kept so progress shows), like online content. Pure.
+     */
+    fun mangaUnified(entries: List<MangaLibrary.Entry>, downloaded: List<dev.asfakul.yumeiro.sources.manga.MangaOffline.Saved>): List<MangaLibrary.Entry> {
+        val byKey = entries.associateBy { it.providerId + "|" + it.url }
+        val dl = downloaded.groupBy { it.providerId + "|" + it.mangaUrl }
+        val extra = dl.filterKeys { byKey[it]?.saved != true }.map { (k, g) ->
+            byKey[k] ?: MangaLibrary.Entry(g[0].providerId, g[0].mangaUrl, g[0].mangaTitle)
+        }
+        return entries.filter { it.saved } + extra
+    }
+
+    /** r39 item 37: the Reading library's novels, saved plus downloaded (see [mangaUnified]). Pure. */
+    fun novelUnified(entries: Collection<NovelLibrary.Entry>, books: List<dev.asfakul.yumeiro.sources.novel.NovelOffline.Book>): List<NovelLibrary.Entry> {
+        val byKey = entries.associateBy { it.pluginId + "|" + it.path }
+        val extra = books.filter { byKey[it.pluginId + "|" + it.path]?.saved != true }.map { b ->
+            byKey[b.pluginId + "|" + b.path] ?: NovelLibrary.Entry(b.pluginId, b.path, b.name, b.cover)
+        }
+        return entries.filter { it.saved } + extra
+    }
 
     /** Reading shelf: saved manga and saved novels together, the one touched last first. */
     fun reading(manga: List<MangaLibrary.Entry>, novels: Collection<NovelLibrary.Entry>): List<Book> =
@@ -168,11 +207,11 @@ internal fun ShelfBook(title: String, note: String?, tag: String, onClick: () ->
     ShelfCard(title, note, card, tag, width = width, onClick = onClick, cover = cover)
 }
 
-/** The Library shelves (Downloaded, My List, Reading) as list items; each shows only when something is on it. */
+/**
+ * The Library shelves as list items. r37 items 5 / 7: only Downloaded here; the saved titles show under the category
+ * tabs ([videoCategorySection]) and manga / novels stay on Reading.
+ */
 internal fun androidx.compose.foundation.lazy.LazyListScope.libraryShelves(
-    myList: List<OnlineBookmarks.Bookmark>, books: List<LibraryShelves.Book>, booksCount: Int, savedCount: Int,
-    onOpenTitle: (OnlineBookmarks.Bookmark) -> Unit, onOpenBook: (LibraryShelves.Book) -> Unit,
-    onSeeMyList: () -> Unit, onSeeReading: () -> Unit,
     downloaded: List<LibraryShelves.Downloaded> = emptyList(), downloadedCount: Int = 0,
     onOpenDownloaded: (LibraryShelves.Downloaded) -> Unit = {}, onSeeDownloads: () -> Unit = {},
     spec: ShelfLayout.Spec = ShelfLayout.defaults(ShelfLayout.Page.LIBRARY), available: androidx.compose.ui.unit.Dp = 360.dp,
@@ -189,17 +228,55 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.libraryShelves(
             dev.asfakul.yumeiro.ui.screens.online.PosterImage(poster, d.posterHeaders, Modifier.fillMaxSize())
         }
     }
-    shelfSection(tr(R.string.my_list, "My List"), savedCount, "lib_shelf_mylist", onSeeMyList, myList, spec, available, { it.key }) { b, w ->
-        ShelfBook(b.name, b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label ?: b.api, "lib_shelf_title", { onOpenTitle(b) }, spec.card, w) {
-            dev.asfakul.yumeiro.ui.screens.online.PosterImage(b.posterUrl, b.posterHeaders, Modifier.fillMaxSize())
-        }
+}
+
+/**
+ * r37 item 7: the Library's saved titles under category tabs (All, Favorites, Watching, ... and the person's own).
+ * A tap opens the title, a long-press sets its categories.
+ */
+internal fun androidx.compose.foundation.lazy.LazyListScope.videoCategorySection(
+    data: dev.asfakul.yumeiro.library.LibraryCategories.Data, saved: List<OnlineBookmarks.Bookmark>, selected: String?,
+    onSelect: (String?) -> Unit, onEdit: () -> Unit, onOpenTitle: (OnlineBookmarks.Bookmark) -> Unit,
+    onSetCategories: (OnlineBookmarks.Bookmark) -> Unit, onSeeAll: () -> Unit,
+    spec: ShelfLayout.Spec, available: androidx.compose.ui.unit.Dp,
+    /** r39 item 37: downloaded episodes per title key; those titles carry a download mark and open offline too. */
+    downloadedBy: Map<String, Int> = emptyMap(),
+) {
+    if (saved.isEmpty()) return
+    val cats = dev.asfakul.yumeiro.library.LibraryCategories
+    val counts = HashMap<String, Int>()
+    saved.forEach { b -> cats.videoIds(data, b).forEach { counts[it] = (counts[it] ?: 0) + 1 } }
+    val sel = selected?.takeIf { id -> data.categories.any { it.id == id } }
+    val list = cats.videoIn(data, saved, sel)
+    item(key = "lib_cat_tabs") {
+        CategoryTabsRow(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, data, counts, saved.size, sel, onSelect, onEdit)
     }
-    shelfSection(tr(R.string.reading, "Reading"), booksCount, "lib_shelf_reading", onSeeReading, books, spec, available, { it.key }) { b, w ->
-        ShelfBook(b.title, b.note, "lib_shelf_book", { onOpenBook(b) }, spec.card, w) {
-            if (b.kind == LibraryShelves.Kind.MANGA) dev.asfakul.yumeiro.ui.screens.manga.MangaCoverImage(b.owner, b.cover, Modifier.fillMaxSize())
-            else dev.asfakul.yumeiro.ui.screens.online.PosterImage(
-                b.cover, dev.asfakul.yumeiro.sources.novel.NovelImageHeaders.of(b.owner), Modifier.fillMaxSize(), fallbackIcon = Icons.AutoMirrored.Filled.MenuBook,
-            )
-        }
+    val title = sel?.let { id -> data.categories.first { it.id == id } }?.let { categoryLabel(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, it) } ?: tr(R.string.all, "All")
+    if (list.isEmpty()) item(key = "lib_cat_empty") { CategoryEmpty() }
+    else shelfSection(title, list.size, "lib_shelf_cat", onSeeAll, list, spec, available, { it.key }) { b, w ->
+        val dl = downloadedBy[b.key] ?: 0
+        val note = if (dl > 0) tr(R.string.lib_downloaded_eps, "%1\$s downloaded", dl)
+            else b.status.takeIf { it != OnlineBookmarks.Status.NONE }?.label ?: b.api
+        ShelfCard(
+            b.name, note, spec.card, if (dl > 0) "lib_shelf_title_dl" else "lib_shelf_title", width = w,
+            onLongClick = { onSetCategories(b) }, onClick = { onOpenTitle(b) },
+        ) { TitlePoster(b.api, b.url, b.posterUrl, b.posterHeaders, local = dl > 0) }
     }
+}
+
+/**
+ * r39 items 37 / 40: a Library poster. The person's own picture for the title first (kept on the phone), then for a
+ * downloaded title the copy saved with its downloads (shows with no connection), else the source's picture.
+ */
+@Composable
+internal fun TitlePoster(api: String, url: String, posterUrl: String?, headers: Map<String, String>, local: Boolean) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val custom = dev.asfakul.yumeiro.library.TitleArt.changes.collectAsState().value
+    val shown = androidx.compose.runtime.produceState(posterUrl, api, url, local, custom) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            dev.asfakul.yumeiro.library.TitleArt.uri(ctx, dev.asfakul.yumeiro.library.TitleArt.videoKey(api, url), banner = false)
+                ?: if (local) dev.asfakul.yumeiro.online.download.OfflineMeta.imageOrUrl(ctx, api, url, posterUrl) else posterUrl
+        }
+    }.value
+    dev.asfakul.yumeiro.ui.screens.online.PosterImage(shown, headers, Modifier.fillMaxSize())
 }

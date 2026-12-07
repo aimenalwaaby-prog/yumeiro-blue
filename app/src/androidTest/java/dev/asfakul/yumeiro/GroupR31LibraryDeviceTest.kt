@@ -86,21 +86,18 @@ class GroupR31LibraryDeviceTest {
         wait("bar") { FirstRun.hasNav(rule, "nav_tab_library") }
         FirstRun.clickTag(rule, "nav_tab_library"); settle()
         wait("Library page") { has("library_screen_root") }
-        scrollLibrary("lib_shelf_mylist")
-        wait("My List shelf") { has("lib_shelf_mylist") }
+        // r37 items 5 / 7: saved titles under the category tabs; manga and novels only on Reading.
+        scrollLibrary("lib_cat_video")
+        wait("category tabs") { has("lib_cat_video") && has("lib_shelf_cat") }
         wait("saved show on the shelf") { hasText("Yu Shelf Show") }
-        // r36 B12: Library opens as a vertical grid (#62-12); horizontal shelves keep the plank.
         dev.asfakul.yumeiro.ui.screens.library.ShelfLayout.set(ctx, dev.asfakul.yumeiro.ui.screens.library.ShelfLayout.Page.LIBRARY,
             dev.asfakul.yumeiro.ui.screens.library.ShelfLayout.defaults(dev.asfakul.yumeiro.ui.screens.library.ShelfLayout.Page.LIBRARY)
                 .copy(scroll = dev.asfakul.yumeiro.ui.screens.library.ShelfLayout.Scroll.HORIZONTAL))
         settle()
-        wait("shelf plank") { has("lib_shelf_mylist_plank") }
+        wait("shelf plank") { has("lib_shelf_cat_plank") }
         scrollLibrary("lib_shelf_reading")
-        wait("Reading shelf") { has("lib_shelf_reading") }
-        wait("manga and novel on the Reading shelf") { hasText("Yu Shelf Manga") && hasText("Yu Shelf Novel") }
+        wait("no manga or novel on the Video tab") { !has("lib_shelf_reading") && !hasText("Yu Shelf Manga") && !hasText("Yu Shelf Novel") }
         FirstRun.shot("r31_lib_a_shelves")
-        FirstRun.tapVisible(rule, "lib_shelf_reading_all")
-        wait("See all opens Reading") { has("reading_page") && has("reading_tabs") }
         log("R31LIB_RESULT_A PASS")
     }
 

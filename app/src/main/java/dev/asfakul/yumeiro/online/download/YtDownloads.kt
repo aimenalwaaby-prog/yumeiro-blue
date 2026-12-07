@@ -70,7 +70,7 @@ object YtDownloads {
         val video = if (item.videoItag > 0) streams.firstOrNull { it.itag == item.videoItag } ?: throw IOException("This quality is no longer offered — pick another") else null
         // OL-12: playlist batches pick the best audio now, so long queues never hold a stale format.
         val audioItag = if (item.audioItag == YtDownloadOptions.AUTO_AUDIO)
-            YtDownloadOptions.bestAudio(options(info))?.audioItag ?: throw IOException("No audio offered for this song")
+            YtDownloadOptions.bestAudio(options(info), dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref().audioFormat)?.audioItag ?: throw IOException("No audio offered for this song")
         else item.audioItag
         val audio = if (audioItag > 0) info.audioStreams.firstOrNull { it.itag == audioItag } ?: throw IOException("This audio quality is no longer offered — pick another") else null
         val parts = listOfNotNull(video, audio)
@@ -151,8 +151,9 @@ object YtDownloads {
     internal fun afterDownload(context: Context, item: OnlineDownloads.Item, out: File): Uri? {
         if (isPlayLink(item)) return afterLinkDownload(context, item, out)
         if (item.kind != OnlineDownloads.Kind.YT_VIDEO && item.kind != OnlineDownloads.Kind.YT_AUDIO) return null
-        if (!DownloadSettings.saveYouTubeToPhone.value) return null
         val audio = item.kind == OnlineDownloads.Kind.YT_AUDIO
+        // r37 item 18: playlist songs always land in the phone's Music too (device music library).
+        if (!DownloadSettings.saveYouTubeToPhone.value && !(audio && item.toMusic && !item.hidden)) return null
         val name = out.name.substringBeforeLast('-') + "." + out.extension
         return publish(context, out, name, mimeOf(item.container ?: out.extension, audio), music = audio, profile = item.profile)?.also { uri ->
             // The phone's copy is the one that plays; drop the app copy so space isn't used twice.

@@ -39,6 +39,7 @@ object LaunchLook {
         ThemeMode.DARK, ThemeMode.AFTERGLOW -> true
         ThemeMode.SYSTEM, ThemeMode.DYNAMIC -> systemDark
         ThemeMode.TIME -> dayPartFor(hour).palette().isDark
+        else -> Yumekage.of(mode)?.isDark ?: true
     }
 
     /** Before setContent: the saved theme's look (prefs are already read for the theme itself). */

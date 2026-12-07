@@ -158,6 +158,24 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
     }
     SkipButton(player)
 
+    // r37 item 17: a link that plays without sound moves to the next source by itself (once per link).
+    LaunchedEffect(state.videoId, state.linkIndex) {
+        dev.asfakul.yumeiro.player.SilenceWatch.reset()
+        if (state.detail.kind == dev.asfakul.yumeiro.online.OnlineKind.LIVE) return@LaunchedEffect
+        val sw = dev.asfakul.yumeiro.player.SilenceWatch
+        android.util.Log.i("SilenceWatch", "watching ${state.link?.name}")
+        while (true) {
+            kotlinx.coroutines.delay(1_000)
+            if (sw.heardSound) break
+            val d = dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value
+            if (d.state != "READY" || d.live) continue
+            val v = sw.decide(d.firstFrame, d.audioTracks, player.positionMs(), sw.heardMs, sw.heardSound) ?: continue
+            android.util.Log.w("SilenceWatch", "$v on ${state.link?.name}")
+            OnlineSession.silentSource(context, player.positionMs(), state.videoId)
+            break
+        }
+    }
+
     // Docked on the watch page: the page below the player already has these actions.
     val docked = dev.asfakul.yumeiro.ui.screens.video.LocalPlayerDocked.current
     AnimatedVisibility(visible = controlsVisible && panel == null && !docked, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
@@ -176,7 +194,11 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
                 if (castOk && state.link != null) add(PlayerAction(PlayerActions.CAST, Icons.Default.Cast, tr(R.string.cast, "Cast"), "online_player_cast") { castCurrent(context, state, player) })
                 if (state.link != null && state.detail.kind != dev.asfakul.yumeiro.online.OnlineKind.LIVE) add(PlayerAction(PlayerActions.DOWNLOAD, Icons.Default.Download, tr(R.string.download, "Download"), "online_player_download") { askDownloadCurrent(context, state) })
             }
-            if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ESSENTIALS)) {
+            if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ACTION_ROW)) {
+                // r37 item 21: nothing behind a More chip in full screen; Episodes and Next first, then the rest.
+                val (shown, more) = PlayerActions.split(actions)
+                (shown + more).forEach { a -> PlayerChip(a.icon, a.label, a.tag, a.onClick) }
+            } else if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ESSENTIALS)) {
                 // OWN-19: Episodes and Next stay on screen; the rest is one tap away under More.
                 val (shown, more) = PlayerActions.split(actions)
                 shown.forEach { a -> PlayerChip(a.icon, a.label, a.tag, a.onClick) }
@@ -383,6 +405,10 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
         if (state.hiddenLinks > 0) item(key = "load_more") {
             dev.asfakul.yumeiro.ui.screens.watch.LoadMoreSources(state.hiddenLinks, SpotifyGreen, ink, { OnlineSession.loadMore() })
         }
+        // r37 item 24: a title opened from one extension: the other extensions' sources on request.
+        if (state.canShowSimilar) item(key = "show_similar") {
+            dev.asfakul.yumeiro.ui.screens.watch.ShowSimilarSources(state.held.count { !it.audioOnly }, SpotifyGreen, ink, { OnlineSession.showSimilar() })
+        }
         if (state.subtitles.isNotEmpty()) item { Text("${state.subtitles.size} subtitle track${if (state.subtitles.size == 1) "" else "s"} available in Captions", color = ink.copy(alpha = 0.5f), fontSize = 11.sp, modifier = Modifier.padding(6.dp)) }
     }
 }
@@ -398,7 +424,9 @@ internal fun ResolveCard(state: OnlineSession.State, onClose: () -> Unit, inPlay
             Text(state.api, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
             Spacer(Modifier.height(16.dp))
             val offer = state.offer
-            if (offer != null) {
+            if (state.fallback) {
+                ExtensionFallbackCard(state, compact = false)
+            } else if (offer != null) {
                 AlternativeOfferCard(state, offer, compact = false)
             } else if (state.phase == OnlineSession.Phase.FAILED) {
                 Icon(Icons.Default.ErrorOutline, null, tint = WarnColor, modifier = Modifier.size(34.dp))
@@ -498,6 +526,8 @@ fun OnlineResolveLayer(playerOpen: Boolean, onOpenTitle: (api: String, url: Stri
 private fun BoxScope.CompactResolve(state: OnlineSession.State, onClose: () -> Unit) {
     val context = LocalContext.current
     // B23: an alternative prepared for an episode whose own extension has nothing; the person decides.
+    // r37 item 24: the picked extension had nothing; Yumeiro found sources elsewhere and goes on.
+    if (state.fallback) { Column(Modifier.align(Alignment.Center)) { ExtensionFallbackCard(state, compact = true) }; return }
     state.offer?.let { o -> Column(Modifier.align(Alignment.Center)) { AlternativeOfferCard(state, o, compact = true) }; return }
     Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp).testTag("online_resolving"), horizontalAlignment = Alignment.CenterHorizontally) {
         if (state.phase == OnlineSession.Phase.FAILED) {
@@ -726,6 +756,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                 audioOptions = audioOptions, audioSelected = audioPref,
                 onAudioSelect = { k -> pickAudio(context, state, k) { key -> player?.selectAudio?.invoke(key) == true } },
                 moreSources = state.hiddenLinks, onLoadMore = { OnlineSession.loadMore() },
+                similarSources = if (state.canShowSimilar) state.held.count { !it.audioOnly } else 0, onShowSimilar = { OnlineSession.showSimilar() },
             )
         }
         item(key = "plot") {
@@ -848,13 +879,41 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
     }
 }
 
+/** r37 item 14: how long the "Skipped intro · Undo" note stays. */
+internal const val UNDO_SKIP_MS = 6_000L
+
+/** r37 item 13: AniSkip / IntroDB times as seek bar marks. Pure. */
+internal fun seekMarksOf(segments: List<dev.asfakul.yumeiro.online.anime.AniSkip.Segment>): List<dev.asfakul.yumeiro.player.SeekMarks.Mark> = segments.map { seg ->
+    val k = when (seg.kind) {
+        dev.asfakul.yumeiro.online.anime.AniSkip.Kind.RECAP -> dev.asfakul.yumeiro.player.SeekMarks.Kind.RECAP
+        dev.asfakul.yumeiro.online.anime.AniSkip.Kind.OUTRO, dev.asfakul.yumeiro.online.anime.AniSkip.Kind.MIXED_OUTRO -> dev.asfakul.yumeiro.player.SeekMarks.Kind.OUTRO
+        else -> dev.asfakul.yumeiro.player.SeekMarks.Kind.INTRO
+    }
+    dev.asfakul.yumeiro.player.SeekMarks.Mark(k, seg.startMs, seg.endMs)
+}
+
+/**
+ * r37 item 22: Skip intro / outro for a downloaded file: the times saved with the download (see
+ * dev.asfakul.yumeiro.online.download.OfflineSkips) drive the same button, auto-skip and seek-bar marks as online.
+ */
+@Composable
+fun BoxScope.OfflineSkipOverlay(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle, videoId: String) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    remember { dev.asfakul.yumeiro.online.OnlineSettings.init(context); true }
+    val key = dev.asfakul.yumeiro.online.download.OfflineSkips.keyOf(videoId)
+    androidx.compose.runtime.DisposableEffect(key) { onDispose { dev.asfakul.yumeiro.online.anime.AnimeSync.clearOffline(key) } }
+    SkipButton(player)
+}
+
 @Composable
 /** `internal` for OnlineSwitchesEffectDeviceTest (G9 auto_skip effect). */
 internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle) {
     val skips by dev.asfakul.yumeiro.online.anime.AnimeSync.skips.collectAsState()
     val auto by dev.asfakul.yumeiro.online.OnlineSettings.autoSkip.collectAsState()
     val all = skips?.segments.orEmpty()
-    if (all.isEmpty()) return
+    // r37 item 13: the seek bar shows these times; they go when this player (or its times) go.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.player.SeekMarks.clear() } }
+    if (all.isEmpty()) { LaunchedEffect(skips?.key) { dev.asfakul.yumeiro.player.SeekMarks.clear() }; return }
     var pos by remember { mutableStateOf(0L) }
     var duration by remember(skips?.key) { mutableStateOf(0L) }
     val autoDone = remember(skips?.key) { HashSet<Long>() }
@@ -867,16 +926,40 @@ internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.Pl
     }
     // SKIP-1: the submission that fits this video's length, once the player knows it.
     val segments = remember(all, duration) { dev.asfakul.yumeiro.online.anime.AniSkip.pick(all, duration) }
+    LaunchedEffect(segments) { dev.asfakul.yumeiro.player.SeekMarks.set(seekMarksOf(segments)) }
     val current = segments.firstOrNull { it.contains(pos) }
+    // r37 item 14: one switch for every title. With it on, every known intro / recap / outro is skipped by
+    // itself; times submitted for another cut of the episode (may be a little off) leave a short Undo note.
+    var undo by remember(skips?.key) { mutableStateOf<dev.asfakul.yumeiro.online.anime.AniSkip.Segment?>(null) }
     LaunchedEffect(current, auto) {
-        // SKIP-1: only times submitted for a video of this length are skipped without asking.
-        if (auto && current != null && current.fits && autoDone.add(current.startMs)) player.seekTo(current.endMs)
+        if (auto && current != null && autoDone.add(current.startMs)) {
+            player.seekTo(current.endMs)
+            if (!current.fits) undo = current
+        }
     }
-    val ask = current != null && (!auto || !current.fits)
+    LaunchedEffect(undo) { if (undo != null) { kotlinx.coroutines.delay(UNDO_SKIP_MS); undo = null } }
+    val ask = current != null && !auto
     // SKIP-1: on TV the button takes D-pad focus when it shows, so OK skips (the remote can't tap it).
     val tv = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
     val skipFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(current?.startMs, ask, tv) { if (tv && ask) { kotlinx.coroutines.delay(150); runCatching { skipFocus.requestFocus() } } }
+    val undoFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(undo, tv) { if (tv && undo != null) { kotlinx.coroutines.delay(150); runCatching { undoFocus.requestFocus() } } }
+    AnimatedVisibility(visible = undo != null, enter = dev.asfakul.yumeiro.ui.components.AppMessageEnter, exit = dev.asfakul.yumeiro.ui.components.AppMessageExit,
+        modifier = Modifier.align(Alignment.BottomCenter)) {
+        val seg = undo ?: return@AnimatedVisibility
+        val text = when (seg.kind) {
+            dev.asfakul.yumeiro.online.anime.AniSkip.Kind.RECAP -> tr(R.string.sk_skipped_recap, "Skipped recap")
+            dev.asfakul.yumeiro.online.anime.AniSkip.Kind.OUTRO, dev.asfakul.yumeiro.online.anime.AniSkip.Kind.MIXED_OUTRO -> tr(R.string.sk_skipped_outro, "Skipped outro")
+            else -> tr(R.string.sk_skipped_intro, "Skipped intro")
+        }
+        val msg = dev.asfakul.yumeiro.ui.components.AppMessages.Message(0L, text, dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO,
+            tr(R.string.hx_undo, "Undo"), { player.seekTo(seg.startMs); undo = null }, UNDO_SKIP_MS)
+        // TV: the remote's OK lands on the note itself, so there the whole note is Undo.
+        dev.asfakul.yumeiro.ui.components.AppMessagePill(msg, onDismiss = { if (tv) player.seekTo(seg.startMs); undo = null },
+            modifier = Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 120.dp).focusRequester(undoFocus),
+            tag = "online_skip_undo")
+    }
     AnimatedVisibility(visible = ask, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomEnd)) {
         val seg = current ?: return@AnimatedVisibility
         Surface(

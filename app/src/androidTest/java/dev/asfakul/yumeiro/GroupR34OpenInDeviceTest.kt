@@ -105,13 +105,16 @@ class GroupR34OpenInDeviceTest {
 
     /** More → Open in… → Another app, through the player's own buttons. Returns the intent the chooser got. */
     private fun openInAnotherApp(): Intent {
-        if (!has("video_more_btn")) {
+        if (!has("video_more_btn") && !has("video_open_in_btn")) {
             rule.onNodeWithTag("video_player_root", true).performClick()
-            rule.waitUntil(10_000) { has("video_more_btn") }
+            rule.waitUntil(10_000) { has("video_more_btn") || has("video_open_in_btn") }
         }
-        rule.onNodeWithTag("video_more_btn", true).performClick()
-        rule.waitUntil(10_000) { has("video_open_in_menu") }
-        rule.onNodeWithTag("video_open_in_menu", true).performClick()
+        // r37 item 21: full screen has Open in on the row under the seek bar; the docked player keeps More.
+        if (has("video_open_in_btn")) rule.onNodeWithTag("video_open_in_btn", true).performClick() else {
+            rule.onNodeWithTag("video_more_btn", true).performClick()
+            rule.waitUntil(10_000) { has("video_open_in_menu") }
+            rule.onNodeWithTag("video_open_in_menu", true).performClick()
+        }
         rule.waitUntil(10_000) { has("open_in_chooser") }
         rule.onNodeWithTag("open_in_chooser", true).performClick()
         val until = System.currentTimeMillis() + 10_000L

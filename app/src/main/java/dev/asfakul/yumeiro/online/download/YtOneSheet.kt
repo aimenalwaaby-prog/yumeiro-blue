@@ -20,7 +20,9 @@ object YtOneSheet {
         val heights = if (music) emptyList() else choices.filter { !it.audioOnly && it.height > 0 }.map { it.height }.distinct().sortedDescending()
         val audios = choices.filter { it.audioOnly && it.audioItag > 0 }.map(::audioLabel).distinct()
         val audioOnly = !music && dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.YT_AUDIO_CHOICE)
-        return DownloadTracks.Offer(heights = heights, audios = audios, audioOnly = audioOnly)
+        // r37 item 12: every video codec on offer (order of the list = the preferred one first).
+        val codecs = if (music) emptyList() else choices.filter { !it.audioOnly && it.codec.isNotBlank() }.map { it.codec }.distinct()
+        return DownloadTracks.Offer(heights = heights, audios = audios, audioOnly = audioOnly, codecs = codecs)
     }
 
     /** OWN-11: a YouTube video with an audio-only choice always shows the popup, also with "Ask before download" off. */
@@ -29,9 +31,11 @@ object YtOneSheet {
     /** The choice the popup's [pick] means; null when there is nothing to save. */
     fun choose(choices: List<YtDownloadOptions.Choice>, music: Boolean, pick: DownloadTracks.Pick): YtDownloadOptions.Choice? {
         pick.audio?.let { a -> choices.firstOrNull { it.audioOnly && audioLabel(it) == a }?.let { return it } }
-        if (music) return YtDownloadOptions.bestAudio(choices) ?: choices.firstOrNull { it.audioOnly }
-        val video = choices.filter { !it.audioOnly }
-        if (video.isEmpty()) return YtDownloadOptions.bestAudio(choices)
+        if (music) return YtDownloadOptions.bestAudio(choices, dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref().audioFormat) ?: choices.firstOrNull { it.audioOnly }
+        val all = choices.filter { !it.audioOnly }
+        // r37 item 12: the picked codec (falls back to every codec when this video has none of it).
+        val video = pick.codec?.let { c -> all.filter { it.codec == c }.ifEmpty { null } } ?: all
+        if (video.isEmpty()) return YtDownloadOptions.bestAudio(choices, dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref().audioFormat)
         val max = pick.maxHeight
         if (max <= 0) return video.maxByOrNull { it.height }
         return video.filter { it.height in 1..max }.maxByOrNull { it.height } ?: video.minByOrNull { it.height }

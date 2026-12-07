@@ -23,7 +23,8 @@ class YtHomeOrderTest {
     }
 
     @Test fun shortsDetected() {
-        assertTrue(v("s", 45).isShort())
+        assertTrue(v("s", 45).copy(vertical = true).isShort(vertical3min = true))
+        assertFalse("r39 item 36: a 45 s ordinary video is not a Short", v("t", 45).isShort(vertical3min = true))
         assertTrue(v("s2", 0, "https://www.youtube.com/shorts/s2").isShort())
         assertFalse(v("l", 300).isShort())
         assertFalse(v("live", 30).copy(live = true).isShort())

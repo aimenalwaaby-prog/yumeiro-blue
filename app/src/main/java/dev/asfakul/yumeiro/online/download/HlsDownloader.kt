@@ -61,7 +61,7 @@ class HlsDownloader(
      */
     suspend fun download(
         url: String, out: File,
-        join: ((video: File, audio: File, out: File) -> Unit)? = null,
+        join: ((video: File, audios: List<MediaMux.Audio>, out: File) -> Unit)? = null,
         onContainer: (String) -> Unit = {},
         progress: (Long, Long) -> Unit,
     ): Long {
@@ -69,28 +69,39 @@ class HlsDownloader(
         var text = fetchText(url)
         if ("#EXT-X-STREAM-INF" in text) {
             playlistUrl = bestVariant(text, url, maxHeight) ?: throw IOException("No playable variant in the playlist")
-            val audioUrl = audioRendition(text, url, playlistUrl, audioWant)
+            val audios = audioRenditions(text, url, playlistUrl, audioWant)
             text = fetchText(playlistUrl)
-            if (audioUrl != null) return downloadJoined(playlistUrl, text, audioUrl, out, join, onContainer, progress)
+            if (audios.isNotEmpty()) return downloadJoined(playlistUrl, text, audios, out, join, onContainer, progress)
         }
         var fmp4 = false
         return saveMedia(playlistUrl, text, out, { fmp4 = true }, progress).also { if (fmp4) onContainer("mp4") }
     }
 
     private suspend fun downloadJoined(
-        videoUrl: String, videoText: String, audioUrl: String, out: File,
-        join: ((File, File, File) -> Unit)?, onContainer: (String) -> Unit, progress: (Long, Long) -> Unit,
+        videoUrl: String, videoText: String, audios: List<Pair<String, String?>>, out: File,
+        join: ((File, List<MediaMux.Audio>, File) -> Unit)?, onContainer: (String) -> Unit, progress: (Long, Long) -> Unit,
     ): Long {
-        val v = File(out.parentFile, out.name + ".v"); val a = File(out.parentFile, out.name + ".a")
-        var vb = 0L; var ab = 0L; var vt = 0L; var at = 0L
-        fun report() = progress(vb + ab, if (vt > 0 && at > 0) vt + at else -1)
+        val v = File(out.parentFile, out.name + ".v")
+        // r37 item 22: every audio rendition of the variant's group (dub + original…), the picked one first.
+        // The first keeps the old name (.a) so a download paused before this change resumes.
+        val files = audios.indices.map { i -> File(out.parentFile, out.name + if (i == 0) ".a" else ".a$i") }
+        var vb = 0L; var vt = 0L
+        val ab = LongArray(audios.size); val at = LongArray(audios.size)
+        fun report() = progress(vb + ab.sum(), if (vt > 0 && at.all { it > 0 }) vt + at.sum() else -1)
         saveMedia(videoUrl, videoText, v, {}) { d, t -> vb = d; vt = t; report() }
-        saveMedia(audioUrl, fetchText(audioUrl), a, {}) { d, t -> ab = d; at = t; report() }
+        val kept = ArrayList<MediaMux.Audio>(audios.size)
+        audios.forEachIndexed { i, (url, lang) ->
+            // The picked track must save; an extra track that fails is left out (the video still has audio).
+            val ok = if (i == 0) { saveMedia(url, fetchText(url), files[i], {}) { d, t -> ab[i] = d; at[i] = t; report() }; true }
+                else runCatching { saveMedia(url, fetchText(url), files[i], {}) { d, t -> ab[i] = d; at[i] = t; report() } }
+                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.isSuccess
+            if (ok) kept += MediaMux.Audio(files[i], lang) else { ab[i] = 0; at[i] = 1 }
+        }
         if (join == null) throw IOException("This stream keeps its audio in a separate track and can't be joined here")
         coroutineContext.ensureActive()
-        join(v, a, out)
+        join(v, kept, out)
         onContainer("mp4")
-        listOf(v, a).forEach { f -> f.delete(); File(f.parentFile, f.name + ".idx").delete(); File(f.parentFile, f.name + STATE_FILTERED).delete() }
+        (listOf(v) + files).forEach { f -> f.delete(); File(f.parentFile, f.name + ".idx").delete(); File(f.parentFile, f.name + STATE_FILTERED).delete() }
         return out.length()
     }
 
@@ -217,7 +228,26 @@ class HlsDownloader(
          * (its `AUDIO="group"`; the `DEFAULT=YES` rendition of that group first), or null when the variant
          * has no audio group or the group's audio is muxed into the variant (no `URI`).
          */
-        fun audioRendition(master: String, base: String, variant: String, want: String? = null): String? {
+        fun audioRendition(master: String, base: String, variant: String, want: String? = null): String? =
+            audioRenditions(master, base, variant, want).firstOrNull()?.first
+
+        /**
+         * r37 item 22: every audio rendition (url → language) of the chosen [variant]'s group, so a download keeps
+         * dub and original: the one [audioRendition] picks first, then the rest of the group (distinct URIs, at most
+         * [MediaMux.MAX_AUDIO]). Empty when the variant's audio is muxed in. Pure.
+         */
+        fun audioRenditions(master: String, base: String, variant: String, want: String? = null): List<Pair<String, String?>> {
+            val first = firstAudio(master, base, variant, want) ?: return emptyList()
+            val m = DownloadTracks.parseMaster(master, base)
+            val group = m?.audios?.firstOrNull { it.uri == first }?.group
+            val all = m?.audios.orEmpty().filter { it.uri != null && it.group == group }
+            val lang = { r: DownloadTracks.Rendition -> r.language ?: DownloadTracks.languageOf(r.name) }
+            val head = first to all.firstOrNull { it.uri == first }?.let(lang)
+            return (listOf(head) + all.filter { it.uri != first }.distinctBy { it.uri }.map { it.uri!! to lang(it) })
+                .distinctBy { it.first }.take(MediaMux.MAX_AUDIO)
+        }
+
+        private fun firstAudio(master: String, base: String, variant: String, want: String? = null): String? {
             val lines = master.lines().map { it.trim() }
             val group = lines.indices.firstNotNullOfOrNull { i ->
                 val l = lines[i]

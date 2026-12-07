@@ -27,7 +27,7 @@ class GroupR33RedditTest {
         assertEquals("https://www.reddit.com/r/anime+AnimeClips+manga/new/.rss", RedditFeed.feedUrl(subs, Sort.NEW))
         assertEquals("https://www.reddit.com/r/anime/top/.rss?t=week", RedditFeed.feedUrl(listOf("anime"), Sort.TOP, RedditFeed.Time.WEEK))
         assertEquals("https://www.reddit.com/r/anime/rising/.rss", RedditFeed.feedUrl(listOf("anime"), Sort.RISING))
-        assertEquals("no saved subs: Popular", "https://www.reddit.com/r/popular/.rss", RedditFeed.feedUrl(emptyList(), Sort.HOT))
+        assertEquals("no saved subs: Popular = the front page feed (r37 item 20)", "https://www.reddit.com/.rss", RedditFeed.feedUrl(emptyList(), Sort.HOT))
         RedditWeb.base = "http://127.0.0.1:5000"
         assertEquals("http://127.0.0.1:5000/r/x1/.rss", RedditFeed.feedUrl(listOf("x1"), Sort.HOT))
     }

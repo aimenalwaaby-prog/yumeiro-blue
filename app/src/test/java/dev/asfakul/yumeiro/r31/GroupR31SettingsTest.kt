@@ -26,7 +26,7 @@ class GroupR31SettingsTest {
 
     @Test fun b_everyPageSitsInItsGroup() {
         val want = mapOf(
-            "Profile & feel" to listOf(Category.PROFILES, Category.STATS, Category.APPEARANCE, Category.LANGUAGE, Category.NAVIGATION, Category.PRIVACY),
+            "Profile & feel" to listOf(Category.PROFILES, Category.WHOS_WATCHING, Category.STATS, Category.APPEARANCE, Category.LANGUAGE, Category.NAVIGATION, Category.PRIVACY),
             "Providers & extensions" to listOf(Category.EXTENSIONS, Category.EXTENSION_MARKET, Category.SOURCES, Category.ADDONS, Category.SOURCE_STATUS, Category.TELEGRAM, Category.WEBSITES, Category.NETWORK),
             "Video & music" to listOf(Category.PLAYER, Category.VIDEO_QUALITY, Category.SUBTITLES, Category.MUSIC),
             "Download & library" to listOf(Category.DOWNLOADS, Category.LIBRARY, Category.BACKUP),

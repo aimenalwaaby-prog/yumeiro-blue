@@ -196,26 +196,59 @@ class SkipIntroOutroPlayerDeviceTest {
         log("SKIP_RESULT a PASS")
     }
 
-    @Test fun b_autoSkipJumpsOnlyOverConfirmedTimes() {
+    @Test fun b_autoSkipJumpsOverEveryKnownTime() {
         val segs = play(Anime(base), "frieren_auto")
         val outro = segs.first { it.kind == AniSkip.Kind.OUTRO || it.kind == AniSkip.Kind.MIXED_OUTRO }
         val intro = segs.first { it.kind == AniSkip.Kind.INTRO || it.kind == AniSkip.Kind.MIXED_INTRO }
         OnlineSettings.setAutoSkip(ctx, true)
-        // The opening was submitted for another cut: still a button, never a jump.
+        // r37 item 14: one switch for all. The opening was submitted for another cut: it is skipped by itself
+        // too, and a short Undo note puts the player back.
         assertTrue("precondition: the opening is from another cut", !intro.fits)
         seek(intro.startMs + 2_000)
-        rule.waitUntil(15_000) { has("online_skip") }
-        val p = position()
-        shot("auto_intro_button")
-        log("CASE auto intro stays at $p with the button")
-        assertTrue("an unconfirmed opening was skipped automatically (at $p)", p in intro.startMs until intro.endMs)
-        // The ending was submitted for this length: skipped with no tap.
+        rule.waitUntil(10_000) { position() >= intro.endMs - 1_000 }
+        rule.waitUntil(5_000) { has("online_skip_undo") }
+        assertTrue("no Skip button while skipping by itself", !has("online_skip"))
+        shot("auto_intro_undo")
+        log("CASE auto intro -> ${position()} with the Undo note")
+        val undo = rule.onAllNodesWithTag("app_message_action", true).fetchSemanticsNodes().isNotEmpty()
+        if (undo) rule.onAllNodesWithTag("app_message_action", true)[0].performClick()
+        else rule.onNodeWithTag("online_skip_undo", true).performClick()
+        rule.waitUntil(10_000) { position() in intro.startMs until intro.endMs }
+        log("CASE undo -> ${position()}")
+        assertTrue("Undo did not go back into the opening", position() in intro.startMs until intro.endMs)
+        // The ending was submitted for this length: skipped with no tap and no note.
         assertTrue("precondition: the ending fits this cut", outro.fits)
         seek(outro.startMs + 1_000)
         rule.waitUntil(10_000) { position() >= outro.endMs - 1_000 || PlaybackDiagnostics.state.value.state == "ENDED" }
         log("CASE auto outro -> ${position()} state=${PlaybackDiagnostics.state.value.state}")
         assertTrue("a confirmed ending was not skipped automatically", position() >= outro.endMs - 1_000 || PlaybackDiagnostics.state.value.state == "ENDED")
         log("SKIP_RESULT b PASS")
+    }
+
+    /** r37 items 13 + 15: the seek bar shows the times; playing up to the end credits marks the episode watched. */
+    @Test fun d_seekMarksAndWatchedAtCredits() {
+        val segs = play(Anime(base), "frieren_marks")
+        val outro = segs.first { it.kind == AniSkip.Kind.OUTRO || it.kind == AniSkip.Kind.MIXED_OUTRO }
+        // The bar first shows the marks picked before the player knows the length, then the ones that fit it.
+        val want = segs.map { it.startMs to it.endMs }
+        runCatching { rule.waitUntil(15_000) { dev.asfakul.yumeiro.player.SeekMarks.marks.value.map { it.startMs to it.endMs } == want } }
+        val marks = dev.asfakul.yumeiro.player.SeekMarks.marks.value
+        log("CASE marks $marks")
+        assertEquals(segs.map { it.startMs to it.endMs }, marks.map { it.startMs to it.endMs })
+        // Controls up: the marked bar is on screen.
+        if (!has("video_seek_marks")) runCatching { rule.onNodeWithTag("video_player_root", true).performClick() }
+        rule.waitUntil(10_000) { has("video_seek_marks") }
+        shot("seek_marks")
+        val data = OnlineSession.state.value!!.episode!!.data
+        val api = OnlineSession.state.value!!.detail.api
+        seek(outro.startMs + 3_000)
+        rule.waitUntil(30_000) { dev.asfakul.yumeiro.online.OnlineHistory.progressOf(api, data)?.finished == true }
+        val p = dev.asfakul.yumeiro.online.OnlineHistory.progressOf(api, data)!!
+        log("CASE watched at ${p.positionMs}/${p.durationMs} done=${p.done}")
+        assertTrue("watched before the 92 % mark (credits start ${outro.startMs} of ${duration()})", p.done)
+        rule.runOnUiThread { OnlineSession.end() }
+        rule.waitUntil(10_000) { dev.asfakul.yumeiro.player.SeekMarks.marks.value.isEmpty() }
+        log("SKIP_RESULT d PASS")
     }
 
     @Test fun c_tvIntroAndCreditsFromIntroDb() {

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.online
 
+import android.content.Context
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,8 @@ object ExtensionReview {
     data class Request(
         val name: String, val version: Int?, val source: String, val isUpdate: Boolean,
         val report: ExtensionScanner.Report, internal val answer: CompletableDeferred<Boolean>,
+        /** r37 item 25: the extension's key; an update popup offers "Never show again" for it. */
+        val key: String? = null,
     )
 
     private val _pending = MutableStateFlow<Request?>(null)
@@ -61,12 +64,52 @@ object ExtensionReview {
         Mode.AUTO -> false
     }
 
+    // region r37 item 25: "Never show again" for one extension's update popup
+
+    private const val MUTED_PREFS = "yu_ext_update_never"
+    @Volatile private var prefs: android.content.SharedPreferences? = null
+    private val muted: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
+
+    /** Loads the extensions whose update popup the user silenced (called with the extension state). */
+    fun attach(context: Context) {
+        if (prefs != null) return
+        val p = context.applicationContext.getSharedPreferences(MUTED_PREFS, Context.MODE_PRIVATE)
+        muted += p.getStringSet("keys", emptySet()).orEmpty()
+        prefs = p
+    }
+
+    /** True when the user chose "Never show again" on this extension's update popup. */
+    fun updateMuted(key: String?): Boolean = key != null && key in muted
+
+    /** "Never show again": no more update popups or held-back notes for [key]; its own Update button still asks. */
+    fun muteUpdates(key: String) {
+        muted += key
+        prefs?.edit()?.putStringSet("keys", synchronized(muted) { muted.toSet() })?.apply()
+    }
+
+    /** The popup's "Never show again": silences this extension and declines the update. */
+    fun answerNever() {
+        _pending.value?.key?.let { muteUpdates(it) }
+        answer(false)
+    }
+
+    /**
+     * Pure → unit tested. A silenced extension's update is never asked about again unless the user tapped that
+     * extension's own Update ([Mode.ALWAYS]); background, bulk and repair updates skip it quietly.
+     */
+    fun silenced(mode: Mode, isUpdate: Boolean, key: String?): Boolean = isUpdate && mode != Mode.ALWAYS && updateMuted(key)
+
+    internal fun resetMutedForTests() { muted.clear(); prefs = null }
+
+    // endregion
+
     /** Returns true to go ahead with the install. */
-    suspend fun decide(mode: Mode, name: String, version: Int?, source: String, isUpdate: Boolean, report: ExtensionScanner.Report): Boolean {
+    suspend fun decide(mode: Mode, name: String, version: Int?, source: String, isUpdate: Boolean, report: ExtensionScanner.Report, key: String? = null): Boolean {
+        if (silenced(mode, isUpdate, key)) return false
         if (!needsAsking(mode, report) || !hostAttached) return autoDecision(report)
         return queue.withLock {
             val answer = CompletableDeferred<Boolean>()
-            _pending.value = Request(name, version, source, isUpdate, report, answer)
+            _pending.value = Request(name, version, source, isUpdate, report, answer, key)
             try { answer.await() } finally { if (_pending.value?.answer === answer) _pending.value = null }
         }
     }

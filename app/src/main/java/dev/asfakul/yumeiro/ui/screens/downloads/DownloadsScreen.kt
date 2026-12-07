@@ -108,8 +108,23 @@ enum class DownloadFilter(val label: String) { ALL("All"), OFFLINE(tr(R.string.o
  * the download notification and the "View" action after starting a download.
  */
 @Composable
-fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrowse: () -> Unit) {
+fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrowse: () -> Unit, onOpenReading: ((SavedReading) -> Unit)? = null) {
     val context = LocalContext.current
+    // r39 item 31: saved manga and novel chapters have their own section here.
+    val reading by rememberSavedReading()
+    var removeReading by remember { mutableStateOf<SavedReading?>(null) }
+    val readingScope = androidx.compose.runtime.rememberCoroutineScope()
+    removeReading?.let { r ->
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
+            tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
+            onDismissRequest = { removeReading = null },
+            title = { Text(r.title, color = TextPrimary) },
+            text = { Text(tr(R.string.rd_remove_ask, "Remove the %1\$d saved chapters from this device?", r.chapters), color = TextSecondary) },
+            confirmButton = { TextButton(onClick = { removeReading = null; readingScope.launch { removeSavedReading(context, r) } }, modifier = Modifier.testTag("confirm_delete")) {
+                Text(stringResource(R.string.remove), color = androidx.compose.material3.MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { removeReading = null }) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+        )
+    }
     // G8 D8 (R17): the list file and the settings were read on the main thread when the page opened.
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { OnlineDownloads.ensureLoaded(context); DownloadSettings.init(context) } }
     val all by dev.asfakul.yumeiro.online.download.PrivateDownloads.visibleState()
@@ -177,8 +192,9 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
                 }
             }
             if (showTips) item("tips") { TipsCard(onClose = { DownloadSettings.setShowTips(context, false) }) }
-            if (split.isEmpty) item("empty") { EmptyDownloads(onBrowse) }
+            if (split.isEmpty && reading.isEmpty()) item("empty") { EmptyDownloads(onBrowse) }
             downloadSections(split, filter, days, open, onPlayVideo)
+            if (filter == DownloadFilter.ALL || filter == DownloadFilter.PERMANENT) readingDownloadSection(reading, onOpenReading) { removeReading = it }
         }
     }
 }
@@ -315,7 +331,7 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
     val canHide = done && hideOn
     Row(
         Modifier.fillMaxWidth().clip(yuRound(14)).background(DarkSurfaceContainer)
-            .clickable(enabled = done) { scope.launch { play(context, d, onPlayVideo) } }.padding(10.dp).testTag("library_download"),
+            .clickable(enabled = done) { scope.launch { playDownload(context, d, onPlayVideo) } }.padding(10.dp).testTag("library_download"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(54.dp).aspectRatio(2f / 3f).clip(yuRound(8))) {
@@ -372,14 +388,17 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
 }
 
 /** G8 D8 (R17): finding the file (mkdirs + exists) ran on the main thread on every tap. */
-private suspend fun play(context: android.content.Context, d: OnlineDownloads.Item, onPlayVideo: (VideoItem) -> Unit) {
+internal suspend fun playDownload(context: android.content.Context, d: OnlineDownloads.Item, onPlayVideo: (VideoItem) -> Unit) {
     var sidecars = emptyList<dev.asfakul.yumeiro.stream.StreamSubtitle>()
+    var skips = emptyList<dev.asfakul.yumeiro.online.anime.AniSkip.Segment>()
     val uri = withContext(Dispatchers.IO) {
         val f = if (d.fileName.isNotBlank()) OnlineDownloads.fileOf(context, d) else null
         when {
             f != null && f.exists() -> android.net.Uri.fromFile(f).toString().also {
                 // OL-5: subtitles saved with the download play with it, offline.
-                if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.DOWNLOAD_TRACKS)) sidecars = subtitleSidecars(f)
+                // r37 item 22: always (every download keeps its subtitles), and its intro / outro times.
+                sidecars = subtitleSidecars(f)
+                skips = dev.asfakul.yumeiro.online.download.OfflineSkips.read(f).orEmpty()
             }
             d.publicUri != null -> d.publicUri
             else -> null
@@ -387,6 +406,7 @@ private suspend fun play(context: android.content.Context, d: OnlineDownloads.It
     }
     if (uri != null && sidecars.isNotEmpty()) dev.asfakul.yumeiro.stream.StreamRepository.register(
         dev.asfakul.yumeiro.stream.StreamRequest(url = uri, title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), subtitles = sidecars))
+    if (uri != null) dev.asfakul.yumeiro.online.anime.AnimeSync.useOffline(dev.asfakul.yumeiro.online.download.OfflineSkips.keyOf("download:${d.id}"), skips)
     if (uri != null) onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
     else AppMessages.error(context, "The file was removed")
 }
@@ -397,7 +417,8 @@ internal fun subtitleSidecars(video: java.io.File): List<dev.asfakul.yumeiro.str
     val names = video.parentFile?.list()?.toList().orEmpty()
     return T.sidecarsOf(video.name, names).map { (name, label) ->
         val f = java.io.File(video.parentFile, name)
-        dev.asfakul.yumeiro.stream.StreamSubtitle(url = android.net.Uri.fromFile(f).toString(), label = label, mimeType = T.subtitleMime(name))
+        // r37 item 22: the label's language, so the player names it and picks English first.
+        dev.asfakul.yumeiro.stream.StreamSubtitle(url = android.net.Uri.fromFile(f).toString(), label = label, language = T.languageOf(label), mimeType = T.subtitleMime(name))
     }
 }
 

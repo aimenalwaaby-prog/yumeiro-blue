@@ -47,9 +47,10 @@ object OnlineHistory {
         fun toItem() = OnlineItem(name, url, api, posterUrl, posterHeaders, type)
     }
 
-    data class Progress(val positionMs: Long, val durationMs: Long, val at: Long) {
+    /** [done]: r37 item 15, played through to the end credits (marked watched though the outro was not played). */
+    data class Progress(val positionMs: Long, val durationMs: Long, val at: Long, val done: Boolean = false) {
         val fraction: Float get() = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
-        val finished: Boolean get() = durationMs > 0 && positionMs >= durationMs * DONE_FRACTION
+        val finished: Boolean get() = done || (durationMs > 0 && positionMs >= durationMs * DONE_FRACTION)
     }
 
     private val _entries = MutableStateFlow<List<Entry>>(emptyList())
@@ -74,7 +75,7 @@ object OnlineHistory {
         val list = o.optJSONArray("titles")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it)?.let(::entryFrom) } }.orEmpty()
         _entries.value = list.sortedByDescending { it.updatedAt }
         o.optJSONObject("progress")?.let { p ->
-            p.keys().forEach { k -> p.optJSONArray(k)?.let { v -> progress[k] = Progress(v.optLong(0), v.optLong(1), v.optLong(2)) } }
+            p.keys().forEach { k -> p.optJSONArray(k)?.let { v -> progress[k] = Progress(v.optLong(0), v.optLong(1), v.optLong(2), v.optInt(3) == 1) } }
             looseIndex = null
         }
         _version.value++
@@ -137,8 +138,11 @@ object OnlineHistory {
     }
     private const val HOST_END = "/\\\"'?# ,}]"
 
-    /** Records progress of what's playing. Finished movies leave "Continue watching". */
-    fun record(context: Context, detail: OnlineDetail, version: String, episode: OnlineEpisode?, positionMs: Long, durationMs: Long) {
+    /**
+     * Records progress of what's playing. Finished movies leave "Continue watching".
+     * r37 item 15: [watchedAtMs] (the start of the end credits, when known) marks it watched from there on.
+     */
+    fun record(context: Context, detail: OnlineDetail, version: String, episode: OnlineEpisode?, positionMs: Long, durationMs: Long, watchedAtMs: Long? = null) {
         ensureLoaded(context)
         if (dev.asfakul.yumeiro.security.Privacy.incognito.value) return
         // BUG-1 (D2): position 0 is a player that has not loaded or not started; it never replaces a saved spot.
@@ -148,11 +152,11 @@ object OnlineHistory {
         val data = episode?.data ?: detail.playData ?: return
         synchronized(this) {
             progress.remove(progressKey(detail.api, data))
-            progress[progressKey(detail.api, data)] = Progress(positionMs, durationMs, now)
+            progress[progressKey(detail.api, data)] = Progress(positionMs, durationMs, now, done = watchedAtMs != null && positionMs >= watchedAtMs)
             while (progress.size > MAX_PROGRESS) progress.remove(progress.keys.first())
             looseIndex = null
         }
-        val finishedMovie = episode == null && durationMs > 0 && positionMs >= durationMs * DONE_FRACTION
+        val finishedMovie = episode == null && durationMs > 0 && (positionMs >= durationMs * DONE_FRACTION || (watchedAtMs != null && positionMs >= watchedAtMs))
         val entry = Entry(
             detail.api, detail.url, detail.name, detail.posterUrl, detail.posterHeaders, detail.type, version,
             episode?.data, episode?.label, positionMs, durationMs, now,
@@ -312,7 +316,7 @@ object OnlineHistory {
         val o = JSONObject()
             .put("version", 1)
             .put("titles", JSONArray().apply { entries.forEach { put(entryJson(it)) } })
-            .put("progress", JSONObject().apply { marks.forEach { (k, p) -> put(k, JSONArray().put(p.positionMs).put(p.durationMs).put(p.at)) } })
+            .put("progress", JSONObject().apply { marks.forEach { (k, p) -> put(k, JSONArray().put(p.positionMs).put(p.durationMs).put(p.at).apply { if (p.done) put(1) }) } })
         runCatching { dev.asfakul.yumeiro.data.SafeJsonFile.write(f, o.toString()) }.onFailure { Log.w(TAG, "save", it) }
     }
 

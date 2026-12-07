@@ -19,6 +19,11 @@ Discovery
     4. extra seeds and the `blocked` list from .github/extensions/sources.json.
     Each index is downloaded and parsed; repos are ranked by stars, last update and extension count,
     identical indexes (forks, mirrors) are merged, 18+ entries are counted so the app can hide them.
+  Script sources (r37: SkyStream, Nuvio, Vega, Zangetsu, Hikari, Sora) and novels (LNReader, Legado):
+    GitHub search per format, then README app links / raw JSON links and the repository's own file list
+    (one git-tree call) for JSON files of a known shape. Each file is parsed with the same shape rules as
+    the app (RepoFormats.kt, NovelSources); only files that parse are listed, at most three per repository.
+    Forks of Mihon / Aniyomi (Tsundoku, Kotatsu-Redo, Dantotsu, AnymeX) use the Tachiyomi index search.
   Stremio:
     Stremio's own add-on collection (featured) + the stremio-addons.net community catalog. Every
     manifest is fetched; add-ons that don't answer, or need torrents only, are left out.
@@ -47,8 +52,26 @@ SEARCH = {
     "mihon": ["topic:mihon", "topic:tachiyomi-extensions", "topic:mihon-extensions", "topic:tachiyomi",
               "mihon extensions in:name,description", "tachiyomi extensions in:name,description"],
     "mangayomi": ["topic:mangayomi", "topic:mangayomi-extensions", "mangayomi extensions in:name,description",
-                  "mangayomi sources in:name,description"],
+                  "mangayomi sources in:name,description", "anymex extensions in:name,description"],
+    # r37 items 2-3: every other format Yumeiro runs. Script sources (sandboxed JS) and novel sources.
+    "scripts": ["topic:skystream", "skystream in:name,description", "topic:nuvio", "nuvio providers in:name,description",
+                "nuvio plugins in:name,description", "topic:vega-providers", "vega providers in:name,description",
+                "zangetsu in:name,description", "topic:sora-modules", "sora modules in:name,description",
+                "sulfur modules in:name,description", "hikari plugins in:name,description"],
+    "novels": ["topic:lnreader", "topic:lnreader-plugins", "lnreader plugins in:name,description", "topic:legado",
+               "legado in:name,description", "legado book sources in:name,description", "yuedu in:name,description",
+               "ireader extensions in:name,description"],
 }
+# Forks of Mihon / Aniyomi (Tsundoku, Kotatsu-Redo, Dantotsu, AnymeX) read the same index files.
+SEARCH["mihon"] += ["tsundoku extensions in:name,description", "kotatsu in:name,description"]
+SEARCH["aniyomi"] += ["dantotsu extensions in:name,description", "anymex in:name,description"]
+# Kinds whose files have no fixed name: their JSON files are found from the repository's file list.
+TREE_KINDS = {"scripts", "novels"}
+TREE_NAMES = re.compile(r"(?:^|/)(?:repo|mega_repo|manifest|plugins(?:\.min)?|index|sources|modules|providers|booksource|bookSource|"
+                        r"书源|legado|[A-Za-z0-9_\-]*(?:module|source)s?)\.json$", re.I)
+TREE_SKIP = re.compile(r"(?:^|/)(?:src/main|node_modules|\.github|test|tests|package(?:-lock)?\.json|tsconfig|\.vscode)", re.I)
+APP_LINK = re.compile(r"""(?:skystream|nuvio|lnreader|legado|yuedu|sora|sulfur|cloudstreamrepo)://[^\s"'<>)\]]+""", re.I)
+ANY_JSON = re.compile(r"""https://(?:raw\.githubusercontent\.com|[A-Za-z0-9\-]+\.github\.io)/[^\s"'<>)\]]+?\.json""", re.I)
 ADD_LINK = re.compile(r"""(?:aniyomi|tachiyomi|mihon|mangayomi)://add-repo\?[^\s"'<>)\]]+""", re.I)
 RAW_INDEX = re.compile(r"""https://[^\s"'<>)\]]+?/(?:index\.min\.json|index\.json|anime_index\.json)""", re.I)
 
@@ -176,16 +199,79 @@ def parse_mangayomi(data):
                           "nsfw": bool(e.get("isNsfw"))} for e in rows]
 
 
+def _objs(v):
+    return [e for e in v if isinstance(e, dict)] if isinstance(v, list) else []
+
+
+def _row(name, lang="", nsfw=False):
+    return {"name": str(name or "")[:80], "lang": str(lang or "")[:8], "nsfw": bool(nsfw)}
+
+
+ADULT_WORD = re.compile(r"(?:^|[^a-z])(?:nsfw|hentai|porn|xxx|18\+|adult)(?:$|[^a-z])", re.I)
+
+
+def parse_scripts(data, url):
+    """r37: the script formats Yumeiro's sandbox runs (same shapes as RepoFormats.kt). -> (kind, entries, format) or None."""
+    if isinstance(data, dict) and isinstance(data.get("scrapers"), list):  # Nuvio manifest
+        rows = [e for e in _objs(data["scrapers"]) if "id" in e]
+        return ("scripts", [_row(e.get("name") or e["id"], "", ADULT_WORD.search(str(e.get("name", "")))) for e in rows], "nuvio") if rows else None
+    if isinstance(data, list) and any("filename" in e and "id" in e for e in _objs(data)):  # Nuvio bare list
+        rows = [e for e in _objs(data) if "filename" in e and "id" in e]
+        return "scripts", [_row(e.get("name") or e["id"]) for e in rows], "nuvio"
+    if isinstance(data, dict) and isinstance(data.get("sources"), list):  # Zangetsu index
+        rows = [e for e in _objs(data["sources"]) if "id" in e and "file" in e]
+        if rows:
+            return "scripts", [_row(e.get("name") or e["id"], e.get("lang", ""), e.get("nsfw")) for e in rows], "zangetsu"
+    if isinstance(data, dict) and isinstance(data.get("plugins"), list):  # Hikari repo
+        rows = [e for e in _objs(data["plugins"]) if str(e.get("url", "")).split("?")[0].lower().endswith((".hiki", ".cs3"))]
+        if rows:
+            return "scripts", [_row(e.get("name") or e.get("id"), e.get("lang", ""), ADULT_WORD.search(str(e.get("name", "")))) for e in rows], "hikari"
+    if isinstance(data, list) and any("display_name" in e and "value" in e and "version" in e for e in _objs(data)):  # Vega
+        rows = [e for e in _objs(data) if "display_name" in e and "value" in e and not e.get("disabled")]
+        return ("scripts", [_row(e["display_name"], "", ADULT_WORD.search(str(e["display_name"]))) for e in rows], "vega") if rows else None
+    if isinstance(data, dict) and "name" in data and ("id" in data or "packageName" in data) and \
+            (isinstance(data.get("pluginLists"), list) or isinstance(data.get("repos"), list)):  # SkyStream
+        rows = []
+        for child in [c for c in (data.get("pluginLists") or data.get("repos") or []) if isinstance(c, str)][:4]:
+            try:
+                lst = fetch_json(urllib.parse.urljoin(url, child), limit=4 << 20)
+            except Exception:
+                continue
+            rows += [_row(e.get("name") or e["packageName"], e.get("language", ""), "nsfw" in str(e.get("tvTypes", "")).lower())
+                     for e in _objs(lst) if "packageName" in e and str(e.get("url", "")).split("?")[0].endswith(".sky")]
+        return ("scripts", rows, "skystream") if rows else None
+    mods = [data] if isinstance(data, dict) and "sourceName" in data and "scriptUrl" in data else \
+        _objs(data.get("modules")) if isinstance(data, dict) else _objs(data)
+    mods = [m for m in mods if "sourceName" in m and "scriptUrl" in m]
+    if mods:  # Sora modules
+        return "scripts", [_row(m["sourceName"], m.get("language", ""), ADULT_WORD.search(str(m["sourceName"]))) for m in mods], "sora"
+    return None
+
+
+def parse_novels(data):
+    """r37: LNReader plugins.min.json and Legado book sources. -> (kind, entries, format) or None."""
+    rows = _objs(data) if isinstance(data, list) else [data] if isinstance(data, dict) else []
+    ln = [e for e in rows if "id" in e and "site" in e and str(e.get("url", "")).split("?")[0].endswith(".js")]
+    if ln:
+        return "novels", [_row(e.get("name") or e["id"], e.get("lang", "")) for e in ln], "lnreader"
+    lg = [e for e in rows if "bookSourceUrl" in e and (isinstance(e.get("ruleSearch"), dict) or isinstance(e.get("ruleContent"), dict))]
+    if lg:
+        return "novels", [_row(e.get("bookSourceName") or e["bookSourceUrl"], "zh" if re.search(r"[\u4e00-\u9fff]", str(e.get("bookSourceName", ""))) else "",
+                               ADULT_WORD.search(str(e.get("bookSourceGroup", "")) + " " + str(e.get("bookSourceName", "")))) for e in lg], "legado"
+    return None
+
+
 def load_index(url):
     try:
         data = fetch_json(url, limit=12 << 20)
     except Exception:
         return None
     got = parse_tachiyomi(data) or parse_tachiyomi_v2(data) or parse_mangayomi(data)
-    if not got:
+    got = (got + (got[0],)) if got else (parse_scripts(data, url) or parse_novels(data))
+    if not got or not got[1]:
         return None
     digest = hashlib.sha256(json.dumps(sorted(e["name"] + e["lang"] for e in got[1])).encode()).hexdigest()[:16]
-    return {"url": url, "kind": got[0], "entries": got[1], "hash": digest}
+    return {"url": url, "kind": got[0], "entries": got[1], "hash": digest, "format": got[2]}
 
 
 # ---------- discovery ----------
@@ -222,6 +308,19 @@ def index_urls_for(meta):
             for v in q.get(key, []):
                 urls.append(v)
     urls += RAW_INDEX.findall(readme)
+    if meta.get("_kinds", set()) & TREE_KINDS:
+        for link in APP_LINK.findall(readme):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(link).query)
+            urls += [v for k in ("url", "src", "repo") for v in q.get(k, [])] or ["https://" + link.split("://", 1)[1]]
+        urls += ANY_JSON.findall(readme)
+        try:
+            tree = gh_api("repos/%s/git/trees/%s?recursive=1" % (full, urllib.parse.quote(branch)))
+            paths = [t["path"] for t in tree.get("tree", []) if t.get("type") == "blob" and t.get("size", 0) < (12 << 20)
+                     and TREE_NAMES.search(t["path"]) and not TREE_SKIP.search(t["path"])]
+            paths.sort(key=lambda x: (x.count("/"), len(x)))
+            urls += ["https://raw.githubusercontent.com/%s/%s/%s" % (full, branch, urllib.parse.quote(x)) for x in paths[:10]]
+        except Exception as e:
+            log("  tree failed:", full, e)
     for b in ("repo", branch):
         urls += ["https://raw.githubusercontent.com/%s/%s/index.min.json" % (full, b)]
     # v2 stores (extensions-lib 1.6): index.min.json only holds update stubs; index.json is the v2 list.
@@ -236,7 +335,7 @@ def index_urls_for(meta):
             u += "/index.min.json"
         if u not in clean:
             clean.append(u)
-    return clean[:12]
+    return clean[:24 if meta.get("_kinds", set()) & TREE_KINDS else 12]
 
 
 def repo_meta(full, cache):
@@ -259,8 +358,11 @@ def build_repos(blocked, seeds):
     for kind in SEARCH:
         log("search:", kind)
         for it in search(kind):
-            metas[it["full_name"].lower()] = it
-            candidates[it["full_name"].lower()] = it
+            f = it["full_name"].lower()
+            it = candidates.get(f, it)
+            it.setdefault("_kinds", set()).add(kind)
+            metas[f] = it
+            candidates[f] = it
     for s in seeds:
         m = repo_meta(s.lower(), metas)
         if m:
@@ -305,6 +407,7 @@ def build_repos(blocked, seeds):
             "updated": updated, "count": len(safe), "nsfw": len(ents) - len(safe),
             "langs": [k for k, _ in sorted(langs.items(), key=lambda kv: -kv[1])][:8],
             "sample": [e["name"] for e in safe[:6]], "score": score(meta.get("stargazers_count", 0), age, len(safe)),
+            "format": idx["format"],
             "_hash": idx["hash"],
         })
     # Forks and mirrors publish the same index: keep the best-ranked copy.
@@ -316,7 +419,14 @@ def build_repos(blocked, seeds):
         r.pop("_hash")
         out.setdefault(r["kind"], []).append(r)
     for kind in out:
-        out[kind] = sorted(out[kind], key=lambda r: -r["score"])[:PER_KIND]
+        # A repository may publish several lists (per language / per type): keep its three biggest.
+        per = {}
+        ranked = []
+        for r in sorted(out[kind], key=lambda r: (-r["score"], -r["count"])):
+            per[r["github"]] = per.get(r["github"], 0) + 1
+            if per[r["github"]] <= 3:
+                ranked.append(r)
+        out[kind] = ranked[:PER_KIND]
         log(kind, len(out[kind]), [r["github"] for r in out[kind][:5]])
     return out
 
@@ -378,9 +488,10 @@ def main():
     out = {
         "version": 1, "generated": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "aniyomi": repos.get("aniyomi", []), "mihon": repos.get("mihon", []),
-        "mangayomi": repos.get("mangayomi", []), "stremio": stremio(),
+        "mangayomi": repos.get("mangayomi", []), "scripts": repos.get("scripts", []), "novels": repos.get("novels", []),
+        "stremio": stremio(),
     }
-    if sum(len(out[k]) for k in ("aniyomi", "mihon", "mangayomi", "stremio")) == 0:
+    if sum(len(out[k]) for k in ("aniyomi", "mihon", "mangayomi", "scripts", "novels", "stremio")) == 0:
         sys.exit("nothing found; keeping the previous sources.json")
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "sources.json"), "w") as f:

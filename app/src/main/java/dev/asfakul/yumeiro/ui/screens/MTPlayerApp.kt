@@ -121,6 +121,7 @@ import dev.asfakul.yumeiro.ui.screens.online.OnlineDetailScreen
 import dev.asfakul.yumeiro.ui.screens.online.OnlineHomeScreen
 import dev.asfakul.yumeiro.ui.screens.online.OnlineSearchScreen
 import dev.asfakul.yumeiro.ui.screens.online.OnlinePlayerOverlay
+import dev.asfakul.yumeiro.ui.screens.online.OfflineSkipOverlay
 import dev.asfakul.yumeiro.online.ExtensionManager
 import dev.asfakul.yumeiro.ui.theme.DarkBackground
 import dev.asfakul.yumeiro.ui.viewmodel.MainViewModel
@@ -664,7 +665,7 @@ fun MTPlayerApp(
     val quickProfileList by dev.asfakul.yumeiro.profiles.Profiles.profiles.collectAsStateWithLifecycle()
     val quickProfileId by dev.asfakul.yumeiro.profiles.Profiles.currentFlow.collectAsStateWithLifecycle()
     var quickProfileOpen by rememberSaveable { mutableStateOf(false) }
-    val quickProfile = if (dev.asfakul.yumeiro.ui.screens.profiles.QuickProfiles.offered(context, quickProfileList.size))
+    val quickProfile = if (dev.asfakul.yumeiro.ui.screens.profiles.QuickProfiles.offered(context, dev.asfakul.yumeiro.profiles.Profiles.offered(quickProfileList, quickProfileId).size))
         quickProfileList.firstOrNull { it.id == quickProfileId } else null
     context.findActivityOrNull()?.let { act ->
         dev.asfakul.yumeiro.ui.screens.profiles.QuickProfileSheet(act, quickProfileOpen, onDismiss = { quickProfileOpen = false }, onManage = {
@@ -843,7 +844,6 @@ fun MTPlayerApp(
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.MANGA -> navigateSub(Screen.Manga.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.NOVELS -> navigateSub(Screen.Novels.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.LIVE -> openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE)
-            dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.DOWNLOADS -> navigateSub(Screen.Downloads.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.EXTENSIONS -> navigateSub(Screen.Extensions.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.SOURCES -> navigateSub(Screen.SourcesHub.route())
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.YOUTUBE -> openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.YOUTUBE)
@@ -857,7 +857,6 @@ fun MTPlayerApp(
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.MIX -> openMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.MIX)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.AUDIO -> openMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.DEVICE)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.DEVICE_VIDEOS -> openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.DEVICE)
-            dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.MY_LIST -> navigateSub(Screen.OnlineLibrary.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.HISTORY -> navigateSub(Screen.OnlineHistory.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.MARKET -> navigateSub(Screen.ExtensionMarket.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.HEALTH -> navigateSub(Screen.SourceHealth.route)
@@ -1373,6 +1372,7 @@ fun MTPlayerApp(
                             onBack = popSub,
                             onOpenTitle = openOnline,
                             onOpenExtensions = { navigateSub(Screen.Extensions.route) },
+                            onPlayVideo = viewModel::playVideo,
                         )
                         }
                         }
@@ -1596,6 +1596,10 @@ fun MTPlayerApp(
                                 onBack = popSub,
                                 onPlayVideo = viewModel::playVideo,
                                 onBrowse = { videoSourcePicked = true; videoSource = dev.asfakul.yumeiro.ui.screens.online.VideoSource.ONLINE; navigateTop(Screen.Videos.route) },
+                                // r39 item 31: a saved manga / novel opens its title page (chapters read from the phone).
+                                onOpenReading = { r ->
+                                    navigateSub(if (r.manga) Screen.MangaTitle.route(r.source, r.url, r.title, r.cover) else Screen.NovelTitle.route(r.source, r.url, r.title, r.cover))
+                                },
                             )
                         }
                     }
@@ -1984,6 +1988,8 @@ fun MTPlayerApp(
                     }) else null,
                     overlay = when {
                         online != null -> { visible, player -> OnlinePlayerOverlay(visible, player, closePlayer) }
+                        // r37 item 22: a downloaded episode / movie skips its intro and outro offline.
+                        video.id.startsWith("download:") -> { _, player -> OfflineSkipOverlay(player, video.id) }
                         // G8-TV7A: Download for links / website videos when no watch page is docked (TV, landscape).
                         isStream -> { visible, _ -> StreamPlayerOverlay(visible, video.uri) }
                         else -> null

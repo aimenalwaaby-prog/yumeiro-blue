@@ -37,10 +37,11 @@ class OtherCopyTest {
         assertEquals("Try v71 from Adam Knight Mega Repo", OtherCopy.label(pick!!))
     }
 
-    @Test fun nothingWhenTwoCopiesAreAlreadyInstalled() {
+    /** r37 item 10: no limit of two copies per name; a third copy is still offered (old code: null). */
+    @Test fun aThirdCopyIsOfferedWhenTwoAreInstalled() {
         val a = installed(phisher, "phisher98", 73, "s73")
         val b = installed(adam, "Adam Knight Mega Repo", 71, "s71")
-        assertNull(OtherCopy.pick(a, listOf(a, b), market))
+        assertEquals("JoeTinnySpace", OtherCopy.pick(a, listOf(a, b), market)?.repoName)
     }
 
     @Test fun skipsDownBrokenAndTooNewCopies() {

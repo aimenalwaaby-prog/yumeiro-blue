@@ -62,6 +62,13 @@
 #     page off screen so a Hikari extension can read the DOM after its scripts. No JS bridge, SafeWebView.harden,
 #     allowFileAccess/allowContentAccess = false where it is created, only http(s) URLs load or navigate
 #     (isWebUrl, HikariHostTest), and the WebView is destroyed after one read.
+# 12. (2026-12-07, r39) Pinning (rule 2): tracking/mal/MalTrack.kt (MyAnimeList API v2 list updates and title search;
+#     myanimelist.net is HTTPS-only in network_security_config.xml, the token never leaves api.myanimelist.net) and
+#     addons/BlocklistDiscovery.kt (GitHub contents API listing public ad-block lists, no account data; github.com is
+#     HTTPS-only). Content access (rule 6): online/web/AdGate.kt sink() and online/reddit/RedditBrowserFeed.kt set
+#     allowFileAccess/allowContentAccess = false where the WebView is created. JavaScript (rule 3/4 shape):
+#     RedditBrowserFeed.kt loads only https://www.reddit.com/robots.txt off screen so the feed request carries
+#     Reddit's own browser check; no JS bridge, SafeWebView.harden, destroyed after one read.
 #  7. java/unsafe-cert-trust in network/DnsMessage.kt (DNS-over-TLS): the socket comes from the system
 #     SSLSocketFactory (system CAs, no custom TrustManager), sets endpointIdentificationAlgorithm = "HTTPS" via
 #     setSSLParameters before the handshake and then checks the name with the system HostnameVerifier. The
@@ -72,7 +79,7 @@ def suppressed:
   | ((($r == "java/weak-cryptographic-algorithm") or ($r == "java/potentially-weak-cryptographic-algorithm"))
       and ($u | test("^app/src/main/java/(eu/kanade/|dev/asfakul/yumeiro/sources/js/JsCrypto\\.kt$|dev/asfakul/yumeiro/sources/ecosystem/ScriptCrypto\\.kt$|dev/asfakul/yumeiro/youtube/YtAuthHash\\.kt$|dev/asfakul/yumeiro/scrobble/LastFmSignature\\.kt$|com/lagradost/cloudstream3/extractors/(Vidplay|VidSrcTo)\\.kt$)")))
     or (($r == "java/android/missing-certificate-pinning")
-      and ($u | test("^app/src/main/java/dev/asfakul/yumeiro/(tracking/(Kitsu|Trakt|Simkl)|scrobble/LastFm|lyrics/LrcLib|sources/servers/PlexProvider|notify/(PushWake|CloudAlerts)|youtube/YtAccount|online/subtitles/(OpenSubtitles|SubDL|SubSource)|online/anime/(AniList|AniSkip|AnimeIds)|youtube/music/YtMusicApi|notify/FcmPush|online/ExtensionMarket|sources/UniversalAdd|subtitles/OnlineSubtitles|online/EpisodeStills|online/upcoming/Upcoming|stream/TeraBoxApi|stream/torrent/TorrentEngine|online/telegram/td/TdEngine|tracking/v2/TrackReading|online/meta/TitleFacts|online/anime/IntroDb|network/AppProxy|online/subtitles/FreeSubtitles|sports/SportsScores)\\.kt$")))
+      and ($u | test("^app/src/main/java/dev/asfakul/yumeiro/(tracking/(Kitsu|Trakt|Simkl)|scrobble/LastFm|lyrics/LrcLib|sources/servers/PlexProvider|notify/(PushWake|CloudAlerts)|youtube/YtAccount|online/subtitles/(OpenSubtitles|SubDL|SubSource)|online/anime/(AniList|AniSkip|AnimeIds)|youtube/music/YtMusicApi|notify/FcmPush|online/ExtensionMarket|sources/UniversalAdd|subtitles/OnlineSubtitles|online/EpisodeStills|online/upcoming/Upcoming|stream/TeraBoxApi|stream/torrent/TorrentEngine|online/telegram/td/TdEngine|tracking/v2/TrackReading|online/meta/TitleFacts|online/anime/IntroDb|network/AppProxy|online/subtitles/FreeSubtitles|sports/SportsScores|tracking/mal/MalTrack|addons/BlocklistDiscovery)\\.kt$")))
     or (($r == "java/android/websettings-javascript-enabled")
       and (($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/settings/YouTubeAccountScreen.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/online/BrowserCheckHost.kt")
@@ -80,13 +87,14 @@ def suppressed:
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/online/web/HeadlessCapture.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/online/web/BrowserCheck.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/stream/CloudRecapture.kt")
-        or ($u == "app/src/main/java/dev/asfakul/yumeiro/sources/ecosystem/HikariHost.kt")))
+        or ($u == "app/src/main/java/dev/asfakul/yumeiro/sources/ecosystem/HikariHost.kt")
+        or ($u == "app/src/main/java/dev/asfakul/yumeiro/online/reddit/RedditBrowserFeed.kt")))
     or (($r == "java/android/webview-addjavascriptinterface")
       and (($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/stream/PageStreamFinderDialog.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/online/web/HeadlessCapture.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/stream/CloudRecapture.kt")))
     or (($r == "java/android/websettings-allow-content-access")
-      and ($u | test("^app/src/main/java/dev/asfakul/yumeiro/(ui/screens/stream/PageStreamFinderDialog|ui/screens/settings/YouTubeAccountScreen|online/web/HeadlessCapture|online/ExtensionCheckWindows|sources/ecosystem/HikariHost)\\.kt$")))
+      and ($u | test("^app/src/main/java/dev/asfakul/yumeiro/(ui/screens/stream/PageStreamFinderDialog|ui/screens/settings/YouTubeAccountScreen|online/web/HeadlessCapture|online/ExtensionCheckWindows|sources/ecosystem/HikariHost|online/web/AdGate|online/reddit/RedditBrowserFeed)\\.kt$")))
     or ((($r == "java/weak-cryptographic-algorithm") or ($r == "java/potentially-weak-cryptographic-algorithm"))
       and ($u == "app/src/main/java/dev/asfakul/yumeiro/online/download/HlsDownloader.kt"))
     or (($r == "java/unsafe-cert-trust")

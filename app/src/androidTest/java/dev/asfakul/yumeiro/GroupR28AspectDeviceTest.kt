@@ -190,12 +190,12 @@ class GroupR28AspectDeviceTest {
         // The paused player keeps its controls; one tap on the picture hides them, so the whole picture can be
         // measured (runs 46324975692 / 46324977589: the full-screen time labels at 78 % were counted as picture, and
         // a 100% Original picture lay between the bands that avoid the controls).
-        var clear = !has("video_more_btn")
+        var clear = !has("video_player_back_btn")
         if (!clear) {
             // Tap an empty edge of the picture: the centre is the play/pause button (run 46328008084 resumed
             // playback there, so "the paused picture is steady" compared two different frames).
             runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performTouchInput { click(Offset(width * 0.06f, height * 0.5f)) } }
-            clear = runCatching { rule.waitUntil(4_000) { !has("video_more_btn") }; true }.getOrDefault(false)
+            clear = runCatching { rule.waitUntil(4_000) { !has("video_player_back_btn") }; true }.getOrDefault(false)
             rule.runOnUiThread { PlaybackSession.playerForTest?.pause() }
             pause(900)
         }

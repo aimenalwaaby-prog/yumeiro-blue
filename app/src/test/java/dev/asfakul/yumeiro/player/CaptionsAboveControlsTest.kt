@@ -54,4 +54,22 @@ class CaptionsAboveControlsTest {
     @Test fun unmeasuredViewFallsBackToTheBase() {
         assertEquals(base, SubtitleStyleSettings.bottomPaddingFraction(SubtitleStyle(), 0, 0, 10), 0f)
     }
+
+    // r37: cues with their own line position ignore the padding, so the whole caption layer moves instead.
+    @Test fun captionLayerMovesAboveTheControls() {
+        val barTop = h - 260 // seek bar + action row
+        val shift = SubtitleStyleSettings.controlsShiftPx(top, h, barTop)
+        assertTrue("layer bottom (${top + h - shift}) must be above the controls ($barTop)", top + h - shift < barTop)
+        assertEquals(260 + (h * SubtitleStyleSettings.CONTROLS_GAP).toInt(), shift)
+    }
+
+    @Test fun captionLayerRestsWhileControlsHide() {
+        assertEquals(0, SubtitleStyleSettings.controlsShiftPx(top, h, null))
+        assertEquals(0, SubtitleStyleSettings.controlsShiftPx(700, 608, 700 + 608 + 400))
+        assertEquals(0, SubtitleStyleSettings.controlsShiftPx(0, 0, 10))
+    }
+
+    @Test fun captionLayerShiftIsCapped() {
+        assertEquals((200 * SubtitleStyleSettings.MAX_BOTTOM_PADDING).toInt(), SubtitleStyleSettings.controlsShiftPx(0, 200, 20))
+    }
 }

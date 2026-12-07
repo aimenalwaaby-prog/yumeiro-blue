@@ -31,6 +31,8 @@ enum class SubtitleKind { WEBVTT, SUBRIP, SSA, VTT_NO_HEADER, UNKNOWN }
 object SubtitleSniffer {
     private val SRT_TIME = Regex("\\d{1,2}:\\d{2}:\\d{2},\\d{1,3}\\s*-->")
     private val DOT_TIME = Regex("(\\d{1,2}:)?\\d{2}:\\d{2}\\.\\d{1,3}\\s*-->")
+    /** r37: an ASS override or comment block left inside SRT / WebVTT cue text ("{*}", "{\\an8}", "{*Sung}"). */
+    private val BRACE_BLOCK = Regex("\\{[^{}\\r\\n]{0,200}\\}")
 
     /** Pure → unit tested. */
     fun kind(text: String): SubtitleKind {
@@ -50,11 +52,30 @@ object SubtitleSniffer {
         // UTF-16 files and old code pages (Windows-1250…1258, 874, CJK by language) → UTF-8; Media3 reads UTF-8 only.
         val r = dev.asfakul.yumeiro.subtitles.SubtitleCharset.detect(b, language?.takeIf { it != "und" })
         if (r.charset != "UTF-8") b = r.text.toByteArray(Charsets.UTF_8)
+        // r37: sites convert ASS to SRT / WebVTT and leave its {…} blocks in the text, which then showed on screen
+        // as "{*}Sung-kun{*Sung}". Media3 only drops the ones starting with a backslash, so they go here.
+        if (kind != SubtitleKind.SSA && b.contains('{'.code.toByte())) b = stripBraceBlocks(b.toString(Charsets.UTF_8)).toByteArray(Charsets.UTF_8)
         if (kind == SubtitleKind.VTT_NO_HEADER) {
             // "1\n00:00:01.000 --> …" style: valid WebVTT once it has the header.
             b = "WEBVTT\n\n".toByteArray() + b.toString(Charsets.UTF_8).removePrefix("\uFEFF").toByteArray()
         }
         return b
+    }
+
+    /** Removes {…} blocks from cue text lines only (never timing lines or WebVTT STYLE / NOTE blocks). Pure → unit tested. */
+    fun stripBraceBlocks(text: String): String {
+        val out = StringBuilder(text.length)
+        var inCue = false
+        for (line in text.split('\n')) {
+            if (out.isNotEmpty()) out.append('\n')
+            when {
+                line.isBlank() -> { inCue = false; out.append(line) }
+                line.contains("-->") -> { inCue = true; out.append(line) }
+                inCue && line.indexOf('{') >= 0 -> out.append(BRACE_BLOCK.replace(line, "").replace("  ", " "))
+                else -> out.append(line)
+            }
+        }
+        return out.toString()
     }
 
     fun decode(bytes: ByteArray, offset: Int, length: Int): String {

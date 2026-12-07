@@ -89,8 +89,8 @@ class GroupNPlayerSmoothnessDeviceTest {
         assertTrue("first frame", runCatching { rule.waitUntil(45_000) { PlaybackDiagnostics.state.value.firstFrame }; true }.getOrDefault(false))
         UiLiveness.pump(rule, 600)
         // Controls up (the ticker runs at 250 ms then), let the show animation settle, then count.
-        if (!has("video_more_btn")) UiLiveness.tap(rule, "video_player_root")
-        runCatching { rule.waitUntil(3_000) { has("video_more_btn") } }
+        if (!has("video_player_back_btn")) UiLiveness.tap(rule, "video_player_root")
+        runCatching { rule.waitUntil(3_000) { has("video_player_back_btn") } }
         UiLiveness.pump(rule, 500)
         content.set(0); bar.set(0); all.clear()
         fun counters(): Pair<Int, Int> { var r = 0 to 0; rule.runOnUiThread { PlaybackSession.playerForTest?.videoDecoderCounters?.let { it.ensureUpdated(); r = it.droppedBufferCount to it.renderedOutputBufferCount } }; return r }
@@ -105,7 +105,7 @@ class GroupNPlayerSmoothnessDeviceTest {
         val dropped = drop1 - drop0; val rendered = rend1 - rend0
         log("GN_CASE B15 frames rendered=$rendered dropped=$dropped (2 s, controls up)")
         FirstRun.shot("gn_b15_ticks")
-        log("GN_CASE B15 ticks time='$t0'→'$t1' contentRecompositions=$c bottomBarRecompositions=$b controls=${has("video_more_btn")} " +
+        log("GN_CASE B15 ticks time='$t0'→'$t1' contentRecompositions=$c bottomBarRecompositions=$b controls=${has("video_player_back_btn")} " +
             "state=${PlaybackDiagnostics.state.value.state} maxLagMs=${watch.maxLag.get()} total=${all.values.sum()}")
         val ours = all.entries.filter { it.key.startsWith("dev.asfakul") }.sortedByDescending { it.value }
         log("GN_CASE B15 recomposed (ours, 2 s): " + ours.take(25).joinToString { it.key.substringAfter("dev.asfakul.yumeiro.") + "=" + it.value })

@@ -63,7 +63,35 @@ object OfflineMeta {
         )
     }.getOrNull()
 
+    @Volatile private var app: Context? = null
+    /** Called at app start so [snapshot] can be read by the repository (no context there). */
+    fun init(ctx: Context) { app = ctx.applicationContext }
+
     private fun dir(ctx: Context) = File(ctx.filesDir, DIR)
+    private fun detailFile(ctx: Context, api: String, url: String) = File(dir(ctx), key(api, url) + ".detail")
+
+    /**
+     * r39 items 37-39: the whole title page (episodes per version, seasons, cast, banner, poster, ids) as it was the
+     * last time it loaded with a download in it. Kept with the downloads (not in the cache, so it is never cleaned
+     * away) and used when the title can't load: with no connection the normal title page still opens in full.
+     */
+    fun snapshot(api: String, titleUrl: String): OnlineDetail? {
+        val c = app ?: return null
+        return detailFile(c, api, titleUrl).takeIf { it.isFile }?.let { f ->
+            runCatching { dev.asfakul.yumeiro.cache.OnlineCodec.detail(f.readText()) }.getOrNull()
+        }?.let { d -> // the poster and banner kept on the phone, so the page has its pictures with no connection
+            d.copy(posterUrl = imageOrUrl(c, api, titleUrl, d.posterUrl), backgroundUrl = imageOrUrl(c, api, titleUrl, d.backgroundUrl, backdrop = true))
+        }
+    }
+
+    private fun saveSnapshot(ctx: Context, d: OnlineDetail) {
+        runCatching {
+            dir(ctx).mkdirs()
+            val f = detailFile(ctx, d.api, d.url)
+            val tmp = File(f.parentFile, f.name + ".tmp")
+            tmp.writeText(dev.asfakul.yumeiro.cache.OnlineCodec.detail(d)); tmp.renameTo(f)
+        }.onFailure { Log.w(TAG, "snapshot ${d.name}", it) }
+    }
     private fun jsonFile(ctx: Context, api: String, url: String) = File(dir(ctx), key(api, url) + ".json")
     /** The saved poster or backdrop for a title, if it was saved. */
     fun imageFile(ctx: Context, api: String, url: String, backdrop: Boolean = false): File =
@@ -79,6 +107,9 @@ object OfflineMeta {
 
     /** Saves [d]'s details and images (only refreshed once a day). Call off the main thread; never throws. */
     fun save(ctx: Context, d: OnlineDetail, headers: Map<String, String> = d.posterHeaders) {
+        if (app == null) app = ctx.applicationContext
+        // The page itself is kept every time (new episodes show offline too); the images at most once a day.
+        if (d.unsupportedReason == null) saveSnapshot(ctx, d)
         runCatching {
             val f = jsonFile(ctx, d.api, d.url)
             val old = get(ctx, d.api, d.url)
@@ -133,7 +164,7 @@ object OfflineMeta {
     /** Removes a title's saved details once none of its downloads are left. Call off the main thread. */
     fun forget(ctx: Context, api: String, titleUrl: String) {
         runCatching {
-            jsonFile(ctx, api, titleUrl).delete(); imageFile(ctx, api, titleUrl).delete(); imageFile(ctx, api, titleUrl, true).delete()
+            jsonFile(ctx, api, titleUrl).delete(); detailFile(ctx, api, titleUrl).delete(); imageFile(ctx, api, titleUrl).delete(); imageFile(ctx, api, titleUrl, true).delete()
         }
     }
 }

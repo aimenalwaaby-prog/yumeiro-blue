@@ -106,6 +106,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Shuffle
 import dev.asfakul.yumeiro.youtube.formatYtDuration
 import dev.asfakul.yumeiro.youtube.formatYtViews
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -320,6 +323,47 @@ private fun YtBrowse(
         }
     }
     LaunchedEffect(feeds) { loadShelves(false) }
+
+    // r37 item 28: pull down to refresh. Every feed was cached for its TTL and the For-you stream only ever
+    // appended, so YouTube had no way to show anything new. Fresh first pages are fetched first; the cards on
+    // screen are swapped only when they are in (a failed refresh keeps the page and says so).
+    var refreshing by remember { mutableStateOf(false) }
+    var topAsk by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    fun refreshForYou() {
+        if (refreshing) return
+        refreshing = true
+        val now = feeds
+        scope.launch {
+            val fresh = now.map { f -> f to async { runCatching { YouTube.feed(app, f, force = true) }.getOrNull() } }
+                .map { (f, d) -> f to d.await() }
+            if (fresh.none { (_, r) -> r != null && r.items.isNotEmpty() }) {
+                refreshing = false
+                dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.yt_refresh_failed, "Couldn't refresh. Check your connection"))
+                return@launch
+            }
+            store.shelfGen++
+            fresh.forEach { (f, r) -> if (r != null && r.items.isNotEmpty()) shelves[f.id] = Load.Ready(r.items) }
+            store.videos.clear(); store.shorts.clear(); store.turn = 0
+            now.forEach { store.feed(app, it).reset() }
+            topAsk++
+            refreshing = false
+        }
+    }
+    fun refreshFeed(f: YtFeed) {
+        if (refreshing) return
+        refreshing = true
+        scope.launch {
+            val r = runCatching { YouTube.feed(app, f, force = true) }.getOrNull()
+            if (r == null) {
+                dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.yt_refresh_failed, "Couldn't refresh. Check your connection"))
+            } else {
+                // The fresh first page is now in the cache: the list starts over from it.
+                val page = store.feed(app, f)
+                page.reset(); page.more()
+            }
+            refreshing = false
+        }
+    }
     LaunchedEffect(netOnline) { if (netOnline && shelves.values.any { it is Load.Failed }) loadShelves(false) }
 
     /** A chip's endless list: first page on first open, then more as the list nears its end. */
@@ -473,6 +517,7 @@ private fun YtBrowse(
             val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("yt_feed:" + selected.id)
             YtEndlessTrigger(listState, selected.pages && page.started && page.canLoadMore) { page.more() }
             val fcols = if (music) 1 else ytVideoColumns()
+            YtPullRefresh(refreshing, { refreshFeed(selected) }, "youtube_feed_refresh") {
             LazyColumn(Modifier.fillMaxSize().testTag("youtube_feed_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 item("feed_head") {
                     YtFeedHeader(
@@ -492,6 +537,7 @@ private fun YtBrowse(
                 if (!selected.pages && page.items.isNotEmpty()) item("fend") {
                     Text(stringResource(R.string.thats_the_whole_list_search_or), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
                 }
+            }
             }
         } else if (!music) {
             // YouTube home: one mixed stream of full-width videos with a Shorts shelf and
@@ -514,6 +560,7 @@ private fun YtBrowse(
             val anyLoading = feeds.any { shelves[it.id] == null || shelves[it.id] is Load.Loading } || paged.any { it.loading }
             val allFailed = feeds.isNotEmpty() && feeds.all { shelves[it.id] is Load.Failed }
             val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("yt_foryou")
+            LaunchedEffect(topAsk) { if (topAsk > 0) listState.scrollToItem(0) }
             val pageable = feeds.indices.filter { feeds[it].pages && paged[it].canLoadMore }
             YtEndlessTrigger(listState, videos.isNotEmpty() && pageable.isNotEmpty() && paged.none { it.loading }) {
                 // Two feeds per step keeps the stream varied without flooding the network.
@@ -522,6 +569,7 @@ private fun YtBrowse(
             }
             val cols = ytVideoColumns()
             val rows = if (cols == 1) null else remember(videos.size, videos.firstOrNull()?.id, cols) { videos.toList().chunked(cols) }
+            YtPullRefresh(refreshing, { refreshForYou() }, "youtube_home_refresh") {
             LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 if (videos.isEmpty() && anyLoading && netOnline) itemsIndexed(List(4) { it }, key = { i, _ -> "hsk$i" }) { _, _ ->
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -571,6 +619,7 @@ private fun YtBrowse(
                         color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
                     )
                 }
+            }
             }
         } else LazyColumn(Modifier.fillMaxSize().testTag("youtube_home_list"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("youtube_home"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
             item("for_you_head") {
@@ -660,6 +709,16 @@ internal fun YtEndlessTrigger(state: androidx.compose.foundation.lazy.LazyListSt
         }
     }
     LaunchedEffect(nearEnd, enabled) { if (nearEnd && enabled) onMore() }
+}
+
+/** r37 item 28: pull down for a fresh page (YouTube and YouTube Music had no way to refresh). */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun YtPullRefresh(refreshing: Boolean, onRefresh: () -> Unit, tag: String, content: @Composable () -> Unit) {
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = refreshing, onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize().testTag(tag).semantics { stateDescription = if (refreshing) "Refreshing" else "Idle" },
+    ) { content() }
 }
 
 @Composable

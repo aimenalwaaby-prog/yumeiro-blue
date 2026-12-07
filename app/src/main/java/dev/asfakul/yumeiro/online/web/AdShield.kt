@@ -100,8 +100,9 @@ object AdShield {
      * click-catcher overlays from swallowing the first tap. Captcha widgets are iframes from
      * trusted hosts and are not touched.
      */
-    const val DOCUMENT_START_JS = """(function(){try{
-var noop=function(){return null};
+    const val DOCUMENT_START_JS = """(function(){try{""" + AdGate.SINK_FN + """
+var tapAt=0;document.addEventListener('click',function(){tapAt=Date.now();},true);
+var noop=function(u){try{if(window.top===window&&u&&Date.now()-tapAt<1500)return yuSink(u);}catch(e){}return null};
 try{Object.defineProperty(window,'open',{value:noop,writable:false,configurable:false});}catch(e){window.open=noop;}
 var kill=function(){try{var els=document.querySelectorAll('body > div, body > a, body > iframe');for(var i=0;i<els.length;i++){var el=els[i];var cs=getComputedStyle(el);
 var z=parseInt(cs.zIndex||'0',10);var src=(el.src||el.href||'')+'';

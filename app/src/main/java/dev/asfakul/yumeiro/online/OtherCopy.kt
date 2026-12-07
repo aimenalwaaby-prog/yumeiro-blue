@@ -14,19 +14,16 @@ package dev.asfakul.yumeiro.online
  * why it "works there" for people on an older copy.
  *
  * So instead of guessing new selectors, Yumeiro offers the best other copy of the same extension from
- * the market, within PIN-1-DUP's cap of two copies; PIN-2 lists it as "Name · Repo" next to the first.
+ * the market, (r37 item 10: no limit on copies of one name); PIN-2 lists it as "Name · Repo" next to the first.
  * Pure, unit-tested (OtherCopyTest).
  */
 object OtherCopy {
     /**
      * The copy to offer for [installed], or null. Same internalName, another repository, not installed,
-     * loadable by this app (apiVersion), not marked down or known-broken, and the PIN-1-DUP cap not
-     * reached. A different version comes first (the same version is the same code), then curated copies,
+     * loadable by this app (apiVersion), not marked down or known-broken. A different version comes first (the same version is the same code), then curated copies,
      * then the market's score.
      */
     fun pick(installed: InstalledExtension, all: List<InstalledExtension>, market: List<RemoteExtension>, apiVersion: Int = OnlineRuntime.API_VERSION): RemoteExtension? {
-        val norm = installed.name.trim().lowercase()
-        if (all.count { it.name.trim().lowercase() == norm } >= ExtensionManager.MAX_SAME_NAME) return null
         val keys = all.mapTo(HashSet()) { it.key }
         val mine = normalizeRepoUrl(installed.repoUrl).lowercase()
         return market.asSequence()

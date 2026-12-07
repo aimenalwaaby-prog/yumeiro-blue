@@ -35,7 +35,9 @@ import java.util.concurrent.ConcurrentHashMap
  * (3 by default, see [AnticipationPolicy]) are prepared one at a time in the background through the same pipeline
  * the player uses: the title's own extension, then the other installed ones (B17), then Black Source names (F14,
  * only when opted in). A prepared episode starts at once on Next or auto-advance ([take]); anything missing or stale
- * falls back to the normal resolve. Links stay in memory only; [PrepStore] keeps misses, matches and activity.
+ * falls back to the normal resolve. r37 item 16: every prepared set is also kept in [NextVault] (on disk, per
+ * profile, 7 days), so the next episodes start from their saved links after a restart too; [PrepStore] keeps
+ * misses, matches and activity.
  *
  * Isolation: its own supervisor scope, one control coroutine, every step in runCatching (cancellation rethrown),
  * extension calls under timeouts and in the BACKGROUND lane. It never changes what is playing.
@@ -183,6 +185,7 @@ object Anticipator {
         if (loop?.isActive == true) return
         loop = scope.launch {
             runCatching { AnticipationPrefs.init(c); PrepStore.cleanup(c) }
+            withContext(Dispatchers.IO) { runCatching { NextVault.warm(c) } }
             // Profile isolation: nothing prepared for one profile is offered in another.
             launch { dev.asfakul.yumeiro.profiles.Profiles.currentFlow.drop(1).collect { clear(); touched = null } }
             while (true) {
@@ -192,13 +195,30 @@ object Anticipator {
         }
     }
 
-    /** The prepared set for this episode when it is still fresh (taken: used once). */
-    fun take(api: String, url: String, version: String, data: String, now: Long = System.currentTimeMillis()): Prepared? =
-        prepared.remove(episodeKey(api, url, version, data))?.takeIf { AnticipationPolicy.fresh(it.at, now) }
+    /**
+     * The prepared set for this episode (taken: used once): the fresh one in memory, else (r37 item 16) the one
+     * kept in [NextVault] up to 7 days. Old links that no longer play fall to the session's normal search.
+     */
+    fun take(api: String, url: String, version: String, data: String, now: Long = System.currentTimeMillis()): Prepared? {
+        val key = episodeKey(api, url, version, data)
+        val mem = prepared.remove(key)?.takeIf { AnticipationPolicy.fresh(it.at, now) }
+        val kept = app?.let { c -> runCatching { NextVault.take(c, key, now) }.getOrNull() }
+        return mem ?: kept
+    }
 
     /** Peek without taking (UI: "ready" marks). */
-    fun isReady(api: String, url: String, version: String, data: String, now: Long = System.currentTimeMillis()): Boolean =
-        prepared[episodeKey(api, url, version, data)]?.let { AnticipationPolicy.fresh(it.at, now) } == true
+    fun isReady(api: String, url: String, version: String, data: String, now: Long = System.currentTimeMillis()): Boolean {
+        val key = episodeKey(api, url, version, data)
+        return prepared[key]?.let { AnticipationPolicy.fresh(it.at, now) } == true ||
+            app?.let { c -> runCatching { NextVault.peek(c, key, now) }.getOrNull() } != null
+    }
+
+    /** r37 item 16: the vault already has links found in the last [AnticipationPolicy.FRESH_MS] (no new search). */
+    private fun keptFresh(c: Context, key: String, now: Long): Boolean =
+        runCatching { NextVault.peek(c, key, now) }.getOrNull()?.let { AnticipationPolicy.fresh(it.at, now) } == true
+
+    private suspend fun keep(c: Context, p: Prepared, series: String) =
+        withContext(Dispatchers.IO) { runCatching { NextVault.put(c, p, series) } }
 
     fun clear() { prepared.clear(); tries.clear() }
 
@@ -236,6 +256,7 @@ object Anticipator {
                 }
             }.getOrElse { if (it is CancellationException) throw it; Outcome.Failed(it.message ?: it.javaClass.simpleName) }
             if (o is Outcome.Ready) {
+                keep(c, o.prepared, t.series)
                 prepared[key] = o.prepared
                 while (prepared.size > MAX_PREPARED) prepared.entries.minByOrNull { it.value.at }?.let { prepared.remove(it.key) } ?: break
             }
@@ -298,6 +319,9 @@ object Anticipator {
         for (ep in window) {
             val key = episodeKey(s.api, s.detail.url, s.version, ep.data)
             if (prepared.containsKey(key)) continue
+            // r37 item 16: one at a time, nearest first; a vault entry older than the fresh window is searched
+            // again (its old links stay as the fallback until the new ones replace them).
+            if (withContext(Dispatchers.IO) { keptFresh(c, key, now) }) continue
             if (data.isMiss(key, now)) continue
             val tr = tries[key]
             val at = AnticipationPolicy.retryAt(tr?.count ?: 0, tr?.at ?: 0L) ?: continue
@@ -340,6 +364,7 @@ object Anticipator {
                     prepared[key] = o.prepared
                     while (prepared.size > MAX_PREPARED) prepared.entries.minByOrNull { it.value.at }?.let { prepared.remove(it.key) } ?: break
                     tries.remove(key)
+                    keep(c, o.prepared, series)
                     Log.i(TAG, "ready ${ep.label}: ${o.prepared.links.size} links, ${o.prepared.subtitles.size} subtitles${o.prepared.via?.let { " (alternative from $it)" }.orEmpty()}")
                 }
             }

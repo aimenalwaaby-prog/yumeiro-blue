@@ -35,7 +35,7 @@ object AnticipationPrefs {
     fun setEnabled(context: Context, on: Boolean) {
         _enabled.value = on
         put(context, "enabled", on)
-        if (!on) Anticipator.clear()
+        if (!on) { Anticipator.clear(); runCatching { NextVault.clear(context.applicationContext) } }
     }
 
     fun setAskBeforeAlternative(context: Context, on: Boolean) { _ask.value = on; put(context, "ask_alternative", on) }

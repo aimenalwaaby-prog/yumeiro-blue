@@ -122,7 +122,7 @@ private sealed interface DetailState {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, onOpenExtensions: () -> Unit) {
+fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, onOpenExtensions: () -> Unit, onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val engine by ExtensionManager.state.collectAsState()
@@ -142,7 +142,12 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
     LaunchedEffect(api, url, engine.ready, engine.generation, attempt) {
         if (!engine.ready) return@LaunchedEffect
         val provider = ExtensionManager.provider(api)
-        if (provider == null) { state = DetailState.MissingSource(api); return@LaunchedEffect }
+        if (provider == null) {
+            // r39 item 38: the extension was removed, but the title has downloads: its kept page still opens in full.
+            val kept = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.online.download.OfflineMeta.snapshot(api, url) }
+            state = if (kept != null) DetailState.Ready(kept) else DetailState.MissingSource(api)
+            return@LaunchedEffect
+        }
         if (state !is DetailState.Ready) state = DetailState.Loading
         val result = runCatching { OnlineRepository.load(provider, url, force = attempt > 0) }
         // R16 G4 (Y7): a load cancelled by a restart of this effect (an extension finished loading,
@@ -185,11 +190,30 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
             is DetailState.Ready -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { refreshing = true; attempt++ }) {
                 DetailContent(
                     d = s.detail, onBack = onBack, onOpenTitle = onOpenTitle,
-                    onPlay = { version, index -> OnlineSession.play(context, s.detail, version, index) },
+                    onPlay = { version, index -> playOrSaved(context, scope, s.detail, version, index, onPlayVideo) },
                 )
             }
         }
     }
+}
+
+/**
+ * r39 item 39: with no connection a downloaded episode plays from the phone and any other says to connect; online
+ * everything plays as before (the source's links, tracking, next episode). The page itself always shows in full.
+ */
+internal fun playOrSaved(
+    context: android.content.Context, scope: kotlinx.coroutines.CoroutineScope, d: OnlineDetail, version: String, index: Int,
+    onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -> Unit)?,
+) {
+    if (dev.asfakul.yumeiro.network.Connectivity.isOnline(context)) { OnlineSession.play(context, d, version, index); return }
+    val eps = OnlineSession.episodesOf(d, version)
+    val data = if (index in eps.indices) eps[index].data else d.playData
+    val saved = dev.asfakul.yumeiro.online.download.PrivateDownloads.visible(dev.asfakul.yumeiro.online.download.OnlineDownloads.items.value).firstOrNull {
+        it.api == d.api && it.titleUrl == d.url && it.status == dev.asfakul.yumeiro.online.download.OnlineDownloads.Status.DONE &&
+            (it.data == data || (data == null && it.data == null))
+    }
+    if (saved != null && onPlayVideo != null) scope.launch { dev.asfakul.yumeiro.ui.screens.downloads.playDownload(context, saved, onPlayVideo) }
+    else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.offline_cant_load, "Can't load — connect to the internet"))
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -303,10 +327,23 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
         // r33 item 28: swipe left / right on the page moves to the next / previous detail tab.
         .tabSwipe(tabs.indexOf(tab).coerceAtLeast(0), tabs.size, { pickedTab = tabs[it].id }), state = listState, contentPadding = PaddingValues(bottom = 48.dp)) {
         item("hero") {
+            // r39 items 40 / 41: the person's own poster and banner first (kept on the phone).
+            val artKey = dev.asfakul.yumeiro.library.TitleArt.videoKey(d.api, d.url)
+            val myPoster = dev.asfakul.yumeiro.ui.components.rememberTitleArt(artKey, banner = false, fallback = d.posterUrl)
+            val myBanner = dev.asfakul.yumeiro.ui.components.rememberTitleArt(artKey, banner = true, fallback = d.backgroundUrl ?: myPoster)
+            var artSheet by remember { mutableStateOf(false) }
+            dev.asfakul.yumeiro.ui.components.TitleArtSheet(artKey, artSheet) { artSheet = false }
             DetailHero(
-                name = d.name, api = d.api, poster = d.posterUrl, background = d.backgroundUrl ?: d.posterUrl, headers = d.posterHeaders,
+                name = d.name, api = d.api, poster = myPoster, background = myBanner, headers = d.posterHeaders,
                 logo = d.logoUrl, onBack = onBack,
-                topEnd = { MyListCorner(d) },
+                topEnd = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // r39 item 32: this title's MyAnimeList link and sync state.
+                        dev.asfakul.yumeiro.ui.screens.tracking.MalTrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.videoKey(d.api, d.url), d.name, manga = false)
+                        dev.asfakul.yumeiro.ui.components.TitleArtButton { artSheet = true }
+                        MyListCorner(d)
+                    }
+                },
                 pills = {
                     Pill(d.type)
                     year?.let { Pill("$it", TextSecondary) }
@@ -390,6 +427,9 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                         cleanTags.forEach { Pill(it, TextTertiary) }
                     }
                 }
+                // r39 item 42: the person's note on this title (on the phone only; shows offline too).
+                Spacer(Modifier.height(12.dp))
+                dev.asfakul.yumeiro.ui.components.TitleNoteCard(dev.asfakul.yumeiro.library.TitleArt.videoKey(d.api, d.url))
             }
         }
 

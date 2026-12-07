@@ -626,7 +626,17 @@ object OnlineRepository {
             detailCache[key] = Timed(System.currentTimeMillis(), saved)
             return@withContext saved
         }
-        val resp = withContext(ProviderBase(runCatching { api.mainUrl }.getOrDefault(""))) { ExtensionCall.bounded(budgetMs(runCatching { api.loadTimeoutMs }.getOrNull(), LOAD_TIMEOUT)) { api.load(url) } } ?: throw IllegalStateException("This title isn't available anymore")
+        val resp = try {
+            withContext(ProviderBase(runCatching { api.mainUrl }.getOrDefault(""))) { ExtensionCall.bounded(budgetMs(runCatching { api.loadTimeoutMs }.getOrNull(), LOAD_TIMEOUT)) { api.load(url) } } ?: throw IllegalStateException("This title isn't available anymore")
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+            // r39 items 37-39: a title with downloads opens its full page from the copy kept with them (no connection,
+            // or the site is down). Its saved episodes play; the others say to connect.
+            dev.asfakul.yumeiro.online.download.OfflineMeta.snapshot(api.name, url)?.let { kept ->
+                detailCache[key] = Timed(System.currentTimeMillis() - CACHE_MS + 30_000L, kept)
+                return@withContext kept
+            }
+            throw e
+        }
         val detail = map(api, resp)
         detailCache[key] = Timed(System.currentTimeMillis(), detail)
         if (detail.unsupportedReason == null) dev.asfakul.yumeiro.cache.DataCache.write("detail", dk, dev.asfakul.yumeiro.cache.OnlineCodec.detail(detail))

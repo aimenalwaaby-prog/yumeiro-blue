@@ -37,6 +37,14 @@ class YouTubeAudioDataSource private constructor(
 
     override fun open(dataSpec: DataSpec): Long {
         val id = videoIdOf(dataSpec.uri) ?: return upstream.open(dataSpec).also { opened = upstream }
+        // r37 item 18: a downloaded song plays from its saved copy (works offline); a removed copy streams.
+        dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongUri(context, id)?.let { local ->
+            try {
+                return upstream.open(dataSpec.buildUpon().setUri(local).build()).also { opened = upstream }
+            } catch (e: java.io.IOException) {
+                runCatching { upstream.close() }
+            }
+        }
         YouTube.init(context)
         return try {
             openResolved(dataSpec, id, force = false)

@@ -56,11 +56,26 @@ class YumeiroRenderersFactory(context: Context) : DefaultRenderersFactory(contex
         if (faults || selector !== MediaCodecSelector.DEFAULT) setMediaCodecSelector(if (faults) DecoderFaults.wrap(selector) else selector)
     }
 
+    override fun createRenderers(
+        eventHandler: Handler,
+        videoRendererEventListener: androidx.media3.exoplayer.video.VideoRendererEventListener,
+        audioRendererEventListener: AudioRendererEventListener,
+        textRendererOutput: androidx.media3.exoplayer.text.TextOutput,
+        metadataRendererOutput: androidx.media3.exoplayer.metadata.MetadataOutput,
+    ): Array<Renderer> {
+        val out = super.createRenderers(eventHandler, videoRendererEventListener, audioRendererEventListener, textRendererOutput, metadataRendererOutput)
+        // r39 item 44: debug-only frozen-clock fault (DecoderFaults.Mode.FREEZE_*); release builds never wrap.
+        if (!dev.asfakul.yumeiro.BuildConfig.DEBUG || !DecoderFaults.freezeMode) return out
+        Log.w(TAG, "frozen-clock fault injection: ${DecoderFaults.mode}")
+        return Array(out.size) { i -> if (out[i].trackType == androidx.media3.common.C.TRACK_TYPE_VIDEO) DecoderFaults.Freezer(out[i]) else out[i] }
+    }
+
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? {
         // H-1: the dynamic range compressor sits in every sink (it copies samples through when off).
         // Encoded passthrough (TV / Atmos) never reaches a PCM processor, so the receiver's own night
         // mode applies there; decoded PCM on a TV is still compressed.
-        val drc = arrayOf<androidx.media3.common.audio.AudioProcessor>(dev.asfakul.yumeiro.player.DynamicRangeCompressor.Processor())
+        // r37 item 17: the silence meter reads the decoded audio first (it passes it on unchanged).
+        val drc = arrayOf<androidx.media3.common.audio.AudioProcessor>(dev.asfakul.yumeiro.player.SilenceWatch.Meter(), dev.asfakul.yumeiro.player.DynamicRangeCompressor.Processor())
         if (passthrough) return androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
