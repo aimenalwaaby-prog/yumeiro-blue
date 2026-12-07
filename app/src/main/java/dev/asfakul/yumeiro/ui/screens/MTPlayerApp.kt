@@ -385,6 +385,17 @@ fun MTPlayerApp(
             }
         }
     }
+    // Item 50: a tap on the playing notification brings that player back full screen.
+    val latestTrack = androidx.compose.runtime.rememberUpdatedState(playbackState.currentTrack)
+    LaunchedEffect(Unit) {
+        dev.asfakul.yumeiro.ui.navigation.PlayerNav.requests.collect { k ->
+            when (k) {
+                null -> Unit
+                dev.asfakul.yumeiro.ui.navigation.PlayerNav.Kind.VIDEO -> { if (latestPlaying.value != null) videoMinimized = false; dev.asfakul.yumeiro.ui.navigation.PlayerNav.consumed() }
+                dev.asfakul.yumeiro.ui.navigation.PlayerNav.Kind.MUSIC -> { if (latestTrack.value != null) viewModel.openNowPlaying(); dev.asfakul.yumeiro.ui.navigation.PlayerNav.consumed() }
+            }
+        }
+    }
     val videoForDetails by viewModel.videoForDetails.collectAsStateWithLifecycle()
     val showManageHiddenFoldersDialog by viewModel.showManageHiddenFoldersDialog.collectAsStateWithLifecycle()
 

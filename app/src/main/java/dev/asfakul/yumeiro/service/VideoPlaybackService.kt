@@ -37,7 +37,7 @@ class VideoPlaybackService : MediaSessionService() {
         val player = VideoSessionBridge.player ?: return
         val open = PendingIntent.getActivity(
             this, 1,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            Intent(this, MainActivity::class.java).setAction(dev.asfakul.yumeiro.ui.navigation.PlayerNav.ACTION_VIDEO).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         session = MediaSession.Builder(this, player).setId("mt_video").setSessionActivity(open).build()

@@ -123,7 +123,9 @@ class PlaybackService : MediaSessionService() {
             EqualizerManager.getInstance(this).attachAudioSession(sessionId)
         }
 
+        // Item 50: the tap opens Now Playing, not only the app.
         val intent = Intent(this, MainActivity::class.java).apply {
+            action = dev.asfakul.yumeiro.ui.navigation.PlayerNav.ACTION_MUSIC
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
 

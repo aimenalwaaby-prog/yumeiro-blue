@@ -167,6 +167,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
+        // Item 50: the playing notification brings its player back.
+        dev.asfakul.yumeiro.ui.navigation.PlayerNav.kindOf(intent?.action)?.let { dev.asfakul.yumeiro.ui.navigation.PlayerNav.open(it); return }
         if (intent?.action == UpdateNotifier.ACTION_OPEN_UPDATE) {
             // Opened from the "update ready" notification: bring the update dialog back.
             UpdateManager.get(this).showDialog()

@@ -48,7 +48,7 @@ internal object UpdateNotifier {
         OLD_CHANNEL_IDS.forEach { id -> runCatching { if (nm.getNotificationChannel(id) != null) nm.deleteNotificationChannel(id) } }
     }
 
-    private fun canNotify(context: Context): Boolean {
+    internal fun canNotify(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -64,6 +64,32 @@ internal object UpdateNotifier {
             context, NOTIFICATION_ID, intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+    }
+
+    /**
+     * Item 50: the update's download progress, Yumeiro's own notification. The system download notification it
+     * replaces can't open the app (a tap only sends a broadcast, and Android doesn't let that start a screen), so
+     * tapping the progress did nothing. A tap here brings the update window back, as it was.
+     */
+    fun notifyProgress(context: Context, tagName: String, downloaded: Long, total: Long, waiting: Boolean) {
+        if (!canNotify(context)) return
+        ensureChannel(context)
+        val pct = if (total > 0) (downloaded * 100 / total).toInt().coerceIn(0, 100) else 0
+        val n = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle("Yumeiro $tagName")
+            .setContentText(tr(R.string.downloading_update, "Downloading update…"))
+            .setProgress(100, pct, waiting || total <= 0)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setContentIntent(openAppIntent(context))
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, n)
+        } catch (_: SecurityException) { }
     }
 
     fun notifyReady(context: Context, versionName: String) {

@@ -176,12 +176,17 @@ class GroupR40Issue79ReadingDeviceTest {
         assertEquals("no kept page before (older version)", null, MangaOfflineBook.get(ctx, pid, manga.url))
         SourceHub.publishManga(bridge, listOf(provider(online = true)))
         ReadingBackfill.resetForTests()
-        rule.setContent { MTPlayerTheme { ReadingPage(onOpenManga = {}, onOpenMangaSources = {}, onResumeManga = null, onOpenNovel = {}, onOpenNovelSources = {}, onResumeNovel = null) } }
+        // One content for the whole case (a test rule sets content once): Reading first, then the title's page.
+        val onTitle = androidx.compose.runtime.mutableStateOf(false)
+        rule.setContent { MTPlayerTheme { Box(Modifier.fillMaxSize()) {
+            if (!onTitle.value) ReadingPage(onOpenManga = {}, onOpenMangaSources = {}, onResumeManga = null, onOpenNovel = {}, onOpenNovelSources = {}, onResumeNovel = null)
+            else MangaDetailScreen(pid, manga.url, manga.title, onBack = {}, onRead = { _, _ -> })
+        } } }
         wait("the page is kept in the background", 30_000) { MangaOfflineBook.get(ctx, pid, manga.url)?.let { it.chapters.size == 3 && it.details.description == description } == true }
         log("kept: ${MangaOfflineBook.get(ctx, pid, manga.url)?.chapters?.size} chapters")
         SourceHub.publishManga(bridge, listOf(provider(online = false)))
         network(false)
-        rule.setContent { MTPlayerTheme { Box(Modifier.fillMaxSize()) { MangaDetailScreen(pid, manga.url, manga.title, onBack = {}, onRead = { _, _ -> }) } } }
+        rule.runOnIdle { onTitle.value = true }
         wait("description offline", 30_000) { hasText(description) }
         assertTrue("chapter count offline", showText(ctx.getString(R.string.chapters_2, 3)))
         chapters.forEach { c -> assertTrue("${c.name} listed offline", showText(c.name)) }
