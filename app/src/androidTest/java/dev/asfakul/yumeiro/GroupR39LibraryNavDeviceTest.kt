@@ -22,6 +22,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.library.LibraryCategories
+import dev.asfakul.yumeiro.online.OnlineBookmarks
+import dev.asfakul.yumeiro.online.OnlineItem
 import dev.asfakul.yumeiro.profiles.Profiles
 import dev.asfakul.yumeiro.sources.manga.MangaItem
 import dev.asfakul.yumeiro.sources.manga.MangaLibrary
@@ -56,6 +58,7 @@ class GroupR39LibraryNavDeviceTest {
     @get:Rule(order = 2) val rule = createAndroidComposeRule<MainActivity>()
     private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val manga = MangaItem("yu_r39_provider", "yur39://manga/1", "Yu R39 Manga Shelf", null)
+    private val show = OnlineItem("Yu R39 Cat Show", "yur39cat://show", "YuR39CatApi", null)
     private val addedProfiles = mutableListOf<String>()
 
     private fun log(s: String) = Log.i("YuR39Lib", s)
@@ -81,6 +84,9 @@ class GroupR39LibraryNavDeviceTest {
         wait("Library page") { has("library_screen_root") }
     }
     private fun openSettings(c: SettingsCatalog.Category, root: String) {
+        if (has(root)) return
+        // A settings page restored after a restart hides the bar: step back to it first.
+        repeat(4) { if (!FirstRun.hasNav(rule, "nav_tab_settings") && !has("profile_gate") && !has("pin_pad")) back() }
         FirstRun.toTabs(rule)
         SettingsLaunch.request(c)
         wait("bar") { FirstRun.hasNav(rule, "nav_tab_settings") }
@@ -95,6 +101,7 @@ class GroupR39LibraryNavDeviceTest {
 
     @After fun clean() {
         runCatching { if (MangaLibrary.get(manga.providerId, manga.url)?.saved == true) MangaLibrary.toggleSaved(ctx, manga) }
+        runCatching { OnlineBookmarks.remove(ctx, show.api, show.url) }
         runCatching { Profiles.select(ctx, Profiles.DEFAULT) }
         runCatching { Profiles.setPin(ctx, Profiles.DEFAULT, null) }
         addedProfiles.forEach { runCatching { Profiles.remove(ctx, it) } }
@@ -138,9 +145,9 @@ class GroupR39LibraryNavDeviceTest {
         FirstRun.toTabs(rule)
         wait("bar") { FirstRun.hasNav(rule, "nav_tab_settings") }
         assertTrue("My List on the bar: ${tagsWith("mylist")}", tagsWith("nav_tab_mylist").isEmpty())
-        openSettings(SettingsCatalog.Category.NAVIGATION, "nav_order_row_nav_tab_settings".let { t -> if (has(t)) t else "settings_root" })
+        openSettings(SettingsCatalog.Category.NAVIGATION, "nav_order_row_nav_tab_settings")
         settle(800)
-        wait("Navigation bar editor") { tagsWith("nav_order_row_").isNotEmpty() || tagsWith("nav_more_row_").isNotEmpty() }
+        wait("Navigation bar editor") { tagsWith("nav_order_row_").isNotEmpty() && tagsWith("nav_more_row_").isNotEmpty() }
         FirstRun.shot("r39_nav_b_editor")
         assertTrue("My List offered: ${tagsWith("mylist")}", tagsWith("mylist").isEmpty())
         runCatching { NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.MANGA, false) }
@@ -148,6 +155,8 @@ class GroupR39LibraryNavDeviceTest {
     }
 
     @Test fun c_categoriesCreateRenameMoveDeleteAndReadingIsSeparate() {
+        // The category tabs show once something is saved.
+        OnlineBookmarks.save(ctx, show, OnlineBookmarks.Status.PLAN)
         openLibrary()
         runCatching { rule.onNodeWithTag("library_video", true).performScrollToNode(hasTestTag("lib_cat_video")) }; settle(400)
         wait("Video category row") { has("lib_cat_video_edit") }
