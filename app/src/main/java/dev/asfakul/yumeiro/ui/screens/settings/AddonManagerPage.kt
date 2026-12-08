@@ -102,7 +102,13 @@ internal fun AddonManagerPage() {
                 tr(R.string.am_check, "Check add-ons for updates"),
                 if (checking) tr(R.string.am_checking, "Checking every repository…") else tr(R.string.am_pending_n, "Updates ready: %1\$d", pending.size),
                 "addons_check",
-            ) { run("check") { AddonManager.checkUpdates(context.applicationContext); null } }
+            ) { run("check") {
+                AddonManager.checkUpdates(context.applicationContext)
+                // r44 N17: what was found installs right away for add-ons with automatic updates on (no Update tap).
+                if (!AddonManager.autoAll(context)) null
+                else AddonManager.updateAll(context.applicationContext, onlyAuto = true).first.takeIf { it.isNotEmpty() }
+                    ?.let { tr(R.string.am_updated_n, "Updated %1\$d", it.size) }
+            } }
             if (pending.isNotEmpty()) {
                 SettingsDivider()
                 SettingsActionRow(tr(R.string.am_update_all, "Update all add-ons"), pending.values.joinToString { it.name }.take(160), "addons_update_all") {

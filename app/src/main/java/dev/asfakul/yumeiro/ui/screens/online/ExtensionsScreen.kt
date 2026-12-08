@@ -167,6 +167,13 @@ fun ExtensionsScreen(
     }
     LaunchedEffect(engine.ready, engine.repos.size) { if (engine.ready) check(false) }
     val updates = remember(available, engine.installed) { ExtensionManager.updatesFrom(available) }
+    // r44 N17 (owner: "extensions don't update automatically, they wait for the user"): updates found here go in
+    // right away, silently, for every extension with automatic updates on, the same way the background check does.
+    LaunchedEffect(updates) {
+        if (updates.isEmpty()) return@LaunchedEffect
+        val r = ExtensionManager.applyAuto(context.applicationContext, updates) ?: return@LaunchedEffect
+        if (r.updated.isNotEmpty()) afterChange()
+    }
 
     fun afterChange() { OnlineRepository.clearCaches() }
 
