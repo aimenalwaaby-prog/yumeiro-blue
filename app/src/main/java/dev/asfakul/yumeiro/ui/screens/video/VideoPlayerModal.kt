@@ -813,20 +813,47 @@ private fun VideoPlayerModalContent(
         }
         // Round 13: a source that started but then buffers forever (dead CDN, expired token
         // mid-file) also moves on to the next source, at the same position.
+        // r46 Q3: a stall right after the first frame reopens the same source after 8 s (a new connection, what closing
+        // and playing again did by hand), then the next source, then the error card; never a silent frozen frame.
         LaunchedEffect(video.id) {
             val watch = dev.asfakul.yumeiro.player.StallWatch()
+            val L = dev.asfakul.yumeiro.player.StallLadder
+            val done = mutableListOf<dev.asfakul.yumeiro.player.StallLadder.Step>()
+            var playedMs = 0L
+            var playingS = 0
             while (true) {
                 delay(1_000L)
+                if (exoPlayer.isPlaying) { playedMs += 1_000L; if (++playingS >= L.RECOVERED_AFTER_S) done.clear() } else playingS = 0
                 val dead = watch.tick(
                     buffering = exoPlayer.playbackState == Player.STATE_BUFFERING && exoPlayer.playWhenReady && !resolving && !waitingForNetwork,
                     firstFrame = dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value.firstFrame,
                     online = dev.asfakul.yumeiro.network.Connectivity.online.value,
                     bufferedPositionMs = exoPlayer.bufferedPosition,
+                    stuckNowMs = L.stuckMs(playedMs),
                 )
-                if (dead) {
-                    showToast(tr(R.string.this_source_stopped_sending_video_trying, "This source stopped sending video — trying another"))
-                    if (onFatalError(exoPlayer.currentPosition)) return@LaunchedEffect
+                if (!dead) continue
+                val pos = exoPlayer.currentPosition
+                var step = L.next(done)
+                android.util.Log.i("VideoPlayer", "r46-q3 stalled at $pos ms (played ${playedMs} ms): $step")
+                if (step == dev.asfakul.yumeiro.player.StallLadder.Step.REOPEN) {
+                    done += step
+                    showToast(tr(R.string.still_loading_reopening_the_video, "Still loading — reopening the video"))
+                    // prepare() alone does nothing on a prepared player: stop first so the loader opens a new connection.
+                    exoPlayer.stop(); exoPlayer.seekTo(pos); exoPlayer.prepare(); exoPlayer.playWhenReady = true
+                    continue
                 }
+                if (step == dev.asfakul.yumeiro.player.StallLadder.Step.NEXT_SOURCE) {
+                    done += step
+                    showToast(tr(R.string.this_source_stopped_sending_video_trying, "This source stopped sending video — trying another"))
+                    if (onFatalError(pos)) return@LaunchedEffect
+                    step = L.next(done, nextSourceFailed = true)
+                    android.util.Log.i("VideoPlayer", "r46-q3 no other source: $step")
+                }
+                showErrorCard(
+                    tr(R.string.couldnt_start_this_video, "Couldn't start this video"),
+                    tr(R.string.the_picture_stopped_and_every_fix, "The picture stopped and nothing Yumeiro tried brought it back. Try again or pick another source."),
+                )
+                return@LaunchedEffect
             }
         }
     }
