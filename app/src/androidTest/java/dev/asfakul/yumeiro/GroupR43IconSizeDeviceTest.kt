@@ -49,7 +49,7 @@ class GroupR43IconSizeDeviceTest {
         }
         rule.waitForIdle()
         val icon = w("gr43_icon"); val own = w("gr43_own"); val btn = w("gr43_btn")
-        val ok = UiScale.compact && icon == 20.dp && own == 16.dp && btn >= 40.dp
+        val ok = UiScale.compact && kotlin.math.abs(icon.value - 20f) <= 0.6f && kotlin.math.abs(own.value - 16f) <= 0.6f && btn.value >= 40f
         Log.i("YuR43Size", "GR43_ICON ${if (ok) "PASS" else "FAIL"} compact=${UiScale.compact} icon=$icon own=$own button=$btn")
         assertEquals("default icon", 20f, icon.value, 0.6f)
         assertEquals("caller size wins", 16f, own.value, 0.6f)

@@ -41,6 +41,7 @@ class GroupR42FrostDeviceTest {
     @get:Rule(order = 2) val rule = createAndroidComposeRule<MainActivity>()
     private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
     private var added: String? = null
+    private var filler: String? = null
     private fun log(s: String) = Log.i("YuFrost42", s)
     private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun wait(what: String, ms: Long = 20_000, ok: () -> Boolean) {
@@ -51,10 +52,17 @@ class GroupR42FrostDeviceTest {
     private fun screen(): Bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()!!
         .copy(Bitmap.Config.ARGB_8888, false)
 
-    @After fun tearDown() { added?.let { runCatching { Profiles.remove(ctx, it) } } }
+    @After fun tearDown() {
+        added?.let { runCatching { Profiles.remove(ctx, it) } }
+        filler?.let { runCatching { Profiles.remove(ctx, it) } }
+    }
 
     @Test fun a_sheetIsFrostedGlassLikeTheDock() {
         val p = Profiles.add(ctx, "Frost", AccentTone.entries.first()); added = p.id
+        // r43: one more row, so an avatar (not the plain "Add profile" row) sits under the sheet's top strip. The r42
+        // pass measured the page through a near-blank strip (r 0.54 against 0.50); with 20 dp icons the "+" there gave
+        // too little detail (r 0.43, run 48021203976) although the sheet itself had not changed.
+        filler = Profiles.add(ctx, "Glass", AccentTone.entries.last()).id
         assertTrue("PIN set", Profiles.setPin(ctx, p.id, "4826"))
         FirstRun.toTabs(rule)
         if (!Edition.isTv) FirstRun.touchMode()
