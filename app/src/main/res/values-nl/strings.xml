@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">Naast de titel</string>
     <string name="r44_pa_more">In de knop Meer onder de tijdbalk</string>
     <string name="r44_no_browser">Geen browser op dit apparaat kan deze pagina openen</string>
+    <string name="tt_button_desc">Tracking: gekoppeld aan %1$d van %2$d trackers</string>
+    <string name="tt_hint">Wat je kijkt of leest gaat naar elke tracker waar je bent ingelogd. Stel hier een status in of corrigeer de voortgang.</string>
+    <string name="tt_not_signed">Niet ingelogd</string>
+    <string name="tt_open">Openen</string>
+    <string name="tt_sign_in_again">%1$s-login verlopen. Log opnieuw in</string>
+    <string name="tt_list_failed">Je %1$s-lijst kon niet worden gelezen</string>
+    <string name="tt_not_linked">Nog niet op je lijst</string>
+    <string name="tt_not_in_list">nog niet op je lijst</string>
+    <string name="tt_in_list">Op je lijst</string>
+    <string name="tt_find">Zoeken</string>
+    <string name="tt_search_failed">Zoeken in %1$s mislukt</string>
+    <string name="tt_no_match">Geen resultaat. Probeer een andere titel</string>
+    <string name="tt_progress">Voortgang</string>
+    <string name="tt_forward_only">%1$s houdt een kijkgeschiedenis bij, dus voortgang gaat hier alleen vooruit</string>
+    <string name="tt_saved">Opgeslagen in %1$s</string>
+    <string name="tt_save_failed">Opslaan in %1$s mislukt: %2$s</string>
+    <string name="tt_saving">Opslaan…</string>
 </resources>

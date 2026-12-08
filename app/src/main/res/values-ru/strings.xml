@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">Рядом с названием</string>
     <string name="r44_pa_more">В кнопке «Ещё» под полосой перемотки</string>
     <string name="r44_no_browser">Ни один браузер на этом устройстве не может открыть эту страницу</string>
+    <string name="tt_button_desc">Трекинг: связано с %1$d из %2$d трекеров</string>
+    <string name="tt_hint">То, что вы смотрите или читаете, отправляется в каждый трекер, где вы вошли. Здесь можно задать статус или исправить прогресс.</string>
+    <string name="tt_not_signed">Вход не выполнен</string>
+    <string name="tt_open">Открыть</string>
+    <string name="tt_sign_in_again">Вход в %1$s истёк. Войдите снова</string>
+    <string name="tt_list_failed">Не удалось прочитать ваш список %1$s</string>
+    <string name="tt_not_linked">Пока не в вашем списке</string>
+    <string name="tt_not_in_list">пока не в списке</string>
+    <string name="tt_in_list">В вашем списке</string>
+    <string name="tt_find">Найти</string>
+    <string name="tt_search_failed">Не удалось выполнить поиск в %1$s</string>
+    <string name="tt_no_match">Ничего не найдено. Попробуйте другое название</string>
+    <string name="tt_progress">Прогресс</string>
+    <string name="tt_forward_only">%1$s ведёт историю просмотров, поэтому прогресс здесь только растёт</string>
+    <string name="tt_saved">Сохранено в %1$s</string>
+    <string name="tt_save_failed">Не удалось сохранить в %1$s: %2$s</string>
+    <string name="tt_saving">Сохранение…</string>
 </resources>

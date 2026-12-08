@@ -622,7 +622,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     dev.asfakul.yumeiro.ui.components.TitleArtSheet(artKey, artSheet) { artSheet = false }
     Column(Modifier.fillMaxSize().testTag("manga_detail")) {
         SubPageHeader(title = item.title, onBack = onBack, subtitle = provider?.name) {
-            dev.asfakul.yumeiro.ui.screens.tracking.MalTrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.mangaKey(providerId, url), item.title, manga = true)
+            dev.asfakul.yumeiro.ui.screens.tracking.TrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.mangaKey(providerId, url), item.title, manga = true)
             // r44 (owner): open the title on the source's own website, in the phone's browser.
             val web = remember(provider, url) { provider?.let { p -> runCatching { p.webUrl(url) }.getOrNull() } }
             if (web != null) IconButton(onClick = { openMangaInBrowser(context, web) }, modifier = Modifier.testTag("manga_open_browser")) {

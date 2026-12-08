@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">Di sebelah tajuk</string>
     <string name="r44_pa_more">Dalam butang Lagi di bawah bar cari</string>
     <string name="r44_no_browser">Tiada pelayar pada peranti ini boleh membuka halaman ini</string>
+    <string name="tt_button_desc">Penjejakan: dipaut pada %1$d daripada %2$d penjejak</string>
+    <string name="tt_hint">Apa yang anda tonton atau baca dihantar ke setiap penjejak yang anda log masuk. Tetapkan status atau betulkan kemajuan di sini.</string>
+    <string name="tt_not_signed">Belum log masuk</string>
+    <string name="tt_open">Buka</string>
+    <string name="tt_sign_in_again">Log masuk %1$s tamat tempoh. Log masuk semula</string>
+    <string name="tt_list_failed">Tidak dapat membaca senarai %1$s anda</string>
+    <string name="tt_not_linked">Belum ada dalam senarai anda</string>
+    <string name="tt_not_in_list">belum ada dalam senarai anda</string>
+    <string name="tt_in_list">Dalam senarai anda</string>
+    <string name="tt_find">Cari</string>
+    <string name="tt_search_failed">Tidak dapat mencari di %1$s</string>
+    <string name="tt_no_match">Tiada padanan. Cuba tajuk lain</string>
+    <string name="tt_progress">Kemajuan</string>
+    <string name="tt_forward_only">%1$s menyimpan sejarah tontonan, jadi kemajuan di sini hanya boleh ke hadapan</string>
+    <string name="tt_saved">Disimpan ke %1$s</string>
+    <string name="tt_save_failed">Gagal menyimpan ke %1$s: %2$s</string>
+    <string name="tt_saving">Menyimpan…</string>
 </resources>

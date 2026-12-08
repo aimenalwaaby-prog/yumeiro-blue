@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">タイトルの横</string>
     <string name="r44_pa_more">シークバーの下の「その他」ボタン内</string>
     <string name="r44_no_browser">このページを開けるブラウザがありません</string>
+    <string name="tt_button_desc">トラッキング: %2$d 件中 %1$d 件のトラッカーに連携</string>
+    <string name="tt_hint">視聴・読書の記録は、ログイン中のすべてのトラッカーに送られます。ここでステータスの設定や進捗の修正ができます。</string>
+    <string name="tt_not_signed">未ログイン</string>
+    <string name="tt_open">開く</string>
+    <string name="tt_sign_in_again">%1$s のログインが期限切れです。もう一度ログインしてください</string>
+    <string name="tt_list_failed">%1$s のリストを読み込めませんでした</string>
+    <string name="tt_not_linked">まだリストにありません</string>
+    <string name="tt_not_in_list">まだリストにありません</string>
+    <string name="tt_in_list">リストにあります</string>
+    <string name="tt_find">探す</string>
+    <string name="tt_search_failed">%1$s を検索できませんでした</string>
+    <string name="tt_no_match">見つかりません。別のタイトルで試してください</string>
+    <string name="tt_progress">進捗</string>
+    <string name="tt_forward_only">%1$s は視聴履歴を記録するため、ここでの進捗は進めることしかできません</string>
+    <string name="tt_saved">%1$s に保存しました</string>
+    <string name="tt_save_failed">%1$s に保存できませんでした: %2$s</string>
+    <string name="tt_saving">保存中…</string>
 </resources>

@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">عنوان کے ساتھ</string>
     <string name="r44_pa_more">سیک بار کے نیچے مزید بٹن میں</string>
     <string name="r44_no_browser">اس ڈیوائس پر کوئی براؤزر یہ صفحہ نہیں کھول سکتا</string>
+    <string name="tt_button_desc">ٹریکنگ: %2$d میں سے %1$d ٹریکرز سے منسلک</string>
+    <string name="tt_hint">آپ جو دیکھتے یا پڑھتے ہیں وہ ہر سائن اِن ٹریکر کو بھیجا جاتا ہے۔ یہاں اسٹیٹس دیں یا پیش رفت درست کریں۔</string>
+    <string name="tt_not_signed">سائن اِن نہیں</string>
+    <string name="tt_open">کھولیں</string>
+    <string name="tt_sign_in_again">%1$s سائن اِن ختم ہو گیا۔ دوبارہ سائن اِن کریں</string>
+    <string name="tt_list_failed">آپ کی %1$s فہرست نہیں پڑھی جا سکی</string>
+    <string name="tt_not_linked">ابھی آپ کی فہرست میں نہیں</string>
+    <string name="tt_not_in_list">ابھی فہرست میں نہیں</string>
+    <string name="tt_in_list">آپ کی فہرست میں</string>
+    <string name="tt_find">تلاش کریں</string>
+    <string name="tt_search_failed">%1$s میں تلاش نہیں ہو سکی</string>
+    <string name="tt_no_match">کوئی مماثلت نہیں۔ دوسرا عنوان آزمائیں</string>
+    <string name="tt_progress">پیش رفت</string>
+    <string name="tt_forward_only">%1$s دیکھنے کی تاریخ رکھتا ہے، اس لیے یہاں پیش رفت صرف آگے بڑھتی ہے</string>
+    <string name="tt_saved">%1$s میں محفوظ ہو گیا</string>
+    <string name="tt_save_failed">%1$s میں محفوظ نہیں ہو سکا: %2$s</string>
+    <string name="tt_saving">محفوظ ہو رہا ہے…</string>
 </resources>

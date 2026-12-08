@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">शीर्षक के पास</string>
     <string name="r44_pa_more">सीक बार के नीचे और बटन में</string>
     <string name="r44_no_browser">इस डिवाइस पर कोई ब्राउज़र यह पेज नहीं खोल सकता</string>
+    <string name="tt_button_desc">ट्रैकिंग: %2$d में से %1$d ट्रैकर से जुड़ा</string>
+    <string name="tt_hint">आप जो देखते या पढ़ते हैं वह हर साइन-इन ट्रैकर को भेजा जाता है। यहाँ स्थिति चुनें या प्रगति ठीक करें।</string>
+    <string name="tt_not_signed">साइन इन नहीं</string>
+    <string name="tt_open">खोलें</string>
+    <string name="tt_sign_in_again">%1$s साइन-इन समाप्त। फिर से साइन इन करें</string>
+    <string name="tt_list_failed">आपकी %1$s सूची नहीं पढ़ी जा सकी</string>
+    <string name="tt_not_linked">अभी आपकी सूची में नहीं</string>
+    <string name="tt_not_in_list">अभी सूची में नहीं</string>
+    <string name="tt_in_list">आपकी सूची में</string>
+    <string name="tt_find">खोजें</string>
+    <string name="tt_search_failed">%1$s में खोज नहीं हो सकी</string>
+    <string name="tt_no_match">कोई मेल नहीं। दूसरा शीर्षक आज़माएँ</string>
+    <string name="tt_progress">प्रगति</string>
+    <string name="tt_forward_only">%1$s देखने का इतिहास रखता है, इसलिए यहाँ प्रगति सिर्फ़ आगे बढ़ती है</string>
+    <string name="tt_saved">%1$s में सहेजा गया</string>
+    <string name="tt_save_failed">%1$s में सहेजा नहीं जा सका: %2$s</string>
+    <string name="tt_saving">सहेजा जा रहा है…</string>
 </resources>

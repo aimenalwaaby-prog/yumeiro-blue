@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">Junto al título</string>
     <string name="r44_pa_more">En el botón Más bajo la barra de progreso</string>
     <string name="r44_no_browser">Ningún navegador de este dispositivo puede abrir esta página</string>
+    <string name="tt_button_desc">Seguimiento: vinculado en %1$d de %2$d rastreadores</string>
+    <string name="tt_hint">Lo que ves o lees se envía a cada rastreador en el que iniciaste sesión. Pon un estado o corrige el progreso aquí.</string>
+    <string name="tt_not_signed">Sin iniciar sesión</string>
+    <string name="tt_open">Abrir</string>
+    <string name="tt_sign_in_again">La sesión de %1$s caducó. Vuelve a iniciar sesión</string>
+    <string name="tt_list_failed">No se pudo leer tu lista de %1$s</string>
+    <string name="tt_not_linked">Aún no está en tu lista</string>
+    <string name="tt_not_in_list">aún no está en tu lista</string>
+    <string name="tt_in_list">En tu lista</string>
+    <string name="tt_find">Buscar</string>
+    <string name="tt_search_failed">No se pudo buscar en %1$s</string>
+    <string name="tt_no_match">Sin coincidencias. Prueba otro título</string>
+    <string name="tt_progress">Progreso</string>
+    <string name="tt_forward_only">%1$s guarda un historial, así que aquí el progreso solo avanza</string>
+    <string name="tt_saved">Guardado en %1$s</string>
+    <string name="tt_save_failed">No se pudo guardar en %1$s: %2$s</string>
+    <string name="tt_saving">Guardando…</string>
 </resources>

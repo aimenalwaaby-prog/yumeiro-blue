@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">제목 옆</string>
     <string name="r44_pa_more">탐색 바 아래 더보기 버튼 안</string>
     <string name="r44_no_browser">이 기기에 이 페이지를 열 수 있는 브라우저가 없습니다</string>
+    <string name="tt_button_desc">트래킹: 트래커 %2$d개 중 %1$d개에 연결됨</string>
+    <string name="tt_hint">보거나 읽은 내용은 로그인한 모든 트래커로 전송됩니다. 여기서 상태를 정하거나 진행도를 고치세요.</string>
+    <string name="tt_not_signed">로그인 안 됨</string>
+    <string name="tt_open">열기</string>
+    <string name="tt_sign_in_again">%1$s 로그인이 만료되었습니다. 다시 로그인하세요</string>
+    <string name="tt_list_failed">%1$s 목록을 읽지 못했습니다</string>
+    <string name="tt_not_linked">아직 목록에 없음</string>
+    <string name="tt_not_in_list">아직 목록에 없음</string>
+    <string name="tt_in_list">목록에 있음</string>
+    <string name="tt_find">찾기</string>
+    <string name="tt_search_failed">%1$s 검색 실패</string>
+    <string name="tt_no_match">일치 항목 없음. 다른 제목으로 시도하세요</string>
+    <string name="tt_progress">진행도</string>
+    <string name="tt_forward_only">%1$s는 시청 기록을 남기므로 여기서 진행도는 앞으로만 갑니다</string>
+    <string name="tt_saved">%1$s에 저장됨</string>
+    <string name="tt_save_failed">%1$s에 저장하지 못함: %2$s</string>
+    <string name="tt_saving">저장 중…</string>
 </resources>

@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">Di samping judul</string>
     <string name="r44_pa_more">Di tombol Lainnya di bawah bilah putar</string>
     <string name="r44_no_browser">Tidak ada browser di perangkat ini yang dapat membuka halaman ini</string>
+    <string name="tt_button_desc">Pelacakan: tertaut di %1$d dari %2$d pelacak</string>
+    <string name="tt_hint">Yang Anda tonton atau baca dikirim ke setiap pelacak yang Anda masuki. Atur status atau perbaiki progres di sini.</string>
+    <string name="tt_not_signed">Belum masuk</string>
+    <string name="tt_open">Buka</string>
+    <string name="tt_sign_in_again">Sesi %1$s kedaluwarsa. Masuk lagi</string>
+    <string name="tt_list_failed">Tidak dapat membaca daftar %1$s Anda</string>
+    <string name="tt_not_linked">Belum ada di daftar Anda</string>
+    <string name="tt_not_in_list">belum ada di daftar Anda</string>
+    <string name="tt_in_list">Ada di daftar Anda</string>
+    <string name="tt_find">Cari</string>
+    <string name="tt_search_failed">Tidak dapat mencari di %1$s</string>
+    <string name="tt_no_match">Tidak ada yang cocok. Coba judul lain</string>
+    <string name="tt_progress">Progres</string>
+    <string name="tt_forward_only">%1$s menyimpan riwayat tontonan, jadi progres di sini hanya bisa maju</string>
+    <string name="tt_saved">Disimpan ke %1$s</string>
+    <string name="tt_save_failed">Gagal menyimpan ke %1$s: %2$s</string>
+    <string name="tt_saving">Menyimpan…</string>
 </resources>

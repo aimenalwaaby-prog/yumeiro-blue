@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">Accanto al titolo</string>
     <string name="r44_pa_more">Nel pulsante Altro sotto la barra di avanzamento</string>
     <string name="r44_no_browser">Nessun browser su questo dispositivo può aprire questa pagina</string>
+    <string name="tt_button_desc">Monitoraggio: collegato a %1$d tracker su %2$d</string>
+    <string name="tt_hint">Ciò che guardi o leggi viene inviato a ogni tracker a cui hai effettuato l\'accesso. Imposta uno stato o correggi i progressi qui.</string>
+    <string name="tt_not_signed">Accesso non effettuato</string>
+    <string name="tt_open">Apri</string>
+    <string name="tt_sign_in_again">Accesso a %1$s scaduto. Accedi di nuovo</string>
+    <string name="tt_list_failed">Impossibile leggere il tuo elenco %1$s</string>
+    <string name="tt_not_linked">Non ancora nel tuo elenco</string>
+    <string name="tt_not_in_list">non ancora nell\'elenco</string>
+    <string name="tt_in_list">Nel tuo elenco</string>
+    <string name="tt_find">Trova</string>
+    <string name="tt_search_failed">Impossibile cercare su %1$s</string>
+    <string name="tt_no_match">Nessun risultato. Prova un altro titolo</string>
+    <string name="tt_progress">Progresso</string>
+    <string name="tt_forward_only">%1$s tiene una cronologia, quindi qui i progressi vanno solo avanti</string>
+    <string name="tt_saved">Salvato su %1$s</string>
+    <string name="tt_save_failed">Impossibile salvare su %1$s: %2$s</string>
+    <string name="tt_saving">Salvataggio…</string>
 </resources>

@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">کنار عنوان</string>
     <string name="r44_pa_more">در دکمهٔ بیشتر زیر نوار پیشرفت</string>
     <string name="r44_no_browser">هیچ مرورگری در این دستگاه نمی‌تواند این صفحه را باز کند</string>
+    <string name="tt_button_desc">ردیابی: به %1$d از %2$d ردیاب پیوند خورده</string>
+    <string name="tt_hint">آنچه می‌بینید یا می‌خوانید به همه ردیاب‌هایی که وارد شده‌اید فرستاده می‌شود. وضعیت را اینجا تعیین یا پیشرفت را اصلاح کنید.</string>
+    <string name="tt_not_signed">وارد نشده‌اید</string>
+    <string name="tt_open">باز کردن</string>
+    <string name="tt_sign_in_again">ورود به %1$s منقضی شد. دوباره وارد شوید</string>
+    <string name="tt_list_failed">فهرست %1$s شما خوانده نشد</string>
+    <string name="tt_not_linked">هنوز در فهرست شما نیست</string>
+    <string name="tt_not_in_list">هنوز در فهرست شما نیست</string>
+    <string name="tt_in_list">در فهرست شما</string>
+    <string name="tt_find">یافتن</string>
+    <string name="tt_search_failed">جست‌وجو در %1$s ممکن نشد</string>
+    <string name="tt_no_match">موردی پیدا نشد. عنوان دیگری را امتحان کنید</string>
+    <string name="tt_progress">پیشرفت</string>
+    <string name="tt_forward_only">%1$s تاریخچه تماشا نگه می‌دارد، پس پیشرفت اینجا فقط جلو می‌رود</string>
+    <string name="tt_saved">در %1$s ذخیره شد</string>
+    <string name="tt_save_failed">ذخیره در %1$s ممکن نشد: %2$s</string>
+    <string name="tt_saving">در حال ذخیره…</string>
 </resources>

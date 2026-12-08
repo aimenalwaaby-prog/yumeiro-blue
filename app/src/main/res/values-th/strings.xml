@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">ข้างชื่อเรื่อง</string>
     <string name="r44_pa_more">ในปุ่มเพิ่มเติมใต้แถบเลื่อน</string>
     <string name="r44_no_browser">ไม่มีเบราว์เซอร์ในอุปกรณ์นี้ที่เปิดหน้านี้ได้</string>
+    <string name="tt_button_desc">การติดตาม: เชื่อมกับ %1$d จาก %2$d ตัวติดตาม</string>
+    <string name="tt_hint">สิ่งที่คุณดูหรืออ่านจะส่งไปยังตัวติดตามทุกตัวที่ลงชื่อเข้าใช้ ตั้งสถานะหรือแก้ความคืบหน้าได้ที่นี่</string>
+    <string name="tt_not_signed">ยังไม่ได้ลงชื่อเข้าใช้</string>
+    <string name="tt_open">เปิด</string>
+    <string name="tt_sign_in_again">การลงชื่อเข้าใช้ %1$s หมดอายุ ลงชื่อเข้าใช้อีกครั้ง</string>
+    <string name="tt_list_failed">อ่านรายการ %1$s ของคุณไม่ได้</string>
+    <string name="tt_not_linked">ยังไม่อยู่ในรายการของคุณ</string>
+    <string name="tt_not_in_list">ยังไม่อยู่ในรายการ</string>
+    <string name="tt_in_list">อยู่ในรายการของคุณ</string>
+    <string name="tt_find">ค้นหา</string>
+    <string name="tt_search_failed">ค้นหาใน %1$s ไม่ได้</string>
+    <string name="tt_no_match">ไม่พบ ลองชื่อเรื่องอื่น</string>
+    <string name="tt_progress">ความคืบหน้า</string>
+    <string name="tt_forward_only">%1$s เก็บประวัติการดู ความคืบหน้าที่นี่จึงเดินหน้าได้อย่างเดียว</string>
+    <string name="tt_saved">บันทึกไปที่ %1$s แล้ว</string>
+    <string name="tt_save_failed">บันทึกไปที่ %1$s ไม่ได้: %2$s</string>
+    <string name="tt_saving">กำลังบันทึก…</string>
 </resources>

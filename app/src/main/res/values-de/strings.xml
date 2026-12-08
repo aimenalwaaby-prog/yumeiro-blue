@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">Neben dem Titel</string>
     <string name="r44_pa_more">Im Mehr-Knopf unter der Zeitleiste</string>
     <string name="r44_no_browser">Kein Browser auf diesem Gerät kann diese Seite öffnen</string>
+    <string name="tt_button_desc">Tracking: mit %1$d von %2$d Trackern verknüpft</string>
+    <string name="tt_hint">Was du schaust oder liest, geht an jeden Tracker, bei dem du angemeldet bist. Hier setzt du den Status oder korrigierst den Fortschritt.</string>
+    <string name="tt_not_signed">Nicht angemeldet</string>
+    <string name="tt_open">Öffnen</string>
+    <string name="tt_sign_in_again">%1$s-Anmeldung abgelaufen. Melde dich erneut an</string>
+    <string name="tt_list_failed">Deine %1$s-Liste konnte nicht gelesen werden</string>
+    <string name="tt_not_linked">Noch nicht auf deiner Liste</string>
+    <string name="tt_not_in_list">noch nicht auf deiner Liste</string>
+    <string name="tt_in_list">Auf deiner Liste</string>
+    <string name="tt_find">Suchen</string>
+    <string name="tt_search_failed">%1$s konnte nicht durchsucht werden</string>
+    <string name="tt_no_match">Kein Treffer. Versuche einen anderen Titel</string>
+    <string name="tt_progress">Fortschritt</string>
+    <string name="tt_forward_only">%1$s führt einen Verlauf, daher geht der Fortschritt hier nur vorwärts</string>
+    <string name="tt_saved">In %1$s gespeichert</string>
+    <string name="tt_save_failed">Speichern in %1$s fehlgeschlagen: %2$s</string>
+    <string name="tt_saving">Speichern…</string>
 </resources>

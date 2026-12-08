@@ -5345,4 +5345,21 @@
     <string name="r44_pa_top">Next to the title</string>
     <string name="r44_pa_more">In the More button under the seek bar</string>
     <string name="r44_no_browser">No browser on this device can open this page</string>
+    <string name="tt_button_desc">Tracking: linked on %1$d of %2$d trackers</string>
+    <string name="tt_hint">What you watch or read is sent to every tracker you\'re signed in to. Set a status or fix the progress here.</string>
+    <string name="tt_not_signed">Not signed in</string>
+    <string name="tt_open">Open</string>
+    <string name="tt_sign_in_again">%1$s sign-in expired. Sign in again</string>
+    <string name="tt_list_failed">Couldn\'t read your %1$s list</string>
+    <string name="tt_not_linked">Not on your list yet</string>
+    <string name="tt_not_in_list">not on your list yet</string>
+    <string name="tt_in_list">On your list</string>
+    <string name="tt_find">Find</string>
+    <string name="tt_search_failed">Couldn\'t search %1$s</string>
+    <string name="tt_no_match">No match. Try another title</string>
+    <string name="tt_progress">Progress</string>
+    <string name="tt_forward_only">%1$s keeps a watch history, so progress here only moves forward</string>
+    <string name="tt_saved">Saved to %1$s</string>
+    <string name="tt_save_failed">Couldn\'t save to %1$s: %2$s</string>
+    <string name="tt_saving">Saving…</string>
 </resources>

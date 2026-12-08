@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">Cạnh tiêu đề</string>
     <string name="r44_pa_more">Trong nút Thêm dưới thanh tua</string>
     <string name="r44_no_browser">Không có trình duyệt nào trên thiết bị này mở được trang này</string>
+    <string name="tt_button_desc">Theo dõi: đã liên kết %1$d/%2$d trình theo dõi</string>
+    <string name="tt_hint">Nội dung bạn xem hoặc đọc được gửi tới mọi trình theo dõi đã đăng nhập. Đặt trạng thái hoặc sửa tiến độ tại đây.</string>
+    <string name="tt_not_signed">Chưa đăng nhập</string>
+    <string name="tt_open">Mở</string>
+    <string name="tt_sign_in_again">Phiên %1$s đã hết hạn. Hãy đăng nhập lại</string>
+    <string name="tt_list_failed">Không đọc được danh sách %1$s của bạn</string>
+    <string name="tt_not_linked">Chưa có trong danh sách</string>
+    <string name="tt_not_in_list">chưa có trong danh sách</string>
+    <string name="tt_in_list">Trong danh sách</string>
+    <string name="tt_find">Tìm</string>
+    <string name="tt_search_failed">Không tìm được trên %1$s</string>
+    <string name="tt_no_match">Không có kết quả. Thử tên khác</string>
+    <string name="tt_progress">Tiến độ</string>
+    <string name="tt_forward_only">%1$s lưu lịch sử xem nên tiến độ ở đây chỉ tăng</string>
+    <string name="tt_saved">Đã lưu vào %1$s</string>
+    <string name="tt_save_failed">Không lưu được vào %1$s: %2$s</string>
+    <string name="tt_saving">Đang lưu…</string>
 </resources>

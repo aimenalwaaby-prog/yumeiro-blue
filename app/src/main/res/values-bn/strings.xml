@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">শিরোনামের পাশে</string>
     <string name="r44_pa_more">সিক বারের নিচে আরও বোতামে</string>
     <string name="r44_no_browser">এই ডিভাইসের কোনো ব্রাউজার এই পেজটি খুলতে পারে না</string>
+    <string name="tt_button_desc">ট্র্যাকিং: %2$d-এর মধ্যে %1$dটি ট্র্যাকারে যুক্ত</string>
+    <string name="tt_hint">আপনি যা দেখেন বা পড়েন তা সাইন-ইন করা প্রতিটি ট্র্যাকারে যায়। এখানে স্ট্যাটাস দিন বা অগ্রগতি ঠিক করুন।</string>
+    <string name="tt_not_signed">সাইন-ইন করা হয়নি</string>
+    <string name="tt_open">খুলুন</string>
+    <string name="tt_sign_in_again">%1$s সাইন-ইনের মেয়াদ শেষ। আবার সাইন ইন করুন</string>
+    <string name="tt_list_failed">আপনার %1$s তালিকা পড়া যায়নি</string>
+    <string name="tt_not_linked">এখনো আপনার তালিকায় নেই</string>
+    <string name="tt_not_in_list">এখনো তালিকায় নেই</string>
+    <string name="tt_in_list">আপনার তালিকায় আছে</string>
+    <string name="tt_find">খুঁজুন</string>
+    <string name="tt_search_failed">%1$s-এ খোঁজা যায়নি</string>
+    <string name="tt_no_match">মিল পাওয়া যায়নি। অন্য শিরোনাম চেষ্টা করুন</string>
+    <string name="tt_progress">অগ্রগতি</string>
+    <string name="tt_forward_only">%1$s দেখার ইতিহাস রাখে, তাই এখানে অগ্রগতি শুধু সামনে যায়</string>
+    <string name="tt_saved">%1$s-এ সংরক্ষিত</string>
+    <string name="tt_save_failed">%1$s-এ সংরক্ষণ করা যায়নি: %2$s</string>
+    <string name="tt_saving">সংরক্ষণ হচ্ছে…</string>
 </resources>

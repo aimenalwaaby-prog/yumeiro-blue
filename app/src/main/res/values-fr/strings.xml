@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">À côté du titre</string>
     <string name="r44_pa_more">Dans le bouton Plus sous la barre de lecture</string>
     <string name="r44_no_browser">Aucun navigateur de cet appareil ne peut ouvrir cette page</string>
+    <string name="tt_button_desc">Suivi : lié à %1$d trackers sur %2$d</string>
+    <string name="tt_hint">Ce que vous regardez ou lisez est envoyé à chaque tracker connecté. Définissez un statut ou corrigez la progression ici.</string>
+    <string name="tt_not_signed">Non connecté</string>
+    <string name="tt_open">Ouvrir</string>
+    <string name="tt_sign_in_again">Connexion %1$s expirée. Reconnectez-vous</string>
+    <string name="tt_list_failed">Impossible de lire votre liste %1$s</string>
+    <string name="tt_not_linked">Pas encore dans votre liste</string>
+    <string name="tt_not_in_list">pas encore dans votre liste</string>
+    <string name="tt_in_list">Dans votre liste</string>
+    <string name="tt_find">Trouver</string>
+    <string name="tt_search_failed">Recherche %1$s impossible</string>
+    <string name="tt_no_match">Aucun résultat. Essayez un autre titre</string>
+    <string name="tt_progress">Progression</string>
+    <string name="tt_forward_only">%1$s garde un historique : la progression ne peut qu\'avancer ici</string>
+    <string name="tt_saved">Enregistré sur %1$s</string>
+    <string name="tt_save_failed">Échec de l\'enregistrement sur %1$s : %2$s</string>
+    <string name="tt_saving">Enregistrement…</string>
 </resources>

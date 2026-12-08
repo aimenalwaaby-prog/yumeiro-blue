@@ -352,8 +352,8 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                 logo = d.logoUrl, onBack = onBack,
                 topEnd = {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        // r39 item 32: this title's MyAnimeList link and sync state.
-                        dev.asfakul.yumeiro.ui.screens.tracking.MalTrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.videoKey(d.api, d.url), d.name, manga = false)
+                        // r44 (message 17): every tracker for this title (it was MyAnimeList only).
+                        dev.asfakul.yumeiro.ui.screens.tracking.TrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.videoKey(d.api, d.url), d.name, manga = false, year = d.year, overImage = true)
                         dev.asfakul.yumeiro.ui.components.TitleArtButton { artSheet = true }
                         MyListCorner(d)
                     }

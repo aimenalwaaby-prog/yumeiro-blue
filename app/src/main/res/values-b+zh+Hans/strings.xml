@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">标题旁边</string>
     <string name="r44_pa_more">在进度条下方的“更多”按钮中</string>
     <string name="r44_no_browser">此设备上没有可打开此页面的浏览器</string>
+    <string name="tt_button_desc">追踪：已关联 %2$d 个中的 %1$d 个追踪器</string>
+    <string name="tt_hint">你观看或阅读的内容会发送到你已登录的每个追踪器。可在此设置状态或修正进度。</string>
+    <string name="tt_not_signed">未登录</string>
+    <string name="tt_open">打开</string>
+    <string name="tt_sign_in_again">%1$s 登录已过期，请重新登录</string>
+    <string name="tt_list_failed">无法读取你的 %1$s 列表</string>
+    <string name="tt_not_linked">尚未加入你的列表</string>
+    <string name="tt_not_in_list">尚未加入列表</string>
+    <string name="tt_in_list">在你的列表中</string>
+    <string name="tt_find">查找</string>
+    <string name="tt_search_failed">无法搜索 %1$s</string>
+    <string name="tt_no_match">没有匹配项，请换个标题试试</string>
+    <string name="tt_progress">进度</string>
+    <string name="tt_forward_only">%1$s 记录观看历史，因此这里的进度只能前进</string>
+    <string name="tt_saved">已保存到 %1$s</string>
+    <string name="tt_save_failed">无法保存到 %1$s：%2$s</string>
+    <string name="tt_saving">正在保存…</string>
 </resources>

@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">بجانب العنوان</string>
     <string name="r44_pa_more">في زر المزيد أسفل شريط التقدم</string>
     <string name="r44_no_browser">لا يوجد متصفح على هذا الجهاز يمكنه فتح هذه الصفحة</string>
+    <string name="tt_button_desc">التتبع: مرتبط بـ %1$d من %2$d متتبعات</string>
+    <string name="tt_hint">ما تشاهده أو تقرؤه يُرسل إلى كل متتبع سجّلت الدخول إليه. اضبط الحالة أو صحّح التقدم هنا.</string>
+    <string name="tt_not_signed">لم يتم تسجيل الدخول</string>
+    <string name="tt_open">فتح</string>
+    <string name="tt_sign_in_again">انتهت جلسة %1$s. سجّل الدخول مجددًا</string>
+    <string name="tt_list_failed">تعذّرت قراءة قائمتك في %1$s</string>
+    <string name="tt_not_linked">ليس في قائمتك بعد</string>
+    <string name="tt_not_in_list">ليس في قائمتك بعد</string>
+    <string name="tt_in_list">في قائمتك</string>
+    <string name="tt_find">بحث</string>
+    <string name="tt_search_failed">تعذّر البحث في %1$s</string>
+    <string name="tt_no_match">لا توجد نتيجة. جرّب عنوانًا آخر</string>
+    <string name="tt_progress">التقدم</string>
+    <string name="tt_forward_only">يحتفظ %1$s بسجل مشاهدة، لذا يتقدم التقدم هنا للأمام فقط</string>
+    <string name="tt_saved">تم الحفظ في %1$s</string>
+    <string name="tt_save_failed">تعذّر الحفظ في %1$s: %2$s</string>
+    <string name="tt_saving">جارٍ الحفظ…</string>
 </resources>

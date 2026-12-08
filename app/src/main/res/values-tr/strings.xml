@@ -5341,4 +5341,21 @@
     <string name="r44_pa_top">Başlığın yanında</string>
     <string name="r44_pa_more">Arama çubuğunun altındaki Diğer düğmesinde</string>
     <string name="r44_no_browser">Bu cihazdaki hiçbir tarayıcı bu sayfayı açamıyor</string>
+    <string name="tt_button_desc">Takip: %2$d izleyiciden %1$d tanesine bağlı</string>
+    <string name="tt_hint">İzlediğin veya okuduğun her şey oturum açtığın tüm izleyicilere gönderilir. Durumu buradan ayarla veya ilerlemeyi düzelt.</string>
+    <string name="tt_not_signed">Oturum açılmadı</string>
+    <string name="tt_open">Aç</string>
+    <string name="tt_sign_in_again">%1$s oturumu sona erdi. Tekrar oturum aç</string>
+    <string name="tt_list_failed">%1$s listen okunamadı</string>
+    <string name="tt_not_linked">Henüz listende değil</string>
+    <string name="tt_not_in_list">henüz listede değil</string>
+    <string name="tt_in_list">Listende</string>
+    <string name="tt_find">Bul</string>
+    <string name="tt_search_failed">%1$s aranamadı</string>
+    <string name="tt_no_match">Eşleşme yok. Başka bir başlık dene</string>
+    <string name="tt_progress">İlerleme</string>
+    <string name="tt_forward_only">%1$s izleme geçmişi tutar, bu yüzden ilerleme burada yalnızca artar</string>
+    <string name="tt_saved">%1$s\'e kaydedildi</string>
+    <string name="tt_save_failed">%1$s\'e kaydedilemedi: %2$s</string>
+    <string name="tt_saving">Kaydediliyor…</string>
 </resources>
