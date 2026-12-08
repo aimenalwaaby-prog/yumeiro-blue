@@ -28,7 +28,8 @@ object PhoneCopy {
     /** Pure: the sub folder under Movies/Yumeiro (the series folder; YouTube items keep the old place). */
     internal fun subFolder(item: OnlineDownloads.Item): String = when (item.kind) {
         OnlineDownloads.Kind.YT_VIDEO, OnlineDownloads.Kind.YT_AUDIO -> ""
-        else -> DownloadNaming.clean(item.folder, 80).takeIf { it.isNotBlank() }?.let { "/$it" }.orEmpty()
+        // clean() turns a blank name into "video"; no series name = straight into Movies/Yumeiro.
+        else -> item.folder.takeIf { it.isNotBlank() }?.let { "/" + DownloadNaming.clean(it, 80) }.orEmpty()
     }
 
     /** Pure: the name shown in the gallery (YouTube and link files carry "-<id>" in the app; it is dropped). */
