@@ -57,6 +57,9 @@ object YtDownloads {
     }
 
     suspend fun optionsFor(context: Context, id: String): Pair<StreamInfo, List<YtDownloadOptions.Choice>> = withContext(Dispatchers.IO) {
+        // r44 N7 (owner: "the codec setting has no effect"): the prefs were read only once Settings → YouTube or a
+        // YouTube video had been opened; a download straight from a list used Auto. Load them first.
+        dev.asfakul.yumeiro.youtube.YtPrefs.init(context)
         val info = YouTube.info(context, id)
         info to options(info)
     }

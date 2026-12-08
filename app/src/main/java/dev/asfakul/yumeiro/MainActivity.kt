@@ -119,6 +119,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
         dev.asfakul.yumeiro.ui.theme.GlassStyle.load(this)
         // r41 item 64: Settings > Appearance > Poster colours.
         dev.asfakul.yumeiro.ui.theme.PosterTheme.load(this)
+        // r44 N7: Settings → YouTube (download codec, audio rate / format) apply from the first download.
+        dev.asfakul.yumeiro.youtube.YtPrefs.init(this)
         lifecycleScope.launch {
             dev.asfakul.yumeiro.player.HeatGuard.level.collect { dev.asfakul.yumeiro.ui.motion.FluidMotion.onHeatChanged() }
         }
