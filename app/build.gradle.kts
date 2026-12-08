@@ -41,10 +41,11 @@ val hasReleaseSigning = listOf(releaseStoreFile, releaseStorePassword, releaseKe
   .all { it != null } && rootProject.file(releaseStoreFile!!).exists()
 
 // ---------------------------------------------------------------------------------------------
-// In-app updater configuration (GitHub Releases)
+// In-app updater configuration (GitHub Releases). The fork points only to its own
+// releases; upstream is a source-code remote and is never an APK update source.
 // ---------------------------------------------------------------------------------------------
-val updateRepoOwner = secret("MT_UPDATE_REPO_OWNER", "updateRepoOwner") ?: "siamform"
-val updateRepoName = secret("MT_UPDATE_REPO_NAME", "updateRepoName") ?: "yumeiro"
+val updateRepoOwner = secret("MT_UPDATE_REPO_OWNER", "updateRepoOwner") ?: "aimenalwaaby-prog"
+val updateRepoName = secret("MT_UPDATE_REPO_NAME", "updateRepoName") ?: "yumeiro-blue"
 
 // Optional read-only token so the updater keeps working once the repository becomes private.
 // It is injected at build time only (never committed) and lightly obfuscated in the binary.
@@ -57,8 +58,9 @@ if (updaterToken.isNotBlank() && gradle.startParameter.taskNames.any { it.contai
 val obfuscationKey = (appVersionCode * 31 + 0x5A) and 0xFF
 // SHA-256 of the official release signing certificate. The app compares its own signature
 // against it at runtime (IntegrityGuard) so re-signed / repackaged copies are flagged.
-val officialCertSha = rootProject.file(".github/release-signing-cert.sha256")
-  .takeIf { it.exists() }?.readText()?.trim()?.lowercase()?.filter { it in "0123456789abcdef" } ?: ""
+// The official Yumeiro certificate must never be trusted by this fork. Fork releases
+// use the owner's separate key configured in keystore.properties.
+val officialCertSha = ""
 val obfuscatedCert = officialCertSha.toByteArray(Charsets.US_ASCII)
   .mapIndexed { i, b -> (b.toInt() xor ((obfuscationKey + i * 7) and 0xFF)) }.joinToString(",")
 val obfuscatedToken = updaterToken.toByteArray(Charsets.UTF_8)
@@ -131,7 +133,9 @@ android {
   compileSdk { version = release(37) }
 
   defaultConfig {
-    applicationId = "dev.asfakul.yumeiro"
+    // Unique package: the official app remains installed beside this fork, with
+    // separate Android sandbox data, preferences, databases and update stream.
+    applicationId = "com.aimenalwaaby.yumeiro.blue"
     // Round 13: phones need Android 9 (API 28); Yumeiro TV keeps Android 7.0 (API 24) for TV boxes
     // and Fire TV sticks (Fire OS 6 = Android 7.1), set on the tv flavor below. API 26–28 calls
     // stay guarded (OsCompat, PipController, Privacy); java.time is desugared.

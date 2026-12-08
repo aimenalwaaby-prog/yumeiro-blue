@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="app_name">Yumeiro</string>
+    <string name="app_name">يوميرو الأزرق</string>
     <string name="widget_name">Continue watching</string>
     <string name="widget_description">Jump back into the last thing you watched</string>
     <string name="widget_overline">CONTINUE WATCHING</string>
@@ -726,7 +726,7 @@
     <string name="back_button_while_a_video_plays">Back button while a video plays</string>
     <string name="you_can_also_swipe_down_on">You can also swipe down on the video to shrink it</string>
     <string name="version_build">Version %1$s (build %2$s)</string>
-    <string name="unofficial_build_not_signed_by_the">Unofficial build — not signed by the Yumeiro developer. Download the real app from github.com/siamform/yumeiro</string>
+    <string name="unofficial_build_not_signed_by_the">Yumeiro Blue fork — signed with a separate fork key. Updates come from github.com/aimenalwaaby-prog/yumeiro-blue</string>
     <string name="developer">Developer</string>
     <string name="designer_full_stack_developer">Designer &amp; full-stack developer</string>
     <string name="made_with_love_in_bangladesh">Made with love in Bangladesh</string>

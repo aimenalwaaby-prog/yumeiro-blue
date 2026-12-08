@@ -17,7 +17,7 @@ import java.security.SecureRandom
 
 /** AniList account: sign in (OAuth implicit grant), then watched episodes update your list. */
 object AniList {
-    const val REDIRECT = "yumeiro://anilist-login"
+    const val REDIRECT = "yumeiroblue://anilist-login"
     private const val API = "https://graphql.anilist.co"
 
     fun clientId(): String = OnlineSettings.secret("anilist_client").orEmpty().ifBlank { BuildConfig.ANILIST_CLIENT_ID }
@@ -31,14 +31,14 @@ object AniList {
     }
 
     /**
-     * Handles yumeiro://anilist-login#access_token=…; returns true when consumed.
+     * Handles yumeiroblue://anilist-login#access_token=…; returns true when consumed.
      *
      * Any web page or app can open this link, so a token is only taken right after the user tapped
      * "Sign in" here (login CSRF: someone else's account must not be swapped in), and only if AniList
      * accepts it. A bad link never signs the user out.
      */
     fun handleRedirect(context: Context, uri: Uri, client: OkHttpClient): Boolean {
-        if (uri.scheme != "yumeiro" || uri.host != "anilist-login") return false
+        if (uri.scheme != "yumeiroblue" || uri.host != "anilist-login") return false
         if (!OAuthGuard.consume(context, "anilist")) return true
         val frag = uri.fragment ?: uri.query ?: return true
         val token = frag.split('&').firstOrNull { it.startsWith("access_token=") }?.substringAfter('=')?.let(Uri::decode)
@@ -89,7 +89,7 @@ object AniList {
 
 /** MyAnimeList account: OAuth with PKCE, then watched episodes update your list. */
 object MyAnimeList {
-    const val REDIRECT = "yumeiro://mal-login"
+    const val REDIRECT = "yumeiroblue://mal-login"
 
     fun clientId(): String = OnlineSettings.secret("mal_client").orEmpty().ifBlank { BuildConfig.MAL_CLIENT_ID }
     fun token(): String? = OnlineSettings.secret("mal_token")
@@ -107,7 +107,7 @@ object MyAnimeList {
     }
 
     fun handleRedirect(context: Context, uri: Uri, client: OkHttpClient): Boolean {
-        if (uri.scheme != "yumeiro" || uri.host != "mal-login") return false
+        if (uri.scheme != "yumeiroblue" || uri.host != "mal-login") return false
         if (!OAuthGuard.consume(context, "mal")) return true // not started here: ignore (login CSRF)
         val code = uri.getQueryParameter("code")?.takeIf { it.length in 8..4096 } ?: return true
         val verifier = OnlineSettings.secret("mal_verifier") ?: return true

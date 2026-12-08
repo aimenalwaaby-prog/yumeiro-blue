@@ -181,9 +181,9 @@ object AnimeSync {
         }
     }
 
-    /** OAuth redirects (yumeiro://anilist-login, yumeiro://mal-login). */
+    /** OAuth redirects (yumeiroblue://anilist-login, yumeiroblue://mal-login). */
     fun handleRedirect(context: Context, uri: Uri, done: (String) -> Unit): Boolean {
-        if (uri.scheme != "yumeiro") return false
+        if (uri.scheme != "yumeiroblue") return false
         val app = context.applicationContext
         scope.launch {
             val client = NetworkClient.get(app)
