@@ -61,6 +61,22 @@ interface MangaProvider {
     fun coverHeaders(): Map<String, String> = emptyMap()
     /** r44 (owner): the title's page on the source's own website, for "Open in browser"; null when there is none. */
     fun webUrl(url: String): String? = MangaWeb.join(baseUrl, url)
+
+    /**
+     * r44 (message 17, manga 2a): the source's own search filters (a fresh copy holding the ones in use), or null
+     * when it has none. [useFilters] sets the ones [search] sends (null = the source's defaults).
+     */
+    fun sourceFilters(): eu.kanade.tachiyomi.source.model.FilterList? = null
+    fun useFilters(filters: eu.kanade.tachiyomi.source.model.FilterList?) {}
+    /** How many of the source's filters are changed from its defaults (0 = none in use). */
+    fun filtersInUse(): Int = 0
+
+    /**
+     * r44 (message 17, manga 2b): the source's own settings (Mihon ConfigurableSource): the preferences file they
+     * are kept in, or null when the source has no settings; [setupSettings] fills the screen with them.
+     */
+    fun settingsKey(): String? = null
+    fun setupSettings(screen: androidx.preference.PreferenceScreen) {}
 }
 
 /** r44: a title's web address from the source's address and the title's own (absolute or a path). */
