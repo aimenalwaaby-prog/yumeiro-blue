@@ -162,12 +162,19 @@ internal fun ContinueRow(entries: List<OnlineHistory.Entry>, onClick: (OnlineIte
 
 /** A titled horizontal row of posters with "See all" (the classic streaming-app shelf). */
 @Composable
-internal fun PosterShelf(title: String, subtitle: String?, items: List<OnlineItem>, horizontal: Boolean, onClick: (OnlineItem) -> Unit, onSeeAll: (() -> Unit)?) {
+internal fun PosterShelf(title: String, subtitle: String?, items: List<OnlineItem>, horizontal: Boolean, onClick: (OnlineItem) -> Unit, onSeeAll: (() -> Unit)?, onNearEnd: (() -> Unit)? = null) {
     if (items.isEmpty()) return
     Column(Modifier.testTag("online_row")) {
         SectionHeader(title, subtitle = subtitle) { if (onSeeAll != null) SeeAllButton(onSeeAll) }
         dev.asfakul.yumeiro.ui.feed.FeedSlot("shelf:$title|${subtitle.orEmpty()}") {
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // r44 N4: a shelf with more pages asks for the next one when its last few cards come into view.
+            val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+            if (onNearEnd != null) {
+                val near by remember(rowState) { androidx.compose.runtime.derivedStateOf { val l = rowState.layoutInfo; l.totalItemsCount > 0 && (l.visibleItemsInfo.lastOrNull()?.index ?: 0) >= l.totalItemsCount - 4 } }
+                val cb by androidx.compose.runtime.rememberUpdatedState(onNearEnd)
+                androidx.compose.runtime.LaunchedEffect(near, items.size) { if (near) cb() }
+            }
+            LazyRow(state = rowState, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 itemsIndexed(items, key = { i, it -> "${i}_${it.key}" }) { _, it -> PosterCard(it, onClick = { onClick(it) }, horizontal = horizontal, width = 112.dp) }
             }
         }
