@@ -173,7 +173,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
         if (remote.apiVersion > OnlineRuntime.API_VERSION) {
             AppMessages.error(context, "${remote.name} needs a newer app version"); return
         }
-        scope.launch {
+        dev.asfakul.yumeiro.online.ExtensionJobs.launch {
             runCatching { ExtensionManager.install(context, remote) }
                 .onSuccess {
                     OnlineRepository.clearCaches()
@@ -181,12 +181,12 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
                     if (err != null) AppMessages.error(context, "${it.name} installed but couldn't start: $err")
                     else AppMessages.show(context, "${it.name} installed", AppMessages.Kind.SUCCESS, tr(R.string.manage, "Manage")) { onOpenExtensions() }
                 }
-                .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined) AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { install(remote) } }
+                .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined && !dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { install(remote) } }
         }
     }
     fun updateAll() {
         val list = safe.filter { it.key in updates }
-        scope.launch {
+        dev.asfakul.yumeiro.online.ExtensionJobs.launch {
             // R16 Group 2: failures were counted silently ("Updated 3 of 5", always a success toast).
             val o = dev.asfakul.yumeiro.online.ExtensionBulk.runEach(list, { it.name }) { r -> ExtensionManager.install(context, r, dev.asfakul.yumeiro.online.ExtensionReview.Mode.IF_RISKY) }
             OnlineRepository.clearCaches()

@@ -164,11 +164,11 @@ internal fun ScriptReposTab() {
                     HubCard(e.name, "${r.ecosystem.label} · v${e.version}" + (e.types.firstOrNull()?.let { " · $it" } ?: ""),
                         badge = if (have != null && !upd) tr(R.string.installed, "Installed") else null, modifier = Modifier.testTag("script_available")) {
                         if (have == null || upd) IconButton(onClick = {
-                            scope.launch {
+                            dev.asfakul.yumeiro.online.ExtensionJobs.launch {
                                 loading = true
                                 EcosystemRegistry.install(context, r, e)
                                     .onSuccess { AppMessages.success(context, tr(R.string.ua_installed, "%1\$s installed", e.name)); OnlineRepository.clearCaches() }
-                                    .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
+                                    .onFailure { if (!dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it)) }
                                 loading = false
                             }
                         }) { Icon(if (upd) Icons.Default.Refresh else Icons.Default.Download, if (upd) tr(R.string.update_3, "Update %1\$s", e.name) else tr(R.string.install_3, "Install %1\$s", e.name), tint = SpotifyGreen) }

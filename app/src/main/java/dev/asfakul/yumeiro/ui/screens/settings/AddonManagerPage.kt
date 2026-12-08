@@ -28,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +46,6 @@ import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
 import dev.asfakul.yumeiro.update.ui.formatBytes
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -58,7 +56,6 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun AddonManagerPage() {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var tick by remember { mutableIntStateOf(0) }
     val pending by AddonManager.pending.collectAsState()
     val checking by AddonManager.checking.collectAsState()
@@ -82,9 +79,11 @@ internal fun AddonManagerPage() {
     fun run(id: String, block: suspend () -> String?) {
         if (busy != null) return
         busy = id
-        scope.launch {
-            val msg = runCatching { block() }.getOrElse { it.message ?: it.javaClass.simpleName }
+        // r44: add-on downloads and updates outlive the page (leaving it showed "rememberCoroutineScope left the composition").
+        dev.asfakul.yumeiro.online.ExtensionJobs.launch {
+            val r = runCatching { block() }
             busy = null; tick++
+            val msg = r.getOrElse { if (dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) null else it.message ?: it.javaClass.simpleName }
             if (msg != null) AppMessages.show(context, msg)
         }
     }

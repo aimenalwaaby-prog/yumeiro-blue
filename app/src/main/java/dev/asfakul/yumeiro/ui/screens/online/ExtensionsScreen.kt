@@ -171,16 +171,18 @@ fun ExtensionsScreen(
     // right away, silently, for every extension with automatic updates on, the same way the background check does.
     LaunchedEffect(updates) {
         if (updates.isEmpty()) return@LaunchedEffect
-        val r = ExtensionManager.applyAuto(context.applicationContext, updates) ?: return@LaunchedEffect
-        if (r.updated.isNotEmpty()) OnlineRepository.clearCaches()
+        // Run outside the page: this effect restarts whenever an update lands (the list changes), which cancelled
+        // the run in the middle of the next install. applyAuto lets only one run go at a time.
+        val app = context.applicationContext
+        dev.asfakul.yumeiro.online.ExtensionJobs.launch { val r = ExtensionManager.applyAuto(app, updates) ?: return@launch; if (r.updated.isNotEmpty()) OnlineRepository.clearCaches() }
     }
 
     fun afterChange() { OnlineRepository.clearCaches() }
 
-    fun update(ext: InstalledExtension, remote: RemoteExtension, mode: dev.asfakul.yumeiro.online.ExtensionReview.Mode = dev.asfakul.yumeiro.online.ExtensionReview.Mode.ALWAYS): kotlinx.coroutines.Job = scope.launch {
+    fun update(ext: InstalledExtension, remote: RemoteExtension, mode: dev.asfakul.yumeiro.online.ExtensionReview.Mode = dev.asfakul.yumeiro.online.ExtensionReview.Mode.ALWAYS): kotlinx.coroutines.Job = dev.asfakul.yumeiro.online.ExtensionJobs.launch {
         runCatching { if (ext.manual) ExtensionManager.applyUpdate(context, ext, remote) else ExtensionManager.install(context, remote, mode) }
             .onSuccess { AppMessages.success(context, "${it.name} updated to v${it.version}"); afterChange() }
-            .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined) AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { update(ext, remote) } }
+            .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined && !dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { update(ext, remote) } }
     }
     /** One at a time, one summary message (R16 Group 2: was one parallel job and one toast per extension). */
     suspend fun bulkUpdate(list: List<Pair<InstalledExtension, RemoteExtension>>) {
@@ -216,7 +218,7 @@ fun ExtensionsScreen(
     }
     var checkingKey by remember { mutableStateOf<String?>(null) }
     /** Fresh check against the extension's own repository (or its download link). */
-    fun checkOne(ext: InstalledExtension) = scope.launch {
+    fun checkOne(ext: InstalledExtension) = dev.asfakul.yumeiro.online.ExtensionJobs.launch {
         checkingKey = ext.key
         val result = ExtensionManager.checkUpdate(context, ext)
         checkingKey = null
@@ -281,7 +283,7 @@ fun ExtensionsScreen(
             onSelectAll = { selected = dev.asfakul.yumeiro.online.ExtensionBulk.toggleAll(selected, shownKeys) },
             onOn = { scope.launch { bulkSet(selected, true) } },
             onOff = { scope.launch { bulkSet(selected, false) } },
-            onUpdate = { val keys = selected; scope.launch { bulkUpdate(updates.filter { it.first.key in keys }); endSelection() } },
+            onUpdate = { val keys = selected; dev.asfakul.yumeiro.online.ExtensionJobs.launch { bulkUpdate(updates.filter { it.first.key in keys }); endSelection() } },
             onRemove = { confirmBulkRemove = true },
             onCancel = { endSelection() },
         )
@@ -309,7 +311,7 @@ fun ExtensionsScreen(
                             Icon(Icons.Default.SystemUpdate, null, tint = SpotifyGreen)
                             Spacer(Modifier.width(12.dp))
                             Text("${updates.size} update${if (updates.size == 1) "" else "s"} available", color = TextPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            Button(onClick = { scope.launch { bulkUpdate(updates) } }, enabled = !bulkBusy, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), shape = yuRound(20), modifier = Modifier.testTag("extensions_update_all")) {
+                            Button(onClick = { dev.asfakul.yumeiro.online.ExtensionJobs.launch { bulkUpdate(updates) } }, enabled = !bulkBusy, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), shape = yuRound(20), modifier = Modifier.testTag("extensions_update_all")) {
                                 Text(stringResource(R.string.update_all_2))
                             }
                         }

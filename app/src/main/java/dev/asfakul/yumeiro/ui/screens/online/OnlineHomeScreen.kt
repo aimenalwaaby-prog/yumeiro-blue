@@ -883,7 +883,7 @@ fun OnlineHomeScreen(
                         otherCopy = otherCopy,
                         onOpenRow = onOpenRow,
                         onTryCopy = { copy ->
-                            scope.launch {
+                            dev.asfakul.yumeiro.online.ExtensionJobs.launch {
                                 runCatching { ExtensionManager.install(context, copy) }
                                     .onSuccess { inst ->
                                         dev.asfakul.yumeiro.online.OnlineRepository.clearCaches()
@@ -899,7 +899,7 @@ fun OnlineHomeScreen(
                                             else -> dev.asfakul.yumeiro.ui.components.AppMessages.success(context, "${inst.name} v${inst.version} from ${inst.repoName} installed")
                                         }
                                     }
-                                    .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, dev.asfakul.yumeiro.online.OnlineErrors.friendly(it)) }
+                                    .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined && !dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, dev.asfakul.yumeiro.online.OnlineErrors.friendly(it)) }
                             }
                         },
                     )

@@ -47,7 +47,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,7 +73,6 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
-import kotlinx.coroutines.launch
 import dev.asfakul.yumeiro.ui.theme.yuRound
 
 /** Categories offered on first run, in order. */
@@ -97,7 +95,6 @@ internal fun topPicks(all: List<RemoteExtension>, category: String, n: Int): Lis
 @Composable
 internal fun GetStarted(onOpenMarket: () -> Unit, onAddManually: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val extState by ExtensionManager.state.collectAsState()
     var catalog by remember { mutableStateOf<ExtensionMarket.Catalog?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -120,7 +117,7 @@ internal fun GetStarted(onOpenMarket: () -> Unit, onAddManually: () -> Unit) {
         val list = chosen.mapNotNull { byKey[it] }
         if (list.isEmpty()) return
         installing = true
-        scope.launch {
+        dev.asfakul.yumeiro.online.ExtensionJobs.launch {
             var ok = 0; val failed = mutableListOf<String>()
             for (r in list) runCatching { ExtensionManager.install(context, r, dev.asfakul.yumeiro.online.ExtensionReview.Mode.IF_RISKY) }.onSuccess { ok++ }.onFailure { failed += "${r.name}: ${OnlineErrors.friendly(it)}" }
             OnlineRepository.clearCaches()

@@ -562,7 +562,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
                 items(state.installed, key = { "i_${it.id}" }) { p ->
                     val newer = available?.firstOrNull { it.id == p.id && it.version != p.version }
                     PluginRow(p, installed = true, busy = busy == p.id, update = newer != null, onInstall = {
-                        busy = p.id; scope.launch { NovelSources.install(context, newer ?: p).onFailure { message = it.message }; busy = null }
+                        busy = p.id; dev.asfakul.yumeiro.online.ExtensionJobs.launch { NovelSources.install(context, newer ?: p).onFailure { if (!dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) message = it.message }; busy = null }
                     }, onRemove = { scope.launch(Dispatchers.IO) { NovelSources.uninstall(context, p.id) } })
                 }
             }
@@ -583,7 +583,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
                 val shown = all.filter { p -> state.installed.none { it.id == p.id } && (lang == null || p.language == lang) && (filter.isBlank() || p.name.contains(filter, true)) }
                 items(shown, key = { "a_${it.id}" }) { p ->
                     PluginRow(p, installed = false, busy = busy == p.id, update = false, onInstall = {
-                        busy = p.id; scope.launch { NovelSources.install(context, p).onSuccess { message = tr(R.string.novel_source_installed_name, "%1\$s installed").format(p.name) }.onFailure { message = it.message }; busy = null }
+                        busy = p.id; dev.asfakul.yumeiro.online.ExtensionJobs.launch { NovelSources.install(context, p).onSuccess { message = tr(R.string.novel_source_installed_name, "%1\$s installed").format(p.name) }.onFailure { message = it.message }; busy = null }
                     }, onRemove = {})
                 }
             }

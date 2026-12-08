@@ -347,11 +347,11 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
                             HubCard(a.displayName, "${a.entry.lang.uppercase()} · v${a.entry.version}" + (if (a.entry.nsfw == 1) " · 18+" else ""), badge = if (have != null && !upd) tr(R.string.installed, "Installed") else null) {
                                 if (have == null || upd) Button(
                                     onClick = {
-                                        scope.launch {
+                                        dev.asfakul.yumeiro.online.ExtensionJobs.launch {
                                             busy = a.entry.pkg
                                             TachiyomiExtensions.install(context, a)
                                                 .onSuccess { AppMessages.success(context, "${a.displayName} installed"); afterChange() }
-                                                .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
+                                                .onFailure { if (!dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it)) }
                                             busy = null
                                         }
                                     },
@@ -546,10 +546,10 @@ private fun JsTab(nav: SourcesPageNav) {
                             val upd = have != null && have.version != e.version
                             HubCard(e.name, "${jsKind(e.itemType)} · ${e.lang.uppercase()} · v${e.version}" + if (e.nsfw) " · 18+" else "", badge = if (have != null && !upd) tr(R.string.installed, "Installed") else null) {
                                 if (have == null || upd) IconButton(onClick = {
-                                    scope.launch {
+                                    dev.asfakul.yumeiro.online.ExtensionJobs.launch {
                                         JsSources.install(context, e)
                                             .onSuccess { AppMessages.success(context, "${e.name} installed"); afterChange() }
-                                            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
+                                            .onFailure { if (!dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it)) }
                                     }
                                 }) { Icon(if (upd) Icons.Default.Refresh else Icons.Default.Download, if (upd) tr(R.string.update, "Update") else tr(R.string.install, "Install"), tint = SpotifyGreen) }
                             }
