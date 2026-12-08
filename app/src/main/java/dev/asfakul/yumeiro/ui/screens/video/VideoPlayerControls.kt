@@ -13,15 +13,18 @@ import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import dev.asfakul.yumeiro.ui.theme.OnAccent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,26 +40,27 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AspectRatio
-import androidx.compose.material.icons.filled.Rotate90DegreesCw
-import androidx.compose.material.icons.filled.Audiotrack
-import androidx.compose.material.icons.filled.ClosedCaption
-import androidx.compose.material.icons.filled.ClosedCaptionDisabled
-import androidx.compose.material.icons.filled.FastForward
-import androidx.compose.material.icons.filled.FastRewind
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PictureInPicture
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.FullscreenExit
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBackIosNew
+import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.Rotate90DegreesCw
+import androidx.compose.material.icons.rounded.Audiotrack
+import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.material.icons.rounded.ClosedCaptionDisabled
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FastRewind
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PictureInPicture
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -67,9 +71,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.HighQuality
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -153,60 +157,56 @@ fun VideoPlayerTopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = edgeDp.dp, vertical = if (compact) 0.dp else 10.dp),
+            .padding(horizontal = if (actionsBelow && !compact) 16.dp else edgeDp.dp, vertical = if (compact) 0.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Back
-        IconButton(
+        // r42: the full-screen bar follows AnymeX's top controls: a 48 dp primary Back tile (26 dp rounded arrow,
+        // 18 dp corners), the title at 14 sp w600, and accent info chips under it (12 sp, 8 dp corners).
+        val anymex = !compact
+        if (anymex) {
+            PlayerTile(
+                icon = Icons.AutoMirrored.Rounded.ArrowBackIosNew,
+                description = stringResource(R.string.close_player),
+                onClick = onBackClick,
+                tag = "video_player_back_btn",
+                kind = PlayerKit.Kind.PRIMARY,
+            )
+        } else IconButton(
             onClick = onBackClick,
             modifier = Modifier
                 .minimumInteractiveComponentSize()
-                .size(if (compact) 40.dp else 44.dp)
+                .size(40.dp)
                 .testTag("video_player_back_btn")
         ) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = stringResource(R.string.close_player),
                 tint = Color.White,
                 modifier = Modifier.size(24.dp)
             )
         }
 
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.width(if (anymex) 12.dp else 6.dp))
 
-        // Title and badge
+        // Title and info chips
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = video.title,
-                style = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium,
+                style = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleSmall,
                 color = TextPrimary,
-                fontWeight = FontWeight.Bold,
+                fontWeight = if (anymex) FontWeight.SemiBold else FontWeight.Bold,
+                fontSize = if (anymex) playerSp(PlayerKit.TitleText) else androidx.compose.ui.unit.TextUnit.Unspecified,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.testTag("video_player_title")
             )
-            if (!compact) Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = yuRound(4),
-                    color = SpotifyGreen.copy(alpha = 0.25f)
-                ) {
-                    Text(
-                        text = video.resolution,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = SpotifyGreen,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = video.folderName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+            if (anymex) Row(
+                Modifier.padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (video.resolution.isNotBlank()) PlayerInfoChip(video.resolution, "video_player_chip_quality")
+                if (video.folderName.isNotBlank()) PlayerInfoChip(video.folderName, "video_player_chip_folder", Modifier.weight(1f, fill = false))
             }
         }
 
@@ -214,6 +214,9 @@ fun VideoPlayerTopBar(
             // A running sleep timer stays visible at the top while its button is down in the row.
             if (sleepLabel != null) Text(sleepLabel, color = SpotifyGreen, style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp).testTag("video_sleep_dot"))
+            // r42: the online player's tools tray sits at the end of this row; keep the title clear of it.
+            val reserve by PlayerTopReserve.width
+            if (reserve > 0.dp) Spacer(Modifier.width(reserve + 8.dp))
             return@Row
         }
 
@@ -278,7 +281,7 @@ fun VideoPlayerTopBar(
                                 .testTag("video_audio_track_btn")
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Audiotrack,
+                                imageVector = Icons.Rounded.Audiotrack,
                                 contentDescription = stringResource(R.string.audio_tracks),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
@@ -294,7 +297,7 @@ fun VideoPlayerTopBar(
                                 .testTag("video_cc_btn")
                         ) {
                             Icon(
-                                imageVector = if (captionsOn) Icons.Default.ClosedCaption else Icons.Default.ClosedCaptionDisabled,
+                                imageVector = if (captionsOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionDisabled,
                                 contentDescription = if (captionsOn) tr(R.string.captions_on, "Captions on") else tr(R.string.captions_off, "Captions off"),
                                 tint = if (captionsOn) Color.White else Color.White.copy(alpha = 0.55f),
                                 modifier = Modifier.size(20.dp)
@@ -309,7 +312,7 @@ fun VideoPlayerTopBar(
                                 .testTag("video_subtitle_btn")
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Subtitles,
+                                imageVector = Icons.Rounded.Subtitles,
                                 contentDescription = stringResource(R.string.subtitles),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
@@ -335,7 +338,7 @@ fun VideoPlayerTopBar(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Default.Speed,
+                                    imageVector = Icons.Rounded.Speed,
                                     contentDescription = stringResource(R.string.speed),
                                     tint = Color.White,
                                     modifier = Modifier.size(18.dp)
@@ -360,7 +363,7 @@ fun VideoPlayerTopBar(
                                 .testTag("video_aspect_ratio_btn")
                         ) {
                             Icon(
-                                imageVector = Icons.Default.AspectRatio,
+                                imageVector = Icons.Rounded.AspectRatio,
                                 contentDescription = stringResource(R.string.aspect_ratio),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
@@ -377,7 +380,7 @@ fun VideoPlayerTopBar(
                                     .testTag("video_pip_btn")
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.PictureInPicture,
+                                    imageVector = Icons.Rounded.PictureInPicture,
                                     contentDescription = stringResource(R.string.picture_in_picture),
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp)
@@ -409,7 +412,7 @@ fun VideoPlayerTopBar(
                                 .testTag("video_rotate_btn")
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Rotate90DegreesCw,
+                                imageVector = Icons.Rounded.Rotate90DegreesCw,
                                 contentDescription = if (rotationDegrees == 0) tr(R.string.rotate_video, "Rotate video") else "Rotate video, now ${rotationDegrees} degrees",
                                 tint = if (rotationDegrees == 0) Color.White else SpotifyGreen,
                                 modifier = Modifier.size(20.dp)
@@ -425,7 +428,7 @@ fun VideoPlayerTopBar(
                                 .testTag("video_screen_lock_btn")
                         ) {
                             Icon(
-                                imageVector = Icons.Default.LockOpen,
+                                imageVector = Icons.Rounded.LockOpen,
                                 contentDescription = stringResource(R.string.lock_controls),
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
@@ -496,7 +499,7 @@ private fun VideoPlayerMoreMenu(
         ) {
             Box {
                 Icon(
-                    imageVector = Icons.Default.MoreVert,
+                    imageVector = Icons.Rounded.MoreVert,
                     contentDescription = if (sleepLabel != null) tr(R.string.more_options_sleep_timer_on, "More options, sleep timer on") else tr(R.string.more_options, "More options"),
                     tint = Color.White,
                     modifier = Modifier.size(22.dp)
@@ -521,36 +524,36 @@ private fun VideoPlayerMoreMenu(
             overflow.forEach { c ->
                 when (c) {
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.QUALITY ->
-                        item(tr(R.string.quality, "Quality"), "video_quality_btn_menu", Icons.Default.HighQuality, qualityLabel, onQualityClick)
+                        item(tr(R.string.quality, "Quality"), "video_quality_btn_menu", Icons.Rounded.HighQuality, qualityLabel, onQualityClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.AUDIO ->
-                        item(tr(R.string.audio_tracks, "Audio tracks"), "video_audio_track_btn_menu", Icons.Default.Audiotrack, onClick = onAudioTrackClick)
+                        item(tr(R.string.audio_tracks, "Audio tracks"), "video_audio_track_btn_menu", Icons.Rounded.Audiotrack, onClick = onAudioTrackClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.SUBTITLES -> {
                         item(if (captionsOn) tr(R.string.turn_captions_off, "Turn captions off") else tr(R.string.turn_captions_on, "Turn captions on"), "video_cc_btn_menu",
-                            if (captionsOn) Icons.Default.ClosedCaptionDisabled else Icons.Default.ClosedCaption, onClick = onCaptionsToggle)
-                        item(tr(R.string.subtitles, "Subtitles"), "video_subtitle_btn_menu", Icons.Default.Subtitles, onClick = onSubtitleClick)
+                            if (captionsOn) Icons.Rounded.ClosedCaptionDisabled else Icons.Rounded.ClosedCaption, onClick = onCaptionsToggle)
+                        item(tr(R.string.subtitles, "Subtitles"), "video_subtitle_btn_menu", Icons.Rounded.Subtitles, onClick = onSubtitleClick)
                     }
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.SPEED ->
-                        item(tr(R.string.speed, "Speed"), "video_speed_btn_menu", Icons.Default.Speed, "${currentSpeed}x", onSpeedClick)
+                        item(tr(R.string.speed, "Speed"), "video_speed_btn_menu", Icons.Rounded.Speed, "${currentSpeed}x", onSpeedClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.ASPECT ->
-                        item(tr(R.string.aspect_ratio, "Aspect ratio"), "video_aspect_ratio_btn_menu", Icons.Default.AspectRatio, onClick = onAspectRatioClick)
+                        item(tr(R.string.aspect_ratio, "Aspect ratio"), "video_aspect_ratio_btn_menu", Icons.Rounded.AspectRatio, onClick = onAspectRatioClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.PIP ->
-                        item(tr(R.string.picture_in_picture_2, "Picture-in-picture"), "video_pip_btn_menu", Icons.Default.PictureInPicture, onClick = onPipClick)
+                        item(tr(R.string.picture_in_picture_2, "Picture-in-picture"), "video_pip_btn_menu", Icons.Rounded.PictureInPicture, onClick = onPipClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.INFO ->
                         item(tr(R.string.video_details, "Video details"), "video_info_btn_menu", androidx.compose.material.icons.Icons.Outlined.Movie, onClick = onInfoClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.LOCK ->
-                        item(tr(R.string.lock_controls, "Lock controls"), "video_screen_lock_btn_menu", Icons.Default.LockOpen, onClick = onLockClick)
+                        item(tr(R.string.lock_controls, "Lock controls"), "video_screen_lock_btn_menu", Icons.Rounded.LockOpen, onClick = onLockClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.ROTATE ->
-                        item(tr(R.string.rotate_video, "Rotate video"), "video_rotate_btn_menu", Icons.Default.Rotate90DegreesCw,
+                        item(tr(R.string.rotate_video, "Rotate video"), "video_rotate_btn_menu", Icons.Rounded.Rotate90DegreesCw,
                             if (rotationDegrees == 0) null else "${rotationDegrees}°", onRotateClick)
                 }
             }
             // ROT-1d: a turned picture can be set upright from the menu in every player size (the reset pill
             // only fits the full-screen player), wherever Settings put the Rotate button.
-            if (rotationDegrees != 0) item(tr(R.string.reset_rotation_2, "Reset rotation"), "video_rotate_reset_menu", Icons.Default.Rotate90DegreesCw, "${rotationDegrees}°", onRotateReset)
+            if (rotationDegrees != 0) item(tr(R.string.reset_rotation_2, "Reset rotation"), "video_rotate_reset_menu", Icons.Rounded.Rotate90DegreesCw, "${rotationDegrees}°", onRotateReset)
             if (overflow.isNotEmpty() || rotationDegrees != 0) HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-            item(tr(R.string.sleep_timer, "Sleep timer"), "video_sleep_timer_menu", Icons.Default.Bedtime, sleepLabel, onSleepTimerClick)
-            if (enhanceLabel != null) item(tr(R.string.anime4k, "Anime4K"), "video_anime4k_menu", androidx.compose.material.icons.Icons.Default.AutoFixHigh, enhanceLabel, onEnhanceClick)
-            if (onOpenInClick != null) item(tr(R.string.oi_open_in, "Open in…"), "video_open_in_menu", Icons.AutoMirrored.Filled.OpenInNew, onClick = onOpenInClick)
+            item(tr(R.string.sleep_timer, "Sleep timer"), "video_sleep_timer_menu", Icons.Rounded.Bedtime, sleepLabel, onSleepTimerClick)
+            if (enhanceLabel != null) item(tr(R.string.anime4k, "Anime4K"), "video_anime4k_menu", androidx.compose.material.icons.Icons.Rounded.AutoFixHigh, enhanceLabel, onEnhanceClick)
+            if (onOpenInClick != null) item(tr(R.string.oi_open_in, "Open in…"), "video_open_in_menu", Icons.AutoMirrored.Rounded.OpenInNew, onClick = onOpenInClick)
         }
     }
 }
@@ -572,47 +575,68 @@ fun VideoPlayerCenterControls(
     /** Lets a remote / keyboard land on play-pause when the controls open (TV). */
     playFocus: androidx.compose.ui.focus.FocusRequester? = null,
 ) {
+    // PC-1 (owner list 11): each of these can be switched off in Settings > Video player.
+    val off by dev.asfakul.yumeiro.player.VideoPrefs.extrasOff.collectAsState()
+    val skips = !compact && dev.asfakul.yumeiro.player.VideoPrefs.Extra.PREV_NEXT !in off
+    val seeks = dev.asfakul.yumeiro.player.VideoPrefs.Extra.SEEK !in off
+    // r42: AnymeX's centre controls: previous / next as 44 dp tiles (24 dp icons, 16 dp corners), play / pause an
+    // 80 dp target with a 42 dp icon, 32 dp between them (20 dp when the seek buttons sit in the row too).
     Row(
         modifier = modifier.padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 22.dp else 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(
+            when { compact -> 22.dp; seeks && skips -> PlayerKit.CenterGapWithSeek; else -> PlayerKit.CenterGap }
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // PC-1 (owner list 11): each of these can be switched off in Settings > Video player.
-        val off by dev.asfakul.yumeiro.player.VideoPrefs.extrasOff.collectAsState()
-        val skips = !compact && dev.asfakul.yumeiro.player.VideoPrefs.Extra.PREV_NEXT !in off
-        val seeks = dev.asfakul.yumeiro.player.VideoPrefs.Extra.SEEK !in off
-        if (skips) CenterRoundButton(Icons.Default.SkipPrevious, tr(R.string.previous_video, "Previous video"), onPrevious, "video_previous_btn", 46, 28, enabledLook = hasPrevious)
-        if (seeks) CenterRoundButton(Icons.Default.FastRewind, tr(R.string.rewind_10s, "Rewind 10s"), onRewind10s, "video_rewind_10s_btn", if (compact) 38 else 52, if (compact) 20 else 28)
+        @Composable
+        fun side(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, tag: String, enabledLook: Boolean = true) {
+            if (compact) CenterRoundButton(icon, label, onClick, tag, 38, 20, enabledLook = enabledLook)
+            else PlayerTile(icon, label, onClick, tag, kind = PlayerKit.Kind.NORMAL, enabledLook = enabledLook, slot = 48.dp)
+        }
+        if (skips) side(Icons.Rounded.SkipPrevious, tr(R.string.previous_video, "Previous video"), onPrevious, "video_previous_btn", hasPrevious)
+        if (seeks) side(Icons.Rounded.FastRewind, tr(R.string.rewind_10s, "Rewind 10s"), onRewind10s, "video_rewind_10s_btn")
 
         // Play / Pause / Replay
+        val playSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val playPressed by playSource.collectIsPressedAsState()
+        val playFocused by playSource.collectIsFocusedAsState()
+        val playScale by androidx.compose.animation.core.animateFloatAsState(
+            if (playPressed) PlayerKit.PressScale else 1f,
+            androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 700f), label = "play",
+        )
         Box(
             modifier = Modifier
-                .size(if (compact) 50.dp else 72.dp)
+                .size(if (compact) 50.dp else PlayerKit.PlaySize)
+                .graphicsLayer { scaleX = playScale; scaleY = playScale }
                 .clip(CircleShape)
-                .background(Color.White)
+                .background(if (compact) Color.White else Color.White.copy(alpha = if (playPressed) 0.16f else 0.08f))
+                .then(if (compact) Modifier else Modifier.border(
+                    if (playFocused) 2.dp else PlayerKit.Rim,
+                    if (playFocused) Color.White else Color.White.copy(alpha = 0.14f), CircleShape,
+                ))
                 .then(if (playFocus != null) Modifier.focusRequester(playFocus) else Modifier)
-                .clickable { onPlayPause() }
+                .clickable(interactionSource = playSource, indication = if (compact) androidx.compose.material3.ripple() else null) { onPlayPause() }
                 .testTag("video_play_pause_btn"),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = when {
-                    isEnded -> Icons.Default.Replay
-                    isPlaying -> Icons.Default.Pause
-                    else -> Icons.Default.PlayArrow
+                    isEnded -> Icons.Rounded.Replay
+                    isPlaying -> Icons.Rounded.Pause
+                    else -> Icons.Rounded.PlayArrow
                 },
                 contentDescription = when {
                     isEnded -> tr(R.string.replay, "Replay")
                     isPlaying -> tr(R.string.pause, "Pause")
                     else -> tr(R.string.play, "Play")
                 },
-                tint = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
-                modifier = Modifier.size(if (compact) 28.dp else 38.dp)
+                tint = if (compact) dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background else Color.White,
+                modifier = Modifier.size(if (compact) 28.dp else PlayerKit.PlayIcon).testTag("video_play_pause_icon")
             )
         }
 
-        if (seeks) CenterRoundButton(Icons.Default.FastForward, tr(R.string.forward_10s, "Forward 10s"), onForward10s, "video_forward_10s_btn", if (compact) 38 else 52, if (compact) 20 else 28)
-        if (skips) CenterRoundButton(Icons.Default.SkipNext, tr(R.string.next_video, "Next video"), onNext, "video_next_btn", 46, 28, enabledLook = hasNext)
+        if (seeks) side(Icons.Rounded.FastForward, tr(R.string.forward_10s, "Forward 10s"), onForward10s, "video_forward_10s_btn")
+        if (skips) side(Icons.Rounded.SkipNext, tr(R.string.next_video, "Next video"), onNext, "video_next_btn", hasNext)
     }
 }
 
@@ -744,7 +768,7 @@ fun VideoPlayerBottomBar(
             if (known != null) Text(formatDuration(durationMs), color = TextSecondary, fontSize = 11.sp)
             else DurationPending(isLive = isLive, isLoading = isLoading)
             if (showFullscreenButton) IconButton(onClick = onToggleFullscreen, modifier = Modifier.testTag("video_fullscreen_btn")) {
-                Icon(if (isFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen, if (isFullscreen) tr(R.string.exit_fullscreen, "Exit fullscreen") else tr(R.string.enter_fullscreen, "Enter fullscreen"), tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen, if (isFullscreen) tr(R.string.exit_fullscreen, "Exit fullscreen") else tr(R.string.enter_fullscreen, "Enter fullscreen"), tint = Color.White, modifier = Modifier.size(22.dp))
             }
         }
         return
@@ -760,54 +784,73 @@ fun VideoPlayerBottomBar(
         } else currentPositionMs
         val remainingMs = ((known ?: displayPos) - displayPos).coerceAtLeast(0L)
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            PlayerTimeChip(formatDuration(displayPos), TextPrimary, "video_time_position")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (known != null) PlayerTimeChip(
-                    "-${formatDuration(remainingMs)}  /  ${formatDuration(durationMs)}", TextSecondary, "video_time_duration",
-                ) else DurationPending(isLive = isLive, isLoading = isLoading)
-                if (showFullscreenButton) IconButton(
-                    onClick = onToggleFullscreen,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("video_fullscreen_btn")
-                ) {
-                    Icon(
-                        imageVector = if (isFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                        contentDescription = if (isFullscreen) tr(R.string.exit_fullscreen, "Exit fullscreen") else tr(R.string.enter_fullscreen, "Enter fullscreen"),
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp)
-                    )
+        // r42: AnymeX's bottom controls. Portrait: seek bar, then the two time chips (8 dp under it), then the action
+        // row (12 dp under them). Landscape: seek bar, then one row: time chip, the actions, length chip.
+        val portrait = androidx.compose.ui.platform.LocalConfiguration.current.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val posChip: @Composable () -> Unit = { PlayerTimeChip(formatDuration(displayPos), TextPrimary, "video_time_position") }
+        val durChip: @Composable () -> Unit = {
+            if (known != null) PlayerTimeChip(
+                "-${formatDuration(remainingMs)}  /  ${formatDuration(durationMs)}", TextPrimary, "video_time_duration",
+            ) else DurationPending(isLive = isLive, isLoading = isLoading)
+        }
+        val fullscreenTile: @Composable () -> Unit = {
+            if (showFullscreenButton) PlayerTile(
+                icon = if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                description = if (isFullscreen) tr(R.string.exit_fullscreen, "Exit fullscreen") else tr(R.string.enter_fullscreen, "Enter fullscreen"),
+                onClick = onToggleFullscreen,
+                tag = "video_fullscreen_btn",
+                kind = PlayerKit.Kind.COMPACT,
+                slot = 44.dp,
+            )
+        }
+        val slider: @Composable () -> Unit = {
+            val currentRatio = dev.asfakul.yumeiro.player.SeekMath.fraction(currentPositionMs, known)
+            MarkedSeekSlider(
+                value = if (isUserSeeking) sliderProgress else currentRatio,
+                onValueChange = onSeekProgressChange,
+                onValueChangeFinished = onSeekProgressFinish,
+                enabled = known != null,
+                durationMs = known ?: 0L,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("video_seekbar")
+                    .onGloballyPositioned { onSeekTrackTop(it.positionInWindow().y.toInt()) }
+            )
+        }
+        slider()
+        if (portrait || actionRow == null) {
+            Spacer(Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                posChip()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    durChip()
+                    if (showFullscreenButton) { Spacer(Modifier.width(6.dp)); fullscreenTile() }
                 }
             }
-        }
-
-        val currentRatio = dev.asfakul.yumeiro.player.SeekMath.fraction(currentPositionMs, known)
-        MarkedSeekSlider(
-            value = if (isUserSeeking) sliderProgress else currentRatio,
-            onValueChange = onSeekProgressChange,
-            onValueChangeFinished = onSeekProgressFinish,
-            enabled = known != null,
-            durationMs = known ?: 0L,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("video_seekbar")
-                .onGloballyPositioned { onSeekTrackTop(it.positionInWindow().y.toInt()) }
-        )
-        if (actionRow != null) {
-            Spacer(Modifier.height(2.dp))
-            actionRow()
+            if (actionRow != null) {
+                Spacer(Modifier.height(8.dp))
+                actionRow()
+            }
+        } else {
+            Row(modifier = Modifier.fillMaxWidth().testTag("video_bottom_row"), verticalAlignment = Alignment.CenterVertically) {
+                posChip()
+                Spacer(Modifier.width(16.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { actionRow() }
+                Spacer(Modifier.width(16.dp))
+                durChip()
+                if (showFullscreenButton) { Spacer(Modifier.width(6.dp)); fullscreenTile() }
+            }
         }
     }
 }
 
 /**
  * r42: the full-screen player's time, AnymeX's measure (studied, MIT, not copied): 14 sp semibold with even-width
- * digits in a small glass chip (16 x 8 dp there; 12 x 5 here, the row is slimmer). 14 sp as seen: the app's compact
+ * digits in a glass chip, 16 x 8 dp padding, 20 dp corners, a 0.5 dp rim. 14 sp as seen: the app's compact
  * text scale ([dev.asfakul.yumeiro.ui.theme.UiScale]) is undone here so the time doesn't shrink to 12 sp.
  */
 @Composable
@@ -819,13 +862,13 @@ internal fun PlayerTimeChip(text: String, color: Color, tag: String) {
         color = color,
         fontSize = (PlayerTimeSize.SP / f).sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.3.sp,
+        letterSpacing = 0.5.sp,
         maxLines = 1,
         style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
         modifier = Modifier
             .background(PlayerTimeSize.Fill, PlayerTimeSize.Shape)
             .then(Modifier.border(0.5.dp, PlayerTimeSize.Rim, PlayerTimeSize.Shape))
-            .padding(horizontal = 12.dp, vertical = 5.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .testTag(tag),
     )
 }
@@ -833,7 +876,7 @@ internal fun PlayerTimeChip(text: String, color: Color, tag: String) {
 /** r42: the player time chip's measures (see [PlayerTimeChip]). */
 object PlayerTimeSize {
     const val SP = 14f
-    val Shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    val Shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
     val Fill = Color.White.copy(alpha = 0.08f)
     val Rim = Color.White.copy(alpha = 0.14f)
 }
@@ -863,7 +906,7 @@ fun LockedFloatingUnlockButton(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Default.Lock,
+                    imageVector = Icons.Rounded.Lock,
                     contentDescription = stringResource(R.string.unlock_controls),
                     tint = Color.White,
                     modifier = Modifier.size(20.dp)

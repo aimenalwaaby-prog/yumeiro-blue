@@ -67,6 +67,7 @@ import dev.asfakul.yumeiro.ui.theme.Yume
 const val YU_SHEET_TAG = "yu_sheet"
 /** r42: present while a sheet draws the frosted (blurred) glass. */
 const val YU_SHEET_FROST_TAG = "yu_sheet_frost"
+const val YU_SHEET_BODY_TAG = "yu_sheet_body"
 
 /**
  * r31 §2, the modal rule: every popup in Yumeiro is this one bottom sheet. It slides up over a scrim, has a
@@ -135,8 +136,22 @@ fun YuSheet(
                 shouldDismissOnClickOutside = dismissOnClickOutside,
             ),
         ) {
+            // r42: a long sheet stops [YuSheetDefaults.TopGap] under the status bar (or the cutout), so it never runs
+            // up into the top bezel; its list scrolls inside instead. Before, with the sheet's own insets at zero,
+            // a tall sheet (and a sheet opened from another sheet) grew to the very top edge of the screen.
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val windowH = with(density) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp() }
+            val topInset = with(density) {
+                maxOf(
+                    androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(this),
+                    androidx.compose.foundation.layout.WindowInsets.displayCutout.getTop(this),
+                ).toDp()
+            }
+            val maxH = YuSheetDefaults.maxHeight(windowH, topInset)
             Column(
                 Modifier.fillMaxWidth()
+                    .then(if (maxH > 0.dp) Modifier.heightIn(max = maxH) else Modifier)
+                    .testTag(YU_SHEET_BODY_TAG)
                     .then(if (frosted && haze != null) Modifier.clip(Yume.shapeSheet).hazeEffect(haze) {
                         blurRadius = radius
                         inputScale = dev.asfakul.yumeiro.ui.theme.LiquidGlass.InputScale
@@ -148,7 +163,11 @@ fun YuSheet(
                         fallbackTint = HazeTint(YuSheetDefaults.container(palette, false, ambient))
                     }.testTag(YU_SHEET_FROST_TAG) else Modifier)
                     .sheetRim({ 0 }, palette)
-                    .windowInsetsPadding(androidx.compose.material3.BottomSheetDefaults.windowInsets),
+                    .windowInsetsPadding(
+                        androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(
+                            androidx.compose.foundation.layout.WindowInsetsSides.Bottom + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal,
+                        ),
+                    ),
             ) {
                 if (handle != null) Box(
                     Modifier.fillMaxWidth().semantics {
@@ -156,7 +175,7 @@ fun YuSheet(
                         if (dismissOnClickOutside) onClick { scope.launch { runCatching { sheetState.hide() } }.invokeOnCompletion { onDismissRequest() }; true }
                     },
                 ) { handle() }
-                Column(Modifier.fillMaxWidth(), content = content)
+                Column(Modifier.fillMaxWidth().weight(1f, fill = false), content = content)
             }
         }
     }
@@ -259,6 +278,14 @@ private val SheetItemMinHeight: Dp = 56.dp
 
 /** The one modal fill (r31c items 2 + 11), shared by every sheet, menu and dialog. */
 object YuSheetDefaults {
+    /** r42: the room a full-height sheet leaves under the status bar (Material's own sheets keep about 56 dp; 40 dp
+     *  keeps a long list long while the page's top still shows, so it reads as a sheet, not a page). */
+    val TopGap = 40.dp
+
+    /** The tallest a sheet may be: the window less the status bar / cutout and [TopGap]. Pure. */
+    fun maxHeight(windowH: androidx.compose.ui.unit.Dp, topInset: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
+        if (windowH <= 0.dp) 0.dp else (windowH - topInset - TopGap).coerceAtLeast(windowH * 0.5f)
+
     fun container(
         p: MtPalette, frosted: Boolean = false, ambient: Color? = null,
         strength: dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength = dev.asfakul.yumeiro.ui.theme.GlassStyle.strength.value,
@@ -281,3 +308,19 @@ object YuSheetDefaults {
     val FrostRadius get() = dev.asfakul.yumeiro.ui.theme.GlassStyle.sheetBlur(dev.asfakul.yumeiro.ui.theme.GlassStyle.strength.value)
 }
 
+
+/**
+ * r32 item 19: the sheet's glass rim, drawn from the content (it moves with the sheet). It runs past the bottom, so
+ * the sheet's own clip leaves one clean outline: the rounded top and the two sides, no bottom edge.
+ */
+internal fun Modifier.sheetRim(handleHeight: () -> Int, palette: MtPalette): Modifier = drawBehind {
+    val w = dev.asfakul.yumeiro.ui.theme.LiquidGlass.Rim.toPx()
+    val top = -handleHeight().toFloat()
+    val outline = Yume.shapeSheet.createOutline(
+        androidx.compose.ui.geometry.Size(size.width - w, size.height - top + w * 8), layoutDirection, this)
+    // r41 item 62: a specular liquid edge (bright where the light catches the rounded top, fading down the sides).
+    val brush = dev.asfakul.yumeiro.ui.theme.GlassStyle.rimBrush(palette, 0f, minOf(size.height - top, 220.dp.toPx()))
+    translate(left = w / 2, top = top + w / 2) {
+        drawOutline(outline, brush, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+    }
+}

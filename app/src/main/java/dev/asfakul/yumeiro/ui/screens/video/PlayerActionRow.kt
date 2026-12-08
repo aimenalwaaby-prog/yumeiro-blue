@@ -22,20 +22,20 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.AspectRatio
-import androidx.compose.material.icons.filled.Audiotrack
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.ClosedCaption
-import androidx.compose.material.icons.filled.ClosedCaptionDisabled
-import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.PictureInPicture
-import androidx.compose.material.icons.filled.Rotate90DegreesCcw
-import androidx.compose.material.icons.filled.Rotate90DegreesCw
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.Audiotrack
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.material.icons.rounded.ClosedCaptionDisabled
+import androidx.compose.material.icons.rounded.HighQuality
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.PictureInPicture
+import androidx.compose.material.icons.rounded.Rotate90DegreesCcw
+import androidx.compose.material.icons.rounded.Rotate90DegreesCw
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -173,29 +173,29 @@ fun VideoPlayerActionRow(
             ) {
                 items.forEach { i ->
                     when (i) {
-                        PlayerActionRowPlan.Item.QUALITY -> ActionButton(i, Icons.Default.HighQuality, qualityLabel ?: tr(R.string.quality, "Quality"), tr(R.string.quality, "Quality"), onClick = onQualityClick)
-                        PlayerActionRowPlan.Item.AUDIO -> ActionButton(i, Icons.Default.Audiotrack, tr(R.string.pa_audio, "Audio"), tr(R.string.audio_tracks, "Audio tracks"), onClick = onAudioTrackClick)
-                        PlayerActionRowPlan.Item.SUBTITLES -> ActionButton(i, Icons.Default.Subtitles, tr(R.string.subtitles, "Subtitles"), tr(R.string.subtitles, "Subtitles"), onClick = onSubtitleClick)
-                        PlayerActionRowPlan.Item.CAPTIONS -> ActionButton(i, if (captionsOn) Icons.Default.ClosedCaption else Icons.Default.ClosedCaptionDisabled,
+                        PlayerActionRowPlan.Item.QUALITY -> ActionButton(i, Icons.Rounded.HighQuality, qualityLabel ?: tr(R.string.quality, "Quality"), tr(R.string.quality, "Quality"), onClick = onQualityClick)
+                        PlayerActionRowPlan.Item.AUDIO -> ActionButton(i, Icons.Rounded.Audiotrack, tr(R.string.pa_audio, "Audio"), tr(R.string.audio_tracks, "Audio tracks"), onClick = onAudioTrackClick)
+                        PlayerActionRowPlan.Item.SUBTITLES -> ActionButton(i, Icons.Rounded.Subtitles, tr(R.string.subtitles, "Subtitles"), tr(R.string.subtitles, "Subtitles"), onClick = onSubtitleClick)
+                        PlayerActionRowPlan.Item.CAPTIONS -> ActionButton(i, if (captionsOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionDisabled,
                             if (captionsOn) tr(R.string.pa_captions_on, "CC on") else tr(R.string.pa_captions_off, "CC off"),
                             if (captionsOn) tr(R.string.turn_captions_off, "Turn captions off") else tr(R.string.turn_captions_on, "Turn captions on"),
                             active = captionsOn, onClick = onCaptionsToggle)
-                        PlayerActionRowPlan.Item.SPEED -> ActionButton(i, Icons.Default.Speed, "${currentSpeed}x", tr(R.string.speed, "Speed"),
+                        PlayerActionRowPlan.Item.SPEED -> ActionButton(i, Icons.Rounded.Speed, "${currentSpeed}x", tr(R.string.speed, "Speed"),
                             active = currentSpeed != 1f, onClick = onSpeedClick, onLongClick = onSpeedLongClick,
                             longLabel = tr(R.string.switch_between_1x_and_2x, "Switch between 1x and 2x"))
-                        PlayerActionRowPlan.Item.ASPECT -> ActionButton(i, Icons.Default.AspectRatio, tr(R.string.pa_fit, "Fit"), tr(R.string.aspect_ratio, "Aspect ratio"), onClick = onAspectRatioClick)
-                        PlayerActionRowPlan.Item.PIP -> ActionButton(i, Icons.Default.PictureInPicture, tr(R.string.pa_pip, "PiP"), tr(R.string.picture_in_picture_2, "Picture-in-picture"), onClick = onPipClick)
+                        PlayerActionRowPlan.Item.ASPECT -> ActionButton(i, Icons.Rounded.AspectRatio, tr(R.string.pa_fit, "Fit"), tr(R.string.aspect_ratio, "Aspect ratio"), onClick = onAspectRatioClick)
+                        PlayerActionRowPlan.Item.PIP -> ActionButton(i, Icons.Rounded.PictureInPicture, tr(R.string.pa_pip, "PiP"), tr(R.string.picture_in_picture_2, "Picture-in-picture"), onClick = onPipClick)
                         PlayerActionRowPlan.Item.INFO -> ActionButton(i, Icons.Outlined.Movie, tr(R.string.pa_details, "Details"), tr(R.string.video_details, "Video details"), onClick = onInfoClick)
-                        PlayerActionRowPlan.Item.ROTATE -> ActionButton(i, Icons.Default.Rotate90DegreesCw,
+                        PlayerActionRowPlan.Item.ROTATE -> ActionButton(i, Icons.Rounded.Rotate90DegreesCw,
                             if (rotationDegrees == 0) tr(R.string.pa_rotate, "Rotate") else "${rotationDegrees}°", tr(R.string.rotate_video, "Rotate video"),
                             active = rotationDegrees != 0, onClick = onRotateClick)
-                        PlayerActionRowPlan.Item.ROTATE_RESET -> ActionButton(i, Icons.Default.Rotate90DegreesCcw, tr(R.string.pa_upright, "Upright"), tr(R.string.reset_rotation_2, "Reset rotation"), onClick = onRotateReset)
-                        PlayerActionRowPlan.Item.LOCK -> ActionButton(i, Icons.Default.LockOpen, tr(R.string.pa_lock, "Lock"), tr(R.string.lock_controls, "Lock controls"), onClick = onLockClick)
-                        PlayerActionRowPlan.Item.SLEEP -> ActionButton(i, Icons.Default.Bedtime, sleepLabel ?: tr(R.string.pa_sleep, "Sleep"), tr(R.string.sleep_timer, "Sleep timer"),
+                        PlayerActionRowPlan.Item.ROTATE_RESET -> ActionButton(i, Icons.Rounded.Rotate90DegreesCcw, tr(R.string.pa_upright, "Upright"), tr(R.string.reset_rotation_2, "Reset rotation"), onClick = onRotateReset)
+                        PlayerActionRowPlan.Item.LOCK -> ActionButton(i, Icons.Rounded.LockOpen, tr(R.string.pa_lock, "Lock"), tr(R.string.lock_controls, "Lock controls"), onClick = onLockClick)
+                        PlayerActionRowPlan.Item.SLEEP -> ActionButton(i, Icons.Rounded.Bedtime, sleepLabel ?: tr(R.string.pa_sleep, "Sleep"), tr(R.string.sleep_timer, "Sleep timer"),
                             active = sleepLabel != null, onClick = onSleepTimerClick)
-                        PlayerActionRowPlan.Item.ANIME4K -> ActionButton(i, Icons.Default.AutoFixHigh, tr(R.string.anime4k, "Anime4K"), tr(R.string.anime4k, "Anime4K") + (enhanceLabel?.let { ", $it" } ?: ""),
+                        PlayerActionRowPlan.Item.ANIME4K -> ActionButton(i, Icons.Rounded.AutoFixHigh, tr(R.string.anime4k, "Anime4K"), tr(R.string.anime4k, "Anime4K") + (enhanceLabel?.let { ", $it" } ?: ""),
                             active = enhanceLabel != null && enhanceLabel != tr(R.string.off, "Off"), onClick = onEnhanceClick)
-                        PlayerActionRowPlan.Item.OPEN_IN -> ActionButton(i, Icons.AutoMirrored.Filled.OpenInNew, tr(R.string.oi_open_in, "Open in…"), tr(R.string.oi_open_in, "Open in…"), onClick = { onOpenInClick?.invoke() })
+                        PlayerActionRowPlan.Item.OPEN_IN -> ActionButton(i, Icons.AutoMirrored.Rounded.OpenInNew, tr(R.string.oi_open_in, "Open in…"), tr(R.string.oi_open_in, "Open in…"), onClick = { onOpenInClick?.invoke() })
                     }
                 }
             }
@@ -220,37 +220,13 @@ private fun ActionButton(
     onLongClick: (() -> Unit)? = null,
     longLabel: String? = null,
 ) {
-    val source = remember { MutableInteractionSource() }
-    val focused by source.collectIsFocusedAsState()
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    run {
-        Box(
-            Modifier
-                .size(width = ActionRowSize.Width, height = ActionRowSize.Height)
-                .clip(ActionRowSize.TileShape)
-                .combinedClickable(
-                    interactionSource = source,
-                    indication = androidx.compose.material3.ripple(bounded = false, radius = 19.dp),
-                    role = Role.Button,
-                    onClick = onClick,
-                    onLongClick = onLongClick ?: { dev.asfakul.yumeiro.ui.components.AppMessages.show(ctx, description) },
-                    onLongClickLabel = longLabel,
-                )
-                .semantics { contentDescription = description }
-                .testTag(PlayerActionRowPlan.tag(item)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier.size(ActionRowSize.Tile).clip(ActionRowSize.TileShape)
-                    .background(if (active) SpotifyGreen.copy(alpha = 0.20f) else Color.Transparent)
-                    .then(if (focused) Modifier.border(BorderStroke(2.dp, Color.White), ActionRowSize.TileShape) else Modifier),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = if (active) SpotifyGreen else Color.White.copy(alpha = 0.92f), modifier = Modifier.size(ActionRowSize.Icon))
-            }
-            if (active) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 1.dp).size(4.dp).clip(CircleShape).background(SpotifyGreen))
-        }
-    }
+    // r42: no dot under an active button; its tint (accent icon, accent tile) already says it is on.
+    PlayerTile(
+        icon = icon, description = description, onClick = onClick, tag = PlayerActionRowPlan.tag(item),
+        kind = PlayerKit.Kind.COMPACT, active = active,
+        slot = ActionRowSize.Width, slotHeight = ActionRowSize.Height,
+        onLongClick = onLongClick, longLabel = longLabel,
+    )
 }
 
 /**

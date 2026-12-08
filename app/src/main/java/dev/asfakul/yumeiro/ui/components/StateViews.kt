@@ -193,7 +193,12 @@ object AppMessages {
 
 /** Renders [AppMessages] at the bottom of its parent box. Add once, near the app root. */
 @Composable
-fun BoxScope.AppMessageHost(bottomPadding: Dp = 96.dp) {
+fun BoxScope.AppMessageHost(
+    bottomPadding: Dp = 96.dp,
+    /** r42: [bottomPadding] is measured from the screen's bottom edge (the dock's own height already holds the
+     *  system nav bar), so no navigation-bar padding is added on top of it. */
+    fromScreenBottom: Boolean = false,
+) {
     DisposableEffect(Unit) { AppMessages.hosts++; onDispose { AppMessages.hosts-- } }
     val msg by AppMessages.current.collectAsState()
     // G10 ER-22: honour Android's "Time to take action" setting, like material3 SnackbarHost and
@@ -211,12 +216,14 @@ fun BoxScope.AppMessageHost(bottomPadding: Dp = 96.dp) {
     val floatEdges by FloatingPlayerArea.edges.collectAsState()
     val density = androidx.compose.ui.platform.LocalDensity.current
     val navBarDp = (WindowInsets.navigationBars.getBottom(density) / density.density).toInt()
-    val bottom = FloatingPlayerArea.messageBottom(bottomPadding.value.toInt(), navBarDp, floatEdges).dp
+    val bottom = FloatingPlayerArea.messageBottom(bottomPadding.value.toInt(), if (fromScreenBottom) 0 else navBarDp, floatEdges).dp
     AnimatedVisibility(
         visible = msg != null,
         enter = AppMessageEnter,
         exit = AppMessageExit,
-        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = bottom),
+        modifier = Modifier.align(Alignment.BottomCenter)
+            .then(if (fromScreenBottom) Modifier else Modifier.navigationBarsPadding())
+            .padding(start = 16.dp, end = 16.dp, bottom = bottom).testTag("app_message_host"),
     ) {
         val m = msg ?: return@AnimatedVisibility
         AppMessagePill(m, onDismiss = { AppMessages.dismiss(m.id) })
@@ -571,4 +578,9 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/** r42: where app messages sit: [GAP] above the bottom dock on a phone. */
+object AppMessagePlace {
+    val GAP = 10.dp
 }

@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -288,56 +289,76 @@ fun ToastHUD(
     }
 }
 
+/** r42: where the resume notice sits: the picture's centre, moved under the play button while the controls show. */
+object ResumePillPlace {
+    /** Half the 80 dp play target, a 14 dp gap, half the 34 dp pill. */
+    val Drop = 71.dp
+    /** Docked player: half its 50 dp play button, 10 dp, half the pill. */
+    val DropDocked = 52.dp
+    val Height = 34.dp
+    val TextSp = 13f
+}
+
+/**
+ * The "Resumed at 12:34 · Start over · x" notice. r42: smaller (a 34 dp glass pill, 13 sp, compact Start over and
+ * close), the same language as the player's chips.
+ */
 @Composable
 fun ResumePill(
     playbackPositionMs: Long,
     onRestart: () -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
+    val palette = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
+    val accent = if (palette.isDark) palette.accentBright else palette.accent
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(ResumePillPlace.Height / 2)
     Surface(
-        shape = yuRound(24),
+        shape = shape,
         color = dev.asfakul.yumeiro.ui.theme.PlayerCardTone,
-        shadowElevation = 10.dp,
-        modifier = modifier.testTag("video_resume_pill")
+        shadowElevation = 6.dp,
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, palette.textPrimary.copy(alpha = 0.12f)),
+        modifier = modifier.height(ResumePillPlace.Height).testTag("video_resume_pill")
     ) {
         Row(
-            modifier = Modifier.padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            modifier = Modifier.padding(start = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = stringResource(R.string.resumed_at, formatDuration(playbackPositionMs)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary,
-                fontWeight = FontWeight.Medium
+                fontSize = playerSp(ResumePillPlace.TextSp.sp),
+                color = palette.textPrimary,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
             )
-            Spacer(modifier = Modifier.width(6.dp))
-            TextButton(
-                onClick = onRestart,
-                colors = ButtonDefaults.textButtonColors(contentColor = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.let { if (it.isDark) it.accentBright else it.accent }),
-                modifier = Modifier.height(40.dp).testTag("video_resume_start_over")
+            Spacer(modifier = Modifier.width(8.dp))
+            Row(
+                Modifier.height(26.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(13.dp))
+                    .background(accent.copy(alpha = 0.16f))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onRestart)
+                    .padding(horizontal = 10.dp)
+                    .testTag("video_resume_start_over"),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Default.Replay,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = stringResource(R.string.start_over),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Icon(Icons.Default.Replay, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
+                if (!compact) {
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(stringResource(R.string.start_over), color = accent, fontSize = playerSp(12.sp), fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
             }
-            IconButton(
-                onClick = onDismiss,
-                modifier = Modifier.size(40.dp)
+            Box(
+                Modifier.size(30.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDismiss)
+                    .testTag("video_resume_dismiss"),
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.dismiss_resume_notice),
-                    tint = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary,
-                    modifier = Modifier.size(16.dp)
+                    tint = palette.textSecondary,
+                    modifier = Modifier.size(14.dp)
                 )
             }
         }

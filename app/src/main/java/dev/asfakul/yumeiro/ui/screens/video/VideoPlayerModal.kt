@@ -2669,12 +2669,20 @@ private fun VideoPlayerModalContent(
             }
         }
 
-        // Resume notice: centered, fully opaque, drawn above the controls overlay and lifted
-        // over the seek bar while controls are visible so nothing overlaps or dims it.
-        if (showResumePill && !isScreenLocked && !hideChrome) {
+        val handle = remember(lease) {
+            PlayerHandle(positionMs = { exoPlayer.currentPosition }, durationMs = { exoPlayer.duration.takeIf { it > 0 } ?: 0L }, seekTo = { seekPlayer(it, allowSwitch = false) }, pause = { exoPlayer.pause() }, selectAudio = { k -> selectAudioByKey(k) })
+        }
+        androidx.compose.runtime.CompositionLocalProvider(LocalPlayerDocked provides docked) {
+            overlay?.invoke(this, isControlsVisible && !isScreenLocked && !hideChrome, handle)
+        }
+
+        // r42: the resume notice is small and sits in the middle of the picture, drawn after every other layer (the
+        // controls, the online / stream tools) so nothing covers it. With the controls showing it moves just under the
+        // play button so it never hides it.
+        if (showResumePill && !isScreenLocked && !hideChrome && !minimized) {
             SideEffect { ResumeNotice.markShown(resumeKey) }
-            val pillBottom by androidx.compose.animation.core.animateDpAsState(
-                if (isControlsVisible) (if (PlayerActionRowPlan.active(docked)) 196.dp else 132.dp) else 40.dp, label = "resumePillLift"
+            val pillDrop by androidx.compose.animation.core.animateDpAsState(
+                if (isControlsVisible) (if (docked) ResumePillPlace.DropDocked else ResumePillPlace.Drop) else 0.dp, label = "resumePillDrop"
             )
             ResumePill(
                 playbackPositionMs = video.playbackPositionMs,
@@ -2685,18 +2693,12 @@ private fun VideoPlayerModalContent(
                     showToast(tr(R.string.restarted_from_beginning, "Restarted from beginning"))
                 },
                 onDismiss = { showResumePill = false; ResumeNotice.dismiss(resumeKey) },
+                compact = docked,
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(bottom = pillBottom, start = 16.dp, end = 16.dp)
+                    .align(Alignment.Center)
+                    .offset(y = pillDrop)
+                    .padding(horizontal = 16.dp)
             )
-        }
-
-        val handle = remember(lease) {
-            PlayerHandle(positionMs = { exoPlayer.currentPosition }, durationMs = { exoPlayer.duration.takeIf { it > 0 } ?: 0L }, seekTo = { seekPlayer(it, allowSwitch = false) }, pause = { exoPlayer.pause() }, selectAudio = { k -> selectAudioByKey(k) })
-        }
-        androidx.compose.runtime.CompositionLocalProvider(LocalPlayerDocked provides docked) {
-            overlay?.invoke(this, isControlsVisible && !isScreenLocked && !hideChrome, handle)
         }
 
         if (minimized) {

@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -178,10 +179,17 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
 
     // Docked on the watch page: the page below the player already has these actions.
     val docked = dev.asfakul.yumeiro.ui.screens.video.LocalPlayerDocked.current
-    AnimatedVisibility(visible = controlsVisible && panel == null && !docked, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
-        Row(
-            Modifier.statusBarsPadding().padding(top = 60.dp, start = 12.dp, end = 12.dp).horizontalScroll(rememberScrollState()).testTag("online_player_bar"),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+    // r42: AnymeX keeps its top tools as compact icon tiles at the end of the top bar, not as a second row of labelled
+    // pills under it. The tray sits level with Back and publishes its width so the title ends before it.
+    val barShown = controlsVisible && panel == null && !docked
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp } }
+    androidx.compose.runtime.LaunchedEffect(barShown) { if (!barShown) dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp }
+    AnimatedVisibility(visible = barShown, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopEnd)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp)) {
+        dev.asfakul.yumeiro.ui.screens.video.PlayerTray(
+            Modifier.widthIn(max = maxWidth * 0.5f).horizontalScroll(rememberScrollState()).testTag("online_player_bar")
+                .onSizeChanged { dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = with(density) { it.width.toDp() } },
         ) {
             val castOk by androidx.compose.runtime.remember { dev.asfakul.yumeiro.cast.CastSupport.ready(context) }.collectAsState()
             val other = if (state.detail.versions.size > 1) state.detail.versions.firstOrNull { it != state.version } else null
@@ -197,13 +205,14 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
             if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ACTION_ROW)) {
                 // r37 item 21: nothing behind a More chip in full screen; Episodes and Next first, then the rest.
                 val (shown, more) = PlayerActions.split(actions)
-                (shown + more).forEach { a -> PlayerChip(a.icon, a.label, a.tag, a.onClick) }
+                (shown + more).forEach { a -> PlayerBarTile(a.icon, a.label, a.tag, a.onClick) }
             } else if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ESSENTIALS)) {
                 // OWN-19: Episodes and Next stay on screen; the rest is one tap away under More.
                 val (shown, more) = PlayerActions.split(actions)
-                shown.forEach { a -> PlayerChip(a.icon, a.label, a.tag, a.onClick) }
+                shown.forEach { a -> PlayerBarTile(a.icon, a.label, a.tag, a.onClick) }
                 if (more.isNotEmpty()) PlayerMoreChip(more)
-            } else actions.sortedBy { PlayerActions.OLD_ORDER.indexOf(it.key) }.forEach { a -> PlayerChip(a.icon, a.label, a.tag, a.onClick) }
+            } else actions.sortedBy { PlayerActions.OLD_ORDER.indexOf(it.key) }.forEach { a -> PlayerBarTile(a.icon, a.label, a.tag, a.onClick) }
+        }
         }
     }
 
@@ -265,7 +274,7 @@ internal object PlayerActions {
 private fun PlayerMoreChip(actions: List<PlayerAction>) {
     var open by remember { mutableStateOf(false) }
     Box {
-        PlayerChip(Icons.Default.MoreVert, tr(R.string.more, "More"), "online_player_more") { open = true }
+        PlayerBarTile(Icons.Default.MoreVert, tr(R.string.more, "More"), "online_player_more") { open = true }
         dev.asfakul.yumeiro.ui.components.YuMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.testTag("online_player_more_menu")) {
             actions.forEach { a ->
                 dev.asfakul.yumeiro.ui.components.YuMenuItem(
@@ -277,6 +286,12 @@ private fun PlayerMoreChip(actions: List<PlayerAction>) {
             }
         }
     }
+}
+
+/** r42: one of the online player's top tools: AnymeX's compact tile (36 dp, 20 dp icon); the label is its name. */
+@Composable
+private fun PlayerBarTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, onClick: () -> Unit) {
+    dev.asfakul.yumeiro.ui.screens.video.PlayerTile(icon, label, onClick, tag, slot = 42.dp, slotHeight = 44.dp)
 }
 
 @Composable

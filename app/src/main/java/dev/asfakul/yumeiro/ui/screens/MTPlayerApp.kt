@@ -2143,11 +2143,19 @@ fun MTPlayerApp(
         // (the rail is on the left), so the pill floated at 72 % of a 540 dp screen, over the Home cards
         // (tv-api34: a quick card left 44 dp uncovered under it). TV: at the bottom, above the mini player.
         val tvMessages = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
-        AppMessageHost(bottomPadding = when {
-            isSubpage && !subBarOn -> androidx.compose.ui.unit.Dp(24f)
-            tvMessages -> if (playbackState.currentTrack != null) androidx.compose.ui.unit.Dp(96f) else androidx.compose.ui.unit.Dp(24f)
-            else -> androidx.compose.ui.unit.Dp(150f)
-        })
+        // r42: on a phone the message sits just over the dock (nav bar, plus the mini player when music plays): the dock
+        // measures itself (tabBottomH, from the screen's bottom edge), so the pill is 10 dp above it on every phone.
+        // The fixed 150 dp left it floating near the middle of the page when no music was playing.
+        val dockUnder = !tvMessages && dockShown && tabBottomH > 0.dp
+        AppMessageHost(
+            bottomPadding = when {
+                dockUnder -> tabBottomH + dev.asfakul.yumeiro.ui.components.AppMessagePlace.GAP
+                isSubpage && !subBarOn -> androidx.compose.ui.unit.Dp(24f)
+                tvMessages -> if (playbackState.currentTrack != null) androidx.compose.ui.unit.Dp(96f) else androidx.compose.ui.unit.Dp(24f)
+                else -> androidx.compose.ui.unit.Dp(24f)
+            },
+            fromScreenBottom = dockUnder,
+        )
 
         // In-app updater popup (GitHub Releases). Hidden during splash and fullscreen video.
         dev.asfakul.yumeiro.ui.components.AfterFirstFrame { UpdateHost(enabled = !showSplash && activePlayingVideo == null) }
