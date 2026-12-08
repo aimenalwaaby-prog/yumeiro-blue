@@ -183,7 +183,12 @@ class GroupR42MotionDeviceTest {
         log("GR42_MOTION fps off=${"%.1f".format(off)} pass=${"%.1f".format(out)} inBetween=${"%.1f".format(mid)} advance=${adv}ms notReady=$notReady screen=${FluidMotion.screen.value}")
         assertTrue("frames rendered with smoothing Off ($off a second)", off > 10)
         assertTrue("playback kept moving with the motion search on (${adv} ms in 4 s, not ready $notReady)", adv > 3_000 && notReady == 0)
-        assertTrue("the search keeps up: ${"%.1f".format(out - mid)} real frames a second vs ${"%.1f".format(off)} Off", out - mid >= off * 0.8)
+        // r46 Q1: output sits on the screen's grid. 24 fps on 60 Hz = 60 frames a second, and only every second real
+        // frame falls exactly on a grid step (the rest are shown as in-between frames), so "real frames" is about half
+        // the source rate by design. Keeping up = the pass delivers close to the screen rate.
+        val hz = (dev.asfakul.yumeiro.player.PictureChain.lastMotionHz ?: 60f).toDouble().coerceAtLeast(1.0)
+        assertTrue("the pass keeps up: ${"%.1f".format(out)} frames a second on a ${"%.0f".format(hz)} Hz screen (${"%.1f".format(off)} Off)", out >= hz * 0.8)
+        assertTrue("real frames still reach the screen: ${"%.1f".format(out - mid)} a second vs ${"%.1f".format(off)} Off", out - mid >= off * 0.35)
         assertTrue("one in-between frame per real frame: ${"%.1f".format(mid)} vs ${"%.1f".format(out - mid)}", mid >= (out - mid) * 0.8)
         log("GR42_MOTION_RESULT PASS")
     }
