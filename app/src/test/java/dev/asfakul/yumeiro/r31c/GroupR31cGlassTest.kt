@@ -70,7 +70,7 @@ class GroupR31cGlassTest {
     /** r41 item 62: a frosted sheet (page blurred behind, lighter dim) still keeps 4.5:1 over a white page. */
     @Test fun c2_frostedSheetTextKeeps4_5ToOne() {
         for (p in all) {
-            val dim = YuSheetDefaults.scrim(p.isDark, frosted = true)
+            val dim = YuSheetDefaults.glassDim(p.isDark, frosted = true)
             val behind = if (p.isDark) Color.Black.copy(alpha = dim).compositeOver(Color.White) else Color.Black
             val sheet = YuSheetDefaults.container(p, frosted = true).compositeOver(behind)
             if (p.isDark) assertTrue("${p.scene} frosted sheet is glass", YuSheetDefaults.container(p, frosted = true).alpha < 0.9f)
@@ -89,7 +89,10 @@ class GroupR31cGlassTest {
         val dialog = src("ui/components/TsukiDialog.kt")
         assertFalse("dialog sheets must not paint their own wash", dialog.contains("sheetWash"))
         val sheet = src("ui/components/YuSheet.kt")
-        assertTrue(sheet.contains("containerColor = YuSheetDefaults.container(palette, frosted.value, ambient)"))
+        assertTrue(sheet.contains("val fill = YuSheetDefaults.container(palette, frosted, ambient)"))
+        // r42: the blur is the app's own (Haze, like the dock), never the window manager's.
+        assertTrue(sheet.contains(".hazeEffect(haze)"))
+        assertFalse(sheet.contains("FLAG_BLUR_BEHIND"))
         assertTrue(sheet.contains("GlassStyle.rimBrush(palette"))
     }
 

@@ -95,12 +95,12 @@ class PlayerActionRowTest {
             val b = rule.onNodeWithTag(t, true).getUnclippedBoundsInRoot()
             assertTrue("$t sits under the seek bar ($b vs $seek)", b.top >= seek.bottom)
             // r41 item 53: icon only and compact (was a 62 dp column with a 40 dp disc and a label).
-            assertTrue("$t compact: ${b.right - b.left} x ${b.bottom - b.top}", (b.right - b.left) <= 44.5.dp && (b.bottom - b.top) <= 40.5.dp)
+            assertTrue("$t compact: ${b.right - b.left} x ${b.bottom - b.top}", (b.right - b.left) <= 42.5.dp && (b.bottom - b.top) <= 44.5.dp)
         }
         for (label in listOf("1.5x", "CC on", "Fit", "PiP", "Details", "Rotate", "Lock", "Sleep", "1080p"))
             assertTrue("r41 item 53: no label '$label' under the icons", rule.onAllNodes(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("video_action_row")), useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
         val row = rule.onNodeWithTag("video_action_row", true).getUnclippedBoundsInRoot()
-        assertTrue("r41 item 53: one slim row (${row.bottom - row.top})", (row.bottom - row.top) <= 41.dp)
+        assertTrue("r41 item 53 + r42: one slim row (${row.bottom - row.top})", (row.bottom - row.top) <= 45.dp)
         for (t in tags) rule.onNodeWithTag(t, true).performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(listOf("quality", "audio", "subs", "cc", "speed", "aspect", "pip", "info", "rotate", "lock", "sleep", "a4k", "open"), clicks)

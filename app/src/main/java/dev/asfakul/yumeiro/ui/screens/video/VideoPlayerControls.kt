@@ -21,6 +21,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -764,18 +765,10 @@ fun VideoPlayerBottomBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = formatDuration(displayPos),
-                style = MaterialTheme.typography.bodySmall,
-                color = TextPrimary,
-                fontWeight = FontWeight.SemiBold
-            )
+            PlayerTimeChip(formatDuration(displayPos), TextPrimary, "video_time_position")
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (known != null) Text(
-                    text = "-${formatDuration(remainingMs)}  /  ${formatDuration(durationMs)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
-                    fontSize = 11.sp
+                if (known != null) PlayerTimeChip(
+                    "-${formatDuration(remainingMs)}  /  ${formatDuration(durationMs)}", TextSecondary, "video_time_duration",
                 ) else DurationPending(isLive = isLive, isLoading = isLoading)
                 if (showFullscreenButton) IconButton(
                     onClick = onToggleFullscreen,
@@ -810,6 +803,39 @@ fun VideoPlayerBottomBar(
             actionRow()
         }
     }
+}
+
+/**
+ * r42: the full-screen player's time, AnymeX's measure (studied, MIT, not copied): 14 sp semibold with even-width
+ * digits in a small glass chip (16 x 8 dp there; 12 x 5 here, the row is slimmer). 14 sp as seen: the app's compact
+ * text scale ([dev.asfakul.yumeiro.ui.theme.UiScale]) is undone here so the time doesn't shrink to 12 sp.
+ */
+@Composable
+internal fun PlayerTimeChip(text: String, color: Color, tag: String) {
+    val sys = androidx.compose.ui.platform.LocalConfiguration.current.fontScale
+    val f = dev.asfakul.yumeiro.ui.theme.UiScale.textFactor(sys / dev.asfakul.yumeiro.ui.theme.UiScale.TEXT_FACTOR, dev.asfakul.yumeiro.ui.theme.UiScale.compact)
+    Text(
+        text = text,
+        color = color,
+        fontSize = (PlayerTimeSize.SP / f).sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 0.3.sp,
+        maxLines = 1,
+        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
+        modifier = Modifier
+            .background(PlayerTimeSize.Fill, PlayerTimeSize.Shape)
+            .then(Modifier.border(0.5.dp, PlayerTimeSize.Rim, PlayerTimeSize.Shape))
+            .padding(horizontal = 12.dp, vertical = 5.dp)
+            .testTag(tag),
+    )
+}
+
+/** r42: the player time chip's measures (see [PlayerTimeChip]). */
+object PlayerTimeSize {
+    const val SP = 14f
+    val Shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    val Fill = Color.White.copy(alpha = 0.08f)
+    val Rim = Color.White.copy(alpha = 0.14f)
 }
 
 @Composable

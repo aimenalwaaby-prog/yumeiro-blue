@@ -198,6 +198,8 @@ fun VideoPlayerModal(
     /** Streams: called instead of showing the final error card; true when another channel takes over. */
     onGiveUp: (() -> Boolean)? = null,
 ) {
+    // r42: a video picture is on screen, so sheets keep the dense glass (a SurfaceView can't be blurred into the copy).
+    dev.asfakul.yumeiro.ui.theme.VideoOnScreenEffect()
     // Controls over the video are dark but keep the accent of the user's theme; the watch page
     // below the docked player switches back to the full app theme (see AppThemeLayer).
     // r41 item 64: an online title plays in its poster's colours; other videos in their own thumbnail's.

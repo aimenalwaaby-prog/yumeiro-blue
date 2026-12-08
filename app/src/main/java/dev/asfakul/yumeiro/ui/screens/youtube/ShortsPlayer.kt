@@ -133,6 +133,7 @@ fun ShortsPlayerDialog(items: List<YtItem>, startIndex: Int, onDismiss: () -> Un
 @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class]) // PlayerView.resizeMode (Media3 pinned)
 @Composable
 private fun ShortsPlayer(items: List<YtItem>, startIndex: Int, onClose: () -> Unit, onFullPlayer: (YtItem) -> Unit) {
+    dev.asfakul.yumeiro.ui.theme.VideoOnScreenEffect() // r42: sheets over Shorts keep the dense glass
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val lowEnd = dev.asfakul.yumeiro.DeviceClass.lowEnd

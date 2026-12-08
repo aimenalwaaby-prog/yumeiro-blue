@@ -66,9 +66,10 @@ object LiquidGlass {
         val crystal = blur && strength == GlassStyle.Strength.CRYSTAL
         return when (level) {
             Level.CHROME -> if (blur) (if (crystal) (if (dark) 0.66f else 0.72f) else (if (dark) 0.78f else 0.82f)) else (if (dark) 0.90f else 0.92f)
-            // r41 item 62: with the window manager blurring the page behind (frosted), sheets are real glass. Light
+            // r41 item 62 + r42: over the blurred copy under its smoke (YuSheetDefaults.glassDim) sheets are thin glass;
+            // these are floors, [fill] raises them until every ink keeps 4.5:1 over a white page. Light
             // sheets start see-through too; [fill] raises them back to what their inks need (often opaque).
-            Level.SHEET -> if (blur) (if (crystal) (if (dark) 0.64f else 0.80f) else (if (dark) 0.78f else 0.88f)) else (if (dark) 0.95f else 1f)
+            Level.SHEET -> if (blur) (if (crystal) (if (dark) 0.22f else 0.80f) else (if (dark) 0.30f else 0.88f)) else (if (dark) 0.95f else 1f)
         }
     }
 

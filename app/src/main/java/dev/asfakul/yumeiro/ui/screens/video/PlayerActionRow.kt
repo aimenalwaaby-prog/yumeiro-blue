@@ -158,9 +158,17 @@ fun VideoPlayerActionRow(
     BoxWithConstraints(modifier.fillMaxWidth().testTag("video_action_row")) {
         val full = maxWidth
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+            Box(Modifier.widthIn(min = full), contentAlignment = Alignment.Center) {
+            // r42: AnymeX measured (MIT, studied, not copied): its compact player buttons are 36 dp tiles with a
+            // 20 dp icon, 3 dp apart, grouped in one rounded tray. Here the same visual size, a 44 dp touch height
+            // (Material's minimum minus the tray's own padding) and one glass tray with the liquid rim.
             Row(
-                Modifier.widthIn(min = full),
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                Modifier.clip(ActionRowSize.TrayShape)
+                    .background(ActionRowSize.TrayFill, ActionRowSize.TrayShape)
+                    .border(BorderStroke(0.5.dp, ActionRowSize.TrayRim), ActionRowSize.TrayShape)
+                    .padding(horizontal = ActionRowSize.TrayPadH)
+                    .testTag("video_action_tray"),
+                horizontalArrangement = Arrangement.spacedBy(0.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 items.forEach { i ->
@@ -191,12 +199,13 @@ fun VideoPlayerActionRow(
                     }
                 }
             }
+            }
         }
     }
 }
 
 /**
- * One action. r41 item 53: icon only (AnymeX / Zangetsu style): a 44 x 40 dp target, a 21 dp icon, no label; the
+ * One action. r41 item 53 + r42: icon only, AnymeX's measures (a 36 dp tile, a 20 dp icon in a 42 x 44 dp slot), no label; the
  * name is read out (content description) and shown as the app's one message on long-press. An active setting is drawn in
  * the accent with a dot under the icon; a focused button (TV, keyboard) gets a white ring.
  */
@@ -218,10 +227,10 @@ private fun ActionButton(
         Box(
             Modifier
                 .size(width = ActionRowSize.Width, height = ActionRowSize.Height)
-                .clip(CircleShape)
+                .clip(ActionRowSize.TileShape)
                 .combinedClickable(
                     interactionSource = source,
-                    indication = androidx.compose.material3.ripple(bounded = false, radius = 20.dp),
+                    indication = androidx.compose.material3.ripple(bounded = false, radius = 19.dp),
                     role = Role.Button,
                     onClick = onClick,
                     onLongClick = onLongClick ?: { dev.asfakul.yumeiro.ui.components.AppMessages.show(ctx, description) },
@@ -232,9 +241,9 @@ private fun ActionButton(
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                Modifier.size(34.dp).clip(CircleShape)
+                Modifier.size(ActionRowSize.Tile).clip(ActionRowSize.TileShape)
                     .background(if (active) SpotifyGreen.copy(alpha = 0.20f) else Color.Transparent)
-                    .then(if (focused) Modifier.border(BorderStroke(2.dp, Color.White), CircleShape) else Modifier),
+                    .then(if (focused) Modifier.border(BorderStroke(2.dp, Color.White), ActionRowSize.TileShape) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(icon, contentDescription = null, tint = if (active) SpotifyGreen else Color.White.copy(alpha = 0.92f), modifier = Modifier.size(ActionRowSize.Icon))
@@ -244,9 +253,18 @@ private fun ActionButton(
     }
 }
 
-/** r41 item 53: the action row's sizes (icon only). */
+/**
+ * r41 item 53 + r42: the action row's sizes, from AnymeX's player (ControlButton compact: a 36 dp tile, a 20 dp icon,
+ * 3 dp margins, so 42 dp from one button to the next; the tray: 8 dp sides, 16 dp corners). The touch slot is 42 x 44.
+ */
 object ActionRowSize {
-    val Width = 44.dp
-    val Height = 40.dp
-    val Icon = 21.dp
+    val Width = 42.dp
+    val Height = 44.dp
+    val Tile = 36.dp
+    val Icon = 20.dp
+    val TileShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    val TrayShape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+    val TrayPadH = 6.dp
+    val TrayFill = Color.White.copy(alpha = 0.07f)
+    val TrayRim = Color.White.copy(alpha = 0.14f)
 }
