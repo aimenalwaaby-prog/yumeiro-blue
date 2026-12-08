@@ -51,10 +51,12 @@ class R42GlassAndPlayerSizesTest {
 
     @Test fun c_blurIsTheAppsOwnEverywhere() {
         val act = src("MainActivity.kt")
-        assertTrue(act.contains(".hazeSource(modalHaze)"))
         assertTrue(act.contains("LocalModalHaze provides modalHaze"))
         val sheet = src("ui/components/YuSheet.kt")
-        assertTrue(sheet.contains(".hazeEffect(haze)"))
+        // A sheet is its own window: it blurs its own copy of the page (PixelCopy), not a source in the app's window.
+        assertTrue(sheet.contains("ModalGlass.snapshot(window)"))
+        assertTrue(sheet.contains(".frostBackdrop(backdrop"))
+        assertTrue(sheet.contains("BlurEffect(px, px"))
         assertFalse(sheet.contains("blurBehindRadius"))
         assertTrue(sheet.contains("containerColor = if (frosted) Color.Transparent else fill"))
         assertTrue(src("ui/screens/video/VideoPlayerModal.kt").contains("VideoOnScreenEffect()"))

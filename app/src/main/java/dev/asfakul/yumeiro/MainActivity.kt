@@ -13,7 +13,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -140,12 +139,12 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
             val tvDetected = androidx.compose.runtime.remember { dev.asfakul.yumeiro.ui.tv.TvMode.detect(this@MainActivity) }
             val tvPref by dev.asfakul.yumeiro.ui.tv.TvMode.pref.collectAsState()
             val tv = dev.asfakul.yumeiro.ui.tv.TvMode.resolve(tvPref, tvDetected)
-            // r42: the whole app is the blur source every modal frosts (ModalGlass); Android 12+, not on low-RAM.
+            // r42: whether modals may frost (ModalGlass: each sheet blurs its own copy of the page); Android 12+, not on low-RAM.
             val modalHaze = dev.chrisbanes.haze.rememberHazeState(
                 blurEnabled = androidx.compose.runtime.remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(this@MainActivity) })
             androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.tv.LocalTvMode provides tv, dev.asfakul.yumeiro.ui.theme.LocalModalHaze provides modalHaze) {
                 MTPlayerTheme(palette = palette) {
-                  androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().hazeSource(modalHaze)) {
+                  androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                     val viewModel: MainViewModel = viewModel()
                     val profileChosen by dev.asfakul.yumeiro.ui.screens.profiles.ProfileSession.chosen.collectAsState()
                     // R28 item 37: the opening plays first, then "Who's watching?". Before, the gate came first and the

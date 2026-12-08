@@ -38,6 +38,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
@@ -52,8 +57,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -116,6 +119,18 @@ fun YuSheet(
         val dim = YuSheetDefaults.scrim(palette.isDark, frosted)
         val radius = YuSheetDefaults.FrostRadius
         val handle = sheetDragHandle()
+        // r42: the page under the sheet, copied once as it opens (the sheet's window cannot read the app's).
+        val hostView = androidx.compose.ui.platform.LocalView.current
+        val backdrop = remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+        val host = remember { mutableStateOf(androidx.compose.ui.unit.IntRect.Zero) }
+        val bodyOnScreen = remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+        LaunchedEffect(frosted) {
+            if (!frosted || backdrop.value != null) return@LaunchedEffect
+            val window = hostView.context.hostActivity()?.window ?: return@LaunchedEffect
+            val at = IntArray(2); window.decorView.getLocationOnScreen(at)
+            host.value = androidx.compose.ui.unit.IntRect(at[0], at[1], at[0] + window.decorView.width, at[1] + window.decorView.height)
+            backdrop.value = dev.asfakul.yumeiro.ui.theme.ModalGlass.snapshot(window)
+        }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         val closeLabel = androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)
         ModalBottomSheet(
@@ -156,16 +171,11 @@ fun YuSheet(
                 Modifier.fillMaxWidth()
                     .then(if (maxH > 0.dp) Modifier.heightIn(max = maxH) else Modifier)
                     .testTag(YU_SHEET_BODY_TAG)
-                    .then(if (frosted && haze != null) Modifier.clip(Yume.shapeSheet).hazeEffect(haze) {
-                        blurRadius = radius
-                        inputScale = dev.asfakul.yumeiro.ui.theme.LiquidGlass.InputScale
-                        noiseFactor = 0f
-                        backgroundColor = palette.background
-                        // A smoke over the blurred page, then the thin glass (contrast checked over a white page,
-                        // GroupR31cGlassTest / GlassStyleTest).
-                        tints = listOf(HazeTint(Color.Black.copy(alpha = YuSheetDefaults.glassDim(palette.isDark, true))), HazeTint(fill))
-                        fallbackTint = HazeTint(YuSheetDefaults.container(palette, false, ambient))
-                    }.testTag(YU_SHEET_FROST_TAG) else Modifier)
+                    .then(if (frosted) Modifier.clip(Yume.shapeSheet)
+                        .onGloballyPositioned { bodyOnScreen.value = it.positionOnScreen() }
+                        .frostBackdrop(backdrop, bodyOnScreen, host, radius, YuSheetDefaults.glassDim(palette.isDark, true), fill,
+                            YuSheetDefaults.container(palette, false, ambient))
+                        .testTag(YU_SHEET_FROST_TAG) else Modifier)
                     .sheetRim({ 0 }, palette)
                     .windowInsetsPadding(
                         androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(
@@ -182,6 +192,47 @@ fun YuSheet(
                 Column(Modifier.fillMaxWidth().weight(1f, fill = false), content = content)
             }
         }
+    }
+}
+
+private tailrec fun android.content.Context.hostActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.hostActivity()
+    else -> null
+}
+
+/**
+ * r42: the frosted glass. The copy of the page ([backdrop], window [host] on screen) is drawn blurred where the body
+ * sits now ([bodyOnScreen]: it follows the slide and a drag), then the smoke and the thin glass over it. Until the
+ * copy is in (a frame or two) the dense fill shows, never a see-through sheet over a sharp page.
+ */
+private fun Modifier.frostBackdrop(
+    backdrop: androidx.compose.runtime.State<androidx.compose.ui.graphics.ImageBitmap?>,
+    bodyOnScreen: androidx.compose.runtime.State<androidx.compose.ui.geometry.Offset>,
+    host: androidx.compose.runtime.State<androidx.compose.ui.unit.IntRect>,
+    radius: androidx.compose.ui.unit.Dp, dim: Float, fill: Color, dense: Color,
+): Modifier = drawWithCache {
+    val layer = obtainGraphicsLayer()
+    val px = radius.toPx().coerceAtLeast(1f)
+    layer.renderEffect = androidx.compose.ui.graphics.BlurEffect(px, px, androidx.compose.ui.graphics.TileMode.Clamp)
+    onDrawBehind {
+        val img = backdrop.value
+        val h = host.value
+        if (img == null || h.width <= 0) { drawRect(dense); return@onDrawBehind }
+        val at = bodyOnScreen.value
+        layer.record {
+            drawImage(
+                img,
+                srcOffset = androidx.compose.ui.unit.IntOffset.Zero,
+                srcSize = androidx.compose.ui.unit.IntSize(img.width, img.height),
+                dstOffset = androidx.compose.ui.unit.IntOffset((h.left - at.x).roundToInt(), (h.top - at.y).roundToInt()),
+                dstSize = androidx.compose.ui.unit.IntSize(h.width, h.height),
+                filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
+            )
+        }
+        drawLayer(layer)
+        drawRect(Color.Black.copy(alpha = dim))
+        drawRect(fill)
     }
 }
 

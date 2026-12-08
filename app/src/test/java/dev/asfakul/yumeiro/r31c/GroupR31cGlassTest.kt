@@ -90,8 +90,8 @@ class GroupR31cGlassTest {
         assertFalse("dialog sheets must not paint their own wash", dialog.contains("sheetWash"))
         val sheet = src("ui/components/YuSheet.kt")
         assertTrue(sheet.contains("val fill = YuSheetDefaults.container(palette, frosted, ambient)"))
-        // r42: the blur is the app's own (Haze, like the dock), never the window manager's.
-        assertTrue(sheet.contains(".hazeEffect(haze)"))
+        // r42: the blur is the app's own (a blurred copy of the page, like the dock), never the window manager's.
+        assertTrue(sheet.contains(".frostBackdrop(backdrop"))
         assertFalse(sheet.contains("FLAG_BLUR_BEHIND"))
         assertTrue(sheet.contains("GlassStyle.rimBrush(palette"))
     }
