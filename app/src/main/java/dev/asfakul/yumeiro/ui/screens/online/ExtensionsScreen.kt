@@ -172,7 +172,7 @@ fun ExtensionsScreen(
     LaunchedEffect(updates) {
         if (updates.isEmpty()) return@LaunchedEffect
         val r = ExtensionManager.applyAuto(context.applicationContext, updates) ?: return@LaunchedEffect
-        if (r.updated.isNotEmpty()) afterChange()
+        if (r.updated.isNotEmpty()) OnlineRepository.clearCaches()
     }
 
     fun afterChange() { OnlineRepository.clearCaches() }
