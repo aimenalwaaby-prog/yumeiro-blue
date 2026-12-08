@@ -85,6 +85,21 @@ class FrameBlend(
         /** Frames output by every live pass since the process started (real + in-between); for the device test. */
         @Volatile var outputFrames = 0L
         @Volatile var blendedFrames = 0L
+        /** Whether the last pass kept the motion search (false once its own timing showed the GPU can't afford it). */
+        @Volatile var searchOn = true
+        /** Whether the last pass has timed its search at least once (the guard has decided). */
+        @Volatile var searchDecided = false
+
+        /**
+         * Pure: the search guard. [ms] is one timed search (GPU finished), [ema] the running average, [budgetMs] the
+         * share of a frame the search may take. Off at once when one search is far over (a GPU that can't run it at
+         * all), or when the average stays over the budget.
+         */
+        fun keepSearch(ms: Float, ema: Float, budgetMs: Float, samples: Int): Boolean =
+            !(ms > budgetMs * 4f || (samples >= 4 && ema > budgetMs))
+
+        /** Pure: the share of one output frame at [targetHz] the motion search may use (ms). */
+        fun searchBudgetMs(targetHz: Float): Float = 1000f / targetHz.coerceAtLeast(1f) * 0.5f
     }
 
     @OptIn(UnstableApi::class)
@@ -126,6 +141,12 @@ class FrameBlend(
         private val jobs = ArrayDeque<Pair<Float, Long>>()
         private var endPending = false
         private var draining = false
+        /** Self-timing of the search: off for this pass when the GPU can't keep up (then the plain blend runs). */
+        private var searchHere = true
+        private var timed = 0
+        private var seen = 0
+        private var ema = 0f
+        init { searchOn = true; searchDecided = false }
 
         override fun setInputListener(inputListener: GlShaderProgram.InputListener) {
             this.inputListener = inputListener
@@ -146,8 +167,7 @@ class FrameBlend(
                 val n = if (hdr || !hasPrev || lastPts == C.TIME_UNSET) 1
                     else factor(fx.targetHz, presentationTimeUs - lastPts, if (HeatGuard.allowGpuUpscale(HeatGuard.level.value)) fx.maxFactor else 1)
                 // The grey copy of every frame (cheap); the search only when in-between frames are wanted.
-                downscale(inputTexture)
-                motionReady = n > 1 && searchMotion()
+                motionReady = if (searchHere) { downscale(inputTexture); n > 1 && timedSearch() } else false
                 inBetween(lastPts, presentationTimeUs, n).forEachIndexed { i, ts -> jobs.addLast((i + 1).toFloat() / n to ts) }
                 jobs.addLast(1f to presentationTimeUs)
                 drain()
@@ -240,6 +260,30 @@ class FrameBlend(
             down.bindAttributesAndUniforms()
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
             GlUtil.checkGlError()
+        }
+
+        /**
+         * The search, timed on the first frames and then every 30th (glFinish only then): the first frame is skipped
+         * (shader compile), then [keepSearch] decides. Off = the blend without motion (what ran before r42).
+         */
+        private fun timedSearch(): Boolean {
+            seen++
+            val time = seen in 2..9 || seen % 30 == 0
+            if (!time) return searchMotion()
+            GLES20.glFinish()
+            val t0 = System.nanoTime()
+            val ok = searchMotion()
+            GLES20.glFinish()
+            val ms = (System.nanoTime() - t0) / 1e6f
+            timed++
+            ema = if (timed == 1) ms else ema * 0.7f + ms * 0.3f
+            val budget = searchBudgetMs(fx.targetHz)
+            if (!keepSearch(ms, ema, budget, timed)) {
+                searchHere = false; searchOn = false
+                android.util.Log.i("YuFrameBlend", "motion search off: ${"%.1f".format(ms)} ms (avg ${"%.1f".format(ema)}, budget ${"%.1f".format(budget)})")
+            } else if (timed == 1) android.util.Log.i("YuFrameBlend", "motion search on: ${"%.1f".format(ms)} ms (budget ${"%.1f".format(budget)})")
+            searchDecided = true
+            return ok && searchHere
         }
 
         /** The block search between the previous and the current grey copy; false when there is nothing to search. */

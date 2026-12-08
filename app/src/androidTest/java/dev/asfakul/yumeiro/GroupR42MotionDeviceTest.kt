@@ -168,7 +168,11 @@ class GroupR42MotionDeviceTest {
         // them; Media3 does not report effect frames to the metadata listener).
         PictureLook.save(ctx, PictureLook.Profile(interp = PictureLook.Interp.FPS60, intensity = PictureLook.Intensity.HIGH), false, null)
         main { dev.asfakul.yumeiro.ui.screens.video.applyEngineLevel(p, null, upscale = false) }
+        // The pass times its own search on the first frames and drops it on a GPU that can't afford it: let it decide.
+        val until = SystemClock.uptimeMillis() + 20_000
+        while (!FrameBlend.searchDecided && SystemClock.uptimeMillis() < until) SystemClock.sleep(200)
         SystemClock.sleep(2_000)
+        log("GR42_MOTION search decided=${FrameBlend.searchDecided} on=${FrameBlend.searchOn}")
         log("GR42_MOTION chain hz=${dev.asfakul.yumeiro.player.PictureChain.lastMotionHz} fx=${dev.asfakul.yumeiro.stream.StreamMediaFactory.lastEffects.map { it.javaClass.simpleName }} heat=${dev.asfakul.yumeiro.player.HeatGuard.level.value} err=${main { p.playerError?.message }} rendered=${rendered.get()} out=${FrameBlend.outputFrames}")
         val o0 = FrameBlend.outputFrames; val m0 = FrameBlend.blendedFrames; val s0 = main { p.currentPosition }
         var notReady = 0

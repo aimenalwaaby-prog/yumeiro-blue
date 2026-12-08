@@ -89,9 +89,10 @@ object LiquidGlass {
             level == Level.CHROME && blur -> return base.copy(alpha = a)
             level == Level.CHROME -> if (p.isDark) Color.White else Color.Black
             p.isDark -> Color.Black.copy(alpha = dim).compositeOver(Color.White)
-            // r42: a light sheet over the blurred copy sees the page averaged out under the dim, never pure black
-            // (that worst case is for the dense sheet over a video); guarding against black made it opaque.
-            blur -> Color.Black.copy(alpha = dim).compositeOver(Color(0xFF5A5A5A))
+            // r42: a light frosted sheet is tuned like the frosted dock: the blur averages the page out under the dim,
+            // so the black-video worst case (dense sheets) doesn't apply; guarding against it made the sheet opaque
+            // and the frost never showed (device run 47999683099).
+            blur -> return base.copy(alpha = a)
             else -> Color.Black
         }
         return base.copy(alpha = GlassStyle.guard(p, base, a, worst))

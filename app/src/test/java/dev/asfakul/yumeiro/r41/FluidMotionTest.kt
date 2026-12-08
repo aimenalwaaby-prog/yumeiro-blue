@@ -8,6 +8,7 @@ import dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap
 import dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh
 import dev.asfakul.yumeiro.ui.motion.FluidMotion.Screen
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -81,5 +82,11 @@ class FluidMotionTest {
         assertEquals(0f, FrameBlend.travel(0.25f, 0f), 1e-6f)
         assertEquals(1f, FrameBlend.travel(0.75f, 0f), 1e-6f)
         assertEquals(0.0875f, FrameBlend.travel(0.25f, 0.35f), 1e-5f)
+        // The search guard: a GPU far over budget drops it at once, a steady average over budget after four timings.
+        assertEquals(1000f / 60f * 0.5f, FrameBlend.searchBudgetMs(60f), 1e-4f)
+        assertTrue(FrameBlend.keepSearch(3f, 3f, 8.3f, 1))
+        assertFalse(FrameBlend.keepSearch(400f, 400f, 8.3f, 1))
+        assertTrue(FrameBlend.keepSearch(10f, 10f, 8.3f, 3))
+        assertFalse(FrameBlend.keepSearch(10f, 10f, 8.3f, 4))
     }
 }
