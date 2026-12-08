@@ -2040,11 +2040,15 @@ private fun VideoPlayerModalContent(
         if (minimized || !keyDriven) return@LaunchedEffect
         androidx.compose.runtime.withFrameNanos { }
         if (isControlsVisible && focusPlayPending) {
-            // The controls may still be composing (first frame, loading spinner): retry briefly.
-            for (i in 0 until 12) {
-                if (runCatching { playFocus.requestFocus() }.isSuccess) break
-                delay(80)
+            // The controls may still be composing (first frame, loading spinner): retry.
+            // r46 (TV sweep 48168057695): 12 × 80 ms was too short while the clip was still loading, so focus stayed
+            // on the page behind the player and D-pad Down moved there. Retry for up to 5 s, then the player surface.
+            var got = false
+            for (i in 0 until 50) {
+                if (runCatching { playFocus.requestFocus() }.isSuccess) { got = true; break }
+                delay(100)
             }
+            if (!got) runCatching { rootFocus.requestFocus() }
             focusPlayPending = false
         }
         else if (!isControlsVisible) runCatching { rootFocus.requestFocus() }
