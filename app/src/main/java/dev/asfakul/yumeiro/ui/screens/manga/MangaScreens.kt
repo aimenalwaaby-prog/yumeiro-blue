@@ -367,10 +367,31 @@ private fun MangaSourceSheet(providers: List<MangaProvider>, selected: String?, 
     }
 }
 
+/** r44 #85: long-press in browse / search: add [m] to Reading, or offer Remove when it is there already. */
+internal fun saveFromBrowse(context: android.content.Context, haptics: androidx.compose.ui.hapticfeedback.HapticFeedback?, m: MangaItem) {
+    haptics?.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+    val reading = tr(R.string.reading, "Reading")
+    MangaLibrary.load(context)
+    if (MangaLibrary.get(m.providerId, m.url)?.saved == true) {
+        dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.r44_already_in, "Already in %1\$s", reading),
+            actionLabel = tr(R.string.r44_cat_remove, "Remove")) {
+            if (MangaLibrary.get(m.providerId, m.url)?.saved == true) MangaLibrary.toggleSaved(context, m)
+            dev.asfakul.yumeiro.ui.components.AppMessages.info(context, tr(R.string.removed_from, "Removed from %1\$s", reading))
+        }
+    } else {
+        MangaLibrary.toggleSaved(context, m)
+        dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.added_to, "Added to %1\$s", reading),
+            dev.asfakul.yumeiro.ui.components.AppMessages.Kind.SUCCESS, actionLabel = tr(R.string.hx_undo, "Undo")) {
+            if (MangaLibrary.get(m.providerId, m.url)?.saved == true) MangaLibrary.toggleSaved(context, m)
+        }
+    }
+}
+
 @Composable
 private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, library: List<MangaLibrary.Entry>, onOpen: (MangaItem) -> Unit, onResume: ((MangaLibrary.Entry) -> Unit)? = null, onRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -> Unit)? = null, filterKey: String = "") {
     val items = remember(provider.id, feed, query, filterKey) { mutableStateListOf<MangaItem>() }
     val historyContext = LocalContext.current
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     var asking by remember { mutableStateOf<MangaLibrary.Entry?>(null) }
     dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(asking?.title, { asking?.let { dev.asfakul.yumeiro.ui.components.ReadingHistory.removeManga(historyContext, it) } }, { asking = null })
     var page by remember(provider.id, feed, query, filterKey) { mutableStateOf(0) }
@@ -420,7 +441,11 @@ private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, librar
         if (onRec != null && feed != Feed.SEARCH) item(span = { GridItemSpan(maxLineSpan) }, key = "for_you", contentType = "for_you") {
             dev.asfakul.yumeiro.ui.screens.intel.ForYouShelf(dev.asfakul.yumeiro.intel.MediaCategory.MANGA, onOpen = onRec)
         }
-        items(items, key = { it.url }, contentType = { "cover" }) { m -> Cover(m, null) { onOpen(it) } }
+        // r44 #85: a long-press puts the title in Reading (like a library add in Aniyomi / Mihon browse); one already
+        // there says so and offers Remove, so a long-press never takes a title away by itself.
+        items(items, key = { it.url }, contentType = { "cover" }) { m ->
+            Cover(m, null, tag = "manga_browse_${m.url}", onLongClick = { saveFromBrowse(historyContext, haptics, m) }) { onOpen(it) }
+        }
         // SKELETON-2: cover placeholders in the grid's own shape instead of a spinner.
         if (loading) items(dev.asfakul.yumeiro.ui.components.skeletonCells(items.isNotEmpty()), key = { "sk_$it" }, contentType = { "skeleton" }) {
             dev.asfakul.yumeiro.ui.components.CoverSkeleton()

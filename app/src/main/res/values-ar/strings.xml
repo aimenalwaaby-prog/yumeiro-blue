@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">لا يوجد متصفح لفتح Anime-Planet</string>
     <string name="r44_ext_still_loading">لا يزال %1$s قيد التحميل. سيفتح هنا عندما يجهز.</string>
     <string name="r44_ext_failed">تعذّر تحميل %1$s. حدّثه أو أعد تثبيته من الإعدادات > الإضافات.</string>
+    <string name="r44_cat_remove">إزالة</string>
+    <string name="r44_cat_remove_q">إزالة «%1$s» من الألسنة؟</string>
+    <string name="r44_cat_remove_note">تبقى عناوينه في مكتبتك. يمكنك إعادته من هنا.</string>
+    <string name="r44_cat_restore">إعادة الفئات المُزالة (%1$d)</string>
+    <string name="r44_already_in">موجود بالفعل في %1$s</string>
 </resources>

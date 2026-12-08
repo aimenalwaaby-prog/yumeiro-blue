@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">Aucun navigateur pour ouvrir Anime-Planet</string>
     <string name="r44_ext_still_loading">%1$s est encore en chargement. Il s\'ouvrira ici dès qu\'il sera prêt.</string>
     <string name="r44_ext_failed">%1$s n\'a pas pu se charger. Mettez-le à jour ou réinstallez-le dans Paramètres > Extensions.</string>
+    <string name="r44_cat_remove">Retirer</string>
+    <string name="r44_cat_remove_q">Retirer « %1$s » des onglets ?</string>
+    <string name="r44_cat_remove_note">Ses titres restent dans ta bibliothèque. Tu peux le remettre ici.</string>
+    <string name="r44_cat_restore">Remettre les catégories retirées (%1$d)</string>
+    <string name="r44_already_in">Déjà dans %1$s</string>
 </resources>

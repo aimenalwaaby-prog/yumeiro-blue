@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">Tiada pelayar untuk membuka Anime-Planet</string>
     <string name="r44_ext_still_loading">%1$s masih dimuatkan. Ia dibuka di sini apabila sedia.</string>
     <string name="r44_ext_failed">%1$s gagal dimuatkan. Kemas kini atau pasang semula dalam Tetapan > Sambungan.</string>
+    <string name="r44_cat_remove">Buang</string>
+    <string name="r44_cat_remove_q">Buang “%1$s” daripada tab?</string>
+    <string name="r44_cat_remove_note">Tajuknya kekal dalam pustaka anda. Anda boleh membawanya kembali di sini.</string>
+    <string name="r44_cat_restore">Bawa kembali kategori yang dibuang (%1$d)</string>
+    <string name="r44_already_in">Sudah ada dalam %1$s</string>
 </resources>

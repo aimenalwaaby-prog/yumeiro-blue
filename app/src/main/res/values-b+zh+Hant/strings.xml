@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">沒有可開啟 Anime-Planet 的瀏覽器</string>
     <string name="r44_ext_still_loading">%1$s 仍在載入，準備好後會在這裡開啟。</string>
     <string name="r44_ext_failed">%1$s 無法載入。請在「設定 > 擴充功能」中更新或重新安裝。</string>
+    <string name="r44_cat_remove">移除</string>
+    <string name="r44_cat_remove_q">從分頁中移除「%1$s」？</string>
+    <string name="r44_cat_remove_note">其中的作品仍保留在你的收藏庫中。可以在這裡恢復。</string>
+    <string name="r44_cat_restore">恢復已移除的分類（%1$d）</string>
+    <string name="r44_already_in">已在%1$s中</string>
 </resources>

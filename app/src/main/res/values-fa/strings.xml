@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">مرورگری برای باز کردن Anime-Planet نیست</string>
     <string name="r44_ext_still_loading">%1$s هنوز در حال بارگیری است. وقتی آماده شد اینجا باز می‌شود.</string>
     <string name="r44_ext_failed">%1$s بارگیری نشد. آن را در تنظیمات > افزونه‌ها به‌روزرسانی یا دوباره نصب کنید.</string>
+    <string name="r44_cat_remove">حذف</string>
+    <string name="r44_cat_remove_q">«%1$s» از زبانه‌ها حذف شود؟</string>
+    <string name="r44_cat_remove_note">عنوان‌هایش در کتابخانه‌ات می‌مانند. می‌توانی از همین‌جا برش گردانی.</string>
+    <string name="r44_cat_restore">بازگرداندن دسته‌های حذف‌شده (%1$d)</string>
+    <string name="r44_already_in">از قبل در %1$s است</string>
 </resources>

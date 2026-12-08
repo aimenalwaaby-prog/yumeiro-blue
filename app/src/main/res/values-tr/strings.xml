@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">Anime-Planet\'i açacak tarayıcı yok</string>
     <string name="r44_ext_still_loading">%1$s hâlâ yükleniyor. Hazır olunca burada açılacak.</string>
     <string name="r44_ext_failed">%1$s yüklenemedi. Ayarlar > Uzantılar\'dan güncelleyin veya yeniden yükleyin.</string>
+    <string name="r44_cat_remove">Kaldır</string>
+    <string name="r44_cat_remove_q">“%1$s” sekmelerden kaldırılsın mı?</string>
+    <string name="r44_cat_remove_note">Başlıkları kitaplığında kalır. Buradan geri getirebilirsin.</string>
+    <string name="r44_cat_restore">Kaldırılan kategorileri geri getir (%1$d)</string>
+    <string name="r44_already_in">Zaten %1$s içinde</string>
 </resources>

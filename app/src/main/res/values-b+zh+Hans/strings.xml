@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">没有可打开 Anime-Planet 的浏览器</string>
     <string name="r44_ext_still_loading">%1$s 仍在加载，准备好后会在这里打开。</string>
     <string name="r44_ext_failed">%1$s 无法加载。请在“设置 > 扩展”中更新或重新安装。</string>
+    <string name="r44_cat_remove">移除</string>
+    <string name="r44_cat_remove_q">从标签中移除“%1$s”？</string>
+    <string name="r44_cat_remove_note">其中的作品仍保留在你的库中。可以在这里恢复。</string>
+    <string name="r44_cat_restore">恢复已移除的分类（%1$d）</string>
+    <string name="r44_already_in">已在%1$s中</string>
 </resources>

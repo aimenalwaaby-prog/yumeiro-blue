@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">ไม่มีเบราว์เซอร์สำหรับเปิด Anime-Planet</string>
     <string name="r44_ext_still_loading">%1$s ยังโหลดอยู่ จะเปิดที่นี่เมื่อพร้อม</string>
     <string name="r44_ext_failed">โหลด %1$s ไม่ได้ อัปเดตหรือติดตั้งใหม่ในการตั้งค่า > ส่วนขยาย</string>
+    <string name="r44_cat_remove">นำออก</string>
+    <string name="r44_cat_remove_q">นำ “%1$s” ออกจากแท็บไหม</string>
+    <string name="r44_cat_remove_note">เรื่องต่าง ๆ ยังอยู่ในคลังของคุณ นำกลับมาได้ที่นี่</string>
+    <string name="r44_cat_restore">นำหมวดที่นำออกกลับมา (%1$d)</string>
+    <string name="r44_already_in">อยู่ใน %1$s แล้ว</string>
 </resources>

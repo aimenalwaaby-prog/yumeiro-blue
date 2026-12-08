@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">Anime-Planet을 열 브라우저가 없어요</string>
     <string name="r44_ext_still_loading">%1$s 아직 불러오는 중이에요. 준비되면 여기에서 열려요.</string>
     <string name="r44_ext_failed">%1$s을(를) 불러오지 못했어요. 설정 > 확장 프로그램에서 업데이트하거나 다시 설치하세요.</string>
+    <string name="r44_cat_remove">제거</string>
+    <string name="r44_cat_remove_q">탭에서 “%1$s”을(를) 제거할까요?</string>
+    <string name="r44_cat_remove_note">작품은 라이브러리에 남아 있어요. 여기서 다시 되돌릴 수 있어요.</string>
+    <string name="r44_cat_restore">제거한 카테고리 되돌리기 (%1$d)</string>
+    <string name="r44_already_in">이미 %1$s에 있어요</string>
 </resources>

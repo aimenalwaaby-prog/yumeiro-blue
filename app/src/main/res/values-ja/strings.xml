@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">Anime-Planet を開くブラウザがありません</string>
     <string name="r44_ext_still_loading">%1$s はまだ読み込み中です。準備ができるとここで開きます。</string>
     <string name="r44_ext_failed">%1$s を読み込めませんでした。設定 > 拡張機能で更新または再インストールしてください。</string>
+    <string name="r44_cat_remove">削除</string>
+    <string name="r44_cat_remove_q">「%1$s」をタブから削除しますか？</string>
+    <string name="r44_cat_remove_note">作品はライブラリに残ります。ここで元に戻せます。</string>
+    <string name="r44_cat_restore">削除したカテゴリを戻す（%1$d）</string>
+    <string name="r44_already_in">すでに%1$sにあります</string>
 </resources>

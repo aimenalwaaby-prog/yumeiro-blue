@@ -5330,4 +5330,9 @@
     <string name="r44_ap_no_browser">Anime-Planet খোলার কোনো ব্রাউজার নেই</string>
     <string name="r44_ext_still_loading">%1$s এখনও লোড হচ্ছে। প্রস্তুত হলে এখানে খুলবে।</string>
     <string name="r44_ext_failed">%1$s লোড হয়নি। সেটিংস > এক্সটেনশনে আপডেট বা পুনরায় ইনস্টল করুন।</string>
+    <string name="r44_cat_remove">সরান</string>
+    <string name="r44_cat_remove_q">ট্যাব থেকে “%1$s” সরাবেন?</string>
+    <string name="r44_cat_remove_note">এর টাইটেলগুলো আপনার লাইব্রেরিতে থাকবে। এখান থেকে ফিরিয়ে আনতে পারবেন।</string>
+    <string name="r44_cat_restore">সরানো ক্যাটাগরি ফিরিয়ে আনুন (%1$d)</string>
+    <string name="r44_already_in">ইতিমধ্যে %1$s-এ আছে</string>
 </resources>
