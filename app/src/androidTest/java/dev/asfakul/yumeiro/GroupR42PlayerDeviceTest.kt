@@ -84,6 +84,9 @@ class GroupR42PlayerDeviceTest {
     /** The CC button is on (accent); under its tile (the slot's bottom 4 dp) no accent pixel may show: no dot. */
     @Test fun b_noDotUnderAnActiveButton() {
         rule.setContent {
+            // r44 N14: on wide screens (TV) CC sits in the top bar, not in this row; measure the row at phone width.
+            val phoneConf = android.content.res.Configuration(androidx.compose.ui.platform.LocalConfiguration.current).apply { screenWidthDp = 400 }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalConfiguration provides phoneConf) {
             MTPlayerTheme(Palettes.Dark) {
                 Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
                     VideoPlayerActionRow(
@@ -94,6 +97,7 @@ class GroupR42PlayerDeviceTest {
                         onEnhanceClick = {}, onOpenInClick = null,
                     )
                 }
+            }
             }
         }
         rule.waitForIdle()
