@@ -9,6 +9,7 @@ import android.content.Context
 import android.util.Log
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
@@ -82,13 +83,13 @@ class GroupR44ShowVideosDeviceTest {
             }
         }
         collect()
-        val list = rule.onAllNodes(hasScrollToIndexAction(), true)
-        val lists = list.fetchSemanticsNodes()
-        if (lists.isEmpty()) return seen
-        val idx = lists.indices.maxByOrNull { lists[it].size.height } ?: 0
+        // The sheet's own list (the tallest scrollable was the Yumix feed behind the sheet, so the old count never
+        // scrolled the sheet at all).
+        val sheet = hasScrollToIndexAction() and hasTestTag("online_filter_list")
+        if (rule.onAllNodes(sheet, true).fetchSemanticsNodes().isEmpty()) return seen
         var i = 0
-        while (i < names.size + 40) {
-            runCatching { rule.onAllNodes(hasScrollToIndexAction(), true)[idx].performScrollToIndex(i) }.onFailure { return seen.also { collect() } }
+        while (i < names.size + 60) {
+            runCatching { rule.onAllNodes(sheet, true)[0].performScrollToIndex(i) }.onFailure { return seen.also { collect() } }
             rule.waitForIdle(); collect(); i += 6
         }
         return seen
@@ -148,6 +149,37 @@ class GroupR44ShowVideosDeviceTest {
         val back = ExtensionManager.feedProviders(adult, priv).size
         log("GR44_PROFILE_BACK main again=$back (was $mainCount)")
         assertTrue("the main profile keeps its extensions: $back vs $mainCount", back >= mainCount)
+    }
+
+    /**
+     * r44 N2: the sheet opened while extensions are still loading (as on a phone right after start) names every
+     * installed extension: the loaded ones by their providers, the rest by their own name ("Loading…").
+     */
+    @Test fun c_sheetOpenedWhileLoadingNamesEveryExtension() {
+        installRepos()
+        wait("extensions loaded", 600_000) { ExtensionManager.state.value.ready }
+        val enabled = ExtensionManager.state.value.installed.filter { it.enabled }
+        runBlocking { ExtensionManager.unloadAllForSpeedTest() }
+        val loading = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).async { ExtensionManager.ensureLoaded(ctx) }
+        FirstRun.toTabs(rule)
+        FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
+        FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
+        wait("Yumix with its filter", 180_000) { has("online_filter") }
+        val loadedAtOpen = ExtensionManager.state.value.runtime.count { it.value.loaded }
+        FirstRun.tapVisible(rule, "online_filter")
+        wait("the Show videos from sheet") { has("online_filter_sheet") }
+        openAllProviders()
+        val all = enabled.map { it.name }.toSet() + ExtensionManager.feedProviders(OnlineSettings.adult.value, OnlineSettings.adultPrivate.value).map { it.name }
+        val seen = rowsSeen(all)
+        FirstRun.shot("gr44show_loading_sheet")
+        runBlocking { loading.await() }
+        val runtime = ExtensionManager.state.value.runtime
+        val missing = enabled.filter { e -> e.name !in seen && runtime[e.key]?.providers.orEmpty().none { it in seen } }
+            .filterNot { e -> e.tvTypes.isNotEmpty() && e.tvTypes.all { dev.asfakul.yumeiro.online.AdultContent.isAdultType(it) } }
+        val line = "enabled=${enabled.size} loadedAtOpen=$loadedAtOpen rows=${seen.size} missing=${missing.size} ${missing.take(10).map { it.name }}"
+        val pass = enabled.size >= 100 && loadedAtOpen < enabled.size && missing.isEmpty()
+        log("GR44_SHOW_LOADING ${if (pass) "PASS" else "FAIL"} $line")
+        assertTrue("every installed extension is named while loading: $line", pass)
     }
 
     private fun openAllProviders() {

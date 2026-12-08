@@ -5328,4 +5328,6 @@
     <string name="r44_ap_manga">मांगा (%1$d)</string>
     <string name="r44_ap_open">Anime-Planet इम्पोर्ट खोलें</string>
     <string name="r44_ap_no_browser">Anime-Planet खोलने के लिए कोई ब्राउज़र नहीं</string>
+    <string name="r44_ext_still_loading">%1$s अभी लोड हो रहा है। तैयार होते ही यहाँ खुलेगा।</string>
+    <string name="r44_ext_failed">%1$s लोड नहीं हो सका। सेटिंग्स > एक्सटेंशन में अपडेट या दोबारा इंस्टॉल करें।</string>
 </resources>

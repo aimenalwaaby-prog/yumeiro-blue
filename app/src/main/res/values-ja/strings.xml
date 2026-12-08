@@ -5328,4 +5328,6 @@
     <string name="r44_ap_manga">マンガ (%1$d)</string>
     <string name="r44_ap_open">Anime-Planet の読み込みを開く</string>
     <string name="r44_ap_no_browser">Anime-Planet を開くブラウザがありません</string>
+    <string name="r44_ext_still_loading">%1$s はまだ読み込み中です。準備ができるとここで開きます。</string>
+    <string name="r44_ext_failed">%1$s を読み込めませんでした。設定 > 拡張機能で更新または再インストールしてください。</string>
 </resources>

@@ -5328,4 +5328,6 @@
     <string name="r44_ap_manga">Manga (%1$d)</string>
     <string name="r44_ap_open">Abrir importação do Anime-Planet</string>
     <string name="r44_ap_no_browser">Nenhum navegador para abrir o Anime-Planet</string>
+    <string name="r44_ext_still_loading">%1$s ainda está carregando. Ele abre aqui quando estiver pronto.</string>
+    <string name="r44_ext_failed">%1$s não carregou. Atualize ou reinstale em Configurações > Extensões.</string>
 </resources>

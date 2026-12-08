@@ -196,7 +196,7 @@ internal fun SourceFilterSheet(
             // to its own extensions, with how many it has, so every installed extension is one tap away.
             val pinnedShown = remember(shown, pins) { shown.count { it in pins } }
             val sectioned = onTogglePin != null && pinnedShown > 0
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp).testTag("online_filter_list"), contentPadding = PaddingValues(bottom = 16.dp)) {
                 if (query.isBlank()) item("all") {
                     val mine = defaults?.count { it in names } ?: 0
                     FilterRow(null, t.allTitle, if (mine > 0) trPlural(R.plurals.your_default_extensions_mixed_in_one, mine, "Your %1\$d default extension, mixed in one feed", "Your %1\$d default extensions, mixed in one feed", mine) else t.allSub, selected == null, tagPrefix = t.tag) { onPick(null) }

@@ -443,11 +443,21 @@ fun OnlineHomeScreen(
         val originOf = remember(providers, showFilter) { if (showFilter) providers.associate { it.name to runCatching { repoOrigin(dev.asfakul.yumeiro.online.ExtensionManager.extensionOf(it)?.repoUrl) }.getOrNull() } else emptyMap() }
         val sourceOf = remember(providers, showFilter) { if (showFilter) providers.associate { it.name to dev.asfakul.yumeiro.sources.SourceHub.ecosystemOf(it).label } else emptyMap() }
         val hasHome = remember(providers, showFilter) { if (showFilter) providers.associate { it.name to runCatching { it.hasMainPage }.getOrDefault(false) } else emptyMap() }
+        // r44 N2 (owner: "Show videos from shows only 30 of the extensions"): the sheet listed only extensions whose
+        // code had loaded; with 100+ installed it opened while most were still loading and looked cut short. Every
+        // installed (enabled) extension of this profile is a row now; one still loading says so until it is ready.
+        val pendingNames = remember(engine, adultOn, adultPrivate, channelNames, showFilter) {
+            if (!showFilter) emptyMap() else YumixFeed.pendingExtensions(
+                engine.ready, engine.installed.filter { it.enabled }.map { Triple(it.name, engine.runtime[it.key], it.tvTypes) }, channelNames.toSet(),
+                hideAdult = !adultOn || adultPrivate,
+            )
+        }
+        val pendingSet = pendingNames.keys
         if (showFilter) SourceFilterSheet(
-            names = channelNames, selected = selected,
+            names = channelNames + pendingNames.keys, selected = selected,
             pins = pins, details = labels::get,
             // YF-2 (owner list 10): source chips from each provider's own ecosystem (CloudStream, Vega, SkyStream…).
-            group = sourceOf::get,
+            group = { n -> sourceOf[n] ?: if (n in pendingSet) "CloudStream" else null },
             // r37 item 26: same-name extensions fold into one entry; each copy says which repository it came from.
             origin = originOf::get,
             onTogglePin = { n ->
@@ -457,11 +467,18 @@ fun OnlineHomeScreen(
             // r34 item 33: with hundreds of extensions most are not fetched yet (outside the feed's working set or the
             // mix); they showed a spinner forever. Only a fetch in progress spins; the rest say "Tap to load".
             status = { n ->
+                val pend = pendingNames[n]
+                if (pend != null) return@SourceFilterSheet if (pend) SourceStatus.Failed else SourceStatus.Loading
                 val h = homes[n]
                 yumixRowStatus((h as? ProviderHome.Ready)?.rows?.sumOf { it.items.size }, h is ProviderHome.Failed, h == ProviderHome.NeedsSetup,
                     h == ProviderHome.Loading, hasHome[n] ?: true)
             },
-            onPick = { selected = it; showFilter = false },
+            onPick = { n ->
+                val pend = n?.let { pendingNames[it] }
+                if (pend == false) dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.r44_ext_still_loading, "%1\$s is still loading. It opens here once it is ready.", n))
+                else if (pend == true) dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.r44_ext_failed, "%1\$s couldn't load. Update or reinstall it in Settings > Extensions.", n), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.WARNING)
+                else { selected = n; showFilter = false }
+            },
             onDismiss = { showFilter = false },
             defaults = defaultNames,
             onSaveDefaults = { picked ->
