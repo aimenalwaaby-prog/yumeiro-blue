@@ -5325,4 +5325,11 @@
     <string name="tg_posted">Posted</string>
     <string name="r44_providers">Providers</string>
     <string name="r44_tg_star_hint">Star channels and groups in Chats to see their videos here.</string>
+    <string name="r44_ap_saved">Saved %1$d titles. Import the file on Anime-Planet.</string>
+    <string name="r44_ap_failed">Could not save the file</string>
+    <string name="r44_ap_explain">Anime-Planet has no way for apps to sign in, so Yumeiro saves your list as a file Anime-Planet imports. It holds the titles linked to MyAnimeList here.</string>
+    <string name="r44_ap_anime">Anime (%1$d)</string>
+    <string name="r44_ap_manga">Manga (%1$d)</string>
+    <string name="r44_ap_open">Open Anime-Planet import</string>
+    <string name="r44_ap_no_browser">No browser to open Anime-Planet</string>
 </resources>

@@ -5321,4 +5321,11 @@
     <string name="tg_posted">منتشر شده</string>
     <string name="r44_providers">ارائه‌دهندگان</string>
     <string name="r44_tg_star_hint">کانال‌ها و گروه‌ها را در گفتگوها ستاره‌دار کنید تا ویدیوهایشان اینجا نمایش داده شود.</string>
+    <string name="r44_ap_saved">%1$d عنوان ذخیره شد. فایل را در Anime-Planet وارد کنید.</string>
+    <string name="r44_ap_failed">ذخیره فایل ممکن نشد</string>
+    <string name="r44_ap_explain">Anime-Planet امکان ورود برنامه‌ها را ندارد، پس Yumeiro فهرست شما را در فایلی ذخیره می‌کند که Anime-Planet وارد می‌کند. این فایل شامل عنوان‌هایی است که اینجا به MyAnimeList پیوند داده شده‌اند.</string>
+    <string name="r44_ap_anime">انیمه (%1$d)</string>
+    <string name="r44_ap_manga">مانگا (%1$d)</string>
+    <string name="r44_ap_open">باز کردن ورود Anime-Planet</string>
+    <string name="r44_ap_no_browser">مرورگری برای باز کردن Anime-Planet نیست</string>
 </resources>

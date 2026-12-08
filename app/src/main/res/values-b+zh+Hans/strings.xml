@@ -5321,4 +5321,11 @@
     <string name="tg_posted">发布于</string>
     <string name="r44_providers">提供方</string>
     <string name="r44_tg_star_hint">在“聊天”中为频道和群组加星标，即可在此查看它们的视频。</string>
+    <string name="r44_ap_saved">已保存 %1$d 部作品。请在 Anime-Planet 导入该文件。</string>
+    <string name="r44_ap_failed">无法保存文件</string>
+    <string name="r44_ap_explain">Anime-Planet 不支持应用登录，因此 Yumeiro 会把你的列表保存为 Anime-Planet 可导入的文件，其中包含此处已关联 MyAnimeList 的作品。</string>
+    <string name="r44_ap_anime">动画 (%1$d)</string>
+    <string name="r44_ap_manga">漫画 (%1$d)</string>
+    <string name="r44_ap_open">打开 Anime-Planet 导入</string>
+    <string name="r44_ap_no_browser">没有可打开 Anime-Planet 的浏览器</string>
 </resources>

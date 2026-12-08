@@ -5321,4 +5321,11 @@
     <string name="tg_posted">Diposting</string>
     <string name="r44_providers">Penyedia</string>
     <string name="r44_tg_star_hint">Beri bintang pada kanal dan grup di Obrolan untuk melihat videonya di sini.</string>
+    <string name="r44_ap_saved">%1$d judul disimpan. Impor file di Anime-Planet.</string>
+    <string name="r44_ap_failed">Tidak dapat menyimpan file</string>
+    <string name="r44_ap_explain">Anime-Planet tidak mendukung login dari aplikasi, jadi Yumeiro menyimpan daftarmu sebagai file yang bisa diimpor Anime-Planet. Isinya judul yang ditautkan ke MyAnimeList di sini.</string>
+    <string name="r44_ap_anime">Anime (%1$d)</string>
+    <string name="r44_ap_manga">Manga (%1$d)</string>
+    <string name="r44_ap_open">Buka impor Anime-Planet</string>
+    <string name="r44_ap_no_browser">Tidak ada browser untuk membuka Anime-Planet</string>
 </resources>

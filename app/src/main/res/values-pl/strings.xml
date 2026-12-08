@@ -5321,4 +5321,11 @@
     <string name="tg_posted">Opublikowano</string>
     <string name="r44_providers">Dostawcy</string>
     <string name="r44_tg_star_hint">Oznacz gwiazdką kanały i grupy w Czatach, aby zobaczyć tu ich filmy.</string>
+    <string name="r44_ap_saved">Zapisano tytuły: %1$d. Zaimportuj plik na Anime-Planet.</string>
+    <string name="r44_ap_failed">Nie udało się zapisać pliku</string>
+    <string name="r44_ap_explain">Anime-Planet nie pozwala aplikacjom się logować, więc Yumeiro zapisuje Twoją listę jako plik do importu na Anime-Planet. Zawiera tytuły połączone tu z MyAnimeList.</string>
+    <string name="r44_ap_anime">Anime (%1$d)</string>
+    <string name="r44_ap_manga">Manga (%1$d)</string>
+    <string name="r44_ap_open">Otwórz import Anime-Planet</string>
+    <string name="r44_ap_no_browser">Brak przeglądarki do otwarcia Anime-Planet</string>
 </resources>

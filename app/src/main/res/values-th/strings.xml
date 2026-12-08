@@ -5321,4 +5321,11 @@
     <string name="tg_posted">โพสต์เมื่อ</string>
     <string name="r44_providers">ผู้ให้บริการ</string>
     <string name="r44_tg_star_hint">ติดดาวช่องและกลุ่มในแชทเพื่อดูวิดีโอของพวกเขาที่นี่</string>
+    <string name="r44_ap_saved">บันทึก %1$d เรื่องแล้ว นำเข้าไฟล์ใน Anime-Planet</string>
+    <string name="r44_ap_failed">บันทึกไฟล์ไม่ได้</string>
+    <string name="r44_ap_explain">Anime-Planet ไม่มีวิธีให้แอปลงชื่อเข้าใช้ Yumeiro จึงบันทึกรายการของคุณเป็นไฟล์ที่ Anime-Planet นำเข้าได้ โดยมีเรื่องที่ลิงก์กับ MyAnimeList ไว้ที่นี่</string>
+    <string name="r44_ap_anime">อนิเมะ (%1$d)</string>
+    <string name="r44_ap_manga">มังงะ (%1$d)</string>
+    <string name="r44_ap_open">เปิดหน้านำเข้า Anime-Planet</string>
+    <string name="r44_ap_no_browser">ไม่มีเบราว์เซอร์สำหรับเปิด Anime-Planet</string>
 </resources>

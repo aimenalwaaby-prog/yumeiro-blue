@@ -5321,4 +5321,11 @@
     <string name="tg_posted">نُشر</string>
     <string name="r44_providers">المزوّدون</string>
     <string name="r44_tg_star_hint">ضع نجمة على القنوات والمجموعات في المحادثات لترى مقاطعها هنا.</string>
+    <string name="r44_ap_saved">تم حفظ %1$d عنوانًا. استورد الملف في Anime-Planet.</string>
+    <string name="r44_ap_failed">تعذّر حفظ الملف</string>
+    <string name="r44_ap_explain">لا يتيح Anime-Planet للتطبيقات تسجيل الدخول، لذا يحفظ Yumeiro قائمتك في ملف يستورده Anime-Planet. يضم العناوين المرتبطة بـ MyAnimeList هنا.</string>
+    <string name="r44_ap_anime">أنمي (%1$d)</string>
+    <string name="r44_ap_manga">مانغا (%1$d)</string>
+    <string name="r44_ap_open">فتح استيراد Anime-Planet</string>
+    <string name="r44_ap_no_browser">لا يوجد متصفح لفتح Anime-Planet</string>
 </resources>

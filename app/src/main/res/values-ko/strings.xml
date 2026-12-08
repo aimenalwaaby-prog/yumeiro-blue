@@ -5321,4 +5321,11 @@
     <string name="tg_posted">게시일</string>
     <string name="r44_providers">제공자</string>
     <string name="r44_tg_star_hint">채팅에서 채널과 그룹에 별표를 표시하면 여기에서 동영상을 볼 수 있어요.</string>
+    <string name="r44_ap_saved">%1$d개 작품을 저장했어요. Anime-Planet에서 파일을 가져오세요.</string>
+    <string name="r44_ap_failed">파일을 저장할 수 없어요</string>
+    <string name="r44_ap_explain">Anime-Planet은 앱 로그인을 지원하지 않아서, Yumeiro가 Anime-Planet에서 가져올 수 있는 파일로 목록을 저장해요. 여기서 MyAnimeList에 연결한 작품이 담겨요.</string>
+    <string name="r44_ap_anime">애니메이션 (%1$d)</string>
+    <string name="r44_ap_manga">만화 (%1$d)</string>
+    <string name="r44_ap_open">Anime-Planet 가져오기 열기</string>
+    <string name="r44_ap_no_browser">Anime-Planet을 열 브라우저가 없어요</string>
 </resources>

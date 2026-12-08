@@ -5321,4 +5321,11 @@
     <string name="tg_posted">পোস্ট করা হয়েছে</string>
     <string name="r44_providers">প্রোভাইডার</string>
     <string name="r44_tg_star_hint">চ্যাটে চ্যানেল ও গ্রুপে তারা দিন, তাদের ভিডিও এখানে দেখতে পাবেন।</string>
+    <string name="r44_ap_saved">%1$dটি শিরোনাম সংরক্ষিত। ফাইলটি Anime-Planet-এ ইমপোর্ট করুন।</string>
+    <string name="r44_ap_failed">ফাইল সংরক্ষণ করা যায়নি</string>
+    <string name="r44_ap_explain">Anime-Planet-এ অ্যাপ দিয়ে সাইন ইন করা যায় না, তাই Yumeiro আপনার তালিকা এমন একটি ফাইলে সংরক্ষণ করে যা Anime-Planet ইমপোর্ট করতে পারে। এতে এখানে MyAnimeList-এর সাথে যুক্ত শিরোনামগুলো থাকে।</string>
+    <string name="r44_ap_anime">অ্যানিমে (%1$d)</string>
+    <string name="r44_ap_manga">মাঙ্গা (%1$d)</string>
+    <string name="r44_ap_open">Anime-Planet ইমপোর্ট খুলুন</string>
+    <string name="r44_ap_no_browser">Anime-Planet খোলার কোনো ব্রাউজার নেই</string>
 </resources>

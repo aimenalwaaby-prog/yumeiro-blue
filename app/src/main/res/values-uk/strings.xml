@@ -5321,4 +5321,11 @@
     <string name="tg_posted">Опубліковано</string>
     <string name="r44_providers">Постачальники</string>
     <string name="r44_tg_star_hint">Позначте зірочкою канали й групи в Чатах, щоб бачити тут їхні відео.</string>
+    <string name="r44_ap_saved">Збережено назв: %1$d. Імпортуйте файл на Anime-Planet.</string>
+    <string name="r44_ap_failed">Не вдалося зберегти файл</string>
+    <string name="r44_ap_explain">Anime-Planet не дозволяє застосункам входити в акаунт, тож Yumeiro зберігає ваш список у файл для імпорту на Anime-Planet. У ньому назви, пов’язані тут із MyAnimeList.</string>
+    <string name="r44_ap_anime">Аніме (%1$d)</string>
+    <string name="r44_ap_manga">Манґа (%1$d)</string>
+    <string name="r44_ap_open">Відкрити імпорт Anime-Planet</string>
+    <string name="r44_ap_no_browser">Немає браузера, щоб відкрити Anime-Planet</string>
 </resources>

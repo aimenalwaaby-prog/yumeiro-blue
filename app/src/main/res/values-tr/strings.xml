@@ -5321,4 +5321,11 @@
     <string name="tg_posted">Paylaşıldı</string>
     <string name="r44_providers">Sağlayıcılar</string>
     <string name="r44_tg_star_hint">Videolarını burada görmek için Sohbetler\'de kanal ve grupları yıldızlayın.</string>
+    <string name="r44_ap_saved">%1$d başlık kaydedildi. Dosyayı Anime-Planet\'e aktarın.</string>
+    <string name="r44_ap_failed">Dosya kaydedilemedi</string>
+    <string name="r44_ap_explain">Anime-Planet uygulamaların oturum açmasına izin vermez; bu yüzden Yumeiro listenizi Anime-Planet\'in içe aktardığı bir dosyaya kaydeder. Burada MyAnimeList\'e bağlı başlıkları içerir.</string>
+    <string name="r44_ap_anime">Anime (%1$d)</string>
+    <string name="r44_ap_manga">Manga (%1$d)</string>
+    <string name="r44_ap_open">Anime-Planet içe aktarmayı aç</string>
+    <string name="r44_ap_no_browser">Anime-Planet\'i açacak tarayıcı yok</string>
 </resources>

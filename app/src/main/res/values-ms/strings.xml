@@ -5321,4 +5321,11 @@
     <string name="tg_posted">Disiarkan</string>
     <string name="r44_providers">Penyedia</string>
     <string name="r44_tg_star_hint">Bintangkan saluran dan kumpulan dalam Sembang untuk melihat video mereka di sini.</string>
+    <string name="r44_ap_saved">%1$d tajuk disimpan. Import fail di Anime-Planet.</string>
+    <string name="r44_ap_failed">Tidak dapat menyimpan fail</string>
+    <string name="r44_ap_explain">Anime-Planet tidak membenarkan apl log masuk, jadi Yumeiro menyimpan senarai anda sebagai fail yang boleh diimport oleh Anime-Planet. Ia mengandungi tajuk yang dipautkan ke MyAnimeList di sini.</string>
+    <string name="r44_ap_anime">Anime (%1$d)</string>
+    <string name="r44_ap_manga">Manga (%1$d)</string>
+    <string name="r44_ap_open">Buka import Anime-Planet</string>
+    <string name="r44_ap_no_browser">Tiada pelayar untuk membuka Anime-Planet</string>
 </resources>

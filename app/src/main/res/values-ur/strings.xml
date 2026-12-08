@@ -5321,4 +5321,11 @@
     <string name="tg_posted">پوسٹ کیا گیا</string>
     <string name="r44_providers">فراہم کنندگان</string>
     <string name="r44_tg_star_hint">چیٹس میں چینلز اور گروپس کو ستارہ لگائیں تاکہ ان کی ویڈیوز یہاں نظر آئیں۔</string>
+    <string name="r44_ap_saved">%1$d عنوانات محفوظ ہو گئے۔ فائل Anime-Planet پر امپورٹ کریں۔</string>
+    <string name="r44_ap_failed">فائل محفوظ نہیں ہو سکی</string>
+    <string name="r44_ap_explain">Anime-Planet ایپس کو سائن ان کی اجازت نہیں دیتا، اس لیے Yumeiro آپ کی فہرست ایسی فائل میں محفوظ کرتا ہے جو Anime-Planet امپورٹ کرتا ہے۔ اس میں یہاں MyAnimeList سے جڑے عنوانات ہوتے ہیں۔</string>
+    <string name="r44_ap_anime">اینیمی (%1$d)</string>
+    <string name="r44_ap_manga">مانگا (%1$d)</string>
+    <string name="r44_ap_open">Anime-Planet امپورٹ کھولیں</string>
+    <string name="r44_ap_no_browser">Anime-Planet کھولنے کے لیے کوئی براؤزر نہیں</string>
 </resources>

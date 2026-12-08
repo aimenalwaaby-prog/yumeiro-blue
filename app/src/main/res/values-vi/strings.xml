@@ -5321,4 +5321,11 @@
     <string name="tg_posted">Đã đăng</string>
     <string name="r44_providers">Nhà cung cấp</string>
     <string name="r44_tg_star_hint">Gắn sao kênh và nhóm trong Trò chuyện để xem video của chúng ở đây.</string>
+    <string name="r44_ap_saved">Đã lưu %1$d tựa. Hãy nhập tệp trên Anime-Planet.</string>
+    <string name="r44_ap_failed">Không thể lưu tệp</string>
+    <string name="r44_ap_explain">Anime-Planet không cho ứng dụng đăng nhập, nên Yumeiro lưu danh sách của bạn thành tệp để Anime-Planet nhập. Tệp gồm các tựa đã liên kết với MyAnimeList ở đây.</string>
+    <string name="r44_ap_anime">Anime (%1$d)</string>
+    <string name="r44_ap_manga">Manga (%1$d)</string>
+    <string name="r44_ap_open">Mở trang nhập Anime-Planet</string>
+    <string name="r44_ap_no_browser">Không có trình duyệt để mở Anime-Planet</string>
 </resources>
