@@ -173,7 +173,8 @@ class TvBug5ReproDeviceTest {
             walk += "$dir→${focusedInfo()}"
         }
         FirstRun.shot("tvb_b_walk")
-        val top = seen.any { it == "video_quality_btn" || it == "video_more_btn" || it == "video_audio_track_btn" || it == "video_player_back_btn" }
+        // r44 N14: subtitles, CC, PiP and lock moved up next to the title; quality, audio and More moved under the seek bar.
+        val top = seen.any { it == "video_subtitle_btn" || it == "video_quality_btn" || it == "video_more_btn" || it == "video_audio_track_btn" || it == "video_player_back_btn" }
         val bottom = seen.any { it == "video_seekbar" || it == "video_fullscreen_btn" }
         log("TVB_CASE b top=$top bottom=$bottom behindPlayer=$behind fullscreenBtn=${has("video_fullscreen_btn")} walk=$walk")
         assertTrue("TV-2: D-pad focus left the open player for the screen behind it: $walk", !behind)
