@@ -89,6 +89,9 @@ object LiquidGlass {
             level == Level.CHROME && blur -> return base.copy(alpha = a)
             level == Level.CHROME -> if (p.isDark) Color.White else Color.Black
             p.isDark -> Color.Black.copy(alpha = dim).compositeOver(Color.White)
+            // r42: a light sheet over the blurred copy sees the page averaged out under the dim, never pure black
+            // (that worst case is for the dense sheet over a video); guarding against black made it opaque.
+            blur -> Color.Black.copy(alpha = dim).compositeOver(Color(0xFF5A5A5A))
             else -> Color.Black
         }
         return base.copy(alpha = GlassStyle.guard(p, base, a, worst))

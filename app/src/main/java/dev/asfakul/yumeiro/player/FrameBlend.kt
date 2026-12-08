@@ -47,7 +47,9 @@ class FrameBlend(
     /** 0..1: how much of the blend is used (Low 0.35, Medium 0.65, High 1). */
     val strength: Float,
 ) : GlEffect {
-    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = Program(this, useHdr)
+    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = try {
+        Program(this, useHdr).also { android.util.Log.i("YuFrameBlend", "pass ready target=$targetHz hdr=$useHdr") }
+    } catch (e: Exception) { android.util.Log.w("YuFrameBlend", "pass failed: ${e.message}", e); throw e }
 
     companion object {
         /** Pure: how many output frames per real frame for a frame spacing of [frameUs]. */
