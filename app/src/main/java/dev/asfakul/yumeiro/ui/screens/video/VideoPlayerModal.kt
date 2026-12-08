@@ -2053,6 +2053,18 @@ private fun VideoPlayerModalContent(
         }
         else if (!isControlsVisible) runCatching { rootFocus.requestFocus() }
     }
+    // r46: the app root holds back a remote key pressed while focus is outside the open player (PlayerFocusGuard).
+    DisposableEffect(minimized, keyDriven) {
+        PlayerFocusGuard.open.value = !minimized && keyDriven
+        onDispose { PlayerFocusGuard.open.value = false; PlayerFocusGuard.inside.value = false }
+    }
+    val focusAsk = PlayerFocusGuard.ask.intValue
+    LaunchedEffect(focusAsk) {
+        if (focusAsk == 0 || minimized || !keyDriven) return@LaunchedEffect
+        if (!isControlsVisible) isControlsVisible = true
+        androidx.compose.runtime.withFrameNanos { }
+        if (runCatching { playFocus.requestFocus() }.isFailure) runCatching { rootFocus.requestFocus() }
+    }
     fun keyRewind() {
         seekPlayer(dev.asfakul.yumeiro.player.SeekMath.rewind(exoPlayer.currentPosition, SEEK_STEP_MS))
         chrome.isDoubleTapForwardVisible = false; chrome.isDoubleTapRewindVisible = true
@@ -2129,6 +2141,7 @@ private fun VideoPlayerModalContent(
             // video and the remote seemed dead. The open player is a closed focus group; the
             // floating window is not (the page under it stays usable).
             .then(if (!minimized) Modifier
+                .onFocusChanged { PlayerFocusGuard.inside.value = it.hasFocus }
                 .focusProperties { onExit = { cancelFocusChange() } }
                 .focusGroup() else Modifier)
             .fillMaxSize()

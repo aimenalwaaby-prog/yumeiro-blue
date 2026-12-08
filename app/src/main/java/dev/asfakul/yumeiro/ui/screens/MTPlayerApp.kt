@@ -14,6 +14,7 @@ import dev.asfakul.yumeiro.ui.screens.watch.StreamPlayerOverlay
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -939,7 +940,15 @@ fun MTPlayerApp(
     val subNavOn = subDockAllowed && onMainDestination
     val subBarOn = subDockAllowed && (onMainDestination || playbackState.currentTrack != null)
     val subRunsUnderDock = subNavOn && (currentRoute == Screen.ReadingLibrary.route || currentRoute == Screen.Settings.route)
-    Box(modifier = Modifier.fillMaxSize().pageBackground()) {
+    Box(modifier = Modifier.fillMaxSize().pageBackground()
+        // r46: a remote key pressed while focus is behind the open player brings focus into the player.
+        .onPreviewKeyEvent { e ->
+            val k = e.nativeKeyEvent.keyCode
+            val nav = k == android.view.KeyEvent.KEYCODE_DPAD_UP || k == android.view.KeyEvent.KEYCODE_DPAD_DOWN ||
+                k == android.view.KeyEvent.KEYCODE_DPAD_LEFT || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ||
+                k == android.view.KeyEvent.KEYCODE_DPAD_CENTER || k == android.view.KeyEvent.KEYCODE_ENTER
+            dev.asfakul.yumeiro.ui.screens.video.PlayerFocusGuard.onKey(e.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN, k, nav)
+        }) {
         // GATE-1-RENDER: first-use GPU programs compile in idle frames, drawn under every page.
         dev.asfakul.yumeiro.ui.components.ShaderPrewarmHost(remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.SHADER_PREWARM) })
         Scaffold(
