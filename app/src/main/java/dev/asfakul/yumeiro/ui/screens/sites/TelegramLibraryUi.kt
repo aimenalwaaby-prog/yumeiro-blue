@@ -10,6 +10,7 @@ import dev.asfakul.yumeiro.ui.theme.glass
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -184,6 +185,8 @@ internal fun sizeText(size: Long): String? = when {
 internal fun TgVideoTile(
     v: TgVideo, title: String, thumb: suspend () -> String?, progress: Float,
     onPlay: () -> Unit, onDownload: (() -> Unit)?, modifier: Modifier = Modifier,
+    /** r42: a long press (or the remote's held OK) opens the video's details. */
+    onDetails: (() -> Unit)? = null,
 ) {
     val p = LocalMtPalette.current
     val path by produceState<String?>(null, v.thumbFileId) { if (v.thumbFileId != 0) value = thumb() }
@@ -191,7 +194,10 @@ internal fun TgVideoTile(
     Column(modifier.fillMaxWidth().testTag("tg_video_${v.messageId}")) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).glass(yuRound(14))
-                .clickable(onClickLabel = tr(R.string.play_3, "Play %1\$s", title), onClick = onPlay),
+                .combinedClickable(
+                    onClickLabel = tr(R.string.play_3, "Play %1\$s", title), onClick = onPlay,
+                    onLongClickLabel = onDetails?.let { tr(R.string.details, "Details") }, onLongClick = onDetails,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             if (v.audio) Icon(Icons.Default.MusicNote, null, tint = p.accentBright, modifier = Modifier.size(34.dp))
@@ -398,6 +404,7 @@ internal fun TelegramChatVideos(s: TgSession, library: TgLibrary, chat: TgChat, 
                     progress = TgPlay.progress(pos, v.durationSec),
                     onPlay = { TgPlay.play(context, s, v, chat.title) },
                     onDownload = { TgPlay.download(context, s, v, chat.title) },
+                    onDetails = { TgDetailsHost.open(v, chat.title) },
                 )
             }
             error?.let { e -> item("error", span = { GridItemSpan(maxLineSpan) }) {
@@ -425,7 +432,10 @@ internal fun LazyListScope.telegramHomeSignedIn(
 ) {
     // 1. r41 item 52: the spotlight, a 3D fan cover-flow of videos from every channel and group, with Watch now.
     if (featured.isNotEmpty()) item("tg_featured") {
-        TgSpotlight(featured, { library.smallFile(it) }, chatTitle, onPlay = { v -> TgPlay.play(context, s, v, chatTitle(v.chatId)) }, modifier = Modifier.padding(vertical = 4.dp))
+        TgSpotlight(
+            featured, { library.smallFile(it) }, chatTitle, onPlay = { v -> TgPlay.play(context, s, v, chatTitle(v.chatId)) },
+            onDetails = { v -> TgDetailsHost.open(v, chatTitle(v.chatId)) }, modifier = Modifier.padding(vertical = 4.dp),
+        )
     }
     // 2. Channels and groups with videos.
     if (chatCards.isNotEmpty()) {
@@ -494,6 +504,7 @@ private fun TgVideoRow(context: Context, s: TgSession, library: TgLibrary, video
                 v, title = TgPlay.title(v, title), thumb = { library.smallFile(v.thumbFileId) },
                 progress = TgPlay.progress(TgPlay.positionMs(context, TgShelf.playId(v.chatId, v.messageId)), v.durationSec),
                 onPlay = { TgPlay.play(context, s, v, title) }, onDownload = { TgPlay.download(context, s, v, title) },
+                onDetails = { TgDetailsHost.open(v, title) },
                 modifier = Modifier.width(220.dp),
             )
         }

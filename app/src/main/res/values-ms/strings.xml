@@ -5314,4 +5314,9 @@
     <string name="r41_low">Rendah</string>
     <string name="r41_medium">Sederhana</string>
     <string name="r41_high">Tinggi</string>
+    <string name="tg_kind_film">Filem</string>
+    <string name="tg_this_file">Fail ini</string>
+    <string name="tg_file_name">Nama fail</string>
+    <string name="tg_length">Tempoh</string>
+    <string name="tg_posted">Disiarkan</string>
 </resources>

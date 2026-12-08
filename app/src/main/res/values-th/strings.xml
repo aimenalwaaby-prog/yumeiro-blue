@@ -5314,4 +5314,9 @@
     <string name="r41_low">ต่ำ</string>
     <string name="r41_medium">ปานกลาง</string>
     <string name="r41_high">สูง</string>
+    <string name="tg_kind_film">ภาพยนตร์</string>
+    <string name="tg_this_file">ไฟล์นี้</string>
+    <string name="tg_file_name">ชื่อไฟล์</string>
+    <string name="tg_length">ความยาว</string>
+    <string name="tg_posted">โพสต์เมื่อ</string>
 </resources>

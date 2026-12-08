@@ -38,6 +38,10 @@ data class TgVideo(
     val thumbFileId: Int,
     /** Music, voice note or audio file (owner add 2026-11-21): plays in the same player, no picture. */
     val audio: Boolean = false,
+    /** r42: the cover the poster chose (TDLib messageVideo.cover), its largest size; 0 = none. Sharper than [thumbFileId]. */
+    val coverFileId: Int = 0,
+    /** r42: Telegram's inline preview (a tiny JPEG, base64), drawn blurred at once while the pictures load. */
+    val mini: String? = null,
 )
 
 /** TG-ME-1 (owner list 8A): the signed-in user, as the Telegram page and the chat list show it. */
@@ -242,6 +246,12 @@ class TgLibrary(private val client: TdClient) {
             }
         }
 
+        /** r42: the largest size of a TDLib photo (a video's cover), by width; 0 when there is none. Pure. */
+        fun largestPhoto(photo: JsonObject?): Int {
+            val sizes = photo?.get("sizes") as? JsonArray ?: return 0
+            return sizes.mapNotNull { it as? JsonObject }.maxByOrNull { it.int("width") }?.obj("file")?.int("id") ?: 0
+        }
+
         fun parseVideo(m: JsonObject): TgVideo? {
             val c = m.obj("content") ?: return null
             val caption = c.obj("caption")?.str("text").orEmpty()
@@ -256,6 +266,7 @@ class TgLibrary(private val client: TdClient) {
                         size = f.long("size").takeIf { it > 0 } ?: f.long("expected_size"),
                         durationSec = v.int("duration"), width = v.int("width"), height = v.int("height"),
                         date = m.long("date"), caption = caption, thumbFileId = v.obj("thumbnail")?.obj("file")?.int("id") ?: 0,
+                        coverFileId = largestPhoto(c.obj("cover")), mini = v.obj("minithumbnail")?.str("data")?.ifBlank { null },
                     )
                 }
                 // B10: GIF-style clips (sent as MP4) and round video messages are videos too.

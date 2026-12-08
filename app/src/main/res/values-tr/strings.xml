@@ -5314,4 +5314,9 @@
     <string name="r41_low">Düşük</string>
     <string name="r41_medium">Orta</string>
     <string name="r41_high">Yüksek</string>
+    <string name="tg_kind_film">Film</string>
+    <string name="tg_this_file">Bu dosya</string>
+    <string name="tg_file_name">Dosya adı</string>
+    <string name="tg_length">Süre</string>
+    <string name="tg_posted">Paylaşıldı</string>
 </resources>

@@ -250,9 +250,11 @@ fun TelegramHome(onBack: () -> Unit) {
     val chatOpen = openChatId?.let { id -> chats.firstOrNull { it.id == id } }
     if (ready && s != null && library != null && chatOpen != null) {
         TelegramChatVideos(s, library, chatOpen, onBack = { openChatId = null })
+        TgDetailsHostSheet(s, library)
         return
     }
 
+    if (ready && s != null && library != null) TgDetailsHostSheet(s, library)
     BackHandler(enabled = query.isNotEmpty() || searchOpen) { if (query.isNotEmpty()) query = "" else searchOpen = false }
 
     if (adding) AddLinkSheet(

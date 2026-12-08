@@ -5314,4 +5314,9 @@
     <string name="r41_low">Niedrig</string>
     <string name="r41_medium">Mittel</string>
     <string name="r41_high">Hoch</string>
+    <string name="tg_kind_film">Film</string>
+    <string name="tg_this_file">Diese Datei</string>
+    <string name="tg_file_name">Dateiname</string>
+    <string name="tg_length">Länge</string>
+    <string name="tg_posted">Gepostet</string>
 </resources>

@@ -5314,4 +5314,9 @@
     <string name="r41_low">कम</string>
     <string name="r41_medium">मध्यम</string>
     <string name="r41_high">ज़्यादा</string>
+    <string name="tg_kind_film">फ़िल्म</string>
+    <string name="tg_this_file">यह फ़ाइल</string>
+    <string name="tg_file_name">फ़ाइल का नाम</string>
+    <string name="tg_length">अवधि</string>
+    <string name="tg_posted">पोस्ट किया गया</string>
 </resources>

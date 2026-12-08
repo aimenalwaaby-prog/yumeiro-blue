@@ -53,6 +53,8 @@ object MediaDetailService {
         }
     }
 
+    private val ART_KINDS = setOf(Kind.ANIME, Kind.MOVIE, Kind.SERIES)
+
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; explicitNulls = false }
     private val memory = ConcurrentHashMap<String, MediaDetails>()
     private val locks = ConcurrentHashMap<String, Mutex>()
@@ -115,7 +117,9 @@ object MediaDetailService {
         if (saved != null) {
             val (at, d) = saved
             if (d == null && now - at < NONE_MS) return@withLock null
-            if (d != null && now - at < FRESH_MS) return@withLock d.also { memory[r.key] = it }
+            // r42: an answer saved before posters / backdrops were kept is fetched again once, for the Telegram banner.
+            val artless = d != null && d.artV < 1 && r.kind in ART_KINDS
+            if (d != null && !artless && now - at < FRESH_MS) return@withLock d.also { memory[r.key] = it }
         }
         val fresh = try { fetch(r) } catch (e: Exception) {
             Log.i(TAG, "fetch failed for ${r.kind}: ${e.javaClass.simpleName}")
@@ -308,19 +312,24 @@ object MediaDetailService {
     private suspend fun tmdb(r: Request): MediaDetails? {
         val kind = if (r.kind == Kind.MOVIE) "movie" else "tv"
         var id = r.tmdbId
+        var hit: dev.asfakul.yumeiro.sources.hub.HubDiscover.Item? = null
         if (id == null && r.imdbId != null) id = runCatching { dev.asfakul.yumeiro.sources.lookup.StreamLookup.tmdbForImdb(r.imdbId, kind == "tv") }.getOrNull()
         if (id == null) {
             val clean = r.title.trim().ifBlank { return null }
             val body = hubGet("/search?q=${java.net.URLEncoder.encode(clean, "UTF-8")}") ?: throw java.io.IOException("hub search failed")
             val items = dev.asfakul.yumeiro.sources.hub.HubDiscover.parsePage(body)?.items.orEmpty().filter { it.kind == kind }
             val cands = items.mapIndexed { i, it -> Candidate(i, listOf(it.title), it.year, it.votes ?: 1) }
-            id = pick(cands, listOf(clean) + r.altTitles, r.year)?.let { items[it.id].id.toInt() } ?: return null
+            hit = pick(cands, listOf(clean) + r.altTitles, r.year)?.let { items[it.id] } ?: return null
+            id = hit.id.toInt()
         }
         val tid = id
         return coroutineScope {
             val recs = async { runCatching { hubGet("/recommend?type=$kind&id=$tid")?.let { MediaDetails.hubRecommendations(it) } }.getOrNull().orEmpty() }
             val body = hubGet("/title?type=$kind&id=$tid") ?: throw java.io.IOException("hub title failed")
-            MediaDetails.fromHub(body, kind)?.copy(recommendations = recs.await())
+            MediaDetails.fromHub(body, kind)?.let { d ->
+                // r42: the search hit's pictures when the title answer names none.
+                d.copy(recommendations = recs.await(), poster = d.poster ?: hit?.poster?.takeIf { it.startsWith("https://") }, backdrop = d.backdrop ?: hit?.backdrop)
+            }
         }
     }
 

@@ -59,6 +59,11 @@ data class MediaDetails(
     val country: String? = null,
     /** AniList's cover colour (#rrggbb), used before the poster has been sampled. */
     val color: String? = null,
+    /** r42: the provider's poster and wide backdrop (https only), drawn by the Telegram banner and details. */
+    val poster: String? = null,
+    val backdrop: String? = null,
+    /** r42: 1 once answers carry [poster] / [backdrop]; an older saved answer for a film, series or anime is refetched. */
+    val artV: Int = 0,
     val fetchedAt: Long = 0L,
 ) {
     enum class Kind { ANIME, MANGA, NOVEL, MOVIE, SERIES }
@@ -85,7 +90,7 @@ data class MediaDetails(
         /** The AniList Media fields a page needs; one call per title. Adult works are never asked for. */
         const val ANILIST_FIELDS = "id idMal type format status(version:2) description(asHtml:false) season seasonYear startDate{year} " +
             "episodes duration chapters volumes source(version:3) averageScore meanScore popularity favourites countryOfOrigin isAdult " +
-            "genres synonyms title{romaji english native} coverImage{large color} " +
+            "genres synonyms title{romaji english native} coverImage{extraLarge large color} bannerImage " +
             "studios{edges{isMain node{name isAnimationStudio}}} tags{name rank isMediaSpoiler isAdult} " +
             "rankings{rank type allTime season year context format} " +
             "characters(sort:[ROLE,RELEVANCE],perPage:24){edges{role node{name{full} image{medium}} voiceActors(language:JAPANESE,sort:RELEVANCE){name{full} image{medium}}}} " +
@@ -170,7 +175,9 @@ data class MediaDetails(
                 genres = m.optJSONArray("genres").strs().filter { it != "Hentai" && it != "Ecchi" }, tags = tags,
                 titles = AltTitles(t?.s("romaji"), t?.s("english"), t?.s("native"), m.optJSONArray("synonyms").strs().distinct().take(10)),
                 characters = chars, staff = staff, studios = studios, relations = relations, recommendations = recs,
-                country = m.s("countryOfOrigin"), color = m.optJSONObject("coverImage")?.s("color"), fetchedAt = now,
+                country = m.s("countryOfOrigin"), color = m.optJSONObject("coverImage")?.s("color"),
+                poster = m.optJSONObject("coverImage")?.let { it.s("extraLarge") ?: it.s("large") }?.takeIf { it.startsWith("https://") },
+                backdrop = m.s("bannerImage")?.takeIf { it.startsWith("https://") }, artV = 1, fetchedAt = now,
             )
         }
 
@@ -268,7 +275,8 @@ data class MediaDetails(
                 studios = o.optJSONArray("companies").objs().mapNotNull { it.s("name") }.take(6),
                 cast = o.optJSONArray("cast").objs().mapNotNull { c -> c.s("name")?.let { Credit(it, c.s("role"), c.s("photo")) } },
                 crew = o.optJSONArray("crew").objs().mapNotNull { c -> c.s("name")?.let { Credit(it, c.s("job"), c.s("photo")) } },
-                fetchedAt = now,
+                poster = o.s("poster")?.takeIf { it.startsWith("https://") }, backdrop = o.s("backdrop")?.takeIf { it.startsWith("https://") },
+                artV = 1, fetchedAt = now,
             )
         }
 
@@ -306,6 +314,7 @@ data class MediaDetails(
                 relations = primary.relations.ifEmpty { extra.relations }, recommendations = primary.recommendations.ifEmpty { extra.recommendations },
                 cast = primary.cast.ifEmpty { extra.cast }, crew = primary.crew.ifEmpty { extra.crew },
                 demographic = primary.demographic ?: extra.demographic, country = primary.country ?: extra.country,
+                poster = primary.poster ?: extra.poster, backdrop = primary.backdrop ?: extra.backdrop, artV = maxOf(primary.artV, extra.artV),
             )
         }
 
