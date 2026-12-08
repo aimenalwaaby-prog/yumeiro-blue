@@ -37,6 +37,8 @@ class MTApplication : Application(), ImageLoaderFactory {
         dev.asfakul.yumeiro.l10n.Tr.startProcess(dev.asfakul.yumeiro.l10n.AppLanguage.wrap(this), dev.asfakul.yumeiro.l10n.AppLanguage.saved(this))
         // FF-LOAD: flags read without a context load the saved file (not the defaults); no disk read here.
         FeatureFlags.attach(this)
+        // r44 N9: streamed Telegram video a closed or killed app left behind is deleted before Telegram opens.
+        dev.asfakul.yumeiro.online.telegram.td.TgAccounts.purgeLeftovers(this)
         // G12 X11-2: the first network request loads the user's DNS settings (not the defaults).
         dev.asfakul.yumeiro.network.NetworkSettings.attach(this)
         // NBUG-13 (ADR-045): proxy settings load with the first request; WebView set-up only when it is on, at idle.

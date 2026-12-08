@@ -29,9 +29,10 @@ class GroupR31TelegramCacheTest {
         assertEquals(emptyList<Int>(), TgCache.Rules.evictOnPlay(emptyList(), playing = 9, inUse = emptySet()))
     }
 
-    @Test fun b_rules_sweepKeepsTheLastVideoForResume() {
-        assertEquals(listOf(1, 2), TgCache.Rules.evictOnSweep(listOf(1, 2, 3), emptySet()))
-        assertEquals(listOf(2), TgCache.Rules.evictOnSweep(listOf(1, 2, 3), setOf(1)))
+    @Test fun b_rules_sweepKeepsNothingStreamed() {
+        // r44 N9 (owner): nothing streamed stays after the video or the app is closed; only what is in use stays.
+        assertEquals(listOf(1, 2, 3), TgCache.Rules.evictOnSweep(listOf(1, 2, 3), emptySet()))
+        assertEquals(listOf(2, 3), TgCache.Rules.evictOnSweep(listOf(1, 2, 3), setOf(1)))
         assertEquals(listOf(4, 5, 1), TgCache.Rules.track(listOf(1, 4, 5), 1))
         assertEquals(listOf(3, 4), TgCache.Rules.track(listOf(1, 2, 3), 4, max = 2))
         assertEquals(listOf(7, 8), TgCache.Rules.parse("7, 8,x,,-1"))

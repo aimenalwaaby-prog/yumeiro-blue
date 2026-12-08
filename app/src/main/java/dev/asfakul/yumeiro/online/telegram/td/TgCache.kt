@@ -26,8 +26,10 @@ import java.io.File
  *   only streamed is deleted through TDLib (`deleteFile`), so TDLib's own database stays right.
  * - A video that is being saved with Yumeiro's downloader is never deleted while it downloads. Its finished copy
  *   lives in Yumeiro's Downloads folder, so TDLib's copy is cleaned at the next sweep.
- * - When Telegram starts, a sweep deletes what the last run left (except the last video, so a half-watched video
- *   resumes from the part on disk) and trims pictures, thumbnails and stickers under [PICTURE_CEILING_BYTES].
+ * - When Telegram starts, a sweep deletes what the last run left and trims pictures, thumbnails and stickers under
+ *   [PICTURE_CEILING_BYTES]. r44 N9 (owner, like Hikari): nothing streamed is kept once the video or the app is
+ *   closed — the sweep no longer keeps the last video, the app's start empties the video folders on disk before
+ *   TDLib opens ([purgeVideos]) and closing the app deletes them through TDLib ([dropStreamed]).
  * - The size is shown on the Telegram page and in Settings, with Clear.
  */
 object TgCache {
@@ -52,11 +54,14 @@ object TgCache {
         fun evictOnPlay(tracked: List<Int>, playing: Int, inUse: Set<Int>): List<Int> =
             tracked.filter { it != playing && it !in inUse }.distinct()
 
-        /** What the launch sweep deletes: everything tracked except the newest one and what is in use. */
-        fun evictOnSweep(tracked: List<Int>, inUse: Set<Int>): List<Int> {
-            val last = tracked.lastOrNull()
-            return tracked.filter { it != last && it !in inUse }.distinct()
-        }
+        /** What the launch sweep deletes: everything tracked that is not in use (r44 N9: the last one too). */
+        fun evictOnSweep(tracked: List<Int>, inUse: Set<Int>): List<Int> = tracked.filter { it !in inUse }.distinct()
+
+        /** r44 N9: a link nobody has read for [quietMs] (the player really let go of it). */
+        fun quiet(lastReadAt: Long, now: Long, quietMs: Long): Boolean = now - lastReadAt >= quietMs
+
+        /** TDLib's folders that hold streamed video (pictures, thumbnails and stickers live in others). */
+        val VIDEO_FOLDERS = listOf("videos", "documents", "video_notes", "temp")
 
         /** [tracked] with [id] moved to the end (newest), capped at [max]. */
         fun track(tracked: List<Int>, id: Int, max: Int = MAX_TRACKED): List<Int> =
@@ -144,6 +149,30 @@ object TgCache {
                 save(context, emptyList())
             }
             (before - sizeOf(dir)).coerceAtLeast(0L)
+        }
+    }
+
+    /**
+     * r44 N9: empties the streamed-video folders of every profile under [tgRoot] (`cacheDir/tg`) on disk. Only while
+     * TDLib is closed (the caller holds TgAccounts' lock with no session): TDLib sees the file missing next time and
+     * fetches it again, as after Clear. Returns the bytes freed.
+     */
+    fun purgeVideos(tgRoot: File): Long {
+        var freed = 0L
+        tgRoot.listFiles()?.filter { it.isDirectory }?.forEach { profile ->
+            Rules.VIDEO_FOLDERS.forEach { name ->
+                File(profile, name).listFiles()?.forEach { f -> val n = sizeOf(f); if (f.deleteRecursively()) freed += n }
+            }
+        }
+        return freed
+    }
+
+    /** r44 N9: the app is closing: every tracked streamed video not in [inUse] is deleted through TDLib now. */
+    suspend fun dropStreamed(context: Context, client: TdClient, inUse: Set<Int>) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val ids = tracked(context)
+            ids.filter { it !in inUse }.forEach { delete(client, it) }
+            save(context, ids.filter { it in inUse })
         }
     }
 
