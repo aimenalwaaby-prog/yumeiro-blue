@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.filled.ExpandLess
@@ -32,11 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +53,8 @@ import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.sources.manga.MangaProvider
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
+import dev.asfakul.yumeiro.ui.components.Icon
 import dev.asfakul.yumeiro.ui.components.YuSheet
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.OnAccent
@@ -128,19 +127,17 @@ private fun FilterRow(f: Filter<*>, tick: Int, bump: () -> Unit, tag: String) {
         is Filter.Text -> OutlinedTextField(f.state, { f.state = it.take(200); bump() }, label = { Text(f.name) }, singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag(tag))
         is Filter.Select<*> -> {
-            var open by remember { mutableStateOf(false) }
             val values = f.values.map { it.toString() }
-            Box {
-                Row(Modifier.fillMaxWidth().clip(yuRound(12)).clickable { open = true }.padding(vertical = 10.dp, horizontal = 12.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
-                    Text(f.name, color = TextPrimary, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Text(values.getOrNull(f.state).orEmpty(), color = SpotifyGreen, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false).testTag("${tag}_value"))
-                    Icon(Icons.Default.ExpandMore, null, tint = TextTertiary)
-                }
-                DropdownMenu(open, { open = false }, modifier = Modifier.heightIn(max = 360.dp)) {
-                    values.forEachIndexed { i, v ->
-                        DropdownMenuItem(text = { Text(v, color = if (i == f.state) SpotifyGreen else TextPrimary) }, onClick = { f.state = i; open = false; bump() },
-                            modifier = Modifier.testTag("${tag}_opt_$i"))
+            Expandable(f.name, tag, values.getOrNull(f.state)) {
+                values.forEachIndexed { i, v ->
+                    val sel = i == f.state
+                    Row(Modifier.fillMaxWidth().clip(yuRound(12)).clickable { f.state = i; bump() }
+                        .padding(vertical = 10.dp, horizontal = 12.dp).testTag("${tag}_opt_$i"), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+                            if (sel) Icon(Icons.Default.Check, null, tint = SpotifyGreen)
+                        }
+                        Spacer(Modifier.size(14.dp))
+                        Text(v, color = if (sel) SpotifyGreen else TextPrimary, fontSize = 14.sp)
                     }
                 }
             }

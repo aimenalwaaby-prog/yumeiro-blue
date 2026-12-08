@@ -192,6 +192,7 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.stream.SubtitleSniffer",
         "dev.asfakul.yumeiro.stream.WebPageExtractor",
         "dev.asfakul.yumeiro.stream.WebPageExtractorKt",
+        "dev.asfakul.yumeiro.music.Ringtones",
         "dev.asfakul.yumeiro.subtitles.OnlineSubtitlesKt",
         "dev.asfakul.yumeiro.subtitles.SubtitleSitesProviderKt",
         "dev.asfakul.yumeiro.update.GitHubReleaseClientKt",

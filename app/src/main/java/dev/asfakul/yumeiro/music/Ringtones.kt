@@ -27,6 +27,7 @@ import java.io.File
  */
 object Ringtones {
     private const val FOLDER = "Yumeiro"
+    private val UNSAFE_NAME = Regex("[^A-Za-z0-9_-]")
 
     /** The phone file to ring with, or null when [track] is only streamed (or this is the TV app). */
     fun sourceOf(context: Context, track: AudioTrack): Uri? {
@@ -67,7 +68,7 @@ object Ringtones {
     private fun publish(context: Context, file: File, track: AudioTrack): Uri {
         require(file.exists()) { "file missing" }
         val resolver = context.contentResolver
-        val name = "yumeiro_" + track.id.removePrefix("yt:").replace(Regex("[^A-Za-z0-9_-]"), "_") + "." + (file.extension.ifBlank { "m4a" })
+        val name = "yumeiro_" + track.id.removePrefix("yt:").replace(UNSAFE_NAME, "_") + "." + (file.extension.ifBlank { "m4a" })
         val mime = when (file.extension.lowercase()) { "webm", "weba" -> "audio/webm"; "opus", "ogg" -> "audio/ogg"; "mp3" -> "audio/mpeg"; else -> "audio/mp4" }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val collection = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)

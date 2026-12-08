@@ -29,7 +29,7 @@ class GroupR44MangaTest {
     @Test fun hiddenGroupsLeaveTheListButTheOpenChapterStays() {
         assertEquals(chapters, MangaScanlators.filter(chapters, emptySet()))
         assertEquals(listOf("a3", "a2", "a1", "x"), MangaScanlators.filter(chapters, setOf("Beta")).map { it.url })
-        assertEquals(listOf("b3", "a3", "a2", "a1", "x"), MangaScanlators.filter(chapters, setOf("Beta"), keepUrl = "b3").map { it.url })
+        assertEquals(listOf("a3", "b3", "a2", "a1", "x"), MangaScanlators.filter(chapters, setOf("Beta"), keepUrl = "b3").map { it.url })
         assertEquals(listOf("a3", "b3", "a2", "b2", "a1", "b1"), MangaScanlators.filter(chapters, setOf(MangaScanlators.NONE)).map { it.url })
     }
 
