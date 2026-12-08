@@ -83,8 +83,11 @@ class GroupR44MusicDeviceTest {
     @get:Rule(order = 2) val rule = createAndroidComposeRule<MainActivity>()
     private val inst = InstrumentationRegistry.getInstrumentation()
     private val ctx get() = inst.targetContext
-    private val tag = System.nanoTime().toString().takeLast(5)
-    private val ids = (1..6).map { "R44m$it$tag".take(11).padEnd(11, 'z') }
+    // One set of songs for the whole class: the app keeps Home's page between tests (same process).
+    private companion object {
+        val tag = System.nanoTime().toString().takeLast(5)
+        val ids = (1..6).map { "R44m$it$tag".take(11).padEnd(11, 'z') }
+    }
     private val queued = mutableListOf<String>()
     private var netOff = false
     private var server: MockWebServer? = null
@@ -125,7 +128,7 @@ class GroupR44MusicDeviceTest {
         FirstRun.toTabs(rule)
         dismissFeedback()
         FirstRun.scrollTo(rule, "quick_card_ytmusic"); FirstRun.tapVisible(rule, "quick_card_ytmusic")
-        wait("YouTube Music Home", 60_000) { has("youtube_music_list") && has("ytmusic_quick_picks") }
+        wait("YouTube Music Home", 60_000) { has("youtube_music_list") && has("ym_speed_dial") }
         dismissFeedback()
     }
 
@@ -318,7 +321,7 @@ class GroupR44MusicDeviceTest {
         wait("offline", 20_000) { !Connectivity.online.value }
         settle(800)
         val before = vm().playbackState.value.currentTrack?.id
-        quickPick(0).performClick(); settle(800)
+        quickPick(0).performSemanticsAction(SemanticsActions.OnClick); settle(800)
         val msg = AppMessages.current.value?.text.orEmpty()
         log("f message=$msg current=${vm().playbackState.value.currentTrack?.id} before=$before")
         FirstRun.shot("r44_music_f_offline")

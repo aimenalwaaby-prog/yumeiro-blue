@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -170,7 +172,7 @@ class GroupR44MangaDeviceTest {
         tapTag("manga_scanlators")
         wait("group sheet") { has("manga_scanlator_sheet") }
         assertTrue(hasLabel("Alpha Scans") && hasLabel("Beta Team"))
-        clickText("Beta Team")
+        rule.onAllNodes(hasTestTag("manga_scanlator_row") and hasAnyDescendant(hasText("Beta Team")), true).onFirst().performClick(); settle()
         wait("the hidden group is kept for the title") {
             ctx.getSharedPreferences("manga_scanlators_v1", 0).getString("$pid|$mangaUrl", null)?.contains("Beta Team") == true
         }
@@ -245,17 +247,31 @@ class GroupR44MangaDeviceTest {
         assertEquals("the strip doesn't move on its own before auto scroll", still, stripOffset(), 1f)
         if (!has("reader_autoscroll")) { rule.onAllNodesWithTag("manga_reader", true).onFirst().performTouchInput { click(center) }; settle() }
         assertTrue("the reader bar has an auto scroll button", has("reader_autoscroll"))
-        tapTag("reader_autoscroll")
+        log("d before: ch1=${hasLabel("Chapter 1 (Alpha)")} off=${stripOffset()}")
+        // The strip moves frame by frame. While a test waits for idle its clock runs frames as fast as it can, so
+        // from here the frames are run by hand: 180 frames are three seconds, as on a phone.
+        rule.mainClock.autoAdvance = false
+        fun frames(n: Int) = repeat(n) { rule.mainClock.advanceTimeByFrame() }
+        rule.onAllNodesWithTag("reader_autoscroll", true).onFirst().performClick()
+        frames(10)
         val start = stripOffset()
-        settle(3_000)
+        frames(180)
         val moved = stripOffset() - start
-        log("auto scroll moved $moved px in 3 s")
+        val expected = dev.asfakul.yumeiro.sources.manga.MangaReaderPrefs.autoDpPerSecond(3) * 3f * ctx.resources.displayMetrics.density
+        log("auto scroll moved $moved px in 3 s (speed 3 ≈ $expected px), still chapter 1=${hasLabel("Chapter 1 (Alpha)")}")
         FirstRun.shot("r44_mng_d_auto")
-        assertTrue("auto scroll moves the strip (moved $moved px)", moved > 100f)
+        assertTrue("auto scroll keeps to its speed (moved $moved px, about $expected expected)", moved > expected * 0.5f && moved < expected * 1.5f)
+        assertTrue("still chapter 1", hasLabel("Chapter 1 (Alpha)"))
         // Opening the menu pauses it.
-        rule.onAllNodesWithTag("manga_reader", true).onFirst().performTouchInput { click(center) }; settle(600)
-        val paused = stripOffset(); settle(1_500)
-        assertEquals("the menu pauses auto scroll", paused, stripOffset(), 2f)
+        rule.onAllNodesWithTag("manga_reader", true).onFirst().performTouchInput { click(center) }
+        frames(30)
+        val paused = stripOffset(); frames(90)
+        val drift = stripOffset() - paused
+        log("d paused drift=$drift")
+        rule.runOnUiThread { dev.asfakul.yumeiro.ui.screens.manga.MangaAutoScroll.on = false }
+        frames(5)
+        rule.mainClock.autoAdvance = true
+        assertEquals("the menu pauses auto scroll", 0f, drift, 2f)
         log("R44MNG_RESULT_D PASS")
     }
 
