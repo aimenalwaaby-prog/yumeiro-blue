@@ -52,7 +52,7 @@ internal object SecretsBackup {
      * Staging: every value sealed with [seal] (this phone's Keystore). Returns the staged JSON and how many
      * values couldn't be sealed (they are dropped, never written opened).
      */
-    fun reseal(o: JSONObject, seal: (String) -> String? = SecretBox::seal, toProfile: String? = null): Pair<JSONObject, Int> {
+    fun reseal(o: JSONObject, toProfile: String? = null, seal: (String) -> String? = SecretBox::seal): Pair<JSONObject, Int> {
         val out = JSONObject(); var failed = 0
         o.optJSONObject("secrets")?.let { s ->
             s.keys().forEach { k ->
