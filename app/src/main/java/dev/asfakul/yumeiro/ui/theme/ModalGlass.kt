@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.asImageBitmap
 import dev.chrisbanes.haze.HazeState
 
 /**
@@ -40,15 +41,13 @@ object ModalGlass {
         return kotlinx.coroutines.suspendCancellableCoroutine { c ->
             try {
                 android.view.PixelCopy.request(window, bmp, { r ->
-                    if (c.isActive) c.resumeWith(Result.success(if (r == android.view.PixelCopy.SUCCESS) bmp.asImageBitmapCompat() else null))
+                    if (c.isActive) c.resumeWith(Result.success(if (r == android.view.PixelCopy.SUCCESS) bmp.asImageBitmap() else null))
                 }, android.os.Handler(android.os.Looper.getMainLooper()))
             } catch (e: IllegalArgumentException) {
                 if (c.isActive) c.resumeWith(Result.success(null))
             }
         }
     }
-
-    private fun android.graphics.Bitmap.asImageBitmapCompat() = androidx.compose.ui.graphics.asImageBitmap(this)
 
     /** Pure: is a sheet frosted (real blur under thin glass) or dense? */
     fun frosted(frostAllowed: Boolean, source: Boolean, blurEnabled: Boolean, strength: GlassStyle.Strength, videoUp: Boolean, testOff: Boolean): Boolean =

@@ -71,4 +71,15 @@ class FluidMotionTest {
         assertEquals(listOf(10_000L, 20_000L, 30_000L), FrameBlend.inBetween(0, 40_000, 4))
         assertTrue(FrameBlend.inBetween(0, 40_000, 1).isEmpty())
     }
+
+    /** r42: the motion search's grey copy and how far an in-between frame travels for each intensity. */
+    @Test fun motionSearchSizesAndTravel() {
+        assertEquals(384 to 216, FrameBlend.smallSize(1920, 1080))
+        assertEquals(320 to 184, FrameBlend.smallSize(320, 184))
+        assertEquals(0.5f, FrameBlend.travel(0.5f, 1f), 1e-6f)
+        assertEquals(0.25f, FrameBlend.travel(0.25f, 1f), 1e-6f)
+        assertEquals(0f, FrameBlend.travel(0.25f, 0f), 1e-6f)
+        assertEquals(1f, FrameBlend.travel(0.75f, 0f), 1e-6f)
+        assertEquals(0.0875f, FrameBlend.travel(0.25f, 0.35f), 1e-5f)
+    }
 }
