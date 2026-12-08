@@ -5384,4 +5384,22 @@
     <string name="rd_dim">Escurecer páginas</string>
     <string name="rd_gray">Páginas em tons de cinza</string>
     <string name="rd_invert">Inverter cores (leitura noturna)</string>
+    <string name="sd_title">Discagem rápida</string>
+    <string name="sd_sub">Fixe músicas pelo menu delas</string>
+    <string name="sd_menu">Menu da música</string>
+    <string name="sd_pin">Fixar na discagem rápida</string>
+    <string name="sd_unpin">Desafixar da discagem rápida</string>
+    <string name="sd_pinned">Fixada na discagem rápida</string>
+    <string name="sd_unpinned">Removida da discagem rápida</string>
+    <string name="se_edit">Editar música</string>
+    <string name="se_note">Aparece em todo o Música. O arquivo não é alterado.</string>
+    <string name="se_title">Título</string>
+    <string name="se_artist">Artista</string>
+    <string name="se_album">Álbum</string>
+    <string name="se_reset">Nomes originais</string>
+    <string name="rt_set">Definir como toque</string>
+    <string name="rt_allow">Permita que o Yumeiro altere as configurações do sistema e toque em Definir como toque de novo</string>
+    <string name="rt_done">“%1$s” agora é seu toque</string>
+    <string name="rt_failed">Não foi possível definir o toque</string>
+    <string name="ym_offline_song">Você está off-line. Só músicas baixadas tocam agora</string>
 </resources>

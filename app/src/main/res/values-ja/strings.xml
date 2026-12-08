@@ -5384,4 +5384,22 @@
     <string name="rd_dim">ページを暗くする</string>
     <string name="rd_gray">グレースケール</string>
     <string name="rd_invert">色を反転（夜間読書）</string>
+    <string name="sd_title">スピードダイヤル</string>
+    <string name="sd_sub">曲のメニューからピン留め</string>
+    <string name="sd_menu">曲のメニュー</string>
+    <string name="sd_pin">スピードダイヤルにピン留め</string>
+    <string name="sd_unpin">スピードダイヤルから外す</string>
+    <string name="sd_pinned">スピードダイヤルにピン留めしました</string>
+    <string name="sd_unpinned">スピードダイヤルから外しました</string>
+    <string name="se_edit">曲を編集</string>
+    <string name="se_note">ミュージック全体に表示されます。曲のファイルは変更されません。</string>
+    <string name="se_title">タイトル</string>
+    <string name="se_artist">アーティスト</string>
+    <string name="se_album">アルバム</string>
+    <string name="se_reset">元の名前</string>
+    <string name="rt_set">着信音に設定</string>
+    <string name="rt_allow">Yumeiro にシステム設定の変更を許可してから、もう一度「着信音に設定」をタップしてください</string>
+    <string name="rt_done">「%1$s」を着信音にしました</string>
+    <string name="rt_failed">着信音を設定できませんでした</string>
+    <string name="ym_offline_song">オフラインです。今はダウンロードした曲だけ再生できます</string>
 </resources>

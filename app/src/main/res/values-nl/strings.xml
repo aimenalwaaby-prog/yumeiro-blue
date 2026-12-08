@@ -5384,4 +5384,22 @@
     <string name="rd_dim">Pagina\'s dimmen</string>
     <string name="rd_gray">Grijstinten</string>
     <string name="rd_invert">Kleuren omkeren (nachtlezen)</string>
+    <string name="sd_title">Snelkeuze</string>
+    <string name="sd_sub">Zet nummers vast via hun menu</string>
+    <string name="sd_menu">Nummermenu</string>
+    <string name="sd_pin">Vastzetten in snelkeuze</string>
+    <string name="sd_unpin">Losmaken uit snelkeuze</string>
+    <string name="sd_pinned">Vastgezet in snelkeuze</string>
+    <string name="sd_unpinned">Verwijderd uit snelkeuze</string>
+    <string name="se_edit">Nummer bewerken</string>
+    <string name="se_note">Overal in Muziek getoond. Het bestand verandert niet.</string>
+    <string name="se_title">Titel</string>
+    <string name="se_artist">Artiest</string>
+    <string name="se_album">Album</string>
+    <string name="se_reset">Oorspronkelijke namen</string>
+    <string name="rt_set">Instellen als beltoon</string>
+    <string name="rt_allow">Sta Yumeiro toe systeeminstellingen te wijzigen en tik dan opnieuw op Instellen als beltoon</string>
+    <string name="rt_done">“%1$s” is nu je beltoon</string>
+    <string name="rt_failed">Kan beltoon niet instellen</string>
+    <string name="ym_offline_song">Je bent offline. Nu spelen alleen gedownloade nummers</string>
 </resources>

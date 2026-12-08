@@ -5384,4 +5384,22 @@
     <string name="rd_dim">Làm tối trang</string>
     <string name="rd_gray">Trang thang xám</string>
     <string name="rd_invert">Đảo màu (đọc ban đêm)</string>
+    <string name="sd_title">Quay số nhanh</string>
+    <string name="sd_sub">Ghim bài hát từ menu của bài</string>
+    <string name="sd_menu">Menu bài hát</string>
+    <string name="sd_pin">Ghim vào quay số nhanh</string>
+    <string name="sd_unpin">Bỏ ghim khỏi quay số nhanh</string>
+    <string name="sd_pinned">Đã ghim vào quay số nhanh</string>
+    <string name="sd_unpinned">Đã bỏ khỏi quay số nhanh</string>
+    <string name="se_edit">Sửa bài hát</string>
+    <string name="se_note">Hiển thị khắp mục Nhạc. Tệp bài hát không bị đổi.</string>
+    <string name="se_title">Tiêu đề</string>
+    <string name="se_artist">Nghệ sĩ</string>
+    <string name="se_album">Album</string>
+    <string name="se_reset">Tên gốc</string>
+    <string name="rt_set">Đặt làm nhạc chuông</string>
+    <string name="rt_allow">Cho phép Yumeiro sửa cài đặt hệ thống, rồi nhấn Đặt làm nhạc chuông lần nữa</string>
+    <string name="rt_done">“%1$s” giờ là nhạc chuông của bạn</string>
+    <string name="rt_failed">Không đặt được nhạc chuông</string>
+    <string name="ym_offline_song">Bạn đang ngoại tuyến. Giờ chỉ phát được bài đã tải</string>
 </resources>

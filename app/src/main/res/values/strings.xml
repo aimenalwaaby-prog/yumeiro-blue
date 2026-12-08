@@ -5388,4 +5388,22 @@
     <string name="rd_dim">Dim the pages</string>
     <string name="rd_gray">Greyscale pages</string>
     <string name="rd_invert">Invert colours (night reading)</string>
+    <string name="sd_title">Speed dial</string>
+    <string name="sd_sub">Pin songs from their menu</string>
+    <string name="sd_menu">Song menu</string>
+    <string name="sd_pin">Pin to speed dial</string>
+    <string name="sd_unpin">Unpin from speed dial</string>
+    <string name="sd_pinned">Pinned to speed dial</string>
+    <string name="sd_unpinned">Removed from speed dial</string>
+    <string name="se_edit">Edit song</string>
+    <string name="se_note">Shown everywhere in Music. The song file is not changed.</string>
+    <string name="se_title">Title</string>
+    <string name="se_artist">Artist</string>
+    <string name="se_album">Album</string>
+    <string name="se_reset">Original names</string>
+    <string name="rt_set">Set as ringtone</string>
+    <string name="rt_allow">Allow Yumeiro to modify system settings, then tap Set as ringtone again</string>
+    <string name="rt_done">“%1$s” is your ringtone now</string>
+    <string name="rt_failed">Couldn\'t set the ringtone</string>
+    <string name="ym_offline_song">You\'re offline. Only downloaded songs play now</string>
 </resources>

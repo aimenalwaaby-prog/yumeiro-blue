@@ -5384,4 +5384,22 @@
     <string name="rd_dim">Assombrir les pages</string>
     <string name="rd_gray">Pages en niveaux de gris</string>
     <string name="rd_invert">Inverser les couleurs (lecture de nuit)</string>
+    <string name="sd_title">Accès rapide</string>
+    <string name="sd_sub">Épinglez des titres depuis leur menu</string>
+    <string name="sd_menu">Menu du titre</string>
+    <string name="sd_pin">Épingler à l’accès rapide</string>
+    <string name="sd_unpin">Retirer de l’accès rapide</string>
+    <string name="sd_pinned">Épinglé à l’accès rapide</string>
+    <string name="sd_unpinned">Retiré de l’accès rapide</string>
+    <string name="se_edit">Modifier le titre</string>
+    <string name="se_note">Affiché partout dans Musique. Le fichier n’est pas modifié.</string>
+    <string name="se_title">Titre</string>
+    <string name="se_artist">Artiste</string>
+    <string name="se_album">Album</string>
+    <string name="se_reset">Noms d’origine</string>
+    <string name="rt_set">Définir comme sonnerie</string>
+    <string name="rt_allow">Autorisez Yumeiro à modifier les paramètres système, puis touchez à nouveau Définir comme sonnerie</string>
+    <string name="rt_done">« %1$s » est maintenant votre sonnerie</string>
+    <string name="rt_failed">Impossible de définir la sonnerie</string>
+    <string name="ym_offline_song">Vous êtes hors ligne. Seuls les titres téléchargés sont lus</string>
 </resources>

@@ -5384,4 +5384,22 @@
     <string name="rd_dim">पेज धुंधले करें</string>
     <string name="rd_gray">ग्रेस्केल पेज</string>
     <string name="rd_invert">रंग उलटें (रात में पढ़ना)</string>
+    <string name="sd_title">स्पीड डायल</string>
+    <string name="sd_sub">गाने उनके मेनू से पिन करें</string>
+    <string name="sd_menu">गाने का मेनू</string>
+    <string name="sd_pin">स्पीड डायल पर पिन करें</string>
+    <string name="sd_unpin">स्पीड डायल से हटाएँ</string>
+    <string name="sd_pinned">स्पीड डायल पर पिन किया</string>
+    <string name="sd_unpinned">स्पीड डायल से हटाया</string>
+    <string name="se_edit">गाना संपादित करें</string>
+    <string name="se_note">म्यूज़िक में हर जगह दिखेगा। गाने की फ़ाइल नहीं बदलती।</string>
+    <string name="se_title">शीर्षक</string>
+    <string name="se_artist">कलाकार</string>
+    <string name="se_album">एल्बम</string>
+    <string name="se_reset">मूल नाम</string>
+    <string name="rt_set">रिंगटोन बनाएँ</string>
+    <string name="rt_allow">Yumeiro को सिस्टम सेटिंग बदलने दें, फिर दोबारा रिंगटोन बनाएँ दबाएँ</string>
+    <string name="rt_done">“%1$s” अब आपकी रिंगटोन है</string>
+    <string name="rt_failed">रिंगटोन सेट नहीं हो सकी</string>
+    <string name="ym_offline_song">आप ऑफ़लाइन हैं। अभी सिर्फ़ डाउनलोड किए गाने चलेंगे</string>
 </resources>

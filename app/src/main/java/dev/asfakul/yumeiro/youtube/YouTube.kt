@@ -281,11 +281,60 @@ object YouTube {
     /** Blocking variant for ExoPlayer loader threads (ResolvingDataSource). */
     fun infoBlocking(id: String, force: Boolean): StreamInfo {
         infoCache[id]?.takeIf { !force && fresh(it.at, INFO_TTL_MS) }?.let { return it.value }
-        // Anonymous first; the optional account is used only if YouTube puts up a sign-in wall.
-        val info = YtAccount.retryWithAccount { StreamInfo.getInfo(service, watchUrl(id)) }
-        infoCache[id] = Timed(System.currentTimeMillis(), info)
-        return info
+        // r44 music: one fetch per song at a time. A warm-up (finger down, TV focus, the next song) and the
+        // player asking for the same song share the request already on its way instead of starting a second one.
+        val mine = java.util.concurrent.CompletableFuture<StreamInfo>()
+        val running = if (force) null else inFlight.putIfAbsent(id, mine)
+        if (running != null) {
+            return try { running.get() } catch (e: java.util.concurrent.ExecutionException) { throw e.cause ?: e }
+        }
+        if (force) inFlight[id] = mine
+        try {
+            // Anonymous first; the optional account is used only if YouTube puts up a sign-in wall.
+            val info = YtAccount.retryWithAccount { fetchInfo(id) }
+            infoCache[id] = Timed(System.currentTimeMillis(), info)
+            mine.complete(info)
+            return info
+        } catch (e: Throwable) {
+            mine.completeExceptionally(e)
+            throw e
+        } finally {
+            inFlight.remove(id, mine)
+        }
     }
+
+    private val inFlight = ConcurrentHashMap<String, java.util.concurrent.CompletableFuture<StreamInfo>>()
+
+    /** The network call behind [infoBlocking]; tests swap it to count calls without reaching YouTube. */
+    @Volatile internal var fetchInfo: (String) -> StreamInfo = { id -> StreamInfo.getInfo(service, watchUrl(id)) }
+
+    private val warmer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "yt-warm").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 } }
+    private val warmPending = java.util.concurrent.atomic.AtomicReference<Pair<Context, String>?>(null)
+
+    /**
+     * r44 music (click to play): starts working out [id]'s stream before the tap lands (finger down on a song,
+     * a TV remote focusing it, the next song in the queue), so the player finds it ready or on its way.
+     * Nothing happens for a song already known, already being fetched, or saved on the phone. Latest wins:
+     * one warm-up at a time, and a newer ask replaces one still waiting (fast scrolling or D-pad moves never
+     * pile up requests).
+     */
+    fun warm(context: Context, id: String) {
+        if (id.isBlank()) return
+        if (infoCache[id]?.let { fresh(it.at, INFO_TTL_MS) } == true || inFlight.containsKey(id)) return
+        if (!dev.asfakul.yumeiro.network.Connectivity.online.value) return
+        if (warmPending.getAndSet(context.applicationContext to id) == null) warmer.execute(::drainWarm)
+    }
+
+    private fun drainWarm() {
+        while (true) {
+            val (app, id) = warmPending.getAndSet(null) ?: return
+            if (dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongUri(app, id) != null) continue
+            runCatching { init(app); infoBlocking(id, false) }
+        }
+    }
+
+    /** True while [id]'s stream is known and fresh (no network needed to start it). */
+    internal fun isWarm(id: String): Boolean = infoCache[id]?.let { fresh(it.at, INFO_TTL_MS) } == true
 
     fun invalidate(id: String) { infoCache.remove(id) }
 

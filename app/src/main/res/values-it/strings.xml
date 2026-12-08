@@ -5384,4 +5384,22 @@
     <string name="rd_dim">Scurisci le pagine</string>
     <string name="rd_gray">Pagine in scala di grigi</string>
     <string name="rd_invert">Inverti colori (lettura notturna)</string>
+    <string name="sd_title">Accesso rapido</string>
+    <string name="sd_sub">Fissa i brani dal loro menu</string>
+    <string name="sd_menu">Menu del brano</string>
+    <string name="sd_pin">Fissa nell’accesso rapido</string>
+    <string name="sd_unpin">Rimuovi dall’accesso rapido</string>
+    <string name="sd_pinned">Fissato nell’accesso rapido</string>
+    <string name="sd_unpinned">Rimosso dall’accesso rapido</string>
+    <string name="se_edit">Modifica brano</string>
+    <string name="se_note">Mostrato ovunque in Musica. Il file non viene modificato.</string>
+    <string name="se_title">Titolo</string>
+    <string name="se_artist">Artista</string>
+    <string name="se_album">Album</string>
+    <string name="se_reset">Nomi originali</string>
+    <string name="rt_set">Imposta come suoneria</string>
+    <string name="rt_allow">Consenti a Yumeiro di modificare le impostazioni di sistema, poi tocca di nuovo Imposta come suoneria</string>
+    <string name="rt_done">“%1$s” ora è la tua suoneria</string>
+    <string name="rt_failed">Impossibile impostare la suoneria</string>
+    <string name="ym_offline_song">Sei offline. Ora si riproducono solo i brani scaricati</string>
 </resources>

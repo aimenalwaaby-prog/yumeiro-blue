@@ -194,12 +194,32 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
     LaunchedEffect(Unit) { dev.asfakul.yumeiro.online.download.OnlineDownloads.ensureLoaded(context) }
     val savedSongs = remember(dlAll) { dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlAll).take(40).map { ymSavedSong(it) } }
     val netOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
+    // r44 music (offline): which songs have a saved copy, so they play with no connection.
+    val savedIds = remember(dlAll) { dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlAll).mapNotNull { it.ytId }.toSet() }
+    LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.youtube.music.SpeedDial.load(app) } }
+    val pins by dev.asfakul.yumeiro.youtube.music.SpeedDial.pinned.collectAsState()
+
+    /**
+     * r44 music (offline): with no connection only saved songs can play. Tapping another one says so at once
+     * (it used to try, wait and fail), and the queue keeps only the saved songs so the next song plays too.
+     */
+    fun playSafe(first: YtItem, list: List<YtItem>) {
+        if (netOnline) { onPlay(first, list); return }
+        if (first.id !in savedIds) {
+            dev.asfakul.yumeiro.ui.components.AppMessages.info(context, tr(R.string.ym_offline_song, "You're offline. Only downloaded songs play now"))
+            return
+        }
+        onPlay(first, list.filter { it.id in savedIds }.ifEmpty { listOf(first) })
+    }
 
     fun play(song: YmItem.Song, all: List<YmItem>, art: String? = null) {
         val list = all.filterIsInstance<YmItem.Song>().map { (if (it.thumbnail == null && art != null) it.copy(thumbnail = art) else it).toYt() }
         val first = (if (song.thumbnail == null && art != null) song.copy(thumbnail = art) else song).toYt()
-        onPlay(first, list.ifEmpty { listOf(first) })
+        playSafe(first, list.ifEmpty { listOf(first) })
     }
+
+    /** r44 music: long-press on a song opens the shared song menu (queue, pin, download, edit, ringtone). */
+    fun menu(item: YtItem) = dev.asfakul.yumeiro.music.MusicActions.open(dev.asfakul.yumeiro.youtube.YouTubePlayback.toTrack(item.copy(music = true)))
 
     var endlessUsed by YmStore.endlessUsed
     var endlessMisses by YmStore.endlessMisses
@@ -396,13 +416,30 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
             YtPullRefresh(pulling, { pulling = true; loadHome(true) { pulling = false } }, "ytmusic_refresh") {
             LazyColumn(Modifier.fillMaxSize().testTag("youtube_music_list"), state = state, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
                 if (chip == CHIP_EXPLORE) item("explore_tiles") { ExploreTiles(open) }
+                // r44 music (Echo-style Home): the speed dial, then the hero carousel, then the shelves.
+                if (chip == CHIP_HOME) item("ym_speed_dial") {
+                    val picks = remember(home.page) {
+                        home.page?.shelves?.firstOrNull { it.style == YmShelf.Style.LIST }?.items?.filterIsInstance<YmItem.Song>()?.map { it.toYt() }.orEmpty()
+                    }
+                    val tiles = remember(pins, listened, picks) { dev.asfakul.yumeiro.youtube.music.SpeedDial.tiles(pins, listened, picks) }
+                    val pinIds = remember(pins) { pins.map { it.id }.toSet() }
+                    YmSpeedDial(
+                        tiles, pinIds, playable = { netOnline || it in savedIds },
+                        onPlay = { playSafe(it, tiles) }, onMenu = ::menu,
+                    )
+                }
+                val heroAt = if (chip == CHIP_HOME) home.page?.shelves?.let { ymHeroShelf(it) } ?: -1 else -1
+                if (heroAt >= 0) item("ym_hero") {
+                    val shelf = home.page?.shelves?.getOrNull(heroAt)
+                    if (shelf != null) YmHero(shelf, open, onSong = { s -> play(s, shelf.items) }, onMenu = { s -> menu(s.toYt()) })
+                }
                 // r37 item 18: downloaded songs (playlist downloads too) are YouTube Music's offline shelf.
                 if (chip == CHIP_HOME && savedSongs.isNotEmpty()) item("ym_downloaded") {
                     Column(Modifier.testTag("ytmusic_downloaded")) {
                         YmShelfHeader(tr(R.string.ym_downloaded, "Downloaded"), tr(R.string.ym_plays_offline, "Plays offline"), Icons.Default.DownloadDone, null)
                         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             itemsIndexed(savedSongs, key = { _, it -> "dl${it.id}" }) { _, it ->
-                                YmCover(it.title, it.channel.removeSuffix(" - Topic"), it.thumbnail, 132.dp, round = false) { onPlay(it, savedSongs) }
+                                YmCover(it.title, it.channel.removeSuffix(" - Topic"), it.thumbnail, 132.dp, round = false, onLong = { menu(it) }) { onPlay(it, savedSongs) }
                             }
                         }
                     }
@@ -411,11 +448,11 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
                     YmShelfHeader(tr(R.string.listen_again, "Listen again"), tr(R.string.from_your_history, "From your history"), Icons.Default.History, null)
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         itemsIndexed(listened, key = { i, it -> "la$i${it.id}" }) { _, it ->
-                            YmCover(it.title, it.channel.removeSuffix(" - Topic"), it.thumbnail, 132.dp, round = false) { onPlay(it, listened) }
+                            YmCover(it.title, it.channel.removeSuffix(" - Topic"), it.thumbnail, 132.dp, round = false, warmId = it.id, onLong = { menu(it) }) { playSafe(it, listened) }
                         }
                     }
                 }
-                pageBody(home, home = true, onOpen = open, onPlay = ::play, onRetry = { loadHome(true) })
+                pageBody(home, home = true, onOpen = open, onPlay = ::play, onRetry = { loadHome(true) }, skip = heroAt)
                 if (home.error != null) item("basic") {
                     TextButton(onClick = onBasic, modifier = Modifier.padding(horizontal = 12.dp).testTag("ytmusic_basic")) {
                         Text(stringResource(R.string.use_simple_discovery_instead), color = SpotifyGreen)
@@ -459,6 +496,8 @@ private fun mergeRows(old: List<YmShelf>, add: List<YmShelf>): List<YmShelf> {
 private fun LazyListScope.pageBody(
     state: YmState, home: Boolean, onOpen: (YmBrowse) -> Unit, onPlay: (YmItem.Song, List<YmItem>, String?) -> Unit, onRetry: () -> Unit,
     art: String? = null,
+    /** r44 music: the shelf already shown as the hero carousel (not listed twice). */
+    skip: Int = -1,
 ) {
     val page = state.page
     if (page == null && state.loading) {
@@ -470,6 +509,7 @@ private fun LazyListScope.pageBody(
     state.error?.let { msg -> item("err") { YtProblem(msg, onRetry) }; return }
     page ?: return
     page.shelves.forEachIndexed { i, shelf ->
+        if (i == skip) return@forEachIndexed
         val all = shelf.items
         when {
             shelf.style == YmShelf.Style.GRID -> item("g$i") { MoodGrid(shelf, home, onOpen) }
@@ -526,7 +566,7 @@ private fun Carousel(shelf: YmShelf, onOpen: (YmBrowse) -> Unit, onSong: (YmItem
             itemsIndexed(shelf.items, key = { i, it -> "$i${it.key}" }) { _, it ->
                 when (it) {
                     is YmItem.Song -> if (it.video) YmVideoCover(it) { onSong(it) }
-                    else YmCover(it.title, it.artistLine, it.thumbnail, 144.dp, round = false) { onSong(it) }
+                    else YmCover(it.title, it.artistLine, it.thumbnail, 144.dp, round = false, warmId = it.videoId, onLong = { ymMenu(it) }) { onSong(it) }
                     is YmItem.Collection -> YmCover(
                         it.title, it.subtitle, it.thumbnail, if (it.kind == YmItem.Collection.Kind.ARTIST) 128.dp else 144.dp,
                         round = it.kind == YmItem.Collection.Kind.ARTIST,
@@ -538,11 +578,13 @@ private fun Carousel(shelf: YmShelf, onOpen: (YmBrowse) -> Unit, onSong: (YmItem
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun YmCover(title: String, subtitle: String, art: String?, size: Dp, round: Boolean, onClick: () -> Unit) {
+private fun YmCover(title: String, subtitle: String, art: String?, size: Dp, round: Boolean, warmId: String? = null, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
     // G12 X8: the label sits on the clickable node, so TalkBack names a card even when its title
     // is scrolled off screen (the accessibility check found such cards unlabeled).
-    Column(Modifier.width(size).clip(yuRound(12)).clickable(onClick = onClick).a11yLabel(title, subtitle).testTag("ytmusic_cover").feedCard("ytmusic", art ?: title), horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start) {
+    Column(Modifier.width(size).clip(yuRound(12)).then(if (warmId != null) Modifier.ymWarm(warmId) else Modifier)
+        .combinedClickable(onLongClick = onLong, onClick = onClick).a11yLabel(title, subtitle).testTag("ytmusic_cover").feedCard("ytmusic", art ?: title), horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start) {
         Box(Modifier.size(size).clip(if (round) CircleShape else yuRound(12))) {
             PosterImage(art, emptyMap(), Modifier.fillMaxSize(), if (round) Icons.Default.Person else Icons.Default.Album)
         }
@@ -552,9 +594,10 @@ private fun YmCover(title: String, subtitle: String, art: String?, size: Dp, rou
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun YmVideoCover(song: YmItem.Song, onClick: () -> Unit) {
-    Column(Modifier.width(236.dp).clip(yuRound(12)).clickable(onClick = onClick).a11yLabel(song.title, song.artistLine).testTag("ytmusic_video").feedCard("ytmusic", song.videoId)) {
+    Column(Modifier.width(236.dp).clip(yuRound(12)).ymWarm(song.videoId).combinedClickable(onLongClick = { ymMenu(song) }, onClick = onClick).a11yLabel(song.title, song.artistLine).testTag("ytmusic_video").feedCard("ytmusic", song.videoId)) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(yuRound(12))) {
             PosterImage(song.thumbnail, emptyMap(), Modifier.fillMaxSize(), Icons.Default.MusicNote)
         }
@@ -572,9 +615,9 @@ private fun YmRow(item: YmItem, compact: Boolean = false, index: Int? = null, ar
     when (item) {
         is YmItem.Song -> if (compact) QuickPickRow(item, art, pad, onSong) else Row(
             // No download icon on song rows (it cluttered search results): long-press downloads.
-            Modifier.fillMaxWidth().combinedClickable(
-                onClickLabel = tr(R.string.play, "Play"), onLongClickLabel = tr(R.string.download_song, "Download song"),
-                onLongClick = { dev.asfakul.yumeiro.online.download.SongDownloads.ask((if (item.thumbnail == null && art != null) item.copy(thumbnail = art) else item).toYt()) },
+            Modifier.fillMaxWidth().ymWarm(item.videoId).combinedClickable(
+                onClickLabel = tr(R.string.play, "Play"), onLongClickLabel = tr(R.string.sd_menu, "Song menu"),
+                onLongClick = { ymMenu(if (item.thumbnail == null && art != null) item.copy(thumbnail = art) else item) },
                 onClick = { onSong(item) },
             ).padding(horizontal = 16.dp, vertical = pad).testTag("youtube_song"),
             verticalAlignment = Alignment.CenterVertically,
@@ -631,13 +674,14 @@ internal fun QuickPickRow(item: YmItem.Song, art: String?, pad: Dp, onSong: (YmI
     val isCurrent = currentId == "yt:${item.videoId}"
     val accent = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val download = { dev.asfakul.yumeiro.online.download.SongDownloads.ask((if (item.thumbnail == null && art != null) item.copy(thumbnail = art) else item).toYt()) }
+    val menu = { ymMenu(if (item.thumbnail == null && art != null) item.copy(thumbnail = art) else item) }
     Row(
         Modifier.fillMaxWidth().feedCard("ytmusic", item.videoId).clip(yuRound(12))
             .background(if (isCurrent) accent.copy(alpha = 0.10f) else Color.Transparent)
+            .ymWarm(item.videoId)
             .combinedClickable(
-                onClickLabel = tr(R.string.play, "Play"), onLongClickLabel = tr(R.string.download_song, "Download song"),
-                onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); download() },
+                onClickLabel = tr(R.string.play, "Play"), onLongClickLabel = tr(R.string.sd_menu, "Song menu"),
+                onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); menu() },
                 onClick = { onSong(item) },
             )
             .a11yLabel(item.title, item.artistLine)
@@ -885,3 +929,7 @@ private fun DetailHeader(h: dev.asfakul.yumeiro.youtube.music.YmHeader, canPlay:
     }
 }
 
+
+/** r44 music: long-press on a YouTube Music song opens the shared song menu (it has Download too). */
+internal fun ymMenu(song: YmItem.Song) =
+    dev.asfakul.yumeiro.music.MusicActions.open(dev.asfakul.yumeiro.youtube.YouTubePlayback.toTrack(song.toYt()))

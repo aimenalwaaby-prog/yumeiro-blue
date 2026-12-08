@@ -5384,4 +5384,22 @@
     <string name="rd_dim">পাতা ম্লান করুন</string>
     <string name="rd_gray">ধূসর পাতা</string>
     <string name="rd_invert">রং উল্টান (রাতে পড়া)</string>
+    <string name="sd_title">স্পিড ডায়াল</string>
+    <string name="sd_sub">গানের মেনু থেকে পিন করুন</string>
+    <string name="sd_menu">গানের মেনু</string>
+    <string name="sd_pin">স্পিড ডায়ালে পিন করুন</string>
+    <string name="sd_unpin">স্পিড ডায়াল থেকে আনপিন</string>
+    <string name="sd_pinned">স্পিড ডায়ালে পিন হয়েছে</string>
+    <string name="sd_unpinned">স্পিড ডায়াল থেকে সরানো হয়েছে</string>
+    <string name="se_edit">গান সম্পাদনা</string>
+    <string name="se_note">মিউজিকে সব জায়গায় দেখাবে। গানের ফাইল বদলায় না।</string>
+    <string name="se_title">শিরোনাম</string>
+    <string name="se_artist">শিল্পী</string>
+    <string name="se_album">অ্যালবাম</string>
+    <string name="se_reset">আসল নাম</string>
+    <string name="rt_set">রিংটোন হিসেবে সেট করুন</string>
+    <string name="rt_allow">Yumeiro-কে সিস্টেম সেটিংস বদলানোর অনুমতি দিন, তারপর আবার রিংটোন হিসেবে সেট করুন চাপুন</string>
+    <string name="rt_done">“%1$s” এখন আপনার রিংটোন</string>
+    <string name="rt_failed">রিংটোন সেট করা যায়নি</string>
+    <string name="ym_offline_song">আপনি অফলাইনে। এখন শুধু ডাউনলোড করা গান চলবে</string>
 </resources>

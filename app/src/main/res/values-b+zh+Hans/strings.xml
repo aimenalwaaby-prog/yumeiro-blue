@@ -5384,4 +5384,22 @@
     <string name="rd_dim">调暗页面</string>
     <string name="rd_gray">灰度页面</string>
     <string name="rd_invert">反转颜色（夜间阅读）</string>
+    <string name="sd_title">快捷播放</string>
+    <string name="sd_sub">从歌曲菜单固定歌曲</string>
+    <string name="sd_menu">歌曲菜单</string>
+    <string name="sd_pin">固定到快捷播放</string>
+    <string name="sd_unpin">从快捷播放取消固定</string>
+    <string name="sd_pinned">已固定到快捷播放</string>
+    <string name="sd_unpinned">已从快捷播放移除</string>
+    <string name="se_edit">编辑歌曲</string>
+    <string name="se_note">在音乐中各处显示。歌曲文件不会被更改。</string>
+    <string name="se_title">标题</string>
+    <string name="se_artist">艺人</string>
+    <string name="se_album">专辑</string>
+    <string name="se_reset">恢复原名</string>
+    <string name="rt_set">设为铃声</string>
+    <string name="rt_allow">请允许 Yumeiro 修改系统设置，然后再次点按“设为铃声”</string>
+    <string name="rt_done">“%1$s”已设为铃声</string>
+    <string name="rt_failed">无法设置铃声</string>
+    <string name="ym_offline_song">你已离线。现在只能播放已下载的歌曲</string>
 </resources>

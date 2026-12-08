@@ -5384,4 +5384,22 @@
     <string name="rd_dim">หรี่หน้า</string>
     <string name="rd_gray">หน้าขาวดำ</string>
     <string name="rd_invert">กลับสี (อ่านกลางคืน)</string>
+    <string name="sd_title">โทรด่วน</string>
+    <string name="sd_sub">ปักหมุดเพลงจากเมนูของเพลง</string>
+    <string name="sd_menu">เมนูเพลง</string>
+    <string name="sd_pin">ปักหมุดไว้ที่โทรด่วน</string>
+    <string name="sd_unpin">เลิกปักหมุดจากโทรด่วน</string>
+    <string name="sd_pinned">ปักหมุดไว้ที่โทรด่วนแล้ว</string>
+    <string name="sd_unpinned">นำออกจากโทรด่วนแล้ว</string>
+    <string name="se_edit">แก้ไขเพลง</string>
+    <string name="se_note">แสดงทุกที่ในเพลง ไฟล์เพลงจะไม่ถูกแก้ไข</string>
+    <string name="se_title">ชื่อเพลง</string>
+    <string name="se_artist">ศิลปิน</string>
+    <string name="se_album">อัลบั้ม</string>
+    <string name="se_reset">ชื่อเดิม</string>
+    <string name="rt_set">ตั้งเป็นเสียงเรียกเข้า</string>
+    <string name="rt_allow">อนุญาตให้ Yumeiro แก้ไขการตั้งค่าระบบ แล้วแตะตั้งเป็นเสียงเรียกเข้าอีกครั้ง</string>
+    <string name="rt_done">“%1$s” เป็นเสียงเรียกเข้าแล้ว</string>
+    <string name="rt_failed">ตั้งเสียงเรียกเข้าไม่ได้</string>
+    <string name="ym_offline_song">คุณออฟไลน์อยู่ ตอนนี้เล่นได้เฉพาะเพลงที่ดาวน์โหลด</string>
 </resources>

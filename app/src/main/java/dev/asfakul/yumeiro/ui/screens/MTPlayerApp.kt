@@ -1836,8 +1836,39 @@ fun MTPlayerApp(
             )
         }
 
+        // r44 music: a long-press on a YouTube Music song opens this same sheet.
+        LaunchedEffect(Unit) {
+            dev.asfakul.yumeiro.music.MusicActions.request.collect { t -> if (t != null) { viewModel.openTrackOptions(t); dev.asfakul.yumeiro.music.MusicActions.taken() } }
+        }
+        var editingTrack by remember { mutableStateOf<dev.asfakul.yumeiro.data.model.AudioTrack?>(null) }
+        val ringScope = rememberCoroutineScope()
+        // Android 9 only: copying a downloaded song into Ringtones needs storage access.
+        var ringAfterStorage by remember { mutableStateOf<dev.asfakul.yumeiro.data.model.AudioTrack?>(null) }
+        fun setRingtone(track: dev.asfakul.yumeiro.data.model.AudioTrack) {
+            if (!dev.asfakul.yumeiro.music.Ringtones.canWrite(context)) {
+                dev.asfakul.yumeiro.ui.components.AppMessages.info(context, tr(R.string.rt_allow, "Allow Yumeiro to modify system settings, then tap Set as ringtone again"))
+                dev.asfakul.yumeiro.music.Ringtones.askPermission(context)
+                return
+            }
+            ringScope.launch {
+                val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.music.Ringtones.set(context, track) } }
+                if (r.isSuccess) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.rt_done, "“%1\$s” is your ringtone now", track.title))
+                else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.rt_failed, "Couldn't set the ringtone"))
+            }
+        }
+        val storageAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+            val t = ringAfterStorage; ringAfterStorage = null
+            if (ok && t != null) setRingtone(t) else if (t != null) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.rt_failed, "Couldn't set the ringtone"))
+        }
+
         // Song Options Bottom Sheet
         actionTrack?.let { track ->
+            val yt = remember(track) { dev.asfakul.yumeiro.online.download.SongDownloads.fromTrack(track) }
+            // Whether the song has a file on the phone (a disk check, so off the main thread).
+            val ringable by androidx.compose.runtime.produceState(false, track) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.music.Ringtones.sourceOf(context, track) != null }
+            }
+            val pins by dev.asfakul.yumeiro.youtube.music.SpeedDial.pinned.collectAsState()
             SongActionBottomSheet(
                 track = track,
                 onDismiss = viewModel::closeTrackOptions,
@@ -1846,10 +1877,26 @@ fun MTPlayerApp(
                 onAddToPlaylist = { viewModel.openAddToPlaylist(listOf(track.id)) },
                 onToggleFavorite = { viewModel.onToggleFavorite(track) },
                 onShowDetails = { trackForDetailsDialog = track },
-                onDownload = if (dev.asfakul.yumeiro.online.download.SongDownloads.fromTrack(track) != null) ({
+                onDownload = if (yt != null) ({
                     dev.asfakul.yumeiro.online.download.SongDownloads.ask(track)
                 }) else null,
+                onPin = yt?.let { item -> {
+                    val now = dev.asfakul.yumeiro.youtube.music.SpeedDial.toggle(context, item)
+                    dev.asfakul.yumeiro.ui.components.AppMessages.success(context,
+                        if (now) tr(R.string.sd_pinned, "Pinned to speed dial") else tr(R.string.sd_unpinned, "Removed from speed dial"))
+                } },
+                pinned = yt != null && pins.any { it.id == yt.id },
+                onEdit = { editingTrack = track },
+                onRingtone = if (ringable) ({
+                    if (dev.asfakul.yumeiro.music.Ringtones.needsStorage(context, track)) {
+                        ringAfterStorage = track
+                        storageAsk.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    } else setRingtone(track)
+                }) else null,
             )
+        }
+        editingTrack?.let { t ->
+            dev.asfakul.yumeiro.ui.screens.music.SongEditDialog(t, onSave = { e -> viewModel.editTrack(t, e) }, onDismiss = { editingTrack = null })
         }
 
         // One "Download song" sheet for every Music surface (Online, Mix, Now Playing options).

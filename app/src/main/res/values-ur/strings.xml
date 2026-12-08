@@ -5384,4 +5384,22 @@
     <string name="rd_dim">صفحات مدھم کریں</string>
     <string name="rd_gray">سرمئی صفحات</string>
     <string name="rd_invert">رنگ الٹیں (رات کو پڑھنا)</string>
+    <string name="sd_title">اسپیڈ ڈائل</string>
+    <string name="sd_sub">گانوں کو ان کے مینو سے پن کریں</string>
+    <string name="sd_menu">گانے کا مینو</string>
+    <string name="sd_pin">اسپیڈ ڈائل پر پن کریں</string>
+    <string name="sd_unpin">اسپیڈ ڈائل سے ہٹائیں</string>
+    <string name="sd_pinned">اسپیڈ ڈائل پر پن ہو گیا</string>
+    <string name="sd_unpinned">اسپیڈ ڈائل سے ہٹا دیا</string>
+    <string name="se_edit">گانے میں ترمیم</string>
+    <string name="se_note">میوزک میں ہر جگہ دکھائی دے گا۔ گانے کی فائل نہیں بدلتی۔</string>
+    <string name="se_title">عنوان</string>
+    <string name="se_artist">فنکار</string>
+    <string name="se_album">البم</string>
+    <string name="se_reset">اصل نام</string>
+    <string name="rt_set">رنگ ٹون بنائیں</string>
+    <string name="rt_allow">Yumeiro کو سسٹم ترتیبات بدلنے کی اجازت دیں، پھر دوبارہ رنگ ٹون بنائیں دبائیں</string>
+    <string name="rt_done">“%1$s” اب آپ کی رنگ ٹون ہے</string>
+    <string name="rt_failed">رنگ ٹون سیٹ نہیں ہو سکی</string>
+    <string name="ym_offline_song">آپ آف لائن ہیں۔ ابھی صرف ڈاؤن لوڈ شدہ گانے چلیں گے</string>
 </resources>

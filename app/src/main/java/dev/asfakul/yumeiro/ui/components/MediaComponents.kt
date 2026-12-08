@@ -38,6 +38,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -1226,6 +1230,13 @@ fun SongActionBottomSheet(
     modifier: Modifier = Modifier,
     /** YouTube Music songs: save the audio to the phone. Null hides the row (device songs). */
     onDownload: (() -> Unit)? = null,
+    /** r44 music: YouTube Music songs: pin to / unpin from the speed dial on Music Home. Null hides the row. */
+    onPin: (() -> Unit)? = null,
+    pinned: Boolean = false,
+    /** r44 music: new title, artist and album for the song (kept by Yumeiro). Null hides the row. */
+    onEdit: (() -> Unit)? = null,
+    /** r44 music: songs with a file on the phone (device or downloaded) become the ringtone. Null hides the row. */
+    onRingtone: (() -> Unit)? = null,
 ) {
     dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss,
@@ -1335,6 +1346,17 @@ fun SongActionBottomSheet(
                 testTag = "sheet_action_toggle_fav"
             )
 
+            if (onPin != null) SheetActionRow(
+                title = if (pinned) tr(R.string.sd_unpin, "Unpin from speed dial") else tr(R.string.sd_pin, "Pin to speed dial"),
+                icon = if (pinned) Icons.Outlined.PushPin else Icons.Default.PushPin,
+                iconTint = if (pinned) SpotifyGreen else TextPrimary,
+                onClick = {
+                    onPin()
+                    onDismiss()
+                },
+                testTag = "sheet_action_pin"
+            )
+
             if (onDownload != null) SheetActionRow(
                 title = tr(R.string.download_song, "Download song"),
                 icon = Icons.Default.Download,
@@ -1343,6 +1365,26 @@ fun SongActionBottomSheet(
                     onDownload()
                 },
                 testTag = "sheet_action_download"
+            )
+
+            if (onEdit != null) SheetActionRow(
+                title = tr(R.string.se_edit, "Edit song"),
+                icon = Icons.Default.Edit,
+                onClick = {
+                    onDismiss()
+                    onEdit()
+                },
+                testTag = "sheet_action_edit"
+            )
+
+            if (onRingtone != null) SheetActionRow(
+                title = tr(R.string.rt_set, "Set as ringtone"),
+                icon = Icons.Default.NotificationsActive,
+                onClick = {
+                    onDismiss()
+                    onRingtone()
+                },
+                testTag = "sheet_action_ringtone"
             )
 
             SheetActionRow(

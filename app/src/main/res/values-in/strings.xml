@@ -5384,4 +5384,22 @@
     <string name="rd_dim">Redupkan halaman</string>
     <string name="rd_gray">Halaman hitam-putih</string>
     <string name="rd_invert">Balik warna (baca malam)</string>
+    <string name="sd_title">Panggilan cepat</string>
+    <string name="sd_sub">Sematkan lagu dari menunya</string>
+    <string name="sd_menu">Menu lagu</string>
+    <string name="sd_pin">Sematkan ke panggilan cepat</string>
+    <string name="sd_unpin">Lepas sematan dari panggilan cepat</string>
+    <string name="sd_pinned">Disematkan ke panggilan cepat</string>
+    <string name="sd_unpinned">Dihapus dari panggilan cepat</string>
+    <string name="se_edit">Edit lagu</string>
+    <string name="se_note">Ditampilkan di seluruh Musik. File lagu tidak diubah.</string>
+    <string name="se_title">Judul</string>
+    <string name="se_artist">Artis</string>
+    <string name="se_album">Album</string>
+    <string name="se_reset">Nama asli</string>
+    <string name="rt_set">Jadikan nada dering</string>
+    <string name="rt_allow">Izinkan Yumeiro mengubah setelan sistem, lalu ketuk Jadikan nada dering lagi</string>
+    <string name="rt_done">“%1$s” kini jadi nada dering Anda</string>
+    <string name="rt_failed">Tidak dapat menyetel nada dering</string>
+    <string name="ym_offline_song">Anda offline. Sekarang hanya lagu unduhan yang diputar</string>
 </resources>

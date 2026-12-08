@@ -62,6 +62,18 @@ class PlaybackService : MediaSessionService() {
         fun whenBuilt(listener: (ExoPlayer) -> Unit) { builtListeners += listener }
         fun stopWhenBuilt(listener: (ExoPlayer) -> Unit) { builtListeners -= listener }
 
+        internal const val MUSIC_START_BUFFER_MS = 750
+        internal const val MUSIC_REBUFFER_MS = 2_000
+        private const val WARM_NEXT_DELAY_MS = 4_000L
+        @Volatile private var warmContext: android.content.Context? = null
+        private val warmNext = Runnable {
+            val p = sharedPlayer ?: return@Runnable
+            val ctx = warmContext ?: return@Runnable
+            val next = p.nextMediaItemIndex.takeIf { it != C.INDEX_UNSET } ?: return@Runnable
+            val id = dev.asfakul.yumeiro.youtube.YouTubeAudioDataSource.videoIdOf(p.getMediaItemAt(next).localConfiguration?.uri) ?: return@Runnable
+            dev.asfakul.yumeiro.youtube.YouTube.warm(ctx, id)
+        }
+
         fun getOrCreatePlayer(context: android.content.Context): ExoPlayer {
             val existing = sharedPlayer
             if (existing != null) return existing
@@ -73,7 +85,18 @@ class PlaybackService : MediaSessionService() {
                     dev.asfakul.yumeiro.youtube.YouTubeAudioDataSource.Factory(context.applicationContext)
                 )
                 val player = ExoPlayer.Builder(context.applicationContext, dev.asfakul.yumeiro.player.DynamicRangeCompressor.musicRenderers(context.applicationContext))
-                    .setMediaSourceFactory(sources).build().apply {
+                    .setMediaSourceFactory(sources)
+                    // r44 music (click to play): ExoPlayer waited for 2.5 s of audio before the first sound; music
+                    // starts after 0.75 s (after a stall, 2 s, so a weak signal does not stutter on and off).
+                    .setLoadControl(
+                        androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                            .setBufferDurationsMs(
+                                androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+                                androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
+                                MUSIC_START_BUFFER_MS, MUSIC_REBUFFER_MS,
+                            ).build()
+                    )
+                    .build().apply {
                     val audioAttributes = AudioAttributes.Builder()
                         .setUsage(C.USAGE_MEDIA)
                         .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
@@ -95,6 +118,7 @@ class PlaybackService : MediaSessionService() {
                 })
 
                 val app = context.applicationContext
+                warmContext = app
                 player.addListener(object : androidx.media3.common.Player.Listener {
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
                         dev.asfakul.yumeiro.player.ListeningTime.playerIsPlaying(app, isPlaying)
@@ -102,6 +126,10 @@ class PlaybackService : MediaSessionService() {
 
                     override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
                         player.setWakeMode(wakeModeFor(mediaItem?.localConfiguration?.uri?.toString()))
+                        // r44 music: the next YouTube Music song is worked out while this one plays, so Next and the
+                        // automatic move to it start at once. Delayed so it never competes with this song's start.
+                        mainHandler.removeCallbacks(warmNext)
+                        mainHandler.postDelayed(warmNext, WARM_NEXT_DELAY_MS)
                     }
                 })
 

@@ -5384,4 +5384,22 @@
     <string name="rd_dim">페이지 어둡게</string>
     <string name="rd_gray">흑백 페이지</string>
     <string name="rd_invert">색 반전 (야간 읽기)</string>
+    <string name="sd_title">단축 재생</string>
+    <string name="sd_sub">곡 메뉴에서 고정하세요</string>
+    <string name="sd_menu">곡 메뉴</string>
+    <string name="sd_pin">단축 재생에 고정</string>
+    <string name="sd_unpin">단축 재생에서 고정 해제</string>
+    <string name="sd_pinned">단축 재생에 고정됨</string>
+    <string name="sd_unpinned">단축 재생에서 제거됨</string>
+    <string name="se_edit">곡 편집</string>
+    <string name="se_note">음악 전체에 표시됩니다. 곡 파일은 바뀌지 않습니다.</string>
+    <string name="se_title">제목</string>
+    <string name="se_artist">아티스트</string>
+    <string name="se_album">앨범</string>
+    <string name="se_reset">원래 이름</string>
+    <string name="rt_set">벨소리로 설정</string>
+    <string name="rt_allow">Yumeiro가 시스템 설정을 변경하도록 허용한 뒤 벨소리로 설정을 다시 누르세요</string>
+    <string name="rt_done">이제 “%1$s”이(가) 벨소리입니다</string>
+    <string name="rt_failed">벨소리를 설정할 수 없습니다</string>
+    <string name="ym_offline_song">오프라인 상태입니다. 지금은 다운로드한 곡만 재생됩니다</string>
 </resources>

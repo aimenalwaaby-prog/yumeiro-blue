@@ -5384,4 +5384,22 @@
     <string name="rd_dim">Malapkan halaman</string>
     <string name="rd_gray">Halaman skala kelabu</string>
     <string name="rd_invert">Songsangkan warna (bacaan malam)</string>
+    <string name="sd_title">Dail pantas</string>
+    <string name="sd_sub">Semat lagu daripada menunya</string>
+    <string name="sd_menu">Menu lagu</string>
+    <string name="sd_pin">Semat ke dail pantas</string>
+    <string name="sd_unpin">Nyahsemat daripada dail pantas</string>
+    <string name="sd_pinned">Disemat ke dail pantas</string>
+    <string name="sd_unpinned">Dialih keluar daripada dail pantas</string>
+    <string name="se_edit">Sunting lagu</string>
+    <string name="se_note">Dipaparkan di seluruh Muzik. Fail lagu tidak diubah.</string>
+    <string name="se_title">Tajuk</string>
+    <string name="se_artist">Artis</string>
+    <string name="se_album">Album</string>
+    <string name="se_reset">Nama asal</string>
+    <string name="rt_set">Jadikan nada dering</string>
+    <string name="rt_allow">Benarkan Yumeiro mengubah tetapan sistem, kemudian ketik Jadikan nada dering sekali lagi</string>
+    <string name="rt_done">“%1$s” kini nada dering anda</string>
+    <string name="rt_failed">Tidak dapat menetapkan nada dering</string>
+    <string name="ym_offline_song">Anda di luar talian. Kini hanya lagu dimuat turun dimainkan</string>
 </resources>

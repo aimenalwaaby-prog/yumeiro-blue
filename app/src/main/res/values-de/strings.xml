@@ -5384,4 +5384,22 @@
     <string name="rd_dim">Seiten abdunkeln</string>
     <string name="rd_gray">Graustufen</string>
     <string name="rd_invert">Farben umkehren (Nachtlesen)</string>
+    <string name="sd_title">Kurzwahl</string>
+    <string name="sd_sub">Songs über ihr Menü anheften</string>
+    <string name="sd_menu">Songmenü</string>
+    <string name="sd_pin">An Kurzwahl anheften</string>
+    <string name="sd_unpin">Von Kurzwahl lösen</string>
+    <string name="sd_pinned">An Kurzwahl angeheftet</string>
+    <string name="sd_unpinned">Von Kurzwahl entfernt</string>
+    <string name="se_edit">Song bearbeiten</string>
+    <string name="se_note">Überall in Musik angezeigt. Die Songdatei bleibt unverändert.</string>
+    <string name="se_title">Titel</string>
+    <string name="se_artist">Künstler</string>
+    <string name="se_album">Album</string>
+    <string name="se_reset">Ursprüngliche Namen</string>
+    <string name="rt_set">Als Klingelton</string>
+    <string name="rt_allow">Erlaube Yumeiro, Systemeinstellungen zu ändern, und tippe dann erneut auf „Als Klingelton“</string>
+    <string name="rt_done">„%1$s“ ist jetzt dein Klingelton</string>
+    <string name="rt_failed">Klingelton konnte nicht gesetzt werden</string>
+    <string name="ym_offline_song">Du bist offline. Jetzt spielen nur heruntergeladene Songs</string>
 </resources>

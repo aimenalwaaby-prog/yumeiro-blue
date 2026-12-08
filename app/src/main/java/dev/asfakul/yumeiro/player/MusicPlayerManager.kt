@@ -354,6 +354,19 @@ class MusicPlayerManager(
         )
     }
 
+    /** r44 music: after "Edit song", the queue, the player page and the notification show the new names. */
+    fun refreshNames() = safely("refresh names") {
+        val edited = currentQueue.map { dev.asfakul.yumeiro.music.SongEdits.apply(it) }
+        if (edited == currentQueue) return@safely
+        val changed = edited.indices.filter { edited[it] != currentQueue[it] }
+        currentQueue = edited
+        val cur = _playbackState.value.currentTrack?.let { dev.asfakul.yumeiro.music.SongEdits.apply(it) }
+        _playbackState.update { it.copy(currentTrack = cur, queue = currentQueue) }
+        // Same URI, new names: Media3 updates the item in place (playback is not restarted).
+        changed.filter { it < player.mediaItemCount }.forEach { i -> runCatching { player.replaceMediaItem(i, createMediaItem(edited[i])) } }
+        persistQueue()
+    }
+
     private fun createMediaItem(track: AudioTrack): MediaItem {
         val metadata = MediaMetadata.Builder()
             .setTitle(track.title)
@@ -373,9 +386,11 @@ class MusicPlayerManager(
             .build()
     }
 
-    fun playTrack(track: AudioTrack, queue: List<AudioTrack> = listOf(track), startMs: Long = 0L) {
+    fun playTrack(picked: AudioTrack, queue: List<AudioTrack> = listOf(picked), startMs: Long = 0L) {
         connectSession()
-        currentQueue = if (queue.isNotEmpty()) queue else listOf(track)
+        // r44 music ("Edit song"): the names the user gave a song are the ones the player and notification show.
+        val track = dev.asfakul.yumeiro.music.SongEdits.apply(picked)
+        currentQueue = if (queue.isNotEmpty()) queue.map { dev.asfakul.yumeiro.music.SongEdits.apply(it) } else listOf(track)
         val startIndex = currentQueue.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
 
         val mediaItems = currentQueue.map { createMediaItem(it) }
@@ -404,7 +419,8 @@ class MusicPlayerManager(
         }
     }
 
-    fun playNext(track: AudioTrack) = safely("play next") {
+    fun playNext(picked: AudioTrack) = safely("play next") {
+        val track = dev.asfakul.yumeiro.music.SongEdits.apply(picked)
         if (currentQueue.isEmpty() || player.mediaItemCount == 0) {
             playTrack(track, listOf(track))
             return@safely
@@ -418,7 +434,8 @@ class MusicPlayerManager(
 
     fun addToQueue(track: AudioTrack) = addMultipleToQueue(listOf(track))
 
-    fun addMultipleToQueue(tracks: List<AudioTrack>) = safely("add to queue") {
+    fun addMultipleToQueue(picked: List<AudioTrack>) = safely("add to queue") {
+        val tracks = picked.map { dev.asfakul.yumeiro.music.SongEdits.apply(it) }
         if (tracks.isEmpty()) return@safely
         if (currentQueue.isEmpty() || player.mediaItemCount == 0) {
             playTrack(tracks.first(), tracks)

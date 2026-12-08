@@ -5384,4 +5384,22 @@
     <string name="rd_dim">کم‌نور کردن صفحه‌ها</string>
     <string name="rd_gray">صفحه‌های خاکستری</string>
     <string name="rd_invert">وارونه کردن رنگ‌ها (مطالعه شبانه)</string>
+    <string name="sd_title">شماره‌گیری سریع</string>
+    <string name="sd_sub">آهنگ‌ها را از منویشان سنجاق کنید</string>
+    <string name="sd_menu">منوی آهنگ</string>
+    <string name="sd_pin">سنجاق به شماره‌گیری سریع</string>
+    <string name="sd_unpin">برداشتن سنجاق از شماره‌گیری سریع</string>
+    <string name="sd_pinned">به شماره‌گیری سریع سنجاق شد</string>
+    <string name="sd_unpinned">از شماره‌گیری سریع برداشته شد</string>
+    <string name="se_edit">ویرایش آهنگ</string>
+    <string name="se_note">همه‌جای موسیقی نمایش داده می‌شود. فایل آهنگ تغییر نمی‌کند.</string>
+    <string name="se_title">عنوان</string>
+    <string name="se_artist">هنرمند</string>
+    <string name="se_album">آلبوم</string>
+    <string name="se_reset">نام‌های اصلی</string>
+    <string name="rt_set">تنظیم به‌عنوان زنگ</string>
+    <string name="rt_allow">به Yumeiro اجازه تغییر تنظیمات سیستم بدهید، سپس دوباره «تنظیم به‌عنوان زنگ» را بزنید</string>
+    <string name="rt_done">«%1$s» اکنون زنگ شماست</string>
+    <string name="rt_failed">تنظیم زنگ ممکن نشد</string>
+    <string name="ym_offline_song">آفلاین هستید. اکنون فقط آهنگ‌های دانلودشده پخش می‌شوند</string>
 </resources>

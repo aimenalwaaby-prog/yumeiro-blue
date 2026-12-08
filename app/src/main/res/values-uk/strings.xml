@@ -5384,4 +5384,22 @@
     <string name="rd_dim">Затемнити сторінки</string>
     <string name="rd_gray">Сторінки у відтінках сірого</string>
     <string name="rd_invert">Інвертувати кольори (читання вночі)</string>
+    <string name="sd_title">Швидкий набір</string>
+    <string name="sd_sub">Закріплюйте пісні з їхнього меню</string>
+    <string name="sd_menu">Меню пісні</string>
+    <string name="sd_pin">Закріпити у швидкому наборі</string>
+    <string name="sd_unpin">Відкріпити від швидкого набору</string>
+    <string name="sd_pinned">Закріплено у швидкому наборі</string>
+    <string name="sd_unpinned">Прибрано зі швидкого набору</string>
+    <string name="se_edit">Редагувати пісню</string>
+    <string name="se_note">Показується всюди в Музиці. Файл пісні не змінюється.</string>
+    <string name="se_title">Назва</string>
+    <string name="se_artist">Виконавець</string>
+    <string name="se_album">Альбом</string>
+    <string name="se_reset">Початкові назви</string>
+    <string name="rt_set">Встановити як рингтон</string>
+    <string name="rt_allow">Дозвольте Yumeiro змінювати системні налаштування, тоді знову торкніться «Встановити як рингтон»</string>
+    <string name="rt_done">«%1$s» тепер ваш рингтон</string>
+    <string name="rt_failed">Не вдалося встановити рингтон</string>
+    <string name="ym_offline_song">Ви офлайн. Зараз грають лише завантажені пісні</string>
 </resources>

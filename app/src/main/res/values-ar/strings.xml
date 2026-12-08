@@ -5384,4 +5384,22 @@
     <string name="rd_dim">تعتيم الصفحات</string>
     <string name="rd_gray">صفحات رمادية</string>
     <string name="rd_invert">عكس الألوان (قراءة ليلية)</string>
+    <string name="sd_title">الاتصال السريع</string>
+    <string name="sd_sub">ثبّت الأغاني من قائمتها</string>
+    <string name="sd_menu">قائمة الأغنية</string>
+    <string name="sd_pin">تثبيت في الاتصال السريع</string>
+    <string name="sd_unpin">إلغاء التثبيت من الاتصال السريع</string>
+    <string name="sd_pinned">تم التثبيت في الاتصال السريع</string>
+    <string name="sd_unpinned">أزيلت من الاتصال السريع</string>
+    <string name="se_edit">تعديل الأغنية</string>
+    <string name="se_note">يظهر في كل مكان في الموسيقى. لا يتغير ملف الأغنية.</string>
+    <string name="se_title">العنوان</string>
+    <string name="se_artist">الفنان</string>
+    <string name="se_album">الألبوم</string>
+    <string name="se_reset">الأسماء الأصلية</string>
+    <string name="rt_set">تعيين كنغمة رنين</string>
+    <string name="rt_allow">اسمح لـ Yumeiro بتعديل إعدادات النظام، ثم انقر على تعيين كنغمة رنين مرة أخرى</string>
+    <string name="rt_done">أصبحت «%1$s» نغمة الرنين</string>
+    <string name="rt_failed">تعذّر تعيين نغمة الرنين</string>
+    <string name="ym_offline_song">أنت غير متصل. تُشغَّل الآن الأغاني المنزّلة فقط</string>
 </resources>

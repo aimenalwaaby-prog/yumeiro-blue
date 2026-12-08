@@ -5384,4 +5384,22 @@
     <string name="rd_dim">Atenuar páginas</string>
     <string name="rd_gray">Páginas en escala de grises</string>
     <string name="rd_invert">Invertir colores (lectura nocturna)</string>
+    <string name="sd_title">Marcación rápida</string>
+    <string name="sd_sub">Fija canciones desde su menú</string>
+    <string name="sd_menu">Menú de la canción</string>
+    <string name="sd_pin">Fijar en marcación rápida</string>
+    <string name="sd_unpin">Quitar de marcación rápida</string>
+    <string name="sd_pinned">Fijada en marcación rápida</string>
+    <string name="sd_unpinned">Quitada de marcación rápida</string>
+    <string name="se_edit">Editar canción</string>
+    <string name="se_note">Se muestra en todo Música. El archivo no cambia.</string>
+    <string name="se_title">Título</string>
+    <string name="se_artist">Artista</string>
+    <string name="se_album">Álbum</string>
+    <string name="se_reset">Nombres originales</string>
+    <string name="rt_set">Establecer como tono</string>
+    <string name="rt_allow">Permite que Yumeiro modifique los ajustes del sistema y vuelve a tocar Establecer como tono</string>
+    <string name="rt_done">“%1$s” ahora es tu tono</string>
+    <string name="rt_failed">No se pudo establecer el tono</string>
+    <string name="ym_offline_song">Estás sin conexión. Ahora solo suenan las canciones descargadas</string>
 </resources>
