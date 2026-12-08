@@ -312,10 +312,55 @@ object OnlineSession {
             detail.posterUrl, detail.posterHeaders, api = detail.api, url = detail.url,
             adult = AdultContent.isAdult(detail.api, detail.type), // NBUG-11 (ADR-023)
         )
+        if (playSaved(app, s, resumeMs)) return
         if (startPrepared(app, s, resumeMs)) return
         s.episode?.let { e -> dev.asfakul.yumeiro.online.anticipation.Anticipator.cancelWarm(s.api, s.detail.url, s.version, e.data) }
         resolve(app, resumeMs)
     }
+
+    /**
+     * Issue #79: a downloaded episode plays its saved file, online too, instead of searching the sources. It stays
+     * this session's link (resume, next episode, tracking, the player's controls) with the subtitles and intro /
+     * outro times saved with it. Sources are searched only when the file is gone or refuses to play (failover).
+     * False: this episode isn't downloaded.
+     */
+    private fun playSaved(app: Context, s: State, resumeMs: Long?): Boolean {
+        dev.asfakul.yumeiro.online.download.OnlineDownloads.ensureLoaded(app)
+        val saved = dev.asfakul.yumeiro.online.download.OnlineDownloads.savedEpisode(s.api, s.detail.url, s.data) ?: return false
+        job?.cancel()
+        job = scope.launch {
+            val local = kotlinx.coroutines.withContext(Dispatchers.IO) { savedLink(app, saved) }
+            val cur = _state.value
+            if (cur == null || cur.api != s.api || cur.detail.url != s.detail.url || cur.data != s.data || cur.links.isNotEmpty()) return@launch
+            if (local == null) { Log.w(TAG, "saved file of ${s.title} is gone → sources"); resolve(app, resumeMs); return@launch }
+            if (local.skips.isNotEmpty()) dev.asfakul.yumeiro.online.anime.AnimeSync.useSaved(s.detail, s.episode, s.index, local.skips)
+            Log.i(TAG, "play ${s.title} from the saved file")
+            _state.value = cur.copy(links = listOf(local.link), subtitles = local.subtitles, linksDone = true, ownDone = true, linkIndex = 0)
+            playCurrent(app, 0, resumeMs)
+        }
+        return true
+    }
+
+    internal class SavedLink(val link: OnlineLink, val subtitles: List<OnlineSubtitle>, val skips: List<dev.asfakul.yumeiro.online.anime.AniSkip.Segment>)
+
+    /** Issue #79: the saved file of [d] as a link (null = the file is gone). Call off the main thread. */
+    internal fun savedLink(context: Context, d: dev.asfakul.yumeiro.online.download.OnlineDownloads.Item): SavedLink? {
+        val f = if (d.fileName.isNotBlank()) dev.asfakul.yumeiro.online.download.OnlineDownloads.fileOf(context, d) else null
+        fun link(url: String) = OnlineLink(name = tr(R.string.ym_downloaded, "Downloaded"), source = tr(R.string.on_this_phone, "On this phone"), url = url, referer = null, quality = d.quality?.filter { it.isDigit() }?.toIntOrNull() ?: 0,
+            isHls = false, isDash = false, headers = emptyMap(), via = SAVED_VIA)
+        return when {
+            f != null && f.isFile && f.length() > 0 -> SavedLink(
+                link(android.net.Uri.fromFile(f).toString()),
+                dev.asfakul.yumeiro.ui.screens.downloads.subtitleSidecars(f).map { OnlineSubtitle(it.label, it.url, emptyMap()) },
+                dev.asfakul.yumeiro.online.download.OfflineSkips.read(f).orEmpty(),
+            )
+            d.publicUri != null -> SavedLink(link(d.publicUri), emptyList(), emptyList())
+            else -> null
+        }
+    }
+
+    /** Issue #79: [OnlineLink.via] of a saved file (no extension's interceptors or site apply to it). */
+    const val SAVED_VIA = "Downloaded"
 
     /**
      * B23: the episode was prepared in the background (fresh links, subtitles, availability checked): it starts at
@@ -809,6 +854,7 @@ object OnlineSession {
         _state.value = s.copy(index = index, videoId = null, phase = Phase.RESOLVING, links = emptyList(), subtitles = emptyList(), linkIndex = 0, linksDone = false, skipped = 0, message = null, failed = emptySet(), visible = PAGE,
             // NBUG-12 NB12-5: each episode gets its own refresh and page step.
             refreshed = false, captured = false, offer = null)
+        if (playSaved(context.applicationContext, _state.value ?: return, null)) return
         if (startPrepared(context.applicationContext, _state.value ?: return, null)) return
         resolve(context.applicationContext, null)
     }

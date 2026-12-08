@@ -190,6 +190,15 @@ object OnlineDownloads {
         own(("ep|" + api + "|" + titleUrl + "|" + (version ?: "") + "|" + data).hashCode().toUInt().toString(16))
 
     @Synchronized
+    /**
+     * Issue #79: the finished download of this episode in the open profile (not the private vault), or null. In
+     * memory only; the caller checks the file (off the main thread).
+     */
+    fun savedEpisode(api: String, titleUrl: String, data: String?): Item? = savedEpisodeOf(items.value, api, titleUrl, data)
+
+    internal fun savedEpisodeOf(list: List<Item>, api: String, titleUrl: String, data: String?): Item? =
+        list.firstOrNull { !it.hidden && it.status == Status.DONE && it.api == api && it.titleUrl == titleUrl && it.data == data }
+
     fun ensureLoaded(context: Context) {
         if (loaded) return
         loaded = true

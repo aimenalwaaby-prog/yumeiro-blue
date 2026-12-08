@@ -21,6 +21,10 @@ import dev.asfakul.yumeiro.player.equalizer.EqualizerManager
 
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
+    /** r41 item 57: preference lookups go through the application (per-profile settings, ProfilePrefs). */
+    override fun getSharedPreferences(name: String?, mode: Int): android.content.SharedPreferences =
+        applicationContext?.takeIf { it !== this }?.getSharedPreferences(name, mode) ?: super.getSharedPreferences(name, mode)
+
 
     private var mediaSession: MediaSession? = null
 
@@ -123,7 +127,9 @@ class PlaybackService : MediaSessionService() {
             EqualizerManager.getInstance(this).attachAudioSession(sessionId)
         }
 
+        // Item 50: the tap opens Now Playing, not only the app.
         val intent = Intent(this, MainActivity::class.java).apply {
+            action = dev.asfakul.yumeiro.ui.navigation.PlayerNav.ACTION_MUSIC
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
 

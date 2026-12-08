@@ -23,6 +23,7 @@ import dev.asfakul.yumeiro.player.PictureLook
 import dev.asfakul.yumeiro.player.VideoPrefs
 import dev.asfakul.yumeiro.stream.StreamMediaFactory
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -163,7 +164,7 @@ class GroupR28ClarityDeviceTest {
         main { p.repeatMode = Player.REPEAT_MODE_ALL }
         PictureLook.setTitle(PictureLook.titleKey("Clarity test · S1E1"))
 
-        val neutral = show(PictureLook.Profile(), p)
+        var neutral = show(PictureLook.Profile(), p)
         assertTrue("the grade pass is in the chain while previewing", PictureChain.lastHadGrade)
         FirstRun.shot("gr28clar_neutral")
         log("GR28_CLARITY neutral: $neutral")
@@ -183,17 +184,48 @@ class GroupR28ClarityDeviceTest {
             "Filter mono" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.MONO)) to { s: Stats -> neutral.chroma - s.chroma }),
             "Filter sepia" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.SEPIA)) to { s: Stats -> (kotlin.math.abs(s.r - neutral.r) + kotlin.math.abs(s.g - neutral.g) + kotlin.math.abs(s.b - neutral.b)) / 2 }),
             "Filter vintage" to (PictureLook.Profile(controls = c.copy(filter = PictureLook.VideoFilter.VINTAGE)) to { s: Stats -> (kotlin.math.abs(s.r - neutral.r) + kotlin.math.abs(s.g - neutral.g) + kotlin.math.abs(s.b - neutral.b)) / 2 }),
+            // r41 item 56: the three new controls and the Anime4K modes, measured the same way on real playback.
+            "Shadows +1" to (PictureLook.Profile(controls = c.copy(shadows = 1f)) to { s: Stats -> s.l - neutral.l }),
+            "Shadows -1" to (PictureLook.Profile(controls = c.copy(shadows = -1f)) to { s: Stats -> neutral.l - s.l }),
+            "Vibrance +1" to (PictureLook.Profile(controls = c.copy(vibrance = 1f)) to { s: Stats -> s.chroma - neutral.chroma }),
+            "Vibrance -1" to (PictureLook.Profile(controls = c.copy(vibrance = -1f)) to { s: Stats -> neutral.chroma - s.chroma }),
+            "Warmth +1" to (PictureLook.Profile(controls = c.copy(warmth = 1f)) to { s: Stats -> (s.r - s.b) - (neutral.r - neutral.b) }),
+            "Warmth -1" to (PictureLook.Profile(controls = c.copy(warmth = -1f)) to { s: Stats -> (neutral.r - neutral.b) - (s.r - s.b) }),
+            "Mode A" to (PictureLook.Profile(mode = PictureLook.Mode.A) to { s: Stats -> kotlin.math.abs(s.edge - neutral.edge) / neutral.edge.coerceAtLeast(0.1) * 50 }),
+            "Mode A full" to (PictureLook.Profile(mode = PictureLook.Mode.A, precision = PictureLook.Precision.FULL) to { s: Stats -> kotlin.math.abs(s.edge - neutral.edge) / neutral.edge.coerceAtLeast(0.1) * 50 }),
+            "Mode B" to (PictureLook.Profile(mode = PictureLook.Mode.B) to { s: Stats -> kotlin.math.abs(s.edge - neutral.edge) / neutral.edge.coerceAtLeast(0.1) * 50 }),
+            "Mode C" to (PictureLook.Profile(mode = PictureLook.Mode.C) to { s: Stats -> kotlin.math.abs(s.edge - neutral.edge) / neutral.edge.coerceAtLeast(0.1) * 50 }),
             "Grain 1.0" to (PictureLook.Profile(tuning = PictureLook.Tuning(grain = 1f)) to { s: Stats -> (s.edge - neutral.edge) / neutral.edge.coerceAtLeast(0.1) * 50 }),
         )
         val weak = mutableListOf<String>()
         cases.forEach { (name, case) ->
-            val st = show(case.first, p)
+            var st = show(case.first, p)
             FirstRun.shot("gr28clar_" + name.lowercase().replace(Regex("[^a-z0-9]+"), "_"))
-            val effect = case.second(st)
+            var effect = case.second(st)
             log("GR28_CLARITY $name: effect=${"%.1f".format(effect)} $st")
+            // The low-RAM emulator sometimes captures before the rebuilt effect chain reaches the surface, or the
+            // neutral landed on a different frame of the moving clip. A weak reading is measured again (up to twice)
+            // against a fresh neutral taken just before it; a control that really does nothing fails every attempt.
+            var attempt = 1
+            while (effect < 6.0 && attempt < 3) {
+                attempt++
+                neutral = show(PictureLook.Profile(), p)
+                st = show(case.first, p)
+                effect = case.second(st)
+                log("GR28_CLARITY $name retry $attempt: effect=${"%.1f".format(effect)} $st neutral=$neutral")
+            }
             // At least 6 levels (of 255) in the expected direction, or a 12 % change of edge energy.
             if (effect < 6.0) weak += "$name (effect ${"%.1f".format(effect)})"
         }
+        // r41 item 56: Mode A on real playback for 4 s: no rebuffering, the picture keeps moving, dropped frames logged.
+        show(PictureLook.Profile(mode = PictureLook.Mode.A), p)
+        val before = main { p.videoDecoderCounters?.let { it.renderedOutputBufferCount to it.droppedBufferCount } } ?: (0 to 0)
+        var notReady = 0
+        repeat(8) { SystemClock.sleep(500); if (main { p.playbackState } != Player.STATE_READY) notReady++ }
+        val after = main { p.videoDecoderCounters?.let { it.renderedOutputBufferCount to it.droppedBufferCount } } ?: (0 to 0)
+        log("GR41_A4K_MODE rendered=${after.first - before.first} dropped=${after.second - before.second} notReady=$notReady")
+        assertTrue("Mode A kept rendering (${after.first - before.first} frames in 4 s)", after.first - before.first > 20)
+        assertEquals("Mode A never buffered", 0, notReady)
         assertTrue("controls with no visible effect on playback: $weak", weak.isEmpty())
         log("GR28_CLARITY_RESULT PASS")
     }

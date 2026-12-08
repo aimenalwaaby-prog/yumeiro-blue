@@ -16,7 +16,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
 import dev.asfakul.yumeiro.player.PipController
 import dev.asfakul.yumeiro.stream.IncomingMedia
 import dev.asfakul.yumeiro.stream.StreamRepository
@@ -52,7 +54,19 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
         super.attachBaseContext(dev.asfakul.yumeiro.ui.theme.UiScale.wrap(dev.asfakul.yumeiro.l10n.AppLanguage.wrap(newBase)))
     }
 
+    // r41 item 61: rotation, multi-window and display changes re-read the screen's refresh rates.
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.refresh(this)
+    }
+
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: android.content.res.Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.refresh(this)
+    }
+
     override fun onDestroy() {
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.detach(this)
         dev.asfakul.yumeiro.online.ExtensionPopups.clear()
         super.onDestroy()
     }
@@ -98,6 +112,15 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
         // drawn (or reachable with the remote) behind it (Plex fixed exactly that bypass on Android TV).
         // A11Y-EXT-1: an extension's invisible 1 px WebView stays out of screen readers and remote focus.
         dev.asfakul.yumeiro.online.ForeignViewGuard.attach(this)
+        // r41 item 61: Fluid Motion (refresh rate per screen, battery / heat caps, jank detector).
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.attach(this)
+        // r41 item 62: Settings > Appearance > Glass.
+        dev.asfakul.yumeiro.ui.theme.GlassStyle.load(this)
+        // r41 item 64: Settings > Appearance > Poster colours.
+        dev.asfakul.yumeiro.ui.theme.PosterTheme.load(this)
+        lifecycleScope.launch {
+            dev.asfakul.yumeiro.player.HeatGuard.level.collect { dev.asfakul.yumeiro.ui.motion.FluidMotion.onHeatChanged() }
+        }
         setContent {
             val palette = rememberMtPalette()
             LaunchedEffect(palette.isDark, palette.background) {
@@ -167,6 +190,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
+        // Item 50: the playing notification brings its player back.
+        dev.asfakul.yumeiro.ui.navigation.PlayerNav.kindOf(intent?.action)?.let { dev.asfakul.yumeiro.ui.navigation.PlayerNav.open(it); return }
         if (intent?.action == UpdateNotifier.ACTION_OPEN_UPDATE) {
             // Opened from the "update ready" notification: bring the update dialog back.
             UpdateManager.get(this).showDialog()

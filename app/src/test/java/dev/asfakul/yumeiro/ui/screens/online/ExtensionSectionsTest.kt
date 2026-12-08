@@ -22,6 +22,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import org.robolectric.annotation.Config
 
 /** EXT-SEC-1 (owner list R21, item 15): one extension picked on Yumix shows its own sections, each with See all. */
@@ -53,7 +56,13 @@ class ExtensionSectionsTest {
         rule.waitForIdle()
         assertTrue("home tab selected", count("hue_tab_home") == 1)
         assertEquals("one shelf per section", 3, count("hue_shelf"))
-        assertEquals("no endless grid on the extension's home", 0, count("hue_grid_row"))
+        // Item 49: the rest of the extension's titles follow the shelves (none of them twice).
+        rule.onNodeWithTag("online_home_list").performScrollToNode(hasTestTag("hue_grid_row"))
+        assertTrue("more titles under the shelves", count("hue_grid_row") > 0)
+        rule.onNodeWithTag("online_home_list").performScrollToNode(hasText("Trend 21"))
+        assertTrue("a title past the shelf is there", rule.onAllNodesWithText("Trend 21", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue("shelf titles aren't repeated below", rule.onAllNodesWithText("Trend 20", useUnmergedTree = true).fetchSemanticsNodes().size <= 1)
+        rule.onNodeWithTag("online_home_list").performScrollToIndex(0); rule.waitForIdle()
         // Paged section → the endless See all page for that row.
         rule.onAllNodesWithTag("online_see_all", true).onFirst().performClick()
         rule.waitForIdle()

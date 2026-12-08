@@ -303,9 +303,10 @@ class UpdateManager private constructor(context: Context) {
                     .setTitle("Yumeiro ${release.tagName}")
                     .setDescription(tr(R.string.downloading_update, "Downloading update…"))
                     .setMimeType(APK_MIME)
-                    // Always visible: an update download is never hidden from the user (no
-                    // DOWNLOAD_WITHOUT_NOTIFICATION permission; see docs/security/AUDIT.md).
-                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+                    // Always visible: an update download is never hidden from the user. Item 50: Yumeiro shows the
+                    // progress itself (a tap opens the update window; the system's own notification can't open the
+                    // app). Without notification permission the system's notification stays, as before.
+                    .setNotificationVisibility(if (UpdateNotifier.canNotify(app)) DownloadManager.Request.VISIBILITY_HIDDEN else DownloadManager.Request.VISIBILITY_VISIBLE)
                     .setAllowedOverMetered(true)
                     .setAllowedOverRoaming(true)
                     .setDestinationInExternalFilesDir(app, Environment.DIRECTORY_DOWNLOADS, "updates/${target.name}")
@@ -330,6 +331,7 @@ class UpdateManager private constructor(context: Context) {
         pollJob?.cancel()
         val id = prefs.downloadId
         if (id >= 0) runCatching { downloadManager.remove(id) }
+        UpdateNotifier.cancel(app)
         val release = (state.value as? UpdateState.Downloading)?.release
         prefs.clearDownload()
         _state.value = release?.let { UpdateState.Available(it) } ?: UpdateState.Idle
@@ -341,10 +343,13 @@ class UpdateManager private constructor(context: Context) {
             var lastBytes = 0L
             var lastTime = System.currentTimeMillis()
             var speed = 0L
+            var lastPct = -2
+            var lastQueued = false
             while (isActive) {
                 val snap = withContext(Dispatchers.IO) { query(id) }
                 if (snap == null) {
                     // Removed externally (e.g. user cancelled from the notification shade).
+                    UpdateNotifier.cancel(app)
                     prefs.clearDownload()
                     _state.value = UpdateState.Available(release)
                     return@launch
@@ -352,6 +357,7 @@ class UpdateManager private constructor(context: Context) {
                 when (snap.status) {
                     DownloadManager.STATUS_SUCCESSFUL -> { onDownloadFinished(release, snap); return@launch }
                     DownloadManager.STATUS_FAILED -> {
+                        UpdateNotifier.cancel(app)
                         prefs.clearDownload()
                         val msg = UpdateStatusText.downloadFailed(snap.reason)
                         if (silentFlow) {
@@ -378,6 +384,8 @@ class UpdateManager private constructor(context: Context) {
                             queued = queued,
                             stage = UpdateStatusText.stageOf(snap.status, snap.reason, snap.downloaded),
                         )
+                        val pct = if (total > 0) (snap.downloaded * 100 / total).toInt() else -1
+                        if (pct != lastPct || queued != lastQueued) { lastPct = pct; lastQueued = queued; UpdateNotifier.notifyProgress(app, release.tagName, snap.downloaded, total, queued) }
                     }
                 }
                 delay(POLL_MS)
@@ -386,6 +394,7 @@ class UpdateManager private constructor(context: Context) {
     }
 
     private suspend fun onDownloadFinished(release: ReleaseInfo, snap: Snapshot) {
+        UpdateNotifier.cancel(app) // the progress; "ready" / "failed" replace it when they're due
         val file = snap.localUri?.let { Uri.parse(it).path }?.let(::File)
             ?: withContext(Dispatchers.IO) { File(updatesDir(), safeFileName(release)) }
         try {

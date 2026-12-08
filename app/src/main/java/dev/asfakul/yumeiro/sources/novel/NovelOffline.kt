@@ -110,7 +110,35 @@ object NovelOffline {
     /** r39 item 38: keeps the stored page current when the title loads online (only for a novel with downloads). */
     fun refreshBook(c: Context, d: NovelDetails) {
         val dir = bookDir(c, d.pluginId, d.path)
-        if (File(dir, "book.json").isFile && d.chapters.isNotEmpty()) runCatching { writeBook(dir, d) }
+        // Issue #79: an empty answer never wipes the kept summary, genres or status.
+        if (File(dir, "book.json").isFile && d.chapters.isNotEmpty()) runCatching { writeBook(dir, merge(d, details(c, d.pluginId, d.path))) }
+    }
+
+    /** Issue #79: what the source answered, its blanks (summary, genres, status, chapters) filled from the kept page. */
+    internal fun merge(online: NovelDetails, kept: NovelDetails?): NovelDetails = if (kept == null) online else online.copy(
+        name = online.name.ifBlank { kept.name },
+        cover = online.cover?.takeIf { it.isNotBlank() } ?: kept.cover,
+        author = online.author?.takeIf { it.isNotBlank() } ?: kept.author,
+        status = online.status?.takeIf { it.isNotBlank() } ?: kept.status,
+        summary = online.summary?.takeIf { it.isNotBlank() } ?: kept.summary,
+        genres = online.genres.ifEmpty { kept.genres },
+        chapters = online.chapters.ifEmpty { kept.chapters },
+    )
+
+    /**
+     * Issue #79: novels saved before the summary was kept (an older version) get their page now, while online.
+     * At most [max] titles.
+     */
+    suspend fun backfill(c: Context, max: Int = 20): Int {
+        var n = 0
+        for (b in books(c)) {
+            if (n >= max) break
+            val kept = details(c, b.pluginId, b.path)
+            if (kept != null && !kept.summary.isNullOrBlank() && kept.chapters.isNotEmpty()) continue
+            val d = try { NovelSources.details(c, b.pluginId, b.path) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { continue }
+            refreshBook(c, d); n++
+        }
+        return n
     }
 
     // ---- saving ----

@@ -147,7 +147,7 @@ object Backup {
         val root = JSONObject()
         val others = dev.asfakul.yumeiro.profiles.Profiles.lockedOthers(context)
         prefNames(context).filterNot { dev.asfakul.yumeiro.profiles.Profiles.prefsHiddenFromBackup(context, it, others) }.forEach { name ->
-            val all = runCatching { context.getSharedPreferences(name, Context.MODE_PRIVATE).all }.getOrNull() ?: return@forEach
+            val all = runCatching { dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name).all }.getOrNull() ?: return@forEach
             val chosen = all.filterKeys { k -> PrefSections.sectionOf(name, k) in sections }
             if (chosen.isNotEmpty()) root.put(name, PrefCodec.encode(chosen))
         }

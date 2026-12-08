@@ -191,11 +191,14 @@ object InkOn {
 
 /** Dark palette for layers over video, tinted with the user's accent (see [playerPaletteFor]). */
 @Composable
-fun ForceDarkTheme(content: @Composable () -> Unit) {
+fun ForceDarkTheme(posterUrl: String? = null, content: @Composable () -> Unit) {
     val current = LocalMtPalette.current
     val app = LocalAppPalette.current ?: current
     CompositionLocalProvider(LocalAppPalette provides app) {
-        MTPlayerTheme(palette = playerPaletteFor(current), content = content)
+        // r41 item 64: the player takes the playing title's poster colours (seek bar, buttons, selected chips).
+        MTPlayerTheme(palette = playerPaletteFor(current)) {
+            if (posterUrl != null) PosterThemed(posterUrl, content) else content()
+        }
     }
 }
 

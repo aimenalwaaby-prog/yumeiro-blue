@@ -40,8 +40,40 @@ object TitleArt {
     fun file(c: Context, key: String, banner: Boolean) = File(dir(c), hash(key) + if (banner) ".banner" else ".poster")
 
     /** The picture to show, or null for the source's own. Call off the main thread. */
-    fun uri(c: Context, key: String, banner: Boolean): String? =
-        file(c, key, banner).takeIf { it.isFile && it.length() > 0 }?.let { f -> Uri.fromFile(f).buildUpon().appendQueryParameter("v", f.lastModified().toString()).build().toString() }
+    fun uri(c: Context, key: String, banner: Boolean): String? {
+        listed(c)
+        return file(c, key, banner).takeIf { it.isFile && it.length() > 0 }?.let(::uriOf)
+    }
+
+    private fun uriOf(f: File) = Uri.fromFile(f).buildUpon().appendQueryParameter("v", f.lastModified().toString()).build().toString()
+
+    /** Issue #79: per profile, every picture in its folder (file name → uri), read once and after each change. */
+    private val pictures = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
+
+    private fun listed(c: Context): Map<String, String> {
+        val profile = dev.asfakul.yumeiro.profiles.Profiles.currentId(c)
+        return pictures[profile] ?: relist(c)
+    }
+
+    private fun relist(c: Context): Map<String, String> {
+        val profile = dev.asfakul.yumeiro.profiles.Profiles.currentId(c)
+        val m = dir(c).listFiles { f -> f.isFile && f.length() > 0 && (f.name.endsWith(".poster") || f.name.endsWith(".banner")) }
+            ?.associate { it.name to uriOf(it) }.orEmpty()
+        pictures[profile] = m
+        return m
+    }
+
+    /** Issue #79: reads the open profile's pictures ahead (app start), so posters start with the right one. Off main. */
+    fun warm(c: Context) { runCatching { listed(c) } }
+
+    /**
+     * Issue #79: the picture known without touching the disk, so a poster's first frame is already the right one
+     * (no flash of the source's art, no loading shimmer offline). "" = no own picture; null = not read yet.
+     */
+    fun peek(c: Context, key: String, banner: Boolean): String? {
+        val m = pictures[dev.asfakul.yumeiro.profiles.Profiles.currentId(c)] ?: return null
+        return m[hash(key) + if (banner) ".banner" else ".poster"] ?: ""
+    }
 
     fun has(c: Context, key: String, banner: Boolean): Boolean = file(c, key, banner).let { it.isFile && it.length() > 0 }
 
@@ -64,13 +96,14 @@ object TitleArt {
             } ?: error("can't read")
             if (!isImage(tmp)) { tmp.delete(); error("not a picture") }
             if (!tmp.renameTo(out)) { out.delete(); if (!tmp.renameTo(out)) error("can't save") }
+            relist(c)
             _changes.value++
             true
         }.getOrElse { Log.w(TAG, "set: ${it.message}"); File(file(c, key, banner).path + ".part").delete(); false }
     }
 
     fun clear(c: Context, key: String, banner: Boolean) {
-        if (file(c, key, banner).delete()) _changes.value++
+        if (file(c, key, banner).delete()) { runCatching { relist(c) }; _changes.value++ }
     }
 
     /** PNG, JPEG, WebP, GIF or HEIF/AVIF by its first bytes (pure on the bytes). */

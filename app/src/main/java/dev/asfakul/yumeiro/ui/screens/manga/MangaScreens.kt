@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.manga
 
+import dev.asfakul.yumeiro.ui.screens.details.richTabItems
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -456,10 +457,16 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     var error by remember { mutableStateOf<String?>(null) }
     var newestFirst by rememberSaveable { mutableStateOf(true) }
     var markFor by remember { mutableStateOf<MangaChapter?>(null) }
+    var onlySaved by rememberSaveable { mutableStateOf(false) }
     var attempt by remember { mutableStateOf(0) }
     val library by MangaLibrary.entries.collectAsState()
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaLibrary.load(context) } }
     LaunchedEffect(providerId, url, attempt) {
+        // Issue #79: the page kept with the downloads shows at once; with no connection it is the page (no waiting
+        // for the source to fail), online the source's answer replaces it.
+        val kept = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaOfflineBook.get(context, providerId, url) }
+        if (kept != null && chapters == null) { details = kept.details; chapters = kept.chapters }
+        if (kept != null && provider != null && !dev.asfakul.yumeiro.network.Connectivity.isOnline(context)) { error = null; return@LaunchedEffect }
         if (provider == null) {
             error = tr(R.string.this_source_isnt_installed_any_more, "This source isn't installed any more")
             // F-13: chapters saved on the phone still open without the source.
@@ -475,7 +482,12 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
         // R16 (G7): runCatching also caught the cancellation of an old load (Retry, or leaving the
         // page), which then put "Couldn't load" over the new one. Cancellation is rethrown now.
         // G7-MB1: the chapter list is keyed by URL; a chapter listed twice is shown once.
-        try { details = provider.details(url); chapters = provider.chapters(url).distinctBy { it.url } }
+        try {
+            val d = provider.details(url); val ch = provider.chapters(url).distinctBy { it.url }
+            // Issue #79: an empty answer (an extension that hides its network error) keeps the kept page.
+            details = MangaOfflineBook.merge(d, kept?.details)
+            chapters = if (ch.isEmpty() && kept != null) kept.chapters else ch
+        }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
             // F-13: no connection (or the source broke): the chapters saved on this phone stay readable.
@@ -518,6 +530,15 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     }
     // B20: this profile opened the title (weak interest); its genres stand in until AniList's tags arrive.
     val tasteRef = remember(providerId, url, item.title, details) { dev.asfakul.yumeiro.intel.TasteRefs.manga(providerId, url, item.title, item.cover, details?.genres.orEmpty()) }
+    // r41 item 63: rich details (AniList, then MangaDex / MangaBaka), saved for offline; tabs above the chapters.
+    val richRequest = remember(item.title) { dev.asfakul.yumeiro.meta.MediaDetailService.Request(dev.asfakul.yumeiro.meta.MediaDetails.Kind.MANGA, item.title) }
+    val rich = dev.asfakul.yumeiro.ui.screens.details.rememberMediaDetails(richRequest)
+    val richTabs = remember(rich) { dev.asfakul.yumeiro.ui.screens.details.RichTab.available(rich) }
+    var richTabId by rememberSaveable(url) { mutableStateOf("chapters") }
+    val richTab = richTabs.firstOrNull { it.id == richTabId } ?: dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS
+    val readCount = entry?.readChapters?.size ?: 0
+    val richProgress = dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(readCount, rich?.chapters ?: chapters?.size, dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.CHAPTER)
+    val openRecManga = dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener.current
     LaunchedEffect(details != null) {
         if (details != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.intel.TasteSignals.opened(context, tasteRef) } }
     }
@@ -585,7 +606,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                 Icon(if (entry?.saved == true) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, stringResource(R.string.save), tint = if (entry?.saved == true) SpotifyGreen else TextPrimary)
             }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LazyColumn(Modifier.fillMaxSize().testTag("manga_detail_list"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             // r39 item 41: the person's own banner over the title page (manga sources have none of their own).
             myBanner?.let { bn -> item("banner") {
                 coil.compose.AsyncImage(model = bn, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
@@ -627,14 +648,25 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             if (details != null) item("taste") { dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef, Modifier.padding(top = 10.dp)) }
             // B20: manga alike in characters and story (AniList tags).
             if (details != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp)) }
+            if (richTabs.size > 1) item("md_tabs") { dev.asfakul.yumeiro.ui.screens.details.RichTabRow(richTabs, richTab, dev.asfakul.yumeiro.meta.MediaDetails.Kind.MANGA) { richTabId = it.id } }
+            if (richTab != dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS) rich?.let {
+                richTabItems(richTab, it, richProgress, showSynopsis = details?.description.isNullOrBlank(), onOpen = openRecManga)
+            }
             error?.let { e -> item("err") { StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_load, "Couldn't load"), e, primary = tr(R.string.retry, "Retry") to { attempt++ }) } }
-            if (chapters == null && error == null) item("loading") {
+            if (richTab == dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS && chapters == null && error == null) item("loading") {
                 dev.asfakul.yumeiro.ui.components.SkeletonList(rows = 6, modifier = Modifier.padding(top = 12.dp))
             }
-            sorted?.let { list ->
+            if (richTab == dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS) sorted?.let { all ->
+                // Issue #79: "Downloaded" shows only the chapters saved on this phone.
+                val savedOnly = onlySaved && savedUrls.isNotEmpty()
+                val list = if (savedOnly) all.filter { it.url in savedUrls } else all
                 item("ch_head") {
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.chapters_2, list.size), color = TextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.chapters_2, all.size), color = TextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        if (savedUrls.isNotEmpty()) dev.asfakul.yumeiro.ui.screens.online.OnlineChip(
+                            stringResource(R.string.ym_downloaded) + " · " + all.count { it.url in savedUrls }, savedOnly,
+                            onClick = { onlySaved = !onlySaved }, modifier = Modifier.testTag("manga_filter_downloaded"),
+                        )
                         IconButton(onClick = { newestFirst = !newestFirst }) { Icon(Icons.Default.SwapVert, stringResource(R.string.sort), tint = TextSecondary) }
                     }
                 }

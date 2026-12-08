@@ -40,8 +40,21 @@ class FrozenClockWatchTest {
     @Test fun progressAfterANudgeStartsOver() {
         val w = FrozenClockWatch()
         assertEquals(Action.NUDGE, run(w, 5)[4])
-        w.tick(true, true, false, 7_000L, 10_000L) // plays again
-        assertEquals(Action.NUDGE, run(w, 6, pos = 7_000L)[3]) // the moving tick already set the baseline
+        // r41 item 58: real playback (three moving ticks) starts the ladder over.
+        listOf(6_000L, 7_000L, 8_000L).forEach { w.tick(true, true, false, it, 10_000L) }
+        assertEquals(Action.NUDGE, run(w, 6, pos = 8_000L)[3]) // the last moving tick set the baseline
+    }
+
+    @Test fun oneMoveAfterAStepDoesNotRestartTheLadder() {
+        // r41 item 58: a reopen jumps the clock once, then the picture freezes again. Before, that one move reset the
+        // ladder, so the player looped nudge → reopen forever on a website stream and never gave up or moved on.
+        val w = FrozenClockWatch()
+        val first = run(w, 11)
+        assertEquals(Action.NUDGE, first[4]); assertEquals(Action.RETRY, first[10])
+        w.tick(true, true, false, 9_000L, 10_000L) // the reopen moved the clock once
+        val again = run(w, 10, pos = 9_000L)
+        assertEquals(Action.ROTATE, again.firstOrNull { it != Action.NONE })
+        assertEquals(1, again.count { it != Action.NONE })
     }
 
     @Test fun theNudgeSeekMoves() {
