@@ -122,6 +122,8 @@ class FrameBlend(
         } catch (e: GlUtil.GlException) { throw VideoFrameProcessingException(e) }
         private val down: GlProgram = program(DOWNSCALE)
         private val search: GlProgram = program(SEARCH_FRAG)
+        /** In-between frames without motion (no search this frame, or the search is off on this GPU): two taps. */
+        private val blend: GlProgram = program(BLEND_FRAG)
 
         private var width = 0; private var height = 0
         private var sw = 0; private var sh = 0; private var bw = 0; private var bh = 0
@@ -198,7 +200,7 @@ class FrameBlend(
 
         override fun release() {
             try {
-                gl.delete(); down.delete(); search.delete()
+                gl.delete(); down.delete(); search.delete(); blend.delete()
                 listOfNotNull(smallCur, smallPrev, motion).forEach { it.release() }; smallCur = null; smallPrev = null; motion = null
                 outputs.forEach { it.release() }; outputs.clear(); free.clear()
                 prev?.release(); prev = null
@@ -304,8 +306,20 @@ class FrameBlend(
         private fun draw(target: GlTextureInfo, cur: GlTextureInfo, t: Float, strength: Float) {
             GlUtil.focusFramebufferUsingCurrentContext(target.fboId, target.width, target.height)
             GlUtil.clearFocusedBuffers()
-            gl.use()
             val mc = t < 1f && motionReady
+            val pv = prev
+            if (t < 1f && !mc && pv != null) {
+                blend.use()
+                blend.setSamplerTexIdUniform("uCur", cur.texId, 0)
+                blend.setSamplerTexIdUniform("uPrev", pv.texId, 1)
+                blend.setFloatUniform("uT", t)
+                blend.setFloatUniform("uTravel", travel(t, strength))
+                blend.bindAttributesAndUniforms()
+                GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+                GlUtil.checkGlError()
+                return
+            }
+            gl.use()
             gl.setSamplerTexIdUniform("uCur", cur.texId, 0)
             gl.setSamplerTexIdUniform("uPrev", (if (t < 1f) prev?.texId else null) ?: cur.texId, 1)
             gl.setSamplerTexIdUniform("uMotion", (if (mc) motion?.texId else null) ?: cur.texId, 2)
@@ -381,6 +395,25 @@ void main() {
     if (sad < best) { best = sad; bv = v; }
   }
   gl_FragColor = vec4(bv / 14.0 + 0.5, clamp(best / 16.0 * 6.0, 0.0, 1.0), 1.0);
+}
+"""
+
+/* Without motion: the two real frames mixed at the time shown where they agree, the nearest one where they don't
+ * (so a moving edge never doubles). */
+private const val BLEND_FRAG = """
+precision mediump float;
+uniform sampler2D uCur;
+uniform sampler2D uPrev;
+uniform float uT;
+uniform float uTravel;
+varying vec2 vTexSamplingCoord;
+void main() {
+  vec4 c = texture2D(uCur, vTexSamplingCoord);
+  vec4 p = texture2D(uPrev, vTexSamplingCoord);
+  vec3 d3 = abs(c.rgb - p.rgb);
+  float d = max(max(d3.r, d3.g), d3.b);
+  float agree = 1.0 - smoothstep(0.10, 0.40, d);
+  gl_FragColor = mix(uT < 0.5 ? p : c, mix(p, c, uTravel), agree);
 }
 """
 
