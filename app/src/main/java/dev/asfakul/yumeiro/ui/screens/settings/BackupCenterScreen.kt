@@ -277,7 +277,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp).testTag("backup_auto_summary"))
                 OutlinedButton(onClick = { scope.launch {
                     val n = runCatching { BackupStore.cleanOld(context) }.getOrDefault(0)
-                    AppMessages.success(context, context.getString(R.string.r44_bk_cleaned, n)); refresh++
+                    AppMessages.success(context, cleanedText(context, n)); refresh++
                 } }, enabled = autos.size > autoKeep || safeties.size > BackupStore.SAFETY_KEEP, shape = yuRound(20),
                     modifier = Modifier.padding(vertical = 6.dp).testTag("backup_auto_clean")) { Text(stringResource(R.string.r44_bk_clean)) }
             }
@@ -584,3 +584,5 @@ private fun whenText(at: Long): String =
     if (at <= 0) "at an unknown time"
     else android.text.format.DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString()
 
+/** r44 N16: the toast after Clean old backups (read outside composition, so it follows the current locale). */
+private fun cleanedText(c: android.content.Context, n: Int): String = c.getString(R.string.r44_bk_cleaned, n)
