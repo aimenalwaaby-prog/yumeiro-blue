@@ -147,8 +147,15 @@ class RotationPlayerDeviceTest {
     private fun tapRotate() {
         controlsUp()
         if (has("video_rotate_btn")) { rule.onNodeWithTag("video_rotate_btn", true).performClick(); return }
-        rule.onNodeWithTag("video_more_btn", true).performClick()
-        rule.waitUntil(5_000) { has("video_rotate_btn_menu") }
+        // The controls hide themselves after a few seconds; a tap that lands while they fade only hides them, so the
+        // controls are brought back and More tapped again (max 3 tries).
+        for (attempt in 1..3) {
+            controlsUp()
+            runCatching { rule.onNodeWithTag("video_more_btn", true).performClick() }
+            if (runCatching { rule.waitUntil(3_000) { has("video_rotate_btn_menu") }; true }.getOrDefault(false)) break
+            log("More menu not open, try $attempt")
+        }
+        rule.waitUntil(3_000) { has("video_rotate_btn_menu") }
         shot("more_menu")
         rule.onNodeWithTag("video_rotate_btn_menu", true).performClick()
     }

@@ -54,7 +54,7 @@ class GroupR44ShowVideosDeviceTest {
 
     private val repos = listOf(
         "https://raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/builds/repo.json",
-        "https://raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/repo.json",
+        "https://raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/CNC.json",
     )
 
     private fun installRepos(): Int = runBlocking {
@@ -70,7 +70,17 @@ class GroupR44ShowVideosDeviceTest {
             remote.map { r -> async { gate.withPermit { runCatching { ExtensionManager.install(ctx, r, ExtensionReview.Mode.AUTO) }.isSuccess } } }.awaitAll()
         }.count { it }
         log("installed $ok of ${remote.size}")
+        added += remote.map { it.key }
         ok
+    }
+
+    private val added = HashSet<String>()
+
+    /** The 90+ extensions and both repositories go again, so the classes after this one start as a normal phone. */
+    @org.junit.After fun removeWhatThisInstalled() = runBlocking {
+        added.forEach { k -> runCatching { ExtensionManager.uninstall(ctx, k) } }
+        repos.forEach { u -> runCatching { ExtensionManager.removeRepository(ctx, u) } }
+        log("cleanup: removed ${added.size} extensions")
     }
 
     /** Rows of the sheet: every "online_filter_<name>" row tag that names a feed provider. */
@@ -136,7 +146,7 @@ class GroupR44ShowVideosDeviceTest {
             runBlocking { ExtensionManager.unloadAllForSpeedTest(); ExtensionManager.ensureLoaded(ctx) }
             val second = ExtensionManager.feedProviders(adult, priv)
             val desc = second.map { it.name + "=" + dev.asfakul.yumeiro.sources.SourceHub.ecosystemOf(it).label }
-            val foreign = second.filter { it.sourcePlugin != null }
+            val foreign = second.filter { dev.asfakul.yumeiro.sources.SourceHub.ecosystemOf(it) == dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.CLOUDSTREAM }
             log("main=$mainCount second=${second.size} $desc")
             val ok = mainCount >= 100 && foreign.isEmpty()
             log("GR44_PROFILE ${if (ok) "PASS" else "FAIL"} main=$mainCount second=${second.size} foreignCloudStream=${foreign.size}")
@@ -159,12 +169,14 @@ class GroupR44ShowVideosDeviceTest {
         installRepos()
         wait("extensions loaded", 600_000) { ExtensionManager.state.value.ready }
         val enabled = ExtensionManager.state.value.installed.filter { it.enabled }
-        runBlocking { ExtensionManager.unloadAllForSpeedTest() }
-        val loading = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).async { ExtensionManager.ensureLoaded(ctx) }
         FirstRun.toTabs(rule)
         FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
         wait("Yumix with its filter", 180_000) { has("online_filter") }
+        // Loading 90+ extensions takes ~2 s on the emulator, so it restarts right before the sheet opens (as on a
+        // phone just after start).
+        runBlocking { ExtensionManager.unloadAllForSpeedTest() }
+        val loading = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).async { ExtensionManager.ensureLoaded(ctx) }
         val loadedAtOpen = ExtensionManager.state.value.runtime.count { it.value.loaded }
         FirstRun.tapVisible(rule, "online_filter")
         wait("the Show videos from sheet") { has("online_filter_sheet") }
@@ -176,6 +188,8 @@ class GroupR44ShowVideosDeviceTest {
         val runtime = ExtensionManager.state.value.runtime
         val missing = enabled.filter { e -> e.name !in seen && runtime[e.key]?.providers.orEmpty().none { it in seen } }
             .filterNot { e -> e.tvTypes.isNotEmpty() && e.tvTypes.all { dev.asfakul.yumeiro.online.AdultContent.isAdultType(it) } }
+            // A helper that loads with no video source (WatchParty: "Loaded WatchParty: []") has nothing to show.
+            .filterNot { e -> runtime[e.key]?.let { it.loaded && it.providers.isEmpty() } == true }
         val line = "enabled=${enabled.size} loadedAtOpen=$loadedAtOpen rows=${seen.size} missing=${missing.size} ${missing.take(10).map { it.name }}"
         val pass = enabled.size >= 100 && loadedAtOpen < enabled.size && missing.isEmpty()
         log("GR44_SHOW_LOADING ${if (pass) "PASS" else "FAIL"} $line")
@@ -185,7 +199,8 @@ class GroupR44ShowVideosDeviceTest {
     private fun openAllProviders() {
         val tags = rule.onAllNodes(SemanticsMatcher("tag") { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag].startsWith("online_filter_provider_") }, true)
             .fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
-        tags.forEach { t ->
+        // Bottom-up: opening a big provider first pushed the later headings out of the lazy list, so they stayed shut.
+        tags.asReversed().forEach { t ->
             val n = rule.onAllNodesWithTag(t, true)
             if (n.fetchSemanticsNodes().isNotEmpty() && n[0].fetchSemanticsNode().config.getOrElse(SemanticsProperties.StateDescription) { "" } == "Collapsed") { n[0].performClick(); rule.waitForIdle() }
         }

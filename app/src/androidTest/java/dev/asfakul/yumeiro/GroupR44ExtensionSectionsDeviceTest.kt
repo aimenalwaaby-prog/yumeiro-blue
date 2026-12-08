@@ -19,6 +19,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lagradost.cloudstream3.HomePageResponse
 import com.lagradost.cloudstream3.LoadResponse
@@ -95,12 +97,12 @@ class GroupR44ExtensionSectionsDeviceTest {
         rule.onNodeWithTag("online_home_list").performScrollToIndex(0); rule.waitForIdle()
         val firstSection = rows.first().title
         val before = calls[firstSection]?.get() ?: 0
-        repeat(LAST_PAGE + 2) {
+        // A lazy row reports -1 columns to semantics, so the shelf is swiped like a user would, to its end, a few times.
+        repeat((LAST_PAGE + 2) * 3) {
             runCatching {
                 val rowLists = rule.onAllNodes(hasScrollToIndexAction() and hasAnyAncestor(hasTestTag("hue_shelf")), true)
-                val n = rowLists.fetchSemanticsNodes().firstOrNull() ?: return@runCatching
-                val count = n.config[SemanticsProperties.CollectionInfo].columnCount.coerceAtLeast(1)
-                rowLists[0].performScrollToIndex(count - 1)
+                if (rowLists.fetchSemanticsNodes().isEmpty()) return@runCatching
+                rowLists[0].performTouchInput { swipeLeft(durationMillis = 120) }
             }
             rule.waitForIdle(); SystemClock.sleep(400)
         }
