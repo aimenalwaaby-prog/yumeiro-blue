@@ -321,6 +321,9 @@ class GroupR44MusicDeviceTest {
         wait("offline", 20_000) { !Connectivity.online.value }
         settle(800)
         val before = vm().playbackState.value.currentTrack?.id
+        scrollToPicks()
+        wait("quick picks still listed offline") { has("ytmusic_quick_picks") }
+        FirstRun.shot("r44_music_f_offline_home")
         quickPick(0).performSemanticsAction(SemanticsActions.OnClick); settle(800)
         val msg = AppMessages.current.value?.text.orEmpty()
         log("f message=$msg current=${vm().playbackState.value.currentTrack?.id} before=$before")

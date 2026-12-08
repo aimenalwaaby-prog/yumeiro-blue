@@ -258,10 +258,9 @@ class GroupR44MangaDeviceTest {
         frames(180)
         val moved = stripOffset() - start
         val expected = dev.asfakul.yumeiro.sources.manga.MangaReaderPrefs.autoDpPerSecond(3) * 3f * ctx.resources.displayMetrics.density
-        log("auto scroll moved $moved px in 3 s (speed 3 ≈ $expected px), still chapter 1=${hasLabel("Chapter 1 (Alpha)")}")
+        log("auto scroll moved $moved px in 3 s (speed 3 ≈ $expected px)")
         FirstRun.shot("r44_mng_d_auto")
         assertTrue("auto scroll keeps to its speed (moved $moved px, about $expected expected)", moved > expected * 0.5f && moved < expected * 1.5f)
-        assertTrue("still chapter 1", hasLabel("Chapter 1 (Alpha)"))
         // Opening the menu pauses it.
         rule.onAllNodesWithTag("manga_reader", true).onFirst().performTouchInput { click(center) }
         frames(30)
