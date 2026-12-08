@@ -42,6 +42,11 @@ object TgTitle {
             "proper|repack|extended cut|uncut|unrated|amzn|dsnp|hmax|atvp|full ?movie)\\b",
         RegexOption.IGNORE_CASE,
     )
+    private val LEAD_TAG = Regex("""^\s*[\[({][^\])}]{1,40}[\])}]\s*""")
+    private val WORD_SEP = Regex("""(?<=\p{L}|\d{4}|\))[._](?=\p{L}|\d)""")
+    private val SPACES = Regex("""\s+""")
+    private val BRACKETED = Regex("""[\[({][^\])}]*[\])}]?""")
+    private val CLOSERS = Regex("""[\])}]""")
     private val GENERIC = setOf("video", "videos", "movie", "film", "episode", "clip", "trailer", "untitled", "new", "telegram", "file")
 
     /** The best guess from [caption] and [fileName]: the one that names a year or an episode, else the caption's. */
@@ -63,10 +68,10 @@ object TgTitle {
         // Pictures and symbols (emoji, ★, ▶) say nothing about the title.
         s = buildString { s.forEach { ch -> val t = Character.getType(ch); append(if (t == Character.OTHER_SYMBOL.toInt() || t == Character.SURROGATE.toInt() || t == Character.MATH_SYMBOL.toInt()) ' ' else ch) } }
         // A release group or site in brackets at the very start: "[SubsPlease] …", "(www.site) …".
-        s = s.replace(Regex("""^\s*[\[({][^\])}]{1,40}[\])}]\s*"""), "")
+        s = LEAD_TAG.replace(s, "")
         // Dots and underscores between words are spaces ("Dune.Part.Two"); a dot in "5.1" is not.
-        s = s.replace(Regex("""(?<=\p{L}|\d{4}|\))[._](?=\p{L}|\d)"""), " ").replace('_', ' ')
-        s = s.replace(Regex("""\s+"""), " ").trim()
+        s = WORD_SEP.replace(s, " ").replace('_', ' ')
+        s = SPACES.replace(s, " ").trim()
 
         var season: Int? = null; var episode: Int? = null
         val cuts = mutableListOf<Int>()
@@ -83,8 +88,8 @@ object TgTitle {
         val end = cuts.minOrNull() ?: s.length
         var title = s.substring(0, end)
         // Whatever bracket is still open or closed is release talk; cut it out with its content.
-        title = title.replace(Regex("""[\[({][^\])}]*[\])}]?"""), " ").replace(Regex("""[\])}]"""), " ")
-        title = title.replace(Regex("""\s+"""), " ").trim().trim('-', '–', '—', '|', ':', '·', '.', ',', '~', '/', '+', ' ')
+        title = CLOSERS.replace(BRACKETED.replace(title, " "), " ")
+        title = SPACES.replace(title, " ").trim().trim('-', '–', '—', '|', ':', '·', '.', ',', '~', '/', '+', ' ')
         if (TAGS.replace(title, "").count { it.isLetterOrDigit() } < 2 || title.lowercase() in GENERIC) return null
         return Guess(title, yearHit?.value?.toInt(), season, episode)
     }

@@ -134,7 +134,7 @@ object TgFacts {
 /** What Yumeiro knows of [v]: its guessed title and, once matched, the provider's details (null until then). */
 internal class TgKnown(val guess: TgTitle.Guess?, val details: MediaDetails?) {
     @Composable fun kindWord(): String = when {
-        details?.kind == MediaDetails.Kind.SERIES || guess?.series == true -> tr(R.string.series, "Series")
+        details?.kind == MediaDetails.Kind.SERIES || guess?.series == true -> tr(R.string.sf_kind_series, "Series")
         details != null -> tr(R.string.tg_kind_film, "Film")
         else -> tr(R.string.video, "Video")
     }

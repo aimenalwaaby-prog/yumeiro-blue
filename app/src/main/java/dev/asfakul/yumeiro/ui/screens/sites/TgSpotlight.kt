@@ -306,7 +306,7 @@ internal fun TgSpotlight(
                     Text(tr(R.string.watch_now, "Watch now"), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
                 }
                 onDetails?.let { open ->
-                    androidx.compose.material3.OutlinedButton(
+                    dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
                         onClick = { open(videos[cur]) }, shape = RoundedCornerShape(50),
                         contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
                         modifier = Modifier.height(40.dp).testTag("tg_spotlight_details"),

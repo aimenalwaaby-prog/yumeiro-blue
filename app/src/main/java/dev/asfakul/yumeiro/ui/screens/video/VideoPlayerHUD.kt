@@ -46,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -349,7 +350,7 @@ fun ResumePill(
                 }
             }
             Box(
-                Modifier.size(30.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                Modifier.minimumInteractiveComponentSize().size(30.dp).clip(androidx.compose.foundation.shape.CircleShape)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDismiss)
                     .testTag("video_resume_dismiss"),
                 contentAlignment = Alignment.Center,

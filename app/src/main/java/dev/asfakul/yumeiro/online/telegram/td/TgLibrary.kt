@@ -249,7 +249,7 @@ class TgLibrary(private val client: TdClient) {
         /** r42: the largest size of a TDLib photo (a video's cover), by width; 0 when there is none. Pure. */
         fun largestPhoto(photo: JsonObject?): Int {
             val sizes = photo?.get("sizes") as? JsonArray ?: return 0
-            return sizes.mapNotNull { it as? JsonObject }.maxByOrNull { it.int("width") }?.obj("file")?.int("id") ?: 0
+            return sizes.mapNotNull { it as? JsonObject }.maxByOrNull { it.int("width") }.let { it?.obj("photo") ?: it?.obj("file") }?.int("id") ?: 0
         }
 
         fun parseVideo(m: JsonObject): TgVideo? {

@@ -80,7 +80,7 @@ class R42GlassAndPlayerSizesTest {
         assertEquals(12f, PlayerKit.ChipText.value); assertEquals(14f, PlayerKit.TitleText.value)
         val controls = src("ui/screens/video/VideoPlayerControls.kt")
         assertTrue(controls.contains("kind = PlayerKit.Kind.PRIMARY"))
-        assertTrue(controls.contains("Icons.AutoMirrored.Rounded.ArrowBackIosNew"))
+        assertTrue(controls.contains("Icons.AutoMirrored.Rounded.ArrowBackIos"))
         assertTrue(controls.contains(".padding(horizontal = 16.dp, vertical = 8.dp)"))
     }
 
