@@ -71,9 +71,11 @@ class GroupR31cGlassTest {
     @Test fun c2_frostedSheetTextKeeps4_5ToOne() {
         for (p in all) {
             val dim = YuSheetDefaults.glassDim(p.isDark, frosted = true)
-            val behind = if (p.isDark) Color.Black.copy(alpha = dim).compositeOver(Color.White) else Color.Black
+            // r42: light frosted sheets sit on their white wash over the page; the worst page is black.
+            val behind = if (p.isDark) Color.Black.copy(alpha = dim).compositeOver(Color.White)
+                else YuSheetDefaults.glassWash(false).compositeOver(Color.Black) else Color.Black
             val sheet = YuSheetDefaults.container(p, frosted = true).compositeOver(behind)
-            if (p.isDark) assertTrue("${p.scene} frosted sheet is glass", YuSheetDefaults.container(p, frosted = true).alpha < 0.9f)
+            assertTrue("${p.scene} frosted sheet is glass", YuSheetDefaults.container(p, frosted = true).alpha < 0.9f)
             for (ink in inks(p)) assertTrue("${p.scene} frosted ${contrast(ink, sheet)}", contrast(ink, sheet) >= 4.5f)
         }
     }

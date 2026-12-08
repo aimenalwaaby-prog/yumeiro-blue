@@ -175,7 +175,7 @@ fun YuSheet(
                     .testTag(YU_SHEET_BODY_TAG)
                     .then(if (frosted) Modifier.clip(Yume.shapeSheet)
                         .onGloballyPositioned { bodyOnScreen.value = it.positionOnScreen() }
-                        .frostBackdrop(backdrop, bodyOnScreen, host, radius, YuSheetDefaults.glassDim(palette.isDark, true), fill,
+                        .frostBackdrop(backdrop, bodyOnScreen, host, radius, YuSheetDefaults.glassWash(palette.isDark), fill,
                             YuSheetDefaults.container(palette, false, ambient))
                         .testTag(YU_SHEET_FROST_TAG) else Modifier)
                     .sheetRim({ 0 }, palette)
@@ -212,7 +212,7 @@ private fun Modifier.frostBackdrop(
     backdrop: androidx.compose.runtime.State<androidx.compose.ui.graphics.ImageBitmap?>,
     bodyOnScreen: androidx.compose.runtime.State<androidx.compose.ui.geometry.Offset>,
     host: androidx.compose.runtime.State<androidx.compose.ui.unit.IntRect>,
-    radius: androidx.compose.ui.unit.Dp, dim: Float, fill: Color, dense: Color,
+    radius: androidx.compose.ui.unit.Dp, wash: Color, fill: Color, dense: Color,
 ): Modifier = drawWithCache {
     val layer = obtainGraphicsLayer()
     val px = radius.toPx().coerceAtLeast(1f)
@@ -233,7 +233,7 @@ private fun Modifier.frostBackdrop(
             )
         }
         drawLayer(layer)
-        drawRect(Color.Black.copy(alpha = dim))
+        drawRect(wash)
         drawRect(fill)
     }
 }
@@ -357,6 +357,10 @@ object YuSheetDefaults {
      * the page shows through, as through the dock) and every ink still keeps 4.5:1 over a pure white page.
      */
     fun glassDim(dark: Boolean, frosted: Boolean): Float = if (frosted && dark) 0.70f else scrim(dark, frosted)
+
+    /** r42: what the frosted sheet lays over the blurred page: a black smoke (dark themes) or a white wash (light). */
+    fun glassWash(dark: Boolean): Color =
+        if (dark) Color.Black.copy(alpha = glassDim(true, true)) else Color.White.copy(alpha = dev.asfakul.yumeiro.ui.theme.LiquidGlass.LIGHT_SHEET_WASH)
 
     /** The dim behind a sheet; with the backdrop frosted a lighter dim is enough to set the sheet apart. */
     fun scrim(dark: Boolean, frosted: Boolean): Float = if (frosted) (if (dark) 0.50f else 0.30f) else (if (dark) 0.56f else 0.40f)
