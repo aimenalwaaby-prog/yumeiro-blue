@@ -84,6 +84,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -723,23 +728,27 @@ fun BoxScope.WatchLightsOverlay() {
  */
 @Composable
 fun WatchActionBar(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    val p = LocalMtPalette.current
-    val shape = RoundedCornerShape(22.dp)
+    // r44 N5 (owner): the bar under the player is the bottom navigation bar's capsule: the same glass, sheen, gold
+    // rim and full-round shape.
+    val glass = dev.asfakul.yumeiro.ui.components.DockGlass.colors(LocalMtPalette.current)
+    val shape = RoundedCornerShape(percent = 50)
     Row(
-        modifier.fillMaxWidth().heightIn(min = WATCH_BAR_HEIGHT).clip(shape).background(p.glass)
-            .border(1.dp, p.accent.copy(alpha = 0.16f), shape).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
+        modifier.fillMaxWidth().heightIn(min = WATCH_BAR_HEIGHT).clip(shape).background(glass.fill)
+            .background(glass.sheen, shape).border(1.dp, glass.rim, shape)
+            .padding(horizontal = dev.asfakul.yumeiro.ui.components.NavCapsule.RowPad / 2, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
 }
 
-/** The bar's height (also the tap size of each segment, well over 48 dp). */
-val WATCH_BAR_HEIGHT = 64.dp
+/** The bar's height: the navigation bar's (each segment's tap area is the bar's full inner height, 48 dp). */
+val WATCH_BAR_HEIGHT = dev.asfakul.yumeiro.ui.components.DockNavHeight
 
 /**
- * One segment of [WatchActionBar]. [selected]: the tab on screen (a soft accent wash). [active]: a state that is
- * on, e.g. the title is liked (the icon is the filled one, in the accent colour). [role]: Tab for the page tabs,
- * Button for actions (Download, More).
+ * One segment of [WatchActionBar], drawn like a bottom-navigation link (r44 N5). [selected]: the tab on screen, a
+ * wider gold pill holding its icon and its label, grown with the navigation bar's spring and an icon pop.
+ * Other segments show their icon only (the label stays the TalkBack name). [active]: a state that is on, e.g. the
+ * title is liked (the filled icon, in gold). [role]: Tab for the page tabs, Button for actions (Download, More).
  */
 @Composable
 fun androidx.compose.foundation.layout.RowScope.WatchBarSegment(
@@ -753,31 +762,63 @@ fun androidx.compose.foundation.layout.RowScope.WatchBarSegment(
     role: androidx.compose.ui.semantics.Role = androidx.compose.ui.semantics.Role.Button,
     onClick: () -> Unit,
 ) {
-    val p = LocalMtPalette.current
+    val cap = dev.asfakul.yumeiro.ui.components.NavCapsule
+    val glass = dev.asfakul.yumeiro.ui.components.DockGlass.colors(LocalMtPalette.current)
     val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
-    val wash by androidx.compose.animation.animateColorAsState(
-        if (selected) p.accent.copy(alpha = 0.18f) else Color.Transparent,
-        androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "watch_bar_wash")
+    val on by androidx.compose.animation.core.animateFloatAsState(
+        if (selected) 1f else 0f, if (reduced) androidx.compose.animation.core.snap() else cap.spec(), label = "watch_bar_on")
     val ink by androidx.compose.animation.animateColorAsState(
-        if (selected || active) p.accent else p.textSecondary,
+        if (selected || active) glass.active else glass.inactive,
         androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "watch_bar_ink")
-    val segShape = RoundedCornerShape(18.dp)
-    Column(
-        Modifier.weight(1f).heightIn(min = WATCH_BAR_HEIGHT - 8.dp).clip(segShape).background(wash)
-            .clickable(role = role, onClickLabel = label, onClick = onClick)
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    val wasSelected = remember { booleanArrayOf(selected) }
+    LaunchedEffect(selected) {
+        if (selected && !wasSelected[0] && !reduced) {
+            pop.snapTo(cap.POP_FROM)
+            pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 520f))
+        }
+        wasSelected[0] = selected
+    }
+    Box(
+        Modifier.weight(cap.weight(on), fill = true).heightIn(min = WATCH_BAR_HEIGHT - 8.dp).clip(CircleShape)
+            .clickable(
+                interactionSource = source, indication = androidx.compose.material3.ripple(bounded = true, color = glass.active),
+                role = role, onClickLabel = label, onClick = onClick,
+            )
+            .then(if (focused) Modifier.border(2.dp, glass.active, CircleShape) else Modifier)
             .semantics(mergeDescendants = true) {
+                contentDescription = label
                 if (role == androidx.compose.ui.semantics.Role.Tab) this.selected = selected
                 stateText?.let { stateDescription = it }
             }
-            .testTag(tag)
-            .padding(horizontal = 2.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            .testTag(tag),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(if (active && activeIcon != null) activeIcon else icon, null, tint = ink, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.height(4.dp))
-        Text(
-            label, color = if (selected || active) p.accent else p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-            maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        Box(
+            Modifier.fillMaxWidth().height(cap.Height)
+                .drawBehind { drawRoundRect(glass.pill, alpha = on.coerceIn(0f, 1f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)) },
         )
+        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Icon(
+                if ((active || selected) && activeIcon != null) activeIcon else icon, null, tint = ink,
+                modifier = Modifier.size(cap.Icon).graphicsLayer { val v = pop.value; scaleX = v; scaleY = v },
+            )
+            androidx.compose.animation.AnimatedVisibility(
+                visible = selected,
+                enter = if (reduced) androidx.compose.animation.EnterTransition.None else
+                    androidx.compose.animation.expandHorizontally(cap.sizeSpec()) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160, 60)),
+                exit = if (reduced) androidx.compose.animation.ExitTransition.None else
+                    androidx.compose.animation.shrinkHorizontally(cap.sizeSpec()) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90)),
+                label = "watch_bar_label",
+            ) {
+                Text(
+                    label, color = ink, fontSize = cap.LabelSize, lineHeight = cap.LabelLine, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 6.dp).testTag("${tag}_label").clearAndSetSemantics { },
+                )
+            }
+        }
     }
 }

@@ -99,7 +99,11 @@ class GroupR32PlayerBarDeviceTest {
         val r = b.map { it!! }
         val tol = 2f * density
         assertTrue("left to right: Details, Subtitles, Download, Like, More · $r", r.zipWithNext().all { (x, y) -> x.right <= y.left + 1f })
-        assertTrue("even segments · ${r.map { it.width / density }}dp", r.all { kotlin.math.abs(it.width - r[0].width) < tol })
+        // r44 N5: navigation-bar style: the open tab (Details) is the wide pill with its label, the rest share evenly.
+        val rest = r.drop(1)
+        assertTrue("the open tab is the wide one · ${r.map { it.width / density }}dp", r[0].width > rest.maxOf { it.width } * 1.5f)
+        assertTrue("the others are even · ${rest.map { it.width / density }}dp", rest.all { kotlin.math.abs(it.width - rest[0].width) < tol })
+        assertTrue("its label shows", has("online_watch_tab_details_label"))
         assertTrue("the first segment starts at the bar's start · $bar ${r.first()}", r.first().left - bar!!.left < 8f * density)
         assertTrue("More ends at the bar's end, no hole beside it · $bar ${r.last()}", bar.right - r.last().right < 8f * density)
         val screenW = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.widthPixels
