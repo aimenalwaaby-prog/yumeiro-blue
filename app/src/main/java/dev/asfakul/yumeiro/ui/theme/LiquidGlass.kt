@@ -145,8 +145,6 @@ fun Modifier.liquidChrome(): Modifier {
 object AccentGlass {
     fun alpha(dark: Boolean): Float = if (dark) 0.18f else 0.12f
     fun fill(p: MtPalette): Color = p.accent.copy(alpha = alpha(p.isDark))
-    /** r42: the white wash a light frosted sheet lays over the blurred page (dark sheets use a black smoke). */
-    const val LIGHT_SHEET_WASH = 0.5f
 
     fun rim(p: MtPalette): Color = p.accent.copy(alpha = if (p.isDark) 0.55f else 0.45f)
     /** The fill as drawn over the page backdrop (for contrast checks). */
