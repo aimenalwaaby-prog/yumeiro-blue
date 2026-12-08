@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
+import androidx.compose.runtime.ReadOnlyComposable
 
 /**
  * r42: one button language for the full-screen player, measured from AnymeX's player (MIT, studied, not copied):
@@ -52,15 +53,15 @@ object PlayerKit {
     val Rim = 0.5.dp
     val TileFill = Color.White.copy(alpha = 0.06f)
     val TileRim = Color.White.copy(alpha = 0.12f)
-    val ActiveFill = SpotifyGreen.copy(alpha = 0.18f)
-    val ActiveRim = SpotifyGreen.copy(alpha = 0.35f)
-    val PrimaryFill = SpotifyGreen.copy(alpha = 0.10f)
-    val PrimaryRim = SpotifyGreen.copy(alpha = 0.24f)
+    val ActiveFill: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.18f)
+    val ActiveRim: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.35f)
+    val PrimaryFill: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.10f)
+    val PrimaryRim: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.24f)
     const val PressScale = 0.92f
 
     /** AnymeX's info chips under the title: 12 sp w600 in the accent on 15 % of it, 8 dp corners, 8 / 2 padding. */
     val ChipShape = RoundedCornerShape(8.dp)
-    val ChipFill = SpotifyGreen.copy(alpha = 0.15f)
+    val ChipFill: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.15f)
     val ChipText: TextUnit = 12.sp
 
     /** The top bar's title: AnymeX titleSmall, 14 sp w600. */

@@ -43,7 +43,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIosNew
+import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Rotate90DegreesCw
 import androidx.compose.material.icons.rounded.Audiotrack
@@ -165,7 +165,7 @@ fun VideoPlayerTopBar(
         val anymex = !compact
         if (anymex) {
             PlayerTile(
-                icon = Icons.AutoMirrored.Rounded.ArrowBackIosNew,
+                icon = Icons.AutoMirrored.Rounded.ArrowBackIos,
                 description = stringResource(R.string.close_player),
                 onClick = onBackClick,
                 tag = "video_player_back_btn",
