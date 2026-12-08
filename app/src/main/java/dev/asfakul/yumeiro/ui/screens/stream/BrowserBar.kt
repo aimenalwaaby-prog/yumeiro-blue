@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RemoveModerator
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -83,6 +84,8 @@ internal fun BrowserBar(
     /** B9 (Chrome's menu): Share, Copy link, Find in page, Desktop site. Null = not offered. */
     onShare: (() -> Unit)? = null, onCopyLink: (() -> Unit)? = null, onFind: (() -> Unit)? = null,
     desktopOn: Boolean = false, onDesktop: (() -> Unit)? = null,
+    /** Opens the in-app translation language picker. Null = translation unavailable. */
+    onTranslate: (() -> Unit)? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
     Row(
@@ -125,6 +128,7 @@ internal fun BrowserBar(
                 if (onShare != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.share)) }, leadingIcon = { Icon(Icons.Default.Share, null) }, onClick = { menu = false; onShare() }, modifier = Modifier.testTag("browser_menu_share"))
                 if (onCopyLink != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.copy_link)) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyLink() }, modifier = Modifier.testTag("browser_menu_copy"))
                 if (onFind != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.find_in_page)) }, leadingIcon = { Icon(Icons.Default.FindInPage, null) }, onClick = { menu = false; onFind() }, modifier = Modifier.testTag("browser_menu_find"))
+                if (onTranslate != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.translate_pages)) }, leadingIcon = { Icon(Icons.Default.Translate, null) }, onClick = { menu = false; onTranslate() }, modifier = Modifier.testTag("browser_menu_translate"))
                 if (onDesktop != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(stringResource(R.string.desktop_site)) },
                     leadingIcon = { Icon(Icons.Default.DesktopWindows, null, tint = if (desktopOn) accent else TextPrimary) },

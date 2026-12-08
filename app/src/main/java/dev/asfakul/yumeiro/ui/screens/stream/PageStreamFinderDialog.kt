@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -660,6 +661,7 @@ fun PageStreamFinderDialog(
     var findActive by remember { mutableIntStateOf(0) }
     var findCount by remember { mutableIntStateOf(0) }
     var desktop by remember { mutableStateOf(false) }
+    var translationOpen by remember { mutableStateOf(false) }
     var pull by remember { mutableFloatStateOf(0f) }
     // Notes of the browser bar, shown inside the page (an app message would sit behind this full-screen window).
     var barNote by remember { mutableStateOf<BarNote?>(null) }
@@ -1497,6 +1499,7 @@ fun PageStreamFinderDialog(
                         barNote = BarNote(tr(R.string.link_copied, "Link copied"), null, null)
                     },
                     onFind = { editing = false; finding = true },
+                    onTranslate = { translationOpen = true },
                     desktopOn = desktop,
                     onDesktop = {
                         webViewRef?.let { wv ->
@@ -1525,6 +1528,38 @@ fun PageStreamFinderDialog(
                         if (wv == null) draft(null) else wv.evaluateJavascript(dev.asfakul.yumeiro.ui.screens.vault.VaultCollect.JS) { r -> draft(r) }
                     },
                 )
+                if (translationOpen) {
+                    val languages = listOf(
+                        "العربية" to "ar", "English" to "en", "Français" to "fr",
+                        "Español" to "es", "Türkçe" to "tr", "Bahasa Indonesia" to "id",
+                    )
+                    AlertDialog(
+                        onDismissRequest = { translationOpen = false },
+                        title = { Text(tr(R.string.translate_pages, "Translate page")) },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(tr(R.string.translation, "Choose a language"), color = TextSecondary, fontSize = 13.sp)
+                                languages.forEach { (label, code) ->
+                                    androidx.compose.material3.TextButton(
+                                        onClick = {
+                                            translationOpen = false
+                                            val source = android.net.Uri.encode(currentUrl)
+                                            // The translated page is loaded by this WebView, so the
+                                            // user stays inside Yumeiro and can use back/forward.
+                                            webViewRef?.let { w ->
+                                                dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(
+                                                    w, "https://translate.google.com/translate?sl=auto&tl=$code&u=$source", emptyMap()
+                                                )
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth().testTag("translate_$code"),
+                                    ) { Text(label, color = TextPrimary) }
+                                }
+                            }
+                        },
+                        confirmButton = { androidx.compose.material3.TextButton(onClick = { translationOpen = false }) { Text(stringResource(R.string.cancel)) } },
+                    )
+                }
             }
         }
         linkMenu?.let { m ->

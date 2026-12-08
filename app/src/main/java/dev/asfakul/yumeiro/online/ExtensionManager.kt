@@ -998,21 +998,36 @@ object ExtensionManager {
 
     private fun downloadFirst(urls: List<String>): ByteArray {
         var last: Exception? = null
+        val failures = mutableListOf<String>()
         for (u in urls) {
             try {
                 val req = Request.Builder().url(u).header("Cache-Control", "no-cache").build()
                 NetworkClient.get().newCall(req).execute().use { r ->
-                    if (!r.isSuccessful) throw ExtensionException("Server answered HTTP ${r.code}")
-                    val len = r.body.contentLength()
+                    if (!r.isSuccessful) throw ExtensionException("Server answered HTTP ${r.code} for ${r.request.url.host}")
+                    val body = r.body ?: throw ExtensionException("The server returned an empty response")
+                    val len = body.contentLength()
                     if (len > MAX_FILE_BYTES) throw ExtensionException("The extension is too large")
-                    val src = r.body.source()
+                    val src = body.source()
                     if (src.request(MAX_FILE_BYTES + 1)) throw ExtensionException("The extension is too large")
-                    return src.buffer.readByteArray()
+                    val bytes = src.buffer.readByteArray()
+                    // A redirect to a website/download landing page is common with pasted GitHub
+                    // links. Report it explicitly instead of hiding it behind "invalid extension".
+                    val type = body.contentType()?.toString().orEmpty().lowercase()
+                    val looksHtml = type.contains("text/html") || bytes.decodeToString(0, minOf(bytes.size, 256), throwOnInvalidSequence = false)
+                        .trimStart().startsWith("<", ignoreCase = false)
+                    if (looksHtml) throw ExtensionException("The link opened a web page, not a .cs3 file. Use the repository's direct download link")
+                    return bytes
                 }
-            } catch (e: Exception) { last = e }
+            } catch (e: Exception) {
+                last = e
+                failures += "${u.substringBefore('?').takeLast(100)}: ${e.message.orEmpty().take(120)}"
+            }
         }
         val e = last ?: ExtensionException("Nothing to download")
-        throw if (e is ExtensionException) e else ExtensionException(OnlineErrors.friendly(e, tr(R.string.download_failed, "Download failed")), e)
+        val detail = failures.distinct().takeLast(3).joinToString("; ")
+        throw if (e is ExtensionException) ExtensionException(
+            if (failures.size > 1) "Could not download the extension. Tried ${failures.size} links: $detail" else e.message.orEmpty(), e
+        ) else ExtensionException(OnlineErrors.friendly(e, tr(R.string.download_failed, "Download failed")) + if (detail.isNotBlank()) " ($detail)" else "", e)
     }
 
     private fun deleteFile(f: File) { runCatching { f.setWritable(true); f.delete() } }

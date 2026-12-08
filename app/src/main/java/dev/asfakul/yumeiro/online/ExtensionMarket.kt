@@ -176,11 +176,20 @@ object ExtensionSources {
     suspend fun repoPlugins(url: String, force: Boolean = false): Pair<ExtensionRepo, List<RemoteExtension>> = withContext(Dispatchers.IO) {
         repoCache[url]?.takeIf { !force && System.currentTimeMillis() - it.at < REPO_CACHE_MS }?.let { return@withContext it.repo to it.items }
         val repo = fetchRepo(url)
-        val items = coroutineScope {
+        val results = coroutineScope {
             repo.pluginLists.take(8).map { list ->
-                async { runCatching { ExtensionFormats.parsePlugins(list, downloadText(list), repo) }.getOrDefault(emptyList()) }
-            }.awaitAll().flatten().distinctBy { it.internalName }
+                async { list to runCatching { ExtensionFormats.parsePlugins(list, downloadText(list), repo) } }
+            }.awaitAll()
         }
+        val failed = results.filter { it.second.isFailure }
+        // An empty list is valid only when at least one plugin list answered successfully. If
+        // every list failed, preserve the actual network/format reason for the repository page.
+        // Previously this looked like a healthy repository containing zero extensions.
+        if (failed.size == results.size && results.isNotEmpty()) {
+            val reason = failed.first().second.exceptionOrNull()?.let(OnlineErrors::friendly) ?: "Could not read plugin lists"
+            throw ExtensionManager.ExtensionException("${repo.name}: $reason")
+        }
+        val items = results.flatMap { it.second.getOrDefault(emptyList()) }.distinctBy { it.internalName }
         repoCache[url] = Cached(System.currentTimeMillis(), repo, items)
         repo to items
     }
