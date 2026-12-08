@@ -97,7 +97,15 @@ class GroupR42PlayerDeviceTest {
             }
         }
         rule.waitForIdle()
-        val img = rule.onNodeWithTag("video_cc_btn", useUnmergedTree = true).captureToImage()
+        // PixelCopy now and then reports "Failed to capture a node to bitmap" on the TV emulator while the window
+        // settles (seen once in r46 TV sweep 48168043875); capture again, at most 3 times.
+        var shot: androidx.compose.ui.graphics.ImageBitmap? = null
+        for (attempt in 1..3) {
+            shot = runCatching { rule.onNodeWithTag("video_cc_btn", useUnmergedTree = true).captureToImage() }.getOrNull()
+            if (shot != null) break
+            Thread.sleep(500); rule.waitForIdle()
+        }
+        val img = requireNotNull(shot) { "the CC button could not be captured in 3 tries" }
         val px = IntArray(img.width * img.height); img.readPixels(px)
         val accent = Palettes.Dark.accent.toArgb()
         fun near(c: Int) = abs(((c shr 16) and 255) - ((accent shr 16) and 255)) < 40 &&
