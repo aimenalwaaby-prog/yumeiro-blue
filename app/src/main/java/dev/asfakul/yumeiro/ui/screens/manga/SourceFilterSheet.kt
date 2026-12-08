@@ -72,12 +72,13 @@ import eu.kanade.tachiyomi.source.model.FilterList
  * The sheet edits a fresh copy; Apply hands it to the source and browses with it (no search words needed), Reset
  * goes back to the source's defaults.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun SourceFilterSheet(provider: MangaProvider, onApply: () -> Unit, onDismiss: () -> Unit) {
     val list = remember(provider.id) { provider.sourceFilters() ?: FilterList() }
     // Filter states are plain fields the source owns; a change bumps this so the rows read them again.
     var tick by remember { mutableIntStateOf(0) }
-    val bump = { tick++ }
+    val bump: () -> Unit = { tick++ }
     YuSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("source_filter_sheet")) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) {
             Text(tr(R.string.sfx_title, "%1\$s filters", provider.name), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)

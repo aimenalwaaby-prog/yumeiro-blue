@@ -92,6 +92,7 @@ object SourceSettings {
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun SourceSettingsSheet(provider: MangaProvider, onDismiss: () -> Unit) {
     val context = LocalContext.current

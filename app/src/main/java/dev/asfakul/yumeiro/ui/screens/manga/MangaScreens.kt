@@ -791,6 +791,7 @@ object MangaAutoScroll {
 }
 
 /** r44 (message 17, manga 1): which scanlation groups' chapters this title lists (Mihon-style choice). */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun ScanlatorSheet(groups: List<Pair<String, Int>>, hidden: Set<String>, onChange: (Set<String>) -> Unit, onDismiss: () -> Unit) {
     dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("manga_scanlator_sheet")) {
