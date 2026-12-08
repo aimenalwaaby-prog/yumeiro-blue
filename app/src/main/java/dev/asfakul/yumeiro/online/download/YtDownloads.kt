@@ -214,7 +214,7 @@ object YtDownloads {
         return "/$clean"
     }
 
-    fun publish(context: Context, file: File, displayName: String, mime: String, music: Boolean, profile: String = dev.asfakul.yumeiro.profiles.Profiles.DEFAULT): Uri? {
+    fun publish(context: Context, file: File, displayName: String, mime: String, music: Boolean, profile: String = dev.asfakul.yumeiro.profiles.Profiles.DEFAULT, subFolder: String = ""): Uri? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         val resolver = context.contentResolver
         val collection = if (music) MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
@@ -222,7 +222,7 @@ object YtDownloads {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, (if (music) "Music" else "Movies") + "/Yumeiro" + profileFolder(context, profile))
+            put(MediaStore.MediaColumns.RELATIVE_PATH, (if (music) "Music" else "Movies") + "/Yumeiro" + profileFolder(context, profile) + subFolder)
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = resolver.insert(collection, values) ?: return null

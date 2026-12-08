@@ -128,6 +128,8 @@ class MTApplication : Application(), ImageLoaderFactory {
             runCatching {
                 dev.asfakul.yumeiro.online.download.OnlineDownloads.cleanup(app)
                 dev.asfakul.yumeiro.online.download.OnlineDownloads.scheduleCleanup(app)
+                // r46 Q2: Permanent downloads made before r46 show in the gallery too (own thread, off startup).
+                dev.asfakul.yumeiro.online.download.OnlineDownloads.phoneCopies(app)
             }
             runCatching { dev.asfakul.yumeiro.backup.AutoBackupWorker.schedule(app) }
             // Time limits for saved pages and website cookies.

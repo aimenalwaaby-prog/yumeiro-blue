@@ -130,6 +130,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             // r37 item 22: intro / outro times kept next to the file, so Skip works offline (never fails the download).
             runCatching { OfflineSkips.save(client, OnlineDownloads.get(id) ?: item, out) }
             YtDownloads.afterDownload(applicationContext, item, out)
+            // r46 Q2: a Permanent download goes to the phone's Movies/Yumeiro (gallery, file manager); Offline stays here.
+            OnlineDownloads.get(id)?.let { now -> runCatching { PhoneCopy.ensure(applicationContext, now, out) } }
             OnlineDownloads.finished(id, bytes)
             done(id, notifId, label, if (OnlineDownloads.get(id)?.keep == true) tr(R.string.saved_permanent_tap_to_open_downloads, "Saved · Permanent · tap to open Downloads") else tr(R.string.saved_offline_tap_to_open_downloads, "Saved · Offline · tap to open Downloads"))
             return Result.success()
@@ -377,6 +379,8 @@ internal object DownloadGate {
 class DownloadCleanupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         runCatching { OnlineDownloads.cleanup(applicationContext) }
+        // r46 Q2: Permanent downloads still only in the app (pinned before r46) get their phone copy.
+        runCatching { PhoneCopy.sweep(applicationContext) }
         Result.success()
     }
 }
