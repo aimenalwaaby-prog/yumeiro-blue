@@ -36,10 +36,11 @@ internal object SecretsBackup {
 
     /** What goes in the backup: `{"secrets": {name: value}, "prefs": {file: typed values}}`. */
     fun collect(c: Context): JSONObject {
-        val locked = Profiles.lockedOthers(c)
+        // r44 N3: only the open profile's own AI key (before: every key but locked profiles').
+        val me = Profiles.currentId(c)
         val secrets = JSONObject()
         OnlineSettings.allSecretsForBackup(c).forEach { (n, v) ->
-            if (!nameOk(n) || aiProfileOf(n)?.let { it in locked } == true) return@forEach
+            if (!nameOk(n) || aiProfileOf(n)?.let { it != me } == true) return@forEach
             secrets.put(n, v)
         }
         val prefs = JSONObject()
@@ -51,11 +52,13 @@ internal object SecretsBackup {
      * Staging: every value sealed with [seal] (this phone's Keystore). Returns the staged JSON and how many
      * values couldn't be sealed (they are dropped, never written opened).
      */
-    fun reseal(o: JSONObject, seal: (String) -> String? = SecretBox::seal): Pair<JSONObject, Int> {
+    fun reseal(o: JSONObject, seal: (String) -> String? = SecretBox::seal, toProfile: String? = null): Pair<JSONObject, Int> {
         val out = JSONObject(); var failed = 0
         o.optJSONObject("secrets")?.let { s ->
-            s.keys().forEach { n ->
-                val v = s.optString(n)
+            s.keys().forEach { k ->
+                // r44 N3: a profile backup's AI key becomes the open profile's.
+                val n = if (toProfile != null && aiProfileOf(k) != null) "secret:ai_key_p$toProfile" else k
+                val v = s.optString(k)
                 if (!nameOk(n) || v.isBlank() || v.length > MAX_VALUE) return@forEach
                 val sealed = seal(v)?.takeIf { SecretBox.isSealed(it) }
                 if (sealed == null) failed++ else out.put(n, sealed)

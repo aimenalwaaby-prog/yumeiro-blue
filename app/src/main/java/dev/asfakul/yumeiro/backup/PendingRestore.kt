@@ -126,6 +126,14 @@ object PendingRestore {
             }
         }
         profilesBefore?.let { b -> runCatching { dev.asfakul.yumeiro.profiles.Profiles.keepLocksAfterRestore(context, b) } }
+        // r44 N3: the extensions of a restored profile backup are the open profile's.
+        File(d, ProfileBackup.CLAIMS).takeIf { it.isFile }?.let { f ->
+            runCatching {
+                val o = JSONObject(f.readText())
+                val owned = o.keys().asSequence().associateWith { k -> o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty() }
+                dev.asfakul.yumeiro.profiles.ProfileScope.adopt(context, owned)
+            }
+        }
         if (plan.redownload) BackupMeta.setPendingDownloads(context, plan.tachiyomi)
         // B20 S7: keys and sign-ins, already sealed with this phone's Keystore while staging.
         var secrets = 0

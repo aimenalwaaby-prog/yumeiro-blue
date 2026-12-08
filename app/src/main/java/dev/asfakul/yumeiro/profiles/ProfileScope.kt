@@ -177,6 +177,18 @@ object ProfileScope {
         tables.keys.toList().forEach { store -> update(context, store) { it.dropProfile(id) } }
     }
 
+    /** r44 N3: the keys of every store that [profile] has (for a backup made from it). */
+    fun ownedBy(context: Context, profile: String): Map<String, List<String>> {
+        load(context)
+        return synchronized(this) { tables.mapValues { (_, t) -> t.owners.filterValues { profile in it }.keys.sorted() }.filterValues { it.isNotEmpty() } }
+    }
+
+    /** r44 N3: a restored profile backup's extensions become the open profile's (only, when new here). */
+    fun adopt(context: Context, owned: Map<String, List<String>>) {
+        val me = Profiles.currentId(context)
+        owned.forEach { (store, keys) -> update(context, store) { t -> keys.fold(t) { acc, k -> acc.claim(k, me) } } }
+    }
+
     /** Forget the in-memory copy only (a process restart). */
     internal fun resetMemoryForTests() { synchronized(this) { tables.clear(); loaded = false } }
 
