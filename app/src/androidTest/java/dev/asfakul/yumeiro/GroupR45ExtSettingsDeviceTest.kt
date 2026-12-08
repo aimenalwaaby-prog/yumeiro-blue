@@ -87,11 +87,15 @@ class GroupR45ExtSettingsDeviceTest {
     /** The Extensions page, the way a person gets there: Settings, then Extensions. */
     private fun openExtensions() {
         FirstRun.toTabs(rule)
+        wait("Home tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
         FirstRun.tapVisible(rule, "topbar_settings_action")
-        wait("Settings") { has("settings_home") }
+        wait("Settings") { has("settings_layer_home") && has("settings_home") }
+        settle()
         runCatching { rule.onNodeWithTag("settings_home", true).performScrollToNode(hasTestTag("settings_cat_extensions")) }; settle(400)
-        rule.onAllNodesWithTag("settings_cat_extensions", true)[0].performClick(); settle()
-        wait("Extensions page") { has("extensions_screen") }
+        wait("tag settings_cat_extensions") { has("settings_cat_extensions") }
+        FirstRun.tapVisible(rule, "settings_cat_extensions"); settle(500)
+        wait("Extensions page") { has("extensions_screen") && has("ext_shelf_tabs") }
+        settle()
     }
 
     /** Windows of the extension that are really on screen: attached, shown, sized, opaque, not concealed. */
@@ -144,10 +148,11 @@ class GroupR45ExtSettingsDeviceTest {
         openExtensions()
         val ext = ExtensionManager.state.value.installed.first { it.internalName == "NetMirror" && it.sourceUrl.contains("eclipsia") }
         val open = (ExtensionManager.pluginOf(ext.key) as com.lagradost.cloudstream3.plugins.Plugin).openSettings!!
-        val dead = object : android.app.Activity() { override fun isDestroyed() = true; override fun isFinishing() = true }
         val before = rule.runOnUiThread<Set<View>> { roots().toSet() }
         var result: Result<Unit>? = null
         rule.runOnUiThread {
+            // An Activity needs a Looper to be built, so it is made on the main thread.
+            val dead = object : android.app.Activity() { override fun isDestroyed() = true; override fun isFinishing() = true }
             com.lagradost.cloudstream3.CommonActivity.setActivityInstance(dead)
             result = dev.asfakul.yumeiro.online.ExtensionSetup.openSettings(rule.activity, ext.key, open)
             com.lagradost.cloudstream3.CommonActivity.setActivityInstance(rule.activity)

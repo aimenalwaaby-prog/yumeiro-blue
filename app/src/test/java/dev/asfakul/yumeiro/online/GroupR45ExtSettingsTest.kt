@@ -26,9 +26,9 @@ class GroupR45ExtSettingsTest {
     }
 
     @Test fun eclipsiasSettingsTextReadsAsPromotionalWhichIsWhyTrustIsNeeded() {
-        // Device run 48129851487: the guard called Eclipsia's settings window (a list of providers) promotional and
-        // concealed it. A list that names a provider such as "Telegram" is enough for that on its own.
-        val snap = ExtensionPopups.Snapshot(texts = listOf("CATEGORIES", "Misc.", "Telegram", "PROVIDERS"), hasInput = false, hasWeb = false)
+        // Device runs 48129851487 / 48133696922: Eclipsia's and NetMirror's settings sidebars carry a "Support the
+        // project" row, which the promotional words match, so the guard alone conceals the whole settings window.
+        val snap = ExtensionPopups.Snapshot(texts = listOf("Eclipsia", "25 of 35 providers enabled", "Support the project", "Providers", "CATEGORIES"), hasInput = false, hasWeb = false)
         assertEquals(ExtensionPopups.Kind.PROMOTIONAL, ExtensionPopups.classify(snap))
     }
 

@@ -130,6 +130,9 @@ class GroupR44MusicDeviceTest {
         // The card opens from the Spaces sheet (tapVisible maps it to space_tile_ytmusic). No FirstRun.scrollTo: it walks
         // the live online feed end to end, minutes on CI (run 48117497129).
         FirstRun.tapVisible(rule, "quick_card_ytmusic")
+        // One more try when the first tap met the sheet while the online feed was still being laid out (TV run 48133696922).
+        val opened = runCatching { rule.waitUntil(30_000) { has("youtube_music_list") } ; true }.getOrDefault(false)
+        if (!opened) { log("YouTube Music did not open on the first tap · ${FirstRun.onScreen(rule)}"); dismissFeedback(); FirstRun.tapVisible(rule, "quick_card_ytmusic") }
         wait("YouTube Music Home", 60_000) { has("youtube_music_list") && has("ym_speed_dial") }
         dismissFeedback()
     }
@@ -233,7 +236,9 @@ class GroupR44MusicDeviceTest {
             has("ytmusic_downloaded")
         }
         runCatching { rule.onNodeWithTag("youtube_music_list", true).performScrollToNode(hasTestTag("ytmusic_downloaded")) }; settle(500)
-        rule.onAllNodes(hasTestTag("ytmusic_cover") and hasAnyAncestor(hasTestTag("ytmusic_downloaded")), true)[0].performTouchInput { longClick() }
+        val cover = rule.onAllNodes(hasTestTag("ytmusic_cover") and hasAnyAncestor(hasTestTag("ytmusic_downloaded")), true)[0]
+        // TV has no touch: the remote's long press reaches the cover as its long-click action (run 48133696922).
+        if (tv()) cover.performSemanticsAction(SemanticsActions.OnLongClick) else cover.performTouchInput { longClick() }
         wait("song menu") { has("song_action_bottom_sheet") }
         FirstRun.shot("r44_music_d_menu")
         if (tv()) {
