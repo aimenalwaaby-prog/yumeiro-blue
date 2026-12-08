@@ -5319,4 +5319,5 @@
     <string name="tg_file_name">Имя файла</string>
     <string name="tg_length">Длительность</string>
     <string name="tg_posted">Опубликовано</string>
+    <string name="r44_providers">Провайдеры</string>
 </resources>

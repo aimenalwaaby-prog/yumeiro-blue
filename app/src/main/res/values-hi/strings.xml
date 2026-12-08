@@ -5319,4 +5319,5 @@
     <string name="tg_file_name">फ़ाइल का नाम</string>
     <string name="tg_length">अवधि</string>
     <string name="tg_posted">पोस्ट किया गया</string>
+    <string name="r44_providers">प्रोवाइडर</string>
 </resources>

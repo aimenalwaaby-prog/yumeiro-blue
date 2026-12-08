@@ -5319,4 +5319,5 @@
     <string name="tg_file_name">ফাইলের নাম</string>
     <string name="tg_length">দৈর্ঘ্য</string>
     <string name="tg_posted">পোস্ট করা হয়েছে</string>
+    <string name="r44_providers">প্রোভাইডার</string>
 </resources>

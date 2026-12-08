@@ -81,4 +81,12 @@
         <item quantity="many">%d عنواناً</item>
         <item quantity="other">%d عنوان</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="zero">%1$d إضافة</item>
+        <item quantity="one">%1$d إضافة</item>
+        <item quantity="two">%1$d إضافة</item>
+        <item quantity="few">%1$d إضافات</item>
+        <item quantity="many">%1$d إضافة</item>
+        <item quantity="other">%1$d إضافة</item>
+    </plurals>
 </resources>

@@ -31,4 +31,8 @@
     <plurals name="rh_titles">
         <item quantity="other">%d tiêu đề</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="one">%1$d tiện ích</item>
+        <item quantity="other">%1$d tiện ích</item>
+    </plurals>
 </resources>

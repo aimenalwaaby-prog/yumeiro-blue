@@ -51,4 +51,8 @@
         <item quantity="many">%d titoli</item>
         <item quantity="other">%d titoli</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="one">%1$d estensione</item>
+        <item quantity="other">%1$d estensioni</item>
+    </plurals>
 </resources>

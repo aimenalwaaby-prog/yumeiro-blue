@@ -61,4 +61,10 @@
         <item quantity="many">%d назв</item>
         <item quantity="other">%d назви</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="one">%1$d розширення</item>
+        <item quantity="few">%1$d розширення</item>
+        <item quantity="many">%1$d розширень</item>
+        <item quantity="other">%1$d розширення</item>
+    </plurals>
 </resources>

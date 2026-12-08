@@ -31,4 +31,8 @@
     <plurals name="rh_titles">
         <item quantity="other">%d作品</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="one">%1$d 個の拡張機能</item>
+        <item quantity="other">%1$d 個の拡張機能</item>
+    </plurals>
 </resources>

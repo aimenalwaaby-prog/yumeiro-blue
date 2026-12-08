@@ -50,7 +50,8 @@ class YumixFilterRedesignTest {
         assertEquals("no source known = no chips", emptyList<Pair<String, Int>>(), sourceGroups(names) { null })
     }
 
-    @Test fun searchOpensFromTheIconAndSourceChipsNarrowTheList() {
+    /** r44 N8: providers are headings that open to their extensions; search still finds across all of them. */
+    @Test fun providersOpenToTheirExtensionsAndSearchFindsAcrossThem() {
         rule.setContent {
             MTPlayerTheme {
                 SourceFilterSheet(names, null, status = { SourceStatus.Ready(5) }, onPick = {}, onDismiss = {}, pins = listOf("SkyFlix"), onTogglePin = {}, group = eco::get)
@@ -60,12 +61,18 @@ class YumixFilterRedesignTest {
         assertEquals("no search box until the icon is tapped", 0, rule.onAllNodesWithTag("online_filter_search").fetchSemanticsNodes().size)
         rule.onNodeWithTag("online_filter-head-pinned").assertIsDisplayed()
         rule.onNodeWithText("1 of 30").assertIsDisplayed()
-        rule.onNodeWithTag("online_filter-head-others").assertExists()
+        rule.onNodeWithTag("online_filter_provider_CloudStream").assertExists()
+        rule.onNodeWithText("2 extensions", useUnmergedTree = true).assertExists()
+        assertEquals("closed providers hide their rows", 0, rule.onAllNodesWithTag("online_filter_Moviesdrive").fetchSemanticsNodes().size)
 
-        rule.onNodeWithTag("online_filter-source-Vega").performClick()
+        rule.onNodeWithTag("online_filter_provider_Vega").performClick()
         rule.waitForIdle()
         assertEquals(1, rule.onAllNodesWithTag("online_filter_Moviesdrive").fetchSemanticsNodes().size)
+        assertEquals(1, rule.onAllNodesWithTag("online_filter_VegaMovies").fetchSemanticsNodes().size)
         assertEquals(0, rule.onAllNodesWithTag("online_filter_HiAnime").fetchSemanticsNodes().size)
+        rule.onNodeWithTag("online_filter_provider_Vega").performClick()
+        rule.waitForIdle()
+        assertEquals(0, rule.onAllNodesWithTag("online_filter_Moviesdrive").fetchSemanticsNodes().size)
 
         rule.onNodeWithTag("online_filter-search-open").performClick()
         rule.waitForIdle()
@@ -73,11 +80,16 @@ class YumixFilterRedesignTest {
         rule.waitForIdle()
         assertEquals(1, rule.onAllNodesWithTag("online_filter_VegaMovies").fetchSemanticsNodes().size)
         assertEquals(0, rule.onAllNodesWithTag("online_filter_Moviesdrive").fetchSemanticsNodes().size)
+    }
 
-        rule.onNodeWithTag("online_filter-search-open").performClick() // now "Close search": clears it
-        rule.onNodeWithTag("online_filter-source-all").performClick()
-        rule.waitForIdle()
-        assertEquals(0, rule.onAllNodesWithTag("online_filter_search").fetchSemanticsNodes().size)
-        assertEquals(1, rule.onAllNodesWithTag("online_filter_HiAnime").fetchSemanticsNodes().size)
+    /** r44 N2: a long list (150 extensions over 3 providers) loses none of them. */
+    @Test fun everyExtensionIsUnderItsProvider() {
+        val many = (1..150).map { "Ext$it" }
+        val prov = many.associateWith { listOf("CloudStream", "Vega", "Nuvio")[it.removePrefix("Ext").toInt() % 3] }
+        val groups = sourceGroups(many, prov::get)
+        assertEquals(150, groups.sumOf { it.second })
+        assertEquals(setOf("CloudStream", "Vega", "Nuvio"), groups.map { it.first }.toSet())
+        assertEquals("Other", providerOf("X") { null })
+        assertEquals("Vega", providerOf("X") { " Vega " })
     }
 }

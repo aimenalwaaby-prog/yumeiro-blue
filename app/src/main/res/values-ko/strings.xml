@@ -5319,4 +5319,5 @@
     <string name="tg_file_name">파일 이름</string>
     <string name="tg_length">길이</string>
     <string name="tg_posted">게시일</string>
+    <string name="r44_providers">제공자</string>
 </resources>

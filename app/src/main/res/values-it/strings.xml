@@ -5319,4 +5319,5 @@
     <string name="tg_file_name">Nome file</string>
     <string name="tg_length">Durata</string>
     <string name="tg_posted">Pubblicato</string>
+    <string name="r44_providers">Provider</string>
 </resources>

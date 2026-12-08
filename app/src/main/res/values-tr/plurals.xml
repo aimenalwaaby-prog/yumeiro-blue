@@ -41,4 +41,8 @@
         <item quantity="one">%d başlık</item>
         <item quantity="other">%d başlık</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="one">%1$d uzantı</item>
+        <item quantity="other">%1$d uzantı</item>
+    </plurals>
 </resources>

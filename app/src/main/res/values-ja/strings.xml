@@ -5319,4 +5319,5 @@
     <string name="tg_file_name">ファイル名</string>
     <string name="tg_length">長さ</string>
     <string name="tg_posted">投稿日</string>
+    <string name="r44_providers">プロバイダー</string>
 </resources>

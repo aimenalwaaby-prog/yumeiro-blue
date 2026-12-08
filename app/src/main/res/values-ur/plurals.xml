@@ -41,4 +41,8 @@
         <item quantity="one">%d عنوان</item>
         <item quantity="other">%d عنوانات</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="one">%1$d ایکسٹینشنز</item>
+        <item quantity="other">%1$d ایکسٹینشنز</item>
+    </plurals>
 </resources>

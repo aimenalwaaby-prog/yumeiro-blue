@@ -5319,4 +5319,5 @@
     <string name="tg_file_name">ชื่อไฟล์</string>
     <string name="tg_length">ความยาว</string>
     <string name="tg_posted">โพสต์เมื่อ</string>
+    <string name="r44_providers">ผู้ให้บริการ</string>
 </resources>
