@@ -24,6 +24,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -979,15 +980,37 @@ internal fun MarkedSeekSlider(
         if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) focusManager.moveFocus(dir)
         true
     }
+    // r44 N13 (owner: "the seekbar is fat"): Material's 16 dp track and 44 dp bar thumb were replaced by a thin bar
+    // like AnymeX's and Zangetsu's (about 5 dp): a 4 dp track and a 12 dp round thumb that grows while dragged.
+    // The touch area stays the slider's full height.
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val dragged by interaction.collectIsDraggedAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    val thumbSize by androidx.compose.animation.core.animateDpAsState(
+        if (dragged || pressed) SeekBarLook.THUMB_DRAGGED else SeekBarLook.THUMB, label = "seekThumb",
+    )
     Slider(
         value = value,
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,
         enabled = enabled,
         colors = colors,
+        interactionSource = interaction,
+        thumb = {
+            Box(Modifier.size(SeekBarLook.THUMB_DRAGGED), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(thumbSize).testTag("video_seek_thumb")
+                        .background(if (enabled) Color.White else Color.White.copy(alpha = 0.4f), androidx.compose.foundation.shape.CircleShape),
+                )
+            }
+        },
         track = { state ->
             Box(contentAlignment = Alignment.Center) {
-                SliderDefaults.Track(sliderState = state, enabled = enabled, colors = colors)
+                SliderDefaults.Track(
+                    sliderState = state, enabled = enabled, colors = colors,
+                    modifier = Modifier.height(SeekBarLook.TRACK).testTag("video_seek_track"),
+                    drawStopIndicator = null, thumbTrackGapSize = 0.dp,
+                )
                 if (spans.isNotEmpty()) {
                     val label = spans.joinToString(", ") { it.first.name.lowercase() }
                     // The player sits on black: the palette's on-image gold reads on every theme.
@@ -1014,4 +1037,11 @@ internal fun MarkedSeekSlider(
         },
         modifier = modifier.then(keys),
     )
+}
+
+/** r44 N13: the player's seek bar sizes (thin, like AnymeX's and Zangetsu's). */
+internal object SeekBarLook {
+    val TRACK = 4.dp
+    val THUMB = 12.dp
+    val THUMB_DRAGGED = 16.dp
 }
