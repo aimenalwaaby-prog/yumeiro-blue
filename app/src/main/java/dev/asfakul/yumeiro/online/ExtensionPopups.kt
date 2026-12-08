@@ -117,6 +117,13 @@ object ExtensionPopups {
         return if (PROMO_WORDS.containsMatchIn(text)) Kind.PROMOTIONAL else Kind.FUNCTIONAL
     }
 
+    /**
+     * r45: true when a new window of [key] was asked for by the user: they pressed [userKey]'s Settings less than
+     * the recheck window ago ([now] before [until]), or one of the windows that press opened is still open.
+     */
+    fun userRequested(key: String, userKey: String?, now: Long, until: Long, userWindowOpen: Boolean): Boolean =
+        userKey != null && key == userKey && (now < until || userWindowOpen)
+
     /** True when [extKey] may show a card again ([last] = when its previous card showed, 0 = never). */
     fun rateOk(last: Long, now: Long, period: Long = PERIOD_MS): Boolean = last <= 0L || now - last >= period || now < last
 

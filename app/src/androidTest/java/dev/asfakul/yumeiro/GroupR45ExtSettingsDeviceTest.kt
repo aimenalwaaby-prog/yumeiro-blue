@@ -11,7 +11,14 @@ import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import dev.asfakul.yumeiro.ui.components.AppMessages
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.online.ExtensionManager
@@ -68,41 +75,90 @@ class GroupR45ExtSettingsDeviceTest {
             "alpha=${lp?.alpha} type=${lp?.type} title=${lp?.title} concealed=${dev.asfakul.yumeiro.online.ExtensionWindowWatch.isConcealed(v)} texts=${texts(v)}"
     }
 
-    @Test fun a_everyExtensionSettingsOpensAVisibleWindow() {
+    private fun has(t: String) = runCatching { rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+    private fun settle(ms: Long = 600) { rule.waitForIdle(); SystemClock.sleep(ms); rule.waitForIdle() }
+    private fun wait(what: String, ms: Long = 20_000, ok: () -> Boolean) {
+        val end = SystemClock.uptimeMillis() + ms
+        var done = false
+        while (SystemClock.uptimeMillis() < end) { if (runCatching(ok).getOrDefault(false)) { done = true; break }; settle(250) }
+        assertTrue("$what (after ${ms}ms) · ${FirstRun.onScreen(rule)}", done)
+    }
+
+    /** The Extensions page, the way a person gets there: Settings, then Extensions. */
+    private fun openExtensions() {
+        FirstRun.toTabs(rule)
+        FirstRun.tapVisible(rule, "topbar_settings_action")
+        wait("Settings") { has("settings_home") }
+        runCatching { rule.onNodeWithTag("settings_home", true).performScrollToNode(hasTestTag("settings_cat_extensions")) }; settle(400)
+        rule.onAllNodesWithTag("settings_cat_extensions", true)[0].performClick(); settle()
+        wait("Extensions page") { has("extensions_screen") }
+    }
+
+    /** Windows of the extension that are really on screen: attached, shown, sized, opaque, not concealed. */
+    private fun visibleNew(before: Set<View>): List<View> = rule.runOnUiThread<List<View>> {
+        roots().filter { it !in before }.filter { v ->
+            val lp = v.layoutParams as? WindowManager.LayoutParams
+            v.isAttachedToWindow && v.isShown && v.width > 0 && v.height > 0 && (lp?.alpha ?: 1f) > 0.5f &&
+                !dev.asfakul.yumeiro.online.ExtensionWindowWatch.isConcealed(v)
+        }
+    }
+
+    @Test fun a_settingsButtonOpensEachExtensionsOwnWindow() {
+        openExtensions()
         val results = LinkedHashMap<String, String>()
-        val installed = ExtensionManager.state.value.installed.filter { it.enabled }
-        for (ext in installed) {
-            val plugin = ExtensionManager.pluginOf(ext.key) as? com.lagradost.cloudstream3.plugins.Plugin ?: continue
-            val open = plugin.openSettings ?: continue
-            val before = roots().toSet()
-            var error: Throwable? = null
-            rule.runOnUiThread {
-                val host = com.lagradost.cloudstream3.CommonActivity.activity ?: rule.activity
-                log("${ext.name}: opening on ${host.javaClass.name} resources=${plugin.resources != null}")
-                runCatching { open(host) }.onFailure { error = it }
-            }
-            SystemClock.sleep(2_500)
-            val fresh = rule.runOnUiThread<List<String>> { roots().filter { it !in before }.map { describe(it) } }
-            val visible = rule.runOnUiThread<Boolean> {
-                roots().filter { it !in before }.any { v ->
-                    val lp = v.layoutParams as? WindowManager.LayoutParams
-                    v.isAttachedToWindow && v.isShown && v.width > 0 && v.height > 0 && (lp?.alpha ?: 1f) > 0.5f &&
-                        !dev.asfakul.yumeiro.online.ExtensionWindowWatch.isConcealed(v)
-                }
-            }
-            log("${ext.name}: error=$error visible=$visible windows=$fresh")
-            error?.let { Log.w("YuR45Ext", "${ext.name} threw", it) }
+        val withSettings = ExtensionManager.state.value.installed.filter { it.enabled }.filter {
+            (ExtensionManager.pluginOf(it.key) as? com.lagradost.cloudstream3.plugins.Plugin)?.openSettings != null
+        }
+        log("with settings: ${withSettings.map { it.name }}")
+        for (ext in withSettings) {
+            val tag = "extension_settings_${ext.internalName}"
+            runCatching { rule.onAllNodes(hasScrollAction(), true)[0].performScrollToNode(hasTestTag(tag)) }; settle(400)
+            wait("Settings button of ${ext.name}") { has(tag) }
+            val before = rule.runOnUiThread<Set<View>> { roots().toSet() }
+            AppMessages.current.value?.let { AppMessages.dismiss(it.id) }
+            rule.onAllNodesWithTag(tag, true)[0].performClick()
+            var shown = emptyList<View>()
+            val end = SystemClock.uptimeMillis() + 8_000
+            while (SystemClock.uptimeMillis() < end) { shown = visibleNew(before); if (shown.isNotEmpty()) break; SystemClock.sleep(250) }
+            // Past the guard's last recheck: a window concealed late would fail here.
+            SystemClock.sleep(5_500)
+            shown = visibleNew(before)
+            val all = rule.runOnUiThread<List<String>> { roots().filter { it !in before }.map { describe(it) } }
+            val msg = AppMessages.current.value?.text
+            log("${ext.name}: visible=${shown.size} message=$msg windows=$all")
             FirstRun.shot("r45_ext_${ext.internalName}")
-            results[ext.name] = if (visible && error == null) "PASS" else "FAIL error=${error?.javaClass?.simpleName}:${error?.message?.take(120)} windows=${fresh.size}"
-            // Close whatever opened before the next one.
-            repeat(2) { androidx.test.espresso.Espresso.pressBackUnconditionally(); SystemClock.sleep(600) }
+            results[ext.name] = if (shown.isNotEmpty()) "PASS" else "FAIL message=$msg windows=$all"
+            // Close the extension's window(s) with Back, only while one is still open (Back must not leave the app).
+            repeat(3) { if (visibleNew(before).isNotEmpty()) { androidx.test.espresso.Espresso.pressBackUnconditionally(); SystemClock.sleep(800) } }
+            wait("${ext.name} closed, Extensions page back") { visibleNew(before).isEmpty() && has("extensions_screen") }
         }
         log("R45EXT_RESULTS $results")
-        assertTrue("no extension with settings was installed", results.isNotEmpty())
         WANT.forEach { n -> assertTrue("$n was not installed: ${results.keys}", results.keys.any { it.equals(n, true) }) }
         val bad = results.filterValues { it != "PASS" }
         assertTrue("settings did not open: $bad", bad.isEmpty())
         log("R45EXT_RESULT_A PASS")
+    }
+
+    /** A stale host (the activity CommonActivity kept was destroyed) must not stop settings opening. */
+    @Test fun b_settingsOpenWhenTheRememberedActivityIsGone() {
+        openExtensions()
+        val ext = ExtensionManager.state.value.installed.first { it.internalName == "NetMirror" && it.sourceUrl.contains("eclipsia") }
+        val open = (ExtensionManager.pluginOf(ext.key) as com.lagradost.cloudstream3.plugins.Plugin).openSettings!!
+        val dead = object : android.app.Activity() { override fun isDestroyed() = true; override fun isFinishing() = true }
+        val before = rule.runOnUiThread<Set<View>> { roots().toSet() }
+        var result: Result<Unit>? = null
+        rule.runOnUiThread {
+            com.lagradost.cloudstream3.CommonActivity.setActivityInstance(dead)
+            result = dev.asfakul.yumeiro.online.ExtensionSetup.openSettings(rule.activity, ext.key, open)
+            com.lagradost.cloudstream3.CommonActivity.setActivityInstance(rule.activity)
+        }
+        SystemClock.sleep(2_000)
+        val shown = visibleNew(before)
+        log("b result=$result visible=${shown.size}")
+        assertTrue("opened without an error: $result", result?.isSuccess == true)
+        assertTrue("NetMirror's window is on screen", shown.isNotEmpty())
+        repeat(3) { if (visibleNew(before).isNotEmpty()) { androidx.test.espresso.Espresso.pressBackUnconditionally(); SystemClock.sleep(800) } }
+        log("R45EXT_RESULT_B PASS")
     }
 
     private companion object { val WANT = listOf("Eclipsia", "NetMirror") }

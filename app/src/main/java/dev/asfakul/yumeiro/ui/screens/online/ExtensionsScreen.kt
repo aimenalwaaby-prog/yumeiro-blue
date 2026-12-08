@@ -496,8 +496,7 @@ private fun InstalledCard(
     }
     fun openSettings() {
         val open = plugin?.openSettings ?: return
-        val host = com.lagradost.cloudstream3.CommonActivity.activity ?: context
-        runCatching { open(host) }.onFailure { AppMessages.error(context, "${ext.name} settings couldn't open. ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try updating the extension.")}") }
+        dev.asfakul.yumeiro.online.ExtensionSetup.openSettings(context, ext.key, open).onFailure { AppMessages.error(context, "${ext.name} settings couldn't open. ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(it, "Try updating the extension.")}") }
     }
     editUrl?.let { api ->
         InputDialog(

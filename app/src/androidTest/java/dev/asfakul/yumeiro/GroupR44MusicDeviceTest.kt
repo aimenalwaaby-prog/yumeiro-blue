@@ -189,7 +189,9 @@ class GroupR44MusicDeviceTest {
         seedHome()
         openMusic()
         scrollToPicks()
-        quickPick(2).performTouchInput { longClick() }
+        // The touch long-press is b's; here the menu opens by its accessibility action (no finger geometry under
+        // the collapsing header, run 48128132954).
+        quickPick(2).performSemanticsAction(SemanticsActions.OnLongClick)
         wait("song menu") { has("song_action_bottom_sheet") }
         tapTag("sheet_action_edit")
         wait("edit dialog") { has("song_edit_dialog") }
@@ -225,7 +227,11 @@ class GroupR44MusicDeviceTest {
         }
         seedHome()
         openMusic()
-        wait("Downloaded shelf", 30_000) { has("ytmusic_downloaded") }
+        // The shelf is below the fold on TV, so it is only composed once the list scrolls to it.
+        wait("Downloaded shelf", 30_000) {
+            runCatching { rule.onNodeWithTag("youtube_music_list", true).performScrollToNode(hasTestTag("ytmusic_downloaded")) }
+            has("ytmusic_downloaded")
+        }
         runCatching { rule.onNodeWithTag("youtube_music_list", true).performScrollToNode(hasTestTag("ytmusic_downloaded")) }; settle(500)
         rule.onAllNodes(hasTestTag("ytmusic_cover") and hasAnyAncestor(hasTestTag("ytmusic_downloaded")), true)[0].performTouchInput { longClick() }
         wait("song menu") { has("song_action_bottom_sheet") }
@@ -316,12 +322,13 @@ class GroupR44MusicDeviceTest {
     @Test fun f_offlineTapOnStreamedSongSaysSo() {
         assumeTrue("needs Wi-Fi/data only (TV emulators keep Ethernet)", !FirstRun.hasEthernet())
         seedHome()
-        openMusic()
-        scrollToPicks()
         YouTube.fetchInfo = { throw java.io.IOException("r44 test: offline") } // R44C-NEW
+        // Losing the connection moves Music from Online to On device by design (MTPlayerApp), so the user goes
+        // offline first and then opens YouTube Music themselves.
         FirstRun.shell("svc wifi disable"); FirstRun.shell("svc data disable"); netOff = true
         wait("offline", 20_000) { !Connectivity.online.value }
         settle(800)
+        openMusic()
         val before = vm().playbackState.value.currentTrack?.id
         scrollToPicks()
         wait("quick picks still listed offline") { has("ytmusic_quick_picks") }
