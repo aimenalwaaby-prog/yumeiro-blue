@@ -489,7 +489,7 @@ class LocalPlayerDeviceTest {
             val brightBefore = brightness()
             openClipFromDevice()
             loopClip()
-            pause(5_000) // let the controls hide so the swipes land on the gesture layer
+            pause(5_000); wait("controls hidden", 10_000) { !has("video_play_pause_btn") } // let the controls hide so the swipes land on the gesture layer (r46: on TV they hide after exactly 5 s, so wait for it)
             val r = playerBox()
             log("P8 player box $r, volume ${am.getStreamVolume(music)}/$max, brightness $brightBefore")
             val v0 = am.getStreamVolume(music)
@@ -536,7 +536,7 @@ class LocalPlayerDeviceTest {
         loopClip()
         wait("player root") { has("video_player_root") }
         wait("playing", 20_000) { onPlayer { it.isPlaying } == true }
-        pause(5_000) // let the controls hide so the hold lands on the gesture layer
+        pause(5_000); wait("controls hidden", 10_000) { !has("video_play_pause_btn") } // let the controls hide so the hold lands on the gesture layer (r46: on TV they hide after exactly 5 s, so wait for it)
         val before = onPlayer { it.playbackParameters.speed } ?: -1f
         val r = playerBox()
         // FINAL-16b (run 44651167737, api36 P1/P2 still 1.0 after FINAL-16): say what is under the finger.
