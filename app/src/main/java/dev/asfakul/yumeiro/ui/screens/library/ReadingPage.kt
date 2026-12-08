@@ -117,7 +117,7 @@ fun ReadingPage(
                 onClick = { history = !history },
                 modifier = Modifier.padding(end = 8.dp).semantics { selected = on }.testTag("reading_history_open"),
             ) {
-                androidx.compose.material3.Icon(
+                dev.asfakul.yumeiro.ui.components.Icon(
                     androidx.compose.material.icons.Icons.Default.History, tr(R.string.history, "History"),
                     tint = if (on) SpotifyGreen else TextPrimary,
                 )

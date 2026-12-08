@@ -291,7 +291,7 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
             items(active, key = { it.first }) { (key, pair) ->
                 androidx.compose.material3.InputChip(
                     selected = true, onClick = pair.second, label = { Text(pair.first, fontSize = 12.sp, maxLines = 1) },
-                    trailingIcon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Close, tr(R.string.up_remove_filter, "Remove %1\$s", pair.first), Modifier.size(16.dp)) },
+                    trailingIcon = { dev.asfakul.yumeiro.ui.components.Icon(androidx.compose.material.icons.Icons.Default.Close, tr(R.string.up_remove_filter, "Remove %1\$s", pair.first), Modifier.size(16.dp)) },
                     modifier = Modifier.testTag("upcoming_active_$key"),
                 )
             }
@@ -531,7 +531,7 @@ private fun UpcomingFilterButton(
             .padding(horizontal = 10.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        androidx.compose.material3.Icon(icon, null, tint = if (on) p.accent else TextSecondary, modifier = Modifier.size(18.dp))
+        dev.asfakul.yumeiro.ui.components.Icon(icon, null, tint = if (on) p.accent else TextSecondary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = TextTertiary, fontSize = 11.sp, maxLines = 1)

@@ -34,7 +34,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.NetworkCell
 import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -319,7 +319,7 @@ private fun TierRow(t: AudioQuality.Tier, selected: Boolean, onClick: () -> Unit
             Modifier.size(36.dp).clip(yuRound(11))
                 .background(if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold.copy(alpha = 0.16f) else p.surfaceContainerHigh.copy(alpha = 0.6f)),
             contentAlignment = Alignment.Center,
-        ) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.GraphicEq, null, tint = if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold else TextSecondary, modifier = Modifier.size(20.dp)) }
+        ) { dev.asfakul.yumeiro.ui.components.Icon(androidx.compose.material.icons.Icons.Default.GraphicEq, null, tint = if (t.lossless || t == AudioQuality.Tier.ATMOS) BrandGold else TextSecondary, modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

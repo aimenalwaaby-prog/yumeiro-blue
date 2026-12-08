@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -408,7 +408,7 @@ internal fun CatalogueRow(state: CatalogueState, onOpenTitle: (OnlineItem) -> Un
                 if (collapsible) Row(Modifier.clickable { open = !open }.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp).testTag("sf_catalogue_toggle"),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Text(head, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    androidx.compose.material3.Icon(if (open) androidx.compose.material.icons.Icons.Default.ExpandLess else androidx.compose.material.icons.Icons.Default.ExpandMore,
+                    dev.asfakul.yumeiro.ui.components.Icon(if (open) androidx.compose.material.icons.Icons.Default.ExpandLess else androidx.compose.material.icons.Icons.Default.ExpandMore,
                         contentDescription = null, tint = TextSecondary, modifier = Modifier.padding(start = 4.dp))
                 }
                 else Text(head, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 8.dp))

@@ -222,7 +222,7 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { search(input) }),
             trailingIcon = {
                 androidx.compose.material3.IconButton(onClick = { search(input) }, modifier = Modifier.testTag("tg_search_go")) {
-                    androidx.compose.material3.Icon(Icons.Default.Search, stringResource(R.string.search))
+                    dev.asfakul.yumeiro.ui.components.Icon(Icons.Default.Search, stringResource(R.string.search))
                 }
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("tg_search"),
@@ -328,7 +328,7 @@ private fun TelegramPostTile(post: TelegramPublic.VideoPost, isNew: Boolean, sig
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).glass(yuRound(14)),
             contentAlignment = Alignment.Center,
         ) {
-            androidx.compose.material3.Icon(Icons.Default.PlayArrow, null, tint = p.textTertiary, modifier = Modifier.size(34.dp))
+            dev.asfakul.yumeiro.ui.components.Icon(Icons.Default.PlayArrow, null, tint = p.textTertiary, modifier = Modifier.size(34.dp))
             post.thumbUrl?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
             if (isNew) Text(
                 stringResource(R.string.new_2), color = p.onAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp,
