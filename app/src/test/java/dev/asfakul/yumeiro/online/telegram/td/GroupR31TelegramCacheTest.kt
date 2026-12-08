@@ -62,14 +62,15 @@ class GroupR31TelegramCacheTest {
         assertTrue("the playing video is never deleted", 14 !in deleted)
     }
 
-    @Test fun d_sweepTrimsPicturesAndKeepsTheLastVideo() = runBlocking {
+    @Test fun d_sweepTrimsPicturesAndDeletesEveryUnusedVideo() = runBlocking {
         val deleted = mutableListOf<Int>()
         val (td, client) = fakeClient(deleted)
         TgCache.track(ctx, 21)
         TgCache.claim(ctx, client, 22, inUse = setOf(21))
         deleted.clear()
         TgCache.sweep(ctx, client, emptySet())
-        assertEquals("the download copy goes, the last video stays", listOf(21), deleted.distinct())
+        // r44 N9 (owner: Telegram videos kept taking storage): the sweep no longer keeps the last played video.
+        assertEquals("the download copy and the last video both go", listOf(21, 22), deleted.distinct().sorted())
         val trim = td.sent.last { it.type() == "optimizeStorage" }
         assertEquals(TgCache.PICTURE_CEILING_BYTES, trim.long("size"))
         val types = trim["file_types"].toString()

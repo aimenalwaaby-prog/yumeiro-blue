@@ -54,9 +54,11 @@
     <plurals name="r44_provider_extensions">
         <item quantity="one">%1$d estensione</item>
         <item quantity="other">%1$d estensioni</item>
+        <item quantity="many">%1$d estensioni</item>
     </plurals>
     <plurals name="r44_ext_sources">
         <item quantity="one">%1$d fonte</item>
         <item quantity="other">%1$d fonti</item>
+        <item quantity="many">%1$d fonti</item>
     </plurals>
 </resources>

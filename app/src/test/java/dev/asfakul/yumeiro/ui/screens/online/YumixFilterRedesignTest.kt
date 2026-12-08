@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -62,7 +63,7 @@ class YumixFilterRedesignTest {
         rule.onNodeWithTag("online_filter-head-pinned").assertIsDisplayed()
         rule.onNodeWithText("1 of 30").assertIsDisplayed()
         rule.onNodeWithTag("online_filter_provider_CloudStream").assertExists()
-        rule.onNodeWithText("2 extensions", useUnmergedTree = true).assertExists()
+        assertEquals("CloudStream and Vega each have 2", 2, rule.onAllNodesWithText("2 extensions", useUnmergedTree = true).fetchSemanticsNodes().size)
         assertEquals("closed providers hide their rows", 0, rule.onAllNodesWithTag("online_filter_Moviesdrive").fetchSemanticsNodes().size)
 
         rule.onNodeWithTag("online_filter_provider_Vega").performClick()
