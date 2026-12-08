@@ -97,6 +97,7 @@ class GroupR42TelegramBannerDeviceTest {
         assertTrue("Details opens the details", details == 1)
     }
 
+    @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
     @Test fun detailsSheetListsTheFile() {
         val thumb = stripes("yu42_thumb2.png", 320, 180, 6)
         compose.setContent { MTPlayerTheme { TgDetailsSheet(video(), "Yu Films", { id -> if (id == 11) thumb else null }, onPlay = {}, onDownload = {}, onDismiss = {}) } }

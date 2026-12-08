@@ -198,6 +198,7 @@ internal fun TgArt(
  * Download, this file (chat, name, quality, length, size, posted), then the provider's overview, genres, cast & crew
  * and more like this ([richOverviewItems] / [richPeopleItems], the same cards as every title page).
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun TgDetailsSheet(
     v: TgVideo, chatTitle: String, smallFile: suspend (Int) -> String?,
@@ -299,6 +300,7 @@ internal object TgDetailsHost {
 }
 
 /** The open details sheet of [TgDetailsHost], for the Telegram page and a chat's videos. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun TgDetailsHostSheet(s: dev.asfakul.yumeiro.online.telegram.td.TgSession, library: dev.asfakul.yumeiro.online.telegram.td.TgLibrary) {
     val ctx = LocalContext.current
