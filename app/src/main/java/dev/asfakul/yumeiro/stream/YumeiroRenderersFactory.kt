@@ -90,6 +90,47 @@ class YumeiroRenderersFactory(context: Context) : DefaultRenderersFactory(contex
             .build()
     }
 
+    /**
+     * r44 N12 (owner: "10-bit Telegram videos don't play"): Android's decoders can't play 10-bit H.264 (Hi10P, common
+     * in anime uploads) at all, and many phones have no 10-bit HEVC decoder. Like Hikari (FFmpeg video next to the
+     * platform decoders) and TMPlayer (the other decoder takes over by itself), FFmpeg's video decoder now sits after
+     * the platform one: a format the phone reports it can't decode goes to FFmpeg. Under Auto, once a video failed to
+     * decode ([DecoderAuto]), the platform renderer steps aside for formats FFmpeg knows, so the retry uses FFmpeg.
+     * Software puts FFmpeg first; Hardware keeps the phone's decoders only.
+     */
+    override fun buildVideoRenderers(
+        context: Context, extensionRendererMode: Int, mediaCodecSelector: MediaCodecSelector, enableDecoderFallback: Boolean,
+        eventHandler: Handler, eventListener: androidx.media3.exoplayer.video.VideoRendererEventListener,
+        allowedVideoJoiningTimeMs: Long, out: ArrayList<Renderer>,
+    ) {
+        super.buildVideoRenderers(context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, allowedVideoJoiningTimeMs, out)
+        if (!ffmpegAvailable || mode == dev.asfakul.yumeiro.player.VideoPrefs.Decoder.HARDWARE) return
+        runCatching {
+            val ffmpeg = io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegVideoRenderer(
+                allowedVideoJoiningTimeMs, eventHandler, eventListener, MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY,
+            )
+            if (mode == dev.asfakul.yumeiro.player.VideoPrefs.Decoder.SOFTWARE) { out.add(0, ffmpeg); return@runCatching }
+            if (mode == dev.asfakul.yumeiro.player.VideoPrefs.Decoder.AUTO) {
+                val i = out.indexOfFirst { it.trackType == androidx.media3.common.C.TRACK_TYPE_VIDEO }
+                if (i >= 0) out[i] = StepAsideAfterFailure(out[i])
+            }
+            out += ffmpeg
+        }.onFailure { Log.w(TAG, "FFmpeg video renderer unavailable", it) }
+    }
+
+    /** The platform video renderer, which hands a format FFmpeg knows to FFmpeg once Auto saw this video fail. */
+    private class StepAsideAfterFailure(renderer: Renderer) : androidx.media3.exoplayer.ForwardingRenderer(renderer) {
+        private val inner = renderer.capabilities
+        private val caps = object : androidx.media3.exoplayer.RendererCapabilities by inner {
+            override fun supportsFormat(format: androidx.media3.common.Format): Int =
+                if (DecoderAuto.softwareFirst && ffmpegSupports(format.sampleMimeType)) {
+                    DecoderAuto.used++
+                    androidx.media3.exoplayer.RendererCapabilities.create(androidx.media3.common.C.FORMAT_UNSUPPORTED_SUBTYPE)
+                } else inner.supportsFormat(format)
+        }
+        override fun getCapabilities(): androidx.media3.exoplayer.RendererCapabilities = caps
+    }
+
     override fun buildAudioRenderers(
         context: Context, extensionRendererMode: Int, mediaCodecSelector: MediaCodecSelector, enableDecoderFallback: Boolean,
         audioSink: AudioSink, eventHandler: Handler, eventListener: AudioRendererEventListener, out: ArrayList<Renderer>,
