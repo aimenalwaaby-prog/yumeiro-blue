@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">স্বয়ংক্রিয়: %1$d · সুরক্ষা কপি: %2$d · %3$s</string>
     <string name="r44_bk_clean">পুরোনো ব্যাকআপ পরিষ্কার করুন</string>
     <string name="r44_bk_cleaned">সরানো পুরোনো ব্যাকআপ: %1$d</string>
+    <string name="r44_pa_top">শিরোনামের পাশে</string>
+    <string name="r44_pa_more">সিক বারের নিচে আরও বোতামে</string>
 </resources>

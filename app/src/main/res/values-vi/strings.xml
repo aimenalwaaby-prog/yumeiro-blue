@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">Tự động: %1$d · Bản sao an toàn: %2$d · %3$s</string>
     <string name="r44_bk_clean">Dọn bản sao lưu cũ</string>
     <string name="r44_bk_cleaned">Đã xoá bản sao lưu cũ: %1$d</string>
+    <string name="r44_pa_top">Cạnh tiêu đề</string>
+    <string name="r44_pa_more">Trong nút Thêm dưới thanh tua</string>
 </resources>

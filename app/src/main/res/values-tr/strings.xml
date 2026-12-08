@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">Otomatik: %1$d · Güvenlik kopyaları: %2$d · %3$s</string>
     <string name="r44_bk_clean">Eski yedekleri temizle</string>
     <string name="r44_bk_cleaned">Kaldırılan eski yedekler: %1$d</string>
+    <string name="r44_pa_top">Başlığın yanında</string>
+    <string name="r44_pa_more">Arama çubuğunun altındaki Diğer düğmesinde</string>
 </resources>

@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">Automatyczne: %1$d · Kopie zabezpieczające: %2$d · %3$s</string>
     <string name="r44_bk_clean">Usuń stare kopie</string>
     <string name="r44_bk_cleaned">Usunięte stare kopie: %1$d</string>
+    <string name="r44_pa_top">Obok tytułu</string>
+    <string name="r44_pa_more">W przycisku Więcej pod paskiem przewijania</string>
 </resources>

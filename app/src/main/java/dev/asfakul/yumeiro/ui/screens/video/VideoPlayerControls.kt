@@ -217,6 +217,31 @@ fun VideoPlayerTopBar(
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp).testTag("video_sleep_dot"))
             // r42: the online player's tools tray sits at the end of this row; keep the title clear of it.
             val reserve by PlayerTopReserve.width
+            // r44 N14: subtitles, PiP and lock sit level with the title (AnymeX's top bar), next to the online
+            // player's Sources, Subtitles, Cast and Download. The online tray has its own Subtitles, so only CC here.
+            val order by dev.asfakul.yumeiro.player.VideoPrefs.controls.collectAsState()
+            val hidden by dev.asfakul.yumeiro.player.VideoPrefs.hidden.collectAsState()
+            val top = remember(order, hidden, isPipSupported, reserve > 0.dp) {
+                PlayerActionRowPlan.at(PlayerActionRowPlan.items(order, hidden, false, isPipSupported, false, false, false), PlayerActionRowPlan.Place.TOP)
+                    .filterNot { it == PlayerActionRowPlan.Item.SUBTITLES && reserve > 0.dp }
+            }
+            val topRoom = PlayerActionRowPlan.topRoom(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
+            if (top.isNotEmpty() && topRoom) {
+                Spacer(Modifier.width(8.dp))
+                PlayerTray(Modifier.testTag("video_top_tools")) {
+                    top.forEach { i ->
+                        when (i) {
+                            PlayerActionRowPlan.Item.SUBTITLES -> PlayerTile(Icons.Rounded.Subtitles, stringResource(R.string.subtitles), onSubtitleClick, PlayerActionRowPlan.tag(i), slot = 42.dp, slotHeight = 44.dp)
+                            PlayerActionRowPlan.Item.CAPTIONS -> PlayerTile(if (captionsOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionDisabled,
+                                if (captionsOn) tr(R.string.turn_captions_off, "Turn captions off") else tr(R.string.turn_captions_on, "Turn captions on"),
+                                onCaptionsToggle, PlayerActionRowPlan.tag(i), active = captionsOn, slot = 42.dp, slotHeight = 44.dp)
+                            PlayerActionRowPlan.Item.PIP -> PlayerTile(Icons.Rounded.PictureInPicture, tr(R.string.picture_in_picture_2, "Picture-in-picture"), onPipClick, PlayerActionRowPlan.tag(i), slot = 42.dp, slotHeight = 44.dp)
+                            PlayerActionRowPlan.Item.LOCK -> PlayerTile(Icons.Rounded.LockOpen, tr(R.string.lock_controls, "Lock controls"), onLockClick, PlayerActionRowPlan.tag(i), slot = 42.dp, slotHeight = 44.dp)
+                            else -> {}
+                        }
+                    }
+                }
+            }
             if (reserve > 0.dp) Spacer(Modifier.width(reserve + 8.dp))
             return@Row
         }

@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">خودکار: %1$d · نسخه‌های ایمنی: %2$d · %3$s</string>
     <string name="r44_bk_clean">پاک کردن پشتیبان‌های قدیمی</string>
     <string name="r44_bk_cleaned">پشتیبان‌های قدیمی حذف‌شده: %1$d</string>
+    <string name="r44_pa_top">کنار عنوان</string>
+    <string name="r44_pa_more">در دکمهٔ بیشتر زیر نوار پیشرفت</string>
 </resources>

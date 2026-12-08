@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">Automatisch: %1$d · Sicherheitskopien: %2$d · %3$s</string>
     <string name="r44_bk_clean">Alte Backups aufräumen</string>
     <string name="r44_bk_cleaned">Alte Backups entfernt: %1$d</string>
+    <string name="r44_pa_top">Neben dem Titel</string>
+    <string name="r44_pa_more">Im Mehr-Knopf unter der Zeitleiste</string>
 </resources>

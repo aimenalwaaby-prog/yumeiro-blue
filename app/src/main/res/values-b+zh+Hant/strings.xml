@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">自動：%1$d · 安全副本：%2$d · %3$s</string>
     <string name="r44_bk_clean">清理舊備份</string>
     <string name="r44_bk_cleaned">已刪除舊備份：%1$d</string>
+    <string name="r44_pa_top">標題旁邊</string>
+    <string name="r44_pa_more">在進度列下方的「更多」按鈕中</string>
 </resources>

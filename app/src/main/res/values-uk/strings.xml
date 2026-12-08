@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">Автоматичні: %1$d · Страхові копії: %2$d · %3$s</string>
     <string name="r44_bk_clean">Очистити старі копії</string>
     <string name="r44_bk_cleaned">Видалено старих копій: %1$d</string>
+    <string name="r44_pa_top">Біля назви</string>
+    <string name="r44_pa_more">У кнопці «Більше» під смугою перемотування</string>
 </resources>

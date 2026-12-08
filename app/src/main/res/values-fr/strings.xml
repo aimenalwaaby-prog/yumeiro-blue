@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">Automatiques : %1$d · Copies de sécurité : %2$d · %3$s</string>
     <string name="r44_bk_clean">Nettoyer les anciennes sauvegardes</string>
     <string name="r44_bk_cleaned">Anciennes sauvegardes supprimées : %1$d</string>
+    <string name="r44_pa_top">À côté du titre</string>
+    <string name="r44_pa_more">Dans le bouton Plus sous la barre de lecture</string>
 </resources>

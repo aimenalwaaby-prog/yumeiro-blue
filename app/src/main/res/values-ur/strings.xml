@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">خودکار: %1$d · حفاظتی کاپیاں: %2$d · %3$s</string>
     <string name="r44_bk_clean">پرانے بیک اپ صاف کریں</string>
     <string name="r44_bk_cleaned">ہٹائے گئے پرانے بیک اپ: %1$d</string>
+    <string name="r44_pa_top">عنوان کے ساتھ</string>
+    <string name="r44_pa_more">سیک بار کے نیچے مزید بٹن میں</string>
 </resources>

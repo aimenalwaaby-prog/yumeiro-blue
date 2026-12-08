@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">Automatici: %1$d · Copie di sicurezza: %2$d · %3$s</string>
     <string name="r44_bk_clean">Pulisci i vecchi backup</string>
     <string name="r44_bk_cleaned">Vecchi backup rimossi: %1$d</string>
+    <string name="r44_pa_top">Accanto al titolo</string>
+    <string name="r44_pa_more">Nel pulsante Altro sotto la barra di avanzamento</string>
 </resources>

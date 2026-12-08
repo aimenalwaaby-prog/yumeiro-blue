@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">Automáticas: %1$d · Copias de seguridad previas: %2$d · %3$s</string>
     <string name="r44_bk_clean">Limpiar copias antiguas</string>
     <string name="r44_bk_cleaned">Copias antiguas eliminadas: %1$d</string>
+    <string name="r44_pa_top">Junto al título</string>
+    <string name="r44_pa_more">En el botón Más bajo la barra de progreso</string>
 </resources>

@@ -183,7 +183,10 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
     // pills under it. The tray sits level with Back and publishes its width so the title ends before it.
     val barShown = controlsVisible && panel == null && !docked
     val density = androidx.compose.ui.platform.LocalDensity.current
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose {
+        dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp
+        dev.asfakul.yumeiro.ui.screens.video.PlayerBottomExtras.items.value = emptyList()
+    } }
     androidx.compose.runtime.LaunchedEffect(barShown) { if (!barShown) dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp }
     AnimatedVisibility(visible = barShown, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopEnd)) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp)) {
@@ -203,9 +206,15 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
                 if (state.link != null && state.detail.kind != dev.asfakul.yumeiro.online.OnlineKind.LIVE) add(PlayerAction(PlayerActions.DOWNLOAD, Icons.Default.Download, tr(R.string.download, "Download"), "online_player_download") { askDownloadCurrent(context, state) })
             }
             if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ACTION_ROW)) {
-                // r37 item 21: nothing behind a More chip in full screen; Episodes and Next first, then the rest.
-                val (shown, more) = PlayerActions.split(actions)
-                (shown + more).forEach { a -> PlayerBarTile(a.icon, a.label, a.tag, a.onClick) }
+                // r44 N14: Sources, Subtitles, Version, Cast and Download stay level with the title; Episodes and Next
+                // open the row under the seek bar ([dev.asfakul.yumeiro.ui.screens.video.PlayerBottomExtras]).
+                val (down, up) = actions.partition { it.key in PlayerActions.ON_SCREEN }
+                up.forEach { a -> PlayerBarTile(a.icon, a.label, a.tag, a.onClick) }
+                val extras = down.map { dev.asfakul.yumeiro.ui.screens.video.PlayerExtra(it.icon, it.label, it.tag, it.onClick) }
+                androidx.compose.runtime.SideEffect {
+                    val cur = dev.asfakul.yumeiro.ui.screens.video.PlayerBottomExtras.items.value
+                    if (cur.map { it.tag to it.label } != extras.map { it.tag to it.label }) dev.asfakul.yumeiro.ui.screens.video.PlayerBottomExtras.items.value = extras
+                }
             } else if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ESSENTIALS)) {
                 // OWN-19: Episodes and Next stay on screen; the rest is one tap away under More.
                 val (shown, more) = PlayerActions.split(actions)

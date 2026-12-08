@@ -5342,4 +5342,6 @@
     <string name="r44_bk_tracked">Automatic: %1$d · Safety copies: %2$d · %3$s</string>
     <string name="r44_bk_clean">Clean old backups</string>
     <string name="r44_bk_cleaned">Old backups removed: %1$d</string>
+    <string name="r44_pa_top">Next to the title</string>
+    <string name="r44_pa_more">In the More button under the seek bar</string>
 </resources>

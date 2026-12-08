@@ -221,7 +221,12 @@ fun PlayerControlsCard() {
                 Column(Modifier.weight(1f)) {
                     Text(c.label, color = if (isOff) TextTertiary else TextPrimary, fontSize = 14.sp)
                     Text(
-                        if (row) (if (isOff) tr(R.string.hidden, "Hidden") else tr(R.string.pa_shown, "Shown under the seek bar"))
+                        if (row) (if (isOff) tr(R.string.hidden, "Hidden") else when (c) {
+                            // r44 N14: where the full-screen player puts it now.
+                            VideoPrefs.Control.SUBTITLES, VideoPrefs.Control.PIP, VideoPrefs.Control.LOCK -> tr(R.string.r44_pa_top, "Next to the title")
+                            VideoPrefs.Control.INFO, VideoPrefs.Control.ROTATE -> tr(R.string.r44_pa_more, "In the More button under the seek bar")
+                            else -> tr(R.string.pa_shown, "Shown under the seek bar")
+                        })
                         else when (where) { VideoPrefs.Place.BAR -> tr(R.string.nav_edit_on_bar, "On the bar"); VideoPrefs.Place.MORE -> tr(R.string.under_more, "Under More"); VideoPrefs.Place.HIDDEN -> tr(R.string.hidden, "Hidden") },
                         color = if (if (row) !isOff else where == VideoPrefs.Place.BAR) SpotifyGreen else TextTertiary, fontSize = 11.5.sp,
                         modifier = Modifier.testTag("qa_control_place_${c.name.lowercase()}"),

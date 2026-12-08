@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">자동: %1$d · 안전 사본: %2$d · %3$s</string>
     <string name="r44_bk_clean">오래된 백업 정리</string>
     <string name="r44_bk_cleaned">삭제한 오래된 백업: %1$d</string>
+    <string name="r44_pa_top">제목 옆</string>
+    <string name="r44_pa_more">탐색 바 아래 더보기 버튼 안</string>
 </resources>

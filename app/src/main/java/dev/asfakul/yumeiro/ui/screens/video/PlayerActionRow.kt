@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Rotate90DegreesCcw
 import androidx.compose.material.icons.rounded.Rotate90DegreesCw
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.outlined.Movie
 import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.Text
@@ -119,6 +120,28 @@ object PlayerActionRowPlan {
         Item.OPEN_IN -> "video_open_in_btn"
     }
 
+    /**
+     * r44 N14 (owner: "lots of buttons under the seek bar; AnymeX and Zangetsu organise them well"): where each item sits.
+     * TOP: level with the title (AnymeX keeps lock and PiP up there; subtitles join Sources, Cast and Download).
+     * ROW: the short row under the seek bar (what you change while watching). MORE: one settings button in that row.
+     */
+    enum class Place { TOP, ROW, MORE }
+    fun place(i: Item): Place = when (i) {
+        Item.SUBTITLES, Item.CAPTIONS, Item.PIP, Item.LOCK -> Place.TOP
+        Item.QUALITY, Item.AUDIO, Item.SPEED, Item.ASPECT -> Place.ROW
+        Item.INFO, Item.ROTATE, Item.ROTATE_RESET, Item.SLEEP, Item.ANIME4K, Item.OPEN_IN -> Place.MORE
+    }
+    fun at(items: List<Item>, where: Place): List<Item> = items.filter { place(it) == where }
+
+    /** Room for the TOP items next to the title (landscape phone, tablet, TV); a narrow portrait screen keeps them in the row. */
+    fun topRoom(screenWidthDp: Int): Boolean = screenWidthDp >= 600
+
+    /** r44 N14: tag of an item inside the row's More menu (the names the old 3-dot menu used). */
+    fun menuTag(i: Item): String = when (i) {
+        Item.SLEEP -> "video_sleep_timer_menu"; Item.ANIME4K -> "video_anime4k_menu"; Item.OPEN_IN -> "video_open_in_menu"
+        Item.ROTATE_RESET -> "video_rotate_reset_menu"; else -> tag(i) + "_menu"
+    }
+
     /** True when the row replaces the top-bar buttons and the 3-dot menu (full screen, kill switch on). */
     fun active(compact: Boolean): Boolean =
         !compact && dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ACTION_ROW)
@@ -171,7 +194,11 @@ fun VideoPlayerActionRow(
                 horizontalArrangement = Arrangement.spacedBy(0.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                items.forEach { i ->
+                // r44 N14: Episodes and Next (online player) open the row, the way AnymeX starts its bottom bar with the playlist.
+                val extras by PlayerBottomExtras.items
+                extras.forEach { e -> PlayerTile(e.icon, e.label, e.onClick, e.tag, kind = PlayerKit.Kind.COMPACT, slot = ActionRowSize.Width, slotHeight = ActionRowSize.Height) }
+                val topRoom = PlayerActionRowPlan.topRoom(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
+                items.filter { val p = PlayerActionRowPlan.place(it); p == PlayerActionRowPlan.Place.ROW || (p == PlayerActionRowPlan.Place.TOP && !topRoom) }.forEach { i ->
                     when (i) {
                         PlayerActionRowPlan.Item.QUALITY -> ActionButton(i, Icons.Rounded.HighQuality, qualityLabel ?: tr(R.string.quality, "Quality"), tr(R.string.quality, "Quality"), onClick = onQualityClick)
                         PlayerActionRowPlan.Item.AUDIO -> ActionButton(i, Icons.Rounded.Audiotrack, tr(R.string.pa_audio, "Audio"), tr(R.string.audio_tracks, "Audio tracks"), onClick = onAudioTrackClick)
@@ -198,7 +225,49 @@ fun VideoPlayerActionRow(
                         PlayerActionRowPlan.Item.OPEN_IN -> ActionButton(i, Icons.AutoMirrored.Rounded.OpenInNew, tr(R.string.oi_open_in, "Open in…"), tr(R.string.oi_open_in, "Open in…"), onClick = { onOpenInClick?.invoke() })
                     }
                 }
+                val more = PlayerActionRowPlan.at(items, PlayerActionRowPlan.Place.MORE)
+                if (more.isNotEmpty()) ActionMore(more, sleepLabel, enhanceLabel, rotationDegrees, mapOf(
+                    PlayerActionRowPlan.Item.INFO to onInfoClick, PlayerActionRowPlan.Item.ROTATE to onRotateClick,
+                    PlayerActionRowPlan.Item.ROTATE_RESET to onRotateReset, PlayerActionRowPlan.Item.SLEEP to onSleepTimerClick,
+                    PlayerActionRowPlan.Item.ANIME4K to onEnhanceClick, PlayerActionRowPlan.Item.OPEN_IN to { onOpenInClick?.invoke(); Unit },
+                ))
             }
+            }
+        }
+    }
+}
+
+/** r44 N14: one action the online player adds at the start of the row (Episodes, Next). */
+class PlayerExtra(val icon: ImageVector, val label: String, val tag: String, val onClick: () -> Unit)
+
+/** r44 N14: what the online player puts at the start of the row; cleared when it leaves. */
+object PlayerBottomExtras { val items = androidx.compose.runtime.mutableStateOf<List<PlayerExtra>>(emptyList()) }
+
+/** r44 N14: the settings button at the end of the row and its menu (each entry keeps its old test tag). */
+@Composable
+private fun ActionMore(
+    items: List<PlayerActionRowPlan.Item>, sleepLabel: String?, enhanceLabel: String?, rotationDegrees: Int,
+    actions: Map<PlayerActionRowPlan.Item, () -> Unit>,
+) {
+    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val on = sleepLabel != null || rotationDegrees != 0 || (enhanceLabel != null && enhanceLabel != tr(R.string.off, "Off"))
+    Box {
+        PlayerTile(Icons.Rounded.Tune, tr(R.string.more, "More"), { open = true }, "video_more_btn",
+            kind = PlayerKit.Kind.COMPACT, active = on, slot = ActionRowSize.Width, slotHeight = ActionRowSize.Height)
+        dev.asfakul.yumeiro.ui.components.YuMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.testTag("video_more_menu")) {
+            items.forEach { i ->
+                val (icon, label) = when (i) {
+                    PlayerActionRowPlan.Item.INFO -> Icons.Outlined.Movie to tr(R.string.video_details, "Video details")
+                    PlayerActionRowPlan.Item.ROTATE -> Icons.Rounded.Rotate90DegreesCw to (tr(R.string.rotate_video, "Rotate video") + if (rotationDegrees != 0) " · ${rotationDegrees}°" else "")
+                    PlayerActionRowPlan.Item.ROTATE_RESET -> Icons.Rounded.Rotate90DegreesCcw to tr(R.string.reset_rotation_2, "Reset rotation")
+                    PlayerActionRowPlan.Item.SLEEP -> Icons.Rounded.Bedtime to (tr(R.string.sleep_timer, "Sleep timer") + (sleepLabel?.let { " · $it" } ?: ""))
+                    PlayerActionRowPlan.Item.ANIME4K -> Icons.Rounded.AutoFixHigh to (tr(R.string.anime4k, "Anime4K") + (enhanceLabel?.let { " · $it" } ?: ""))
+                    else -> Icons.AutoMirrored.Rounded.OpenInNew to tr(R.string.oi_open_in, "Open in…")
+                }
+                dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                    text = { Text(label, maxLines = 1) }, leadingIcon = { Icon(icon, null) },
+                    onClick = { open = false; actions[i]?.invoke() }, modifier = Modifier.testTag(PlayerActionRowPlan.menuTag(i)),
+                )
             }
         }
     }

@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">Automatisch: %1$d · Veiligheidskopieën: %2$d · %3$s</string>
     <string name="r44_bk_clean">Oude back-ups opruimen</string>
     <string name="r44_bk_cleaned">Oude back-ups verwijderd: %1$d</string>
+    <string name="r44_pa_top">Naast de titel</string>
+    <string name="r44_pa_more">In de knop Meer onder de tijdbalk</string>
 </resources>

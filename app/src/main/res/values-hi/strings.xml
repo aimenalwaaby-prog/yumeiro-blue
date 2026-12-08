@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">स्वचालित: %1$d · सुरक्षा प्रतियाँ: %2$d · %3$s</string>
     <string name="r44_bk_clean">पुराने बैकअप साफ़ करें</string>
     <string name="r44_bk_cleaned">हटाए गए पुराने बैकअप: %1$d</string>
+    <string name="r44_pa_top">शीर्षक के पास</string>
+    <string name="r44_pa_more">सीक बार के नीचे और बटन में</string>
 </resources>

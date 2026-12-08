@@ -5338,4 +5338,6 @@
     <string name="r44_bk_tracked">自動: %1$d · 安全コピー: %2$d · %3$s</string>
     <string name="r44_bk_clean">古いバックアップを整理</string>
     <string name="r44_bk_cleaned">削除した古いバックアップ: %1$d</string>
+    <string name="r44_pa_top">タイトルの横</string>
+    <string name="r44_pa_more">シークバーの下の「その他」ボタン内</string>
 </resources>

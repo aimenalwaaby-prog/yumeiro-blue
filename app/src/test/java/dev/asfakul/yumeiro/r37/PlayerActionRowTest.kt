@@ -62,48 +62,77 @@ class PlayerActionRowTest {
         assertTrue(PlayerActionRowPlan.active(compact = false)); assertFalse(PlayerActionRowPlan.active(compact = true))
     }
 
-    @Test fun fullScreenHasNoMoreMenuAndEveryActionUnderTheSeekBar() {
-        val clicks = mutableListOf<String>()
-        rule.setContent {
-            MTPlayerTheme {
-                Box(Modifier.fillMaxSize()) {
-                    VideoPlayerTopBar(video = video, currentSpeed = 1.5f, isPipSupported = true, onBackClick = {}, onAudioTrackClick = {},
-                        onSubtitleClick = {}, onSpeedClick = {}, onAspectRatioClick = {}, onPipClick = {}, onInfoClick = {}, onLockClick = {},
-                        qualityLabel = "1080p", actionsBelow = true, modifier = Modifier.align(Alignment.TopCenter))
-                    VideoPlayerBottomBar(currentPositionMs = 10_000, durationMs = 60_000, sliderProgress = 0f, isUserSeeking = false,
-                        onSeekProgressChange = {}, onSeekProgressFinish = {}, isFullscreen = true, modifier = Modifier.align(Alignment.BottomCenter),
-                        actionRow = {
-                            VideoPlayerActionRow(currentSpeed = 1.5f, isPipSupported = true, qualityLabel = "1080p", captionsOn = true, sleepLabel = null,
-                                enhanceLabel = "Off", rotationDegrees = 0,
-                                onQualityClick = { clicks += "quality" }, onAudioTrackClick = { clicks += "audio" }, onCaptionsToggle = { clicks += "cc" },
-                                onSubtitleClick = { clicks += "subs" }, onSpeedClick = { clicks += "speed" }, onSpeedLongClick = {},
-                                onAspectRatioClick = { clicks += "aspect" }, onPipClick = { clicks += "pip" }, onInfoClick = { clicks += "info" },
-                                onRotateClick = { clicks += "rotate" }, onRotateReset = {}, onLockClick = { clicks += "lock" },
-                                onSleepTimerClick = { clicks += "sleep" }, onEnhanceClick = { clicks += "a4k" }, onOpenInClick = { clicks += "open" })
-                        })
-                }
+    private fun fullScreen(clicks: MutableList<String>) = rule.setContent {
+        MTPlayerTheme {
+            Box(Modifier.fillMaxSize()) {
+                VideoPlayerTopBar(video = video, currentSpeed = 1.5f, isPipSupported = true, onBackClick = {}, onAudioTrackClick = {},
+                    onSubtitleClick = { clicks += "subs" }, onSpeedClick = {}, onAspectRatioClick = {}, onPipClick = { clicks += "pip" }, onInfoClick = {},
+                    onLockClick = { clicks += "lock" }, onCaptionsToggle = { clicks += "cc" },
+                    qualityLabel = "1080p", actionsBelow = true, modifier = Modifier.align(Alignment.TopCenter))
+                VideoPlayerBottomBar(currentPositionMs = 10_000, durationMs = 60_000, sliderProgress = 0f, isUserSeeking = false,
+                    onSeekProgressChange = {}, onSeekProgressFinish = {}, isFullscreen = true, modifier = Modifier.align(Alignment.BottomCenter),
+                    actionRow = {
+                        VideoPlayerActionRow(currentSpeed = 1.5f, isPipSupported = true, qualityLabel = "1080p", captionsOn = true, sleepLabel = null,
+                            enhanceLabel = "Off", rotationDegrees = 0,
+                            onQualityClick = { clicks += "quality" }, onAudioTrackClick = { clicks += "audio" }, onCaptionsToggle = { clicks += "cc" },
+                            onSubtitleClick = { clicks += "subs" }, onSpeedClick = { clicks += "speed" }, onSpeedLongClick = {},
+                            onAspectRatioClick = { clicks += "aspect" }, onPipClick = { clicks += "pip" }, onInfoClick = { clicks += "info" },
+                            onRotateClick = { clicks += "rotate" }, onRotateReset = {}, onLockClick = { clicks += "lock" },
+                            onSleepTimerClick = { clicks += "sleep" }, onEnhanceClick = { clicks += "a4k" }, onOpenInClick = { clicks += "open" })
+                    })
             }
         }
+    }
+
+    /**
+     * r44 N14 (owner: "too many buttons under the seek bar; AnymeX and Zangetsu organise them"): subtitles, CC, PiP and
+     * lock sit level with the title; the row under the seek bar keeps quality, audio, speed, aspect and one More button
+     * holding details, rotate, sleep, Anime4K and Open in.
+     */
+    @Test fun fullScreenTopToolsShortRowAndMore() {
+        val clicks = mutableListOf<String>()
+        fullScreen(clicks)
         rule.waitForIdle()
         assertTrue(has("video_player_back_btn")); assertTrue(has("video_player_title"))
-        assertFalse("no 3-dot menu in full screen", has("video_more_btn"))
         val seek = rule.onNodeWithTag("video_seekbar", true).getUnclippedBoundsInRoot()
-        val tags = listOf("video_quality_btn", "video_audio_track_btn", "video_subtitle_btn", "video_cc_btn", "video_speed_btn", "video_aspect_ratio_btn",
-            "video_pip_btn", "video_info_btn", "video_rotate_btn", "video_screen_lock_btn", "video_sleep_timer_btn", "video_anime4k_btn", "video_open_in_btn")
-        for (t in tags) {
+        val title = rule.onNodeWithTag("video_player_title", true).getUnclippedBoundsInRoot()
+        for (t in listOf("video_subtitle_btn", "video_cc_btn", "video_pip_btn", "video_screen_lock_btn")) {
+            assertEquals("$t once, at the top", 1, rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().size)
+            val b = rule.onNodeWithTag(t, true).getUnclippedBoundsInRoot()
+            assertTrue("$t level with the title ($b vs $title)", b.top < title.bottom && b.bottom > title.top && b.left > title.right)
+        }
+        val row = listOf("video_quality_btn", "video_audio_track_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_more_btn")
+        for (t in row) {
             assertEquals("$t once, in the row", 1, rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().size)
             val b = rule.onNodeWithTag(t, true).getUnclippedBoundsInRoot()
             assertTrue("$t sits under the seek bar ($b vs $seek)", b.top >= seek.bottom)
-            // r41 item 53: icon only and compact (was a 62 dp column with a 40 dp disc and a label).
             assertTrue("$t compact: ${b.right - b.left} x ${b.bottom - b.top}", (b.right - b.left) <= 42.5.dp && (b.bottom - b.top) <= 44.5.dp)
         }
-        for (label in listOf("1.5x", "CC on", "Fit", "PiP", "Details", "Rotate", "Lock", "Sleep", "1080p"))
-            assertTrue("r41 item 53: no label '$label' under the icons", rule.onAllNodes(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("video_action_row")), useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
-        val row = rule.onNodeWithTag("video_action_row", true).getUnclippedBoundsInRoot()
-        assertTrue("r41 item 53 + r42: one slim row (${row.bottom - row.top})", (row.bottom - row.top) <= 45.dp)
-        for (t in tags) rule.onNodeWithTag(t, true).performScrollTo().performClick()
+        for (t in listOf("video_info_btn", "video_rotate_btn", "video_sleep_timer_btn", "video_anime4k_btn", "video_open_in_btn"))
+            assertFalse("$t is in More, not on screen", has(t))
+        val r = rule.onNodeWithTag("video_action_row", true).getUnclippedBoundsInRoot()
+        assertTrue("one slim row (${r.bottom - r.top})", (r.bottom - r.top) <= 45.dp)
+        for (t in listOf("video_subtitle_btn", "video_cc_btn", "video_pip_btn", "video_screen_lock_btn", "video_quality_btn", "video_audio_track_btn", "video_speed_btn", "video_aspect_ratio_btn"))
+            rule.onNodeWithTag(t, true).performClick()
+        for (m in listOf("video_info_btn_menu", "video_rotate_btn_menu", "video_sleep_timer_menu", "video_anime4k_menu", "video_open_in_menu")) {
+            rule.onNodeWithTag("video_more_btn", true).performClick(); rule.waitForIdle()
+            assertTrue("More menu open", has("video_more_menu"))
+            rule.onNodeWithTag(m, true).performClick(); rule.waitForIdle()
+        }
+        assertEquals(listOf("subs", "cc", "pip", "lock", "quality", "audio", "speed", "aspect", "info", "rotate", "sleep", "a4k", "open"), clicks)
+    }
+
+    /** r44 N14: a narrow portrait screen has no room next to the title; subtitles, CC, PiP and lock stay in the row. */
+    @Config(sdk = [36], qualifiers = "w411dp-h891dp-port-xxhdpi")
+    @Test fun portraitKeepsTopToolsInTheRow() {
+        fullScreen(mutableListOf())
         rule.waitForIdle()
-        assertEquals(listOf("quality", "audio", "subs", "cc", "speed", "aspect", "pip", "info", "rotate", "lock", "sleep", "a4k", "open"), clicks)
+        assertFalse(has("video_top_tools"))
+        val seek = rule.onNodeWithTag("video_seekbar", true).getUnclippedBoundsInRoot()
+        for (t in listOf("video_subtitle_btn", "video_cc_btn", "video_pip_btn", "video_screen_lock_btn", "video_more_btn")) {
+            assertEquals("$t once", 1, rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().size)
+            assertTrue("$t in the row", rule.onNodeWithTag(t, true).getUnclippedBoundsInRoot().top >= seek.bottom)
+        }
     }
 
     @Test fun dockedPlayerKeepsItsTopBarAndMore() {
