@@ -10,7 +10,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.asImageBitmap
-import dev.chrisbanes.haze.HazeState
 
 /**
  * r42: frosted modals, the same backdrop blur as the dock (Haze, RenderEffect), not the window manager's
@@ -22,7 +21,7 @@ import dev.chrisbanes.haze.HazeState
  * 47995203213: the sheet drew a flat tint, no page at all). Each [dev.asfakul.yumeiro.ui.components.YuSheet] therefore
  * takes a small copy of the app's window as it opens ([snapshot], PixelCopy at a quarter size: no per-frame cost) and
  * draws it blurred (RenderEffect) under its glass, lined up with the page behind it as the sheet slides.
- * [LocalModalHaze] (MainActivity) only says whether real blur may run here. Where no real blur can run the sheet keeps its dense fill, never the
+ * [LocalModalFrost] (MainActivity) only says whether real blur may run here. Where no real blur can run the sheet keeps its dense fill, never the
  * thin one: Android 11 and older, low-RAM devices, Settings > Appearance > Glass "Solid", and while a video picture is
  * on screen ([videoOnScreen]; a SurfaceView is a hole in the copy, the sharp picture would show through).
  */
@@ -54,8 +53,8 @@ object ModalGlass {
         frostAllowed && source && blurEnabled && GlassStyle.blurs(strength) && !videoUp && !testOff
 }
 
-/** The app-wide blur source modals frost (null: no source, sheets stay dense). */
-val LocalModalHaze = staticCompositionLocalOf<HazeState?> { null }
+/** Whether modals may frost here (Android 12+, not a low-RAM device; set in MainActivity). False: sheets stay dense. */
+val LocalModalFrost = staticCompositionLocalOf { false }
 
 /** Marks a video picture on screen while composed (sheets then keep the dense glass). */
 @Composable

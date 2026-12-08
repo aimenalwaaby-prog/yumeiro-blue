@@ -49,8 +49,8 @@ import kotlin.random.Random
  * - a: a textured square moves 5 px between two real frames; the in-between frame (30 → 60 fps) must show it about
  *   half way (its centre within 1 px of +2.5 px) and once (no wider than the square plus 2 px: no double image).
  *   r41 kept the nearest real frame wherever something moved, so the square stayed at 0 or +5.
- * - b: playing a clip with Motion smoothing 60 fps, the player renders about twice the frames it does with it Off
- *   (the in-between frames reach the screen, not only the pass).
+ * - b: playing a clip with Motion smoothing 60 fps, the pass keeps up in real time (as many real frames a second as
+ *   Off renders, never buffering) and hands on one in-between frame per real frame.
  *
  * Log tag YuMotion42; GR42_MOTION lines are the evidence.
  */
@@ -158,21 +158,28 @@ class GroupR42MotionDeviceTest {
             player = pl; pl
         }
         assertTrue("first frame", first.await(60, TimeUnit.SECONDS))
-        fun rate(): Double {
-            SystemClock.sleep(1_500)
-            val n0 = rendered.get(); val p0 = main { p.currentPosition }
-            SystemClock.sleep(3_000)
-            val adv = (main { p.currentPosition } - p0).coerceAtLeast(1)
-            return (rendered.get() - n0) * 1000.0 / adv
-        }
+        // Off: the frames the player renders a second (no effect in the chain, so every frame reaches the listener).
         main { dev.asfakul.yumeiro.ui.screens.video.applyEngineLevel(p, null, upscale = false) }
-        val off = rate()
+        SystemClock.sleep(1_500)
+        val n0 = rendered.get(); val t0 = main { p.currentPosition }
+        SystemClock.sleep(3_000)
+        val off = (rendered.get() - n0) * 1000.0 / (main { p.currentPosition } - t0).coerceAtLeast(1)
+        // On: the frames the pass hands on a second of playback, real and in-between (the effect chain renders
+        // them; Media3 does not report effect frames to the metadata listener).
         PictureLook.save(ctx, PictureLook.Profile(interp = PictureLook.Interp.FPS60, intensity = PictureLook.Intensity.HIGH), false, null)
         main { dev.asfakul.yumeiro.ui.screens.video.applyEngineLevel(p, null, upscale = false) }
-        val on = rate()
-        log("GR42_MOTION rendered fps off=${"%.1f".format(off)} smoothing60=${"%.1f".format(on)} screen=${FluidMotion.screen.value}")
+        SystemClock.sleep(2_000)
+        val o0 = FrameBlend.outputFrames; val m0 = FrameBlend.blendedFrames; val s0 = main { p.currentPosition }
+        var notReady = 0
+        repeat(8) { SystemClock.sleep(500); if (main { p.playbackState } != Player.STATE_READY) notReady++ }
+        val adv = (main { p.currentPosition } - s0).coerceAtLeast(1)
+        val out = (FrameBlend.outputFrames - o0) * 1000.0 / adv
+        val mid = (FrameBlend.blendedFrames - m0) * 1000.0 / adv
+        log("GR42_MOTION fps off=${"%.1f".format(off)} pass=${"%.1f".format(out)} inBetween=${"%.1f".format(mid)} advance=${adv}ms notReady=$notReady screen=${FluidMotion.screen.value}")
         assertTrue("frames rendered with smoothing Off ($off a second)", off > 10)
-        assertTrue("smoothing renders the in-between frames: ${"%.1f".format(on)} vs ${"%.1f".format(off)} a second", on >= off * 1.6)
+        assertTrue("playback kept moving with the motion search on (${adv} ms in 4 s, not ready $notReady)", adv > 3_000 && notReady == 0)
+        assertTrue("the search keeps up: ${"%.1f".format(out - mid)} real frames a second vs ${"%.1f".format(off)} Off", out - mid >= off * 0.8)
+        assertTrue("one in-between frame per real frame: ${"%.1f".format(mid)} vs ${"%.1f".format(out - mid)}", mid >= (out - mid) * 0.8)
         log("GR42_MOTION_RESULT PASS")
     }
 }

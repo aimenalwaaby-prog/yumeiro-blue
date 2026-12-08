@@ -140,9 +140,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
             val tvPref by dev.asfakul.yumeiro.ui.tv.TvMode.pref.collectAsState()
             val tv = dev.asfakul.yumeiro.ui.tv.TvMode.resolve(tvPref, tvDetected)
             // r42: whether modals may frost (ModalGlass: each sheet blurs its own copy of the page); Android 12+, not on low-RAM.
-            val modalHaze = dev.chrisbanes.haze.rememberHazeState(
-                blurEnabled = androidx.compose.runtime.remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(this@MainActivity) })
-            androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.tv.LocalTvMode provides tv, dev.asfakul.yumeiro.ui.theme.LocalModalHaze provides modalHaze) {
+            val modalFrost = androidx.compose.runtime.remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(this@MainActivity) }
+            androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.tv.LocalTvMode provides tv, dev.asfakul.yumeiro.ui.theme.LocalModalFrost provides modalFrost) {
                 MTPlayerTheme(palette = palette) {
                   androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                     val viewModel: MainViewModel = viewModel()

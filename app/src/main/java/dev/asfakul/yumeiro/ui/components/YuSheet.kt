@@ -108,11 +108,11 @@ fun YuSheet(
         // r42: frosted glass for every modal, blurred in the app like the dock (see ModalGlass): the sheet draws a
         // blurred copy of the page under a dim and the glass fill. r41's window-manager blur is gone (many phones
         // reported it on and never drew it, leaving thin glass over a sharp page).
-        val haze = dev.asfakul.yumeiro.ui.theme.LocalModalHaze.current
+        val frostHere = dev.asfakul.yumeiro.ui.theme.LocalModalFrost.current
         val strength by dev.asfakul.yumeiro.ui.theme.GlassStyle.strength
         val testOff by dev.asfakul.yumeiro.ui.theme.LiquidGlass.testBlurOff
         val videoUp = dev.asfakul.yumeiro.ui.theme.ModalGlass.videoOnScreen.intValue > 0
-        val frosted = dev.asfakul.yumeiro.ui.theme.ModalGlass.frosted(frost, haze != null, haze?.blurEnabled == true, strength, videoUp, testOff)
+        val frosted = dev.asfakul.yumeiro.ui.theme.ModalGlass.frosted(frost, true, frostHere, strength, videoUp, testOff)
         // The page's colour (a title's poster) tints the glass a little, so a sheet belongs to the page it opened on.
         val ambient = dev.asfakul.yumeiro.ui.theme.LocalAmbientColor.current?.value
         val fill = YuSheetDefaults.container(palette, frosted, ambient)
@@ -125,11 +125,13 @@ fun YuSheet(
         val host = remember { mutableStateOf(androidx.compose.ui.unit.IntRect.Zero) }
         val bodyOnScreen = remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
         LaunchedEffect(frosted) {
+            if (!frosted) android.util.Log.i("YuSheetFrost", "dense sheet (frost=$frost allowed=$frostHere strength=$strength video=$videoUp)")
             if (!frosted || backdrop.value != null) return@LaunchedEffect
             val window = hostView.context.hostActivity()?.window ?: return@LaunchedEffect
             val at = IntArray(2); window.decorView.getLocationOnScreen(at)
             host.value = androidx.compose.ui.unit.IntRect(at[0], at[1], at[0] + window.decorView.width, at[1] + window.decorView.height)
             backdrop.value = dev.asfakul.yumeiro.ui.theme.ModalGlass.snapshot(window)
+            android.util.Log.i("YuSheetFrost", "copy of the page ${backdrop.value?.let { "${it.width}x${it.height}" } ?: "unavailable"} host=${host.value}")
         }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         val closeLabel = androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)
