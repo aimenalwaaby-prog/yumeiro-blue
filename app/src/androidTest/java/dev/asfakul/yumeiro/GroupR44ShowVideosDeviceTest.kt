@@ -94,7 +94,15 @@ class GroupR44ShowVideosDeviceTest {
                 if (t.startsWith("online_filter_")) t.removePrefix("online_filter_").let { if (it in names) seen += it }
             }
         }
-        collect()
+        // r37 item 26: a name installed from several repositories is one heading that opens to its copies;
+        // open every such heading as it scrolls into view, then count its rows.
+        fun openGroups() {
+            val shut = rule.onAllNodes(SemanticsMatcher("group") { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag].startsWith("online_filter_group_") &&
+                it.config.getOrElse(SemanticsProperties.StateDescription) { "" } == "Collapsed" }, true)
+            repeat(shut.fetchSemanticsNodes().size) { runCatching { shut[0].performClick() }; rule.waitForIdle() }
+            collect()
+        }
+        collect(); openGroups()
         // The sheet's own list (the tallest scrollable was the Yumix feed behind the sheet, so the old count never
         // scrolled the sheet at all).
         val sheet = hasScrollToIndexAction() and hasTestTag("online_filter_list")
@@ -102,7 +110,7 @@ class GroupR44ShowVideosDeviceTest {
         var i = 0
         while (i < names.size + 60) {
             runCatching { rule.onAllNodes(sheet, true)[0].performScrollToIndex(i) }.onFailure { return seen.also { collect() } }
-            rule.waitForIdle(); collect(); i += 6
+            rule.waitForIdle(); collect(); openGroups(); i += 6
         }
         return seen
     }

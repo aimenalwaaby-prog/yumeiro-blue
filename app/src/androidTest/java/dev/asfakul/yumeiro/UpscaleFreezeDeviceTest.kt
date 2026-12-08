@@ -104,9 +104,11 @@ class UpscaleFreezeDeviceTest {
         // Run 43935805199: the controls auto-hid (3.5 s) between the check and the tap, so the tap
         // landed on a fading button. Show them fresh, wait for More, tap; one retry.
         var tappedMore = false; var menu = false
-        repeat(2) {
+        repeat(3) { attempt ->
             if (menu) return@repeat
-            if (!has("video_player_back_btn")) { UiLiveness.tap(rule, "video_player_root"); runCatching { rule.waitUntil(2_000) { has("video_more_btn") || has("video_action_row") } } }
+            // r44: a failed tap means the controls were fading out; let the fade finish and show them fresh.
+            if (attempt > 0) UiLiveness.pump(rule, 1_200)
+            if (!has("video_player_back_btn") || attempt > 0) { if (!has("video_more_btn")) UiLiveness.tap(rule, "video_player_root"); runCatching { rule.waitUntil(2_000) { has("video_more_btn") || has("video_action_row") } } }
             // r37 item 21: full screen has no More; its Sleep button in the row must open the sheet instead.
             val row = has("video_sleep_timer_btn")
             tappedMore = UiLiveness.tap(rule, if (row) "video_sleep_timer_btn" else "video_more_btn")
