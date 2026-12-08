@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -93,7 +94,9 @@ class GroupR45ExtSettingsDeviceTest {
         settle()
         runCatching { rule.onNodeWithTag("settings_home", true).performScrollToNode(hasTestTag("settings_cat_extensions")) }; settle(400)
         wait("tag settings_cat_extensions") { has("settings_cat_extensions") }
-        FirstRun.tapVisible(rule, "settings_cat_extensions"); settle(500)
+        // r46: on the phone performScrollToNode leaves the row at the list's bottom edge, under the floating dock, so a
+        // physical tap at its centre opened the Library tab (run 48137260827). The row's own click action is used.
+        rule.onAllNodesWithTag("settings_cat_extensions", true)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); settle(500)
         wait("Extensions page") { has("extensions_screen") && has("ext_shelf_tabs") }
         settle()
     }
