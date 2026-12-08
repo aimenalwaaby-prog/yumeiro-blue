@@ -127,9 +127,8 @@ class GroupR44MusicDeviceTest {
     private fun openMusic() {
         FirstRun.toTabs(rule)
         dismissFeedback()
-        // Only the Home list: FirstRun.scrollTo also walks the live online feed end to end (minutes on CI, run 48117497129).
-        wait("home list") { has("home_list") }
-        runCatching { rule.onNodeWithTag("home_list", true).performScrollToNode(hasTestTag("quick_card_ytmusic")) }; settle(300)
+        // The card opens from the Spaces sheet (tapVisible maps it to space_tile_ytmusic). No FirstRun.scrollTo: it walks
+        // the live online feed end to end, minutes on CI (run 48117497129).
         FirstRun.tapVisible(rule, "quick_card_ytmusic")
         wait("YouTube Music Home", 60_000) { has("youtube_music_list") && has("ym_speed_dial") }
         dismissFeedback()

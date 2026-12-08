@@ -177,7 +177,8 @@ class GroupR44MangaDeviceTest {
             ctx.getSharedPreferences("manga_scanlators_v1", 0).getString("$pid|$mangaUrl", null)?.contains("Beta Team") == true
         }
         settle(800)
-        wait("Beta chapters leave the list") { !hasLabel("Chapter 3 (Beta)") && !hasLabel("Chapter 1 (Beta)") && hasLabel("Chapter 1 (Alpha)") }
+        // The count, not a far row: the TV layout fits only two chapter rows (run 48123496389).
+        wait("Beta chapters leave the list") { hasLabel("3 chapters") && (1..3).none { hasLabel("Chapter $it (Beta)") } }
         FirstRun.shot("r44_mng_a_after")
         log("R44MNG_RESULT_A PASS")
     }
