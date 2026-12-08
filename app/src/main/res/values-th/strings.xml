@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">ลบข้อมูลสำรองเก่าแล้ว: %1$d</string>
     <string name="r44_pa_top">ข้างชื่อเรื่อง</string>
     <string name="r44_pa_more">ในปุ่มเพิ่มเติมใต้แถบเลื่อน</string>
+    <string name="r44_no_browser">ไม่มีเบราว์เซอร์ในอุปกรณ์นี้ที่เปิดหน้านี้ได้</string>
 </resources>

@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">النسخ القديمة المحذوفة: %1$d</string>
     <string name="r44_pa_top">بجانب العنوان</string>
     <string name="r44_pa_more">في زر المزيد أسفل شريط التقدم</string>
+    <string name="r44_no_browser">لا يوجد متصفح على هذا الجهاز يمكنه فتح هذه الصفحة</string>
 </resources>

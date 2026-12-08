@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">সরানো পুরোনো ব্যাকআপ: %1$d</string>
     <string name="r44_pa_top">শিরোনামের পাশে</string>
     <string name="r44_pa_more">সিক বারের নিচে আরও বোতামে</string>
+    <string name="r44_no_browser">এই ডিভাইসের কোনো ব্রাউজার এই পেজটি খুলতে পারে না</string>
 </resources>

@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Đã xoá bản sao lưu cũ: %1$d</string>
     <string name="r44_pa_top">Cạnh tiêu đề</string>
     <string name="r44_pa_more">Trong nút Thêm dưới thanh tua</string>
+    <string name="r44_no_browser">Không có trình duyệt nào trên thiết bị này mở được trang này</string>
 </resources>

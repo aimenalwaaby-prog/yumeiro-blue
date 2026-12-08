@@ -59,4 +59,17 @@ interface MangaProvider {
     suspend fun image(page: MangaPageRef): MangaImage
     /** Headers cover images need (many sources check Referer / User-Agent). */
     fun coverHeaders(): Map<String, String> = emptyMap()
+    /** r44 (owner): the title's page on the source's own website, for "Open in browser"; null when there is none. */
+    fun webUrl(url: String): String? = MangaWeb.join(baseUrl, url)
+}
+
+/** r44: a title's web address from the source's address and the title's own (absolute or a path). */
+object MangaWeb {
+    fun join(baseUrl: String?, url: String): String? {
+        val u = url.trim()
+        if (u.startsWith("https://", true) || u.startsWith("http://", true)) return u
+        val base = baseUrl?.trim()?.trimEnd('/')?.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) } ?: return null
+        if (u.isEmpty()) return null
+        return base + "/" + u.trimStart('/')
+    }
 }

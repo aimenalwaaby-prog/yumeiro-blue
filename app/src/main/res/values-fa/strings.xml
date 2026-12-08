@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">پشتیبان‌های قدیمی حذف‌شده: %1$d</string>
     <string name="r44_pa_top">کنار عنوان</string>
     <string name="r44_pa_more">در دکمهٔ بیشتر زیر نوار پیشرفت</string>
+    <string name="r44_no_browser">هیچ مرورگری در این دستگاه نمی‌تواند این صفحه را باز کند</string>
 </resources>

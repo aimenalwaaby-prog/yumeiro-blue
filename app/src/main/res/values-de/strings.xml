@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Alte Backups entfernt: %1$d</string>
     <string name="r44_pa_top">Neben dem Titel</string>
     <string name="r44_pa_more">Im Mehr-Knopf unter der Zeitleiste</string>
+    <string name="r44_no_browser">Kein Browser auf diesem Gerät kann diese Seite öffnen</string>
 </resources>

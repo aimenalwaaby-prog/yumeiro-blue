@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Backups antigos removidos: %1$d</string>
     <string name="r44_pa_top">Ao lado do título</string>
     <string name="r44_pa_more">No botão Mais abaixo da barra de progresso</string>
+    <string name="r44_no_browser">Nenhum navegador neste aparelho consegue abrir esta página</string>
 </resources>

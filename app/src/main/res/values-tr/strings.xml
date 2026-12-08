@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Kaldırılan eski yedekler: %1$d</string>
     <string name="r44_pa_top">Başlığın yanında</string>
     <string name="r44_pa_more">Arama çubuğunun altındaki Diğer düğmesinde</string>
+    <string name="r44_no_browser">Bu cihazdaki hiçbir tarayıcı bu sayfayı açamıyor</string>
 </resources>

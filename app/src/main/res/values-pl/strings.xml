@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Usunięte stare kopie: %1$d</string>
     <string name="r44_pa_top">Obok tytułu</string>
     <string name="r44_pa_more">W przycisku Więcej pod paskiem przewijania</string>
+    <string name="r44_no_browser">Żadna przeglądarka na tym urządzeniu nie otworzy tej strony</string>
 </resources>

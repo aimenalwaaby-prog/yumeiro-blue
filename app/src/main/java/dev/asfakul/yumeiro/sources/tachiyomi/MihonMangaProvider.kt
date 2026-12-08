@@ -99,6 +99,11 @@ class MihonMangaProvider(private val source: CatalogueSource, private val memos:
             u
         }
 
+    /** r44: the extension's own address for the title (HttpSource.getMangaUrl), else the source's address + path. */
+    override fun webUrl(url: String): String? =
+        http?.let { h -> runCatching { h.getMangaUrl(manga(url)) }.getOrNull()?.takeIf { it.startsWith("http") } }
+            ?: dev.asfakul.yumeiro.sources.manga.MangaWeb.join(baseUrl, url)
+
     private fun manga(url: String) = SManga.create().apply {
         this.url = url
         title = ""

@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Oude back-ups verwijderd: %1$d</string>
     <string name="r44_pa_top">Naast de titel</string>
     <string name="r44_pa_more">In de knop Meer onder de tijdbalk</string>
+    <string name="r44_no_browser">Geen browser op dit apparaat kan deze pagina openen</string>
 </resources>

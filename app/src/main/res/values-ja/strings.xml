@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">削除した古いバックアップ: %1$d</string>
     <string name="r44_pa_top">タイトルの横</string>
     <string name="r44_pa_more">シークバーの下の「その他」ボタン内</string>
+    <string name="r44_no_browser">このページを開けるブラウザがありません</string>
 </resources>

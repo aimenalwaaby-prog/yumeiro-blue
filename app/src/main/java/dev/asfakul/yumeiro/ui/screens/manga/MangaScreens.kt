@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.semantics.selected
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.filled.OpenInBrowser
 import dev.asfakul.yumeiro.sources.manga.MangaOfflineBook
 import dev.asfakul.yumeiro.sources.manga.MangaTlPlan
 import dev.asfakul.yumeiro.sources.manga.MangaReaderControls
@@ -622,6 +623,11 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     Column(Modifier.fillMaxSize().testTag("manga_detail")) {
         SubPageHeader(title = item.title, onBack = onBack, subtitle = provider?.name) {
             dev.asfakul.yumeiro.ui.screens.tracking.MalTrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.mangaKey(providerId, url), item.title, manga = true)
+            // r44 (owner): open the title on the source's own website, in the phone's browser.
+            val web = remember(provider, url) { provider?.let { p -> runCatching { p.webUrl(url) }.getOrNull() } }
+            if (web != null) IconButton(onClick = { openMangaInBrowser(context, web) }, modifier = Modifier.testTag("manga_open_browser")) {
+                Icon(Icons.Default.OpenInBrowser, tr(R.string.open_in_browser, "Open in browser"), tint = TextPrimary)
+            }
             IconButton(onClick = { artSheet = true }, modifier = Modifier.testTag("title_art_button")) {
                 Icon(Icons.Default.Wallpaper, tr(R.string.title_art_edit, "Poster & banner"), tint = TextPrimary)
             }
@@ -1477,5 +1483,14 @@ internal object MangaSpot {
             }
             watch.cancel()
         }
+    }
+}
+
+/** r44: the title's web page in the browser the person picked; a message when no browser is installed. */
+internal fun openMangaInBrowser(context: android.content.Context, url: String) {
+    val i = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+        .addCategory(android.content.Intent.CATEGORY_BROWSABLE).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(i) }.onFailure {
+        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, context.getString(R.string.r44_no_browser))
     }
 }

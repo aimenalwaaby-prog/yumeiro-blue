@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Anciennes sauvegardes supprimées : %1$d</string>
     <string name="r44_pa_top">À côté du titre</string>
     <string name="r44_pa_more">Dans le bouton Plus sous la barre de lecture</string>
+    <string name="r44_no_browser">Aucun navigateur de cet appareil ne peut ouvrir cette page</string>
 </resources>

@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Видалено старих копій: %1$d</string>
     <string name="r44_pa_top">Біля назви</string>
     <string name="r44_pa_more">У кнопці «Більше» під смугою перемотування</string>
+    <string name="r44_no_browser">Жоден браузер на цьому пристрої не може відкрити цю сторінку</string>
 </resources>

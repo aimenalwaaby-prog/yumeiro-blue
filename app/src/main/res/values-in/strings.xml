@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Cadangan lama dihapus: %1$d</string>
     <string name="r44_pa_top">Di samping judul</string>
     <string name="r44_pa_more">Di tombol Lainnya di bawah bilah putar</string>
+    <string name="r44_no_browser">Tidak ada browser di perangkat ini yang dapat membuka halaman ini</string>
 </resources>

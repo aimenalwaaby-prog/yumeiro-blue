@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Sandaran lama dibuang: %1$d</string>
     <string name="r44_pa_top">Di sebelah tajuk</string>
     <string name="r44_pa_more">Dalam butang Lagi di bawah bar cari</string>
+    <string name="r44_no_browser">Tiada pelayar pada peranti ini boleh membuka halaman ini</string>
 </resources>

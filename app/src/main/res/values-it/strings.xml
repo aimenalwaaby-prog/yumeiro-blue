@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">Vecchi backup rimossi: %1$d</string>
     <string name="r44_pa_top">Accanto al titolo</string>
     <string name="r44_pa_more">Nel pulsante Altro sotto la barra di avanzamento</string>
+    <string name="r44_no_browser">Nessun browser su questo dispositivo può aprire questa pagina</string>
 </resources>

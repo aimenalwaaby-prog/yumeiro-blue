@@ -5340,4 +5340,5 @@
     <string name="r44_bk_cleaned">已刪除舊備份：%1$d</string>
     <string name="r44_pa_top">標題旁邊</string>
     <string name="r44_pa_more">在進度列下方的「更多」按鈕中</string>
+    <string name="r44_no_browser">此裝置上沒有可開啟此頁面的瀏覽器</string>
 </resources>
