@@ -14,6 +14,7 @@ import androidx.media3.effect.GlEffect
 import androidx.media3.effect.GlShaderProgram
 import java.util.concurrent.Executor
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /**
  * r41 item 61, r42 rework: the player half of the Yumeiro Fluid Motion Engine, frame interpolation for low-frame-rate
@@ -63,6 +64,47 @@ class FrameBlend(
             if (n <= 1) emptyList() else (1 until n).map { prevUs + (curUs - prevUs) * it / n }
 
         const val MAX_GAP_US = 100_000L
+
+        /**
+         * Pure (r46, owner: "smooth motion not working"): the output frames for one real frame at [curUs] after the
+         * previous one at [prevUs], placed on the screen's own grid (multiples of 1 / [targetHz] from [originUs], the
+         * first frame after a seek). Each pair is (blend position 0..1, timestamp); 1 = the real frame.
+         *
+         * The old rule (n = round(Hz × spacing)) gave 24 fps on a 60 Hz screen n = 3, so 72 frames a second went to a
+         * 60 Hz panel: the sink dropped every sixth one and motion stuttered, which looked like no smoothing at all.
+         * On the grid, 24 → 60 is exactly 60 evenly spaced frames (a real frame shows only where it falls on the
+         * grid), 24 → 120 and 30 → 60 stay as before (every real frame kept). A source already near the target
+         * (spacing under 1.5 grid steps), a seek or a gap, or [maxFactor] 1, gives the real frame alone.
+         */
+        fun gridSteps(originUs: Long, prevUs: Long, curUs: Long, targetHz: Float, maxFactor: Int): List<Pair<Float, Long>> {
+            val span = curUs - prevUs
+            val alone = listOf(1f to curUs)
+            if (span <= 0 || span > MAX_GAP_US || targetHz <= 0f || maxFactor <= 1) return alone
+            val period = 1_000_000.0 / targetHz
+            if (span < period * 1.5) return alone
+            val tol = period * 0.15
+            val out = ArrayList<Pair<Float, Long>>(6)
+            var k = kotlin.math.floor((prevUs - originUs + tol) / period).toLong() + 1
+            while (true) {
+                val g = originUs + k * period
+                if (g > curUs + tol) break
+                // A real frame within 15 % of a grid step shows on the grid step (at most 2.5 ms at 60 Hz), so a
+                // 23.976 fps source keeps even spacing too.
+                if (kotlin.math.abs(g - curUs) <= tol) { out += 1f to g.roundToLong(); break }
+                out += ((g - prevUs) / span).toFloat().coerceIn(0.01f, 0.99f) to g.roundToLong()
+                k++
+            }
+            if (out.isEmpty()) return alone
+            // More frames than allowed (a cap from heat, or a very slow source): the even split, capped.
+            // A source a hair slower than the grid (23.976 on 120) now and then needs one extra frame to catch up;
+            // that is allowed while the nominal ratio is within the cap.
+            val cap = maxFactor.coerceIn(1, 5)
+            if (out.size > cap + 1 || (out.size > cap && span / period > cap + 0.5)) {
+                val n = factor(targetHz, span, maxFactor)
+                return inBetween(prevUs, curUs, n).mapIndexed { i, ts -> (i + 1).toFloat() / n to ts } + alone
+            }
+            return out
+        }
 
         /** Width of the grey copy the motion search runs on. */
         const val SMALL_W = 384
@@ -137,6 +179,8 @@ class FrameBlend(
         private var prev: GlTextureInfo? = null
         private var hasPrev = false
         private var lastPts = C.TIME_UNSET
+        /** r46: where the output grid starts (the first frame after a seek or a new stream). */
+        private var originUs = 0L
         private var held: GlTextureInfo? = null
         private var heldPts = 0L
         /** (blend position 0..1, timestamp); 1 = the real frame. */
@@ -166,12 +210,15 @@ class FrameBlend(
                 ensureTextures(glObjectsProvider, inputTexture.width, inputTexture.height)
                 held = inputTexture; heldPts = presentationTimeUs
                 // HDR frames pass through untouched (the blend works on SDR values).
-                val n = if (hdr || !hasPrev || lastPts == C.TIME_UNSET) 1
-                    else factor(fx.targetHz, presentationTimeUs - lastPts, if (HeatGuard.allowGpuUpscale(HeatGuard.level.value)) fx.maxFactor else 1)
+                val first = hdr || !hasPrev || lastPts == C.TIME_UNSET
+                if (first) originUs = presentationTimeUs
+                // r46: output times on the screen's grid (see gridSteps), not a whole factor per real frame.
+                val steps = if (first) listOf(1f to presentationTimeUs)
+                    else gridSteps(originUs, lastPts, presentationTimeUs, fx.targetHz, if (HeatGuard.allowGpuUpscale(HeatGuard.level.value)) fx.maxFactor else 1)
+                val wanted = steps.any { it.first < 1f }
                 // The grey copy of every frame (cheap); the search only when in-between frames are wanted.
-                motionReady = if (searchHere) { downscale(inputTexture); n > 1 && timedSearch() } else false
-                inBetween(lastPts, presentationTimeUs, n).forEachIndexed { i, ts -> jobs.addLast((i + 1).toFloat() / n to ts) }
-                jobs.addLast(1f to presentationTimeUs)
+                motionReady = if (searchHere) { downscale(inputTexture); wanted && timedSearch() } else false
+                steps.forEach { jobs.addLast(it) }
                 drain()
             } catch (e: Exception) { fail(e, presentationTimeUs) }
         }

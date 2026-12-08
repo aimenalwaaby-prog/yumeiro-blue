@@ -53,7 +53,7 @@ class FluidMotionTest {
     @Test fun videoTarget() {
         assertNull(FluidMotion.videoTarget(Interp.OFF, s120, cool, false))
         assertEquals(120f, FluidMotion.videoTarget(Interp.AUTO, s120, cool, false))
-        assertNull("Auto does nothing on a 60 Hz screen", FluidMotion.videoTarget(Interp.AUTO, s60, cool, false))
+        assertEquals("r46: Auto smooths to 60 on a 60 Hz screen", 60f, FluidMotion.videoTarget(Interp.AUTO, s60, cool, false))
         assertEquals(60f, FluidMotion.videoTarget(Interp.FPS60, s120, cool, false))
         assertEquals(60f, FluidMotion.videoTarget(Interp.FPS120, s60, cool, false))
         assertEquals(120f, FluidMotion.videoTarget(Interp.FPS120, s144, cool, false))

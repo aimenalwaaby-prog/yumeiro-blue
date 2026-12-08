@@ -83,7 +83,8 @@ object FluidMotion {
         if (heat != HeatGuard.Level.COOL || lowEnd) return null
         return when (interp) {
             dev.asfakul.yumeiro.player.PictureLook.Interp.OFF -> null
-            dev.asfakul.yumeiro.player.PictureLook.Interp.AUTO -> screen.maxHz.takeIf { it >= 89f }
+            // r46: Auto also smooths on 60 Hz screens (24 / 25 / 30 fps to 60); r41 left them untouched, so most phones saw no change.
+            dev.asfakul.yumeiro.player.PictureLook.Interp.AUTO -> screen.maxHz.takeIf { it >= 59f }
             dev.asfakul.yumeiro.player.PictureLook.Interp.FPS60 -> minOf(60f, screen.maxHz)
             dev.asfakul.yumeiro.player.PictureLook.Interp.FPS120 -> minOf(120f, screen.maxHz)
         }
