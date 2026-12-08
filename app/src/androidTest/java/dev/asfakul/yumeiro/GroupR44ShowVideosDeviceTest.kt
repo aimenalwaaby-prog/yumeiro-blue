@@ -86,12 +86,12 @@ class GroupR44ShowVideosDeviceTest {
     }
 
     /** Rows of the sheet: every "online_filter_<name>" row tag that names a feed provider. */
-    private fun rowsSeen(names: Set<String>): Set<String> {
+    private fun rowsSeen(names: Set<String>?): Set<String> {
         val seen = HashSet<String>()
         fun collect() {
             rule.onAllNodes(SemanticsMatcher("tag") { it.config.contains(SemanticsProperties.TestTag) }, true).fetchSemanticsNodes().forEach { n ->
                 val t = n.config[SemanticsProperties.TestTag]
-                if (t.startsWith("online_filter_")) t.removePrefix("online_filter_").let { if (it in names) seen += it }
+                if (t.startsWith("online_filter_")) t.removePrefix("online_filter_").let { if (names == null || it in names) seen += it }
             }
         }
         // r37 item 26: a name installed from several repositories is one heading that opens to its copies;
@@ -108,7 +108,7 @@ class GroupR44ShowVideosDeviceTest {
         val sheet = hasScrollToIndexAction() and hasTestTag("online_filter_list")
         if (rule.onAllNodes(sheet, true).fetchSemanticsNodes().isEmpty()) return seen
         var i = 0
-        while (i < names.size + 60) {
+        while (i < (names?.size ?: 400) + 60) {
             runCatching { rule.onAllNodes(sheet, true)[0].performScrollToIndex(i) }.onFailure { return seen.also { collect() } }
             rule.waitForIdle(); collect(); openGroups(); i += 6
         }
@@ -191,8 +191,9 @@ class GroupR44ShowVideosDeviceTest {
         FirstRun.tapVisible(rule, "online_filter")
         wait("the Show videos from sheet") { has("online_filter_sheet") }
         openAllProviders()
-        val all = enabled.map { it.name }.toSet() + ExtensionManager.feedProviders(OnlineSettings.adult.value, OnlineSettings.adultPrivate.value).map { it.name }
-        val seen = rowsSeen(all)
+        // Every row is kept: extensions that finish loading during the count show up under their provider
+        // names, which weren't known yet when the sheet opened.
+        val seen = rowsSeen(null)
         FirstRun.shot("gr44show_loading_sheet")
         runBlocking { loading.await() }
         val runtime = ExtensionManager.state.value.runtime
