@@ -35,4 +35,8 @@
         <item quantity="one">%1$d tiện ích</item>
         <item quantity="other">%1$d tiện ích</item>
     </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$d nguồn</item>
+        <item quantity="other">%1$d nguồn</item>
+    </plurals>
 </resources>

@@ -35,4 +35,8 @@
         <item quantity="one">%1$d 個擴充功能</item>
         <item quantity="other">%1$d 個擴充功能</item>
     </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$d 個來源</item>
+        <item quantity="other">%1$d 個來源</item>
+    </plurals>
 </resources>

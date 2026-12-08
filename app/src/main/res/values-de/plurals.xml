@@ -45,4 +45,8 @@
         <item quantity="one">%1$d Erweiterung</item>
         <item quantity="other">%1$d Erweiterungen</item>
     </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$d Quelle</item>
+        <item quantity="other">%1$d Quellen</item>
+    </plurals>
 </resources>

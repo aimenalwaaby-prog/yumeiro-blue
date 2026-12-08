@@ -752,9 +752,11 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                                 val name = l.name.ifBlank { l.source }.ifBlank { tr(R.string.source_3, "Source %1\$s", i + 1) }.let { if (it.length > 40) it.take(39) + "…" else it }
                                 // Round 12: quality, release, format, size and audio under every source.
                                 val facts = dev.asfakul.yumeiro.online.SourceFacts.of(l, v)
-                                dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = listOfNotNull(facts.line.ifBlank { null }, l.via?.let { "from $it" }).joinToString(" · "), low = facts.low) { OnlineSession.switchSource(context, i, pos()) }
+                                dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = facts.line.ifBlank { null }, low = facts.low, extension = l.via) { OnlineSession.switchSource(context, i, pos()) }
                             },
                             filterKey = if (groups.size > 1) g.key else null,
+                            // r44 N6: inside the group, one dropdown per extension, the title's own (d.api) first.
+                            origin = d.api.ifBlank { null },
                         )
                     }
                 } else {

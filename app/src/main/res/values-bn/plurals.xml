@@ -45,4 +45,8 @@
         <item quantity="one">%1$dটি এক্সটেনশন</item>
         <item quantity="other">%1$dটি এক্সটেনশন</item>
     </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$dটি সোর্স</item>
+        <item quantity="other">%1$dটি সোর্স</item>
+    </plurals>
 </resources>

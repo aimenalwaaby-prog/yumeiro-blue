@@ -139,6 +139,8 @@ data class WatchServer(
     val detail: String? = null,
     /** Theatre recording (CAM / TS): the detail line is tinted as a warning. */
     val low: Boolean = false,
+    /** r44 N6: the extension this source came from (null = the title's own extension, [WatchServerRow.origin]). */
+    val extension: String? = null,
     val onClick: () -> Unit,
 )
 
@@ -158,7 +160,28 @@ fun visibleServerCount(total: Int, playingIndex: Int, pages: Int): Int =
  * Round 8: groups are collapsible. [startExpanded] null = automatic (open when it holds the
  * playing source or is short; long lists of other versions start folded).
  */
-data class WatchServerRow(val label: String, val icon: ImageVector, val servers: List<WatchServer>, val startExpanded: Boolean? = null, val filterKey: String? = null)
+data class WatchServerRow(
+    val label: String, val icon: ImageVector, val servers: List<WatchServer>, val startExpanded: Boolean? = null, val filterKey: String? = null,
+    /**
+     * r44 N6 (owner): the extension the title was opened from. When set, the group lists its sources under one
+     * dropdown per extension, this one always first (even with no source of its own), the others after it.
+     */
+    val origin: String? = null,
+)
+
+/** r44 N6: one extension's sources inside a group; [index] is the first source's place in the group. */
+data class WatchExtensionSources(val name: String, val servers: List<WatchServer>, val isOrigin: Boolean)
+
+/**
+ * r44 N6: a group's sources by extension: [origin] first (empty when it has none), then each other extension in
+ * the order its first source arrived (the fast-play order). Pure.
+ */
+fun extensionSources(servers: List<WatchServer>, origin: String): List<WatchExtensionSources> {
+    val by = LinkedHashMap<String, MutableList<WatchServer>>()
+    by[origin] = mutableListOf()
+    servers.forEach { s -> by.getOrPut(s.extension?.takeIf { it.isNotBlank() } ?: origin) { mutableListOf() } += s }
+    return by.map { (n, l) -> WatchExtensionSources(n, l, n == origin) }
+}
 
 /** Round 9: one audio-language filter chip ("Original · Sub 4", "English 3"). */
 data class AudioFilterOption(val key: String, val label: String, val count: Int)
@@ -444,7 +467,6 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
     val playing = row.servers.getOrNull(playingIndex)
     // Round 12: only the playing group opens by itself; the rest stay folded until tapped.
     var open by androidx.compose.runtime.saveable.rememberSaveable(row.label) { mutableStateOf(row.startExpanded ?: (single || initiallyOpen)) }
-    var pages by androidx.compose.runtime.saveable.rememberSaveable(row.label) { mutableIntStateOf(1) }
     val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
     val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 180f else 0f, androidx.compose.animation.core.tween(if (reduced) 0 else 220), label = "serverChevron")
     Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp).testTag("watch_server_group")) {
@@ -477,22 +499,96 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
             enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(if (reduced) 0 else 260)) + fadeIn(androidx.compose.animation.core.tween(if (reduced) 0 else 200, delayMillis = if (reduced) 0 else 60)),
             exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(if (reduced) 0 else 200)) + fadeOut(androidx.compose.animation.core.tween(if (reduced) 0 else 120)),
         ) {
-            val shown = visibleServerCount(row.servers.size, playingIndex, pages)
-            Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.servers.take(shown).forEach { s -> ServerTile(s, brush) }
-                val more = row.servers.size - shown
-                if (more > 0) {
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(14))
-                            .border(1.dp, ink.copy(alpha = 0.10f), yuRound(14))
-                            .clickable { pages++ }.padding(horizontal = 14.dp, vertical = 10.dp).testTag("watch_server_more"),
-                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Default.ExpandMore, null, tint = p.accent, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(if (more > SERVER_PAGE) tr(R.string.l_show_more_of, "Show %1\$d more of %2\$d", minOf(more, SERVER_PAGE), more) else tr(R.string.l_show_more, "Show %1\$d more", more), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    }
+            if (row.origin != null) {
+                // r44 N6: Dub / Sub → the extension (its own dropdown) → its sources.
+                val exts = remember(row.servers, row.origin) { extensionSources(row.servers, row.origin) }
+                Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val openExt = exts.indexOfFirst { e -> e.servers.any { it.selected } }.takeIf { it >= 0 } ?: 0
+                    exts.forEachIndexed { i, e -> ExtensionSourceGroup(row.label, e, brush, initiallyOpen = i == openExt) }
                 }
+            } else {
+                Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ServerTiles(row.servers, row.label, brush)
+                }
+            }
+        }
+    }
+}
+
+/** A page of sources with "Show more" (the playing one always in view). */
+@Composable
+private fun ServerTiles(servers: List<WatchServer>, key: String, brush: Brush) {
+    val p = LocalMtPalette.current
+    val ink = dev.asfakul.yumeiro.ui.theme.PageInk
+    var pages by androidx.compose.runtime.saveable.rememberSaveable(key) { mutableIntStateOf(1) }
+    val shown = visibleServerCount(servers.size, servers.indexOfFirst { it.selected }, pages)
+    servers.take(shown).forEach { s -> ServerTile(s, brush) }
+    val more = servers.size - shown
+    if (more > 0) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(14))
+                .border(1.dp, ink.copy(alpha = 0.10f), yuRound(14))
+                .clickable { pages++ }.padding(horizontal = 14.dp, vertical = 10.dp).testTag("watch_server_more"),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Default.ExpandMore, null, tint = p.accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(if (more > SERVER_PAGE) tr(R.string.l_show_more_of, "Show %1\$d more of %2\$d", minOf(more, SERVER_PAGE), more) else tr(R.string.l_show_more, "Show %1\$d more", more), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/**
+ * r44 N6: one extension inside a Dub / Sub group, a dropdown of its own sources. The one playing is lit (gold rim,
+ * "Playing" state) and open; the title's own extension is marked and always listed first, even with no source.
+ */
+@Composable
+private fun ExtensionSourceGroup(group: String, e: WatchExtensionSources, brush: Brush, initiallyOpen: Boolean) {
+    val p = LocalMtPalette.current
+    val ink = dev.asfakul.yumeiro.ui.theme.PageInk
+    val playing = e.servers.any { it.selected }
+    var open by androidx.compose.runtime.saveable.rememberSaveable(group, e.name) { mutableStateOf(initiallyOpen) }
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 180f else 0f, androidx.compose.animation.core.tween(if (reduced) 0 else 220), label = "extChevron")
+    val shape = yuRound(14)
+    val expandable = e.servers.isNotEmpty()
+    val playingText = tr(R.string.playing, "Playing")
+    Column(
+        Modifier.fillMaxWidth().clip(shape)
+            .background(if (playing) p.accent.copy(alpha = 0.10f) else ink.copy(alpha = 0.03f))
+            .border(1.dp, if (playing) p.accent.copy(alpha = 0.55f) else ink.copy(alpha = 0.08f), shape)
+            .testTag(if (e.isOrigin) "watch_ext_group_origin" else "watch_ext_group"),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .then(if (expandable) Modifier.clickable(onClickLabel = if (open) tr(R.string.hide_sources, "Hide %1\$s sources", e.name) else tr(R.string.show_sources, "Show %1\$s sources", e.name)) { open = !open } else Modifier)
+                .semantics {
+                    if (expandable) stateDescription = listOfNotNull(playingText.takeIf { playing }, if (open) tr(R.string.expanded, "Expanded") else tr(R.string.collapsed, "Collapsed")).joinToString(", ")
+                    else if (playing) stateDescription = playingText
+                }
+                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .testTag("watch_ext_header"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(if (playing) Icons.Default.PlayArrow else Icons.Default.PlayCircleOutline, null, tint = if (playing) p.accent else ink.copy(alpha = 0.5f), modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(e.name, color = if (playing) p.accent else ink.copy(alpha = 0.88f), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("watch_ext_name"))
+                val n = e.servers.size
+                Text(
+                    if (n == 0) tr(R.string.no_sources, "No sources") else trPlural(R.plurals.r44_ext_sources, n, "%1\$d source", "%1\$d sources", n),
+                    color = ink.copy(alpha = 0.5f), fontSize = 11.sp, maxLines = 1,
+                )
+            }
+            if (expandable) Icon(Icons.Default.ExpandMore, null, tint = ink.copy(alpha = 0.6f), modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = turn })
+        }
+        AnimatedVisibility(
+            visible = open && expandable,
+            enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(if (reduced) 0 else 240)) + fadeIn(androidx.compose.animation.core.tween(if (reduced) 0 else 180, delayMillis = if (reduced) 0 else 50)),
+            exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(if (reduced) 0 else 180)) + fadeOut(androidx.compose.animation.core.tween(if (reduced) 0 else 110)),
+        ) {
+            Column(Modifier.padding(start = 6.dp, end = 6.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ServerTiles(e.servers, group + "|" + e.name, brush)
             }
         }
     }

@@ -67,4 +67,10 @@
         <item quantity="many">%1$d розширень</item>
         <item quantity="other">%1$d розширення</item>
     </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$d джерело</item>
+        <item quantity="few">%1$d джерела</item>
+        <item quantity="many">%1$d джерел</item>
+        <item quantity="other">%1$d джерела</item>
+    </plurals>
 </resources>

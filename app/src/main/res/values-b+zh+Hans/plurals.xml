@@ -35,4 +35,8 @@
         <item quantity="one">%1$d 个扩展</item>
         <item quantity="other">%1$d 个扩展</item>
     </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$d 个来源</item>
+        <item quantity="other">%1$d 个来源</item>
+    </plurals>
 </resources>

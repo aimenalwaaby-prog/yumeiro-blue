@@ -45,4 +45,8 @@
         <item quantity="one">%1$d uzantı</item>
         <item quantity="other">%1$d uzantı</item>
     </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$d kaynak</item>
+        <item quantity="other">%1$d kaynak</item>
+    </plurals>
 </resources>

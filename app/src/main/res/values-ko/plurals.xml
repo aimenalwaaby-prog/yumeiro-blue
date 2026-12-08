@@ -35,4 +35,8 @@
         <item quantity="one">확장 프로그램 %1$d개</item>
         <item quantity="other">확장 프로그램 %1$d개</item>
     </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">소스 %1$d개</item>
+        <item quantity="other">소스 %1$d개</item>
+    </plurals>
 </resources>
