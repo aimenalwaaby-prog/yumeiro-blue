@@ -76,8 +76,9 @@ object FluidMotion {
     }
 
     /**
-     * Pure (item 61): the output rate for the player's interpolation, or null for none. Auto only on 90 Hz+ screens
-     * (a 60 Hz screen has no clean multiple of 24 fps); battery saver, heat and low-RAM devices turn it off.
+     * Pure (item 61): the output rate for the player's interpolation, or null for none. Auto on 59 Hz+ screens
+     * (r46: output sits on the screen's grid, so 24 fps → 60 Hz is even too); battery saver, heat and low-RAM devices
+     * turn it off.
      */
     fun videoTarget(interp: dev.asfakul.yumeiro.player.PictureLook.Interp, screen: Screen, heat: HeatGuard.Level, lowEnd: Boolean): Float? {
         if (heat != HeatGuard.Level.COOL || lowEnd) return null
