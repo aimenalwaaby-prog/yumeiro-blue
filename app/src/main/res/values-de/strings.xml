@@ -5320,4 +5320,5 @@
     <string name="tg_length">Länge</string>
     <string name="tg_posted">Gepostet</string>
     <string name="r44_providers">Anbieter</string>
+    <string name="r44_tg_star_hint">Markiere Kanäle und Gruppen unter Chats mit einem Stern, um ihre Videos hier zu sehen.</string>
 </resources>

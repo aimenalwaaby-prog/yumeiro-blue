@@ -5320,4 +5320,5 @@
     <string name="tg_length">अवधि</string>
     <string name="tg_posted">पोस्ट किया गया</string>
     <string name="r44_providers">प्रोवाइडर</string>
+    <string name="r44_tg_star_hint">चैट में चैनल और ग्रुप को स्टार करें, उनके वीडियो यहाँ दिखेंगे।</string>
 </resources>

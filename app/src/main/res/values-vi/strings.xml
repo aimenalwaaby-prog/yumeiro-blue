@@ -5320,4 +5320,5 @@
     <string name="tg_length">Thời lượng</string>
     <string name="tg_posted">Đã đăng</string>
     <string name="r44_providers">Nhà cung cấp</string>
+    <string name="r44_tg_star_hint">Gắn sao kênh và nhóm trong Trò chuyện để xem video của chúng ở đây.</string>
 </resources>

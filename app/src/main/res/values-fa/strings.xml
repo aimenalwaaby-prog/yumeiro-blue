@@ -5320,4 +5320,5 @@
     <string name="tg_length">مدت</string>
     <string name="tg_posted">منتشر شده</string>
     <string name="r44_providers">ارائه‌دهندگان</string>
+    <string name="r44_tg_star_hint">کانال‌ها و گروه‌ها را در گفتگوها ستاره‌دار کنید تا ویدیوهایشان اینجا نمایش داده شود.</string>
 </resources>

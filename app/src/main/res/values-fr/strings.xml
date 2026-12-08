@@ -5320,4 +5320,5 @@
     <string name="tg_length">Durée</string>
     <string name="tg_posted">Publié</string>
     <string name="r44_providers">Fournisseurs</string>
+    <string name="r44_tg_star_hint">Ajoutez des chaînes et des groupes en favoris dans Discussions pour voir leurs vidéos ici.</string>
 </resources>

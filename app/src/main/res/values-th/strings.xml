@@ -5320,4 +5320,5 @@
     <string name="tg_length">ความยาว</string>
     <string name="tg_posted">โพสต์เมื่อ</string>
     <string name="r44_providers">ผู้ให้บริการ</string>
+    <string name="r44_tg_star_hint">ติดดาวช่องและกลุ่มในแชทเพื่อดูวิดีโอของพวกเขาที่นี่</string>
 </resources>

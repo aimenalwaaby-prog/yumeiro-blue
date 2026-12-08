@@ -5320,4 +5320,5 @@
     <string name="tg_length">Süre</string>
     <string name="tg_posted">Paylaşıldı</string>
     <string name="r44_providers">Sağlayıcılar</string>
+    <string name="r44_tg_star_hint">Videolarını burada görmek için Sohbetler\'de kanal ve grupları yıldızlayın.</string>
 </resources>

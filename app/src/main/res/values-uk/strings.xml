@@ -5320,4 +5320,5 @@
     <string name="tg_length">Тривалість</string>
     <string name="tg_posted">Опубліковано</string>
     <string name="r44_providers">Постачальники</string>
+    <string name="r44_tg_star_hint">Позначте зірочкою канали й групи в Чатах, щоб бачити тут їхні відео.</string>
 </resources>

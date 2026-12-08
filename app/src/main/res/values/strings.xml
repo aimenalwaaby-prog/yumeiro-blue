@@ -5324,4 +5324,5 @@
     <string name="tg_length">Length</string>
     <string name="tg_posted">Posted</string>
     <string name="r44_providers">Providers</string>
+    <string name="r44_tg_star_hint">Star channels and groups in Chats to see their videos here.</string>
 </resources>

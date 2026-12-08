@@ -430,6 +430,13 @@ internal fun LazyListScope.telegramHomeSignedIn(
     featured: List<TgVideo> = emptyList(), chatRows: List<TgHomeFeed.ChatRow> = emptyList(), onOpenChat: (Long) -> Unit = {},
     chatCards: List<TgHomeFeed.ChatCard> = emptyList(),
 ) {
+    // r44 N10: the home shows only starred chats; with none starred it says how to add some.
+    if (starredCount == 0) item("tg_star_hint") {
+        Column(Modifier.fillMaxWidth().padding(vertical = 24.dp).testTag("tg_home_star_hint"), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(tr(R.string.r44_tg_star_hint, "Star channels and groups in Chats to see their videos here."), color = LocalMtPalette.current.textSecondary, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            TextButton(onClick = onChats, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_home_star_open_chats")) { Text(tr(R.string.chats, "Chats")) }
+        }
+    }
     // 1. r41 item 52: the spotlight, a 3D fan cover-flow of videos from every channel and group, with Watch now.
     if (featured.isNotEmpty()) item("tg_featured") {
         TgSpotlight(
@@ -463,6 +470,7 @@ internal fun LazyListScope.telegramHomeSignedIn(
     // 4+. One row per channel / group.
     when {
         newest == null -> item("new_loading") { dev.asfakul.yumeiro.ui.components.CoverRowSkeleton(count = 3, coverWidth = 200.dp) }
+        starredCount == 0 -> Unit
         newest.isEmpty() && chatRows.isEmpty() -> item("new_empty") {
             Text(tr(R.string.tg_no_videos_in_chats, "No videos in your chats yet."), color = LocalMtPalette.current.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp).testTag("tg_new_empty"))
         }

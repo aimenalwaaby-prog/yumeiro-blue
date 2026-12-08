@@ -5320,4 +5320,5 @@
     <string name="tg_length">দৈর্ঘ্য</string>
     <string name="tg_posted">পোস্ট করা হয়েছে</string>
     <string name="r44_providers">প্রোভাইডার</string>
+    <string name="r44_tg_star_hint">চ্যাটে চ্যানেল ও গ্রুপে তারা দিন, তাদের ভিডিও এখানে দেখতে পাবেন।</string>
 </resources>

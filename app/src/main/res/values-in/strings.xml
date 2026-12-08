@@ -5320,4 +5320,5 @@
     <string name="tg_length">Durasi</string>
     <string name="tg_posted">Diposting</string>
     <string name="r44_providers">Penyedia</string>
+    <string name="r44_tg_star_hint">Beri bintang pada kanal dan grup di Obrolan untuk melihat videonya di sini.</string>
 </resources>

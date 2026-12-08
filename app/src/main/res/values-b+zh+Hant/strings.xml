@@ -5320,4 +5320,5 @@
     <string name="tg_length">時長</string>
     <string name="tg_posted">發布於</string>
     <string name="r44_providers">提供者</string>
+    <string name="r44_tg_star_hint">在「聊天」中為頻道和群組加星號，即可在此查看它們的影片。</string>
 </resources>

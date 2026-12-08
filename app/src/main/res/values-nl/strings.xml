@@ -5320,4 +5320,5 @@
     <string name="tg_length">Duur</string>
     <string name="tg_posted">Geplaatst</string>
     <string name="r44_providers">Aanbieders</string>
+    <string name="r44_tg_star_hint">Geef kanalen en groepen een ster in Chats om hun video\'s hier te zien.</string>
 </resources>
