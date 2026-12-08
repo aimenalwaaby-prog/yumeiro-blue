@@ -77,9 +77,11 @@ class GroupR44ShowVideosDeviceTest {
     private val added = HashSet<String>()
 
     /** The 90+ extensions and both repositories go again, so the classes after this one start as a normal phone. */
-    @org.junit.After fun removeWhatThisInstalled() = runBlocking {
-        added.forEach { k -> runCatching { ExtensionManager.uninstall(ctx, k) } }
-        repos.forEach { u -> runCatching { ExtensionManager.removeRepository(ctx, u) } }
+    @org.junit.After fun removeWhatThisInstalled() {
+        runBlocking {
+            added.forEach { k -> runCatching { ExtensionManager.uninstall(ctx, k) } }
+            repos.forEach { u -> runCatching { ExtensionManager.removeRepository(ctx, u) } }
+        }
         log("cleanup: removed ${added.size} extensions")
     }
 

@@ -42,6 +42,20 @@ object YtDownloads {
 
     private fun sizeOf(s: Stream): Long = runCatching { s.itagItem?.contentLength ?: -1L }.getOrDefault(-1L).coerceAtLeast(0L)
 
+    /**
+     * r44 N7: bits per second. NewPipe's averageBitrate is in kbps (160 for itag 251) and its DASH bitrate in bps, so the
+     * old mix read 160 kbps as 160 bps ("1 kbps" in the popup) and ranked audio by mixed units.
+     */
+    internal fun audioBps(averageKbps: Int, bps: Int): Int = if (averageKbps > 0) averageKbps * 1000 else bps.coerceAtLeast(0)
+
+    /** r44 N7: the stream's codec, or the one its format implies (M4A = AAC, WebM Opus = Opus) when YouTube sent none. */
+    internal fun audioCodecOf(codec: String?, format: org.schabi.newpipe.extractor.MediaFormat?): String =
+        codec?.takeIf { it.isNotBlank() } ?: when (format) {
+            org.schabi.newpipe.extractor.MediaFormat.M4A -> "mp4a"
+            org.schabi.newpipe.extractor.MediaFormat.WEBMA_OPUS, org.schabi.newpipe.extractor.MediaFormat.OPUS -> "opus"
+            else -> ""
+        }
+
     fun options(info: StreamInfo): List<YtDownloadOptions.Choice> {
         val videos = (info.videoOnlyStreams + info.videoStreams).filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }.mapNotNull { v ->
             val c = containerOf(v) ?: return@mapNotNull null
@@ -50,7 +64,7 @@ object YtDownloads {
         val audios = info.audioStreams.filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }.mapNotNull { a ->
             val c = containerOf(a) ?: return@mapNotNull null
             val original = runCatching { a.audioTrackType }.getOrNull().let { it == null || it == AudioTrackType.ORIGINAL }
-            YtDownloadOptions.Audio(a.itag, (a.averageBitrate.takeIf { it > 0 } ?: a.bitrate).coerceAtLeast(0), c, a.codec.orEmpty(), sizeOf(a), original,
+            YtDownloadOptions.Audio(a.itag, audioBps(a.averageBitrate, a.bitrate), c, audioCodecOf(a.codec, a.format), sizeOf(a), original,
                 runCatching { a.itagItem?.sampleRate ?: 0 }.getOrDefault(0).coerceAtLeast(0))
         }
         return YtDownloadOptions.build(videos, audios, Build.VERSION.SDK_INT, dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref())

@@ -53,6 +53,7 @@ class GroupR44ExtensionSectionsDeviceTest {
     @get:Rule val rule = createComposeRule()
     private fun log(s: String) = Log.i("YuR44Sec", s)
     private val calls = ConcurrentHashMap<String, AtomicInteger>()
+    private val pages = ConcurrentHashMap<String, MutableSet<Int>>()
 
     private inner class Site : MainAPI() {
         override var name = "Yu R44 Sections"
@@ -62,6 +63,7 @@ class GroupR44ExtensionSectionsDeviceTest {
         override val mainPage = mainPageOf(*(1..SECTIONS).map { "$mainUrl/s$it" to "Section $it" }.toTypedArray())
         override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
             calls.getOrPut(request.name) { AtomicInteger() }.incrementAndGet()
+            pages.getOrPut(request.name) { java.util.Collections.synchronizedSet(HashSet()) }.add(page)
             val list = (1..PER_PAGE).map { i -> newMovieSearchResponse("${request.name} p$page #$i", "${request.data}/$page/$i", TvType.Movie) }
             return newHomePageResponse(request.name, list, hasNext = page < LAST_PAGE)
         }
@@ -106,7 +108,10 @@ class GroupR44ExtensionSectionsDeviceTest {
             }
             rule.waitForIdle(); SystemClock.sleep(400)
         }
-        val shelfPages = (calls[firstSection]?.get() ?: 0) - before
+        // Every page of the first section must have been asked (page 1 by the home, the rest by the shelf reaching its
+        // end; page 2 may already come while the page scrolls, before the swipes).
+        val shelfPages = (2..LAST_PAGE).count { it in pages[firstSection].orEmpty() }
+        log("first shelf: asked during swipes ${(calls[firstSection]?.get() ?: 0) - before}")
         val line = "shelvesAtOpen=$shelves0 sectionsAsked=$asked/$SECTIONS seeAll=$seeAll firstShelfPages=$shelfPages"
         log(line)
         val pass = asked == SECTIONS && seeAll == 0 && shelfPages >= LAST_PAGE - 1

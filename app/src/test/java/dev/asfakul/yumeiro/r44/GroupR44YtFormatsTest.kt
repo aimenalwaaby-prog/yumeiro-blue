@@ -34,4 +34,14 @@ class GroupR44YtFormatsTest {
         val c = YtOneSheet.choose(choices, false, dev.asfakul.yumeiro.online.download.DownloadTracks.Pick(audio = "Audio only · Opus · 160 kbps"))
         assertEquals(251, c?.audioItag); assertTrue(c!!.audioOnly)
     }
+
+    /** NewPipe gives averageBitrate in kbps; a missing codec comes from the format (M4A = AAC, WebM Opus = Opus). */
+    @Test fun newPipeAudioUnitsAndCodec() {
+        val d = dev.asfakul.yumeiro.online.download.YtDownloads
+        assertEquals(160_000, d.audioBps(160, 0))
+        assertEquals(129_000, d.audioBps(0, 129_000))
+        assertEquals("AAC", YtDownloadOptions.codecName(d.audioCodecOf(null, org.schabi.newpipe.extractor.MediaFormat.M4A)))
+        assertEquals("Opus", YtDownloadOptions.codecName(d.audioCodecOf("", org.schabi.newpipe.extractor.MediaFormat.WEBMA_OPUS)))
+        assertEquals("opus", d.audioCodecOf("opus", org.schabi.newpipe.extractor.MediaFormat.M4A))
+    }
 }
