@@ -7,6 +7,7 @@
 
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
@@ -2106,11 +2107,14 @@ private fun VideoPlayerModalContent(
     if (docked) {
         // Watch page order: app bar (Yumeiro) → player → details / episodes.
         dev.asfakul.yumeiro.ui.theme.AppThemeLayer {
+            // r44 N1: the app bar sits on the same poster-coloured page as the watch page under the player.
+            Box(Modifier.fillMaxWidth().pageBackground()) {
             dev.asfakul.yumeiro.ui.screens.watch.PlayerBrandBar(
                 onMinimize = leavePlayer,
                 onClose = onClose,
                 minimizeLabel = if (backAction == PlayerSettings.BackAction.CLOSE || onMinimize == null) tr(R.string.close_player, "Close player") else tr(R.string.minimize_player, "Minimize player"),
             )
+            }
         }
     }
     // FINAL-49: the player surface and its controls are a separate composable lambda, not inline in
@@ -3045,7 +3049,8 @@ private fun VideoPlayerModalContent(
         }
         Column(Modifier.fillMaxWidth().weight(1f).testTag("watch_page")) {
             dev.asfakul.yumeiro.ui.theme.AppThemeLayer {
-                Column(Modifier.fillMaxSize().background(appPalette.background)) { watchPage?.invoke(this, dockHandle) }
+                // r44 N1: the watch page under the player wears the title's poster colours (wash + glow), as its details page does.
+                Column(Modifier.fillMaxSize().pageBackground()) { watchPage?.invoke(this, dockHandle) }
             }
         }
     }

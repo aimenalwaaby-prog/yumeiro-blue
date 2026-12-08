@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.watch
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.selection.toggleable
 import dev.asfakul.yumeiro.l10n.tr
@@ -144,7 +145,7 @@ fun WatchScaffold(
         }
         Box(Modifier.fillMaxWidth().weight(1f)) {
             dev.asfakul.yumeiro.ui.theme.AppThemeLayer {
-                Column(Modifier.fillMaxSize().background(app.background)) { content() }
+                Column(Modifier.fillMaxSize().pageBackground()) { content() }
             }
         }
     }
