@@ -201,6 +201,34 @@ object BackupMeta {
     fun lastBackupAt(c: Context) = p(c).getLong("last_backup_at", 0)
     fun recordBackup(c: Context) { p(c).edit().putLong("last_backup_at", System.currentTimeMillis()).commit() }
 
+    /**
+     * r44 N16 (owner: auto backups kept piling up): every backup file the app wrote, so cleaning finds it even when
+     * the folder listing can't (another folder picked since, a listing that failed, a renamed duplicate).
+     * One JSON object per file: u (uri), n (name), w (where), t (time), s (size).
+     */
+    fun ledger(c: Context): List<BackupStore.Item> = runCatching {
+        val a = JSONArray(p(c).getString("ledger", "[]") ?: "[]")
+        (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { o ->
+            val w = runCatching { BackupStore.Where.valueOf(o.optString("w")) }.getOrNull() ?: return@let null
+            BackupStore.Item(android.net.Uri.parse(o.optString("u")), o.optString("n"), o.optLong("s"), o.optLong("t"), w)
+        } }
+    }.getOrDefault(emptyList())
+
+    @Synchronized
+    fun track(c: Context, item: BackupStore.Item) = writeLedger(c, ledger(c).filterNot { it.uri == item.uri } + item)
+
+    @Synchronized
+    fun untrack(c: Context, uris: Collection<android.net.Uri>) { if (uris.isNotEmpty()) writeLedger(c, ledger(c).filterNot { it.uri in uris }) }
+
+    private fun writeLedger(c: Context, items: List<BackupStore.Item>) {
+        val a = JSONArray()
+        // newest 200: a bound, never reached by keep counts of 30 at most
+        items.sortedByDescending { it.modified }.take(200).forEach { i ->
+            a.put(JSONObject().put("u", i.uri.toString()).put("n", i.name).put("w", i.where.name).put("t", i.modified).put("s", i.size))
+        }
+        p(c).edit().putString("ledger", a.toString()).commit()
+    }
+
     /** A folder the user picked (Storage Access Framework tree), or null for the default. */
     fun folder(c: Context): String? = p(c).getString("folder_uri", null)
     fun setFolder(c: Context, uri: String?) = p(c).edit().putString("folder_uri", uri).apply()

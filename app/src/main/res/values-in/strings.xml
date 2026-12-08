@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">Judulnya tetap di pustakamu. Kamu bisa mengembalikannya di sini.</string>
     <string name="r44_cat_restore">Kembalikan kategori yang dihapus (%1$d)</string>
     <string name="r44_already_in">Sudah ada di %1$s</string>
+    <string name="r44_bk_tracked">Otomatis: %1$d · Salinan pengaman: %2$d · %3$s</string>
+    <string name="r44_bk_clean">Bersihkan cadangan lama</string>
+    <string name="r44_bk_cleaned">Cadangan lama dihapus: %1$d</string>
 </resources>

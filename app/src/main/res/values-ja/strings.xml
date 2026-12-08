@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">作品はライブラリに残ります。ここで元に戻せます。</string>
     <string name="r44_cat_restore">削除したカテゴリを戻す（%1$d）</string>
     <string name="r44_already_in">すでに%1$sにあります</string>
+    <string name="r44_bk_tracked">自動: %1$d · 安全コピー: %2$d · %3$s</string>
+    <string name="r44_bk_clean">古いバックアップを整理</string>
+    <string name="r44_bk_cleaned">削除した古いバックアップ: %1$d</string>
 </resources>

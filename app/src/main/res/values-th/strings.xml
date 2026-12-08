@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">เรื่องต่าง ๆ ยังอยู่ในคลังของคุณ นำกลับมาได้ที่นี่</string>
     <string name="r44_cat_restore">นำหมวดที่นำออกกลับมา (%1$d)</string>
     <string name="r44_already_in">อยู่ใน %1$s แล้ว</string>
+    <string name="r44_bk_tracked">อัตโนมัติ: %1$d · สำเนาสำรองกันพลาด: %2$d · %3$s</string>
+    <string name="r44_bk_clean">ล้างข้อมูลสำรองเก่า</string>
+    <string name="r44_bk_cleaned">ลบข้อมูลสำรองเก่าแล้ว: %1$d</string>
 </resources>

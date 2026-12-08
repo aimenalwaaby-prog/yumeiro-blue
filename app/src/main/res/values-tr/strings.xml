@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">Başlıkları kitaplığında kalır. Buradan geri getirebilirsin.</string>
     <string name="r44_cat_restore">Kaldırılan kategorileri geri getir (%1$d)</string>
     <string name="r44_already_in">Zaten %1$s içinde</string>
+    <string name="r44_bk_tracked">Otomatik: %1$d · Güvenlik kopyaları: %2$d · %3$s</string>
+    <string name="r44_bk_clean">Eski yedekleri temizle</string>
+    <string name="r44_bk_cleaned">Kaldırılan eski yedekler: %1$d</string>
 </resources>

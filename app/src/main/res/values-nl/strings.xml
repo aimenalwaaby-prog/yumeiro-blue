@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">De titels blijven in je bibliotheek. Je kunt hem hier terughalen.</string>
     <string name="r44_cat_restore">Verwijderde categorieën terughalen (%1$d)</string>
     <string name="r44_already_in">Staat al in %1$s</string>
+    <string name="r44_bk_tracked">Automatisch: %1$d · Veiligheidskopieën: %2$d · %3$s</string>
+    <string name="r44_bk_clean">Oude back-ups opruimen</string>
+    <string name="r44_bk_cleaned">Oude back-ups verwijderd: %1$d</string>
 </resources>

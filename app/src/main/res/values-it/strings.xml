@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">I titoli restano nella tua libreria. Puoi ripristinarla qui.</string>
     <string name="r44_cat_restore">Ripristina le categorie rimosse (%1$d)</string>
     <string name="r44_already_in">Già in %1$s</string>
+    <string name="r44_bk_tracked">Automatici: %1$d · Copie di sicurezza: %2$d · %3$s</string>
+    <string name="r44_bk_clean">Pulisci i vecchi backup</string>
+    <string name="r44_bk_cleaned">Vecchi backup rimossi: %1$d</string>
 </resources>

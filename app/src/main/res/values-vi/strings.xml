@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">Các tựa vẫn còn trong thư viện. Bạn có thể khôi phục tại đây.</string>
     <string name="r44_cat_restore">Khôi phục danh mục đã gỡ (%1$d)</string>
     <string name="r44_already_in">Đã có trong %1$s</string>
+    <string name="r44_bk_tracked">Tự động: %1$d · Bản sao an toàn: %2$d · %3$s</string>
+    <string name="r44_bk_clean">Dọn bản sao lưu cũ</string>
+    <string name="r44_bk_cleaned">Đã xoá bản sao lưu cũ: %1$d</string>
 </resources>

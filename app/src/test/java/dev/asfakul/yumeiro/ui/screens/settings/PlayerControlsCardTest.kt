@@ -66,7 +66,11 @@ class PlayerControlsCardTest {
             }
         }
         fun count(tag: String) = rule.onAllNodesWithTag(tag).fetchSemanticsNodes().size
-        assertEquals(1, count("video_previous_btn")); assertEquals(1, count("video_rewind_10s_btn")); assertEquals(1, count("video_fullscreen_btn"))
+        assertEquals(1, count("video_previous_btn")); assertEquals(1, count("video_fullscreen_btn"))
+        // r44 N15 (owner): the 10 s buttons are off by default; the switch turns them on.
+        assertEquals(0, count("video_rewind_10s_btn"))
+        rule.onNodeWithTag("qa_extra_seek").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(1, count("video_rewind_10s_btn")); assertEquals(1, count("video_forward_10s_btn"))
 
         listOf("qa_extra_prev_next", "qa_extra_seek", "qa_extra_fullscreen").forEach { rule.onNodeWithTag(it).performScrollTo().performClick() }
         rule.waitForIdle()

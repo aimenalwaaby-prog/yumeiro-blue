@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">Тайтлы останутся в библиотеке. Вернуть можно здесь.</string>
     <string name="r44_cat_restore">Вернуть убранные категории (%1$d)</string>
     <string name="r44_already_in">Уже в разделе %1$s</string>
+    <string name="r44_bk_tracked">Автоматические: %1$d · Страховочные копии: %2$d · %3$s</string>
+    <string name="r44_bk_clean">Удалить старые копии</string>
+    <string name="r44_bk_cleaned">Удалено старых копий: %1$d</string>
 </resources>

@@ -270,6 +270,16 @@ fun BackupScreen(onBack: () -> Unit) {
                 ChoiceRow(tr(R.string.keep, "Keep"), listOf(3 to "3", 5 to "5", 10 to "10"), autoKeep, "backup_auto_keep", autoOn) {
                     autoKeep = it; BackupMeta.setAutoKeep(context, it)
                 }
+                // r44 N16: what the automatic and safety backups take, and a way to clean them now.
+                val autos = items.filter { it.kind == "auto" }; val safeties = items.filter { it.kind == "safety" }
+                Text(stringResource(R.string.r44_bk_tracked, autos.size, safeties.size,
+                    android.text.format.Formatter.formatShortFileSize(context, (autos + safeties).sumOf { it.size })),
+                    color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp).testTag("backup_auto_summary"))
+                OutlinedButton(onClick = { scope.launch {
+                    val n = runCatching { BackupStore.cleanOld(context) }.getOrDefault(0)
+                    AppMessages.success(context, context.getString(R.string.r44_bk_cleaned, n)); refresh++
+                } }, enabled = autos.size > autoKeep || safeties.size > BackupStore.SAFETY_KEEP, shape = yuRound(20),
+                    modifier = Modifier.padding(vertical = 6.dp).testTag("backup_auto_clean")) { Text(stringResource(R.string.r44_bk_clean)) }
             }
 
             // Storage and cache

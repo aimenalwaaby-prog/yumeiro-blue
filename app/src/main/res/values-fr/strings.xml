@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">Ses titres restent dans ta bibliothèque. Tu peux le remettre ici.</string>
     <string name="r44_cat_restore">Remettre les catégories retirées (%1$d)</string>
     <string name="r44_already_in">Déjà dans %1$s</string>
+    <string name="r44_bk_tracked">Automatiques : %1$d · Copies de sécurité : %2$d · %3$s</string>
+    <string name="r44_bk_clean">Nettoyer les anciennes sauvegardes</string>
+    <string name="r44_bk_cleaned">Anciennes sauvegardes supprimées : %1$d</string>
 </resources>

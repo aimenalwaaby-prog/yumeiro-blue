@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">اس کے ٹائٹلز آپ کی لائبریری میں رہیں گے۔ آپ اسے یہاں سے واپس لا سکتے ہیں۔</string>
     <string name="r44_cat_restore">ہٹائی گئی کیٹیگریز واپس لائیں (%1$d)</string>
     <string name="r44_already_in">پہلے سے %1$s میں ہے</string>
+    <string name="r44_bk_tracked">خودکار: %1$d · حفاظتی کاپیاں: %2$d · %3$s</string>
+    <string name="r44_bk_clean">پرانے بیک اپ صاف کریں</string>
+    <string name="r44_bk_cleaned">ہٹائے گئے پرانے بیک اپ: %1$d</string>
 </resources>

@@ -5339,4 +5339,7 @@
     <string name="r44_cat_remove_note">Its titles stay in your library. You can bring it back here.</string>
     <string name="r44_cat_restore">Bring back removed categories (%1$d)</string>
     <string name="r44_already_in">Already in %1$s</string>
+    <string name="r44_bk_tracked">Automatic: %1$d · Safety copies: %2$d · %3$s</string>
+    <string name="r44_bk_clean">Clean old backups</string>
+    <string name="r44_bk_cleaned">Old backups removed: %1$d</string>
 </resources>

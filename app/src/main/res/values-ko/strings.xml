@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">작품은 라이브러리에 남아 있어요. 여기서 다시 되돌릴 수 있어요.</string>
     <string name="r44_cat_restore">제거한 카테고리 되돌리기 (%1$d)</string>
     <string name="r44_already_in">이미 %1$s에 있어요</string>
+    <string name="r44_bk_tracked">자동: %1$d · 안전 사본: %2$d · %3$s</string>
+    <string name="r44_bk_clean">오래된 백업 정리</string>
+    <string name="r44_bk_cleaned">삭제한 오래된 백업: %1$d</string>
 </resources>

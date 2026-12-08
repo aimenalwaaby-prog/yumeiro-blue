@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">Os títulos continuam na sua biblioteca. Você pode trazê-la de volta aqui.</string>
     <string name="r44_cat_restore">Trazer de volta categorias removidas (%1$d)</string>
     <string name="r44_already_in">Já está em %1$s</string>
+    <string name="r44_bk_tracked">Automáticos: %1$d · Cópias de segurança: %2$d · %3$s</string>
+    <string name="r44_bk_clean">Limpar backups antigos</string>
+    <string name="r44_bk_cleaned">Backups antigos removidos: %1$d</string>
 </resources>

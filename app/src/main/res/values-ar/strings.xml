@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">تبقى عناوينه في مكتبتك. يمكنك إعادته من هنا.</string>
     <string name="r44_cat_restore">إعادة الفئات المُزالة (%1$d)</string>
     <string name="r44_already_in">موجود بالفعل في %1$s</string>
+    <string name="r44_bk_tracked">تلقائية: %1$d · نسخ أمان: %2$d · %3$s</string>
+    <string name="r44_bk_clean">تنظيف النسخ القديمة</string>
+    <string name="r44_bk_cleaned">النسخ القديمة المحذوفة: %1$d</string>
 </resources>

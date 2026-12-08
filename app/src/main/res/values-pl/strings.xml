@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">Tytuły zostają w bibliotece. Możesz go tu przywrócić.</string>
     <string name="r44_cat_restore">Przywróć usunięte kategorie (%1$d)</string>
     <string name="r44_already_in">Już w: %1$s</string>
+    <string name="r44_bk_tracked">Automatyczne: %1$d · Kopie zabezpieczające: %2$d · %3$s</string>
+    <string name="r44_bk_clean">Usuń stare kopie</string>
+    <string name="r44_bk_cleaned">Usunięte stare kopie: %1$d</string>
 </resources>

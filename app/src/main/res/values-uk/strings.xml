@@ -5335,4 +5335,7 @@
     <string name="r44_cat_remove_note">Тайтли залишаться у бібліотеці. Повернути можна тут.</string>
     <string name="r44_cat_restore">Повернути прибрані категорії (%1$d)</string>
     <string name="r44_already_in">Уже в: %1$s</string>
+    <string name="r44_bk_tracked">Автоматичні: %1$d · Страхові копії: %2$d · %3$s</string>
+    <string name="r44_bk_clean">Очистити старі копії</string>
+    <string name="r44_bk_cleaned">Видалено старих копій: %1$d</string>
 </resources>
