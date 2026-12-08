@@ -59,9 +59,9 @@ class GroupR42FrostDeviceTest {
 
     @Test fun a_sheetIsFrostedGlassLikeTheDock() {
         val p = Profiles.add(ctx, "Frost", AccentTone.entries.first()); added = p.id
-        // r43: one more row, so an avatar (not the plain "Add profile" row) sits under the sheet's top strip. The r42
-        // pass measured the page through a near-blank strip (r 0.54 against 0.50); with 20 dp icons the "+" there gave
-        // too little detail (r 0.43, run 48021203976) although the sheet itself had not changed.
+        // r43: one more row, so an avatar (not the plain "Add profile" row) sits under the phone sheet's top strip. The
+        // r42 pass measured the page through a near-blank strip (r 0.54 against 0.50); with 20 dp icons the "+" there
+        // gave too little detail (r 0.43, run 48021203976) although the sheet itself had not changed.
         filler = Profiles.add(ctx, "Glass", AccentTone.entries.last()).id
         assertTrue("PIN set", Profiles.setPin(ctx, p.id, "4826"))
         FirstRun.toTabs(rule)
@@ -80,7 +80,10 @@ class GroupR42FrostDeviceTest {
         rule.waitForIdle(); SystemClock.sleep(1_800)
         val sheet = screen()
         FirstRun.shot("r42_frost_1_sheet")
-        val m = FrostMeter.measure(page, sheet, ctx.resources.displayMetrics.density, handleRow = !Edition.isTv)
+        // r43: the TV sheet is a centred dialog whose title starts right under its top edge, so TV measures a band
+        // just inside the dialog's left edge, beside the PIN pad (run 48023341661 measured the pad instead).
+        val d = ctx.resources.displayMetrics.density
+        val m = if (Edition.isTv) FrostMeter.measureTv(page, sheet, d) else FrostMeter.measure(page, sheet, d, handleRow = true)
         log("GR42_FROST sdk=${android.os.Build.VERSION.SDK_INT} tv=${Edition.isTv} $m")
         assertTrue("found the sheet's top edge · $m", m.top > 0)
         assertTrue("the page behind the strip has detail to blur · $m", m.pageEdges >= 1.5)
@@ -111,6 +114,45 @@ object FrostMeter {
             if (res / n > 6.0) { run++; if (run >= 3) return y - 2 } else run = 0
         }
         return -1
+    }
+
+    /**
+     * r43, Yumeiro TV: the dialog's left edge on the middle row (where the shot stops being the dimmed page), then a
+     * band 6..30 dp inside it over the middle 30 % of the height. Same maths as [measure], with rows for columns.
+     * [M.top] holds the left edge.
+     */
+    fun measureTv(page: Bitmap, sheet: Bitmap, density: Float): M {
+        val w = minOf(page.width, sheet.width); val h = minOf(page.height, sheet.height); val yc = h / 2
+        val a0 = w / 40; val a1 = w / 10
+        var sp = 0.0; var pp = 0.0
+        for (x in a0 until a1) { val a = luma(page.getPixel(x, yc)); sp += a * luma(sheet.getPixel(x, yc)); pp += a * a }
+        val k = if (pp > 0) sp / pp else 0.0
+        var left = -1; var run = 0
+        for (x in a1 until w / 2) {
+            if (abs(luma(sheet.getPixel(x, yc)) - k * luma(page.getPixel(x, yc))) > 6.0) { run++; if (run >= 3) { left = x - 2; break } } else run = 0
+        }
+        if (left < 0) return M(-1, 0, 0, 0.0, 0.0, 1.0, 0.0, 0.0)
+        val x0 = left + (6 * density).toInt(); val x1 = left + (30 * density).toInt()
+        val ys = (h * 35 / 100 until h * 65 / 100).toList()
+        fun edges(b: Bitmap): Double {
+            var e = 0.0; var n = 0
+            for (y in ys) for (x in x0 until x1) {
+                val c = luma(b.getPixel(x, y))
+                e += abs(c - luma(b.getPixel(x + 1, y))) + abs(c - luma(b.getPixel(x, y + 1))); n++
+            }
+            return if (n == 0) 0.0 else e / n
+        }
+        val pe = edges(page); val se = edges(sheet)
+        fun row(b: Bitmap, y: Int): Double { var s = 0.0; for (x in x0 until x1) s += luma(b.getPixel(x, y)); return s / (x1 - x0) }
+        val pRaw = DoubleArray(h) { row(page, it) }
+        val rad = (28 * density / 2).toInt().coerceAtLeast(1)
+        val pSoft = ys.map { y -> var s = 0.0; var n = 0; for (i in (y - rad)..(y + rad)) if (i in 0 until h) { s += pRaw[i]; n++ }; s / n }
+        val sRow = ys.map { row(sheet, it) }
+        val ma = pSoft.average(); val mb = sRow.average()
+        var cov = 0.0; var va = 0.0; var vb = 0.0
+        for (i in ys.indices) { val a = pSoft[i] - ma; val b = sRow[i] - mb; cov += a * b; va += a * a; vb += b * b }
+        val r = if (va > 0 && vb > 0) cov / sqrt(va * vb) else 0.0
+        return M(left, x0, x1, pe, se, if (pe > 0) se / pe else 1.0, r, sqrt(vb / ys.size))
     }
 
     fun measure(page: Bitmap, sheet: Bitmap, density: Float, handleRow: Boolean): M {
