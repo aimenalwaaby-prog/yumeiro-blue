@@ -44,6 +44,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -249,7 +251,7 @@ private fun ActionMore(
     items: List<PlayerActionRowPlan.Item>, sleepLabel: String?, enhanceLabel: String?, rotationDegrees: Int,
     actions: Map<PlayerActionRowPlan.Item, () -> Unit>,
 ) {
-    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var open by remember { mutableStateOf(false) }
     val on = sleepLabel != null || rotationDegrees != 0 || (enhanceLabel != null && enhanceLabel != tr(R.string.off, "Off"))
     Box {
         PlayerTile(Icons.Rounded.Tune, tr(R.string.more, "More"), { open = true }, "video_more_btn",
