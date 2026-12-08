@@ -37,4 +37,11 @@ class R43IconSizeTest {
         val t = File(main, "ui/components/YuIcon.kt").readText()
         assertTrue(t.contains("modifier.size(YuIconDefaults.size(UiScale.compact))"))
     }
+
+    /** AnymeX header buttons are 40 dp: the glass disc is 40 dp with an 18 dp glyph, touch area kept at 44 dp. */
+    @Test fun d_glassHeaderButton40() {
+        val t = File(main, "ui/components/MTTopBar.kt").readText()
+        assertTrue(t.contains("size: Int = 40,"))
+        assertTrue(t.contains(".size(maxOf(size, 44).dp)"))
+    }
 }
