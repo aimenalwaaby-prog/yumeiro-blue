@@ -18,9 +18,17 @@
 - مستودع CloudStream الذي تفشل كل قوائم `plugins.json` الخاصة به يظهر الآن كغير متاح مع سبب الاتصال/البيانات، بينما لا يفشل المستودع إذا أجابت قائمة واحدة ورفضت أخرى. هذا يمنع عرض مستودع فارغ على أنه سليم.
 - لم أغيّر مسارات Aniyomi أو Mihon أو LNReader؛ التغييرات محصورة بتنزيل CloudStream، جلب قوائمه، وواجهة المتصفح المشتركة.
 
+## سبب فشل تثبيت إضافات CloudStream وإصلاحه
+
+التقارير الثلاثة بتاريخ 2026-12-09 تثبت أن الفشل كان داخل `ExtensionScanner`. السبب المباشر أن جدول بصمات الفحص يستخدم مفاتيح إنجليزية ثابتة، بينما كان إنشاء القواعد يمرر العنوان المترجم إلى `PRINTS.getValue(title)`. عند تشغيل التطبيق بالعربية أصبح المفتاح مثل `تشغّل أوامر النظام`، فحدث `NoSuchElementException` داخل التهيئة الساكنة، ثم ظهر كسلسلة `ExceptionInInitializerError` و`NoClassDefFoundError: t62`.
+
+تم إصلاح ذلك بفصل مفتاح الفحص الثابت عن العنوان المعروض للمستخدم. أصبح `rule()` يستخدم مفتاحًا إنجليزيًا ثابتًا للخريطة، ويستخدم العنوان المترجم للواجهة فقط. كما طابقت مرحلة تحميل الإضافة ترتيب CloudStream الرسمي بتسجيل الإضافة قبل `load()` وإزالتها عند الفشل؛ هذا يدعم الإضافات التي تفحص `PluginManager` أثناء التهيئة. [1]
+
+ملفا `.cs3` الحقيقيان اللذان فُحصا سابقًا كانا ZIP صالحين، و`fileHash` المعلن تطابق مع SHA-256 الفعلي. لذلك لم يكن checksum أو HTML سبب هذه الحالة.
+
 ## فحص البناء
 
-تم تشغيل `git diff --check` بنجاح. محاولة `./gradlew test --no-daemon` توقفت قبل التجميع لأن Android SDK غير موجود في هذه البيئة (`SDK location not found`)، كما لا يوجد `adb` أو `sdkmanager`. لذلك لم يتم إنشاء APK هنا، ولم يتم الادعاء بنجاح اختبارات JVM أو البناء.
+تم تشغيل `git diff --check` بنجاح. محاولة `./gradlew testMobileDebugUnitTest --no-daemon` توقفت قبل التجميع لأن Android SDK غير موجود في هذه البيئة (`SDK location not found`)، كما لا يوجد `adb` أو `sdkmanager`. لذلك لم يتم إنشاء APK هنا، ولم يتم الادعاء بنجاح اختبارات JVM أو البناء.
 
 ## ما يجب تنفيذه على جهاز البناء المحلي
 
@@ -42,3 +50,7 @@ apkanalyzer manifest application-id app/build/outputs/apk/mobile/debug/app-mobil
 4. نشر إصدار أعلى في Releases الخاصة بـ `aimenalwaaby-prog/yumeiro-blue` فقط.
 5. التحقق من ظهور إشعار التحديث في الأزرق فقط، ثم التحقق من عدم تغير الرسمي.
 6. الاحتفاظ بمفتاح توقيع الفورك نفسه لكل إصدار لاحق.
+
+## References
+
+[1]: https://raw.githubusercontent.com/recloudstream/cloudstream/master/app/src/main/java/com/lagradost/cloudstream3/plugins/PluginManager.kt "CloudStream PluginManager الرسمي"

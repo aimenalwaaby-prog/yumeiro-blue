@@ -781,13 +781,18 @@ object ExtensionManager {
                     instance.resources = Resources(assets, context.resources.displayMetrics, context.resources.configuration)
                 }
             }
+            // CloudStream publishes the plugin and its loader before calling load(). Some real
+            // extensions inspect PluginManager during initialization (for example helper or
+            // aggregator plugins); registering only after load() makes those extensions appear
+            // absent and can make their initialization fail. Keep the same ordering as the
+            // upstream PluginManager, while removing the entry again in the catch block below.
+            synchronized(plugins) { plugins[ext.key] = instance }
             PluginManagerHook.currentlyLoading(file.absolutePath)
             // CloudStream loads plugins with the activity as context; some extensions rely on that.
             val loadContext = com.lagradost.cloudstream3.CommonActivity.activity ?: context
             try {
                 if (instance is Plugin) instance.load(loadContext) else instance.load()
             } finally { PluginManagerHook.currentlyLoading(null) }
-            synchronized(plugins) { plugins[ext.key] = instance }
             val mine = APIHolder.allProviders.toList().filter { it.sourcePlugin == file.absolutePath }
             mine.forEach { api -> runCatching { api.init() } }
             Log.i(TAG, "Loaded ${ext.internalName}: ${mine.map { it.name }}")
@@ -795,6 +800,7 @@ object ExtensionManager {
         } catch (t: Throwable) {
             Log.e(TAG, "Failed to load ${ext.internalName}", t)
             // Remove anything it managed to register before failing.
+            synchronized(plugins) { plugins.remove(ext.key) }
             removeRegistrations(file.absolutePath)
             LoadInfo(error = describeLoadError(t))
         }
