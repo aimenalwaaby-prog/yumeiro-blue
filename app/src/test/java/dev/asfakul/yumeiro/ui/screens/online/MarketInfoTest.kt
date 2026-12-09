@@ -41,7 +41,7 @@ class MarketInfoTest {
             authors = listOf("phisher98"), tvTypes = listOf("Anime"), language = "hi",
             repoUrl = "https://raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/builds/repo.json", repoName = "Phisher",
         )
-        rule.setContent { dev.asfakul.yumeiro.ui.theme.MTPlayerTheme { MarketInfoSheet(ext, installedVersion = null, hasUpdate = false, onInstall = {}, onManage = {}, onDismiss = {}) } }
+        rule.setContent { dev.asfakul.yumeiro.ui.theme.MTPlayerTheme { MarketInfoSheet(ext, installedVersion = null, hasUpdate = false, preview = null, previewLoading = false, previewError = null, onPreview = {}, onInstall = {}, onManage = {}, onDismiss = {}) } }
         rule.waitForIdle()
         rule.onNodeWithTag("market_info_HindiSubAnime").assertExists()
         rule.onNodeWithText("phisher98").assertExists()

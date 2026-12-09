@@ -96,6 +96,12 @@
     <string name="found_automatically_from_cloudstreams_community">Found automatically from CloudStream\'s community list and GitHub. Curated repositories are checked and mirrored by the market.</string>
     <string name="update_all">Update all (%1$s)</string>
     <string name="extensions_are_third_party_code_found">Extensions are third-party code found automatically. Yumeiro doesn\'t host or check their content and never bypasses DRM or logins. Install only what you trust and are allowed to watch.</string>
+    <string name="extension_preview">Preview before installing</string>
+    <string name="extension_preview_hint">Downloads this extension temporarily, runs its safety checks, and lists the providers it exposes. It is not installed.</string>
+    <string name="preview_loading">Previewing extension…</string>
+    <string name="preview_failed">This extension could not be previewed safely.</string>
+    <string name="preview_safety">Safety check: %1$s</string>
+    <string name="preview_provider_count">%1$d providers found</string>
     <string name="in_repos">in %1$s repos</string>
     <string name="installed">Installed</string>
     <string name="add_repository">Add repository</string>

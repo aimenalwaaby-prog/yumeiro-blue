@@ -97,6 +97,12 @@
     <string name="found_automatically_from_cloudstreams_community">عُثر عليها تلقائيًا من قائمة مجتمع CloudStream ومن GitHub. المستودعات المختارة يفحصها السوق ويحتفظ بنسخة منها.</string>
     <string name="update_all">تحديث الكل (%1$s)</string>
     <string name="extensions_are_third_party_code_found">الإضافات شيفرة من أطراف أخرى يُعثر عليها تلقائيًا. لا يستضيف Yumeiro محتواها ولا يتحقق منه، ولا يتجاوز أبدًا DRM أو تسجيلات الدخول. ثبّت فقط ما تثق به وما يُسمح لك بمشاهدته.</string>
+    <string name="extension_preview">معاينة قبل التثبيت</string>
+    <string name="extension_preview_hint">ينزّل الإضافة مؤقتًا، ويفحص أمانها، ويعرض المزوّدين الذين تسجّلهم. لا يتم تثبيتها.</string>
+    <string name="preview_loading">جارٍ معاينة الإضافة…</string>
+    <string name="preview_failed">تعذّرت معاينة هذه الإضافة بأمان.</string>
+    <string name="preview_safety">فحص الأمان: %1$s</string>
+    <string name="preview_provider_count">عُثر على %1$d مزوّد</string>
     <string name="in_repos">في %1$s مستودع</string>
     <string name="installed">مثبّتة</string>
     <string name="add_repository">إضافة مستودع</string>

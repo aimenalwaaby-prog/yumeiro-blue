@@ -118,6 +118,10 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
     var showRepoDialog by remember { mutableStateOf(false) }
     // UX-MARKET-1: the extension whose details sheet is open (by key, so a list refresh keeps it).
     var infoKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var previewKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var preview by remember { mutableStateOf<ExtensionManager.Probe?>(null) }
+    var previewLoading by remember { mutableStateOf(false) }
+    var previewError by remember { mutableStateOf<String?>(null) }
     var showLanguages by remember { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var showFilters by remember { mutableStateOf(false) }
@@ -405,7 +409,18 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
     infoKey?.let { k -> visible.firstOrNull { it.key == k } }?.let { ext ->
         MarketInfoSheet(
             ext = ext, installedVersion = installedKeys[ext.key]?.version, hasUpdate = ext.key in updates,
-            onInstall = { install(ext) }, onManage = onOpenExtensions, onDismiss = { infoKey = null },
+            preview = preview.takeIf { previewKey == ext.key }, previewLoading = previewLoading && previewKey == ext.key, previewError = previewError.takeIf { previewKey == ext.key },
+            onPreview = {
+                previewKey = ext.key; preview = null; previewError = null; previewLoading = true
+                scope.launch {
+                    runCatching { ExtensionManager.probe(context, ext) }
+                        .onSuccess { result -> if (result == null) previewError = tr(R.string.preview_failed, "This extension could not be previewed safely.") else preview = result }
+                        .onFailure { previewError = OnlineErrors.friendly(it) }
+                    previewLoading = false
+                }
+            },
+            onInstall = { install(ext) }, onManage = onOpenExtensions,
+            onDismiss = { preview?.let { ExtensionManager.release(it) }; preview = null; previewKey = null; previewError = null; previewLoading = false; infoKey = null },
         )
     }
     if (showRepoDialog) InputDialog(
@@ -528,10 +543,10 @@ private fun MarketCard(
                         Icon(Icons.Default.Check, null, tint = SpotifyGreen, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.installed), color = TextPrimary, maxLines = 1, softWrap = false)
                     }
                     else -> Button(
-                        onClick = onInstall, enabled = !ext.isDown && ext.apiVersion <= OnlineRuntime.API_VERSION,
+                        onClick = onInfo, enabled = !ext.isDown && ext.apiVersion <= OnlineRuntime.API_VERSION,
                         colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), shape = yuRound(20),
                         modifier = Modifier.testTag("market_install_${ext.internalName}"),
-                    ) { Text(if (ext.isDown) tr(R.string.down, "Down") else tr(R.string.install, "Install")) }
+                    ) { Text(if (ext.isDown) tr(R.string.down, "Down") else tr(R.string.view_details, "View details")) }
                 }
             }
             ext.description?.takeIf { it.isNotBlank() }?.let {

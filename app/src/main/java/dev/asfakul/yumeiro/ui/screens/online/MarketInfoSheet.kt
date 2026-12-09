@@ -34,8 +34,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.size
 import dev.asfakul.yumeiro.online.OnlineRuntime
 import dev.asfakul.yumeiro.online.RemoteExtension
+import dev.asfakul.yumeiro.online.ExtensionManager
 import dev.asfakul.yumeiro.ui.components.sheetDragHandle
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 
@@ -60,7 +62,8 @@ internal fun repoPage(url: String?): String? {
 @Composable
 internal fun MarketInfoSheet(
     ext: RemoteExtension, installedVersion: Int?, hasUpdate: Boolean,
-    onInstall: () -> Unit, onManage: () -> Unit, onDismiss: () -> Unit,
+    preview: ExtensionManager.Probe?, previewLoading: Boolean, previewError: String?,
+    onPreview: () -> Unit, onInstall: () -> Unit, onManage: () -> Unit, onDismiss: () -> Unit,
 ) {
     val p = LocalMtPalette.current
     val uri = LocalUriHandler.current
@@ -94,12 +97,33 @@ internal fun MarketInfoSheet(
                 }
             }
             ext.compatNote?.let { Spacer(Modifier.height(10.dp)); Text(it, color = WarnColor, fontSize = 13.sp, lineHeight = 18.sp) }
+            Spacer(Modifier.height(14.dp))
+            Text(tr(R.string.extension_preview, "Preview before installing"), color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            Text(tr(R.string.extension_preview_hint, "Downloads this extension temporarily, runs its safety checks, and lists the providers it exposes. It is not installed."), color = p.textSecondary, fontSize = 12.sp, lineHeight = 17.sp)
+            Spacer(Modifier.height(8.dp))
+            when {
+                previewLoading -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), color = p.accent, strokeWidth = 2.dp)
+                    Spacer(Modifier.width(8.dp)); Text(tr(R.string.preview_loading, "Previewing extension…"), color = p.textSecondary, fontSize = 12.sp)
+                }
+                previewError != null -> Text(previewError, color = WarnColor, fontSize = 12.sp, lineHeight = 17.sp)
+                preview != null -> Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.testTag("market_preview_result")) {
+                    val level = preview.report.level.name.lowercase().replaceFirstChar { it.uppercase() }
+                    Text(tr(R.string.preview_safety, "Safety check: %1\$s", level), color = if (level == "Safe") p.accent else WarnColor, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(tr(R.string.preview_provider_count, "%1\$d providers found", preview.apis.size), color = p.textSecondary, fontSize = 12.sp)
+                    preview.apis.forEach { api -> Text("• ${api.name}", color = p.textPrimary, fontSize = 12.sp, maxLines = 1) }
+                    preview.report.findings.take(3).forEach { finding -> Text("• ${finding.title}", color = WarnColor, fontSize = 11.sp, maxLines = 2) }
+                }
+            }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 repoPage(ext.repoUrl)?.let { page ->
                     OutlinedButton(onClick = { runCatching { uri.openUri(page) } }, modifier = Modifier.heightIn(min = 48.dp).testTag("market_info_repo")) { Text(stringResource(R.string.repository_page), color = p.textPrimary) }
                 }
                 Spacer(Modifier.weight(1f))
+                OutlinedButton(onClick = onPreview, enabled = !previewLoading && preview == null && ext.apiVersion <= OnlineRuntime.API_VERSION && !ext.isDown, modifier = Modifier.heightIn(min = 48.dp).testTag("market_info_preview")) {
+                    Text(tr(R.string.preview, "Preview"), color = p.textPrimary)
+                }
                 when {
                     hasUpdate -> Button(onClick = { onInstall(); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.update)) }
                     installedVersion != null -> OutlinedButton(onClick = { onManage(); onDismiss() }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.manage), color = p.textPrimary) }

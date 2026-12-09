@@ -28,7 +28,13 @@
 
 ## فحص البناء
 
-تم تشغيل `git diff --check` بنجاح. محاولة `./gradlew testMobileDebugUnitTest --no-daemon` توقفت قبل التجميع لأن Android SDK غير موجود في هذه البيئة (`SDK location not found`)، كما لا يوجد `adb` أو `sdkmanager`. لذلك لم يتم إنشاء APK هنا، ولم يتم الادعاء بنجاح اختبارات JVM أو البناء.
+تم دمج آخر تحديثات المطور من `upstream/main` في `blue-main` مع بقاء تعديلات استقلال الفورك وإصلاح CloudStream والمعاينة محفوظة. بعد تثبيت Android SDK Platform 37.0 وBuild Tools 36، نجح `./gradlew assembleMobileDebug --no-daemon`.
+
+تم التحقق من APK الناتج نفسه عبر محلل APK يعمل على ARM. المعرّف هو `com.aimenalwaaby.yumeiro.blue.debug`، والاسم `2.3.0-debug`، ورمز الإصدار `229000`. لاحقة `.debug` مقصودة للتثبيت الجانبي؛ نسخة release الأساسية تبقى `com.aimenalwaaby.yumeiro.blue`.
+
+شغّل اختبار الوحدات `testMobileDebugUnitTest` ومرّ التجميع حتى الاختبارات. النتيجة: 3515 اختبارًا، 18 فشلًا، و11 متجاوزًا. الإخفاقات المتبقية في اختبارات النسخ الاحتياطي، وقواعد الترجمة، وتوقعات اسم/معرّف النسخة الرسمية بعد الدمج؛ لا يوجد خطأ تجميع في مسار معاينة الإضافات.
+
+ميزة معاينة الإضافة أصبحت متاحة من سوق CloudStream. بطاقة الإضافة غير المثبتة تفتح التفاصيل بدل التثبيت المباشر. زر «معاينة» ينزّل ملفًا مؤقتًا، يفحصه، يشغله مؤقتًا، يعرض المزوّدين، ثم يحرره عند إغلاق النافذة دون إضافته إلى قائمة المثبتة.
 
 ## ما يجب تنفيذه على جهاز البناء المحلي
 
@@ -38,7 +44,7 @@
 apkanalyzer manifest application-id app/build/outputs/apk/mobile/debug/app-mobile-debug.apk
 ```
 
-يجب أن تكون النتيجة `com.aimenalwaaby.yumeiro.blue`.
+يجب أن تكون نتيجة release `com.aimenalwaaby.yumeiro.blue`، بينما APK debug المستخدم للاختبار الجانبي يكون `com.aimenalwaaby.yumeiro.blue.debug`.
 
 ## اختبار Android الإلزامي
 
