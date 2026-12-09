@@ -56,7 +56,8 @@ object NovelOffline {
 
     private fun hash(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).take(12).joinToString("") { "%02x".format(it) }
     fun chapterKey(pluginId: String, chapterPath: String) = "n_" + hash("$pluginId|$chapterPath")
-    private fun root(c: Context) = File(c.applicationContext.filesDir, DIR)
+    /** r42: per profile, like manga ([Profiles.file]). */
+    private fun root(c: Context) = dev.asfakul.yumeiro.profiles.Profiles.file(c.applicationContext, DIR)
     private fun bookDir(c: Context, pluginId: String, path: String) = File(root(c), "b_" + hash("$pluginId|$path"))
     private fun chapterFile(dir: File, chapterPath: String) = File(dir, hash(chapterPath) + ".html")
 

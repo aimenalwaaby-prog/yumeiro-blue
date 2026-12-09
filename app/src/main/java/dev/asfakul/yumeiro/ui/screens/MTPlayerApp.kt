@@ -14,6 +14,7 @@ import dev.asfakul.yumeiro.ui.screens.watch.StreamPlayerOverlay
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -939,7 +940,15 @@ fun MTPlayerApp(
     val subNavOn = subDockAllowed && onMainDestination
     val subBarOn = subDockAllowed && (onMainDestination || playbackState.currentTrack != null)
     val subRunsUnderDock = subNavOn && (currentRoute == Screen.ReadingLibrary.route || currentRoute == Screen.Settings.route)
-    Box(modifier = Modifier.fillMaxSize().pageBackground()) {
+    Box(modifier = Modifier.fillMaxSize().pageBackground()
+        // r46: a remote key pressed while focus is behind the open player brings focus into the player.
+        .onPreviewKeyEvent { e ->
+            val k = e.nativeKeyEvent.keyCode
+            val nav = k == android.view.KeyEvent.KEYCODE_DPAD_UP || k == android.view.KeyEvent.KEYCODE_DPAD_DOWN ||
+                k == android.view.KeyEvent.KEYCODE_DPAD_LEFT || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ||
+                k == android.view.KeyEvent.KEYCODE_DPAD_CENTER || k == android.view.KeyEvent.KEYCODE_ENTER
+            dev.asfakul.yumeiro.ui.screens.video.PlayerFocusGuard.onKey(e.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN, k, nav)
+        }) {
         // GATE-1-RENDER: first-use GPU programs compile in idle frames, drawn under every page.
         dev.asfakul.yumeiro.ui.components.ShaderPrewarmHost(remember { dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.SHADER_PREWARM) })
         Scaffold(
@@ -1836,8 +1845,39 @@ fun MTPlayerApp(
             )
         }
 
+        // r44 music: a long-press on a YouTube Music song opens this same sheet.
+        LaunchedEffect(Unit) {
+            dev.asfakul.yumeiro.music.MusicActions.request.collect { t -> if (t != null) { viewModel.openTrackOptions(t); dev.asfakul.yumeiro.music.MusicActions.taken() } }
+        }
+        var editingTrack by remember { mutableStateOf<dev.asfakul.yumeiro.data.model.AudioTrack?>(null) }
+        val ringScope = rememberCoroutineScope()
+        // Android 9 only: copying a downloaded song into Ringtones needs storage access.
+        var ringAfterStorage by remember { mutableStateOf<dev.asfakul.yumeiro.data.model.AudioTrack?>(null) }
+        fun setRingtone(track: dev.asfakul.yumeiro.data.model.AudioTrack) {
+            if (!dev.asfakul.yumeiro.music.Ringtones.canWrite(context)) {
+                dev.asfakul.yumeiro.ui.components.AppMessages.info(context, tr(R.string.rt_allow, "Allow Yumeiro to modify system settings, then tap Set as ringtone again"))
+                dev.asfakul.yumeiro.music.Ringtones.askPermission(context)
+                return
+            }
+            ringScope.launch {
+                val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.music.Ringtones.set(context, track) } }
+                if (r.isSuccess) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.rt_done, "“%1\$s” is your ringtone now", track.title))
+                else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.rt_failed, "Couldn't set the ringtone"))
+            }
+        }
+        val storageAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+            val t = ringAfterStorage; ringAfterStorage = null
+            if (ok && t != null) setRingtone(t) else if (t != null) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.rt_failed, "Couldn't set the ringtone"))
+        }
+
         // Song Options Bottom Sheet
         actionTrack?.let { track ->
+            val yt = remember(track) { dev.asfakul.yumeiro.online.download.SongDownloads.fromTrack(track) }
+            // Whether the song has a file on the phone (a disk check, so off the main thread).
+            val ringable by androidx.compose.runtime.produceState(false, track) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.music.Ringtones.sourceOf(context, track) != null }
+            }
+            val pins by dev.asfakul.yumeiro.youtube.music.SpeedDial.pinned.collectAsState()
             SongActionBottomSheet(
                 track = track,
                 onDismiss = viewModel::closeTrackOptions,
@@ -1846,10 +1886,26 @@ fun MTPlayerApp(
                 onAddToPlaylist = { viewModel.openAddToPlaylist(listOf(track.id)) },
                 onToggleFavorite = { viewModel.onToggleFavorite(track) },
                 onShowDetails = { trackForDetailsDialog = track },
-                onDownload = if (dev.asfakul.yumeiro.online.download.SongDownloads.fromTrack(track) != null) ({
+                onDownload = if (yt != null) ({
                     dev.asfakul.yumeiro.online.download.SongDownloads.ask(track)
                 }) else null,
+                onPin = yt?.let { item -> {
+                    val now = dev.asfakul.yumeiro.youtube.music.SpeedDial.toggle(context, item)
+                    dev.asfakul.yumeiro.ui.components.AppMessages.success(context,
+                        if (now) tr(R.string.sd_pinned, "Pinned to speed dial") else tr(R.string.sd_unpinned, "Removed from speed dial"))
+                } },
+                pinned = yt != null && pins.any { it.id == yt.id },
+                onEdit = { editingTrack = track },
+                onRingtone = if (ringable) ({
+                    if (dev.asfakul.yumeiro.music.Ringtones.needsStorage(context, track)) {
+                        ringAfterStorage = track
+                        storageAsk.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    } else setRingtone(track)
+                }) else null,
             )
+        }
+        editingTrack?.let { t ->
+            dev.asfakul.yumeiro.ui.screens.music.SongEditDialog(t, onSave = { e -> viewModel.editTrack(t, e) }, onDismiss = { editingTrack = null })
         }
 
         // One "Download song" sheet for every Music surface (Online, Mix, Now Playing options).
@@ -2143,11 +2199,19 @@ fun MTPlayerApp(
         // (the rail is on the left), so the pill floated at 72 % of a 540 dp screen, over the Home cards
         // (tv-api34: a quick card left 44 dp uncovered under it). TV: at the bottom, above the mini player.
         val tvMessages = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
-        AppMessageHost(bottomPadding = when {
-            isSubpage && !subBarOn -> androidx.compose.ui.unit.Dp(24f)
-            tvMessages -> if (playbackState.currentTrack != null) androidx.compose.ui.unit.Dp(96f) else androidx.compose.ui.unit.Dp(24f)
-            else -> androidx.compose.ui.unit.Dp(150f)
-        })
+        // r42: on a phone the message sits just over the dock (nav bar, plus the mini player when music plays): the dock
+        // measures itself (tabBottomH, from the screen's bottom edge), so the pill is 10 dp above it on every phone.
+        // The fixed 150 dp left it floating near the middle of the page when no music was playing.
+        val dockUnder = !tvMessages && dockShown && tabBottomH > 0.dp
+        AppMessageHost(
+            bottomPadding = when {
+                dockUnder -> tabBottomH + dev.asfakul.yumeiro.ui.components.AppMessagePlace.GAP
+                isSubpage && !subBarOn -> androidx.compose.ui.unit.Dp(24f)
+                tvMessages -> if (playbackState.currentTrack != null) androidx.compose.ui.unit.Dp(96f) else androidx.compose.ui.unit.Dp(24f)
+                else -> androidx.compose.ui.unit.Dp(24f)
+            },
+            fromScreenBottom = dockUnder,
+        )
 
         // In-app updater popup (GitHub Releases). Hidden during splash and fullscreen video.
         dev.asfakul.yumeiro.ui.components.AfterFirstFrame { UpdateHost(enabled = !showSplash && activePlayingVideo == null) }

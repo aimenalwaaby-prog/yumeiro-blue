@@ -41,4 +41,12 @@
         <item quantity="one">%d عنوان</item>
         <item quantity="other">%d عنوان</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="one">%1$d افزونه</item>
+        <item quantity="other">%1$d افزونه</item>
+    </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$d منبع</item>
+        <item quantity="other">%1$d منبع</item>
+    </plurals>
 </resources>

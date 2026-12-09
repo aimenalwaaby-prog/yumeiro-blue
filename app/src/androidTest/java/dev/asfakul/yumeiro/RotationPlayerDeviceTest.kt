@@ -147,13 +147,27 @@ class RotationPlayerDeviceTest {
     private fun tapRotate() {
         controlsUp()
         if (has("video_rotate_btn")) { rule.onNodeWithTag("video_rotate_btn", true).performClick(); return }
-        rule.onNodeWithTag("video_more_btn", true).performClick()
-        rule.waitUntil(5_000) { has("video_rotate_btn_menu") }
+        // The controls hide themselves after a few seconds; a tap that lands while they fade only hides them, so the
+        // controls are brought back and More tapped again (max 3 tries).
+        for (attempt in 1..3) {
+            controlsUp()
+            runCatching { rule.onNodeWithTag("video_more_btn", true).performClick() }
+            if (runCatching { rule.waitUntil(3_000) { has("video_rotate_btn_menu") }; true }.getOrDefault(false)) break
+            log("More menu not open, try $attempt")
+        }
+        rule.waitUntil(3_000) { has("video_rotate_btn_menu") }
         shot("more_menu")
         rule.onNodeWithTag("video_rotate_btn_menu", true).performClick()
     }
 
     private fun expectTurn(deg: Int, label: String) {
+        // TV (Renderer AUTO = surface): the picture is turned on the GPU, the view itself is not rotated.
+        if (dev.asfakul.yumeiro.ui.screens.video.usesSurfaceRenderer()) {
+            rule.waitUntil(5_000) { dev.asfakul.yumeiro.player.VideoRotation.gpuDegrees == deg }
+            log("CASE $label gpuDegrees=${dev.asfakul.yumeiro.player.VideoRotation.gpuDegrees} pos=${position()}")
+            assertEquals("$label: GPU rotation", deg, dev.asfakul.yumeiro.player.VideoRotation.gpuDegrees)
+            shot(label); return
+        }
         rule.waitUntil(5_000) { abs(surface().rotation - deg) < 0.5f }
         inst.waitForIdleSync()
         val s = surface()
@@ -178,7 +192,8 @@ class RotationPlayerDeviceTest {
         rule.waitUntil(120_000) { PlaybackDiagnostics.state.value.firstFrame || OnlineSession.state.value?.phase == OnlineSession.Phase.FAILED }
         assertTrue("clip did not play: ${OnlineSession.state.value?.message} ${PlaybackDiagnostics.state.value}", PlaybackDiagnostics.state.value.firstFrame)
         rule.waitUntil(10_000) { has("video_player_root") }
-        assertEquals("starts upright", 0f, surface().rotation, 0.5f)
+        if (dev.asfakul.yumeiro.ui.screens.video.usesSurfaceRenderer()) assertEquals("starts upright", 0, dev.asfakul.yumeiro.player.VideoRotation.gpuDegrees)
+        else assertEquals("starts upright", 0f, surface().rotation, 0.5f)
         shot("upright")
         val player = PlaybackSession.playerForTest
         val diagBefore = PlaybackDiagnostics.state.value
@@ -194,6 +209,22 @@ class RotationPlayerDeviceTest {
         rule.waitUntil(5_000) { has("video_rotate_reset_menu") }
         shot("reset_menu")
         rule.onNodeWithTag("video_rotate_reset_menu", true).performClick()
+        if (dev.asfakul.yumeiro.ui.screens.video.usesSurfaceRenderer()) {
+            // TV: always full screen (no docked player, no full-screen button); the GPU turn is reset.
+            rule.waitUntil(5_000) { dev.asfakul.yumeiro.player.VideoRotation.gpuDegrees == 0 }
+            log("CASE reset(menu) gpuDegrees=${dev.asfakul.yumeiro.player.VideoRotation.gpuDegrees}")
+            shot("reset")
+            Thread.sleep(1_500)
+            val end = position()
+            var on = false
+            inst.runOnMainSync { on = PlaybackSession.playerForTest?.isPlaying == true }
+            log("CASE no-reload samePlayer=${player === PlaybackSession.playerForTest} start=$startPos end=$end playing=$on")
+            assertSame("the player was replaced while rotating", player, PlaybackSession.playerForTest)
+            assertTrue("playback did not continue through the rotations ($startPos -> $end)", end > startPos + 1_000)
+            assertTrue("player stopped", on)
+            log("ROT_RESULT PASS tv")
+            return
+        }
         rule.waitUntil(5_000) { abs(surface().rotation) < 0.5f }
         var s = surface()
         log("CASE reset(menu) rotation=${s.rotation} scale=${s.scale}")

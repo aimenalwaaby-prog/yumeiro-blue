@@ -28,10 +28,13 @@ class AutoBackupWorker(context: Context, params: WorkerParameters) : CoroutineWo
         return try {
             val sections = sections(c)
             val fp = fingerprint(c, sections)
-            if (fp == BackupMeta.lastAutoFingerprint(c)) return Result.success()
-            BackupStore.save(c, "auto", sections)
+            if (fp == BackupMeta.lastAutoFingerprint(c)) {
+                // r44 N16: nothing new to save, but still clean what an earlier run left over.
+                BackupStore.prune(c, "auto", BackupMeta.autoKeep(c))
+                return Result.success()
+            }
+            BackupStore.save(c, "auto", sections) // cleans the older automatic backups itself (r44 N16)
             BackupMeta.recordAuto(c, fp)
-            BackupStore.prune(c, "auto", BackupMeta.autoKeep(c))
             Result.success()
         } catch (t: Throwable) {
             Log.w("YuBackup", "auto backup", t)
@@ -45,14 +48,25 @@ class AutoBackupWorker(context: Context, params: WorkerParameters) : CoroutineWo
         fun sections(c: Context): Set<Backup.Section> = Backup.Section.entries.toSet() -
             if (BackupMeta.autoIncludeCode(c)) emptySet() else setOf(Backup.Section.EXTENSION_FILES)
 
-        /** Changes when any backed-up file or setting changes (names, sizes, times). */
+        /**
+         * Changes when what a backup holds changes. r44 N16: by content, not file times: a file rewritten with the same
+         * data (settings saved again on every start) no longer makes a new backup every day. Big files: size + time.
+         */
         internal fun fingerprint(c: Context, sections: Set<Backup.Section>): String {
             val md = MessageDigest.getInstance("SHA-256")
-            Backup.collect(c, sections).forEach { (n, f) -> md.update("$n:${f.length()}:${f.lastModified()}\n".toByteArray()) }
+            fun add(n: String, f: java.io.File) {
+                md.update("$n:${f.length()}\n".toByteArray())
+                if (f.length() > CONTENT_LIMIT) md.update("${f.lastModified()}".toByteArray())
+                else runCatching { f.inputStream().use { i -> val b = ByteArray(64 * 1024); while (true) { val r = i.read(b); if (r < 0) break; md.update(b, 0, r) } } }
+            }
+            Backup.collect(c, sections).sortedBy { it.first }.forEach { (n, f) -> add(n, f) }
             Backup.prefsDir(c).listFiles()?.filter { it.extension == "xml" && Backup.prefIncluded(it.nameWithoutExtension) }?.sortedBy { it.name }
-                ?.forEach { md.update("${it.name}:${it.length()}:${it.lastModified()}\n".toByteArray()) }
+                ?.forEach { add("prefs/" + it.name, it) }
             return md.digest().joinToString("") { "%02x".format(it) }
         }
+
+        /** Files bigger than this are compared by size and time (reading them every run would cost too much). */
+        private const val CONTENT_LIMIT = 32L * 1024 * 1024
 
         fun schedule(c: Context, replace: Boolean = false) {
             val wm = runCatching { WorkManager.getInstance(c) }.getOrNull() ?: return

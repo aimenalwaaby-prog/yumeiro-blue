@@ -109,7 +109,9 @@ object VideoPrefs {
     private val _externalApp = MutableStateFlow(""); val externalApp: StateFlow<String> = _externalApp.asStateFlow()
     private val _controls = MutableStateFlow(Control.entries.toList()); val controls: StateFlow<List<Control>> = _controls.asStateFlow()
     private val _hidden = MutableStateFlow<Set<Control>>(emptySet()); val hidden: StateFlow<Set<Control>> = _hidden.asStateFlow()
-    private val _extrasOff = MutableStateFlow<Set<Extra>>(emptySet()); val extrasOff: StateFlow<Set<Extra>> = _extrasOff.asStateFlow()
+    /** r44 N15: off on a fresh install (and for anyone who never changed these switches). */
+    val DEFAULT_EXTRAS_OFF: Set<Extra> = setOf(Extra.SEEK)
+    private val _extrasOff = MutableStateFlow<Set<Extra>>(DEFAULT_EXTRAS_OFF); val extrasOff: StateFlow<Set<Extra>> = _extrasOff.asStateFlow()
     private val _barCount = MutableStateFlow(BAR_DEFAULT); val barCount: StateFlow<Int> = _barCount.asStateFlow()
     private val _resume = MutableStateFlow(true); val resume: StateFlow<Boolean> = _resume.asStateFlow()
     private val _infoOverlay = MutableStateFlow(false); val infoOverlay: StateFlow<Boolean> = _infoOverlay.asStateFlow()
@@ -131,7 +133,8 @@ object VideoPrefs {
         _externalApp.value = p.getString("external_app", "").orEmpty()
         _controls.value = orderFrom(p.getString("controls", null))
         _hidden.value = p.getString("hidden_controls", null).orEmpty().split(',').mapNotNull { n -> Control.entries.firstOrNull { it.name == n } }.toSet()
-        _extrasOff.value = p.getString("extras_off", null).orEmpty().split(',').mapNotNull { n -> Extra.entries.firstOrNull { it.name == n } }.toSet()
+        // r44 N15 (owner): the round 10 s buttons are off until the person turns them on (double tap still seeks).
+        _extrasOff.value = p.getString("extras_off", null)?.split(',')?.mapNotNull { n -> Extra.entries.firstOrNull { it.name == n } }?.toSet() ?: DEFAULT_EXTRAS_OFF
         _barCount.value = p.getInt("bar_count", BAR_DEFAULT).coerceIn(BAR_MIN, BAR_MAX)
         _resume.value = p.getBoolean("resume", true)
         _infoOverlay.value = p.getBoolean("info_overlay", false)

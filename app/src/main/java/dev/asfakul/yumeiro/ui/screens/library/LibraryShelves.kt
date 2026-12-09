@@ -252,7 +252,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoCategorySection
     val cats = dev.asfakul.yumeiro.library.LibraryCategories
     val counts = HashMap<String, Int>()
     saved.forEach { b -> cats.videoIds(data, b).forEach { counts[it] = (counts[it] ?: 0) + 1 } }
-    val sel = selected?.takeIf { id -> data.categories.any { it.id == id } }
+    val sel = data.tabFor(selected) // r44 #85: a removed tab (or a removed All) falls back to one still shown
     val list = cats.videoIn(data, saved, sel)
     item(key = "lib_cat_tabs") {
         CategoryTabsRow(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, data, counts, saved.size, sel, onSelect, onEdit)

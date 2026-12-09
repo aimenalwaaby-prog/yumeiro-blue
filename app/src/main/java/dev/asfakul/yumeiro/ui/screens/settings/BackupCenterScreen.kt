@@ -35,7 +35,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
@@ -270,6 +270,16 @@ fun BackupScreen(onBack: () -> Unit) {
                 ChoiceRow(tr(R.string.keep, "Keep"), listOf(3 to "3", 5 to "5", 10 to "10"), autoKeep, "backup_auto_keep", autoOn) {
                     autoKeep = it; BackupMeta.setAutoKeep(context, it)
                 }
+                // r44 N16: what the automatic and safety backups take, and a way to clean them now.
+                val autos = items.filter { it.kind == "auto" }; val safeties = items.filter { it.kind == "safety" }
+                Text(stringResource(R.string.r44_bk_tracked, autos.size, safeties.size,
+                    android.text.format.Formatter.formatShortFileSize(context, (autos + safeties).sumOf { it.size })),
+                    color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp).testTag("backup_auto_summary"))
+                OutlinedButton(onClick = { scope.launch {
+                    val n = runCatching { BackupStore.cleanOld(context) }.getOrDefault(0)
+                    AppMessages.success(context, cleanedText(context, n)); refresh++
+                } }, enabled = autos.size > autoKeep || safeties.size > BackupStore.SAFETY_KEEP, shape = yuRound(20),
+                    modifier = Modifier.padding(vertical = 6.dp).testTag("backup_auto_clean")) { Text(stringResource(R.string.r44_bk_clean)) }
             }
 
             // Storage and cache
@@ -574,3 +584,5 @@ private fun whenText(at: Long): String =
     if (at <= 0) "at an unknown time"
     else android.text.format.DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString()
 
+/** r44 N16: the toast after Clean old backups (read outside composition, so it follows the current locale). */
+private fun cleanedText(c: android.content.Context, n: Int): String = c.getString(R.string.r44_bk_cleaned, n)

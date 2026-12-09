@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.watch
 
+import dev.asfakul.yumeiro.ui.screens.video.onSizeChangedDp
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -38,7 +39,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -233,15 +234,18 @@ fun androidx.compose.foundation.layout.BoxScope.StreamPlayerOverlay(controlsVisi
     val docked = dev.asfakul.yumeiro.ui.screens.video.LocalPlayerDocked.current
     androidx.compose.animation.AnimatedVisibility(
         visible = controlsVisible && !docked, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(),
-        modifier = Modifier.align(Alignment.TopCenter),
+        modifier = Modifier.align(Alignment.TopEnd),
     ) {
-        Row(
-            Modifier.statusBarsPadding().padding(top = 60.dp, start = 12.dp, end = 12.dp).testTag("stream_player_bar"),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+        // r42: an AnymeX compact tile at the end of the top bar (see OnlinePlayerOverlay).
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp } }
+        dev.asfakul.yumeiro.ui.screens.video.PlayerTray(
+            Modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp).testTag("stream_player_bar")
+                .then(Modifier.onSizeChangedDp(density) { dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = it }),
         ) {
-            dev.asfakul.yumeiro.ui.screens.online.PlayerChip(Icons.Default.Download, tr(R.string.download, "Download"), "stream_watch_download") {
+            dev.asfakul.yumeiro.ui.screens.video.PlayerTile(Icons.Default.Download, tr(R.string.download, "Download"), {
                 StreamWatch.save(context, base, currentUrl)
-            }
+            }, "stream_watch_download", slot = 42.dp, slotHeight = 44.dp)
         }
     }
 }

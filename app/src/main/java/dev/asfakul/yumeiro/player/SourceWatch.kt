@@ -62,13 +62,45 @@ class StallWatch(
     private var stuck = 0L
     private var lastBuffered = -1L
 
-    /** True when the source should be abandoned (the counter starts over afterwards). */
-    fun tick(buffering: Boolean, firstFrame: Boolean, online: Boolean, bufferedPositionMs: Long): Boolean {
+    /** True when the source should be abandoned (the counter starts over afterwards). [stuckNowMs]: r46 Q3 opening limit. */
+    fun tick(buffering: Boolean, firstFrame: Boolean, online: Boolean, bufferedPositionMs: Long, stuckNowMs: Long = stuckMs): Boolean {
         if (!buffering || !firstFrame || !online) { stuck = 0L; lastBuffered = -1L; return false }
         if (bufferedPositionMs > lastBuffered + growthMs) { lastBuffered = bufferedPositionMs; stuck = 0L; return false }
         stuck += tickMs
-        if (stuck >= stuckMs) { stuck = 0L; return true }
+        if (stuck >= stuckNowMs) { stuck = 0L; return true }
         return false
+    }
+}
+
+/**
+ * r46 Q3 (owner: "on opening a stream it gets stuck on a frame and never plays; the user must close the player and play
+ * it again"). An extension source showed its first frame, then its connection went silent: [StallWatch] waited 25 s,
+ * then only tried the next source, and when there was none nothing happened at all. Closing and playing again worked
+ * because that opens a new connection. Media3's own stuck detector waits 10 minutes; CloudStream (CS3IPlayer) and
+ * Aniyomi (mpv, paused-for-cache) only show the loading spinner and leave it to the user (behaviour read, nothing copied).
+ *
+ * The ladder, each step once per frozen spell (10 s of real playback afterwards clears it):
+ *  1. [Step.REOPEN] the same source on a new connection at the same place, after [OPENING_STUCK_MS] in the first
+ *     [OPENING_PLAYED_MS] of playback (later: the usual 25 s);
+ *  2. [Step.NEXT_SOURCE] the next source;
+ *  3. [Step.GIVE_UP] no next source: the one error card with Retry, never a silent frozen frame.
+ */
+object StallLadder {
+    enum class Step { REOPEN, NEXT_SOURCE, GIVE_UP }
+
+    const val OPENING_STUCK_MS = 8_000L
+    const val OPENING_PLAYED_MS = 10_000L
+    const val LATER_STUCK_MS = 25_000L
+    const val RECOVERED_AFTER_S = 10
+
+    /** Pure: how long a stall may last after [playedMs] of real playback of this source. */
+    fun stuckMs(playedMs: Long): Long = if (playedMs < OPENING_PLAYED_MS) OPENING_STUCK_MS else LATER_STUCK_MS
+
+    /** Pure: the next step; [nextSourceFailed] = the hand-over found no other source. */
+    fun next(done: List<Step>, nextSourceFailed: Boolean = false): Step = when {
+        Step.REOPEN !in done -> Step.REOPEN
+        Step.NEXT_SOURCE !in done && !nextSourceFailed -> Step.NEXT_SOURCE
+        else -> Step.GIVE_UP
     }
 }
 

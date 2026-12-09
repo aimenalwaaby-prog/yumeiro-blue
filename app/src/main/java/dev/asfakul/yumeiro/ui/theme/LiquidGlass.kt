@@ -66,9 +66,10 @@ object LiquidGlass {
         val crystal = blur && strength == GlassStyle.Strength.CRYSTAL
         return when (level) {
             Level.CHROME -> if (blur) (if (crystal) (if (dark) 0.66f else 0.72f) else (if (dark) 0.78f else 0.82f)) else (if (dark) 0.90f else 0.92f)
-            // r41 item 62: with the window manager blurring the page behind (frosted), sheets are real glass. Light
+            // r41 item 62 + r42: over the blurred copy under its smoke (YuSheetDefaults.glassDim) sheets are thin glass;
+            // these are floors, [fill] raises them until every ink keeps 4.5:1 over a white page. Light
             // sheets start see-through too; [fill] raises them back to what their inks need (often opaque).
-            Level.SHEET -> if (blur) (if (crystal) (if (dark) 0.64f else 0.80f) else (if (dark) 0.78f else 0.88f)) else (if (dark) 0.95f else 1f)
+            Level.SHEET -> if (blur) (if (crystal) (if (dark) 0.22f else 0.60f) else (if (dark) 0.30f else 0.70f)) else (if (dark) 0.95f else 1f)
         }
     }
 
@@ -82,16 +83,25 @@ object LiquidGlass {
         p: MtPalette, level: Level, blur: Boolean = false,
         strength: GlassStyle.Strength = GlassStyle.strength.value, ambient: Color? = null, dim: Float = 0.56f,
     ): Color {
-        val base = GlassStyle.tinted(base(p, level), ambient, p.isDark)
+        // r42: a light frosted sheet is white glass over a white wash (iOS-like light material); see [LIGHT_SHEET_WASH].
+        val lightFrost = level == Level.SHEET && blur && !p.isDark && GlassStyle.blurs(strength)
+        val base = GlassStyle.tinted(if (lightFrost) p.surface else base(p, level), ambient, p.isDark)
         val a = alpha(level, blur, p.isDark, strength)
         val worst = when {
             level == Level.CHROME && blur -> return base.copy(alpha = a)
             level == Level.CHROME -> if (p.isDark) Color.White else Color.Black
             p.isDark -> Color.Black.copy(alpha = dim).compositeOver(Color.White)
+            // r42: light frosted sheets lay a white wash over the blurred copy, so the worst backdrop is that wash over
+            // a black page, not black itself (guarding against black made the sheet opaque and the frost never
+            // showed, device run 47999683099). Every ink still keeps 4.5:1 over it.
+            lightFrost -> Color.White.copy(alpha = LIGHT_SHEET_WASH).compositeOver(Color.Black)
             else -> Color.Black
         }
         return base.copy(alpha = GlassStyle.guard(p, base, a, worst))
     }
+
+    /** r42: the white wash a light frosted sheet lays over the blurred page (dark sheets use a black smoke). */
+    const val LIGHT_SHEET_WASH = 0.5f
 
     fun rim(p: MtPalette): Color = if (p.isDark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f)
 
@@ -135,6 +145,7 @@ fun Modifier.liquidChrome(): Modifier {
 object AccentGlass {
     fun alpha(dark: Boolean): Float = if (dark) 0.18f else 0.12f
     fun fill(p: MtPalette): Color = p.accent.copy(alpha = alpha(p.isDark))
+
     fun rim(p: MtPalette): Color = p.accent.copy(alpha = if (p.isDark) 0.55f else 0.45f)
     /** The fill as drawn over the page backdrop (for contrast checks). */
     fun over(p: MtPalette, under: Color = p.background): Color = fill(p).compositeOver(under)

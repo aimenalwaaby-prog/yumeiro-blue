@@ -28,6 +28,26 @@ internal object YumixFeed {
      * extension never gets a home, so it counted as "loading" for ever: with 300 of them the feed
      * said "Loading 300 more extensions…" with a skeleton that never went away.
      */
+    /**
+     * r44 N2: installed extensions of this profile that are not in the feed yet, as name to "failed to load".
+     * [installed] is (name, its load info, its TvTypes). A loaded one is in the feed under its providers' names; one
+     * not loaded yet (or that failed) is listed under its own name so "Show videos from" names every extension.
+     */
+    fun pendingExtensions(
+        ready: Boolean, installed: List<Triple<String, dev.asfakul.yumeiro.online.ExtensionManager.LoadInfo?, List<String>>>,
+        inFeed: Set<String>, hideAdult: Boolean,
+    ): Map<String, Boolean> {
+        val out = LinkedHashMap<String, Boolean>()
+        installed.forEach { (name, info, types) ->
+            if (info?.loaded == true || name in inFeed || name.isBlank()) return@forEach
+            if (hideAdult && types.isNotEmpty() && types.all { dev.asfakul.yumeiro.online.AdultContent.isAdultType(it) }) return@forEach
+            val failed = info?.error != null || (ready && info != null)
+            if (ready && !failed) return@forEach
+            out.putIfAbsent(name, failed)
+        }
+        return out
+    }
+
     fun stillLoading(withHome: List<String>, settled: (String) -> Boolean): Set<String> =
         withHome.filterTo(LinkedHashSet()) { !settled(it) }
 

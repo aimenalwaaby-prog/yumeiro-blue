@@ -178,7 +178,8 @@ object AnimeSync {
                         val r = runCatching { MyAnimeList.watched(app, client, id, num, i.episodes) }
                         dev.asfakul.yumeiro.tracking.mal.MalTrack.progressResult(app, malKey, id, false, detail.name,
                             r.getOrNull() == true, r.exceptionOrNull()?.let { dev.asfakul.yumeiro.tracking.mal.MalTrack.friendly(it) }
-                                ?: if (MyAnimeList.signedIn) dev.asfakul.yumeiro.tracking.mal.MalTrack.ERR_NOT_FOUND else dev.asfakul.yumeiro.tracking.mal.MalTrack.ERR_SIGNED_OUT)
+                                ?: if (MyAnimeList.signedIn) dev.asfakul.yumeiro.tracking.mal.MalTrack.ERR_NOT_FOUND else dev.asfakul.yumeiro.tracking.mal.MalTrack.ERR_SIGNED_OUT,
+                            unit = if (r.getOrNull() == true) num else 0)
                         r.getOrThrow()
                     }
                     "kitsu" -> i.mal?.let { dev.asfakul.yumeiro.tracking.Kitsu.watched(app, client, it, num, i.episodes) }

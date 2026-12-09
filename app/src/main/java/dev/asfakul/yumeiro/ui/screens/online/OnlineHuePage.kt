@@ -92,6 +92,8 @@ internal fun hueGridRows(feed: List<Pair<OnlineItem, Boolean>>): List<List<Pair<
 }
 
 /** EXT-SEC-1: posters per section shelf on an extension's home (the rest are behind "See all"). */
+/** r44 N4: sections of an extension asked at once while its page scrolls. */
+internal const val HUE_SECTION_BATCH = 4
 internal const val SHELF_ITEMS = 20
 
 /**
@@ -215,7 +217,40 @@ internal fun HuePage(
     // r34 item 7: the field is the list's second item; a page scrolled down would open it out of sight, so the
     // magnifier brings the top of the page back with it.
     LaunchedEffect(searchAsked) { if (!searchAsked) query = "" else if (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0) runCatching { listState.scrollToItem(0) } }
-    val shelves = home && only == null && query.isBlank() && feeds.size > 1
+    // r44 N4 (owner): the extension's page opens on all of its own sections (Home, Trending, Latest…) as shelves, even
+    // when only one has loaded, and the rest of its sections load in as the page scrolls (no "See all").
+    val shelves = home && only == null && query.isBlank() && feeds.isNotEmpty()
+    val triedSections = remember(name) { HashSet<String>() }
+    var sectionsBusy by remember(name) { mutableStateOf(false) }
+    var sectionsGen by remember(name) { mutableStateOf(0) }
+    val sectionsLeft = remember(api, feeds.size, sectionsGen) {
+        val have = feeds.mapTo(HashSet()) { it.row.pageName + "|" + it.row.pageData }
+        runCatching { api?.mainPage.orEmpty() }.getOrDefault(emptyList()).filter { pg -> val k = pg.name + "|" + pg.data; k !in have && k !in triedSections }
+    }
+    fun loadSections() {
+        val provider = api ?: return
+        if (sectionsBusy || sectionsLeft.isEmpty()) return
+        val next = sectionsLeft.take(HUE_SECTION_BATCH)
+        next.forEach { triedSections += it.name + "|" + it.data }
+        sectionsBusy = true
+        scope.launch {
+            val got = runCatching { OnlineRepository.sections(provider, next) }.getOrDefault(emptyList())
+            val have = feeds.mapTo(HashSet()) { it.row.title + "|" + it.row.pageData }
+            got.filter { have.add(it.title + "|" + it.pageData) }.forEach { feeds += HueRowFeed(it, it.items, 1, it.hasNext && it.pageData != null) }
+            if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.d("YuHuePage", "sections +${got.size} (asked ${next.size}), ${feeds.size} shown")
+            sectionsBusy = false; sectionsGen++
+        }
+    }
+    fun loadRow(i: Int) {
+        val provider = api ?: return
+        val f = feeds.getOrNull(i) ?: return
+        if (!f.hasNext || f.loading) return
+        feeds[i] = f.copy(loading = true)
+        scope.launch {
+            val res = runCatching { OnlineRepository.page(provider, f.row.pageName.orEmpty(), f.row.pageData.orEmpty(), f.page + 1) }.getOrNull()
+            feeds.getOrNull(i)?.takeIf { it.row == f.row }?.let { feeds[i] = it.afterPage(res) }
+        }
+    }
     val pagingBusy by remember(feeds) { derivedStateOf { feeds.any { it.loading } } }
     val canLoadMore by remember(feeds, only) { derivedStateOf { (if (only != null) listOfNotNull(feeds.getOrNull(only!!)) else feeds).any { it.hasNext } } }
 
@@ -253,9 +288,13 @@ internal fun HuePage(
     }
     // Item 49: the extension's home doesn't stop at its shelves. Every other title it has follows below them and keeps
     // loading while scrolling (it used to end at "Browse everything", a page of a few shelves).
-    LaunchedEffect(nearEnd, feed.size, only, pagingBusy, shelves) { if (nearEnd && !pagingBusy && canLoadMore) loadMore() }
-    val shelfKeys by remember(feeds, shelves) { derivedStateOf<Set<String>> { if (!shelves) emptySet<String>() else feeds.flatMapTo(HashSet()) { f -> f.items.take(SHELF_ITEMS).map { it.key } } } }
-    val gridFeed = remember(feed, shelfKeys) { if (shelfKeys.isEmpty()) feed else feed.filter { it.first.key !in shelfKeys } }
+    // r44 N4: on the shelves, the extension's next sections come first; its endless grid follows once all are in.
+    val sectionsPending = shelves && sectionsLeft.isNotEmpty()
+    LaunchedEffect(nearEnd, feed.size, only, pagingBusy, shelves, sectionsLeft.size, sectionsBusy) {
+        if (nearEnd && sectionsPending) loadSections()
+        else if (nearEnd && !shelves && !pagingBusy && canLoadMore) loadMore()
+    }
+    val gridFeed = feed
     // While searching, keep fetching pages (one at a time) so titles further down are found too.
     LaunchedEffect(query, pagingBusy, fullFeed.size) {
         if (query.isNotBlank() && !pagingBusy && canLoadMore && fullFeed.size < SECTION_SEARCH_CAP) { kotlinx.coroutines.delay(250); loadMore() }
@@ -338,23 +377,22 @@ internal fun HuePage(
                     items(feeds.size, key = { i -> "shelf_" + i + "_" + feeds[i].row.title }, contentType = { "shelf" }) { i ->
                         val f = feeds[i]
                         Box(Modifier.testTag("hue_shelf")) {
+                            // r44 N4: every loaded title of the section, more as the shelf reaches its end; no "See all".
                             PosterShelf(
-                                f.row.title, subtitle = null, items = f.items.take(SHELF_ITEMS), horizontal = f.row.horizontal, onClick = openInfo,
-                                // Paged sections open the endless See all page; the rest show here as one section.
-                                onSeeAll = if (onOpenRow != null && f.row.pageData != null) ({ onOpenRow(f.row) }) else ({ only = i; home = false }),
+                                f.row.title, subtitle = null, items = f.items, horizontal = f.row.horizontal, onClick = openInfo,
+                                onSeeAll = null, onNearEnd = if (f.hasNext) ({ loadRow(i) }) else null,
                             )
                         }
                     }
-                    item("browse_all") {
-                        dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
-                            onClick = { home = false },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp).heightIn(min = 48.dp).testTag("hue_browse_all"),
-                        ) { Text(stringResource(R.string.browse_everything_on, name), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent) }
+                    if (sectionsPending) item("hue_sections_more") {
+                        Box(Modifier.testTag("hue_sections_loading")) { PosterGridSkeleton(1) }
                     }
                 }
                 // An organised poster grid (3 portrait / 2 landscape per row) instead of one huge card each. Under the
                 // shelves it holds the titles they don't show (item 49).
-                val gridRows = hueGridRows(gridFeed)
+                // r44 N4: on the shelves the page is the sections themselves (each shelf pages on its own); the endless grid
+                // is the "Everything" tab and a single section's tab.
+                val gridRows = if (shelves) emptyList() else hueGridRows(gridFeed)
                 items(gridRows, key = { r -> "hg_" + r.first().first.key }, contentType = { r -> if (r.first().second) "wide" else "tall" }) { r ->
                     val wide = r.first().second
                     val per = if (wide) 2 else 3
@@ -363,8 +401,9 @@ internal fun HuePage(
                         repeat(per - r.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-                if (pagingBusy) item("more") { PosterGridSkeleton() }
-                else if (!canLoadMore) item("end") {
+                if (sectionsPending) Unit
+                else if (!shelves && pagingBusy) item("more") { PosterGridSkeleton() }
+                else if (shelves || !canLoadMore) item("end") {
                     Text(
                         stringResource(R.string.youre_all_caught_up_on, name), color = TextTertiary, fontSize = 12.sp,
                         modifier = Modifier.fillMaxWidth().padding(24.dp).testTag("hue_feed_end"),

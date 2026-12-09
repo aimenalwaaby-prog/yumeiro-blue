@@ -41,7 +41,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -339,7 +339,7 @@ private fun AccentToneSection(mode: ThemeMode) {
                         .background(Brush.radialGradient(listOf(t.swatch, t.swatch.copy(alpha = 0.55f))))
                         .border(if (selected) 3.dp else 1.dp, if (selected) TextPrimary else TextPrimary.copy(alpha = 0.18f), CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { if (selected) androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Check, null, tint = Color(0xFF101014), modifier = Modifier.size(22.dp)) }
+                ) { if (selected) dev.asfakul.yumeiro.ui.components.Icon(androidx.compose.material.icons.Icons.Default.Check, null, tint = Color(0xFF101014), modifier = Modifier.size(22.dp)) }
                 Spacer(Modifier.height(4.dp))
                 Text(t.label.substringBefore(' '), color = if (selected) TextPrimary else TextTertiary, fontSize = 11.sp, maxLines = 1)
             }

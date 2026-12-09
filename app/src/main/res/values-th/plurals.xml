@@ -31,4 +31,12 @@
     <plurals name="rh_titles">
         <item quantity="other">%d รายการ</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="one">%1$d ส่วนขยาย</item>
+        <item quantity="other">%1$d ส่วนขยาย</item>
+    </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$d แหล่ง</item>
+        <item quantity="other">%1$d แหล่ง</item>
+    </plurals>
 </resources>

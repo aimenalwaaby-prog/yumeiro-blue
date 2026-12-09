@@ -23,7 +23,7 @@ object MangaOfflineBook {
 
     data class Book(val details: MangaDetails, val chapters: List<MangaChapter>)
 
-    private fun file(c: Context, providerId: String, url: String) = File(File(c.applicationContext.filesDir, DIR),
+    private fun file(c: Context, providerId: String, url: String) = File(dev.asfakul.yumeiro.profiles.Profiles.file(c.applicationContext, DIR),
         "t_" + MessageDigest.getInstance("SHA-256").digest("$providerId|$url".toByteArray()).take(12).joinToString("") { "%02x".format(it) } + ".json")
 
     /** Keeps [details] + [chapters]. Call off the main thread; never throws. */

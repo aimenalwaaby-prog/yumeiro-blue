@@ -226,21 +226,50 @@ object TgAccounts {
      */
     fun released(url: String?, quietMs: Long = 8_000) {
         if (url.isNullOrBlank()) return
-        val at = System.nanoTime() / 1_000_000
         scope.launch {
-            kotlinx.coroutines.delay(quietMs)
-            val gone = synchronized(published) {
-                val e = published.firstOrNull { it.url == url || url.startsWith(it.url) } ?: return@launch
-                if (e.src.lastReadAt > at) return@launch
-                published.remove(e)
+            // r44 N9: the player that closed can still read for a moment (its buffer, the pooled player's release),
+            // and one late read used to cancel the delete for good, so the video stayed on the phone. Now it waits
+            // until the link has been quiet for [quietMs]; only a new Play of the same video keeps it.
+            var gone: Published? = null
+            for (round in 0 until 40) {
+                kotlinx.coroutines.delay(quietMs)
+                val now = System.nanoTime() / 1_000_000
+                val e = synchronized(published) { published.firstOrNull { it.url == url || url.startsWith(it.url) } } ?: return@launch
+                if (!TgCache.Rules.quiet(e.src.lastReadAt, now, quietMs)) continue
+                synchronized(published) { if (!published.remove(e)) return@launch }
                 server.unpublish(e.url)
-                e
+                gone = e
+                break
             }
-            val downloading = downloads.keys.any { it == "${gone.key.client}:${gone.key.fileId}" }
-            if (downloading) { gone.src.closeQuietly(); return@launch }
-            gone.src.close()
-            appContext?.let { ctx -> session?.client?.takeIf { it.id == gone.key.client }?.let { c -> TgCache.forget(ctx, c, gone.key.fileId) } }
+            val g = gone ?: return@launch
+            val downloading = downloads.keys.any { it == "${g.key.client}:${g.key.fileId}" }
+            if (downloading) { g.src.closeQuietly(); return@launch }
+            g.src.close()
+            appContext?.let { ctx -> session?.client?.takeIf { it.id == g.key.client }?.let { c -> TgCache.forget(ctx, c, g.key.fileId) } }
         }
+    }
+
+    /**
+     * r44 N9 (owner: "auto delete after close the video/app", like Hikari): what streaming left in TDLib's files
+     * folders is deleted when the app starts, before Telegram runs, for every profile (a killed app never got to
+     * clean). Pictures and thumbnails stay (TgCache trims those). Nothing runs while TDLib is open.
+     */
+    fun purgeLeftovers(context: Context) {
+        val app = context.applicationContext
+        scope.launch(Dispatchers.IO) {
+            lock.withLock {
+                if (session != null) return@withLock
+                val freed = TgCache.purgeVideos(File(app.cacheDir, "tg"))
+                if (freed > 0) android.util.Log.i("YuTgCache", "start: freed ${freed / 1024} KB of streamed video")
+            }
+        }
+    }
+
+    /** r44 N9: the app is closing: every streamed video not being saved goes now (TDLib keeps its database right). */
+    fun appClosing(context: Context) {
+        val app = context.applicationContext
+        val c = openClient() ?: return
+        scope.launch { runCatching { TgCache.dropStreamed(app, c, downloadIds(c.id)) } }
     }
 
     /** R28 item 50: how a source mends a stale file reference — read its post again (none for unknown posts). */

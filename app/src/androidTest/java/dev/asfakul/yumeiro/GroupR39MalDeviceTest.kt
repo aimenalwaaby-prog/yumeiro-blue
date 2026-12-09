@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.online.anime.MyAnimeList
@@ -82,7 +83,11 @@ class GroupR39MalDeviceTest {
         wait("Tracking sheet") { has("mal_track_sheet") }
         assertTrue("signed out: a sign-in button", has("mal_track_signin"))
         wait("search field") { has("mal_track_search") }
-        rule.onAllNodes(hasSetTextAction(), true).onFirst().performTextInput("id:5114")
+        // TV (runs 48128140741, 48133696922): with the TV keyboard up, Compose never went idle for performTextInput, so
+        // the text is set through the field's own SetText action there (no keyboard). Phones still type it.
+        val field = rule.onAllNodes(hasSetTextAction(), true).onFirst()
+        if (dev.asfakul.yumeiro.Edition.isTv) field.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString("id:5114")) }
+        else field.performTextInput("id:5114")
         wait("MAL answers id:5114", 45_000) { has("mal_track_hit") }
         FirstRun.shot("r39_mal_a_id_hit")
         click("mal_track_hit")

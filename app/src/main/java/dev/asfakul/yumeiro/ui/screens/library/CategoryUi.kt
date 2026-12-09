@@ -22,13 +22,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -89,8 +90,8 @@ internal fun CategoryTabsRow(
     val tag = "lib_cat_" + domain.name.lowercase()
     Row(modifier.fillMaxWidth().testTag(tag), verticalAlignment = Alignment.CenterVertically) {
         LazyRow(Modifier.weight(1f).testTag("${tag}_tabs"), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 4.dp)) {
-            item("all") { FilterPill("${tr(R.string.all, "All")} · $total", selected == null, { onSelect(null) }, testTag = "${tag}_all") }
-            items(data.categories, key = { it.id }) { c ->
+            if (data.showAll) item("all") { FilterPill("${tr(R.string.all, "All")} · $total", selected == null, { onSelect(null) }, testTag = "${tag}_all") }
+            items(data.visible, key = { it.id }) { c ->
                 FilterPill("${categoryLabel(domain, c)} · ${counts[c.id] ?: 0}", selected == c.id, { onSelect(c.id) }, testTag = "${tag}_${c.id}")
             }
         }
@@ -155,6 +156,7 @@ internal fun CategoryEditSheet(domain: Domain, onDismiss: () -> Unit) {
     var naming by remember { mutableStateOf<LibraryCategories.Category?>(null) }
     var creating by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<LibraryCategories.Category?>(null) }
+    var removing by remember { mutableStateOf<String?>(null) }
     dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 20.dp).testTag("lib_cat_edit_sheet")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -165,19 +167,28 @@ internal fun CategoryEditSheet(domain: Domain, onDismiss: () -> Unit) {
                 }
             }
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                data.categories.forEachIndexed { i, c ->
+                // r44 #85 (issue: "make all categories removable"): All and the defaults can be removed too.
+                if (data.showAll) Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("lib_cat_row_all"), verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr(R.string.all, "All"), color = TextPrimary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    RemoveTabButton(data.canRemove(LibraryCategories.ALL), "all") { removing = LibraryCategories.ALL }
+                }
+                data.visible.forEachIndexed { i, c ->
                     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("lib_cat_row_${c.id}"), verticalAlignment = Alignment.CenterVertically) {
                         Text(label(c), color = TextPrimary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         IconButton(onClick = { naming = c }, modifier = Modifier.testTag("lib_cat_rename_${c.id}")) { Icon(Icons.Default.Edit, tr(R.string.rename, "Rename"), tint = TextSecondary) }
                         IconButton(onClick = { LibraryCategories.Store.update(context, domain) { it.move(c.id, -1) } }, enabled = i > 0, modifier = Modifier.testTag("lib_cat_up_${c.id}")) {
                             Icon(Icons.Default.KeyboardArrowUp, tr(R.string.move_up, "Move up"), tint = if (i > 0) TextSecondary else TextTertiary.copy(alpha = 0.4f))
                         }
-                        IconButton(onClick = { LibraryCategories.Store.update(context, domain) { it.move(c.id, 1) } }, enabled = i < data.categories.lastIndex, modifier = Modifier.testTag("lib_cat_down_${c.id}")) {
-                            Icon(Icons.Default.KeyboardArrowDown, tr(R.string.move_down, "Move down"), tint = if (i < data.categories.lastIndex) TextSecondary else TextTertiary.copy(alpha = 0.4f))
+                        IconButton(onClick = { LibraryCategories.Store.update(context, domain) { it.move(c.id, 1) } }, enabled = i < data.visible.lastIndex, modifier = Modifier.testTag("lib_cat_down_${c.id}")) {
+                            Icon(Icons.Default.KeyboardArrowDown, tr(R.string.move_down, "Move down"), tint = if (i < data.visible.lastIndex) TextSecondary else TextTertiary.copy(alpha = 0.4f))
                         }
-                        if (c.builtin == null) IconButton(onClick = { deleting = c }, modifier = Modifier.testTag("lib_cat_delete_${c.id}")) { Icon(Icons.Default.Delete, tr(R.string.delete, "Delete"), tint = TextSecondary) }
-                        else Spacer(Modifier.width(48.dp))
+                        if (c.builtin == null) IconButton(onClick = { deleting = c }, enabled = data.canRemove(c.id), modifier = Modifier.testTag("lib_cat_delete_${c.id}")) {
+                            Icon(Icons.Default.Delete, tr(R.string.delete, "Delete"), tint = if (data.canRemove(c.id)) TextSecondary else TextTertiary.copy(alpha = 0.4f))
+                        } else RemoveTabButton(data.canRemove(c.id), c.id) { removing = c.id }
                     }
+                }
+                if (data.hidden.isNotEmpty()) TextButton(onClick = { LibraryCategories.Store.update(context, domain) { it.restoreRemoved() } }, modifier = Modifier.padding(top = 4.dp).testTag("lib_cat_restore")) {
+                    Text(tr(R.string.r44_cat_restore, "Bring back removed categories (%1\$d)", data.hidden.size), color = SpotifyGreen, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -190,12 +201,22 @@ internal fun CategoryEditSheet(domain: Domain, onDismiss: () -> Unit) {
             LibraryCategories.Store.update(context, domain) { it.rename(c.id, n, label) }; naming = null
         }
     }
+    removing?.let { id ->
+        val name = if (id == LibraryCategories.ALL) tr(R.string.all, "All") else data.categories.firstOrNull { it.id == id }?.let(label) ?: id
+        TsukiDialog(
+            onDismissRequest = { removing = null },
+            title = { Text(tr(R.string.r44_cat_remove_q, "Remove “%1\$s” from the tabs?", name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary) },
+            text = { Text(tr(R.string.r44_cat_remove_note, "Its titles stay in your library. You can bring it back here."), color = TextSecondary) },
+            confirmButton = { TextButton(onClick = { LibraryCategories.Store.update(context, domain) { it.removeTab(id) }; removing = null }, modifier = Modifier.testTag("lib_cat_remove_ok")) { Text(tr(R.string.r44_cat_remove, "Remove"), color = SpotifyGreen, fontWeight = FontWeight.Bold) } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(tr(R.string.cancel, "Cancel"), color = TextSecondary) } },
+        )
+    }
     deleting?.let { c ->
         TsukiDialog(
             onDismissRequest = { deleting = null },
             title = { Text(tr(R.string.lc_delete_q, "Delete “%1\$s”?", label(c)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary) },
             text = { Text(tr(R.string.lc_delete_note, "Its titles stay in your library."), color = TextSecondary) },
-            confirmButton = { TextButton(onClick = { LibraryCategories.Store.update(context, domain) { it.delete(c.id) }; deleting = null }, modifier = Modifier.testTag("lib_cat_delete_ok")) { Text(tr(R.string.delete, "Delete"), color = SpotifyGreen, fontWeight = FontWeight.Bold) } },
+            confirmButton = { TextButton(onClick = { LibraryCategories.Store.update(context, domain) { it.removeTab(c.id) }; deleting = null }, modifier = Modifier.testTag("lib_cat_delete_ok")) { Text(tr(R.string.delete, "Delete"), color = SpotifyGreen, fontWeight = FontWeight.Bold) } },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(R.string.cancel, "Cancel"), color = TextSecondary) } },
             tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
         )
@@ -222,7 +243,8 @@ internal fun CategoryPickSheet(domain: Domain, title: String, initial: Set<Strin
             Text(tr(R.string.lc_set, "Set categories"), style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
             Text(title, color = TextSecondary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                data.categories.forEach { c ->
+                // r44 #85: removed categories are not offered (a title's removed status / marks are kept as they are)
+                data.visible.forEach { c ->
                     val on = c.id in picked
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Checkbox) { toggle(c.id) }.testTag("lib_cat_pick_${c.id}"),
@@ -268,8 +290,16 @@ internal fun <T> androidx.compose.foundation.lazy.LazyListScope.readingCategoryT
     item(key = "lib_cat_tabs") { CategoryTabsRow(Domain.READING, data, counts, saved.size, selected, onSelect, onEdit) }
 }
 
-/** The picked Reading category when it still exists, else All (null). */
-internal fun validCategory(data: LibraryCategories.Data, id: String?): String? = id?.takeIf { i -> data.categories.any { it.id == i } }
+/** The picked Reading category when it is still shown, else All (null), else the first shown one (r44 #85). */
+internal fun validCategory(data: LibraryCategories.Data, id: String?): String? = data.tabFor(id)
+
+/** r44 #85: takes a default category (or All) off the tabs. */
+@Composable
+private fun RemoveTabButton(enabled: Boolean, id: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag("lib_cat_remove_$id")) {
+        Icon(Icons.Default.Close, tr(R.string.r44_cat_remove, "Remove"), tint = if (enabled) TextSecondary else TextTertiary.copy(alpha = 0.4f))
+    }
+}
 
 /** Reading item keys: manga and novels share one category set, so each key says which it is. */
 internal fun mangaCategoryKey(e: dev.asfakul.yumeiro.sources.manga.MangaLibrary.Entry) = "m:" + e.key

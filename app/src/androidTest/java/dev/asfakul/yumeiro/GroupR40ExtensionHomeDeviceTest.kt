@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lagradost.cloudstream3.HomePageResponse
 import com.lagradost.cloudstream3.LoadResponse
@@ -82,6 +83,8 @@ class GroupR40ExtensionHomeDeviceTest {
         }
         rule.waitForIdle()
         assertTrue("its home shelves", rule.onAllNodesWithTag("hue_shelf", true).fetchSemanticsNodes().size == 2)
+        // r44 N4: the shelves page ends after the last section; the endless grid of every title is the Everything tab.
+        rule.onNodeWithTag("hue_tab_all", true).performClick(); rule.waitForIdle()
         // Scroll down as a person would, to the end each time; more titles must arrive below the shelves by themselves.
         val end = SystemClock.uptimeMillis() + 60_000
         while (SystemClock.uptimeMillis() < end) {
@@ -93,7 +96,7 @@ class GroupR40ExtensionHomeDeviceTest {
         }
         val reachedEnd = rule.onAllNodesWithTag("hue_feed_end", true).fetchSemanticsNodes().isNotEmpty()
         FirstRun.shot("r40x_extension_page_scrolled")
-        // The shelves show each section's first 20 titles; every later title is in the grid under them, once.
+        // Everything: every title of both sections is in the grid, once.
         val gridTitles = listOf("Trending", "New").flatMap { n -> (1..LAST_PAGE).flatMap { p -> (1..PER_PAGE).map { i -> "$n p$p #$i" } }.drop(SHELF) }
         gridTitles.forEach { t ->
             val ok = runCatching { rule.onNodeWithTag("online_home_list").performScrollToNode(androidx.compose.ui.test.hasText(t)); rule.waitForIdle() }.isSuccess
@@ -112,6 +115,6 @@ class GroupR40ExtensionHomeDeviceTest {
     companion object {
         const val PER_PAGE = 6
         const val LAST_PAGE = 6
-        const val SHELF = 20 // HuePage SHELF_ITEMS
+        const val SHELF = 0 // r44 N4: Everything holds every title
     }
 }

@@ -7,6 +7,9 @@
     <!-- Stated here too (main has it): TV boxes have no touchscreen; Play filters on it (G12 X10-3). -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- r44 music: no "Set as ringtone" on TV, so no permission to change system settings either. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:node="remove" />
+
     <!-- No Android cloud backup: Yumeiro's own backup (Settings, Backup, storage & reset) covers it. -->
     <application
         android:allowBackup="false"
