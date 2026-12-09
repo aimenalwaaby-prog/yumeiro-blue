@@ -354,7 +354,12 @@ object OnlineSession {
                 dev.asfakul.yumeiro.ui.screens.downloads.subtitleSidecars(f).map { OnlineSubtitle(it.label, it.url, emptyMap()) },
                 dev.asfakul.yumeiro.online.download.OfflineSkips.read(f).orEmpty(),
             )
-            d.publicUri != null -> SavedLink(link(d.publicUri), emptyList(), emptyList())
+            // r46 Q2: the gallery copy of a Permanent download plays with the subtitles and skip times kept in the app.
+            d.publicUri != null -> SavedLink(
+                link(d.publicUri),
+                f?.let { v -> dev.asfakul.yumeiro.ui.screens.downloads.subtitleSidecars(v).map { OnlineSubtitle(it.label, it.url, emptyMap()) } }.orEmpty(),
+                f?.let { v -> dev.asfakul.yumeiro.online.download.OfflineSkips.read(v) }.orEmpty(),
+            )
             else -> null
         }
     }

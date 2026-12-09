@@ -70,7 +70,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -201,29 +201,22 @@ fun TelegramHome(onBack: () -> Unit) {
     }
     val starred by TgShelf.Favorites.ids.collectAsState()
     val watched by TgShelf.Watched.entries.collectAsState()
-    // r37 item 19: the home covers every channel and group with videos: one search for the newest videos of all chats
-    // (top cards + the chat cards), then one read per shown chat for its row (at most CHATS_MAX, four at a time).
-    val recent by produceState<List<TgVideo>?>(null, ready, library, chatsTick) {
+    // r44 N10 (owner): the home (spotlight, chat cards, rows) shows only the chats the user starred. Each starred chat
+    // is read once (its newest videos, four chats at a time); nothing from other chats or groups. No stars: a hint.
+    val starredPages by produceState<Map<Long, List<TgVideo>>?>(null, ready, library, chatsTick, starred) {
         val lib = library
-        value = if (!ready || lib == null) null else runCatching { lib.recentVideos() }.getOrDefault(emptyList())
-    }
-    val chatList = chats.toList()
-    val chatCards = remember(recent, chatList, starred) { recent?.let { TgHomeFeed.chatCards(it, chatList, starred) } }
-    // r41 item 52: the spotlight takes videos from every channel and group with videos, in turns.
-    val featured = remember(recent, chatCards) { TgHomeFeed.spotlight(recent.orEmpty(), chatCards.orEmpty().map { it.chatId }) }
-    val newest = remember(recent) { recent }
-    val chatPages by produceState<Map<Long, List<TgVideo>>?>(null, chatCards) {
-        val lib = library
-        val cards = chatCards
-        value = if (lib == null || cards == null) null else coroutineScope {
+        value = if (!ready || lib == null) null else if (starred.isEmpty()) emptyMap() else coroutineScope {
             val gate = kotlinx.coroutines.sync.Semaphore(4)
-            cards.map { c -> async { gate.acquire(); try { c.chatId to runCatching { lib.videos(c.chatId, "", 0, TgHomeFeed.READ_PER_CHAT).videos }.getOrDefault(emptyList()) } finally { gate.release() } } }.awaitAll()
+            starred.distinct().map { id -> async { gate.acquire(); try { id to runCatching { lib.videos(id, "", 0, TgHomeFeed.READ_PER_CHAT).videos }.getOrDefault(emptyList()) } finally { gate.release() } } }.awaitAll()
         }.toMap()
     }
-    val chatRows = remember(chatPages, chatCards) {
-        val cards = chatCards.orEmpty()
-        chatPages?.let { pages -> TgHomeFeed.chatRows(cards.map { it.chatId }, pages).map { it.copy(more = true) } }
-            ?: TgHomeFeed.chatRows(cards.map { it.chatId }, recent.orEmpty().groupBy { it.chatId }).map { it.copy(more = true) }
+    val recent = remember(starredPages, starred) { starredPages?.let { p -> TgHomeFeed.fromStarred(p.values.flatten(), starred) } }
+    val chatList = chats.toList()
+    val chatCards = remember(recent, chatList, starred) { recent?.let { TgHomeFeed.chatCards(it, chatList, starred) } }
+    val featured = remember(recent, chatCards) { TgHomeFeed.spotlight(recent.orEmpty(), chatCards.orEmpty().map { it.chatId }) }
+    val newest = remember(recent) { recent }
+    val chatRows = remember(starredPages, starred) {
+        starredPages?.let { pages -> TgHomeFeed.chatRows(starred, pages).map { it.copy(more = true) } }.orEmpty()
     }
 
     if (account && accountEnabled) {
@@ -250,9 +243,11 @@ fun TelegramHome(onBack: () -> Unit) {
     val chatOpen = openChatId?.let { id -> chats.firstOrNull { it.id == id } }
     if (ready && s != null && library != null && chatOpen != null) {
         TelegramChatVideos(s, library, chatOpen, onBack = { openChatId = null })
+        TgDetailsHostSheet(s, library)
         return
     }
 
+    if (ready && s != null && library != null) TgDetailsHostSheet(s, library)
     BackHandler(enabled = query.isNotEmpty() || searchOpen) { if (query.isNotEmpty()) query = "" else searchOpen = false }
 
     if (adding) AddLinkSheet(

@@ -126,9 +126,9 @@ object Backup {
     internal fun collect(context: Context, sections: Set<Section>): List<Pair<String, File>> {
         val files = context.filesDir
         val out = ArrayList<Pair<String, File>>()
-        // PR-1 (ADR-041): a locked profile's own data goes only into backups made from that profile.
-        val others = dev.asfakul.yumeiro.profiles.Profiles.lockedOthers(context)
-        val hidden: (String) -> Boolean = { n -> dev.asfakul.yumeiro.profiles.Profiles.hiddenFromBackup(context, n, others) }
+        // r44 N3: a backup made from a profile holds that profile's own data only (PR-1 left out locked ones only).
+        val me = dev.asfakul.yumeiro.profiles.Profiles.currentId(context)
+        val hidden: (String) -> Boolean = { n -> ProfileBackup.fileHidden(n.removePrefix("files/"), me) }
         files.listFiles()?.filter { it.isFile && !isTransient(it) }?.forEach { f ->
             val n = "files/${f.name}"
             if (sectionOf(n) in sections && !hidden(n)) out += n to f
@@ -145,8 +145,8 @@ object Backup {
     /** Typed snapshot of every included preference file. */
     internal fun prefsSnapshot(context: Context, sections: Set<Section>): JSONObject {
         val root = JSONObject()
-        val others = dev.asfakul.yumeiro.profiles.Profiles.lockedOthers(context)
-        prefNames(context).filterNot { dev.asfakul.yumeiro.profiles.Profiles.prefsHiddenFromBackup(context, it, others) }.forEach { name ->
+        val me = dev.asfakul.yumeiro.profiles.Profiles.currentId(context)
+        prefNames(context).filterNot { ProfileBackup.prefHidden(it, me) }.forEach { name ->
             val all = runCatching { dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name).all }.getOrNull() ?: return@forEach
             val chosen = all.filterKeys { k -> PrefSections.sectionOf(name, k) in sections }
             if (chosen.isNotEmpty()) root.put(name, PrefCodec.encode(chosen))
@@ -249,6 +249,14 @@ object Backup {
             .put("sections", JSONArray(sections.map { it.name }))
             .put("extensions", extensions).put("tachiyomi", tachiyomi).put("scripts", scripts)
             .put("counts", counts)
+            .also { m ->
+                // r44 N3: which profile made it, and the extensions it has (claimed by the profile it is restored into).
+                val me = dev.asfakul.yumeiro.profiles.Profiles.currentId(context)
+                m.put("profile", me)
+                if (Section.SOURCES in sections) m.put("profileScope", JSONObject().apply {
+                    dev.asfakul.yumeiro.profiles.ProfileScope.ownedBy(context, me).forEach { (k, v) -> put(k, JSONArray(v)) }
+                })
+            }
     }
 
     // endregion
@@ -358,6 +366,13 @@ object Backup {
         try {
             val (input, locked) = plain(open() ?: error("Couldn't open that file"), password)
             val legacyPrefs = JSONObject()
+            // r44 N3: a profile's backup goes into the profile that is open now (older backups restore as before).
+            val from = info.manifest.optString("profile").ifBlank { null }
+            val to = dev.asfakul.yumeiro.profiles.Profiles.currentId(app)
+            fun remapPrefs(o: JSONObject): JSONObject = if (from == null) o else JSONObject().also { r ->
+                o.keys().forEach { n -> if (!ProfileBackup.prefHidden(n, from)) r.put(ProfileBackup.mapPref(n, from, to), o.get(n)) }
+            }
+            if (from != null && Section.SOURCES in sections) info.manifest.optJSONObject("profileScope")?.let { File(staging, ProfileBackup.CLAIMS).writeText(it.toString()) }
             ZipInputStream(input.buffered()).use { zip ->
                 generateSequence { zip.nextEntry }.forEach { e ->
                     if (e.isDirectory || e.name == MANIFEST) return@forEach
@@ -365,7 +380,7 @@ object Backup {
                     if (e.name == SecretsBackup.ENTRY) {
                         // B20 S7: sealed again with this phone's Keystore now; nothing opened is written.
                         if (!locked || Section.SECRETS !in sections) return@forEach
-                        val (sealed, _) = SecretsBackup.reseal(JSONObject(readCapped(zip, 1024 * 1024).decodeToString()))
+                        val (sealed, _) = SecretsBackup.reseal(JSONObject(readCapped(zip, 1024 * 1024).decodeToString()), toProfile = if (from != null) to else null)
                         File(staging, SecretsBackup.STAGED).writeText(sealed.toString())
                         count++; return@forEach
                     }
@@ -373,7 +388,7 @@ object Backup {
                     if (section !in sections && !(e.name.startsWith("prefs/") || e.name == PREFS_JSON)) return@forEach
                     if (e.name == PREFS_JSON) {
                         val bytes = readCapped(zip, 16 * 1024 * 1024); total += bytes.size
-                        File(staging, PREFS_JSON).writeBytes(filterPrefs(JSONObject(bytes.decodeToString()), sections).toString().toByteArray())
+                        File(staging, PREFS_JSON).writeBytes(remapPrefs(filterPrefs(JSONObject(bytes.decodeToString()), sections)).toString().toByteArray())
                         count++; return@forEach
                     }
                     if (e.name.startsWith("prefs/")) {
@@ -383,7 +398,12 @@ object Backup {
                         runCatching { legacyPrefs.put(n.removeSuffix(".xml"), PrefCodec.encode(PrefCodec.parseXml(bytes.inputStream()))) }
                         count++; return@forEach
                     }
-                    val target = safeTarget(staging, e.name) ?: return@forEach
+                    val mapped = if (from == null || !e.name.startsWith("files/")) e.name else {
+                        val rel = e.name.removePrefix("files/")
+                        if (ProfileBackup.fileHidden(rel, from)) return@forEach
+                        "files/" + ProfileBackup.mapFile(rel, from, to)
+                    }
+                    val target = safeTarget(staging, mapped) ?: return@forEach
                     target.parentFile?.mkdirs()
                     target.outputStream().use { out ->
                         val buf = ByteArray(64 * 1024)

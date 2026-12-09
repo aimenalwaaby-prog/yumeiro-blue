@@ -148,7 +148,7 @@ fun TsukiDialog(
     val toneColor = tone.color(p, p.accent)
     val glow = if (tone == DialogTone.NEUTRAL || tone == DialogTone.INFO) LocalAmbientColor.current?.value ?: p.accent else toneColor
     // A tone without its own icon still gets one, so meaning never rests on colour alone.
-    val shownIcon: (@Composable () -> Unit)? = icon ?: tone.defaultIcon()?.let { v -> { androidx.compose.material3.Icon(v, null) } }
+    val shownIcon: (@Composable () -> Unit)? = icon ?: tone.defaultIcon()?.let { v -> { dev.asfakul.yumeiro.ui.components.Icon(v, null) } }
     val base = if (containerColor.isSpecified()) containerColor else p.surfaceContainer
     val surface = remember(base, glow, p.isDark) {
         Brush.verticalGradient(

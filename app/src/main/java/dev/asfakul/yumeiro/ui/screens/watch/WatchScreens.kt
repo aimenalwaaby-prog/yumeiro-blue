@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.watch
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.selection.toggleable
 import dev.asfakul.yumeiro.l10n.tr
@@ -62,7 +63,7 @@ import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Surface
@@ -144,7 +145,7 @@ fun WatchScaffold(
         }
         Box(Modifier.fillMaxWidth().weight(1f)) {
             dev.asfakul.yumeiro.ui.theme.AppThemeLayer {
-                Column(Modifier.fillMaxSize().background(app.background)) { content() }
+                Column(Modifier.fillMaxSize().pageBackground()) { content() }
             }
         }
     }

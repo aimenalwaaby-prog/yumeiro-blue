@@ -79,6 +79,12 @@ object TgHomeFeed {
         return (big + more).distinctBy { titleKey(it) }.take(max)
     }
 
+    /** Pure (r44 N10, owner: "the Telegram home shows only the user's starred list"): [videos] from starred chats. */
+    fun fromStarred(videos: List<TgVideo>, starred: Collection<Long>): List<TgVideo> {
+        val ids = starred.toSet()
+        return videos.filter { it.chatId in ids }
+    }
+
     /** Pure: one row per starred chat that has videos, in [starred] order. */
     fun chatRows(starred: List<Long>, pages: Map<Long, List<TgVideo>>, limit: Int = ROW_LIMIT): List<ChatRow> =
         starred.distinct().mapNotNull { id ->

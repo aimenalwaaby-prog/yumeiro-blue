@@ -223,6 +223,11 @@ object AddonManager {
 
     // region updates
 
+    /** r44 N17: the default profile keeps the old key, so nothing re-checks on update. */
+    internal fun lastAutoKey(c: Context): String =
+        runCatching { dev.asfakul.yumeiro.profiles.Profiles.currentId(c) }.getOrDefault(dev.asfakul.yumeiro.profiles.Profiles.DEFAULT)
+            .let { if (it == dev.asfakul.yumeiro.profiles.Profiles.DEFAULT) LAST_AUTO else "$LAST_AUTO@$it" }
+
     /** Looks for updates in every repository (network). Never throws; returns the pending updates. */
     suspend fun checkUpdates(c: Context): Map<String, Pending> = withContext(Dispatchers.IO) {
         running.withLock {
@@ -305,9 +310,11 @@ object AddonManager {
      * [CHECK_MS]; skipped when the page's switch is off. Returns the names updated (and the failures).
      */
     suspend fun autoUpdate(c: Context, now: Long = System.currentTimeMillis(), force: Boolean = false): Pair<List<String>, List<String>> {
-        val last = prefs(c).getLong(LAST_AUTO, 0L)
+        // r44 N17: each profile keeps its own last check (one profile's check held back the next one's updates).
+        val key = lastAutoKey(c)
+        val last = prefs(c).getLong(key, 0L)
         if (!force && last > 0 && now - last in 0 until CHECK_MS) return emptyList<String>() to emptyList()
-        prefs(c).edit().putLong(LAST_AUTO, now).apply()
+        prefs(c).edit().putLong(key, now).apply()
         // Filter lists keep themselves fresh whether or not add-ons update automatically.
         runCatching { AdFilterLists.refreshDue(c) }
         if (!autoAll(c)) return emptyList<String>() to emptyList()

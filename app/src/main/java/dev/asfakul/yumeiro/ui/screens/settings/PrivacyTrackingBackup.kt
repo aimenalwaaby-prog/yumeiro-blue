@@ -296,6 +296,8 @@ fun TrackingScreen(onBack: () -> Unit) {
                     name = "Kitsu", guide = SetupGuides.kitsu, tint = KitsuOrange, user = Kitsu.user(), configured = true, tag = "kitsu",
                     onSetUp = null, onSignIn = { kitsuForm = true }, onSignOut = { Kitsu.signOut(context); refresh++ },
                 )
+                // r44 N11 (issue #83): Anime-Planet, export only (it has no API).
+                AnimePlanetCard()
 
                 GroupLabel(tr(R.string.movies_shows, "Movies & shows"))
                 TrackerCard(

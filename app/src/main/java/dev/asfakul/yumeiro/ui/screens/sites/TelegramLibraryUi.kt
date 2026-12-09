@@ -10,6 +10,7 @@ import dev.asfakul.yumeiro.ui.theme.glass
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,7 +43,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.Text
@@ -184,6 +185,8 @@ internal fun sizeText(size: Long): String? = when {
 internal fun TgVideoTile(
     v: TgVideo, title: String, thumb: suspend () -> String?, progress: Float,
     onPlay: () -> Unit, onDownload: (() -> Unit)?, modifier: Modifier = Modifier,
+    /** r42: a long press (or the remote's held OK) opens the video's details. */
+    onDetails: (() -> Unit)? = null,
 ) {
     val p = LocalMtPalette.current
     val path by produceState<String?>(null, v.thumbFileId) { if (v.thumbFileId != 0) value = thumb() }
@@ -191,7 +194,10 @@ internal fun TgVideoTile(
     Column(modifier.fillMaxWidth().testTag("tg_video_${v.messageId}")) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).glass(yuRound(14))
-                .clickable(onClickLabel = tr(R.string.play_3, "Play %1\$s", title), onClick = onPlay),
+                .combinedClickable(
+                    onClickLabel = tr(R.string.play_3, "Play %1\$s", title), onClick = onPlay,
+                    onLongClickLabel = onDetails?.let { tr(R.string.details, "Details") }, onLongClick = onDetails,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             if (v.audio) Icon(Icons.Default.MusicNote, null, tint = p.accentBright, modifier = Modifier.size(34.dp))
@@ -398,6 +404,7 @@ internal fun TelegramChatVideos(s: TgSession, library: TgLibrary, chat: TgChat, 
                     progress = TgPlay.progress(pos, v.durationSec),
                     onPlay = { TgPlay.play(context, s, v, chat.title) },
                     onDownload = { TgPlay.download(context, s, v, chat.title) },
+                    onDetails = { TgDetailsHost.open(v, chat.title) },
                 )
             }
             error?.let { e -> item("error", span = { GridItemSpan(maxLineSpan) }) {
@@ -423,9 +430,19 @@ internal fun LazyListScope.telegramHomeSignedIn(
     featured: List<TgVideo> = emptyList(), chatRows: List<TgHomeFeed.ChatRow> = emptyList(), onOpenChat: (Long) -> Unit = {},
     chatCards: List<TgHomeFeed.ChatCard> = emptyList(),
 ) {
+    // r44 N10: the home shows only starred chats; with none starred it says how to add some.
+    if (starredCount == 0) item("tg_star_hint") {
+        Column(Modifier.fillMaxWidth().padding(vertical = 24.dp).testTag("tg_home_star_hint"), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(tr(R.string.r44_tg_star_hint, "Star channels and groups in Chats to see their videos here."), color = LocalMtPalette.current.textSecondary, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            TextButton(onClick = onChats, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_home_star_open_chats")) { Text(tr(R.string.chats, "Chats")) }
+        }
+    }
     // 1. r41 item 52: the spotlight, a 3D fan cover-flow of videos from every channel and group, with Watch now.
     if (featured.isNotEmpty()) item("tg_featured") {
-        TgSpotlight(featured, { library.smallFile(it) }, chatTitle, onPlay = { v -> TgPlay.play(context, s, v, chatTitle(v.chatId)) }, modifier = Modifier.padding(vertical = 4.dp))
+        TgSpotlight(
+            featured, { library.smallFile(it) }, chatTitle, onPlay = { v -> TgPlay.play(context, s, v, chatTitle(v.chatId)) },
+            onDetails = { v -> TgDetailsHost.open(v, chatTitle(v.chatId)) }, modifier = Modifier.padding(vertical = 4.dp),
+        )
     }
     // 2. Channels and groups with videos.
     if (chatCards.isNotEmpty()) {
@@ -453,6 +470,7 @@ internal fun LazyListScope.telegramHomeSignedIn(
     // 4+. One row per channel / group.
     when {
         newest == null -> item("new_loading") { dev.asfakul.yumeiro.ui.components.CoverRowSkeleton(count = 3, coverWidth = 200.dp) }
+        starredCount == 0 -> Unit
         newest.isEmpty() && chatRows.isEmpty() -> item("new_empty") {
             Text(tr(R.string.tg_no_videos_in_chats, "No videos in your chats yet."), color = LocalMtPalette.current.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp).testTag("tg_new_empty"))
         }
@@ -494,6 +512,7 @@ private fun TgVideoRow(context: Context, s: TgSession, library: TgLibrary, video
                 v, title = TgPlay.title(v, title), thumb = { library.smallFile(v.thumbFileId) },
                 progress = TgPlay.progress(TgPlay.positionMs(context, TgShelf.playId(v.chatId, v.messageId)), v.durationSec),
                 onPlay = { TgPlay.play(context, s, v, title) }, onDownload = { TgPlay.download(context, s, v, title) },
+                onDetails = { TgDetailsHost.open(v, title) },
                 modifier = Modifier.width(220.dp),
             )
         }

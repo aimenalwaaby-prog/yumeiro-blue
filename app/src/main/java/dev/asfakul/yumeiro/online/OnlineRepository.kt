@@ -370,6 +370,13 @@ object OnlineRepository {
         return result
     }
 
+    /**
+     * r44 N4 (owner): an extension's own page shows every section it has, not only the first [ROWS_PER_PROVIDER]
+     * the mixed feed asks for. Rows of [pages] (sections of [api].mainPage), asked side by side; failures are skipped.
+     */
+    suspend fun sections(api: MainAPI, pages: List<com.lagradost.cloudstream3.MainPageData>): List<OnlineRow> =
+        if (pages.isEmpty()) emptyList() else homeBatch(api, pages).filter { it.items.isNotEmpty() }
+
     private fun shownRows(rows: List<OnlineRow>): List<OnlineRow> =
         rows.filter { it.items.isNotEmpty() }.distinctBy { it.title + "|" + it.pageData }.take(MAX_ROWS_PER_PROVIDER)
 

@@ -49,8 +49,30 @@ object ExtensionSetup {
     /** Opens the extension's own settings; false when it has none or they crashed. */
     fun open(context: Context, api: MainAPI): Boolean {
         val open = openerFor(api) ?: return false
-        val host = com.lagradost.cloudstream3.CommonActivity.activity ?: context
-        return runCatching { open(host) }.isSuccess
+        val key = runCatching { ExtensionManager.extensionOf(api)?.key }.getOrNull() ?: return false
+        return openSettings(context, key, open).isSuccess
+    }
+
+    /**
+     * r45 (owner message 18): the one way an extension's own settings open (Extensions list, its menu, set-up).
+     * The host is a live activity: CommonActivity keeps the last one, which can be finishing or destroyed after a
+     * restart, and a Dialog on it fails with BadTokenException. The window the extension opens is the user's
+     * request, so the pop-up guard shows it as built (see [ExtensionWindowWatch.userOpened]).
+     */
+    fun openSettings(context: Context, key: String, open: (Context) -> Unit): Result<Unit> = runCatching {
+        ExtensionWindowWatch.userOpened(key) { open(liveHost(context)) }
+    }.onFailure { android.util.Log.w("ExtensionSetup", "settings of $key failed: $it") }
+
+    /** A live activity for extension UI: CommonActivity's when it is still running, else the caller's. */
+    fun liveHost(context: Context): Context {
+        fun android.app.Activity.alive() = !isFinishing && !isDestroyed
+        com.lagradost.cloudstream3.CommonActivity.activity?.takeIf { it.alive() }?.let { return it }
+        var c: Context? = context
+        while (c is android.content.ContextWrapper) {
+            if (c is android.app.Activity) { if (c.alive()) return c; break }
+            c = c.baseContext
+        }
+        return context
     }
 
     /** Pure → unit-tested. */

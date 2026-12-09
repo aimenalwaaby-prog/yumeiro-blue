@@ -86,6 +86,10 @@ object YtDownloadOptions {
         val preferred: Boolean = false,
         /** r37 item 12: video codec name ("H.264", "VP9", "AV1"); empty for audio only. */
         val codec: String = "",
+        /** r44 N7: the audio's codec ("AAC", "Opus"): the sound saved with the video, or the audio-only file's. */
+        val audioCodec: String = "",
+        /** r44 N7: the audio's bitrate in kbps (0 = unknown). */
+        val audioKbps: Int = 0,
     )
 
     internal fun codecName(c: String): String = c.lowercase().let {
@@ -135,7 +139,7 @@ object YtDownloadOptions {
                     detail = listOf(pick.container.uppercase(), codecName(pick.codec), "${codecName(a.codec)} ${khz(a.sampleRate)}".trim(), mb(total)).filter { it.isNotBlank() }.joinToString(" · "),
                     videoItag = pick.itag, audioItag = a.itag, container = pick.container, sizeBytes = total, audioOnly = false, height = key.first,
                     sampleRate = a.sampleRate, preferred = pref.codec == Codec.AUTO || codecRank(pick.codec, pref.codec) < 0,
-                    codec = codecName(pick.codec),
+                    codec = codecName(pick.codec), audioCodec = codecName(a.codec), audioKbps = a.bitrate / 1000,
                 )
                 }
             }
@@ -144,7 +148,7 @@ object YtDownloadOptions {
             if (out.none { !it.audioOnly && it.height == v.height }) out += Choice(
                 label = "${v.height}p", detail = listOf(v.container.uppercase(), codecName(v.codec), mb(v.size)).filter { it.isNotBlank() }.joinToString(" · "),
                 videoItag = v.itag, audioItag = -1, container = v.container, sizeBytes = v.size, audioOnly = false, height = v.height,
-                codec = codecName(v.codec),
+                codec = codecName(v.codec), audioCodec = if (v.container == "mp4") "AAC" else "",
             )
         }
         out.sortByDescending { it.height } // stable: the preferred codec stays first within a height
@@ -160,6 +164,7 @@ object YtDownloadOptions {
                 detail = listOf(if (a.container == "m4a") "M4A" else "WebM", codecName(a.codec), khz(a.sampleRate), mb(a.size)).filter { it.isNotBlank() }.joinToString(" · "),
                 videoItag = -1, audioItag = a.itag, container = a.container, sizeBytes = a.size, audioOnly = true,
                 sampleRate = a.sampleRate, preferred = a == bestAudio && (pref.audioRate > 0 || pref.audioFormat != AudioFormat.AUTO),
+                audioCodec = codecName(a.codec), audioKbps = (a.bitrate / 1000).coerceAtLeast(1),
             )
         }
         return out.distinctBy { Triple(it.videoItag, it.audioItag, it.audioOnly) }

@@ -114,7 +114,34 @@ object MangaReaderPrefs {
         val pageNumber: Boolean = true,
         val background: Background = Background.BLACK,
         val webtoonGap: Boolean = false,
+        /** r44 (message 17, manga 3): auto scroll speed, 1 (slow) to 10 (fast). */
+        val autoSpeed: Int = 3,
+        /** r44 (message 17, DeepSync study): page colour: dim 0-80 %, greyscale, inverted (night reading). */
+        val dim: Int = 0,
+        val grayscale: Boolean = false,
+        val invert: Boolean = false,
     )
+
+    /** r44: the 4x5 colour matrix for [grayscale] / [invert], or null when the page keeps its own colours. Pure. */
+    fun colorMatrix(grayscale: Boolean, invert: Boolean): FloatArray? {
+        if (!grayscale && !invert) return null
+        // Rec. 709 luma weights for greyscale; inversion maps each channel c to 255 - c.
+        val g = if (grayscale) floatArrayOf(0.2126f, 0.7152f, 0.0722f) else null
+        val rows = (0 until 3).map { ch -> FloatArray(3) { i -> g?.get(i) ?: if (i == ch) 1f else 0f } }
+        val k = if (invert) -1f else 1f
+        val off = if (invert) 255f else 0f
+        return floatArrayOf(
+            k * rows[0][0], k * rows[0][1], k * rows[0][2], 0f, off,
+            k * rows[1][0], k * rows[1][1], k * rows[1][2], 0f, off,
+            k * rows[2][0], k * rows[2][1], k * rows[2][2], 0f, off,
+            0f, 0f, 0f, 1f, 0f,
+        )
+    }
+
+    /** r44: how far the strip moves each second at [speed] (in dp). Pure. */
+    fun autoDpPerSecond(speed: Int): Float = 20f * speed.coerceIn(1, 10)
+    /** r44: how long a page stays before the paged reader turns it at [speed]: 12 s (1) down to 3 s (10). Pure. */
+    fun autoPageMillis(speed: Int): Long = (13 - speed.coerceIn(1, 10)) * 1_000L
 
     private fun prefs(c: Context) = c.getSharedPreferences("manga_reader", Context.MODE_PRIVATE)
     private fun titleKey(providerId: String, mangaUrl: String) = "mode|$providerId|$mangaUrl"
@@ -155,11 +182,17 @@ object MangaReaderPrefs {
             pageNumber = p.getBoolean("page_number", true),
             background = Background.entries.firstOrNull { it.key == p.getString("background", null) } ?: Background.BLACK,
             webtoonGap = p.getBoolean("webtoon_gap", false),
+            autoSpeed = p.getInt("auto_speed", 3).coerceIn(1, 10),
+            dim = p.getInt("dim", 0).coerceIn(0, 80),
+            grayscale = p.getBoolean("grayscale", false),
+            invert = p.getBoolean("invert", false),
         )
     }
 
     fun save(c: Context, s: Settings) {
         prefs(c).edit().putBoolean("tap_zones", s.tapZones).putBoolean("volume_keys", s.volumeKeys).putBoolean("keep_on", s.keepScreenOn)
-            .putBoolean("page_number", s.pageNumber).putString("background", s.background.key).putBoolean("webtoon_gap", s.webtoonGap).apply()
+            .putBoolean("page_number", s.pageNumber).putString("background", s.background.key).putBoolean("webtoon_gap", s.webtoonGap)
+            .putInt("auto_speed", s.autoSpeed.coerceIn(1, 10)).putInt("dim", s.dim.coerceIn(0, 80))
+            .putBoolean("grayscale", s.grayscale).putBoolean("invert", s.invert).apply()
     }
 }

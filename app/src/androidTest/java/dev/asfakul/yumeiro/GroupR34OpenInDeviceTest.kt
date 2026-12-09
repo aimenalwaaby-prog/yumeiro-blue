@@ -63,6 +63,8 @@ class GroupR34OpenInDeviceTest {
     private fun log(s: String) = Log.i(TAG, s)
 
     @Before fun setUp() {
+        // Open in (other apps) is a phone feature: the TV player has no Open in button by design since r34 item 2.
+        org.junit.Assume.assumeFalse("Open in is phones only (the TV player passes no Open in action)", Edition.isTv)
         FirstRun.shell("settings put secure immersive_mode_confirmations confirmed")
         clip = inst.context.assets.open("yumeiro_test_clip.mp4").use { it.readBytes() }
         server = MockWebServer()

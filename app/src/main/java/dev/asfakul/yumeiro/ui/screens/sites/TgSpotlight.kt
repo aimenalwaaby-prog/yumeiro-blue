@@ -41,9 +41,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,7 +53,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -72,7 +73,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -87,7 +87,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import coil.compose.AsyncImage
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.online.telegram.td.TgVideo
@@ -115,6 +114,8 @@ internal fun TgSpotlight(
     chatTitle: (Long) -> String,
     onPlay: (TgVideo) -> Unit,
     modifier: Modifier = Modifier,
+    /** r42: the banner's Details button and a long press on the front card. */
+    onDetails: ((TgVideo) -> Unit)? = null,
 ) {
     val n = videos.size
     if (n == 0) return
@@ -202,7 +203,8 @@ internal fun TgSpotlight(
                 videos.forEachIndexed { i, v ->
                     key(v.chatId, v.messageId) {
                         val layer by remember(i, n) { derivedStateOf { CoverFlow.layer(CoverFlow.ringDistance(i, pos.value, n)) } }
-                        val path by produceState<String?>(null, v.thumbFileId) { value = runCatching { thumb(v.thumbFileId) }.getOrNull() }
+                        // r42: the sharp picture of the title when Yumeiro knows it (TgArt), else Telegram's own.
+                        val known = rememberTgKnown(v)
                         Box(
                             Modifier.zIndex(layer).size(cardW, cardH)
                                 .graphicsLayer {
@@ -225,12 +227,18 @@ internal fun TgSpotlight(
                                     if (focused && abs(d) < 0.5f) drawRoundRect(p.accent, style = Stroke(3.dp.toPx()), cornerRadius = CornerRadius(18.dp.toPx()))
                                 }
                                 .background(p.surfaceContainer)
-                                .pointerInput(i, n) { detectTapGestures { if (i == cur) onPlay(v) else bring(i) } }
+                                .pointerInput(i, n) {
+                                    detectTapGestures(
+                                        onLongPress = { if (i == cur) onDetails?.invoke(v) },
+                                        onTap = { if (i == cur) onPlay(v) else bring(i) },
+                                    )
+                                }
                                 .testTag(if (i == cur) "tg_spotlight_card" else "tg_spotlight_side"),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(Icons.Default.PlayArrow, null, tint = p.textTertiary, modifier = Modifier.size(34.dp))
-                            path?.let { AsyncImage(model = java.io.File(it), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                            // Drawn at the front card's full size in pixels (side cards are the same card, scaled down).
+                            TgArt(v, known.details, cardWpx.toInt(), thumb, Modifier.fillMaxSize())
                             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
                             tileBadges(v).takeIf { it.isNotBlank() }?.let { b ->
                                 Text(
@@ -258,22 +266,56 @@ internal fun TgSpotlight(
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("tg_spotlight_chat"),
                     )
                     Spacer(Modifier.height(3.dp))
+                    val known = rememberTgKnown(v)
                     Text(
-                        TgPlay.title(v, chat), color = p.textPrimary, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Black,
+                        TgFacts.title(known.details, known.guess, TgPlay.title(v, chat)), color = p.textPrimary, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Black,
                         maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.testTag("tg_spotlight_title"),
+                    )
+                    // r42: the facts line, the score and two lines of overview, the same height on every page so the
+                    // buttons under them never jump as the cards move.
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TgFacts.score(known.details)?.let { sc ->
+                            Icon(Icons.Rounded.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(13.dp))
+                            Spacer(Modifier.width(3.dp))
+                            Text(sc, color = p.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.testTag("tg_spotlight_score"))
+                            Text("  ·  ", color = p.textTertiary, fontSize = 12.sp, maxLines = 1)
+                        }
+                        Text(
+                            TgFacts.line(known.kindWord(), known.details, known.guess, v), color = p.textSecondary, fontSize = 12.sp, maxLines = 1,
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("tg_spotlight_facts"),
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        known.details?.synopsis.orEmpty(), color = p.textTertiary, fontSize = 12.sp, lineHeight = 17.sp, minLines = 2, maxLines = 2,
+                        overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.testTag("tg_spotlight_overview"),
                     )
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Button(
-                onClick = { onPlay(videos[cur]) }, shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
-                contentPadding = PaddingValues(start = 14.dp, end = 18.dp),
-                modifier = Modifier.height(40.dp).testTag("tg_spotlight_watch"),
-            ) {
-                Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(tr(R.string.watch_now, "Watch now"), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(
+                    onClick = { onPlay(videos[cur]) }, shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
+                    contentPadding = PaddingValues(start = 14.dp, end = 18.dp),
+                    modifier = Modifier.height(40.dp).testTag("tg_spotlight_watch"),
+                ) {
+                    Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(tr(R.string.watch_now, "Watch now"), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+                }
+                onDetails?.let { open ->
+                    dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
+                        onClick = { open(videos[cur]) }, shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
+                        modifier = Modifier.height(40.dp).testTag("tg_spotlight_details"),
+                    ) {
+                        Icon(Icons.Rounded.Info, null, tint = p.textPrimary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr(R.string.details, "Details"), color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                    }
+                }
             }
             if (n > 1) Row(Modifier.padding(top = 10.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 repeat(n) { i ->

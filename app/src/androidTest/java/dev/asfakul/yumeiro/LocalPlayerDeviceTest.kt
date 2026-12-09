@@ -375,13 +375,13 @@ class LocalPlayerDeviceTest {
         FirstRun.touchMode()
         if (!has("video_action_row")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
         wait("action row", 8_000) { has("video_action_row") }
-        val bar = listOf("video_audio_track_btn", "video_subtitle_btn", "video_cc_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_info_btn", "video_rotate_btn", "video_screen_lock_btn", "video_sleep_timer_btn")
+        // r44 N14: subtitles, CC and lock next to the title (portrait: in the row); details, rotate and sleep behind More.
+        val bar = listOf("video_audio_track_btn", "video_subtitle_btn", "video_cc_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_screen_lock_btn", "video_more_btn")
         val missing = bar.filterNot { has(it) }
         val seek = rule.onAllNodesWithTag("video_seekbar", true)[0].fetchSemanticsNode().boundsInRoot
         val row = rule.onAllNodesWithTag("video_action_row", true)[0].fetchSemanticsNode().boundsInRoot
         log("R37_21 missing=$missing seek=$seek row=$row more=${has("video_more_btn")}")
         FirstRun.shot("r37_21_fullscreen_row")
-        assertTrue("item 21: no 3-dot menu in full screen", !has("video_more_btn"))
         assertTrue("item 21: every action is in the row, missing $missing", missing.isEmpty())
         assertTrue("item 21: the row is under the seek bar ($row vs $seek)", row.top >= seek.bottom - 1f)
         // The buttons work from the row: Speed opens the speed list.
@@ -489,7 +489,7 @@ class LocalPlayerDeviceTest {
             val brightBefore = brightness()
             openClipFromDevice()
             loopClip()
-            pause(5_000) // let the controls hide so the swipes land on the gesture layer
+            pause(5_000); wait("controls hidden", 10_000) { !has("video_play_pause_btn") } // let the controls hide so the swipes land on the gesture layer (r46: on TV they hide after exactly 5 s, so wait for it)
             val r = playerBox()
             log("P8 player box $r, volume ${am.getStreamVolume(music)}/$max, brightness $brightBefore")
             val v0 = am.getStreamVolume(music)
@@ -536,7 +536,7 @@ class LocalPlayerDeviceTest {
         loopClip()
         wait("player root") { has("video_player_root") }
         wait("playing", 20_000) { onPlayer { it.isPlaying } == true }
-        pause(5_000) // let the controls hide so the hold lands on the gesture layer
+        pause(5_000); wait("controls hidden", 10_000) { !has("video_play_pause_btn") } // let the controls hide so the hold lands on the gesture layer (r46: on TV they hide after exactly 5 s, so wait for it)
         val before = onPlayer { it.playbackParameters.speed } ?: -1f
         val r = playerBox()
         // FINAL-16b (run 44651167737, api36 P1/P2 still 1.0 after FINAL-16): say what is under the finger.

@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -71,7 +72,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
@@ -178,10 +179,20 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
 
     // Docked on the watch page: the page below the player already has these actions.
     val docked = dev.asfakul.yumeiro.ui.screens.video.LocalPlayerDocked.current
-    AnimatedVisibility(visible = controlsVisible && panel == null && !docked, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
-        Row(
-            Modifier.statusBarsPadding().padding(top = 60.dp, start = 12.dp, end = 12.dp).horizontalScroll(rememberScrollState()).testTag("online_player_bar"),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+    // r42: AnymeX keeps its top tools as compact icon tiles at the end of the top bar, not as a second row of labelled
+    // pills under it. The tray sits level with Back and publishes its width so the title ends before it.
+    val barShown = controlsVisible && panel == null && !docked
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose {
+        dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp
+        dev.asfakul.yumeiro.ui.screens.video.PlayerBottomExtras.items.value = emptyList()
+    } }
+    androidx.compose.runtime.LaunchedEffect(barShown) { if (!barShown) dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp }
+    AnimatedVisibility(visible = barShown, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopEnd)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp)) {
+        dev.asfakul.yumeiro.ui.screens.video.PlayerTray(
+            Modifier.widthIn(max = maxWidth * 0.5f).horizontalScroll(rememberScrollState()).testTag("online_player_bar")
+                .onSizeChanged { dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = with(density) { it.width.toDp() } },
         ) {
             val castOk by androidx.compose.runtime.remember { dev.asfakul.yumeiro.cast.CastSupport.ready(context) }.collectAsState()
             val other = if (state.detail.versions.size > 1) state.detail.versions.firstOrNull { it != state.version } else null
@@ -195,15 +206,22 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
                 if (state.link != null && state.detail.kind != dev.asfakul.yumeiro.online.OnlineKind.LIVE) add(PlayerAction(PlayerActions.DOWNLOAD, Icons.Default.Download, tr(R.string.download, "Download"), "online_player_download") { askDownloadCurrent(context, state) })
             }
             if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ACTION_ROW)) {
-                // r37 item 21: nothing behind a More chip in full screen; Episodes and Next first, then the rest.
-                val (shown, more) = PlayerActions.split(actions)
-                (shown + more).forEach { a -> PlayerChip(a.icon, a.label, a.tag, a.onClick) }
+                // r44 N14: Sources, Subtitles, Version, Cast and Download stay level with the title; Episodes and Next
+                // open the row under the seek bar ([dev.asfakul.yumeiro.ui.screens.video.PlayerBottomExtras]).
+                val (down, up) = actions.partition { it.key in PlayerActions.ON_SCREEN }
+                up.forEach { a -> PlayerBarTile(a.icon, a.label, a.tag, a.onClick) }
+                val extras = down.map { dev.asfakul.yumeiro.ui.screens.video.PlayerExtra(it.icon, it.label, it.tag, it.onClick) }
+                androidx.compose.runtime.SideEffect {
+                    val cur = dev.asfakul.yumeiro.ui.screens.video.PlayerBottomExtras.items.value
+                    if (cur.map { it.tag to it.label } != extras.map { it.tag to it.label }) dev.asfakul.yumeiro.ui.screens.video.PlayerBottomExtras.items.value = extras
+                }
             } else if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ESSENTIALS)) {
                 // OWN-19: Episodes and Next stay on screen; the rest is one tap away under More.
                 val (shown, more) = PlayerActions.split(actions)
-                shown.forEach { a -> PlayerChip(a.icon, a.label, a.tag, a.onClick) }
+                shown.forEach { a -> PlayerBarTile(a.icon, a.label, a.tag, a.onClick) }
                 if (more.isNotEmpty()) PlayerMoreChip(more)
-            } else actions.sortedBy { PlayerActions.OLD_ORDER.indexOf(it.key) }.forEach { a -> PlayerChip(a.icon, a.label, a.tag, a.onClick) }
+            } else actions.sortedBy { PlayerActions.OLD_ORDER.indexOf(it.key) }.forEach { a -> PlayerBarTile(a.icon, a.label, a.tag, a.onClick) }
+        }
         }
     }
 
@@ -265,7 +283,7 @@ internal object PlayerActions {
 private fun PlayerMoreChip(actions: List<PlayerAction>) {
     var open by remember { mutableStateOf(false) }
     Box {
-        PlayerChip(Icons.Default.MoreVert, tr(R.string.more, "More"), "online_player_more") { open = true }
+        PlayerBarTile(Icons.Default.MoreVert, tr(R.string.more, "More"), "online_player_more") { open = true }
         dev.asfakul.yumeiro.ui.components.YuMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.testTag("online_player_more_menu")) {
             actions.forEach { a ->
                 dev.asfakul.yumeiro.ui.components.YuMenuItem(
@@ -277,6 +295,12 @@ private fun PlayerMoreChip(actions: List<PlayerAction>) {
             }
         }
     }
+}
+
+/** r42: one of the online player's top tools: AnymeX's compact tile (36 dp, 20 dp icon); the label is its name. */
+@Composable
+private fun PlayerBarTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, onClick: () -> Unit) {
+    dev.asfakul.yumeiro.ui.screens.video.PlayerTile(icon, label, onClick, tag, slot = 42.dp, slotHeight = 44.dp)
 }
 
 @Composable
@@ -737,9 +761,11 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                                 val name = l.name.ifBlank { l.source }.ifBlank { tr(R.string.source_3, "Source %1\$s", i + 1) }.let { if (it.length > 40) it.take(39) + "…" else it }
                                 // Round 12: quality, release, format, size and audio under every source.
                                 val facts = dev.asfakul.yumeiro.online.SourceFacts.of(l, v)
-                                dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = listOfNotNull(facts.line.ifBlank { null }, l.via?.let { "from $it" }).joinToString(" · "), low = facts.low) { OnlineSession.switchSource(context, i, pos()) }
+                                dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = facts.line.ifBlank { null }, low = facts.low, extension = l.via) { OnlineSession.switchSource(context, i, pos()) }
                             },
                             filterKey = if (groups.size > 1) g.key else null,
+                            // r44 N6: inside the group, one dropdown per extension, the title's own (d.api) first.
+                            origin = d.api.ifBlank { null },
                         )
                     }
                 } else {

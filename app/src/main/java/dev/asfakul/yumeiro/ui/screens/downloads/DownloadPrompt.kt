@@ -37,7 +37,7 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -176,7 +176,8 @@ fun DownloadPromptHost() {
     // OL-5: audio track and subtitles for this download.
     val offer = req.offer?.takeIf { it.hasChoices }
     var audio by remember(req) { mutableStateOf<String?>(null) }
-    var codec by remember(req) { mutableStateOf<String?>(null) }
+    // r44 N7: opens on Settings → YouTube's codec when this video has it.
+    var codec by remember(req) { mutableStateOf(offer?.defaultCodec) }
     var subs by remember(req) { mutableStateOf(dev.asfakul.yumeiro.online.download.DownloadTracks.SUBS_ALL) }
     val start = {
         if (dontAsk) DownloadSettings.setAskFirst(context, false)
@@ -243,8 +244,9 @@ internal fun TrackPicker(
 ) {
     val T = dev.asfakul.yumeiro.online.download.DownloadTracks
     // r37 item 12: every video codec the source offers (Auto = the one Settings → YouTube prefers).
-    if (offer.codecs.size > 1) TrackChips(tr(R.string.video_codec, "Video codec"), "download_track_codec",
-        listOf<Pair<String?, String>>(null to tr(R.string.auto, "Auto")) + offer.codecs.map { it to it }, codec, onCodec)
+    // r44 N7: shown for every YouTube video (also with one codec), each chip with the audio saved with it.
+    if (offer.codecs.isNotEmpty()) TrackChips(tr(R.string.video_codec, "Video codec"), "download_track_codec",
+        listOf<Pair<String?, String>>(null to tr(R.string.auto, "Auto")) + offer.codecs.map { it to (offer.codecLabels[it] ?: it) }, codec, onCodec)
     T.audioRow(offer)?.let { (title, chips) -> TrackChips(title, "download_track_audio", chips, audio, onAudio) }
     if (offer.subtitles.isNotEmpty()) TrackChips(tr(R.string.subtitles, "Subtitles"), "download_track_subs",
         listOf(T.SUBS_NONE to tr(R.string.none, "None")) + offer.subtitles.map { it to it } + listOf(T.SUBS_ALL to tr(R.string.all, "All")), subs, onSubs)

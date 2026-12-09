@@ -43,8 +43,12 @@ object DownloadTracks {
         val subtitleLanguages: List<String> = emptyList(),
         /** r37 item 12: video codecs offered (YouTube: "H.264", "VP9", "AV1"); a row of chips when more than one. */
         val codecs: List<String> = emptyList(),
+        /** r44 N7: what each codec chip reads ("VP9 + Opus": the video codec and the audio saved with it). */
+        val codecLabels: Map<String, String> = emptyMap(),
+        /** r44 N7: the codec picked when the popup opens: Settings → YouTube's, when this video offers it (null = Auto). */
+        val defaultCodec: String? = null,
     ) {
-        val hasChoices: Boolean get() = heights.size > 1 || codecs.size > 1 || audios.size > 1 || (audioOnly && audios.isNotEmpty()) || subtitles.isNotEmpty() || subtitlesLater
+        val hasChoices: Boolean get() = heights.size > 1 || codecs.isNotEmpty() || audios.size > 1 || (audioOnly && audios.isNotEmpty()) || subtitles.isNotEmpty() || subtitlesLater
     }
 
     /**

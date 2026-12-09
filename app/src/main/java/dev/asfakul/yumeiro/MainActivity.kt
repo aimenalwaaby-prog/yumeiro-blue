@@ -12,6 +12,7 @@ import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -68,6 +69,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
     override fun onDestroy() {
         dev.asfakul.yumeiro.ui.motion.FluidMotion.detach(this)
         dev.asfakul.yumeiro.online.ExtensionPopups.clear()
+        // r44 N9: leaving the app deletes the Telegram videos it streamed (not a rotation or a theme change).
+        if (isFinishing && !isChangingConfigurations) dev.asfakul.yumeiro.online.telegram.td.TgAccounts.appClosing(this)
         super.onDestroy()
     }
 
@@ -118,6 +121,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
         dev.asfakul.yumeiro.ui.theme.GlassStyle.load(this)
         // r41 item 64: Settings > Appearance > Poster colours.
         dev.asfakul.yumeiro.ui.theme.PosterTheme.load(this)
+        // r44 N7: Settings → YouTube (download codec, audio rate / format) apply from the first download.
+        dev.asfakul.yumeiro.youtube.YtPrefs.init(this)
         lifecycleScope.launch {
             dev.asfakul.yumeiro.player.HeatGuard.level.collect { dev.asfakul.yumeiro.ui.motion.FluidMotion.onHeatChanged() }
         }
@@ -138,8 +143,11 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
             val tvDetected = androidx.compose.runtime.remember { dev.asfakul.yumeiro.ui.tv.TvMode.detect(this@MainActivity) }
             val tvPref by dev.asfakul.yumeiro.ui.tv.TvMode.pref.collectAsState()
             val tv = dev.asfakul.yumeiro.ui.tv.TvMode.resolve(tvPref, tvDetected)
-            androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.tv.LocalTvMode provides tv) {
+            // r42: whether modals may frost (ModalGlass: each sheet blurs its own copy of the page); Android 12+, not on low-RAM.
+            val modalFrost = androidx.compose.runtime.remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(this@MainActivity) }
+            androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.tv.LocalTvMode provides tv, dev.asfakul.yumeiro.ui.theme.LocalModalFrost provides modalFrost) {
                 MTPlayerTheme(palette = palette) {
+                  androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                     val viewModel: MainViewModel = viewModel()
                     val profileChosen by dev.asfakul.yumeiro.ui.screens.profiles.ProfileSession.chosen.collectAsState()
                     // R28 item 37: the opening plays first, then "Who's watching?". Before, the gate came first and the
@@ -154,6 +162,7 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
                     else if (!gateSplash) dev.asfakul.yumeiro.ui.screens.profiles.ProfileGate(this@MainActivity) // PR-1
                     dev.asfakul.yumeiro.ui.screens.splash.GateSplash(show = gateSplash && !profileChosen, onFinished = { gateSplash = false })
                     dev.asfakul.yumeiro.ui.screens.extras.AppLockGate(this@MainActivity)
+                  }
                 }
             }
         }

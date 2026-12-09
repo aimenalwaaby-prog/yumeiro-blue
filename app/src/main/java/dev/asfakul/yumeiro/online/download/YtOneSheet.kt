@@ -14,7 +14,8 @@ package dev.asfakul.yumeiro.online.download
 object YtOneSheet {
     /** Label of an audio-only choice in the popup's audio row. */
     fun audioLabel(c: YtDownloadOptions.Choice): String =
-        "Audio only · " + c.label.removePrefix("Audio ").trim().ifEmpty { c.container }
+        // r44 N7: the real format of the file ("Audio only · Opus · 160 kbps", "Audio only · AAC · 128 kbps").
+        listOf("Audio only", c.audioCodec, c.label.removePrefix("Audio ").trim().ifEmpty { c.container }).filter { it.isNotBlank() }.joinToString(" · ")
 
     fun offer(choices: List<YtDownloadOptions.Choice>, music: Boolean): DownloadTracks.Offer {
         val heights = if (music) emptyList() else choices.filter { !it.audioOnly && it.height > 0 }.map { it.height }.distinct().sortedDescending()
@@ -22,7 +23,14 @@ object YtOneSheet {
         val audioOnly = !music && dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.YT_AUDIO_CHOICE)
         // r37 item 12: every video codec on offer (order of the list = the preferred one first).
         val codecs = if (music) emptyList() else choices.filter { !it.audioOnly && it.codec.isNotBlank() }.map { it.codec }.distinct()
-        return DownloadTracks.Offer(heights = heights, audios = audios, audioOnly = audioOnly, codecs = codecs)
+        // r44 N7: each codec chip names the audio saved with it (H.264 + AAC, VP9 + Opus, AV1 + AAC).
+        val labels = codecs.associateWith { c ->
+            val a = choices.filter { !it.audioOnly && it.codec == c }.map { it.audioCodec }.filter { it.isNotBlank() }.distinct()
+            if (a.isEmpty()) c else c + " + " + a.joinToString(" / ")
+        }
+        val asked = dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref().codec
+        val default = asked.takeIf { it != YtDownloadOptions.Codec.AUTO }?.label?.takeIf { it in codecs }
+        return DownloadTracks.Offer(heights = heights, audios = audios, audioOnly = audioOnly, codecs = codecs, codecLabels = labels, defaultCodec = default)
     }
 
     /** OWN-11: a YouTube video with an audio-only choice always shows the popup, also with "Ask before download" off. */

@@ -197,14 +197,25 @@ fun ForceDarkTheme(posterUrl: String? = null, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalAppPalette provides app) {
         // r41 item 64: the player takes the playing title's poster colours (seek bar, buttons, selected chips).
         MTPlayerTheme(palette = playerPaletteFor(current)) {
-            if (posterUrl != null) PosterThemed(posterUrl, content) else content()
+            CompositionLocalProvider(LocalPlayerPoster provides posterUrl?.takeIf { it.isNotBlank() }) {
+                if (posterUrl != null) PosterThemed(posterUrl, content) else content()
+            }
         }
     }
 }
 
-/** Re-applies the user's own theme inside a dark layer (watch page under the docked player). */
+/** r44 N1: the poster the player is coloured from, so the watch page under it takes the same colours. */
+val LocalPlayerPoster = androidx.compose.runtime.staticCompositionLocalOf<String?> { null }
+
+/**
+ * Re-applies the user's own theme inside a dark layer (watch page under the docked player). r44 N1 (owner): the
+ * whole player page follows the playing title's poster colours, as its details page does, not only the controls
+ * over the video; with Poster colours off (or a grey poster) it is the user's theme.
+ */
 @Composable
 fun AppThemeLayer(content: @Composable () -> Unit) {
     val app = LocalAppPalette.current ?: LocalMtPalette.current
-    MTPlayerTheme(palette = app, content = content)
+    val poster = LocalPlayerPoster.current
+    // One tree shape with or without a poster, so the page isn't rebuilt when the colour arrives.
+    MTPlayerTheme(palette = app) { PosterThemed(poster.orEmpty(), content) }
 }

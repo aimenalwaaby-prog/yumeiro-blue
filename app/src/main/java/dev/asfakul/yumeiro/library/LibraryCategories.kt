@@ -46,6 +46,9 @@ object LibraryCategories {
         val builtin: Builtin? get() = Builtin.of(id)
     }
 
+    /** The All tab's id in [Data.hidden]. */
+    const val ALL = "all"
+
     const val MAX_NAME = 40
     const val MAX_CUSTOM = 50
 
@@ -56,8 +59,41 @@ object LibraryCategories {
         /** Item key → the categories it was put in here (custom ones; on Reading the defaults too). */
         val members: Map<String, Set<String>> = emptyMap(),
         val nextId: Int = 1,
+        /** r44 #85: the defaults (and [ALL]) the person removed from the tabs; their titles stay in the library. */
+        val hidden: Set<String> = emptySet(),
     ) {
         private fun ids() = categories.map { it.id }.toSet()
+
+        /** The categories shown as tabs and in Set categories. */
+        val visible: List<Category> get() = categories.filter { it.id !in hidden }
+
+        /** The All tab is shown. */
+        val showAll: Boolean get() = ALL !in hidden
+
+        /** Tabs left: at least one always stays. */
+        private fun tabs() = visible.size + if (showAll) 1 else 0
+
+        /** [id] can be removed now (it is shown and is not the last tab). */
+        fun canRemove(id: String): Boolean = tabs() > 1 && (if (id == ALL) showAll else visible.any { it.id == id })
+
+        /**
+         * r44 #85: removes tab [id]. A custom category is deleted; a default or All is only taken off the tabs (its
+         * titles keep their status / marks and come back with [restoreRemoved]).
+         */
+        fun removeTab(id: String): Data {
+            if (!canRemove(id)) return this
+            val c = categories.firstOrNull { it.id == id }
+            return if (c != null && c.builtin == null) delete(id) else copy(hidden = hidden + id)
+        }
+
+        fun restoreRemoved(): Data = copy(hidden = emptySet())
+
+        /** The tab to show for [id]: it when shown, else All, else the first shown category. */
+        fun tabFor(id: String?): String? = when {
+            id != null && visible.any { it.id == id } -> id
+            showAll -> null
+            else -> visible.firstOrNull()?.id
+        }
 
         /** Every default is always there (an old or broken file gets the missing ones at the end). */
         fun repaired(): Data {
@@ -65,7 +101,10 @@ object LibraryCategories {
             val missing = Builtin.entries.filter { b -> have.none { it.id == b.id } }.map { Category(it.id, null) }
             val all = have + missing
             val known = all.map { it.id }.toSet()
-            return copy(categories = all, members = members.mapValues { (_, v) -> v.filterTo(LinkedHashSet()) { it in known } }.filterValues { it.isNotEmpty() })
+            val shown = hidden.filterTo(LinkedHashSet()) { it == ALL || it in known }
+            // never no tab at all: a broken file that hides everything shows All again
+            val keep = if (shown.contains(ALL) && all.all { it.id in shown }) shown - ALL else shown
+            return copy(categories = all, members = members.mapValues { (_, v) -> v.filterTo(LinkedHashSet()) { it in known } }.filterValues { it.isNotEmpty() }, hidden = keep)
         }
 
         /** Why [name] can't be used for a category ([except]: the one being renamed), or null when it can. */
@@ -93,7 +132,11 @@ object LibraryCategories {
         fun move(id: String, by: Int): Data {
             val i = categories.indexOfFirst { it.id == id }
             if (i < 0) return this
-            val j = (i + by).coerceIn(0, categories.lastIndex)
+            // r44 #85: steps over removed categories (the arrows move among the shown ones)
+            val shown = visible
+            val v = shown.indexOfFirst { it.id == id }
+            val j = if (v < 0) (i + by).coerceIn(0, categories.lastIndex)
+                else categories.indexOfFirst { it.id == shown[(v + by).coerceIn(0, shown.lastIndex)].id }
             if (i == j) return this
             val list = categories.toMutableList()
             list.add(j, list.removeAt(i))
@@ -158,6 +201,7 @@ object LibraryCategories {
         .put("v", 1).put("next", d.nextId)
         .put("cats", JSONArray().apply { d.categories.forEach { c -> put(JSONObject().put("id", c.id).apply { c.name?.let { put("name", it) } }) } })
         .put("members", JSONObject().apply { d.members.forEach { (k, v) -> put(k, JSONArray(v.toList())) } })
+        .put("hidden", JSONArray(d.hidden.toList()))
         .toString()
 
     fun decode(t: String): Data = runCatching {
@@ -168,7 +212,8 @@ object LibraryCategories {
         val m = o.optJSONObject("members")
         val members = HashMap<String, Set<String>>()
         m?.keys()?.forEach { k -> m.optJSONArray(k)?.let { a -> members[k] = (0 until a.length()).map { a.optString(it) }.filterTo(LinkedHashSet()) { it.isNotBlank() } } }
-        Data(cats, members, o.optInt("next", 1).coerceAtLeast(1)).repaired()
+        val hidden = o.optJSONArray("hidden")?.let { a -> (0 until a.length()).map { a.optString(it) }.filterTo(LinkedHashSet()) { it.isNotBlank() } }.orEmpty()
+        Data(cats, members, o.optInt("next", 1).coerceAtLeast(1), hidden).repaired()
     }.getOrDefault(Data())
 
     /** The open profile's categories per domain (read once per profile), written whole (temp file, then rename). */

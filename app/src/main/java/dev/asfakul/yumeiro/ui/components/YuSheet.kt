@@ -38,12 +38,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -58,6 +72,9 @@ import dev.asfakul.yumeiro.ui.theme.Yume
 
 /** Test tag on every [YuSheet]; device and unit tests look for it to prove a popup is a sheet. */
 const val YU_SHEET_TAG = "yu_sheet"
+/** r42: present while a sheet draws the frosted (blurred) glass. */
+const val YU_SHEET_FROST_TAG = "yu_sheet_frost"
+const val YU_SHEET_BODY_TAG = "yu_sheet_body"
 
 /**
  * r31 §2, the modal rule: every popup in Yumeiro is this one bottom sheet. It slides up over a scrim, has a
@@ -88,13 +105,36 @@ fun YuSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     CompositionLocalProvider(LocalMtPalette provides palette) {
-        val handleH = remember { androidx.compose.runtime.mutableIntStateOf(0) }
-        // r41 item 62: frosted glass for every modal. On Android 12+ with cross-window blur on (the system turns it
-        // off in battery saver and on some GPUs) the page behind the sheet is blurred by the window manager and
-        // the sheet turns see-through glass over it; otherwise the denser glass from before stays.
-        val frosted = remember { androidx.compose.runtime.mutableStateOf(false) }
+        // r42: frosted glass for every modal, blurred in the app like the dock (see ModalGlass): the sheet draws a
+        // blurred copy of the page under a dim and the glass fill. r41's window-manager blur is gone (many phones
+        // reported it on and never drew it, leaving thin glass over a sharp page).
+        val frostHere = dev.asfakul.yumeiro.ui.theme.LocalModalFrost.current
+        val strength by dev.asfakul.yumeiro.ui.theme.GlassStyle.strength
+        val testOff by dev.asfakul.yumeiro.ui.theme.LiquidGlass.testBlurOff
+        val videoUp = dev.asfakul.yumeiro.ui.theme.ModalGlass.videoOnScreen.intValue > 0
+        val frosted = dev.asfakul.yumeiro.ui.theme.ModalGlass.frosted(frost, true, frostHere, strength, videoUp, testOff)
         // The page's colour (a title's poster) tints the glass a little, so a sheet belongs to the page it opened on.
         val ambient = dev.asfakul.yumeiro.ui.theme.LocalAmbientColor.current?.value
+        val fill = YuSheetDefaults.container(palette, frosted, ambient)
+        val dim = YuSheetDefaults.scrim(palette.isDark, frosted)
+        val radius = YuSheetDefaults.FrostRadius
+        val handle = sheetDragHandle()
+        // r42: the page under the sheet, copied once as it opens (the sheet's window cannot read the app's).
+        val hostView = androidx.compose.ui.platform.LocalView.current
+        val backdrop = remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+        val host = remember { mutableStateOf(androidx.compose.ui.unit.IntRect.Zero) }
+        val bodyOnScreen = remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+        LaunchedEffect(frosted) {
+            if (!frosted) android.util.Log.i("YuSheetFrost", "dense sheet (frost=$frost allowed=$frostHere strength=$strength video=$videoUp)")
+            if (!frosted || backdrop.value != null) return@LaunchedEffect
+            val window = hostView.context.hostActivity()?.window ?: return@LaunchedEffect
+            val at = IntArray(2); window.decorView.getLocationOnScreen(at)
+            host.value = androidx.compose.ui.unit.IntRect(at[0], at[1], at[0] + window.decorView.width, at[1] + window.decorView.height)
+            backdrop.value = dev.asfakul.yumeiro.ui.theme.ModalGlass.snapshot(window)
+            android.util.Log.i("YuSheetFrost", "copy of the page ${backdrop.value?.let { "${it.width}x${it.height}" } ?: "unavailable"} host=${host.value}")
+        }
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        val closeLabel = androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             // r31c items 2 + 11: the one modal style, liquid glass (see-through sheet fill and the glass rim).
@@ -104,36 +144,97 @@ fun YuSheet(
             modifier = modifier.testTag(YU_SHEET_TAG),
             sheetState = sheetState,
             shape = Yume.shapeSheet,
-            containerColor = YuSheetDefaults.container(palette, frosted.value, ambient),
+            // Frosted: the sheet's own surface is clear and the glass (blur + dim + fill) is drawn by the body below,
+            // which covers the whole sheet (handle and the navigation bar strip included).
+            containerColor = if (frosted) Color.Transparent else fill,
             contentColor = palette.textPrimary,
             tonalElevation = 0.dp,
-            scrimColor = Color.Black.copy(alpha = YuSheetDefaults.scrim(palette.isDark, frosted.value)),
-            dragHandle = sheetDragHandle()?.let { handle -> @Composable { Box(Modifier.onSizeChanged { handleH.intValue = it.height }) { handle() } } },
+            scrimColor = Color.Black.copy(alpha = dim),
+            dragHandle = null,
+            contentWindowInsets = { androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0) },
             properties = ModalBottomSheetProperties(
                 shouldDismissOnBackPress = dismissOnBackPress,
                 shouldDismissOnClickOutside = dismissOnClickOutside,
             ),
         ) {
-            if (frost) FrostBehind(sheetState, frosted)
-            Column(Modifier.fillMaxWidth().sheetRim({ handleH.intValue }, palette), content = content)
+            // r42: a long sheet stops [YuSheetDefaults.TopGap] under the status bar (or the cutout), so it never runs
+            // up into the top bezel; its list scrolls inside instead. Before, with the sheet's own insets at zero,
+            // a tall sheet (and a sheet opened from another sheet) grew to the very top edge of the screen.
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val windowH = with(density) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp() }
+            val topInset = with(density) {
+                maxOf(
+                    androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(this),
+                    androidx.compose.foundation.layout.WindowInsets.displayCutout.getTop(this),
+                ).toDp()
+            }
+            val maxH = YuSheetDefaults.maxHeight(windowH, topInset)
+            Column(
+                Modifier.fillMaxWidth()
+                    .then(if (maxH > 0.dp) Modifier.heightIn(max = maxH) else Modifier)
+                    .testTag(YU_SHEET_BODY_TAG)
+                    .then(if (frosted) Modifier.clip(Yume.shapeSheet)
+                        .onGloballyPositioned { bodyOnScreen.value = it.positionOnScreen() }
+                        .frostBackdrop(backdrop, bodyOnScreen, host, radius, YuSheetDefaults.glassWash(palette.isDark), fill,
+                            YuSheetDefaults.container(palette, false, ambient))
+                        .testTag(YU_SHEET_FROST_TAG) else Modifier)
+                    .sheetRim({ 0 }, palette)
+                    .windowInsetsPadding(
+                        androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(
+                            androidx.compose.foundation.layout.WindowInsetsSides.Bottom + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal,
+                        ),
+                    ),
+            ) {
+                if (handle != null) Box(
+                    Modifier.fillMaxWidth().semantics {
+                        contentDescription = closeLabel
+                        if (dismissOnClickOutside) onClick { scope.launch { runCatching { sheetState.hide() } }.invokeOnCompletion { onDismissRequest() }; true }
+                    },
+                ) { handle() }
+                Column(Modifier.fillMaxWidth().weight(1f, fill = false), content = content)
+            }
         }
     }
 }
 
+private tailrec fun android.content.Context.hostActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.hostActivity()
+    else -> null
+}
+
 /**
- * r32 item 19: the sheet's glass rim, drawn from the content (it moves with the sheet). It starts above the
- * content by the drag handle's height and runs past the bottom, so the sheet's own clip leaves one clean
- * outline: the rounded top and the two sides, no bottom edge and no second line.
+ * r42: the frosted glass. The copy of the page ([backdrop], window [host] on screen) is drawn blurred where the body
+ * sits now ([bodyOnScreen]: it follows the slide and a drag), then the smoke and the thin glass over it. Until the
+ * copy is in (a frame or two) the dense fill shows, never a see-through sheet over a sharp page.
  */
-internal fun Modifier.sheetRim(handleHeight: () -> Int, palette: MtPalette): Modifier = drawBehind {
-    val w = dev.asfakul.yumeiro.ui.theme.LiquidGlass.Rim.toPx()
-    val top = -handleHeight().toFloat()
-    val outline = Yume.shapeSheet.createOutline(
-        androidx.compose.ui.geometry.Size(size.width - w, size.height - top + w * 8), layoutDirection, this)
-    // r41 item 62: a specular liquid edge (bright where the light catches the rounded top, fading down the sides).
-    val brush = dev.asfakul.yumeiro.ui.theme.GlassStyle.rimBrush(palette, 0f, minOf(size.height - top, 220.dp.toPx()))
-    translate(left = w / 2, top = top + w / 2) {
-        drawOutline(outline, brush, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+private fun Modifier.frostBackdrop(
+    backdrop: androidx.compose.runtime.State<androidx.compose.ui.graphics.ImageBitmap?>,
+    bodyOnScreen: androidx.compose.runtime.State<androidx.compose.ui.geometry.Offset>,
+    host: androidx.compose.runtime.State<androidx.compose.ui.unit.IntRect>,
+    radius: androidx.compose.ui.unit.Dp, wash: Color, fill: Color, dense: Color,
+): Modifier = drawWithCache {
+    val layer = obtainGraphicsLayer()
+    val px = radius.toPx().coerceAtLeast(1f)
+    layer.renderEffect = androidx.compose.ui.graphics.BlurEffect(px, px, androidx.compose.ui.graphics.TileMode.Clamp)
+    onDrawBehind {
+        val img = backdrop.value
+        val h = host.value
+        if (img == null || h.width <= 0) { drawRect(dense); return@onDrawBehind }
+        val at = bodyOnScreen.value
+        layer.record {
+            drawImage(
+                img,
+                srcOffset = androidx.compose.ui.unit.IntOffset.Zero,
+                srcSize = androidx.compose.ui.unit.IntSize(img.width, img.height),
+                dstOffset = androidx.compose.ui.unit.IntOffset((h.left - at.x).roundToInt(), (h.top - at.y).roundToInt()),
+                dstSize = androidx.compose.ui.unit.IntSize(h.width, h.height),
+                filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
+            )
+        }
+        drawLayer(layer)
+        drawRect(wash)
+        drawRect(fill)
     }
 }
 
@@ -234,13 +335,32 @@ private val SheetItemMinHeight: Dp = 56.dp
 
 /** The one modal fill (r31c items 2 + 11), shared by every sheet, menu and dialog. */
 object YuSheetDefaults {
+    /** r42: the room a full-height sheet leaves under the status bar (Material's own sheets keep about 56 dp; 40 dp
+     *  keeps a long list long while the page's top still shows, so it reads as a sheet, not a page). */
+    val TopGap = 40.dp
+
+    /** The tallest a sheet may be: the window less the status bar / cutout and [TopGap]. Pure. */
+    fun maxHeight(windowH: androidx.compose.ui.unit.Dp, topInset: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
+        if (windowH <= 0.dp) 0.dp else (windowH - topInset - TopGap).coerceAtLeast(windowH * 0.5f)
+
     fun container(
         p: MtPalette, frosted: Boolean = false, ambient: Color? = null,
         strength: dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength = dev.asfakul.yumeiro.ui.theme.GlassStyle.strength.value,
     ): Color = dev.asfakul.yumeiro.ui.theme.LiquidGlass.fill(
         p, dev.asfakul.yumeiro.ui.theme.LiquidGlass.Level.SHEET, blur = frosted, strength = strength, ambient = ambient,
-        dim = scrim(p.isDark, frosted),
+        dim = glassDim(p.isDark, frosted),
     )
+
+    /**
+     * r42: the dim laid on the page under the sheet's glass. Dense: the scrim (the page dimmed, then the sheet).
+     * Frosted (dark themes): a deeper smoke over the blurred copy, so the glass itself can be thin (about a fifth of
+     * the page shows through, as through the dock) and every ink still keeps 4.5:1 over a pure white page.
+     */
+    fun glassDim(dark: Boolean, frosted: Boolean): Float = if (frosted && dark) 0.70f else scrim(dark, frosted)
+
+    /** r42: what the frosted sheet lays over the blurred page: a black smoke (dark themes) or a white wash (light). */
+    fun glassWash(dark: Boolean): Color =
+        if (dark) Color.Black.copy(alpha = glassDim(true, true)) else Color.White.copy(alpha = dev.asfakul.yumeiro.ui.theme.LiquidGlass.LIGHT_SHEET_WASH)
 
     /** The dim behind a sheet; with the backdrop frosted a lighter dim is enough to set the sheet apart. */
     fun scrim(dark: Boolean, frosted: Boolean): Float = if (frosted) (if (dark) 0.50f else 0.30f) else (if (dark) 0.56f else 0.40f)
@@ -249,47 +369,19 @@ object YuSheetDefaults {
     val FrostRadius get() = dev.asfakul.yumeiro.ui.theme.GlassStyle.sheetBlur(dev.asfakul.yumeiro.ui.theme.GlassStyle.strength.value)
 }
 
-/**
- * r41 item 62: blurs whatever is behind this sheet's window (Android 12+, WindowManager cross-window blur), easing in
- * as the sheet rises and out as it leaves. [frosted] reports whether the blur is really on, so the sheet's fill
- * can thin out only when there is a blur behind it (text keeps 4.5:1 either way, GroupR31cGlassTest).
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun FrostBehind(sheetState: SheetState, frosted: androidx.compose.runtime.MutableState<Boolean>) {
-    if (android.os.Build.VERSION.SDK_INT < 31) return
-    val view = androidx.compose.ui.platform.LocalView.current
-    val window = remember(view) { dialogWindow(view) } ?: return
-    val ctx = view.context
-    val wm = remember(ctx) { ctx.getSystemService(android.view.WindowManager::class.java) }
-    val strength by dev.asfakul.yumeiro.ui.theme.GlassStyle.strength
-    val allowed = remember(ctx, strength) { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(ctx) && dev.asfakul.yumeiro.ui.theme.GlassStyle.blurs(strength) }
-    androidx.compose.runtime.DisposableEffect(wm, allowed) {
-        val listener = java.util.function.Consumer<Boolean> { on -> frosted.value = on && allowed }
-        if (allowed && wm != null) wm.addCrossWindowBlurEnabledListener(listener) else frosted.value = false
-        onDispose { if (allowed && wm != null) wm.removeCrossWindowBlurEnabledListener(listener) }
-    }
-    val radiusPx = with(androidx.compose.ui.platform.LocalDensity.current) { YuSheetDefaults.FrostRadius.roundToPx() }
-    val leaving = sheetState.targetValue == SheetValue.Hidden && sheetState.currentValue != SheetValue.Hidden
-    val target = if (frosted.value && !leaving) radiusPx.toFloat() else 0f
-    val r by androidx.compose.animation.core.animateFloatAsState(target, androidx.compose.animation.core.tween(220), label = "frost")
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-    }
-    androidx.compose.runtime.SideEffect {
-        val lp = window.attributes
-        val px = r.toInt()
-        if (lp.blurBehindRadius != px) { lp.blurBehindRadius = px; window.attributes = lp }
-    }
-}
 
-/** The window of the dialog this view is in (Material's sheet and Compose dialogs both provide it). */
-private fun dialogWindow(view: android.view.View): android.view.Window? {
-    var v: android.view.ViewParent? = view.parent
-    if (view is androidx.compose.ui.window.DialogWindowProvider) return view.window
-    while (v != null) {
-        if (v is androidx.compose.ui.window.DialogWindowProvider) return v.window
-        v = v.parent
+/**
+ * r32 item 19: the sheet's glass rim, drawn from the content (it moves with the sheet). It runs past the bottom, so
+ * the sheet's own clip leaves one clean outline: the rounded top and the two sides, no bottom edge.
+ */
+internal fun Modifier.sheetRim(handleHeight: () -> Int, palette: MtPalette): Modifier = drawBehind {
+    val w = dev.asfakul.yumeiro.ui.theme.LiquidGlass.Rim.toPx()
+    val top = -handleHeight().toFloat()
+    val outline = Yume.shapeSheet.createOutline(
+        androidx.compose.ui.geometry.Size(size.width - w, size.height - top + w * 8), layoutDirection, this)
+    // r41 item 62: a specular liquid edge (bright where the light catches the rounded top, fading down the sides).
+    val brush = dev.asfakul.yumeiro.ui.theme.GlassStyle.rimBrush(palette, 0f, minOf(size.height - top, 220.dp.toPx()))
+    translate(left = w / 2, top = top + w / 2) {
+        drawOutline(outline, brush, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
     }
-    return null
 }

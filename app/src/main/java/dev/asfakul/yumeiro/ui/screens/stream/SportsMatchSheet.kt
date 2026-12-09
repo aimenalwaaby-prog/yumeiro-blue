@@ -33,7 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -132,7 +132,7 @@ internal fun SportsMatchSheet(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("sports_share"),
                     colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = p.accent.copy(alpha = 0.16f), contentColor = p.textPrimary),
                 ) {
-                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Share, null, modifier = Modifier.size(18.dp))
+                    dev.asfakul.yumeiro.ui.components.Icon(androidx.compose.material.icons.Icons.Default.Share, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(shareTitle)
                 }
@@ -347,7 +347,7 @@ private fun WhereToWatch(watch: List<SportsScores.Broadcast>, onPick: ((SportsSc
                         .padding(horizontal = 12.dp, vertical = 7.dp).testTag("sports_watch_item"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    androidx.compose.material3.Icon(
+                    dev.asfakul.yumeiro.ui.components.Icon(
                         if (b.streaming) androidx.compose.material.icons.Icons.Default.PlayCircle else androidx.compose.material.icons.Icons.Default.LiveTv,
                         if (b.streaming) stringResource(R.string.sports_watch_stream) else stringResource(R.string.sports_watch_tv),
                         tint = p.accent, modifier = Modifier.size(16.dp),
@@ -362,7 +362,7 @@ private fun WhereToWatch(watch: List<SportsScores.Broadcast>, onPick: ((SportsSc
                     .padding(horizontal = 12.dp, vertical = 7.dp).testTag("sports_watch_all"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                androidx.compose.material3.Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.Search01, null, tint = p.accent, modifier = Modifier.size(16.dp))
+                dev.asfakul.yumeiro.ui.components.Icon(dev.asfakul.yumeiro.ui.icons.HugeIcons.Search01, null, tint = p.accent, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(tr(R.string.sports_channels_live, "Sports channels"), color = TextPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }

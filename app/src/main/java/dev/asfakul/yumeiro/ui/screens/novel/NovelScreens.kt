@@ -83,7 +83,7 @@ import dev.asfakul.yumeiro.sources.novel.NovelSpeech
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
@@ -562,7 +562,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
                 items(state.installed, key = { "i_${it.id}" }) { p ->
                     val newer = available?.firstOrNull { it.id == p.id && it.version != p.version }
                     PluginRow(p, installed = true, busy = busy == p.id, update = newer != null, onInstall = {
-                        busy = p.id; scope.launch { NovelSources.install(context, newer ?: p).onFailure { message = it.message }; busy = null }
+                        busy = p.id; dev.asfakul.yumeiro.online.ExtensionJobs.launch { NovelSources.install(context, newer ?: p).onFailure { if (!dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) message = it.message }; busy = null }
                     }, onRemove = { scope.launch(Dispatchers.IO) { NovelSources.uninstall(context, p.id) } })
                 }
             }
@@ -583,7 +583,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
                 val shown = all.filter { p -> state.installed.none { it.id == p.id } && (lang == null || p.language == lang) && (filter.isBlank() || p.name.contains(filter, true)) }
                 items(shown, key = { "a_${it.id}" }) { p ->
                     PluginRow(p, installed = false, busy = busy == p.id, update = false, onInstall = {
-                        busy = p.id; scope.launch { NovelSources.install(context, p).onSuccess { message = tr(R.string.novel_source_installed_name, "%1\$s installed").format(p.name) }.onFailure { message = it.message }; busy = null }
+                        busy = p.id; dev.asfakul.yumeiro.online.ExtensionJobs.launch { NovelSources.install(context, p).onSuccess { message = tr(R.string.novel_source_installed_name, "%1\$s installed").format(p.name) }.onFailure { message = it.message }; busy = null }
                     }, onRemove = {})
                 }
             }
@@ -727,7 +727,7 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
     dev.asfakul.yumeiro.ui.components.TitleArtSheet(artKey, artSheet) { artSheet = false }
     Column(Modifier.fillMaxSize().testTag("novel_detail")) {
         SubPageHeader(title = d?.name ?: name, onBack = onBack, subtitle = NovelSources.plugin(pluginId)?.name) {
-            dev.asfakul.yumeiro.ui.screens.tracking.MalTrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.novelKey(pluginId, path), item.name, manga = true, novel = true)
+            dev.asfakul.yumeiro.ui.screens.tracking.TrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.novelKey(pluginId, path), item.name, manga = true, novel = true)
             IconButton(onClick = { artSheet = true }, modifier = Modifier.testTag("title_art_button")) {
                 Icon(Icons.Default.Wallpaper, tr(R.string.title_art_edit, "Poster & banner"), tint = TextPrimary)
             }

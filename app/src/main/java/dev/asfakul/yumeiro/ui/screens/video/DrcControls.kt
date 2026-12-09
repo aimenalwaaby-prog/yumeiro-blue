@@ -69,7 +69,7 @@ fun DrcPresetRow(modifier: Modifier = Modifier) {
                     selected = u == mine,
                     onClick = { DynamicRangeCompressor.applySaved(ctx, u) },
                     label = { Text(u.name) },
-                    leadingIcon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Bookmark, null, modifier = Modifier.padding(0.dp)) },
+                    leadingIcon = { dev.asfakul.yumeiro.ui.components.Icon(androidx.compose.material.icons.Icons.Default.Bookmark, null, modifier = Modifier.padding(0.dp)) },
                     colors = chipColors,
                     modifier = Modifier.testTag("drc_saved_${u.name}"),
                 )

@@ -81,7 +81,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val storageStats: StateFlow<StorageStats> = repository.storageStats
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), StorageStats())
 
-    val rawAudioTracks: StateFlow<List<AudioTrack>> = repository.audioTracks
+    // r44 music ("Edit song"): the names the user gave songs replace the file's tags everywhere in Music.
+    val rawAudioTracks: StateFlow<List<AudioTrack>> = combine(repository.audioTracks, dev.asfakul.yumeiro.music.SongEdits.edits) { tracks, edits ->
+        if (edits.isEmpty()) tracks else tracks.map { dev.asfakul.yumeiro.music.SongEdits.apply(it, edits) }
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val rawAlbums: StateFlow<List<Album>> = repository.albums
@@ -258,6 +261,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.music.SongEdits.load(getApplication()) } }
         scanMedia()
         // Round 13: Home → Continue keeps the song really played last and where it was left
         // (saved every 5 s of playback and on every pause / track change, off the main thread).
@@ -523,6 +527,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeTrackOptions() {
         _actionTrack.value = null
+    }
+
+    /** r44 music: saves the user's names for [track]; the song playing now shows them at once. */
+    fun editTrack(track: AudioTrack, edit: dev.asfakul.yumeiro.music.SongEdits.Edit) {
+        val app = getApplication<Application>()
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            dev.asfakul.yumeiro.music.SongEdits.set(app, track.id, edit)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { playerManager.refreshNames() }
+        }
     }
 
     // Multi-Selection
