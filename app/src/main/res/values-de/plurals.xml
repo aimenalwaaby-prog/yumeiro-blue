@@ -41,4 +41,12 @@
         <item quantity="one">%d Titel</item>
         <item quantity="other">%d Titel</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="one">%1$d Erweiterung</item>
+        <item quantity="other">%1$d Erweiterungen</item>
+    </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$d Quelle</item>
+        <item quantity="other">%1$d Quellen</item>
+    </plurals>
 </resources>

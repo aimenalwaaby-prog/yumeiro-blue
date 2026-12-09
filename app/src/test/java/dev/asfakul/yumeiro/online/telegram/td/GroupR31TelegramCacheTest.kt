@@ -29,9 +29,10 @@ class GroupR31TelegramCacheTest {
         assertEquals(emptyList<Int>(), TgCache.Rules.evictOnPlay(emptyList(), playing = 9, inUse = emptySet()))
     }
 
-    @Test fun b_rules_sweepKeepsTheLastVideoForResume() {
-        assertEquals(listOf(1, 2), TgCache.Rules.evictOnSweep(listOf(1, 2, 3), emptySet()))
-        assertEquals(listOf(2), TgCache.Rules.evictOnSweep(listOf(1, 2, 3), setOf(1)))
+    @Test fun b_rules_sweepKeepsNothingStreamed() {
+        // r44 N9 (owner): nothing streamed stays after the video or the app is closed; only what is in use stays.
+        assertEquals(listOf(1, 2, 3), TgCache.Rules.evictOnSweep(listOf(1, 2, 3), emptySet()))
+        assertEquals(listOf(2, 3), TgCache.Rules.evictOnSweep(listOf(1, 2, 3), setOf(1)))
         assertEquals(listOf(4, 5, 1), TgCache.Rules.track(listOf(1, 4, 5), 1))
         assertEquals(listOf(3, 4), TgCache.Rules.track(listOf(1, 2, 3), 4, max = 2))
         assertEquals(listOf(7, 8), TgCache.Rules.parse("7, 8,x,,-1"))
@@ -61,14 +62,15 @@ class GroupR31TelegramCacheTest {
         assertTrue("the playing video is never deleted", 14 !in deleted)
     }
 
-    @Test fun d_sweepTrimsPicturesAndKeepsTheLastVideo() = runBlocking {
+    @Test fun d_sweepTrimsPicturesAndDeletesEveryUnusedVideo() = runBlocking {
         val deleted = mutableListOf<Int>()
         val (td, client) = fakeClient(deleted)
         TgCache.track(ctx, 21)
         TgCache.claim(ctx, client, 22, inUse = setOf(21))
         deleted.clear()
         TgCache.sweep(ctx, client, emptySet())
-        assertEquals("the download copy goes, the last video stays", listOf(21), deleted.distinct())
+        // r44 N9 (owner: Telegram videos kept taking storage): the sweep no longer keeps the last played video.
+        assertEquals("the download copy and the last video both go", listOf(21, 22), deleted.distinct().sorted())
         val trim = td.sent.last { it.type() == "optimizeStorage" }
         assertEquals(TgCache.PICTURE_CEILING_BYTES, trim.long("size"))
         val types = trim["file_types"].toString()

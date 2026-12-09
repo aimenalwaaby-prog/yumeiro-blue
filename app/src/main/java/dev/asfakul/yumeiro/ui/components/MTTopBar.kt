@@ -34,7 +34,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -78,7 +78,10 @@ fun greetingForNow(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF
     else -> tr(R.string.good_night, "Good night")
 }
 
-/** 44dp round glass icon button (prototype header style). */
+/**
+ * Round glass icon button (prototype header style). r43 (AnymeX header buttons are 40 dp): the glass disc is [size]
+ * (40 dp) with an 18 dp glyph, inside a 44 dp touch area so it stays easy to hit.
+ */
 @Composable
 fun GlassIconButton(
     icon: ImageVector,
@@ -86,16 +89,18 @@ fun GlassIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = TextPrimary,
-    size: Int = 44,
+    size: Int = 40,
 ) {
     Box(
         modifier = modifier
-            .size(size.dp)
-            .glass(CircleShape)
+            .size(maxOf(size, 44).dp)
+            .clip(CircleShape)
             .clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size((size * 0.45f).dp)) // r33 item 25: glyph 22 -> 20 dp
+        Box(Modifier.size(size.dp).glass(CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size((size * 0.45f).dp))
+        }
     }
 }
 

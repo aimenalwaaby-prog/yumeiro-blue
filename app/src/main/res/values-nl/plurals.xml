@@ -41,4 +41,12 @@
         <item quantity="one">%d titel</item>
         <item quantity="other">%d titels</item>
     </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="one">%1$d extensie</item>
+        <item quantity="other">%1$d extensies</item>
+    </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="one">%1$d bron</item>
+        <item quantity="other">%1$d bronnen</item>
+    </plurals>
 </resources>

@@ -74,6 +74,8 @@ object MalTrack {
         val sync: Sync = Sync.SYNCED, val error: String? = null, val at: Long = 0L,
         /** Set by hand (search pick or id:) — never replaced by an automatic match. */
         val manual: Boolean = false,
+        /** r44 N11: the highest episode / chapter sent for this title (for the Anime-Planet export). */
+        val progress: Int = 0,
     )
 
     data class Hit(val id: Int, val title: String, val picture: String?, val total: Int?, val type: String?)
@@ -116,7 +118,7 @@ object MalTrack {
         links.forEach { l ->
             a.put(JSONObject().put("k", l.key).put("id", l.malId).put("m", l.manga).put("t", l.title)
                 .put("st", l.status?.name ?: "").put("sc", l.score).put("rw", l.rewatches).put("d", l.dirty)
-                .put("sy", l.sync.name).put("e", l.error ?: "").put("at", l.at).put("man", l.manual))
+                .put("sy", l.sync.name).put("e", l.error ?: "").put("at", l.at).put("man", l.manual).put("p", l.progress))
         }
     }.toString()
 
@@ -128,7 +130,7 @@ object MalTrack {
             Link(o.getString("k"), id, o.optBoolean("m"), o.optString("t"), Status.parse(o.optString("st").ifBlank { null }),
                 o.optInt("sc").coerceIn(0, 10), o.optInt("rw").coerceAtLeast(0), o.optBoolean("d"),
                 runCatching { Sync.valueOf(o.optString("sy")) }.getOrDefault(Sync.SYNCED), o.optString("e").ifBlank { null },
-                o.optLong("at"), o.optBoolean("man"))
+                o.optLong("at"), o.optBoolean("man"), o.optInt("p").coerceAtLeast(0))
         }.associateBy { it.key }
     }
 
@@ -171,7 +173,7 @@ object MalTrack {
     }
 
     /** Progress went to MAL for [key] (from TrackV2 / AnimeSync): records the state shown on the series page. */
-    fun progressResult(context: Context, key: String, malId: Int?, manga: Boolean, title: String, ok: Boolean, error: String?) {
+    fun progressResult(context: Context, key: String, malId: Int?, manga: Boolean, title: String, ok: Boolean, error: String?, unit: Int = 0) {
         val app = context.applicationContext
         scope.launch {
             lock.withLock {
@@ -179,7 +181,7 @@ object MalTrack {
                 val old = _links.value[key]
                 val id = old?.malId ?: malId ?: return@withLock
                 val base = old ?: Link(key, id, manga, title)
-                save(app, _links.value + (key to base.copy(
+                save(app, _links.value + (key to base.copy(progress = maxOf(base.progress, unit),
                     sync = if (ok) (if (base.dirty) Sync.PENDING else Sync.SYNCED) else Sync.FAILED, error = if (ok) null else error, at = System.currentTimeMillis())))
             }
         }

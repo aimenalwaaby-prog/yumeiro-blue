@@ -104,6 +104,9 @@ fun ReadingPage(
     // r36 B3 (#62-3): Continuing / History sits behind the clock icon at the top right; Back closes it.
     var history by rememberSaveable { mutableStateOf(false) }
     androidx.activity.compose.BackHandler(enabled = history) { history = false }
+    // Issue #79: saved manga / novels without a kept title page get it now (online, once per run).
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { dev.asfakul.yumeiro.sources.reading.ReadingBackfill.runOnce(ctx) }
     Column(modifier.fillMaxSize().testTag("reading_page")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { ReadingTabs(tab) { t -> tab = t } }
@@ -114,7 +117,7 @@ fun ReadingPage(
                 onClick = { history = !history },
                 modifier = Modifier.padding(end = 8.dp).semantics { selected = on }.testTag("reading_history_open"),
             ) {
-                androidx.compose.material3.Icon(
+                dev.asfakul.yumeiro.ui.components.Icon(
                     androidx.compose.material.icons.Icons.Default.History, tr(R.string.history, "History"),
                     tint = if (on) SpotifyGreen else TextPrimary,
                 )
@@ -172,7 +175,6 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
         if (savedAll.isNotEmpty()) readingCategoryTabs(cats, savedAll, ::novelCategoryKey, catSel, { catPick = it }, { catEditing = true })
         if (savedAll.isNotEmpty() && saved.isEmpty()) item("lib_cat_empty") { CategoryEmpty() }
         else if (saved.isEmpty()) {
-            item("sv_h") { LibrarySectionHeader("Saved", null) }
             item("sv_empty") {
                 Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp).testTag("reading_novels_empty")) {
                     Text(tr(R.string.nothing_on_your_shelf_yet, "Nothing on your shelf yet"), color = TextPrimary, fontWeight = FontWeight.Bold)

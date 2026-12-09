@@ -173,7 +173,8 @@ class TvBug5ReproDeviceTest {
             walk += "$dir→${focusedInfo()}"
         }
         FirstRun.shot("tvb_b_walk")
-        val top = seen.any { it == "video_quality_btn" || it == "video_more_btn" || it == "video_audio_track_btn" || it == "video_player_back_btn" }
+        // r44 N14: subtitles, CC, PiP and lock moved up next to the title; quality, audio and More moved under the seek bar.
+        val top = seen.any { it == "video_subtitle_btn" || it == "video_quality_btn" || it == "video_more_btn" || it == "video_audio_track_btn" || it == "video_player_back_btn" }
         val bottom = seen.any { it == "video_seekbar" || it == "video_fullscreen_btn" }
         log("TVB_CASE b top=$top bottom=$bottom behindPlayer=$behind fullscreenBtn=${has("video_fullscreen_btn")} walk=$walk")
         assertTrue("TV-2: D-pad focus left the open player for the screen behind it: $walk", !behind)
@@ -187,7 +188,7 @@ class TvBug5ReproDeviceTest {
         openClip()
         key("DPAD_CENTER", 800)
         val rowTags = setOf("video_audio_track_btn", "video_subtitle_btn", "video_cc_btn", "video_speed_btn", "video_aspect_ratio_btn",
-            "video_info_btn", "video_rotate_btn", "video_screen_lock_btn", "video_sleep_timer_btn", "video_quality_btn", "video_anime4k_btn")
+            "video_screen_lock_btn", "video_pip_btn", "video_quality_btn", "video_more_btn")
         var reached: String? = null
         val walk = ArrayList<String>()
         repeat(6) {
@@ -200,7 +201,7 @@ class TvBug5ReproDeviceTest {
         }
         FirstRun.shot("r37_21_tv_row_focus")
         log("R37_21_TV reached=$reached more=${has("video_more_btn")} row=${boundsOf("video_action_row")} seek=${boundsOf("video_seekbar")} walk=$walk")
-        assertTrue("item 21: no 3-dot menu on the TV player", !has("video_more_btn"))
+        // r44 N14: the row ends with one More button (details, rotate, sleep, Anime4K, Open in), as the owner asked.
         assertTrue("item 21: D-pad Down reaches the action row: $walk", reached != null)
         // Right moves along the row and OK opens the focused button's sheet or list.
         key("DPAD_RIGHT"); val next = focused().firstOrNull { it in rowTags }

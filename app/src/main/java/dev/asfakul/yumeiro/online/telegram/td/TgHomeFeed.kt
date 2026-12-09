@@ -79,10 +79,41 @@ object TgHomeFeed {
         return (big + more).distinctBy { titleKey(it) }.take(max)
     }
 
+    /** Pure (r44 N10, owner: "the Telegram home shows only the user's starred list"): [videos] from starred chats. */
+    fun fromStarred(videos: List<TgVideo>, starred: Collection<Long>): List<TgVideo> {
+        val ids = starred.toSet()
+        return videos.filter { it.chatId in ids }
+    }
+
     /** Pure: one row per starred chat that has videos, in [starred] order. */
     fun chatRows(starred: List<Long>, pages: Map<Long, List<TgVideo>>, limit: Int = ROW_LIMIT): List<ChatRow> =
         starred.distinct().mapNotNull { id ->
             val vids = pages[id].orEmpty().filter { !it.audio }.sortedByDescending { it.date }.distinctBy { it.messageId }
             if (vids.isEmpty()) null else ChatRow(id, vids.take(limit), vids.size > limit)
         }
+
+    /** r41 item 52: cards in the Home spotlight at most. */
+    const val SPOTLIGHT_MAX = 7
+
+    /**
+     * Pure (r41 item 52): the Home spotlight: videos from every channel and group in [chatIds], taken in turns (each
+     * chat's best video first: a full-size file, then its newest), chats ordered by their newest video, one card per
+     * title, only videos with a picture, at most [max].
+     */
+    fun spotlight(videos: List<TgVideo>, chatIds: Collection<Long>, max: Int = SPOTLIGHT_MAX): List<TgVideo> {
+        val ids = chatIds.toSet()
+        val byChat = videos.filter { !it.audio && it.thumbFileId != 0 && it.chatId in ids }
+            .distinctBy { it.chatId to it.messageId }
+            .groupBy { it.chatId }
+            .mapValues { (_, v) -> v.sortedWith(compareByDescending<TgVideo> { it.size >= MIN_BYTES }.thenByDescending { it.date }) }
+        val order = byChat.entries.sortedByDescending { e -> e.value.maxOf { it.date } }.map { it.value.toMutableList() }
+        val out = ArrayList<TgVideo>(max); val seen = HashSet<String>()
+        while (out.size < max && order.any { it.isNotEmpty() }) {
+            for (q in order) {
+                if (out.size >= max) break
+                while (q.isNotEmpty()) { val v = q.removeAt(0); if (seen.add(titleKey(v))) { out += v; break } }
+            }
+        }
+        return out
+    }
 }

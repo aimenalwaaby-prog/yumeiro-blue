@@ -138,6 +138,8 @@ object ExtensionManager {
         return null
     }
     private var removedDefaults = mutableSetOf<String>()
+    /** r44 N17: the last update check of each profile (by profile id). */
+    private var syncedBy: MutableMap<String, Long> = mutableMapOf()
     @Volatile private var started = false
 
     private fun dir(context: Context) = File(context.filesDir, "extensions").apply { mkdirs() }
@@ -706,10 +708,29 @@ object ExtensionManager {
             if (_state.value.installed.any { it.key == DEFAULT_KEY }) runCatching { uninstall(context, DEFAULT_KEY) }
             mutex.withLock { removedDefaults.add(LEGACY_DEFAULT_MIGRATION); writeState(context) }
         }
+        val auto = applyAuto(context, updatesFrom(available.items)) ?: AutoResult()
+        mutex.withLock { _state.update { it.copy(lastSync = now) }; writeState(context) }
+        SyncResult(installed = installedNow, updated = auto.updated, failed = auto.failed, pending = updatesFrom(available.items).size, heldBack = auto.heldBack)
+    }
+
+    data class AutoResult(val updated: List<String> = emptyList(), val failed: List<String> = emptyList(), val heldBack: List<String> = emptyList())
+    private val autoRunning = Mutex()
+
+    /**
+     * Installs, without asking, the updates in [pairs] whose extension has automatic updates on (the background
+     * check, and r44 N17 the Extensions page as soon as it finds updates: before, those waited for a tap on Update).
+     * Returns null when another automatic run is already going.
+     */
+    suspend fun applyAuto(context: Context, pairs: List<Pair<InstalledExtension, RemoteExtension>>): AutoResult? = withContext(Dispatchers.IO) {
+        if (!autoRunning.tryLock()) return@withContext null
+        try {
         val updated = mutableListOf<String>()
         val failed = mutableListOf<String>()
         val heldBack = mutableListOf<String>()
-        for ((ext, remote) in updatesFrom(available.items)) {
+        for ((ext, remote) in pairs) {
+            // already updated by another path since the list was made
+            val now = _state.value.installed.firstOrNull { it.key == ext.key } ?: continue
+            if (updatesForTests(listOf(now), listOf(remote)).isEmpty()) continue
             // R28 item 43: Settings → Add-ons & libraries → "Update add-ons automatically" covers CloudStream too.
             if (!ext.autoUpdate || !dev.asfakul.yumeiro.addons.AddonManager.autoAll(context)) continue
             // r37 item 25: the user chose "Never show again" for this extension's update popup.
@@ -722,8 +743,8 @@ object ExtensionManager {
                 else if (it !is ExtensionReview.Declined) failed += ext.name
             }
         }
-        mutex.withLock { _state.update { it.copy(lastSync = now) }; writeState(context) }
-        SyncResult(installed = installedNow, updated = updated, failed = failed, pending = updatesFrom(available.items).size, heldBack = heldBack)
+        AutoResult(updated, failed, heldBack)
+        } finally { autoRunning.unlock() }
     }
 
     data class SyncResult(
@@ -1076,7 +1097,11 @@ object ExtensionManager {
         val (mine, others) = SCOPE.split(context, SCOPE.EXTENSIONS, installed.distinctBy { e -> e.key }) { it.key }
         val (myRepos, theirRepos) = SCOPE.split(context, SCOPE.REPOSITORIES, repos) { it.url }
         otherInstalled = others; otherRepos = theirRepos
-        _state.update { it.copy(installed = mine, repos = myRepos, lastSync = o.optLong("lastSync")) }
+        // r44 N17: each profile has its own last check; one profile's check no longer holds back the next one's updates.
+        syncedBy = o.optJSONObject("lastSyncBy")?.let { j -> j.keys().asSequence().associateWith { j.optLong(it) } }.orEmpty().toMutableMap()
+        val me = runCatching { dev.asfakul.yumeiro.profiles.Profiles.currentId(context) }.getOrDefault(dev.asfakul.yumeiro.profiles.Profiles.DEFAULT)
+        val mySync = syncedBy[me] ?: if (me == dev.asfakul.yumeiro.profiles.Profiles.DEFAULT) o.optLong("lastSync") else 0L
+        _state.update { it.copy(installed = mine, repos = myRepos, lastSync = mySync) }
         // F-19-EXT: entries of a removed profile were dropped; write so they do not come back as "no record".
         if (mine.size + others.size < installed.distinctBy { e -> e.key }.size || myRepos.size + theirRepos.size < repos.size) writeState(context)
     }
@@ -1089,6 +1114,10 @@ object ExtensionManager {
             .put("repos", JSONArray().apply { (s.repos + otherRepos.filter { o -> s.repos.none { it.url == o.url } }).forEach { put(JSONObject().put("url", it.url).put("name", it.name).put("addedAt", it.addedAt)) } })
             .put("removedDefaults", JSONArray(removedDefaults.toList()))
             .put("lastSync", s.lastSync)
+            .put("lastSyncBy", JSONObject().apply {
+                val me = runCatching { dev.asfakul.yumeiro.profiles.Profiles.currentId(context) }.getOrDefault(dev.asfakul.yumeiro.profiles.Profiles.DEFAULT)
+                (syncedBy + (me to s.lastSync)).forEach { (k, v) -> put(k, v) }
+            })
         val f = stateFile(context)
         val tmp = File(f.parentFile, f.name + ".tmp")
         tmp.writeText(o.toString())
@@ -1103,7 +1132,7 @@ object ExtensionManager {
         synchronized(plugins) { plugins.keys.toList().forEach { unloadInternal(it) } }
         removedDefaults.clear()
         started = false
-        otherInstalled = emptyList(); otherRepos = emptyList()
+        otherInstalled = emptyList(); otherRepos = emptyList(); syncedBy = mutableMapOf()
         dev.asfakul.yumeiro.profiles.ProfileScope.resetMemoryForTests()
         _state.value = Snapshot()
     }

@@ -6,7 +6,7 @@
 package dev.asfakul.yumeiro.ui.manga
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ApplicationProvider
 import dev.asfakul.yumeiro.sources.SourceHub
@@ -32,6 +32,10 @@ import org.robolectric.annotation.GraphicsMode
  * page. Sources do repeat one (a pinned or featured title listed twice); the grid is keyed by URL,
  * and a key used twice throws ("Key … was already used") and closes the app. Each title must show once.
  * The title page's chapter list is keyed by chapter URL the same way.
+ *
+ * r46: the v1 rule ran the screen's effects on an unconfined test dispatcher, so after withContext(IO) a state write
+ * resumed on an IO thread and raced the main thread's LazyColumn measure ("Index 3, size 3" in getKey, CI
+ * 48133682337). On devices effects resume on the main thread. The v2 rule (StandardTestDispatcher) matches that.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

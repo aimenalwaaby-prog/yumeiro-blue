@@ -67,6 +67,19 @@ class GroupR31cGlassTest {
         }
     }
 
+    /** r41 item 62: a frosted sheet (page blurred behind, lighter dim) still keeps 4.5:1 over a white page. */
+    @Test fun c2_frostedSheetTextKeeps4_5ToOne() {
+        for (p in all) {
+            val dim = YuSheetDefaults.glassDim(p.isDark, frosted = true)
+            // r42: light frosted sheets sit on their white wash over the page; the worst page is black.
+            val behind = if (p.isDark) Color.Black.copy(alpha = dim).compositeOver(Color.White)
+                else YuSheetDefaults.glassWash(false).compositeOver(Color.Black)
+            val sheet = YuSheetDefaults.container(p, frosted = true).compositeOver(behind)
+            assertTrue("${p.scene} frosted sheet is glass", YuSheetDefaults.container(p, frosted = true).alpha < 0.9f)
+            for (ink in inks(p)) assertTrue("${p.scene} frosted ${contrast(ink, sheet)}", contrast(ink, sheet) >= 4.5f)
+        }
+    }
+
     @Test fun d_blurOnlyOnAndroid12AndNotOnLowRam() {
         assertFalse(LiquidGlass.blurAllowed(30, lowRam = false))
         assertFalse(LiquidGlass.blurAllowed(34, lowRam = true))
@@ -78,8 +91,11 @@ class GroupR31cGlassTest {
         val dialog = src("ui/components/TsukiDialog.kt")
         assertFalse("dialog sheets must not paint their own wash", dialog.contains("sheetWash"))
         val sheet = src("ui/components/YuSheet.kt")
-        assertTrue(sheet.contains("containerColor = YuSheetDefaults.container(palette)"))
-        assertTrue(sheet.contains("LiquidGlass.rim(palette)"))
+        assertTrue(sheet.contains("val fill = YuSheetDefaults.container(palette, frosted, ambient)"))
+        // r42: the blur is the app's own (a blurred copy of the page, like the dock), never the window manager's.
+        assertTrue(sheet.contains(".frostBackdrop(backdrop"))
+        assertFalse(sheet.contains("FLAG_BLUR_BEHIND"))
+        assertTrue(sheet.contains("GlassStyle.rimBrush(palette"))
     }
 
     /** No solid parent behind the dock: the Yumix feed runs under it and the chrome blurs the pages. */
@@ -134,6 +150,6 @@ class GroupR31cGlassTest {
         for (t in listOf("titleLarge = d(17, 23,", "titleMedium = s(14, 20,", "bodyLarge = s(15, 21,", "bodyMedium = s(14, 20,", "labelLarge = s(13, 18,"))
             assertTrue(t, type.contains(t))
         val bar = src("ui/components/MTBottomBar.kt")
-        assertTrue(bar.contains("val Icon = 22.dp")); assertTrue(bar.contains("val LabelSize = 11.sp"))
+        assertTrue(bar.contains("val Icon = 20.dp")); assertTrue(bar.contains("val LabelSize = 10.5.sp")) // r41 item 53: one more step down
     }
 }

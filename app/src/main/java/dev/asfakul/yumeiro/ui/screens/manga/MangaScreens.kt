@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.manga
 
+import dev.asfakul.yumeiro.ui.screens.details.richTabItems
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -13,17 +14,24 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.semantics.selected
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.filled.OpenInBrowser
 import dev.asfakul.yumeiro.sources.manga.MangaOfflineBook
 import dev.asfakul.yumeiro.sources.manga.MangaTlPlan
 import dev.asfakul.yumeiro.sources.manga.MangaReaderControls
 import dev.asfakul.yumeiro.sources.manga.MangaReaderPrefs
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import kotlin.math.roundToInt
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onKeyEvent
@@ -92,7 +100,7 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -196,12 +204,21 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
     // Search as you type, after a short pause (each search is a network call to the source).
     LaunchedEffect(query) {
         val q = query.trim()
-        if (q.isEmpty()) { submitted = ""; if (feed == Feed.SEARCH) feed = Feed.POPULAR; return@LaunchedEffect }
+        // r44: with the source's own filters in use an empty search still lists the filtered titles.
+        if (q.isEmpty()) { submitted = ""; if (feed == Feed.SEARCH && (provider?.filtersInUse() ?: 0) == 0) feed = Feed.POPULAR; return@LaunchedEffect }
         if (q.length < 2) return@LaunchedEffect
         kotlinx.coroutines.delay(650)
         submitted = q; feed = Feed.SEARCH; savedOnly = false; historyOnly = false
     }
     val barHide = dev.asfakul.yumeiro.ui.components.rememberHideOnScrollState()
+    // r44 (message 17, manga 2): the source's own filters and settings (Mihon extensions define both).
+    var srcFiltersOpen by remember { mutableStateOf(false) }
+    var srcSettingsOpen by remember { mutableStateOf(false) }
+    var srcFilterGen by remember { mutableStateOf(0) }
+    val srcHasFilters by produceState(false, provider?.id) {
+        value = provider?.let { p -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { p.sourceFilters() != null } } ?: false
+    }
+    val srcFiltersInUse = remember(provider?.id, srcFilterGen) { provider?.filtersInUse() ?: 0 }
     // B20: a For You pick from elsewhere (Home) arrives as a search of the chosen source.
     LaunchedEffect(Unit) { dev.asfakul.yumeiro.ui.screens.intel.IntelSearchPending.takeManga()?.let { query = it.take(80); searchOpen = true } }
 
@@ -217,6 +234,9 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
                     if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
                 }, "manga_search_open", tr(R.string.search_2, "Search %1\$s", provider?.name.orEmpty()))
                 if (providers.size > 1) dev.asfakul.yumeiro.ui.components.FilterIconButton(0, { showSources = true }, "manga_source_pick", tr(R.string.change_source, "Change source"))
+            }
+            if (provider?.settingsKey() != null) IconButton(onClick = { srcSettingsOpen = true }, modifier = Modifier.testTag("manga_source_settings")) {
+                Icon(Icons.Default.Settings, tr(R.string.sst_title, "%1\$s settings", provider.name), tint = TextPrimary)
             }
             IconButton(onClick = onOpenSources, modifier = Modifier.testTag("manga_manage_sources")) { Icon(Icons.Default.Extension, stringResource(R.string.manage_sources), tint = TextPrimary) }
         }
@@ -235,7 +255,11 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
                         searchOpen || query.isNotEmpty(), query, { query = it.take(80) }, tr(R.string.search_2, "Search %1\$s", provider?.name.orEmpty()), "manga_search",
                     )
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (feed == Feed.SEARCH) item("f_search") { FilterPill(tr(R.string.results_for, "Results for \"%1\$s\"", dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.oneLine(submitted)), true, {}) }
+                        if (srcHasFilters) item("f_source") {
+                            FilterPill(if (srcFiltersInUse > 0) tr(R.string.sfx_pill_n, "Source filters · %1\$d", srcFiltersInUse) else tr(R.string.sfx_pill, "Source filters"),
+                                srcFiltersInUse > 0, { srcFiltersOpen = true }, testTag = "manga_source_filters", icon = Icons.Default.Tune)
+                        }
+                        if (feed == Feed.SEARCH && submitted.isNotBlank()) item("f_search") { FilterPill(tr(R.string.results_for, "Results for \"%1\$s\"", dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.oneLine(submitted)), true, {}) }
                         if (feed == Feed.SEARCH) item("f_filters") {
                             Box(Modifier.testTag("manga_search_filters")) {
                                 FilterPill(if (mangaFilters.count > 0) stringResource(R.string.sf_filters_n, mangaFilters.count) else stringResource(R.string.filters), mangaFilters.active, { mangaFiltersOpen = true })
@@ -252,6 +276,12 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
                 selectedId = it; prefs.edit().putString("source", it).apply(); showSources = false
                 if (feed == Feed.SEARCH && submitted.isBlank()) feed = Feed.POPULAR
             }, onDismiss = { showSources = false })
+            if (srcFiltersOpen && provider != null) SourceFilterSheet(provider, onApply = {
+                srcFiltersOpen = false; srcFilterGen++
+                if (provider.filtersInUse() > 0) { feed = Feed.SEARCH; savedOnly = false; historyOnly = false }
+                else if (feed == Feed.SEARCH && submitted.isBlank()) feed = Feed.POPULAR
+            }, onDismiss = { srcFiltersOpen = false })
+            if (srcSettingsOpen && provider != null) SourceSettingsSheet(provider, onDismiss = { srcSettingsOpen = false })
             if (mangaFiltersOpen) dev.asfakul.yumeiro.ui.screens.online.SearchFiltersSheet(mangaFilters, emptyList(), onDismiss = { mangaFiltersOpen = false },
                 onApply = { f -> val c = f.cleaned(); dev.asfakul.yumeiro.online.search.NativeFilters.manga = c; mangaFilters = c
                     prefs.edit().putString("search_filters_v1", c.encode()).apply(); mangaFiltersOpen = false }, mangaOnly = true)
@@ -260,7 +290,7 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
                 historyOnly -> MangaHistoryGrid(library, onOpenTitle, onResume)
                 savedOnly -> SavedGrid(saved, onOpenTitle)
                 provider != null -> MangaGrid(provider, feed, submitted, library, onOpenTitle, onResume, onRec = { r -> query = r.title.take(80); searchOpen = true },
-                    filterKey = if (feed == Feed.SEARCH) dev.asfakul.yumeiro.online.search.NativeFilters.key(mangaFilters) else "")
+                    filterKey = if (feed == Feed.SEARCH) dev.asfakul.yumeiro.online.search.NativeFilters.key(mangaFilters) + "|s" + srcFilterGen else "")
             }
         }
     }
@@ -366,10 +396,31 @@ private fun MangaSourceSheet(providers: List<MangaProvider>, selected: String?, 
     }
 }
 
+/** r44 #85: long-press in browse / search: add [m] to Reading, or offer Remove when it is there already. */
+internal fun saveFromBrowse(context: android.content.Context, haptics: androidx.compose.ui.hapticfeedback.HapticFeedback?, m: MangaItem) {
+    haptics?.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+    val reading = tr(R.string.reading, "Reading")
+    MangaLibrary.load(context)
+    if (MangaLibrary.get(m.providerId, m.url)?.saved == true) {
+        dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.r44_already_in, "Already in %1\$s", reading),
+            actionLabel = tr(R.string.r44_cat_remove, "Remove")) {
+            if (MangaLibrary.get(m.providerId, m.url)?.saved == true) MangaLibrary.toggleSaved(context, m)
+            dev.asfakul.yumeiro.ui.components.AppMessages.info(context, tr(R.string.removed_from, "Removed from %1\$s", reading))
+        }
+    } else {
+        MangaLibrary.toggleSaved(context, m)
+        dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.added_to, "Added to %1\$s", reading),
+            dev.asfakul.yumeiro.ui.components.AppMessages.Kind.SUCCESS, actionLabel = tr(R.string.hx_undo, "Undo")) {
+            if (MangaLibrary.get(m.providerId, m.url)?.saved == true) MangaLibrary.toggleSaved(context, m)
+        }
+    }
+}
+
 @Composable
 private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, library: List<MangaLibrary.Entry>, onOpen: (MangaItem) -> Unit, onResume: ((MangaLibrary.Entry) -> Unit)? = null, onRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -> Unit)? = null, filterKey: String = "") {
     val items = remember(provider.id, feed, query, filterKey) { mutableStateListOf<MangaItem>() }
     val historyContext = LocalContext.current
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     var asking by remember { mutableStateOf<MangaLibrary.Entry?>(null) }
     dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(asking?.title, { asking?.let { dev.asfakul.yumeiro.ui.components.ReadingHistory.removeManga(historyContext, it) } }, { asking = null })
     var page by remember(provider.id, feed, query, filterKey) { mutableStateOf(0) }
@@ -419,7 +470,11 @@ private fun MangaGrid(provider: MangaProvider, feed: Feed, query: String, librar
         if (onRec != null && feed != Feed.SEARCH) item(span = { GridItemSpan(maxLineSpan) }, key = "for_you", contentType = "for_you") {
             dev.asfakul.yumeiro.ui.screens.intel.ForYouShelf(dev.asfakul.yumeiro.intel.MediaCategory.MANGA, onOpen = onRec)
         }
-        items(items, key = { it.url }, contentType = { "cover" }) { m -> Cover(m, null) { onOpen(it) } }
+        // r44 #85: a long-press puts the title in Reading (like a library add in Aniyomi / Mihon browse); one already
+        // there says so and offers Remove, so a long-press never takes a title away by itself.
+        items(items, key = { it.url }, contentType = { "cover" }) { m ->
+            Cover(m, null, tag = "manga_browse_${m.url}", onLongClick = { saveFromBrowse(historyContext, haptics, m) }) { onOpen(it) }
+        }
         // SKELETON-2: cover placeholders in the grid's own shape instead of a spinner.
         if (loading) items(dev.asfakul.yumeiro.ui.components.skeletonCells(items.isNotEmpty()), key = { "sk_$it" }, contentType = { "skeleton" }) {
             dev.asfakul.yumeiro.ui.components.CoverSkeleton()
@@ -456,10 +511,16 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     var error by remember { mutableStateOf<String?>(null) }
     var newestFirst by rememberSaveable { mutableStateOf(true) }
     var markFor by remember { mutableStateOf<MangaChapter?>(null) }
+    var onlySaved by rememberSaveable { mutableStateOf(false) }
     var attempt by remember { mutableStateOf(0) }
     val library by MangaLibrary.entries.collectAsState()
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaLibrary.load(context) } }
     LaunchedEffect(providerId, url, attempt) {
+        // Issue #79: the page kept with the downloads shows at once; with no connection it is the page (no waiting
+        // for the source to fail), online the source's answer replaces it.
+        val kept = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MangaOfflineBook.get(context, providerId, url) }
+        if (kept != null && chapters == null) { details = kept.details; chapters = kept.chapters }
+        if (kept != null && provider != null && !dev.asfakul.yumeiro.network.Connectivity.isOnline(context)) { error = null; return@LaunchedEffect }
         if (provider == null) {
             error = tr(R.string.this_source_isnt_installed_any_more, "This source isn't installed any more")
             // F-13: chapters saved on the phone still open without the source.
@@ -475,7 +536,12 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
         // R16 (G7): runCatching also caught the cancellation of an old load (Retry, or leaving the
         // page), which then put "Couldn't load" over the new one. Cancellation is rethrown now.
         // G7-MB1: the chapter list is keyed by URL; a chapter listed twice is shown once.
-        try { details = provider.details(url); chapters = provider.chapters(url).distinctBy { it.url } }
+        try {
+            val d = provider.details(url); val ch = provider.chapters(url).distinctBy { it.url }
+            // Issue #79: an empty answer (an extension that hides its network error) keeps the kept page.
+            details = MangaOfflineBook.merge(d, kept?.details)
+            chapters = if (ch.isEmpty() && kept != null) kept.chapters else ch
+        }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
             // F-13: no connection (or the source broke): the chapters saved on this phone stay readable.
@@ -518,14 +584,34 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     }
     // B20: this profile opened the title (weak interest); its genres stand in until AniList's tags arrive.
     val tasteRef = remember(providerId, url, item.title, details) { dev.asfakul.yumeiro.intel.TasteRefs.manga(providerId, url, item.title, item.cover, details?.genres.orEmpty()) }
+    // r41 item 63: rich details (AniList, then MangaDex / MangaBaka), saved for offline; tabs above the chapters.
+    val richRequest = remember(item.title) { dev.asfakul.yumeiro.meta.MediaDetailService.Request(dev.asfakul.yumeiro.meta.MediaDetails.Kind.MANGA, item.title) }
+    val rich = dev.asfakul.yumeiro.ui.screens.details.rememberMediaDetails(richRequest)
+    val richTabs = remember(rich) { dev.asfakul.yumeiro.ui.screens.details.RichTab.available(rich) }
+    var richTabId by rememberSaveable(url) { mutableStateOf("chapters") }
+    val richTab = richTabs.firstOrNull { it.id == richTabId } ?: dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS
+    val readCount = entry?.readChapters?.size ?: 0
+    val richProgress = dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(readCount, rich?.chapters ?: chapters?.size, dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.CHAPTER)
+    val openRecManga = dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener.current
     LaunchedEffect(details != null) {
         if (details != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.intel.TasteSignals.opened(context, tasteRef) } }
     }
-    val sorted = chapters?.let { if (newestFirst) it else it.reversed() }
+    // r44 (message 17, manga 1): the scanlation groups this person hid for the title (the list, Continue and the
+    // downloads use the groups left).
+    val scanGen by dev.asfakul.yumeiro.sources.manga.MangaScanlators.changes.collectAsState()
+    val hiddenGroups by produceState(emptySet<String>(), scanGen, providerId, url) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.sources.manga.MangaScanlators.hidden(context, providerId, url) }
+    }
+    val groups = remember(chapters) { dev.asfakul.yumeiro.sources.manga.MangaScanlators.groups(chapters.orEmpty()) }
+    var groupSheet by remember { mutableStateOf(false) }
+    val shown = remember(chapters, hiddenGroups) { chapters?.let { dev.asfakul.yumeiro.sources.manga.MangaScanlators.filter(it, hiddenGroups) } }
+    if (groupSheet) ScanlatorSheet(groups, hiddenGroups, onChange = { dev.asfakul.yumeiro.sources.manga.MangaScanlators.setHidden(context, providerId, url, it) },
+        onDismiss = { groupSheet = false })
+    val sorted = shown?.let { if (newestFirst) it else it.reversed() }
     // r36 B1 (#62-1): hold a chapter to mark it (and every older one) read or not read.
     run {
         val m = markFor
-        val all = chapters.orEmpty()
+        val all = shown.orEmpty()
         MarkProgressSheet(
             title = m?.name, done = m != null && entry?.readChapters?.contains(m.url) == true, reading = true,
             canMarkEarlier = m != null && all.indexOf(m) in 0 until all.size - 1,
@@ -537,7 +623,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
 
     // r39 item 31: download several chapters at once (next 1 / 5 / 10 / 25, unread, all), stop, or remove them all.
     run {
-        val all = chapters.orEmpty()
+        val all = shown.orEmpty()
         // The title page lists newest first; reading order is the reverse.
         val order = remember(all) { all.asReversed().map { it.url } }
         val readSet = entry?.readChapters.orEmpty().toSet()
@@ -575,7 +661,12 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     dev.asfakul.yumeiro.ui.components.TitleArtSheet(artKey, artSheet) { artSheet = false }
     Column(Modifier.fillMaxSize().testTag("manga_detail")) {
         SubPageHeader(title = item.title, onBack = onBack, subtitle = provider?.name) {
-            dev.asfakul.yumeiro.ui.screens.tracking.MalTrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.mangaKey(providerId, url), item.title, manga = true)
+            dev.asfakul.yumeiro.ui.screens.tracking.TrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.mangaKey(providerId, url), item.title, manga = true)
+            // r44 (owner): open the title on the source's own website, in the phone's browser.
+            val web = remember(provider, url) { provider?.let { p -> runCatching { p.webUrl(url) }.getOrNull() } }
+            if (web != null) IconButton(onClick = { openMangaInBrowser(context, web) }, modifier = Modifier.testTag("manga_open_browser")) {
+                Icon(Icons.Default.OpenInBrowser, tr(R.string.open_in_browser, "Open in browser"), tint = TextPrimary)
+            }
             IconButton(onClick = { artSheet = true }, modifier = Modifier.testTag("title_art_button")) {
                 Icon(Icons.Default.Wallpaper, tr(R.string.title_art_edit, "Poster & banner"), tint = TextPrimary)
             }
@@ -585,7 +676,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                 Icon(if (entry?.saved == true) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, stringResource(R.string.save), tint = if (entry?.saved == true) SpotifyGreen else TextPrimary)
             }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LazyColumn(Modifier.fillMaxSize().testTag("manga_detail_list"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             // r39 item 41: the person's own banner over the title page (manga sources have none of their own).
             myBanner?.let { bn -> item("banner") {
                 coil.compose.AsyncImage(model = bn, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
@@ -603,7 +694,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                         details?.status?.let { Text(it, color = TextTertiary, fontSize = 12.sp) }
                         Spacer(Modifier.height(10.dp))
                         val resume = entry?.lastChapterUrl?.let { u -> chapters?.firstOrNull { it.url == u } }
-                        val first = chapters?.lastOrNull()
+                        val first = shown?.lastOrNull()
                         (resume ?: first)?.let { ch ->
                             Button(onClick = { openChapter(item, ch) }, shape = yuRound(20),
                                 colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent), modifier = Modifier.testTag("manga_read")) {
@@ -627,14 +718,27 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             if (details != null) item("taste") { dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef, Modifier.padding(top = 10.dp)) }
             // B20: manga alike in characters and story (AniList tags).
             if (details != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp)) }
+            if (richTabs.size > 1) item("md_tabs") { dev.asfakul.yumeiro.ui.screens.details.RichTabRow(richTabs, richTab, dev.asfakul.yumeiro.meta.MediaDetails.Kind.MANGA) { richTabId = it.id } }
+            if (richTab != dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS) rich?.let {
+                richTabItems(richTab, it, richProgress, showSynopsis = details?.description.isNullOrBlank(), onOpen = openRecManga)
+            }
             error?.let { e -> item("err") { StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_load, "Couldn't load"), e, primary = tr(R.string.retry, "Retry") to { attempt++ }) } }
-            if (chapters == null && error == null) item("loading") {
+            if (richTab == dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS && chapters == null && error == null) item("loading") {
                 dev.asfakul.yumeiro.ui.components.SkeletonList(rows = 6, modifier = Modifier.padding(top = 12.dp))
             }
-            sorted?.let { list ->
+            if (richTab == dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS) sorted?.let { all ->
+                // Issue #79: "Downloaded" shows only the chapters saved on this phone.
+                val savedOnly = onlySaved && savedUrls.isNotEmpty()
+                val list = if (savedOnly) all.filter { it.url in savedUrls } else all
                 item("ch_head") {
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.chapters_2, list.size), color = TextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.chapters_2, all.size), color = TextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        if (savedUrls.isNotEmpty()) dev.asfakul.yumeiro.ui.screens.online.OnlineChip(
+                            stringResource(R.string.ym_downloaded) + " · " + all.count { it.url in savedUrls }, savedOnly,
+                            onClick = { onlySaved = !onlySaved }, modifier = Modifier.testTag("manga_filter_downloaded"),
+                        )
+                        if (groups.size > 1) dev.asfakul.yumeiro.ui.components.FilterIconButton(hiddenGroups.count { h -> groups.any { it.first == h } }, { groupSheet = true },
+                            "manga_scanlators", tr(R.string.scan_groups, "Scanlation groups"))
                         IconButton(onClick = { newestFirst = !newestFirst }) { Icon(Icons.Default.SwapVert, stringResource(R.string.sort), tint = TextSecondary) }
                     }
                 }
@@ -674,6 +778,44 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                             }
                         }
                       }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** r44 (message 17, manga 3): auto scroll is on (kept across chapters while the reader is open). */
+object MangaAutoScroll {
+    var on by mutableStateOf(false)
+}
+
+/** r44 (message 17, manga 1): which scanlation groups' chapters this title lists (Mihon-style choice). */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun ScanlatorSheet(groups: List<Pair<String, Int>>, hidden: Set<String>, onChange: (Set<String>) -> Unit, onDismiss: () -> Unit) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("manga_scanlator_sheet")) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(tr(R.string.scan_groups, "Scanlation groups"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(tr(R.string.scan_groups_sub, "Only chapters from the ticked groups are listed and read next"), color = TextTertiary, fontSize = 12.sp)
+                }
+                if (hidden.isNotEmpty()) androidx.compose.material3.TextButton(onClick = { onChange(emptySet()) }, modifier = Modifier.testTag("manga_scanlator_all")) { Text(tr(R.string.scan_show_all, "Show all")) }
+            }
+            Spacer(Modifier.height(8.dp))
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+                items(groups, key = { it.first }) { (name, count) ->
+                    val on = name !in hidden
+                    // The last ticked group can't be unticked (an empty list helps nobody).
+                    val canToggle = !on || groups.count { it.first !in hidden } > 1
+                    Row(Modifier.fillMaxWidth().clip(yuRound(12)).clickable(enabled = canToggle) { onChange(if (on) hidden + name else hidden - name) }
+                        .padding(vertical = 4.dp).testTag("manga_scanlator_row"), verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Checkbox(checked = on, onCheckedChange = if (canToggle) { _ -> onChange(if (on) hidden + name else hidden - name) } else null,
+                            colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = SpotifyGreen, checkmarkColor = OnAccent))
+                        Text(name.ifBlank { tr(R.string.scan_unknown, "No group name") }, color = TextPrimary, fontSize = 14.sp, maxLines = 2,
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(count.toString(), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(end = 6.dp))
                     }
                 }
             }
@@ -748,13 +890,21 @@ fun MangaReaderScreen(providerId: String, mangaUrl: String, mangaTitle: String, 
         }
         if (!online.isNullOrEmpty()) chapters = online
     }
-    val (prev, next) = remember(chapters, cur.first) { dev.asfakul.yumeiro.sources.manga.MangaChapterNav.neighbours(chapters, cur.first) }
+    // r44 (message 17, manga 1): Previous / Next skip the scanlation groups hidden for this title.
+    val scanGen by dev.asfakul.yumeiro.sources.manga.MangaScanlators.changes.collectAsState()
+    val hiddenGroups by produceState(emptySet<String>(), scanGen, providerId, mangaUrl) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.sources.manga.MangaScanlators.hidden(readerContext, providerId, mangaUrl) }
+    }
+    // r44 (message 17, manga 3): auto scroll keeps going into the next chapter and stops when the reader closes.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { MangaAutoScroll.on = false } }
+    val navChapters = remember(chapters, hiddenGroups, cur.first) { dev.asfakul.yumeiro.sources.manga.MangaScanlators.filter(chapters, hiddenGroups, keepUrl = cur.first) }
+    val (prev, next) = remember(navChapters, cur.first) { dev.asfakul.yumeiro.sources.manga.MangaChapterNav.neighbours(navChapters, cur.first) }
     androidx.compose.runtime.key(cur.first) {
         MangaReaderChapter(
             providerId, mangaUrl, mangaTitle, cur.first, cur.second, onBack,
             prev = prev, next = next, onGo = { c -> cur = c.url to c.name },
             // B20: only a known chapter list can say this is the last chapter (completes the title in the taste).
-            isLast = chapters.size > 1 && next == null && chapters.any { it.url == cur.first },
+            isLast = navChapters.size > 1 && next == null && navChapters.any { it.url == cur.first },
         )
     }
 }
@@ -925,6 +1075,10 @@ private fun MangaReaderChapter(
             .focusRequester(surface).focusable(),
     ) {
         val list = pages
+        // r44 (DeepSync study): greyscale / inverted pages for night reading.
+        val pageFilter = remember(rs.grayscale, rs.invert) {
+            MangaReaderPrefs.colorMatrix(rs.grayscale, rs.invert)?.let { androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(it)) }
+        }
         // Carried r32 item 22: swipe left / right to the next / previous chapter (strip: anywhere; pages: past the
         // first or last page, where the pager stops).
         val zoomed = remember { booleanArrayOf(false) }
@@ -949,12 +1103,28 @@ private fun MangaReaderChapter(
                     restored = true
                     snapshotFlow { MangaSpot.read(state, list.size) }.collect { (page, w) -> current = page; within = w }
                 }
+                // r44 (message 17, manga 3): auto scroll moves the strip smoothly, frame by frame; a finger on the
+                // page, the menu or the settings pause it, and the end of the strip opens the next chapter.
+                val dragged by state.interactionSource.collectIsDraggedAsState()
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                LaunchedEffect(state, MangaAutoScroll.on, chrome, settingsOpen, dragged, rs.autoSpeed, next) {
+                    if (!MangaAutoScroll.on || chrome || settingsOpen || dragged) return@LaunchedEffect
+                    val pxPerSecond = with(density) { MangaReaderPrefs.autoDpPerSecond(rs.autoSpeed).dp.toPx() }
+                    var last = androidx.compose.runtime.withFrameNanos { it }
+                    while (true) {
+                        val now = androidx.compose.runtime.withFrameNanos { it }
+                        val dt = ((now - last) / 1_000_000_000f).coerceAtMost(0.1f); last = now
+                        if (zoomed[0]) continue
+                        if (!state.canScrollForward) { if (next != null) onGo(next) else MangaAutoScroll.on = false; break }
+                        state.scrollBy(pxPerSecond * dt)
+                    }
+                }
                 dev.asfakul.yumeiro.ui.components.ChapterSwipeBox(swipePrev, swipeNext, onPrev = { prev?.let(onGo) }, onNext = { next?.let(onGo) },
                     modifier = Modifier.fillMaxSize().testTag("reader_swipe"), blocked = { zoomed[0] }) {
                 ZoomBox(strip = true, onTap = { at, box -> tapAt(at, box) }, zoomed = zoomed) {
                     LazyColumn(state = state, modifier = Modifier.fillMaxSize().testTag("reader_strip"),
                         verticalArrangement = Arrangement.spacedBy(if (rs.webtoonGap) 8.dp else 0.dp)) {
-                        itemsIndexed(list, key = { i, _ -> i }) { _, p -> PageImage(provider!!, p, fillWidth = true, tl = tlUse) }
+                        itemsIndexed(list, key = { i, _ -> i }) { _, p -> PageImage(provider!!, p, fillWidth = true, tl = tlUse, filter = pageFilter) }
                         if (next != null) item(key = "next_chapter") { NextChapterCard(next) { onGo(next) } }
                         else if (provider?.ecosystem == "offline") item(key = "saved_end") { SavedEndCard() }
                     }
@@ -977,17 +1147,30 @@ private fun MangaReaderChapter(
                     // vertical returns to the same line when the page did not change).
                     snapshotFlow { pager.currentPage }.collect { val p = it.coerceAtMost(list.size - 1); if (p != current) within = 0f; current = p }
                 }
+                // r44 (message 17, manga 3): auto scroll in pages turns one page at a time on a timer.
+                LaunchedEffect(pager, MangaAutoScroll.on, chrome, settingsOpen, rs.autoSpeed, next) {
+                    if (!MangaAutoScroll.on || chrome || settingsOpen) return@LaunchedEffect
+                    while (true) {
+                        kotlinx.coroutines.delay(MangaReaderPrefs.autoPageMillis(rs.autoSpeed))
+                        if (zoomed[0] || pager.isScrollInProgress) continue
+                        val last = pager.pageCount - 1
+                        if (pager.currentPage >= last) { if (next != null) onGo(next) else MangaAutoScroll.on = false; break }
+                        pager.animateScrollToPage(pager.currentPage + 1)
+                    }
+                }
                 dev.asfakul.yumeiro.ui.components.ChapterSwipeBox(swipePrev, swipeNext, onPrev = { prev?.let(onGo) }, onNext = { next?.let(onGo) },
                     modifier = Modifier.fillMaxSize().testTag("reader_swipe"), rtl = mode == MangaReaderControls.Mode.PAGED_RTL, observeOnly = true,
                     canPrev = { pager.currentPage == 0 }, canNext = { pager.currentPage >= pager.pageCount - 1 }, blocked = { zoomed[0] }) {
                 HorizontalPager(pager, modifier = Modifier.fillMaxSize().testTag("reader_pager"), reverseLayout = mode == MangaReaderControls.Mode.PAGED_RTL,
                     beyondViewportPageCount = 1) { i ->
                     if (i >= list.size) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { next?.let { n -> NextChapterCard(n) { onGo(n) } } ?: SavedEndCard() }
-                    else ZoomBox(strip = false, onTap = { at, box -> tapAt(at, box) }, zoomed = if (i == pager.currentPage) zoomed else null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PageImage(provider!!, list[i], fillWidth = false, tl = tlUse) } }
+                    else ZoomBox(strip = false, onTap = { at, box -> tapAt(at, box) }, zoomed = if (i == pager.currentPage) zoomed else null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PageImage(provider!!, list[i], fillWidth = false, tl = tlUse, filter = pageFilter) } }
                 }
                 }
             }
         }
+        // r44 (DeepSync study): dims the pages below the phone's lowest brightness (touches pass through).
+        if (rs.dim > 0) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = rs.dim / 100f)).testTag("reader_dim"))
         AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
             Row(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.7f)).statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack, modifier = Modifier.focusRequester(backButton).testTag("reader_back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Color.White) }
@@ -1010,6 +1193,12 @@ private fun MangaReaderChapter(
                     changeMode(to, own = MangaReaderPrefs.hasOwnMode(context, providerId, mangaUrl))
                 }, modifier = Modifier.testTag("reader_mode")) {
                     Icon(if (vertical) Icons.Default.ViewCarousel else Icons.Default.SwapVert, if (vertical) tr(R.string.paged_mode, "Paged mode") else tr(R.string.vertical_mode, "Vertical mode"), tint = Color.White)
+                }
+                IconButton(onClick = { MangaAutoScroll.on = !MangaAutoScroll.on; if (MangaAutoScroll.on) { chrome = false; runCatching { surface.requestFocus() } } },
+                    modifier = Modifier.testTag("reader_autoscroll")) {
+                    Icon(if (MangaAutoScroll.on) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        if (MangaAutoScroll.on) tr(R.string.rd_auto_stop, "Stop auto scroll") else tr(R.string.rd_auto_start, "Auto scroll"),
+                        tint = if (MangaAutoScroll.on) SpotifyGreen else Color.White)
                 }
                 IconButton(onClick = { settingsOpen = true }, modifier = Modifier.testTag("reader_settings")) {
                     Icon(Icons.Default.Tune, tr(R.string.reader_settings, "Reader settings"), tint = Color.White)
@@ -1309,6 +1498,26 @@ private fun MangaReaderSettingsSheet(
                 Toggle(tr(R.string.reader_keep_screen_on, "Keep the screen on"), s.keepScreenOn, "reader_opt_keep_on") { onChange(s.copy(keepScreenOn = it)) }
                 Toggle(tr(R.string.reader_page_number, "Show the page number"), s.pageNumber, "reader_opt_page_number") { onChange(s.copy(pageNumber = it)) }
                 Toggle(tr(R.string.reader_strip_gap, "Space between pages in the strip"), s.webtoonGap, "reader_opt_gap") { onChange(s.copy(webtoonGap = it)) }
+                // r44 (message 17, manga 3): auto scroll speed (the play button in the reader's bar starts it).
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr(R.string.rd_auto_speed, "Auto scroll speed"), Modifier.weight(1f), color = TextPrimary, fontSize = 14.sp)
+                    Text(s.autoSpeed.toString(), color = SpotifyGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("reader_opt_auto_speed_value"))
+                }
+                androidx.compose.material3.Slider(s.autoSpeed.toFloat(), { onChange(s.copy(autoSpeed = it.roundToInt().coerceIn(1, 10))) }, valueRange = 1f..10f, steps = 8,
+                    modifier = Modifier.testTag("reader_opt_auto_speed"))
+                Text(tr(R.string.rd_auto_hint, "Strip: the page moves on by itself. Pages: the page turns on a timer. Touching the page or opening the menu pauses it."),
+                    color = TextTertiary, fontSize = 12.sp)
+                Spacer(Modifier.height(10.dp))
+                Text(tr(R.string.rd_colour, "Page colour"), color = TextSecondary, fontSize = 12.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr(R.string.rd_dim, "Dim the pages"), Modifier.weight(1f), color = TextPrimary, fontSize = 14.sp)
+                    Text("${s.dim}%", color = SpotifyGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("reader_opt_dim_value"))
+                }
+                androidx.compose.material3.Slider(s.dim.toFloat(), { onChange(s.copy(dim = (it.roundToInt() / 5 * 5).coerceIn(0, 80))) }, valueRange = 0f..80f,
+                    modifier = Modifier.testTag("reader_opt_dim"))
+                Toggle(tr(R.string.rd_gray, "Greyscale pages"), s.grayscale, "reader_opt_gray") { onChange(s.copy(grayscale = it)) }
+                Toggle(tr(R.string.rd_invert, "Invert colours (night reading)"), s.invert, "reader_opt_invert") { onChange(s.copy(invert = it)) }
                 Spacer(Modifier.height(8.dp))
                 Text(tr(R.string.reader_background, "Background"), color = TextSecondary, fontSize = 12.sp)
                 androidx.compose.foundation.layout.FlowRow {
@@ -1329,7 +1538,8 @@ private fun MangaReaderSettingsSheet(
 }
 
 @Composable
-private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Boolean, tl: MangaTranslate.Settings? = null) {
+private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Boolean, tl: MangaTranslate.Settings? = null,
+    filter: androidx.compose.ui.graphics.ColorFilter? = null) {
     var attempt by remember { mutableStateOf(0) }
     val context = LocalContext.current
     val lowRam = remember { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }
@@ -1365,7 +1575,7 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
             val p = r.getOrThrow()
             if (p.strips.size == 1) Box(if (fillWidth) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
                 Image(p.strips[0].asImageBitmap(), tr(R.string.page_2, "Page %1\$s", page.index + 1), contentScale = if (fillWidth) ContentScale.FillWidth else ContentScale.Fit,
-                    modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
+                    colorFilter = filter, modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
                 bubbles?.let { TlOverlay(it, page.index, p.width, p.height, fillWidth, Modifier.matchParentSize()) }
                 TlPill(tlState, page.index, Modifier.align(Alignment.TopEnd)) { tlTry++ }
             } else {
@@ -1380,7 +1590,7 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
                     for (img in images) {
                         val h = img.height * k
                         drawImage(img, dstOffset = androidx.compose.ui.unit.IntOffset(0, top.toInt()),
-                            dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), (top + h).toInt() - top.toInt()))
+                            dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), (top + h).toInt() - top.toInt()), colorFilter = filter)
                         top += h
                     }
                 }
@@ -1420,5 +1630,14 @@ internal object MangaSpot {
             }
             watch.cancel()
         }
+    }
+}
+
+/** r44: the title's web page in the browser the person picked; a message when no browser is installed. */
+internal fun openMangaInBrowser(context: android.content.Context, url: String) {
+    val i = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+        .addCategory(android.content.Intent.CATEGORY_BROWSABLE).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(i) }.onFailure {
+        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, context.getString(R.string.r44_no_browser))
     }
 }

@@ -1,4 +1,6 @@
 pluginManagement {
+  // Item 59: the jsoup doctype bytecode fix (an included build so it shares AGP's classloader).
+  includeBuild("build-logic")
   repositories {
     google {
       content {

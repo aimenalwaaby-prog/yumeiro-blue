@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,7 +58,7 @@ fun FilterPill(
     val shape = yuRound(18)
     Row(
         modifier = modifier
-            .height(34.dp)
+            .height(32.dp) // r41 item 53 (was 34)
             .clip(shape)
             .then(
                 if (selected) Modifier.background(dev.asfakul.yumeiro.ui.theme.rememberSignatureBrush(), shape)
@@ -66,7 +66,7 @@ fun FilterPill(
             )
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { this.selected = selected }
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 14.dp)
             .then(if (testTag.isNotEmpty()) Modifier.testTag(testTag) else Modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -115,14 +115,14 @@ fun TabPill(label: String, selected: Boolean, testTag: String, onClick: () -> Un
         androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "tab_pill")
     val shape = yuRound(20)
     Box(
-        Modifier.height(40.dp).clip(shape).background(bg, shape)
+        Modifier.height(36.dp).clip(shape).background(bg, shape) // r41 item 53 (was 40)
             .border(1.dp, if (selected) androidx.compose.ui.graphics.Color.Transparent else dev.asfakul.yumeiro.ui.theme.AccentGlass.rim(p), shape)
             .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
             .semantics { this.selected = selected }
-            .padding(horizontal = 16.dp).testTag(testTag),
+            .padding(horizontal = 14.dp).testTag(testTag),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = if (selected) p.onAccent else p.textPrimary, fontSize = 13.sp,
+        Text(label, color = if (selected) p.onAccent else p.textPrimary, fontSize = 12.5.sp,
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
     }
 }

@@ -42,6 +42,20 @@ object YtDownloads {
 
     private fun sizeOf(s: Stream): Long = runCatching { s.itagItem?.contentLength ?: -1L }.getOrDefault(-1L).coerceAtLeast(0L)
 
+    /**
+     * r44 N7: bits per second. NewPipe's averageBitrate is in kbps (160 for itag 251) and its DASH bitrate in bps, so the
+     * old mix read 160 kbps as 160 bps ("1 kbps" in the popup) and ranked audio by mixed units.
+     */
+    internal fun audioBps(averageKbps: Int, bps: Int): Int = if (averageKbps > 0) averageKbps * 1000 else bps.coerceAtLeast(0)
+
+    /** r44 N7: the stream's codec, or the one its format implies (M4A = AAC, WebM Opus = Opus) when YouTube sent none. */
+    internal fun audioCodecOf(codec: String?, format: org.schabi.newpipe.extractor.MediaFormat?): String =
+        codec?.takeIf { it.isNotBlank() } ?: when (format) {
+            org.schabi.newpipe.extractor.MediaFormat.M4A -> "mp4a"
+            org.schabi.newpipe.extractor.MediaFormat.WEBMA_OPUS, org.schabi.newpipe.extractor.MediaFormat.OPUS -> "opus"
+            else -> ""
+        }
+
     fun options(info: StreamInfo): List<YtDownloadOptions.Choice> {
         val videos = (info.videoOnlyStreams + info.videoStreams).filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }.mapNotNull { v ->
             val c = containerOf(v) ?: return@mapNotNull null
@@ -50,13 +64,16 @@ object YtDownloads {
         val audios = info.audioStreams.filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }.mapNotNull { a ->
             val c = containerOf(a) ?: return@mapNotNull null
             val original = runCatching { a.audioTrackType }.getOrNull().let { it == null || it == AudioTrackType.ORIGINAL }
-            YtDownloadOptions.Audio(a.itag, (a.averageBitrate.takeIf { it > 0 } ?: a.bitrate).coerceAtLeast(0), c, a.codec.orEmpty(), sizeOf(a), original,
+            YtDownloadOptions.Audio(a.itag, audioBps(a.averageBitrate, a.bitrate), c, audioCodecOf(a.codec, a.format), sizeOf(a), original,
                 runCatching { a.itagItem?.sampleRate ?: 0 }.getOrDefault(0).coerceAtLeast(0))
         }
         return YtDownloadOptions.build(videos, audios, Build.VERSION.SDK_INT, dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref())
     }
 
     suspend fun optionsFor(context: Context, id: String): Pair<StreamInfo, List<YtDownloadOptions.Choice>> = withContext(Dispatchers.IO) {
+        // r44 N7 (owner: "the codec setting has no effect"): the prefs were read only once Settings → YouTube or a
+        // YouTube video had been opened; a download straight from a list used Auto. Load them first.
+        dev.asfakul.yumeiro.youtube.YtPrefs.init(context)
         val info = YouTube.info(context, id)
         info to options(info)
     }
@@ -197,7 +214,7 @@ object YtDownloads {
         return "/$clean"
     }
 
-    fun publish(context: Context, file: File, displayName: String, mime: String, music: Boolean, profile: String = dev.asfakul.yumeiro.profiles.Profiles.DEFAULT): Uri? {
+    fun publish(context: Context, file: File, displayName: String, mime: String, music: Boolean, profile: String = dev.asfakul.yumeiro.profiles.Profiles.DEFAULT, subFolder: String = ""): Uri? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         val resolver = context.contentResolver
         val collection = if (music) MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
@@ -205,7 +222,7 @@ object YtDownloads {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, (if (music) "Music" else "Movies") + "/Yumeiro" + profileFolder(context, profile))
+            put(MediaStore.MediaColumns.RELATIVE_PATH, (if (music) "Music" else "Movies") + "/Yumeiro" + profileFolder(context, profile) + subFolder)
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = resolver.insert(collection, values) ?: return null

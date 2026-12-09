@@ -50,6 +50,29 @@ object ExtensionWindowWatch {
     @Volatile private var pendingUntil = 0L
     private var windowManager: WindowManager? = null
 
+    /**
+     * r45 (owner message 18): windows an extension opens because the user pressed its Settings (or set-up) button.
+     * They are the user's own request, so they are never judged: Eclipsia's settings list provider names that read
+     * as promotional and the whole window was concealed, so the button seemed to do nothing. CloudStream opens them
+     * as they are; so do we (framed like any functional window). The trust lasts the recheck window after the press
+     * and, after that, while one of those windows is still open (its own pickers and "unsaved changes" prompts).
+     */
+    @Volatile private var userKey: String? = null
+    @Volatile private var userUntil = 0L
+    private val userWindows: MutableMap<View, String> = Collections.synchronizedMap(WeakHashMap())
+
+    /** Runs [open] (an extension's settings opener) as a window the user asked for. Main thread. */
+    fun <T> userOpened(extKey: String, open: () -> T): T {
+        userKey = extKey
+        userUntil = android.os.SystemClock.uptimeMillis() + RECHECK_MS.last() + 100
+        return open()
+    }
+
+    private fun trustedByUser(key: String): Boolean {
+        val stillOpen = synchronized(userWindows) { userWindows.any { (v, k) -> k == key && v.isAttachedToWindow } }
+        return ExtensionPopups.userRequested(key, userKey, android.os.SystemClock.uptimeMillis(), userUntil, stillOpen)
+    }
+
     /** Delays after the request at which the root windows are checked again. */
     private val RECHECK_MS = longArrayOf(16, 100, 400, 1_500, 5_000)
 
@@ -87,6 +110,12 @@ object ExtensionWindowWatch {
 
     private fun judge(root: View, lp: WindowManager.LayoutParams, ext: Pair<String, String>) {
         val (key, name) = ext
+        if (trustedByUser(key)) {
+            userWindows[root] = key
+            Log.i(TAG, "window from $name: opened by the user -> shown")
+            frame(root, lp, name)
+            return
+        }
         val snap = ExtensionPopups.snapshot(root)
         if (ExtensionPopups.mode.value != ExtensionPopups.Mode.SHOW && ExtensionCheckWindows.handles(snap)) {
             // ADR-059: an extension's own security check goes through the verification center.

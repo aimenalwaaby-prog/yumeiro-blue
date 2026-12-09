@@ -23,7 +23,7 @@ object MangaOfflineBook {
 
     data class Book(val details: MangaDetails, val chapters: List<MangaChapter>)
 
-    private fun file(c: Context, providerId: String, url: String) = File(File(c.applicationContext.filesDir, DIR),
+    private fun file(c: Context, providerId: String, url: String) = File(dev.asfakul.yumeiro.profiles.Profiles.file(c.applicationContext, DIR),
         "t_" + MessageDigest.getInstance("SHA-256").digest("$providerId|$url".toByteArray()).take(12).joinToString("") { "%02x".format(it) } + ".json")
 
     /** Keeps [details] + [chapters]. Call off the main thread; never throws. */
@@ -40,6 +40,44 @@ object MangaOfflineBook {
         file(c, providerId, url).takeIf { it.isFile }?.let { f -> runCatching { decode(f.readText()) }.getOrNull() }
 
     fun delete(c: Context, providerId: String, url: String) { file(c, providerId, url).delete() }
+
+    /**
+     * Issue #79: what the source answered, its blanks filled from the kept page. An extension that swallows its
+     * network error answers an empty page; the kept description, genres and status stay then.
+     */
+    internal fun merge(online: MangaDetails, kept: MangaDetails?): MangaDetails = if (kept == null) online else online.copy(
+        title = online.title.ifBlank { kept.title },
+        cover = online.cover?.takeIf { it.isNotBlank() } ?: kept.cover,
+        author = online.author?.takeIf { it.isNotBlank() } ?: kept.author,
+        description = online.description?.takeIf { it.isNotBlank() } ?: kept.description,
+        genres = online.genres.ifEmpty { kept.genres },
+        status = online.status?.takeIf { it.isNotBlank() } ?: kept.status,
+    )
+
+    /** Issue #79: a kept page that already has what the offline page shows (description and the chapter list). */
+    internal fun complete(b: Book?): Boolean = b != null && b.chapters.isNotEmpty() && !b.details.description.isNullOrBlank()
+
+    /**
+     * Issue #79: titles whose chapters were saved before the page was kept (an older version, or saved from another
+     * screen) get it now, while online: details and the full chapter list from the source. At most [max] titles.
+     */
+    suspend fun backfill(c: Context, max: Int = 20): Int {
+        var n = 0
+        val titles = MangaOffline.list(c).map { it.providerId to it.mangaUrl }.distinct()
+        for ((p, u) in titles) {
+            if (n >= max) break
+            val kept = get(c, p, u)
+            if (complete(kept)) continue
+            val provider = dev.asfakul.yumeiro.sources.SourceHub.manga(p) ?: continue
+            val d = try { provider.details(u) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Log.w(TAG, "backfill $p", e); continue }
+            val ch = try { provider.chapters(u).distinctBy { it.url } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
+            val chapters = ch.ifEmpty { kept?.chapters.orEmpty() }
+            if (chapters.isEmpty()) continue
+            save(c, merge(d, kept?.details), chapters); n++
+        }
+        if (n > 0) Log.i(TAG, "backfill: kept $n title pages")
+        return n
+    }
 
     internal fun encode(b: Book): String {
         val d = b.details

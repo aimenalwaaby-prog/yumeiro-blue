@@ -213,7 +213,7 @@ object TrackV2 {
                 val id = mk?.let { dev.asfakul.yumeiro.tracking.mal.MalTrack.idFor(app, it) } ?: mal ?: return noMatch()
                 val r = runCatching { if (item.kind.reading) TrackReading.myAnimeList(app, client, id, item.unit, total) else MyAnimeList.watched(app, client, id, item.unit, total) }
                 mk?.let { dev.asfakul.yumeiro.tracking.mal.MalTrack.progressResult(app, it, id, item.kind.reading, item.title, r.isSuccess,
-                    r.exceptionOrNull()?.let { e -> dev.asfakul.yumeiro.tracking.mal.MalTrack.friendly(e) }) }
+                    r.exceptionOrNull()?.let { e -> dev.asfakul.yumeiro.tracking.mal.MalTrack.friendly(e) }, unit = if (r.isSuccess) item.unit else 0) }
                 r.getOrThrow()
                 "MyAnimeList ${item.unit}"
             }

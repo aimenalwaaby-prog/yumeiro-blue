@@ -134,7 +134,11 @@ void main() {
   float y = luma(c);
   vec3 grey = vec3(y);
   float chroma = max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b);
-  float sat = uSat * (1.0 + uVib * (1.0 - clamp(chroma * 2.0, 0.0, 1.0)));
+  // Vibrance: muted colours move most. Lowering it also calms vivid colours a little, so the slider is
+  // visible on bright anime too (r41 item 56).
+  float w = 1.0 - smoothstep(0.0, 1.0, chroma);
+  float vib = uVib >= 0.0 ? uVib * w : uVib * (0.35 + 0.65 * w);
+  float sat = uSat * (1.0 + vib);
   c = grey + (c - grey) * sat;
   if (abs(uHue) > 0.0001) {
     // Rotate around the grey axis (Rodrigues), which keeps luma close to constant.
@@ -174,6 +178,30 @@ object PictureChain {
     @Volatile var lastHadGrade = false
     /** Whether the last built list had a visual look pass (a GPU failure then drops it like Anime4K). */
     @Volatile var lastHadLook = false
+    @Volatile var lastMotionHz: Float? = null
+
+    /** r41 item 61: the interpolation pass for [p] on this screen now, or null (off, capped, or nothing to gain). */
+    fun motionEffect(p: PictureLook.Profile): FrameBlend? {
+        val m = dev.asfakul.yumeiro.ui.motion.FluidMotion
+        val hz = m.videoTarget(p.interp, m.screen.value, HeatGuard.level.value, m.lowEndDevice)
+        lastMotionHz = hz
+        return hz?.let { FrameBlend(it, maxFactor = 5, strength = p.intensity.strength) }
+    }
+
+    /**
+     * r41 item 61: while interpolating, Media3 must not pin the screen to the source rate (it would set 24 Hz on the
+     * surface while 120 frames a second come out); the window asks for the target rate instead. Otherwise Media3's
+     * own seamless frame-rate matching stays on.
+     */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    fun syncFrameRate(player: androidx.media3.exoplayer.ExoPlayer) {
+        val hz = lastMotionHz
+        runCatching {
+            player.videoChangeFrameRateStrategy = if (hz != null) androidx.media3.common.C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
+                else androidx.media3.common.C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
+        }
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.setVideoTarget(hz)
+    }
     fun effects(anime4k: Boolean, hdr: Boolean, previewing: Boolean = false, withAnime4k: Boolean = true): List<androidx.media3.common.Effect> {
         val heat = HeatGuard.level.value
         val p = PictureLook.profileFor(PictureLook.title.value)
@@ -185,7 +213,10 @@ object PictureChain {
             // R28 item 34: the V2 visual look (Noir, Neon, VHS, CRT, Pixel, Clarity) sits between restore and grade;
             // looks that replace the restore pass drop it (VisualLook.plan), so two sharpen passes never stack.
             val look = if (withAnime4k) VisualLook.look.value else VisualLook.Look.DEFAULT
-            val plan = VisualLook.plan(look, withAnime4k && anime4k && HeatGuard.allowGpuUpscale(heat), heat)
+            // r41 item 56: a profile's Anime4K mode (global or this title's) decides; older profiles follow the switch.
+            // An engine-level upscale (anime4k true while the switch is off) still runs the pass.
+            val on = PictureLook.anime4kOn(p, anime4k) || (anime4k && !VideoPrefs.anime4k.value)
+            val plan = VisualLook.plan(look, withAnime4k && on && HeatGuard.allowGpuUpscale(heat), heat)
             if (plan.restore) {
                 val n = PictureLook.allowedIterations(p.tuning.iterations, VideoPrefs.gpuTier.value, heat)
                 repeat(n) { add(Anime4kV2.currentEffect()) }
@@ -195,6 +226,9 @@ object PictureChain {
             val grade = !PictureLook.live.grade.neutral || previewing
             lastHadGrade = grade
             if (grade) add(PictureGrade())
+            // r41 item 61: frame interpolation runs last, on the finished picture (Anime4K and grade are not
+            // run again for the in-between frames).
+            if (withAnime4k) motionEffect(p)?.let { add(it) }
         }
     }
 

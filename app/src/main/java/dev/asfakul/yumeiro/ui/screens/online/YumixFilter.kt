@@ -17,7 +17,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,7 +45,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -131,6 +130,7 @@ internal fun SourceFilterSheet(
     val p = LocalMtPalette.current
     val t = texts
     var openGroups by remember { mutableStateOf(setOfNotNull(selected?.let { sameNameBase(it, names) })) }
+    var openProviders by rememberSaveable { mutableStateOf(listOfNotNull(selected?.let { s -> providerOf(s, group) })) }
     var editingDefaults by rememberSaveable { mutableStateOf(false) }
     fun nameOf(id: String) = label?.invoke(id) ?: id
     // G9-8 (YF-TV-1): on TV the half-height sheet left every row below the second one off-screen,
@@ -143,9 +143,8 @@ internal fun SourceFilterSheet(
     // search icon in the header instead of a box that is always there, so the list starts higher.
     var query by rememberSaveable { mutableStateOf("") }
     var searching by rememberSaveable { mutableStateOf(false) }
-    var source by rememberSaveable { mutableStateOf<String?>(null) }
     val groups = remember(names, group) { if (group == null) emptyList() else sourceGroups(names, group) }
-    val fromSource = remember(names, group, source) { if (group == null) names else filterBySource(names, group, source) }
+    val fromSource = names
     dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, containerColor = p.surface, sheetState = sheetState,
         shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet,
@@ -193,19 +192,12 @@ internal fun SourceFilterSheet(
                 )
                 androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
             }
-            // YF-2: one chip per source that is really installed (counted from the list, nothing fixed),
-            // wrapped so every label stays readable; shown only when there are two sources or more.
-            if (groups.size >= 2) FlowRow(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp).testTag("${t.tag}-sources"),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SourceChip(tr(R.string.nx_all_sources, "All sources"), names.size, source == null, "${t.tag}-source-all") { source = null }
-                groups.forEach { (g, n) -> SourceChip(if (g == OTHER_SOURCE) tr(R.string.other, "Other") else g, n, source == g, "${t.tag}-source-$g") { source = if (source == g) null else g } }
-            }
+            // r44 N8 (owner): no source chips; each provider (CloudStream, Vega, Nuvio, Yumeiro…) is a heading that opens
+            // to its own extensions, with how many it has, so every installed extension is one tap away.
             val pinnedShown = remember(shown, pins) { shown.count { it in pins } }
             val sectioned = onTogglePin != null && pinnedShown > 0
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
-                if (query.isBlank() && source == null) item("all") {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp).testTag("online_filter_list"), contentPadding = PaddingValues(bottom = 16.dp)) {
+                if (query.isBlank()) item("all") {
                     val mine = defaults?.count { it in names } ?: 0
                     FilterRow(null, t.allTitle, if (mine > 0) trPlural(R.plurals.your_default_extensions_mixed_in_one, mine, "Your %1\$d default extension, mixed in one feed", "Your %1\$d default extensions, mixed in one feed", mine) else t.allSub, selected == null, tagPrefix = t.tag) { onPick(null) }
                 }
@@ -213,7 +205,7 @@ internal fun SourceFilterSheet(
                     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp).testTag("${t.tag}_empty")) {
                         Text(if (query.isBlank()) tr(R.string.nothing_from_this_source, "Nothing from this source") else "${t.noneCalled} \"${query.trim()}\"", color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(if (query.isBlank()) tr(R.string.pick_another_source_or_show_all, "Pick another source, or show all %1\$s.", names.size) else tr(R.string.check_the_spelling_or_clear_the, "Check the spelling, or clear the search to see all %1\$s.", names.size), color = p.textSecondary, fontSize = 12.sp)
-                        TextButton(onClick = { query = ""; source = null }, modifier = Modifier.testTag("${t.tag}_search_clear")) { Text(stringResource(R.string.clear_search), color = p.accent, fontWeight = FontWeight.SemiBold) }
+                        TextButton(onClick = { query = "" }, modifier = Modifier.testTag("${t.tag}_search_clear")) { Text(stringResource(R.string.clear_search), color = p.accent, fontWeight = FontWeight.SemiBold) }
                     }
                 }
                 // YF-2: with up to [pinMax] pins the favourites get their own heading (and how many are left),
@@ -268,13 +260,57 @@ internal fun SourceFilterSheet(
                         }
                     }
                 }
-                if (sectioned) {
-                    rows(shown.take(pinnedShown), "p")
-                    if (pinnedShown < shown.size) item("h_others") { SectionHead(tr(R.string.others, "Others"), null, "${t.tag}-head-others") }
-                    rows(shown.drop(pinnedShown), "o")
+                val byProvider = group != null && groups.size >= 2 && query.isBlank()
+                if (sectioned) rows(shown.take(pinnedShown), "p")
+                val rest = if (sectioned) shown.drop(pinnedShown) else shown
+                if (byProvider) {
+                    // r44 N8: one heading per provider, most extensions first; a pinned extension is also under its provider.
+                    val members = shown.groupBy { providerOf(it, group) }
+                    if (sectioned) item("h_providers") { SectionHead(tr(R.string.r44_providers, "Providers"), null, "${t.tag}-head-providers") }
+                    groups.forEach { (g, _) ->
+                        val list = members[g].orEmpty()
+                        if (list.isEmpty()) return@forEach
+                        val open = g in openProviders
+                        item("pv_$g") {
+                            ProviderHeader(
+                                if (g == OTHER_SOURCE) tr(R.string.other, "Other") else g, list.size, open, list.any { it == selected }, "${t.tag}_provider_$g",
+                            ) { openProviders = if (open) openProviders - g else openProviders + g }
+                        }
+                        if (open) rows(list, "pv_$g")
+                    }
+                } else if (sectioned) {
+                    if (rest.isNotEmpty()) item("h_others") { SectionHead(tr(R.string.others, "Others"), null, "${t.tag}-head-others") }
+                    rows(rest, "o")
                 } else rows(shown, "a")
             }
         }
+    }
+}
+
+/** r44 N8, pure: the provider heading [n] is filed under (blank or unknown = "Other"). */
+internal fun providerOf(n: String, group: ((String) -> String?)?): String =
+    group?.invoke(n)?.trim()?.takeIf { it.isNotEmpty() } ?: OTHER_SOURCE
+
+/** r44 N8: a provider heading (CloudStream, Vega…); tap opens or closes its extensions. */
+@Composable
+private fun ProviderHeader(name: String, count: Int, open: Boolean, holdsSelected: Boolean, tag: String, onToggle: () -> Unit) {
+    val p = LocalMtPalette.current
+    val bg by animateColorAsState(if (open) p.textPrimary.copy(alpha = 0.06f) else Color.Transparent, label = "provider_bg")
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp).clip(yuRound(16)).background(bg)
+            .clickable(onClickLabel = if (open) tr(R.string.collapse, "Collapse") else tr(R.string.expand, "Expand"), onClick = onToggle)
+            .heightIn(min = 56.dp).padding(horizontal = 10.dp, vertical = 8.dp)
+            .semantics { stateDescription = if (open) "Expanded" else "Collapsed" }
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ChannelAvatar(name, selected = holdsSelected, size = 40.dp, mix = false)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(name, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(trPlural(R.plurals.r44_provider_extensions, count, "%1\$d extension", "%1\$d extensions", count), color = if (holdsSelected) p.accent else p.textSecondary, fontSize = 12.sp, maxLines = 1)
+        }
+        Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = p.textSecondary, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -353,24 +389,6 @@ private fun SectionHead(title: String, end: String?, tag: String) {
     Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
         Text(title.uppercase(), color = p.textTertiary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp, modifier = Modifier.weight(1f))
         if (end != null) Text(end, color = p.textTertiary, fontSize = 11.sp)
-    }
-}
-
-@Composable
-private fun SourceChip(label: String, count: Int, sel: Boolean, tag: String, onClick: () -> Unit) {
-    val p = LocalMtPalette.current
-    val bg by animateColorAsState(if (sel) p.accent.copy(alpha = 0.18f) else p.textPrimary.copy(alpha = 0.06f), label = "src_bg")
-    Box(Modifier.heightIn(min = 48.dp).selectable(selected = sel, role = Role.RadioButton, onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
-        Row(
-            Modifier.heightIn(min = 32.dp).clip(yuRound(10)).background(bg)
-                .border(1.dp, if (sel) p.accent.copy(alpha = 0.6f) else Color.Transparent, yuRound(10)).padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (sel) { Icon(Icons.Default.Check, null, tint = p.accent, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)) }
-            Text(label, color = p.textPrimary, fontSize = 13.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
-            Spacer(Modifier.width(6.dp))
-            Text("$count", color = p.textSecondary, fontSize = 12.sp)
-        }
     }
 }
 

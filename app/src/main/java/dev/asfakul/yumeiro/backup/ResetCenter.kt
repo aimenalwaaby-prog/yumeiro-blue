@@ -107,7 +107,7 @@ object ResetCenter {
     }
 
     private fun removeWhere(context: Context, name: String, test: (String) -> Boolean) {
-        val p = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+        val p = dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name) // r41 item 57: the real file
         val gone = p.all.keys.filter(test)
         if (gone.isEmpty()) return
         val ed = p.edit()

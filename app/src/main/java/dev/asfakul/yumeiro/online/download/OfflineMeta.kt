@@ -103,7 +103,14 @@ object OfflineMeta {
 
     /** An image to show: the saved copy when there is one, else the web link. */
     fun imageOrUrl(ctx: Context, api: String, titleUrl: String, url: String?, backdrop: Boolean = false): String? =
-        imageFile(ctx, api, titleUrl, backdrop).takeIf { it.isFile && it.length() > 0 }?.let { android.net.Uri.fromFile(it).toString() } ?: url
+        imageFile(ctx, api, titleUrl, backdrop).takeIf { it.isFile && it.length() > 0 }?.let { android.net.Uri.fromFile(it).toString() }
+            ?.also { if (!backdrop) savedPosters["$api|$titleUrl"] = it } ?: url
+
+    /** Issue #79: saved posters already found (title → file uri), so a Library poster starts with it. */
+    private val savedPosters = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Issue #79: the saved poster's uri when it was already looked up this run (no disk read), else null. */
+    fun peekImage(api: String, titleUrl: String): String? = savedPosters["$api|$titleUrl"]
 
     /** Saves [d]'s details and images (only refreshed once a day). Call off the main thread; never throws. */
     fun save(ctx: Context, d: OnlineDetail, headers: Map<String, String> = d.posterHeaders) {

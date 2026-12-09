@@ -28,7 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -79,7 +79,7 @@ fun Anime4kSheet(
     val look by VisualLook.look.collectAsState()
     val pixel by VisualLook.pixel.collectAsState()
     val params = if (engine == Anime4kV2.Engine.V2) Anime4kV2.params(preset, style, custom) else null
-    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
+    dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, frost = false, containerColor = p.surface, shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet, dragHandle = dev.asfakul.yumeiro.ui.components.sheetDragHandle()) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 16.dp).testTag("a4k_sheet")
         ) {
@@ -91,6 +91,10 @@ fun Anime4kSheet(
             // A4K-3: where changes are saved, presets and picture controls (all work with Anime4K on or off).
             val picture = rememberPictureDraft(context, titleKey)
             PictureScope(picture, onRebuild = { onChanged(on) }, onPreview = onPreview)
+            // r41 item 56: Anime4K mode and precision first, saved with the same scope as the picture controls.
+            Anime4kModes(picture, onRebuild = { onChanged(it) }, onPreview = onPreview)
+            // r41 item 61: frame interpolation (Fluid Motion), same scope (main or this title only).
+            MotionSmoothing(picture, onRebuild = { onChanged(on) })
             PicturePresets(picture, onPreview = onPreview)
             PictureControls(picture, onPreview = onPreview)
             Spacer(Modifier.height(20.dp))

@@ -32,7 +32,12 @@ class SheetHandleScanTest {
                 val args = src.substring(start, (i + 1).coerceAtMost(src.length))
                 val where = "${f.name}:${src.substring(0, m.range.first).count { it == '\n' } + 1}"
                 calls += where
-                if (!Regex("""dragHandle\s*=\s*(?:[\w.]+\.)?sheetDragHandle\(\)""").containsMatchIn(args)) bad += where
+                // r42: the frosted YuSheet passes no handle to Material and draws the same TV-aware handle inside its
+                // own glass body (val handle = sheetDragHandle(), then handle()), so the blur covers the handle too.
+                val direct = Regex("""dragHandle\s*=\s*(?:[\w.]+\.)?sheetDragHandle\(\)""").containsMatchIn(args)
+                val inBody = Regex("""dragHandle\s*=\s*null""").containsMatchIn(args) &&
+                    Regex("""val\s+handle\s*=\s*sheetDragHandle\(\)""").containsMatchIn(src) && Regex("""\{\s*handle\(\)\s*\}""").containsMatchIn(src)
+                if (!direct && !inBody) bad += where
             }
         }
         assertTrue("no ModalBottomSheet calls found under $root", calls.isNotEmpty())

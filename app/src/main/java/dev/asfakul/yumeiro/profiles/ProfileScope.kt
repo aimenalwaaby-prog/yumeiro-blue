@@ -22,7 +22,12 @@ import java.io.File
  * - Removing a profile removes what only it had (like the rest of its data): such entries are dropped at
  *   the next load and their files deleted then.
  *
- * Stored in filesDir/profile_scope.json (app-wide, written atomically). Off since r37 item 9 (see [enabled]).
+ * Stored in filesDir/profile_scope.json (app-wide, written atomically).
+ *
+ * r41 item 57: on again. From r37 to r40 it was off (r37 item 9), so everything installed then has no record and
+ * showed in every profile. The first load after the update ([Table.owned], once per store) gives such keys to the
+ * main profile only; afterwards each profile keeps its own set. The file is still shared, so installing the same
+ * extension in another profile does not download it again.
  */
 object ProfileScope {
     const val EXTENSIONS = "cs_ext"
@@ -41,10 +46,18 @@ object ProfileScope {
     private const val FILE = "profile_scope.json"
 
     /** Pure ownership table of one store. Owners per key; [init] = the first-use seed has run. */
-    data class Table(val init: Boolean = false, val owners: Map<String, Set<String>> = emptyMap()) {
+    data class Table(val init: Boolean = false, val owners: Map<String, Set<String>> = emptyMap(), val v2: Boolean = false) {
+        /**
+         * r41 item 57, once per store: keys in [keys] with no record (installed while scoping was off) belong to
+         * [main] only. Keys that already have owners keep them. A key with no record seen after this belongs to
+         * everyone again (for example a restored backup), as before.
+         */
+        fun owned(keys: Collection<String>, main: String): Table =
+            if (v2) this else Table(true, owners + keys.filter { it !in owners }.associateWith { setOf(main) }, true)
+
         /** First use: every key in [keys] belongs to every profile in [profiles]. */
         fun seeded(keys: Collection<String>, profiles: Collection<String>): Table =
-            if (init) this else Table(true, owners + keys.filter { it !in owners }.associateWith { profiles.toSet() })
+            if (init) this else copy(init = true, owners = owners + keys.filter { it !in owners }.associateWith { profiles.toSet() })
 
         fun visible(key: String, profile: String): Boolean = owners[key]?.contains(profile) ?: true
 
@@ -67,7 +80,7 @@ object ProfileScope {
         /** Nobody has [key] any more (its profile was removed): drop the entry and its file. */
         fun orphan(key: String): Boolean = owners[key]?.isEmpty() == true
 
-        fun toJson(): JSONObject = JSONObject().put("init", init).put("owners", JSONObject().apply {
+        fun toJson(): JSONObject = JSONObject().put("init", init).put("v2", v2).put("owners", JSONObject().apply {
             owners.forEach { (k, v) -> put(k, JSONArray(v.sorted())) }
         })
 
@@ -77,7 +90,7 @@ object ProfileScope {
                 val owners = o.optJSONObject("owners")
                 val map = HashMap<String, Set<String>>()
                 owners?.keys()?.forEach { k -> owners.optJSONArray(k)?.let { a -> map[k] = (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() }.toSet() } }
-                return Table(o.optBoolean("init"), map)
+                return Table(o.optBoolean("init"), map, o.optBoolean("v2"))
             }
         }
     }
@@ -86,11 +99,10 @@ object ProfileScope {
     @Volatile private var loaded = false
 
     /**
-     * r37 item 9: every profile sees every installed extension, add-on, plugin and repository again. Per-profile
-     * ownership made profiles created later start nearly empty (only the few sources they added themselves showed
-     * in "Show videos from"). The table code stays for old saved data; nothing reads it while this is off.
+     * r41 item 57: each profile has its own extensions, add-ons, plugins and repositories (r37 item 9 had turned
+     * this off, so one profile's sources showed in every other). "Show videos from" lists all of the profile's own.
      */
-    fun enabled(): Boolean = false
+    fun enabled(): Boolean = true
 
     private fun file(context: Context) = File(context.applicationContext.filesDir, FILE)
 
@@ -129,7 +141,8 @@ object ProfileScope {
     fun <T> split(context: Context, store: String, items: List<T>, key: (T) -> String): Pair<List<T>, List<T>> {
         if (!enabled()) return items to emptyList()
         val me = Profiles.currentId(context)
-        var t = update(context, store) { it.seeded(items.map(key), profileIds(context)) }
+        // r41 item 57: a store first seen now is seeded for the main profile only (see [Table.owned]).
+        var t = update(context, store) { it.owned(items.map(key), Profiles.DEFAULT) }
         val gone = items.map(key).filter { t.orphan(it) }
         if (gone.isNotEmpty()) t = update(context, store) { tb -> gone.fold(tb) { acc, k -> acc.forget(k) } }
         return items.filter { key(it) !in gone }.partition { t.visible(key(it), me) }
@@ -162,6 +175,18 @@ object ProfileScope {
     fun dropProfile(context: Context, id: String) {
         load(context)
         tables.keys.toList().forEach { store -> update(context, store) { it.dropProfile(id) } }
+    }
+
+    /** r44 N3: the keys of every store that [profile] has (for a backup made from it). */
+    fun ownedBy(context: Context, profile: String): Map<String, List<String>> {
+        load(context)
+        return synchronized(this) { tables.mapValues { (_, t) -> t.owners.filterValues { profile in it }.keys.sorted() }.filterValues { it.isNotEmpty() } }
+    }
+
+    /** r44 N3: a restored profile backup's extensions become the open profile's (only, when new here). */
+    fun adopt(context: Context, owned: Map<String, List<String>>) {
+        val me = Profiles.currentId(context)
+        owned.forEach { (store, keys) -> update(context, store) { t -> keys.fold(t) { acc, k -> acc.claim(k, me) } } }
     }
 
     /** Forget the in-memory copy only (a process restart). */

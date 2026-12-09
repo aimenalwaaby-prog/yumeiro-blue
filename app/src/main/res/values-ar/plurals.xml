@@ -3,8 +3,8 @@
 <resources>
     <plurals name="vault_sources">
         <item quantity="zero">لا توجد مصادر</item>
-        <item quantity="one">مصدر واحد</item>
-        <item quantity="two">مصدران</item>
+        <item quantity="one">%1$d مصدر</item>
+        <item quantity="two">%1$d مصدر</item>
         <item quantity="few">%d مصادر</item>
         <item quantity="many">%d مصدرًا</item>
         <item quantity="other">%d مصدر</item>
@@ -80,5 +80,21 @@
         <item quantity="few">%d عناوين</item>
         <item quantity="many">%d عنواناً</item>
         <item quantity="other">%d عنوان</item>
+    </plurals>
+    <plurals name="r44_provider_extensions">
+        <item quantity="zero">%1$d إضافة</item>
+        <item quantity="one">%1$d إضافة</item>
+        <item quantity="two">%1$d إضافة</item>
+        <item quantity="few">%1$d إضافات</item>
+        <item quantity="many">%1$d إضافة</item>
+        <item quantity="other">%1$d إضافة</item>
+    </plurals>
+    <plurals name="r44_ext_sources">
+        <item quantity="zero">%1$d مصدر</item>
+        <item quantity="one">%1$d مصدر</item>
+        <item quantity="two">%1$d مصدر</item>
+        <item quantity="few">%1$d مصادر</item>
+        <item quantity="many">%1$d مصدرًا</item>
+        <item quantity="other">%1$d مصدر</item>
     </plurals>
 </resources>

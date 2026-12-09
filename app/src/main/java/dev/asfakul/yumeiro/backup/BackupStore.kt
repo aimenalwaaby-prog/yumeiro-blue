@@ -92,8 +92,17 @@ object BackupStore {
             else -> saveToFile(c, File(appDir(c)?.apply { mkdirs() } ?: error("No storage available"), name), sections, kind, Where.APP, password)
         }
         if (kind != "auto") BackupMeta.recordBackup(c)
+        BackupMeta.track(c, item)
+        // r44 N16: a new automatic / safety backup cleans the older ones of its kind right away.
+        when (kind) {
+            "auto" -> runCatching { prune(c, "auto", BackupMeta.autoKeep(c)) }
+            "safety" -> runCatching { prune(c, "safety", SAFETY_KEEP) }
+        }
         item
     }
+
+    /** r44 N16: safety copies (made before a restore or reset) kept. */
+    const val SAFETY_KEEP = 3
 
     private suspend fun saveToTree(c: Context, tree: Uri, name: String, sections: Set<Backup.Section>, kind: String, password: CharArray?): Item {
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
@@ -186,12 +195,32 @@ object BackupStore {
             Where.DOWNLOADS -> context.contentResolver.delete(item.uri, null, null) > 0
             else -> item.uri.path?.let { File(it).delete() } ?: false
         }
+    }.getOrDefault(false).also { if (it || !exists(context, item)) BackupMeta.untrack(context, listOf(item.uri)) }
+
+    /** The file behind [item] is still there (and readable by the app). */
+    fun exists(context: Context, item: Item): Boolean = runCatching {
+        if (item.uri.scheme == "file") item.uri.path?.let { File(it).isFile } == true
+        else context.contentResolver.openFileDescriptor(item.uri, "r")?.use { true } == true
     }.getOrDefault(false)
 
-    /** Keeps the newest [keep] backups of [kind]; never touches the other kinds. */
-    suspend fun prune(context: Context, kind: String, keep: Int) = withContext(Dispatchers.IO) {
-        pruneList(list(context), kind, keep).forEach { delete(context, it) }
+    /**
+     * Keeps the newest [keep] backups of [kind]; never touches the other kinds. r44 N16: the backups the app wrote
+     * ([BackupMeta.ledger]) count too, so ones the folder listing misses are cleaned as well; gone ones leave the ledger.
+     */
+    suspend fun prune(context: Context, kind: String, keep: Int): Int = withContext(Dispatchers.IO) {
+        val seen = list(context)
+        val known = seen.mapTo(HashSet()) { it.uri }
+        val (alive, gone) = BackupMeta.ledger(context).filter { it.uri !in known }.partition { exists(context, it) }
+        BackupMeta.untrack(context, gone.map { it.uri })
+        pruneList(merged(seen, alive), kind, keep).count { delete(context, it) }
     }
+
+    /** r44 N16: the "Clean old backups" button: automatic ones down to the Keep count, safety copies down to [SAFETY_KEEP]. */
+    suspend fun cleanOld(context: Context): Int = prune(context, "auto", BackupMeta.autoKeep(context)) + prune(context, "safety", SAFETY_KEEP)
+
+    /** The listing plus tracked files it did not show (same file = same uri, or same name and size). Pure. */
+    internal fun merged(seen: List<Item>, tracked: List<Item>): List<Item> =
+        seen + tracked.filter { t -> seen.none { it.uri == t.uri || (it.name == t.name && it.size == t.size) } }
 
     /** The backups [prune] would delete. Pure. */
     internal fun pruneList(all: List<Item>, kind: String, keep: Int): List<Item> =

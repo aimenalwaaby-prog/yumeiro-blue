@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -196,10 +196,15 @@ fun ShelfLayout.shelfPosterWidth(available: Dp, columns: Int, gap: Dp): Dp =
 
 /** Vertical grid rows of [list], [columns] per row (the last row keeps the same poster size). */
 internal fun <T> androidx.compose.foundation.lazy.LazyListScope.shelfGrid(
-    list: List<T>, columns: Int, gap: Dp, keyPrefix: String, key: (T) -> String, content: @Composable (T) -> Unit,
+    list: List<T>, columns: Int, gap: Dp, keyPrefix: String, key: (T) -> String,
+    /** Tag on the first row (a grid without a header item still has its section tag). */
+    firstRowTag: String? = null,
+    content: @Composable (T) -> Unit,
 ) {
-    items(list.chunked(columns.coerceAtLeast(1)), key = { r -> keyPrefix + r.joinToString { key(it) } }) { row ->
-        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(gap)) {
+    val rows = list.chunked(columns.coerceAtLeast(1))
+    items(rows, key = { r -> keyPrefix + r.joinToString { key(it) } }) { row ->
+        val m = if (firstRowTag != null && row === rows.first()) Modifier.fillMaxWidth().testTag(firstRowTag) else Modifier.fillMaxWidth()
+        androidx.compose.foundation.layout.Row(m, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(gap)) {
             row.forEach { e -> Box(Modifier.weight(1f)) { content(e) } }
             repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
         }

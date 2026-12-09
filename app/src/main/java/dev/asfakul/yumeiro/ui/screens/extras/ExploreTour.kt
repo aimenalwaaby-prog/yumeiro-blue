@@ -386,7 +386,7 @@ private fun TourCard(
                                 .padding(horizontal = 10.dp, vertical = 7.dp).testTag("tour_try_${s.id}"),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            androidx.compose.material3.Icon(
+                            dev.asfakul.yumeiro.ui.components.Icon(
                                 androidx.compose.material.icons.Icons.Default.TouchApp, null, tint = p.accent,
                                 modifier = Modifier.size(18.dp).graphicsLayer { translationY = (if (pointerUp) -3f else 3f) * bob * density.density },
                             )

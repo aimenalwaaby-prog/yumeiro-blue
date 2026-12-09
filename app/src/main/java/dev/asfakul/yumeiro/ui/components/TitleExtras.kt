@@ -28,7 +28,7 @@ import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,7 +72,9 @@ import kotlinx.coroutines.withContext
 fun rememberTitleArt(key: String, banner: Boolean, fallback: String?): String? {
     val ctx = LocalContext.current
     val gen by TitleArt.changes.collectAsState()
-    return produceState(fallback, key, banner, fallback, gen) {
+    // Issue #79: starts with the picture already known (own one, else the source's), never the source's first.
+    val known = TitleArt.peek(ctx, key, banner)
+    return produceState(known?.ifEmpty { fallback }, key, banner, fallback, gen) {
         value = withContext(Dispatchers.IO) { TitleArt.uri(ctx, key, banner) } ?: fallback
     }.value
 }

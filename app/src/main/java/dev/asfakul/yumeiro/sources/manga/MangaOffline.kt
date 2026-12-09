@@ -58,7 +58,8 @@ object MangaOffline {
     fun folderName(providerId: String, chapterUrl: String): String =
         "c_" + MessageDigest.getInstance("SHA-256").digest("$providerId|$chapterUrl".toByteArray()).take(12).joinToString("") { "%02x".format(it) }
 
-    private fun root(c: Context) = File(c.applicationContext.filesDir, DIR)
+    /** r42 (owner: downloads showed in every profile): the open profile's own folder ([Profiles.file]); removed with it. */
+    private fun root(c: Context) = dev.asfakul.yumeiro.profiles.Profiles.file(c.applicationContext, DIR)
     private fun folder(c: Context, providerId: String, chapterUrl: String) = File(root(c), folderName(providerId, chapterUrl))
     private fun pageFile(dir: File, i: Int) = File(dir, String.format(java.util.Locale.ROOT, "%04d.img", i))
 

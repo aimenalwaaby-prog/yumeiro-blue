@@ -47,7 +47,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -378,7 +378,6 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
         if (savedAll.isNotEmpty()) readingCategoryTabs(cats, savedAll, ::mangaCategoryKey, catSel, { catPick = it }, { catEditing = true })
         if (savedAll.isNotEmpty() && saved.isEmpty()) item("lib_cat_empty") { CategoryEmpty() }
         else if (saved.isEmpty()) {
-            item("sv_h") { LibrarySectionHeader("Saved", null) }
             item("sv_empty") {
                 Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp)) {
                     Text(stringResource(R.string.nothing_on_your_shelf_yet), color = TextPrimary, fontWeight = FontWeight.Bold)
@@ -406,11 +405,11 @@ internal fun <T> androidx.compose.foundation.lazy.LazyListScope.readingSections(
     card: @Composable (T, androidx.compose.ui.unit.Dp?) -> Unit,
 ) {
     if (spec.scroll == ShelfLayout.Scroll.VERTICAL) {
-        item(tag + "_h") { LibrarySectionHeader("Saved", tr(R.string.titles, "%1\$s titles", saved.size)) }
-        shelfGrid(saved, ShelfLayout.effectiveColumns(spec.columns, available), shelfGap(spec.card), tag + "_", key, { card(it, null) })
+        // r41 item 55: no "Saved · N titles" header; the category tabs above already name and count the list.
+        shelfGrid(saved, ShelfLayout.effectiveColumns(spec.columns, available), shelfGap(spec.card), tag + "_", key, firstRowTag = tag) { card(it, null) }
     } else {
         val (going, fresh) = saved.partition(started)
-        shelfSection(tr(R.string.in_progress, "In progress"), going.size, tag + "_going", null, going, spec, available, key, card)
-        shelfSection(tr(R.string.shelf_not_started, "Not started"), fresh.size, tag + "_fresh", null, fresh, spec, available, key, card)
+        shelfSection(tr(R.string.in_progress, "In progress"), going.size, tag + "_going", null, going, spec, available, key, card = card)
+        shelfSection(tr(R.string.shelf_not_started, "Not started"), fresh.size, tag + "_fresh", null, fresh, spec, available, key, card = card)
     }
 }

@@ -43,6 +43,10 @@ export interface HubTitle extends HubItem {
   keywords?: string[];
   /** R28-47: production companies (and, for series, networks) with TMDB logos, at most 16. */
   companies?: { name: string; logo?: string; net?: boolean }[];
+  /** r41 item 63: top-billed cast (name, character, photo), at most 20. */
+  cast?: { name: string; role?: string; photo?: string }[];
+  /** r41 item 63: key crew (director, writer, composer, creator, producer), at most 16. */
+  crew?: { name: string; job: string; photo?: string }[];
 }
 
 /** Home shelves: key -> [TMDB path, query]. The app shows them in this order. */
@@ -164,6 +168,25 @@ export function title(r: Raw, t: Kind): HubTitle | null {
     .filter((c): c is { name: string; logo?: string; net?: boolean } => !!c);
   const companies = [...co(r.production_companies, false), ...(t === "tv" ? co(r.networks, true) : [])].slice(0, 16);
   if (companies.length) out.companies = companies;
+  // r41 item 63: Cast & Crew for live action (TMDB credits; names, roles and photos only).
+  const cr = (r.credits ?? {}) as Raw;
+  const photo = (x: Raw) => { const pp = str(x.profile_path); return pp ? { photo: `${IMG}/w185${pp}` } : {}; };
+  const cast = (Array.isArray(cr.cast) ? (cr.cast as Raw[]) : [])
+    .slice().sort((a, b) => (num(a.order) ?? 999) - (num(b.order) ?? 999))
+    .map((c) => { const name = str(c.name); if (!name) return null; const role = str(c.character); return { name: name.slice(0, 120), ...(role ? { role: role.slice(0, 120) } : {}), ...photo(c) }; })
+    .filter((c): c is { name: string; role?: string; photo?: string } => !!c)
+    .slice(0, 20);
+  if (cast.length) out.cast = cast;
+  const JOBS = ["Director", "Creator", "Screenplay", "Writer", "Novel", "Original Music Composer", "Director of Photography", "Producer", "Executive Producer"];
+  const seen = new Set<string>();
+  const creators: Raw[] = t === "tv" && Array.isArray(r.created_by) ? (r.created_by as Raw[]).map((c): Raw => ({ ...c, job: "Creator" })) : [];
+  const crew = [...creators, ...(Array.isArray(cr.crew) ? (cr.crew as Raw[]) : [])]
+    .filter((c) => JOBS.includes(str(c.job) ?? ""))
+    .sort((a, b) => JOBS.indexOf(str(a.job)!) - JOBS.indexOf(str(b.job)!))
+    .map((c) => { const name = str(c.name)!; const job = str(c.job)!; const k = name + "|" + job; if (!name || seen.has(k)) return null; seen.add(k); return { name: name.slice(0, 120), job, ...photo(c) }; })
+    .filter((c): c is { name: string; job: string; photo?: string } => !!c)
+    .slice(0, 16);
+  if (crew.length) out.crew = crew;
   return out;
 }
 
@@ -187,7 +210,7 @@ export function plan(path: string, params: URLSearchParams, today: string = new 
     const t = params.get("type");
     const id = Number(params.get("id"));
     if ((t !== "movie" && t !== "tv") || !Number.isInteger(id) || id <= 0 || id > 1e9) return { error: "bad_title" };
-    return { tmdb: `/${t}/${id}?append_to_response=external_ids,watch/providers,keywords`, kind: t, ttl: 24 * 3600 };
+    return { tmdb: `/${t}/${id}?append_to_response=external_ids,watch/providers,keywords,credits`, kind: t, ttl: 24 * 3600 };
   }
   // Group O (F6 "If you like"): TMDB's recommendations for one title.
   if (path === "/v1/hub/recommend") {

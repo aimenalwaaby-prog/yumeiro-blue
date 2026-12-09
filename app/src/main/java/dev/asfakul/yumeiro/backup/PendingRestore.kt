@@ -102,7 +102,7 @@ object PendingRestore {
                     // R17 (G9): only the restored sections' values are replaced (a plan from before
                     // sections existed restores everything it holds).
                     val owned: (String) -> Boolean = if (plan.sections.isEmpty()) { _ -> true } else { k -> PrefSections.sectionOf(name, k) in plan.sections }
-                    PrefCodec.apply(context.getSharedPreferences(name, Context.MODE_PRIVATE), PrefCodec.decode(all.getJSONObject(name)), owned)
+                    PrefCodec.apply(dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name), PrefCodec.decode(all.getJSONObject(name)), owned)
                 }.getOrDefault(false)
                 if (ok) prefs++ else failed++
             }
@@ -126,6 +126,14 @@ object PendingRestore {
             }
         }
         profilesBefore?.let { b -> runCatching { dev.asfakul.yumeiro.profiles.Profiles.keepLocksAfterRestore(context, b) } }
+        // r44 N3: the extensions of a restored profile backup are the open profile's.
+        File(d, ProfileBackup.CLAIMS).takeIf { it.isFile }?.let { f ->
+            runCatching {
+                val o = JSONObject(f.readText())
+                val owned = o.keys().asSequence().associateWith { k -> o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty() }
+                dev.asfakul.yumeiro.profiles.ProfileScope.adopt(context, owned)
+            }
+        }
         if (plan.redownload) BackupMeta.setPendingDownloads(context, plan.tachiyomi)
         // B20 S7: keys and sign-ins, already sealed with this phone's Keystore while staging.
         var secrets = 0
@@ -192,6 +200,34 @@ object BackupMeta {
     fun recordAuto(c: Context, fp: String) { p(c).edit().putLong("last_auto_at", System.currentTimeMillis()).putString("last_auto_fp", fp).commit() }
     fun lastBackupAt(c: Context) = p(c).getLong("last_backup_at", 0)
     fun recordBackup(c: Context) { p(c).edit().putLong("last_backup_at", System.currentTimeMillis()).commit() }
+
+    /**
+     * r44 N16 (owner: auto backups kept piling up): every backup file the app wrote, so cleaning finds it even when
+     * the folder listing can't (another folder picked since, a listing that failed, a renamed duplicate).
+     * One JSON object per file: u (uri), n (name), w (where), t (time), s (size).
+     */
+    fun ledger(c: Context): List<BackupStore.Item> = runCatching {
+        val a = JSONArray(p(c).getString("ledger", "[]") ?: "[]")
+        (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { o ->
+            val w = runCatching { BackupStore.Where.valueOf(o.optString("w")) }.getOrNull() ?: return@let null
+            BackupStore.Item(android.net.Uri.parse(o.optString("u")), o.optString("n"), o.optLong("s"), o.optLong("t"), w)
+        } }
+    }.getOrDefault(emptyList())
+
+    @Synchronized
+    fun track(c: Context, item: BackupStore.Item) = writeLedger(c, ledger(c).filterNot { it.uri == item.uri } + item)
+
+    @Synchronized
+    fun untrack(c: Context, uris: Collection<android.net.Uri>) { if (uris.isNotEmpty()) writeLedger(c, ledger(c).filterNot { it.uri in uris }) }
+
+    private fun writeLedger(c: Context, items: List<BackupStore.Item>) {
+        val a = JSONArray()
+        // newest 200: a bound, never reached by keep counts of 30 at most
+        items.sortedByDescending { it.modified }.take(200).forEach { i ->
+            a.put(JSONObject().put("u", i.uri.toString()).put("n", i.name).put("w", i.where.name).put("t", i.modified).put("s", i.size))
+        }
+        p(c).edit().putString("ledger", a.toString()).commit()
+    }
 
     /** A folder the user picked (Storage Access Framework tree), or null for the default. */
     fun folder(c: Context): String? = p(c).getString("folder_uri", null)

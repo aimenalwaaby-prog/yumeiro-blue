@@ -190,6 +190,15 @@ object OnlineDownloads {
         own(("ep|" + api + "|" + titleUrl + "|" + (version ?: "") + "|" + data).hashCode().toUInt().toString(16))
 
     @Synchronized
+    /**
+     * Issue #79: the finished download of this episode in the open profile (not the private vault), or null. In
+     * memory only; the caller checks the file (off the main thread).
+     */
+    fun savedEpisode(api: String, titleUrl: String, data: String?): Item? = savedEpisodeOf(items.value, api, titleUrl, data)
+
+    internal fun savedEpisodeOf(list: List<Item>, api: String, titleUrl: String, data: String?): Item? =
+        list.firstOrNull { !it.hidden && it.status == Status.DONE && it.api == api && it.titleUrl == titleUrl && it.data == data }
+
     fun ensureLoaded(context: Context) {
         if (loaded) return
         loaded = true
@@ -343,11 +352,33 @@ object OnlineDownloads {
         )
     }
 
-    fun setKeep(context: Context, id: String, keep: Boolean) { ensureLoaded(context); set(id) { it.copy(keep = keep) } }
+    fun setKeep(context: Context, id: String, keep: Boolean) {
+        ensureLoaded(context); set(id) { it.copy(keep = keep) }
+        // r46 Q2: Permanent = in the phone's gallery and file manager (PhoneCopy).
+        if (keep) phoneCopies(context, listOf(id))
+    }
 
     fun setKeepFolder(context: Context, folder: String, keep: Boolean) {
         ensureLoaded(context)
         update { list -> list.map { if (it.folder == folder) it.copy(keep = keep) else it } }
+        if (keep) phoneCopies(context, _items.value.filter { it.folder == folder }.map { it.id })
+    }
+
+    /** Every item of this app, all profiles (PhoneCopy's sweep). */
+    internal fun allItems(): List<Item> = _all.value
+
+    /** r46 Q2: one background thread copies finished Permanent downloads to the phone (a whole file each, never on main). */
+    private val phoneCopyIo = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "yu-phone-copy").apply { isDaemon = true } }
+
+    /** r46 Q2: phone copies for [ids] that are finished, or for every finished Permanent download when null. */
+    fun phoneCopies(context: Context, ids: List<String>? = null) {
+        val app = context.applicationContext
+        phoneCopyIo.execute {
+            runCatching {
+                if (ids == null) PhoneCopy.sweep(app)
+                else ids.mapNotNull { get(it) }.filter { it.status == Status.DONE }.forEach { PhoneCopy.ensure(app, it) }
+            }.onFailure { Log.w(TAG, "phone copy", it) }
+        }
     }
 
     /** Removes finished, unpinned downloads older than the auto-delete timer. Returns how many. */

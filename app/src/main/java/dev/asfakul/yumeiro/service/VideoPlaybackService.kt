@@ -28,6 +28,10 @@ object VideoSessionBridge {
  */
 @OptIn(UnstableApi::class)
 class VideoPlaybackService : MediaSessionService() {
+    /** r41 item 57: preference lookups go through the application (per-profile settings, ProfilePrefs). */
+    override fun getSharedPreferences(name: String?, mode: Int): android.content.SharedPreferences =
+        applicationContext?.takeIf { it !== this }?.getSharedPreferences(name, mode) ?: super.getSharedPreferences(name, mode)
+
     private var session: MediaSession? = null
 
     override fun onCreate() {
@@ -37,7 +41,7 @@ class VideoPlaybackService : MediaSessionService() {
         val player = VideoSessionBridge.player ?: return
         val open = PendingIntent.getActivity(
             this, 1,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            Intent(this, MainActivity::class.java).setAction(dev.asfakul.yumeiro.ui.navigation.PlayerNav.ACTION_VIDEO).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         session = MediaSession.Builder(this, player).setId("mt_video").setSessionActivity(open).build()

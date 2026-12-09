@@ -16,6 +16,7 @@ import dev.asfakul.yumeiro.sources.manga.MangaPageRef
 import dev.asfakul.yumeiro.sources.manga.MangaProvider
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
@@ -55,8 +56,23 @@ class MihonMangaProvider(private val source: CatalogueSource, private val memos:
     override suspend fun latest(page: Int) = io { source.getLatestUpdates(page).toPage() }
     override suspend fun search(query: String, page: Int) = io {
         // R28 item 42: the manga search filters set this extension's own filters by name (NativeFilters).
-        val filters = source.getFilterList().also { runCatching { dev.asfakul.yumeiro.online.search.NativeFilters.applyManga(it.list) } }
+        // r44 (message 17, manga 2a): the source's own filters set on its filter sheet win over the shared ones.
+        val filters = chosen?.let { c -> source.getFilterList().also { SourceFilterState.copy(c.list, it.list) } }
+            ?: source.getFilterList().also { runCatching { dev.asfakul.yumeiro.online.search.NativeFilters.applyManga(it.list) } }
         source.getSearchManga(page, query, filters).toPage()
+    }
+
+    @Volatile private var chosen: FilterList? = null
+    override fun sourceFilters(): FilterList? = runCatching { source.getFilterList() }.getOrNull()?.takeIf { it.list.isNotEmpty() }
+        ?.also { f -> chosen?.let { SourceFilterState.copy(it.list, f.list) } }
+    override fun useFilters(filters: FilterList?) {
+        chosen = filters?.takeIf { f -> runCatching { SourceFilterState.changed(source.getFilterList().list, f.list) }.getOrDefault(0) > 0 }
+    }
+    override fun filtersInUse(): Int = chosen?.let { c -> runCatching { SourceFilterState.changed(source.getFilterList().list, c.list) }.getOrDefault(0) } ?: 0
+
+    override fun settingsKey(): String? = (source as? eu.kanade.tachiyomi.source.ConfigurableSource)?.let { "source_${source.id}" }
+    override fun setupSettings(screen: androidx.preference.PreferenceScreen) {
+        (source as? eu.kanade.tachiyomi.source.ConfigurableSource)?.setupPreferenceScreen(screen)
     }
 
     override suspend fun details(url: String): MangaDetails = io {
@@ -98,6 +114,11 @@ class MihonMangaProvider(private val source: CatalogueSource, private val memos:
                 u.chapters.map { MemoStore.chapterKey(it.url) to it.memo })
             u
         }
+
+    /** r44: the extension's own address for the title (HttpSource.getMangaUrl), else the source's address + path. */
+    override fun webUrl(url: String): String? =
+        http?.let { h -> runCatching { h.getMangaUrl(manga(url)) }.getOrNull()?.takeIf { it.startsWith("http") } }
+            ?: dev.asfakul.yumeiro.sources.manga.MangaWeb.join(baseUrl, url)
 
     private fun manga(url: String) = SManga.create().apply {
         this.url = url

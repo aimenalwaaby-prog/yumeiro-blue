@@ -41,7 +41,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -182,6 +182,16 @@ fun AppearanceSettingsCard() {
             testTag = "toggle_ambient",
         )
         SettingsDivider()
+        // r41 item 64: a title's page, sheets and player take the poster's colours (contrast-solved).
+        val posterOn by dev.asfakul.yumeiro.ui.theme.PosterTheme.enabled
+        SettingsToggleRow(
+            title = tr(R.string.r41_poster_colours, "Poster colours"),
+            subtitle = tr(R.string.r41_poster_colours_desc, "A title's page, its sheets and the player take the colours of its poster. Text always stays readable"),
+            checked = posterOn,
+            onCheckedChange = { dev.asfakul.yumeiro.ui.theme.PosterTheme.set(context, it) },
+            testTag = "toggle_poster_colours",
+        )
+        SettingsDivider()
         SettingsToggleRow(
             title = tr(R.string.compact_text_and_corners, "Compact text and corners"),
             subtitle = tr(R.string.slightly_smaller_text_and_softer_tighter, "Slightly smaller text and softer, tighter corners across Yumeiro. Off: the larger standard size. If you chose large text in Android settings, your size is kept"),
@@ -195,7 +205,110 @@ fun AppearanceSettingsCard() {
             },
             testTag = "toggle_compact_ui",
         )
+        SettingsDivider()
+        GlassSection()
+        SettingsDivider()
+        SmoothnessSection()
         // r33 item 36: no Japanese + English paired labels anywhere, so the "Japanese accents" switch is gone.
+    }
+}
+
+/**
+ * r41 item 61: Fluid Motion. The screen this phone has (rates, adaptive), the refresh choice, why it is capped now,
+ * and the jank detector (share of frames that took longer than 1.5 refresh periods since it was last reset).
+ */
+/** r41 item 62: how much liquid glass the app wears; text keeps 4.5:1 at every strength (GlassStyle.guard). */
+@Composable
+private fun GlassSection() {
+    val context = LocalContext.current
+    val g = dev.asfakul.yumeiro.ui.theme.GlassStyle
+    val current by g.strength
+    val canBlur = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(context) }
+    Text(tr(R.string.r41_glass, "Glass"), color = TextPrimary, style = MaterialTheme.typography.titleMedium)
+    Text(
+        if (canBlur) tr(R.string.r41_glass_note, "Liquid glass on the dock, header, sheets and dialogs. Text stays readable at every strength.")
+        else tr(R.string.r41_glass_note_noblur, "This device draws glass without blur (Android 11 or older, or low memory). Text stays readable at every strength."),
+        color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("glass_note"),
+    )
+    Spacer(Modifier.height(6.dp))
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.entries.forEach { s ->
+        Row(
+            Modifier.fillMaxWidth().clip(yuRound(10)).clickable { g.set(context, s) }.padding(vertical = 2.dp).testTag("glass_${s.name}")
+                .semantics { selected = current == s },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = current == s, onClick = { g.set(context, s) }, colors = RadioButtonDefaults.colors(selectedColor = SpotifyGreen))
+            Column(Modifier.weight(1f)) {
+                Text(glassLabel(s), color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+                Text(glassDetail(s), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+private fun glassLabel(s: dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength): String = when (s) {
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.SOLID -> tr(R.string.r41_glass_solid, s.label)
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.FROSTED -> tr(R.string.r41_glass_frosted, s.label)
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.CRYSTAL -> tr(R.string.r41_glass_crystal, s.label)
+}
+
+private fun glassDetail(s: dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength): String = when (s) {
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.SOLID -> tr(R.string.r41_glass_solid_desc, s.detail)
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.FROSTED -> tr(R.string.r41_glass_frosted_desc, s.detail)
+    dev.asfakul.yumeiro.ui.theme.GlassStyle.Strength.CRYSTAL -> tr(R.string.r41_glass_crystal_desc, s.detail)
+}
+
+private fun refreshLabel(r: dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh): String = when (r) {
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.AUTO -> tr(R.string.auto, r.label)
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.MAX -> tr(R.string.r41_refresh_highest, r.label)
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.CAP_60 -> r.label
+}
+
+private fun refreshDetail(r: dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh): String = when (r) {
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.AUTO -> tr(R.string.r41_refresh_auto_desc, r.detail)
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.MAX -> tr(R.string.r41_refresh_highest_desc, r.detail)
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.CAP_60 -> tr(R.string.r41_refresh_60_desc, r.detail)
+}
+
+@Composable
+private fun SmoothnessSection() {
+    val context = LocalContext.current
+    val m = dev.asfakul.yumeiro.ui.motion.FluidMotion
+    val pref by m.pref.collectAsState()
+    val screen by m.screen.collectAsState()
+    val decision by m.decision.collectAsState()
+    val jank by m.jank.collectAsState()
+    Text(tr(R.string.r41_smoothness, "Smoothness"), color = TextPrimary, style = MaterialTheme.typography.titleMedium)
+    Text(tr(R.string.r41_this_screen, "This screen: %1\$s", screen.label), color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_screen"))
+    Spacer(Modifier.height(6.dp))
+    dev.asfakul.yumeiro.ui.motion.FluidMotion.Refresh.entries.forEach { r ->
+        Row(
+            Modifier.fillMaxWidth().clip(yuRound(10)).clickable { m.setPref(context, r) }.padding(vertical = 2.dp).testTag("fluid_refresh_${r.name}"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = pref == r, onClick = { m.setPref(context, r) }, colors = RadioButtonDefaults.colors(selectedColor = SpotifyGreen))
+            Column(Modifier.weight(1f)) {
+                Text(refreshLabel(r), color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+                Text(refreshDetail(r), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+    val capText = when (decision.cap) {
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.NONE -> null
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.BATTERY_OR_HEAT -> tr(R.string.r41_cap_battery, "Held at 60 Hz now: battery saver is on or the phone is warm.")
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.LOW_END -> tr(R.string.r41_cap_lowend, "Held at 60 Hz: this device has little memory.")
+        dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap.REDUCED_MOTION -> tr(R.string.r41_cap_reduced, "Held at 60 Hz: animations are turned off in Android settings.")
+    }
+    if (capText != null) Text(capText, color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp).testTag("fluid_cap"))
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(tr(R.string.r41_jank_detector, "Jank detector"), color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                if (jank.frames < 30) tr(R.string.r41_jank_measuring, "Measuring…") else tr(R.string.r41_jank_result, "%1\$s of %2\$s frames were slow · slowest %3\$s ms", "%.1f%%".format(jank.percent), jank.frames.toString(), "%.0f".format(jank.worstMs)),
+                color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_jank"),
+            )
+        }
+        androidx.compose.material3.TextButton(onClick = { m.resetJank() }, modifier = Modifier.testTag("fluid_jank_reset")) { Text(tr(R.string.reset, "Reset"), color = SpotifyGreen) }
     }
 }
 
@@ -226,7 +339,7 @@ private fun AccentToneSection(mode: ThemeMode) {
                         .background(Brush.radialGradient(listOf(t.swatch, t.swatch.copy(alpha = 0.55f))))
                         .border(if (selected) 3.dp else 1.dp, if (selected) TextPrimary else TextPrimary.copy(alpha = 0.18f), CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { if (selected) androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Check, null, tint = Color(0xFF101014), modifier = Modifier.size(22.dp)) }
+                ) { if (selected) dev.asfakul.yumeiro.ui.components.Icon(androidx.compose.material.icons.Icons.Default.Check, null, tint = Color(0xFF101014), modifier = Modifier.size(22.dp)) }
                 Spacer(Modifier.height(4.dp))
                 Text(t.label.substringBefore(' '), color = if (selected) TextPrimary else TextTertiary, fontSize = 11.sp, maxLines = 1)
             }

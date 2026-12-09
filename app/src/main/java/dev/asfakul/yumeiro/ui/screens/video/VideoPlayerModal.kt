@@ -7,6 +7,7 @@
 
 package dev.asfakul.yumeiro.ui.screens.video
 
+import dev.asfakul.yumeiro.ui.theme.pageBackground
 import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
@@ -19,7 +20,7 @@ import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.Arrangement
@@ -198,9 +199,14 @@ fun VideoPlayerModal(
     /** Streams: called instead of showing the final error card; true when another channel takes over. */
     onGiveUp: (() -> Boolean)? = null,
 ) {
+    // r42: a video picture is on screen, so sheets keep the dense glass (a SurfaceView can't be blurred into the copy).
+    dev.asfakul.yumeiro.ui.theme.VideoOnScreenEffect()
     // Controls over the video are dark but keep the accent of the user's theme; the watch page
     // below the docked player switches back to the full app theme (see AppThemeLayer).
-    dev.asfakul.yumeiro.ui.theme.ForceDarkTheme {
+    // r41 item 64: an online title plays in its poster's colours; other videos in their own thumbnail's.
+    val onlineNow by dev.asfakul.yumeiro.online.OnlineSession.state.collectAsState()
+    val posterForColours = onlineNow?.detail?.posterUrl ?: video.thumbnailUri
+    dev.asfakul.yumeiro.ui.theme.ForceDarkTheme(posterUrl = posterForColours ?: "") {
         // In system picture-in-picture the activity window *is* the video, so a floating
         // (minimized) player must fill it instead of staying a small box in the corner.
         val inSystemPip by PipController.inPip.collectAsState()
@@ -388,6 +394,8 @@ private fun VideoPlayerModalContent(
     var showResumePill by remember(resumeKey) { mutableStateOf(video.playbackPositionMs > 5000L && ResumeNotice.mayShow(resumeKey)) }
     // Closing the player ends this open: the next open of the same video shows the notice again.
     DisposableEffect(resumeKey) { onDispose { ResumeNotice.forget(resumeKey) } }
+    // r41 item 61: leaving the player gives the screen's refresh rate back to the app's own setting.
+    DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.ui.motion.FluidMotion.setVideoTarget(null) } }
 
     // Dialog sheets
 
@@ -491,6 +499,7 @@ private fun VideoPlayerModalContent(
             dev.asfakul.yumeiro.player.PictureLook.setTitle(dev.asfakul.yumeiro.player.PictureLook.titleKey(video.title))
             val fx = dev.asfakul.yumeiro.player.PictureChain.effects(dev.asfakul.yumeiro.player.VideoPrefs.anime4k.value, hdr = false)
             if (fx.isNotEmpty()) runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(this, fx) }
+            dev.asfakul.yumeiro.player.PictureChain.syncFrameRate(this)
             dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height.takeIf { it > 0 }?.let { h ->
                 trackSelectionParameters = trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, h).build()
             }
@@ -532,7 +541,12 @@ private fun VideoPlayerModalContent(
     val a4kPreset by dev.asfakul.yumeiro.player.Anime4kV2.preset.collectAsState()
     val a4kStyle by dev.asfakul.yumeiro.player.Anime4kV2.style.collectAsState()
     val a4kTier by dev.asfakul.yumeiro.player.VideoPrefs.gpuTier.collectAsState()
-    val enhanceLabel = dev.asfakul.yumeiro.player.Anime4kV2.label(a4kEngine, a4kOn, a4kPreset, a4kStyle, a4kTier)
+    // r41 item 56: a picked mode (this title's or the main one) names the button.
+    val a4kTitle by dev.asfakul.yumeiro.player.PictureLook.title.collectAsState()
+    val a4kGlobal by dev.asfakul.yumeiro.player.PictureLook.global.collectAsState()
+    val a4kOverrides by dev.asfakul.yumeiro.player.PictureLook.overrides.collectAsState()
+    val a4kMode = (a4kTitle?.let { a4kOverrides[it] } ?: a4kGlobal).mode
+    val enhanceLabel = a4kMode?.let { "Anime4K " + modeLabel(it) } ?: dev.asfakul.yumeiro.player.Anime4kV2.label(a4kEngine, a4kOn, a4kPreset, a4kStyle, a4kTier)
     // F-06: every video starts without boost, and closing the player frees the effect.
     DisposableEffect(exoPlayer, video.id) {
         dev.asfakul.yumeiro.player.VolumeBoost.reset()
@@ -799,20 +813,47 @@ private fun VideoPlayerModalContent(
         }
         // Round 13: a source that started but then buffers forever (dead CDN, expired token
         // mid-file) also moves on to the next source, at the same position.
+        // r46 Q3: a stall right after the first frame reopens the same source after 8 s (a new connection, what closing
+        // and playing again did by hand), then the next source, then the error card; never a silent frozen frame.
         LaunchedEffect(video.id) {
             val watch = dev.asfakul.yumeiro.player.StallWatch()
+            val L = dev.asfakul.yumeiro.player.StallLadder
+            val done = mutableListOf<dev.asfakul.yumeiro.player.StallLadder.Step>()
+            var playedMs = 0L
+            var playingS = 0
             while (true) {
                 delay(1_000L)
+                if (exoPlayer.isPlaying) { playedMs += 1_000L; if (++playingS >= L.RECOVERED_AFTER_S) done.clear() } else playingS = 0
                 val dead = watch.tick(
                     buffering = exoPlayer.playbackState == Player.STATE_BUFFERING && exoPlayer.playWhenReady && !resolving && !waitingForNetwork,
                     firstFrame = dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value.firstFrame,
                     online = dev.asfakul.yumeiro.network.Connectivity.online.value,
                     bufferedPositionMs = exoPlayer.bufferedPosition,
+                    stuckNowMs = L.stuckMs(playedMs),
                 )
-                if (dead) {
-                    showToast(tr(R.string.this_source_stopped_sending_video_trying, "This source stopped sending video — trying another"))
-                    if (onFatalError(exoPlayer.currentPosition)) return@LaunchedEffect
+                if (!dead) continue
+                val pos = exoPlayer.currentPosition
+                var step = L.next(done)
+                android.util.Log.i("VideoPlayer", "r46-q3 stalled at $pos ms (played ${playedMs} ms): $step")
+                if (step == dev.asfakul.yumeiro.player.StallLadder.Step.REOPEN) {
+                    done += step
+                    showToast(tr(R.string.still_loading_reopening_the_video, "Still loading — reopening the video"))
+                    // prepare() alone does nothing on a prepared player: stop first so the loader opens a new connection.
+                    exoPlayer.stop(); exoPlayer.seekTo(pos); exoPlayer.prepare(); exoPlayer.playWhenReady = true
+                    continue
                 }
+                if (step == dev.asfakul.yumeiro.player.StallLadder.Step.NEXT_SOURCE) {
+                    done += step
+                    showToast(tr(R.string.this_source_stopped_sending_video_trying, "This source stopped sending video — trying another"))
+                    if (onFatalError(pos)) return@LaunchedEffect
+                    step = L.next(done, nextSourceFailed = true)
+                    android.util.Log.i("VideoPlayer", "r46-q3 no other source: $step")
+                }
+                showErrorCard(
+                    tr(R.string.couldnt_start_this_video, "Couldn't start this video"),
+                    tr(R.string.the_picture_stopped_and_every_fix, "The picture stopped and nothing Yumeiro tried brought it back. Try again or pick another source."),
+                )
+                return@LaunchedEffect
             }
         }
     }
@@ -1441,6 +1482,57 @@ private fun VideoPlayerModalContent(
             }
         }
     }
+    // r41 item 58: a single network link (a website's video, a pasted link) that played, then froze on one frame with
+    // the buffer not growing. It had no watch after its first frame; now: other headers, a fresh link from its page,
+    // a rebuilt player, then the error card. Each step is logged ("r41-58").
+    if (onFatalError == null && isNetworkStream) LaunchedEffect(video.id) {
+        val watch = dev.asfakul.yumeiro.player.StallWatch(stuckMs = dev.asfakul.yumeiro.player.SingleStallLadder.STUCK_MS)
+        val done = mutableListOf<dev.asfakul.yumeiro.player.SingleStallLadder.Step>()
+        var playedS = 0
+        while (true) {
+            delay(1_000L)
+            if (exoPlayer.isPlaying) { if (++playedS >= dev.asfakul.yumeiro.player.SingleStallLadder.RECOVERED_AFTER_S) done.clear() } else playedS = 0
+            val dead = watch.tick(
+                buffering = exoPlayer.playbackState == Player.STATE_BUFFERING && exoPlayer.playWhenReady && !resolving && !waitingForNetwork && playerError == null,
+                firstFrame = dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value.firstFrame,
+                online = dev.asfakul.yumeiro.network.Connectivity.online.value,
+                bufferedPositionMs = exoPlayer.bufferedPosition,
+            )
+            if (!dead) continue
+            playedS = 0
+            val pos = exoPlayer.currentPosition.coerceAtLeast(0L)
+            val current = StreamRepository.requestFor(video.uri) ?: originalRequest
+            dev.asfakul.yumeiro.online.AccessLadder.hint(current.url, current.pageUrl ?: originalRequest.pageUrl)
+            val variant = if (done.count { it == dev.asfakul.yumeiro.player.SingleStallLadder.Step.HEADERS } < dev.asfakul.yumeiro.player.SingleStallLadder.MAX_HEADER_TRIES)
+                dev.asfakul.yumeiro.online.AccessLadder.next(current) else null
+            val page = current.pageUrl ?: originalRequest.pageUrl
+            val step = dev.asfakul.yumeiro.player.SingleStallLadder.next(done, headerVariant = variant != null, refreshable = page != null)
+            done += step
+            android.util.Log.w("VideoPlayer", "r41-58 single link stalled at $pos ms → $step${variant?.let { " (${it.step})" }.orEmpty()}")
+            when (step) {
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.HEADERS -> {
+                    val v = variant ?: continue
+                    ladderStep = v.step
+                    startResolved(v.request, pos)
+                }
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.FRESH_LINK -> {
+                    showToast(tr(R.string.the_video_stopped_getting_a_fresh, "The video stopped — getting a fresh link"))
+                    resolveAndPlay(current.copy(url = page ?: current.url, format = StreamFormat.AUTO), pos, thorough = true)
+                }
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.REOPEN -> {
+                    exoPlayer.stop(); exoPlayer.seekTo(pos); exoPlayer.prepare(); exoPlayer.playWhenReady = true
+                }
+                dev.asfakul.yumeiro.player.SingleStallLadder.Step.GIVE_UP -> {
+                    showErrorCard(
+                        tr(R.string.the_video_stopped_loading, "The video stopped loading"),
+                        tr(R.string.the_site_stopped_sending_this_video, "The site stopped sending this video. Retry, or play it in another app."),
+                        canRetry = true, action = tr(R.string.play_in_another_app, "Play in another app") to { handOffExternal() },
+                    )
+                    return@LaunchedEffect
+                }
+            }
+        }
+    }
     // r34 item 2: Open in… (More menu). One sheet in the app's modal style; only installed players are listed.
     if (chrome.showOpenIn) {
         val installedPlayers = remember { dev.asfakul.yumeiro.player.ExternalPlayers.installed(context) }
@@ -1948,14 +2040,30 @@ private fun VideoPlayerModalContent(
         if (minimized || !keyDriven) return@LaunchedEffect
         androidx.compose.runtime.withFrameNanos { }
         if (isControlsVisible && focusPlayPending) {
-            // The controls may still be composing (first frame, loading spinner): retry briefly.
-            for (i in 0 until 12) {
-                if (runCatching { playFocus.requestFocus() }.isSuccess) break
-                delay(80)
+            // The controls may still be composing (first frame, loading spinner): retry.
+            // r46 (TV sweep 48168057695): 12 × 80 ms was too short while the clip was still loading, so focus stayed
+            // on the page behind the player and D-pad Down moved there. Retry for up to 5 s, then the player surface.
+            var got = false
+            for (i in 0 until 50) {
+                if (runCatching { playFocus.requestFocus() }.isSuccess) { got = true; break }
+                delay(100)
             }
+            if (!got) runCatching { rootFocus.requestFocus() }
             focusPlayPending = false
         }
         else if (!isControlsVisible) runCatching { rootFocus.requestFocus() }
+    }
+    // r46: the app root holds back a remote key pressed while focus is outside the open player (PlayerFocusGuard).
+    DisposableEffect(minimized, keyDriven) {
+        PlayerFocusGuard.open.value = !minimized && keyDriven
+        onDispose { PlayerFocusGuard.open.value = false; PlayerFocusGuard.inside.value = false }
+    }
+    val focusAsk = PlayerFocusGuard.ask.intValue
+    LaunchedEffect(focusAsk) {
+        if (focusAsk == 0 || minimized || !keyDriven) return@LaunchedEffect
+        if (!isControlsVisible) isControlsVisible = true
+        androidx.compose.runtime.withFrameNanos { }
+        if (runCatching { playFocus.requestFocus() }.isFailure) runCatching { rootFocus.requestFocus() }
     }
     fun keyRewind() {
         seekPlayer(dev.asfakul.yumeiro.player.SeekMath.rewind(exoPlayer.currentPosition, SEEK_STEP_MS))
@@ -2033,6 +2141,7 @@ private fun VideoPlayerModalContent(
             // video and the remote seemed dead. The open player is a closed focus group; the
             // floating window is not (the page under it stays usable).
             .then(if (!minimized) Modifier
+                .onFocusChanged { PlayerFocusGuard.inside.value = it.hasFocus }
                 .focusProperties { onExit = { cancelFocusChange() } }
                 .focusGroup() else Modifier)
             .fillMaxSize()
@@ -2042,11 +2151,14 @@ private fun VideoPlayerModalContent(
     if (docked) {
         // Watch page order: app bar (Yumeiro) → player → details / episodes.
         dev.asfakul.yumeiro.ui.theme.AppThemeLayer {
+            // r44 N1: the app bar sits on the same poster-coloured page as the watch page under the player.
+            Box(Modifier.fillMaxWidth().pageBackground()) {
             dev.asfakul.yumeiro.ui.screens.watch.PlayerBrandBar(
                 onMinimize = leavePlayer,
                 onClose = onClose,
                 minimizeLabel = if (backAction == PlayerSettings.BackAction.CLOSE || onMinimize == null) tr(R.string.close_player, "Close player") else tr(R.string.minimize_player, "Minimize player"),
             )
+            }
         }
     }
     // FINAL-49: the player surface and its controls are a separate composable lambda, not inline in
@@ -2605,12 +2717,20 @@ private fun VideoPlayerModalContent(
             }
         }
 
-        // Resume notice: centered, fully opaque, drawn above the controls overlay and lifted
-        // over the seek bar while controls are visible so nothing overlaps or dims it.
-        if (showResumePill && !isScreenLocked && !hideChrome) {
+        val handle = remember(lease) {
+            PlayerHandle(positionMs = { exoPlayer.currentPosition }, durationMs = { exoPlayer.duration.takeIf { it > 0 } ?: 0L }, seekTo = { seekPlayer(it, allowSwitch = false) }, pause = { exoPlayer.pause() }, selectAudio = { k -> selectAudioByKey(k) })
+        }
+        androidx.compose.runtime.CompositionLocalProvider(LocalPlayerDocked provides docked) {
+            overlay?.invoke(this, isControlsVisible && !isScreenLocked && !hideChrome, handle)
+        }
+
+        // r42: the resume notice is small and sits in the middle of the picture, drawn after every other layer (the
+        // controls, the online / stream tools) so nothing covers it. With the controls showing it moves just under the
+        // play button so it never hides it.
+        if (showResumePill && !isScreenLocked && !hideChrome && !minimized) {
             SideEffect { ResumeNotice.markShown(resumeKey) }
-            val pillBottom by androidx.compose.animation.core.animateDpAsState(
-                if (isControlsVisible) (if (PlayerActionRowPlan.active(docked)) 196.dp else 132.dp) else 40.dp, label = "resumePillLift"
+            val pillDrop by androidx.compose.animation.core.animateDpAsState(
+                if (isControlsVisible) (if (docked) ResumePillPlace.DropDocked else ResumePillPlace.Drop) else 0.dp, label = "resumePillDrop"
             )
             ResumePill(
                 playbackPositionMs = video.playbackPositionMs,
@@ -2621,18 +2741,12 @@ private fun VideoPlayerModalContent(
                     showToast(tr(R.string.restarted_from_beginning, "Restarted from beginning"))
                 },
                 onDismiss = { showResumePill = false; ResumeNotice.dismiss(resumeKey) },
+                compact = docked,
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(bottom = pillBottom, start = 16.dp, end = 16.dp)
+                    .align(Alignment.Center)
+                    .offset(y = pillDrop)
+                    .padding(horizontal = 16.dp)
             )
-        }
-
-        val handle = remember(lease) {
-            PlayerHandle(positionMs = { exoPlayer.currentPosition }, durationMs = { exoPlayer.duration.takeIf { it > 0 } ?: 0L }, seekTo = { seekPlayer(it, allowSwitch = false) }, pause = { exoPlayer.pause() }, selectAudio = { k -> selectAudioByKey(k) })
-        }
-        androidx.compose.runtime.CompositionLocalProvider(LocalPlayerDocked provides docked) {
-            overlay?.invoke(this, isControlsVisible && !isScreenLocked && !hideChrome, handle)
         }
 
         if (minimized) {
@@ -2979,7 +3093,8 @@ private fun VideoPlayerModalContent(
         }
         Column(Modifier.fillMaxWidth().weight(1f).testTag("watch_page")) {
             dev.asfakul.yumeiro.ui.theme.AppThemeLayer {
-                Column(Modifier.fillMaxSize().background(appPalette.background)) { watchPage?.invoke(this, dockHandle) }
+                // r44 N1: the watch page under the player wears the title's poster colours (wash + glow), as its details page does.
+                Column(Modifier.fillMaxSize().pageBackground()) { watchPage?.invoke(this, dockHandle) }
             }
         }
     }
@@ -3085,6 +3200,7 @@ internal fun applyEngineLevel(player: androidx.media3.exoplayer.ExoPlayer, heigh
         // of a live graph stalled the playback thread until the surface detach timed out.
         val graphLive = dev.asfakul.yumeiro.stream.StreamMediaFactory.usedEffects(player)
         dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(player, fx)
+        dev.asfakul.yumeiro.player.PictureChain.syncFrameRate(player)
         if (!graphLive && fx.isNotEmpty()) {
             val p = player.trackSelectionParameters
             player.trackSelectionParameters = p.buildUpon().setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, true).build()

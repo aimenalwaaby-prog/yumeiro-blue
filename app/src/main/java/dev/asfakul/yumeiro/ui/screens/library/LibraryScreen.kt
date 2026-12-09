@@ -54,7 +54,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -602,7 +602,7 @@ fun LibraryScreen(
                         // normal page, offline too); the Downloaded shelf is gone.
                         videoCategorySection(
                             catData, shelfUnified, catSelected, { catSelected = it }, { catEditing = true },
-                            onOpenTitle = { onOpenOnlineTitle(it.toItem()) }, onSetCategories = { catPicking = it }, onSeeAll = onOpenVideos,
+                            onOpenTitle = { onOpenOnlineTitle(it.toItem()) }, onSetCategories = { catPicking = it },
                             spec = layoutSpec, available = available, downloadedBy = shelfDownloadedBy,
                         )
                         if (shelfSavedAll.isEmpty() && shelfDownloadedAll.isEmpty()) item(key = "video_empty") {

@@ -4,6 +4,8 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.kotlin.serialization)
+  // Item 59: jsoup selectXpath on Android (build-logic/.../JsoupW3cDoctypeFix.kt). Covered by JsoupXpathAndroidDeviceTest.
+  id("yumeiro.jsoup-doctype-fix")
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -523,3 +525,4 @@ configurations.matching { (it.name.startsWith("mobile") || it.name.startsWith("d
     }
   }
 }
+

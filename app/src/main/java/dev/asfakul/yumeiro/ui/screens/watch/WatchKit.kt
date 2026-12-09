@@ -59,7 +59,7 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Icon
+import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -84,6 +84,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -134,6 +139,8 @@ data class WatchServer(
     val detail: String? = null,
     /** Theatre recording (CAM / TS): the detail line is tinted as a warning. */
     val low: Boolean = false,
+    /** r44 N6: the extension this source came from (null = the title's own extension, [WatchServerRow.origin]). */
+    val extension: String? = null,
     val onClick: () -> Unit,
 )
 
@@ -153,7 +160,28 @@ fun visibleServerCount(total: Int, playingIndex: Int, pages: Int): Int =
  * Round 8: groups are collapsible. [startExpanded] null = automatic (open when it holds the
  * playing source or is short; long lists of other versions start folded).
  */
-data class WatchServerRow(val label: String, val icon: ImageVector, val servers: List<WatchServer>, val startExpanded: Boolean? = null, val filterKey: String? = null)
+data class WatchServerRow(
+    val label: String, val icon: ImageVector, val servers: List<WatchServer>, val startExpanded: Boolean? = null, val filterKey: String? = null,
+    /**
+     * r44 N6 (owner): the extension the title was opened from. When set, the group lists its sources under one
+     * dropdown per extension, this one always first (even with no source of its own), the others after it.
+     */
+    val origin: String? = null,
+)
+
+/** r44 N6: one extension's sources inside a group; [index] is the first source's place in the group. */
+data class WatchExtensionSources(val name: String, val servers: List<WatchServer>, val isOrigin: Boolean)
+
+/**
+ * r44 N6: a group's sources by extension: [origin] first (empty when it has none), then each other extension in
+ * the order its first source arrived (the fast-play order). Pure.
+ */
+fun extensionSources(servers: List<WatchServer>, origin: String): List<WatchExtensionSources> {
+    val by = LinkedHashMap<String, MutableList<WatchServer>>()
+    by[origin] = mutableListOf()
+    servers.forEach { s -> by.getOrPut(s.extension?.takeIf { it.isNotBlank() } ?: origin) { mutableListOf() } += s }
+    return by.map { (n, l) -> WatchExtensionSources(n, l, n == origin) }
+}
 
 /** Round 9: one audio-language filter chip ("Original · Sub 4", "English 3"). */
 data class AudioFilterOption(val key: String, val label: String, val count: Int)
@@ -439,7 +467,6 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
     val playing = row.servers.getOrNull(playingIndex)
     // Round 12: only the playing group opens by itself; the rest stay folded until tapped.
     var open by androidx.compose.runtime.saveable.rememberSaveable(row.label) { mutableStateOf(row.startExpanded ?: (single || initiallyOpen)) }
-    var pages by androidx.compose.runtime.saveable.rememberSaveable(row.label) { mutableIntStateOf(1) }
     val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
     val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 180f else 0f, androidx.compose.animation.core.tween(if (reduced) 0 else 220), label = "serverChevron")
     Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp).testTag("watch_server_group")) {
@@ -472,22 +499,96 @@ private fun ServerGroup(row: WatchServerRow, single: Boolean, brush: Brush, init
             enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(if (reduced) 0 else 260)) + fadeIn(androidx.compose.animation.core.tween(if (reduced) 0 else 200, delayMillis = if (reduced) 0 else 60)),
             exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(if (reduced) 0 else 200)) + fadeOut(androidx.compose.animation.core.tween(if (reduced) 0 else 120)),
         ) {
-            val shown = visibleServerCount(row.servers.size, playingIndex, pages)
-            Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.servers.take(shown).forEach { s -> ServerTile(s, brush) }
-                val more = row.servers.size - shown
-                if (more > 0) {
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(14))
-                            .border(1.dp, ink.copy(alpha = 0.10f), yuRound(14))
-                            .clickable { pages++ }.padding(horizontal = 14.dp, vertical = 10.dp).testTag("watch_server_more"),
-                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Default.ExpandMore, null, tint = p.accent, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(if (more > SERVER_PAGE) tr(R.string.l_show_more_of, "Show %1\$d more of %2\$d", minOf(more, SERVER_PAGE), more) else tr(R.string.l_show_more, "Show %1\$d more", more), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    }
+            if (row.origin != null) {
+                // r44 N6: Dub / Sub → the extension (its own dropdown) → its sources.
+                val exts = remember(row.servers, row.origin) { extensionSources(row.servers, row.origin) }
+                Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val openExt = exts.indexOfFirst { e -> e.servers.any { it.selected } }.takeIf { it >= 0 } ?: 0
+                    exts.forEachIndexed { i, e -> ExtensionSourceGroup(row.label, e, brush, initiallyOpen = i == openExt) }
                 }
+            } else {
+                Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ServerTiles(row.servers, row.label, brush)
+                }
+            }
+        }
+    }
+}
+
+/** A page of sources with "Show more" (the playing one always in view). */
+@Composable
+private fun ServerTiles(servers: List<WatchServer>, key: String, brush: Brush) {
+    val p = LocalMtPalette.current
+    val ink = dev.asfakul.yumeiro.ui.theme.PageInk
+    var pages by androidx.compose.runtime.saveable.rememberSaveable(key) { mutableIntStateOf(1) }
+    val shown = visibleServerCount(servers.size, servers.indexOfFirst { it.selected }, pages)
+    servers.take(shown).forEach { s -> ServerTile(s, brush) }
+    val more = servers.size - shown
+    if (more > 0) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(14))
+                .border(1.dp, ink.copy(alpha = 0.10f), yuRound(14))
+                .clickable { pages++ }.padding(horizontal = 14.dp, vertical = 10.dp).testTag("watch_server_more"),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Default.ExpandMore, null, tint = p.accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(if (more > SERVER_PAGE) tr(R.string.l_show_more_of, "Show %1\$d more of %2\$d", minOf(more, SERVER_PAGE), more) else tr(R.string.l_show_more, "Show %1\$d more", more), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/**
+ * r44 N6: one extension inside a Dub / Sub group, a dropdown of its own sources. The one playing is lit (gold rim,
+ * "Playing" state) and open; the title's own extension is marked and always listed first, even with no source.
+ */
+@Composable
+private fun ExtensionSourceGroup(group: String, e: WatchExtensionSources, brush: Brush, initiallyOpen: Boolean) {
+    val p = LocalMtPalette.current
+    val ink = dev.asfakul.yumeiro.ui.theme.PageInk
+    val playing = e.servers.any { it.selected }
+    var open by androidx.compose.runtime.saveable.rememberSaveable(group, e.name) { mutableStateOf(initiallyOpen) }
+    val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
+    val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 180f else 0f, androidx.compose.animation.core.tween(if (reduced) 0 else 220), label = "extChevron")
+    val shape = yuRound(14)
+    val expandable = e.servers.isNotEmpty()
+    val playingText = tr(R.string.playing, "Playing")
+    Column(
+        Modifier.fillMaxWidth().clip(shape)
+            .background(if (playing) p.accent.copy(alpha = 0.10f) else ink.copy(alpha = 0.03f))
+            .border(1.dp, if (playing) p.accent.copy(alpha = 0.55f) else ink.copy(alpha = 0.08f), shape)
+            .testTag(if (e.isOrigin) "watch_ext_group_origin" else "watch_ext_group"),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .then(if (expandable) Modifier.clickable(onClickLabel = if (open) tr(R.string.hide_sources, "Hide %1\$s sources", e.name) else tr(R.string.show_sources, "Show %1\$s sources", e.name)) { open = !open } else Modifier)
+                .semantics {
+                    if (expandable) stateDescription = listOfNotNull(playingText.takeIf { playing }, if (open) tr(R.string.expanded, "Expanded") else tr(R.string.collapsed, "Collapsed")).joinToString(", ")
+                    else if (playing) stateDescription = playingText
+                }
+                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .testTag("watch_ext_header"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(if (playing) Icons.Default.PlayArrow else Icons.Default.PlayCircleOutline, null, tint = if (playing) p.accent else ink.copy(alpha = 0.5f), modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(e.name, color = if (playing) p.accent else ink.copy(alpha = 0.88f), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("watch_ext_name"))
+                val n = e.servers.size
+                Text(
+                    if (n == 0) tr(R.string.no_sources, "No sources") else trPlural(R.plurals.r44_ext_sources, n, "%1\$d source", "%1\$d sources", n),
+                    color = ink.copy(alpha = 0.5f), fontSize = 11.sp, maxLines = 1,
+                )
+            }
+            if (expandable) Icon(Icons.Default.ExpandMore, null, tint = ink.copy(alpha = 0.6f), modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = turn })
+        }
+        AnimatedVisibility(
+            visible = open && expandable,
+            enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(if (reduced) 0 else 240)) + fadeIn(androidx.compose.animation.core.tween(if (reduced) 0 else 180, delayMillis = if (reduced) 0 else 50)),
+            exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(if (reduced) 0 else 180)) + fadeOut(androidx.compose.animation.core.tween(if (reduced) 0 else 110)),
+        ) {
+            Column(Modifier.padding(start = 6.dp, end = 6.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ServerTiles(e.servers, group + "|" + e.name, brush)
             }
         }
     }
@@ -723,23 +824,27 @@ fun BoxScope.WatchLightsOverlay() {
  */
 @Composable
 fun WatchActionBar(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    val p = LocalMtPalette.current
-    val shape = RoundedCornerShape(22.dp)
+    // r44 N5 (owner): the bar under the player is the bottom navigation bar's capsule: the same glass, sheen, gold
+    // rim and full-round shape.
+    val glass = dev.asfakul.yumeiro.ui.components.DockGlass.colors(LocalMtPalette.current)
+    val shape = RoundedCornerShape(percent = 50)
     Row(
-        modifier.fillMaxWidth().heightIn(min = WATCH_BAR_HEIGHT).clip(shape).background(p.glass)
-            .border(1.dp, p.accent.copy(alpha = 0.16f), shape).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
+        modifier.fillMaxWidth().heightIn(min = WATCH_BAR_HEIGHT).clip(shape).background(glass.fill)
+            .background(glass.sheen, shape).border(1.dp, glass.rim, shape)
+            .padding(horizontal = dev.asfakul.yumeiro.ui.components.NavCapsule.RowPad / 2, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
 }
 
-/** The bar's height (also the tap size of each segment, well over 48 dp). */
-val WATCH_BAR_HEIGHT = 64.dp
+/** The bar's height: the navigation bar's (each segment's tap area is the bar's full inner height, 48 dp). */
+val WATCH_BAR_HEIGHT = dev.asfakul.yumeiro.ui.components.DockNavHeight
 
 /**
- * One segment of [WatchActionBar]. [selected]: the tab on screen (a soft accent wash). [active]: a state that is
- * on, e.g. the title is liked (the icon is the filled one, in the accent colour). [role]: Tab for the page tabs,
- * Button for actions (Download, More).
+ * One segment of [WatchActionBar], drawn like a bottom-navigation link (r44 N5). [selected]: the tab on screen, a
+ * wider gold pill holding its icon and its label, grown with the navigation bar's spring and an icon pop.
+ * Other segments show their icon only (the label stays the TalkBack name). [active]: a state that is on, e.g. the
+ * title is liked (the filled icon, in gold). [role]: Tab for the page tabs, Button for actions (Download, More).
  */
 @Composable
 fun androidx.compose.foundation.layout.RowScope.WatchBarSegment(
@@ -753,31 +858,63 @@ fun androidx.compose.foundation.layout.RowScope.WatchBarSegment(
     role: androidx.compose.ui.semantics.Role = androidx.compose.ui.semantics.Role.Button,
     onClick: () -> Unit,
 ) {
-    val p = LocalMtPalette.current
+    val cap = dev.asfakul.yumeiro.ui.components.NavCapsule
+    val glass = dev.asfakul.yumeiro.ui.components.DockGlass.colors(LocalMtPalette.current)
     val reduced = dev.asfakul.yumeiro.ui.components.reducedMotion()
-    val wash by androidx.compose.animation.animateColorAsState(
-        if (selected) p.accent.copy(alpha = 0.18f) else Color.Transparent,
-        androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "watch_bar_wash")
+    val on by androidx.compose.animation.core.animateFloatAsState(
+        if (selected) 1f else 0f, if (reduced) androidx.compose.animation.core.snap() else cap.spec(), label = "watch_bar_on")
     val ink by androidx.compose.animation.animateColorAsState(
-        if (selected || active) p.accent else p.textSecondary,
+        if (selected || active) glass.active else glass.inactive,
         androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "watch_bar_ink")
-    val segShape = RoundedCornerShape(18.dp)
-    Column(
-        Modifier.weight(1f).heightIn(min = WATCH_BAR_HEIGHT - 8.dp).clip(segShape).background(wash)
-            .clickable(role = role, onClickLabel = label, onClick = onClick)
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    val wasSelected = remember { booleanArrayOf(selected) }
+    LaunchedEffect(selected) {
+        if (selected && !wasSelected[0] && !reduced) {
+            pop.snapTo(cap.POP_FROM)
+            pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 520f))
+        }
+        wasSelected[0] = selected
+    }
+    Box(
+        Modifier.weight(cap.weight(on), fill = true).heightIn(min = WATCH_BAR_HEIGHT - 8.dp).clip(CircleShape)
+            .clickable(
+                interactionSource = source, indication = androidx.compose.material3.ripple(bounded = true, color = glass.active),
+                role = role, onClickLabel = label, onClick = onClick,
+            )
+            .then(if (focused) Modifier.border(2.dp, glass.active, CircleShape) else Modifier)
             .semantics(mergeDescendants = true) {
+                contentDescription = label
                 if (role == androidx.compose.ui.semantics.Role.Tab) this.selected = selected
                 stateText?.let { stateDescription = it }
             }
-            .testTag(tag)
-            .padding(horizontal = 2.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            .testTag(tag),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(if (active && activeIcon != null) activeIcon else icon, null, tint = ink, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.height(4.dp))
-        Text(
-            label, color = if (selected || active) p.accent else p.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-            maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        Box(
+            Modifier.fillMaxWidth().height(cap.Height)
+                .drawBehind { drawRoundRect(glass.pill, alpha = on.coerceIn(0f, 1f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)) },
         )
+        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Icon(
+                if ((active || selected) && activeIcon != null) activeIcon else icon, null, tint = ink,
+                modifier = Modifier.size(cap.Icon).graphicsLayer { val v = pop.value; scaleX = v; scaleY = v },
+            )
+            androidx.compose.animation.AnimatedVisibility(
+                visible = selected,
+                enter = if (reduced) androidx.compose.animation.EnterTransition.None else
+                    androidx.compose.animation.expandHorizontally(cap.sizeSpec()) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160, 60)),
+                exit = if (reduced) androidx.compose.animation.ExitTransition.None else
+                    androidx.compose.animation.shrinkHorizontally(cap.sizeSpec()) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90)),
+                label = "watch_bar_label",
+            ) {
+                Text(
+                    label, color = ink, fontSize = cap.LabelSize, lineHeight = cap.LabelLine, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 6.dp).testTag("${tag}_label").clearAndSetSemantics { },
+                )
+            }
+        }
     }
 }
