@@ -36,7 +36,7 @@ object PlayerFocusGuard {
         if (!shouldPull(open.value, inside.value, navKey)) return false
         swallowUp = code
         ask.intValue++
-        android.util.Log.i("YuTvFocus", "player open, focus outside it: key $code pulls focus into the player")
+        runCatching { android.util.Log.i("YuTvFocus", "player open, focus outside it: key $code pulls focus into the player") }
         return true
     }
 }
